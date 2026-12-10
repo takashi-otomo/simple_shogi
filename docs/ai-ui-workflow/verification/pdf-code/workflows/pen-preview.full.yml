@@ -1,0 +1,200 @@
+name: Export Pencil UI Previews
+
+on:
+  pull_request:
+    paths:
+      - '**.pen'
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pen-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  export-and-notify:
+    runs-on: ubuntu-latest
+    env:
+      # Pencil 有料版（Pro / Ultra）の CI/CD 開発者キー
+      PEN_DEV_KEY: ${{ secrets.PEN_DEV_KEY }}
+      # Cloudflare R2（PRコメントに画像をインライン表示したい場合に設定）
+      R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # Slack（プライベートリポジトリでも直接画像展開が可能）
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Detect changed .pen files
+        id: changed-files
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          FILES=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.pen')
+
+          {
+            echo "files<<EOF"
+            echo "$FILES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ -z "$FILES" ]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install @pen.dev/cli and headless dependencies
+        if: steps.changed-files.outputs.has_changes == 'true'
+        run: |
+          npm install -g @pen.dev/cli
+          sudo apt-get update && sudo apt-get install -y xvfb libgbm1 libnss3 libasound2t64
+
+      - name: Export .pen files to PNG
+        if: steps.changed-files.outputs.has_changes == 'true'
+        run: |
+          mkdir -p ./pen-exports
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            base_name=$(echo "$file" | sed 's/\//__/g' | sed 's/\.pen$//')
+            echo "Exporting $file -> ./pen-exports/${base_name}.png"
+            xvfb-run --auto-servernum npx @pen.dev/cli export "$file" \
+              --format png \
+              --output "./pen-exports/${base_name}.png"
+          done <<< "${{ steps.changed-files.outputs.files }}"
+
+      - name: Upload PNGs to Cloudflare R2 (if configured)
+        id: upload-r2
+        if: steps.changed-files.outputs.has_changes == 'true' && env.R2_BUCKET_NAME != '' && env.R2_ENDPOINT_URL != ''
+        run: |
+          PR_NUM="${{ github.event.pull_request.number }}"
+          COMMIT_SHORT="${GITHUB_SHA::7}"
+          PREFIX="pen-previews/pr-${PR_NUM}/${COMMIT_SHORT}"
+
+          aws s3 cp ./pen-exports/ "s3://${R2_BUCKET_NAME}/${PREFIX}/" \
+            --recursive \
+            --exclude "*" \
+            --include "*.png" \
+            --endpoint-url "${R2_ENDPOINT_URL}" \
+            --content-type "image/png"
+
+          echo "prefix=${PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "uploaded=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload PNGs as GitHub Actions Artifact (fallback)
+        if: steps.changed-files.outputs.has_changes == 'true' && steps.upload-r2.outputs.uploaded != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pen-previews-pr-${{ github.event.pull_request.number }}
+          path: ./pen-exports/*.png
+          retention-days: 14
+
+      - name: Build PR comment body
+        if: steps.changed-files.outputs.has_changes == 'true'
+        run: |
+          COMMIT_SHORT="${GITHUB_SHA::7}"
+          BODY_FILE="/tmp/pr_comment.md"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          {
+            echo "### 🎨 Pencil UI プレビュー更新 (\`${COMMIT_SHORT}\`)"
+            echo ""
+            if [ "${{ steps.upload-r2.outputs.uploaded }}" = "true" ]; then
+              BASE_URL="${R2_PUBLIC_BASE_URL%/}"
+              PREFIX="${{ steps.upload-r2.outputs.prefix }}"
+              for img in ./pen-exports/*.png; do
+                [ -e "$img" ] || continue
+                fname=$(basename "$img")
+                echo "#### \`${fname}\`"
+                echo "![${fname}](${BASE_URL}/${PREFIX}/${fname})"
+                echo ""
+              done
+            else
+              echo "変更された \`.pen\` ファイルから最新の画面イメージを書き出しました。"
+              echo "- **PNGダウンロード:** [Actions Artifact を確認](${RUN_URL})"
+              if [ -n "${SLACK_BOT_TOKEN}" ]; then
+                echo "- **Slack:** 指定チャンネルへ画像を直接投稿済みです。"
+              fi
+            fi
+          } > "$BODY_FILE"
+
+      - name: Post or update PR comment
+        if: steps.changed-files.outputs.has_changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('/tmp/pr_comment.md', 'utf8');
+            const marker = '### 🎨 Pencil UI プレビュー更新';
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existing = comments.find(c => c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Upload PNGs directly to Slack
+        if: steps.changed-files.outputs.has_changes == 'true' && env.SLACK_BOT_TOKEN != ''
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+          PR_NUM="${{ github.event.pull_request.number }}"
+
+          for img in ./pen-exports/*.png; do
+            [ -e "$img" ] || continue
+            fname=$(basename "$img")
+            fsize=$(wc -c < "$img" | tr -d ' ')
+
+            upload_res=$(curl -sS -X POST "https://slack.com/api/files.getUploadURLExternal" \
+              -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              -F "filename=${fname}" \
+              -F "length=${fsize}")
+
+            upload_url=$(echo "$upload_res" | jq -r '.upload_url')
+            file_id=$(echo "$upload_res" | jq -r '.file_id')
+
+            curl -sS -X POST "$upload_url" -F "file=@${img}" >/dev/null
+
+            curl -sS -X POST "https://slack.com/api/files.completeUploadExternal" \
+              -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "{
+                \"files\": [{\"id\": \"${file_id}\", \"title\": \"${fname}\"}],
+                \"channel_id\": \"${SLACK_CHANNEL_ID}\",
+                \"initial_comment\": \"🎨 *UIデザインプレビュー更新* (PR #${PR_NUM}: ${PR_TITLE})\\n確認URL: ${PR_URL}\"
+              }" >/dev/null
+          done

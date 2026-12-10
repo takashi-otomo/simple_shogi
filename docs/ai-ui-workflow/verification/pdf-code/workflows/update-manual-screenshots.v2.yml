@@ -1,0 +1,137 @@
+name: Update Manual Screenshots
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: '撮影対象のプレビューURL'
+        required: true
+        type: string
+      branch_name:
+        description: '画像をコミットする対象ブランチ名'
+        required: true
+        type: string
+
+concurrency:
+  group: manual-screenshots-${{ github.event.inputs.branch_name || github.event.deployment.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  capture-screenshots:
+    if: >
+      github.actor != 'github-actions[bot]' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event.deployment_status.state == 'success' &&
+          github.event.deployment_status.environment != 'Production'
+        )
+      )
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Resolve target URL and PR branch
+        id: target
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === 'workflow_dispatch') {
+              core.setOutput('url', context.payload.inputs.preview_url);
+              core.setOutput('branch', context.payload.inputs.branch_name);
+              core.setOutput('should_run', 'true');
+              return;
+            }
+
+            const url = context.payload.deployment_status.target_url;
+            const sha = context.payload.deployment.sha;
+
+            // コミットSHAから紐づくオープンなPRのブランチ名を確実に解決
+            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: sha,
+            });
+
+            const openPr = prs.find(pr => pr.state === 'open');
+            if (!openPr) {
+              core.info('対象のオープンなPRが見つからないためスキップします。');
+              core.setOutput('should_run', 'false');
+              return;
+            }
+
+            core.setOutput('url', url);
+            core.setOutput('branch', openPr.head.ref);
+            core.setOutput('should_run', 'true');
+
+      - name: Checkout target branch
+        if: steps.target.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.branch }}
+          fetch-depth: 1
+
+      - name: Guard against bot commit loop
+        id: loop-guard
+        if: steps.target.outputs.should_run == 'true'
+        run: |
+          LAST_AUTHOR=$(git log -1 --pretty=format:'%an')
+          echo "Last commit author: ${LAST_AUTHOR}"
+          if [ "${LAST_AUTHOR}" = "github-actions[bot]" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "直前のコミットが Bot によるもののため無限ループ防止でスキップします。"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.target.outputs.should_run == 'true' && steps.loop-guard.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and Japanese fonts
+        if: steps.target.outputs.should_run == 'true' && steps.loop-guard.outputs.skip != 'true'
+        run: |
+          npm ci
+          npx playwright install chromium --with-deps
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - name: Run all manual screenshot scripts
+        if: steps.target.outputs.should_run == 'true' && steps.loop-guard.outputs.skip != 'true'
+        env:
+          PREVIEW_URL: ${{ steps.target.outputs.url }}
+          # プレビュー環境に認証保護がある場合のバイパス用（任意）
+          VERCEL_BYPASS_SECRET: ${{ secrets.VERCEL_BYPASS_SECRET }}
+        run: |
+          shopt -s nullglob
+          scripts=(scripts/manual/capture-*.ts)
+          if [ ${#scripts[@]} -eq 0 ]; then
+            echo "撮影スクリプト（scripts/manual/capture-*.ts）が存在しないため終了します。"
+            exit 0
+          fi
+
+          for script in "${scripts[@]}"; do
+            echo "=== Running ${script} ==="
+            npx tsx "${script}"
+          done
+
+      - name: Commit updated screenshots if changed
+        if: steps.target.outputs.should_run == 'true' && steps.loop-guard.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # サブディレクトリ（docs/manual/images/<feature-name>/）を含めて一括ステージング
+          git add docs/manual/images/
+          if git diff --cached --quiet; then
+            echo "スクリーンショットに差分はありませんでした。"
+          else
+            git commit -m "docs: update manual screenshots"
+            git push origin "HEAD:${{ steps.target.outputs.branch }}"
+          fi

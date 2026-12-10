@@ -1,0 +1,162 @@
+# 訂正版: 変更された .pen を PNG に書き出し、Artifact 保存 + PR コメント（任意で Slack 投稿）
+# PDF p.16–19 / p.28–30 を、実在する pen.dev CLI（@pen.dev/cli 0.3.22）の仕様に合わせて修正したもの。
+# 注意: CLI キーを持っていないため、このワークフロー自体は未実行（actionlint の静的検査のみ）。
+name: Export Pencil UI Previews
+
+on:
+  pull_request:
+    paths:
+      - '**.pen'
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pen-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  export-pen:
+    # フォークからの PR には secrets が渡らないため対象外にする
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      # CLI が読む環境変数は PEN_CLI_KEY（または PENCIL_CLI_KEY）。PDF の PEN_DEV_KEY は読まれない
+      PEN_CLI_KEY: ${{ secrets.PEN_CLI_KEY }}
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+      SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          # @pen.dev/cli の engines は node >=22.19.0
+          node-version: '24'
+
+      - name: Detect changed .pen files
+        id: changed-files
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*.pen')
+          {
+            echo "files<<EOF"
+            echo "$FILES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          if [ -z "$FILES" ]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install pen.dev CLI
+        if: steps.changed-files.outputs.has_changes == 'true'
+        # バージョンを固定する（CLI は更新頻度が高い）。xvfb 等は不要（ヘッドレス描画）
+        run: npm install -g @pen.dev/cli@0.3.22
+
+      - name: Export .pen files to PNG
+        if: steps.changed-files.outputs.has_changes == 'true'
+        env:
+          FILES: ${{ steps.changed-files.outputs.files }}
+        run: |
+          mkdir -p ./pen-exports
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            base_name=$(echo "$file" | sed 's/\//__/g' | sed 's/\.pen$//')
+            # 実在する構文は `pen --in <file> --export <out>`。既定では「中身のある最初のページ」だけを書き出す。
+            # 複数ページを書き出すにはページ ID ごとに --export-node <id> を付けて繰り返す。
+            pen --in "$file" --export "./pen-exports/${base_name}.png" --export-scale 2
+          done <<< "$FILES"
+
+      - name: Upload PNGs as Artifact
+        if: steps.changed-files.outputs.has_changes == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pen-previews-pr-${{ github.event.pull_request.number }}
+          path: ./pen-exports/*.png
+          retention-days: 14
+
+      - name: Post or update PR comment
+        if: steps.changed-files.outputs.has_changes == 'true'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const commitShort = context.payload.pull_request.head.sha.slice(0, 7);
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const marker = '<!-- pen-preview -->';
+            const body = [
+              marker,
+              `### Pencil UI プレビュー更新 (\`${commitShort}\`)`,
+              '',
+              '変更された `.pen` ファイルから画面イメージを書き出しました。',
+              `- PNG: [Actions Artifact を確認](${runUrl})`,
+            ].join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Upload PNGs to Slack (optional)
+        if: steps.changed-files.outputs.has_changes == 'true' && env.SLACK_BOT_TOKEN != ''
+        env:
+          # PR タイトルは信頼できない入力なので環境変数で渡し、jq で JSON に組み立てる
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          for img in ./pen-exports/*.png; do
+            [ -e "$img" ] || continue
+            fname=$(basename "$img")
+            fsize=$(wc -c < "$img" | tr -d ' ')
+
+            upload_res=$(curl -sS -X POST "https://slack.com/api/files.getUploadURLExternal" \
+              -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              --form-string "filename=${fname}" \
+              --form-string "length=${fsize}")
+            if [ "$(echo "$upload_res" | jq -r '.ok')" != "true" ]; then
+              echo "Slack getUploadURLExternal failed: $upload_res"; exit 1
+            fi
+            upload_url=$(echo "$upload_res" | jq -r '.upload_url')
+            file_id=$(echo "$upload_res" | jq -r '.file_id')
+
+            curl -sS -X POST "$upload_url" -F "file=@${img}" >/dev/null
+
+            payload=$(jq -n --arg id "$file_id" --arg title "$fname" --arg ch "$SLACK_CHANNEL_ID" \
+              --arg msg "UIデザインプレビュー更新 (PR #${PR_NUM}: ${PR_TITLE})"$'\n'"確認URL: ${PR_URL}" \
+              '{files: [{id: $id, title: $title}], channel_id: $ch, initial_comment: $msg}')
+            complete_res=$(curl -sS -X POST "https://slack.com/api/files.completeUploadExternal" \
+              -H "Authorization: Bearer ${SLACK_BOT_TOKEN}" \
+              -H "Content-Type: application/json; charset=utf-8" \
+              -d "$payload")
+            if [ "$(echo "$complete_res" | jq -r '.ok')" != "true" ]; then
+              echo "Slack completeUploadExternal failed: $complete_res"; exit 1
+            fi
+          done

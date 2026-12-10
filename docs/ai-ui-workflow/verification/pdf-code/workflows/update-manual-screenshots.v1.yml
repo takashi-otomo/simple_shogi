@@ -1,0 +1,81 @@
+name: Update Manual Screenshots
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: '撮影対象のプレビューURL'
+        required: true
+        type: string
+      branch_name:
+        description: '画像をコミットする対象ブランチ名'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  capture-screenshots:
+    # プレビュー環境のデプロイ成功時、または手動実行時のみ稼働
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment != 'Production')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Resolve target URL and branch
+        id: target
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "url=${{ github.event.inputs.preview_url }}" >> "$GITHUB_OUTPUT"
+            echo "branch=${{ github.event.inputs.branch_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=${{ github.event.deployment_status.target_url }}" >> "$GITHUB_OUTPUT"
+            # deployment の ref からブランチ名を取得
+            echo "branch=${{ github.event.deployment.ref }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.branch }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies and Japanese fonts
+        run: |
+          npm ci
+          npx playwright install chromium --with-deps
+          # Linux環境での日本語フォント文字化け（豆腐化）防止
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - name: Run manual screenshot capture
+        env:
+          PREVIEW_URL: ${{ steps.target.outputs.url }}
+        run: |
+          npx tsx scripts/manual/capture-order-guide.ts
+
+      - name: Commit updated screenshots if changed
+        id: git-commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add docs/manual/images/*.png
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "スクリーンショットに差分はありませんでした。"
+          else
+            git commit -m "docs: update manual screenshots [skip ci]"
+            git push origin "HEAD:${{ steps.target.outputs.branch }}"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
