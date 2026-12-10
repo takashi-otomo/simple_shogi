@@ -1,0 +1,68 @@
+/* ヘッダー下を「対局の盤面」と「記録」に分ける（design/shogi.pen 画面 01） */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 720px;
+  background: var(--bg);
+}
+
+.app__main {
+  display: flex;
+  flex: 1;
+  gap: 32px;
+  min-height: 0;
+  padding: 24px;
+}
+
+.app__table {
+  display: flex;
+  flex: 1;
+  align-self: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* 駒台と時計は盤の高さに合わせ、後手は上、先手は下に寄せる */
+.app__side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app__side--gote {
+  justify-content: flex-start;
+}
+
+.app__side--sente {
+  justify-content: flex-end;
+}
+
+.app__records {
+  flex: none;
+  width: 320px;
+  min-height: 0;
+}
+
+/* 横に並ばない幅では、記録を盤の下に回す */
+@media (max-width: 1279px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .app__main {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app__table {
+    flex: none;
+  }
+
+  .app__records {
+    width: 100%;
+    max-width: 920px;
+    height: 360px;
+  }
+}

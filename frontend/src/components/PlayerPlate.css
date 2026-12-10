@@ -1,0 +1,44 @@
+.player-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 168px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.player-plate[data-active='true'] {
+  border-color: var(--ai);
+}
+
+.player-plate__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-plate__name {
+  font-weight: 700;
+}
+
+.player-plate__badge {
+  padding: 0 6px;
+  border-radius: var(--r-control);
+  background: var(--ai);
+  color: var(--on-ai);
+  font-size: 11px;
+}
+
+.player-plate__total {
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.player-plate__think {
+  color: var(--ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

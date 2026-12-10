@@ -1,0 +1,32 @@
+.board-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 60px;
+  border: 0;
+  background: transparent;
+}
+
+.board-cell[data-state='capture'] {
+  background: var(--cell-capture);
+}
+
+.board-cell[data-state='selected'] {
+  background: var(--cell-selected);
+}
+
+.board-cell[data-state='check'] {
+  background: var(--cell-check);
+}
+
+.board-cell:focus-visible {
+  outline-offset: -2px;
+}
+
+.board-cell__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cell-hint);
+}

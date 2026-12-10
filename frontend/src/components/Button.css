@@ -1,0 +1,36 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.button[data-kind='primary'] {
+  background: var(--ai);
+  color: var(--on-ai);
+}
+
+.button[data-kind='secondary'] {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.button[data-kind='danger'] {
+  background: var(--shu);
+  color: var(--on-shu);
+}
+
+.button[data-kind='danger-outline'] {
+  border-color: var(--shu);
+  color: var(--shu);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}

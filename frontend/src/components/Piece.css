@@ -1,0 +1,45 @@
+/* 外側が駒の縁、内側が駒の面。どちらも同じ五角形で切り抜く */
+.piece {
+  --piece-shape: polygon(50% 0, 87% 15%, 100% 100%, 0 100%, 13% 15%);
+  display: inline-block;
+  flex: none;
+  padding: 1.5px;
+  background: var(--tsuge-edge);
+  clip-path: var(--piece-shape);
+  user-select: none;
+}
+
+.piece--board {
+  width: 44px;
+  height: 50px;
+  font-size: 25px;
+}
+
+.piece--stand {
+  width: 38px;
+  height: 44px;
+  font-size: 21px;
+}
+
+.piece__face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 4px;
+  background: var(--tsuge);
+  clip-path: var(--piece-shape);
+  color: var(--piece-ink);
+  font-family: var(--font-piece);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.piece[data-owner='gote'] {
+  transform: rotate(180deg);
+}
+
+.piece[data-promoted='true'] .piece__face {
+  color: var(--piece-promoted);
+}

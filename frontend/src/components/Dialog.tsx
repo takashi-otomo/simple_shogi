@@ -1,0 +1,90 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import './Dialog.css'
+
+export interface DialogProps {
+  open: boolean
+  title: string
+  message?: string
+  children?: ReactNode
+  actions: ReactNode
+  onClose?: () => void
+  initialFocus?: 'first' | 'last'
+  className?: string
+}
+
+const FOCUSABLE =
+  'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+export function Dialog({
+  open,
+  title,
+  message,
+  children,
+  actions,
+  onClose,
+  initialFocus = 'last',
+  className
+}: DialogProps) {
+  const titleId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const actionsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement
+    const buttons = actionsRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)')
+    buttons?.[initialFocus === 'first' ? 0 : buttons.length - 1]?.focus()
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus()
+    }
+  }, [open, initialFocus])
+
+  useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose?.()
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+      const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      const index = items.indexOf(document.activeElement as HTMLElement)
+      const leaving = event.shiftKey ? index <= 0 : index === -1 || index === items.length - 1
+      if (!leaving) return
+      event.preventDefault()
+      items[event.shiftKey ? items.length - 1 : 0]?.focus()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return (
+    <div
+      className="dialog-scrim"
+      // 背景を押してもダイアログ内のフォーカスを失わないようにする
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) event.preventDefault()
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className={className ? `dialog ${className}` : 'dialog'}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <h2 id={titleId} className="dialog__title">
+          {title}
+        </h2>
+        {message && <p className="dialog__message">{message}</p>}
+        {children}
+        <div ref={actionsRef} className="dialog__actions">
+          {actions}
+        </div>
+      </div>
+    </div>
+  )
+}

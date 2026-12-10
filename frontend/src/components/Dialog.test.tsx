@@ -1,0 +1,135 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { Dialog, type DialogProps } from './Dialog'
+
+const actions = (
+  <>
+    <button type="button">戻る</button>
+    <button type="button">進む</button>
+  </>
+)
+
+function makeProps(overrides: Partial<DialogProps> = {}): DialogProps {
+  return { open: true, title: '確認です', actions, onClose: vi.fn(), ...overrides }
+}
+
+const button = (name: string) => screen.getByRole('button', { name })
+
+describe('Dialog', () => {
+  it('open=false なら何も描画しない', () => {
+    const { container } = render(<Dialog {...makeProps({ open: false })} />)
+    expect(container).toBeEmptyDOMElement()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('role=dialog、aria-modal で、タイトルがアクセシブル名になる', () => {
+    render(<Dialog {...makeProps()} />)
+    const dialog = screen.getByRole('dialog', { name: '確認です' })
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(dialog).toHaveAttribute('aria-labelledby')
+  })
+
+  it('message と children と actions を表示する', () => {
+    render(
+      <Dialog {...makeProps({ message: '本文です' })}>
+        <p>追加の内容</p>
+      </Dialog>
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('本文です')
+    expect(dialog).toHaveTextContent('追加の内容')
+    expect(dialog).toContainElement(button('戻る'))
+    expect(dialog).toContainElement(button('進む'))
+  })
+
+  it('開いたら既定で actions の最後のボタンにフォーカスする', () => {
+    render(<Dialog {...makeProps()} />)
+    expect(button('進む')).toHaveFocus()
+  })
+
+  it('initialFocus=first なら children ではなく actions の最初のボタンにフォーカスする', () => {
+    render(
+      <Dialog {...makeProps({ initialFocus: 'first' })}>
+        <button type="button">本文内のボタン</button>
+      </Dialog>
+    )
+    expect(button('戻る')).toHaveFocus()
+  })
+
+  it('open が false から true になったときもフォーカスする', () => {
+    const { rerender } = render(<Dialog {...makeProps({ open: false })} />)
+    rerender(<Dialog {...makeProps()} />)
+    expect(button('進む')).toHaveFocus()
+  })
+
+  it('Esc で onClose を 1 回呼ぶ', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<Dialog {...makeProps({ onClose })} />)
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('onClose がなければ Esc を押しても開いたまま', async () => {
+    const user = userEvent.setup()
+    render(<Dialog {...makeProps({ onClose: undefined })} />)
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('Tab はダイアログ内を循環する', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <button type="button">外側の前</button>
+        <Dialog {...makeProps()} />
+        <button type="button">外側の後</button>
+      </>
+    )
+    expect(button('進む')).toHaveFocus()
+    await user.tab()
+    expect(button('戻る')).toHaveFocus()
+    await user.tab()
+    expect(button('進む')).toHaveFocus()
+  })
+
+  it('Shift+Tab はダイアログ内を循環する', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <button type="button">外側の前</button>
+        <Dialog {...makeProps()} />
+        <button type="button">外側の後</button>
+      </>
+    )
+    await user.tab({ shift: true })
+    expect(button('戻る')).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(button('進む')).toHaveFocus()
+  })
+
+  it('children 内のボタンも循環に含める', async () => {
+    const user = userEvent.setup()
+    render(
+      <Dialog {...makeProps()}>
+        <button type="button">本文内のボタン</button>
+      </Dialog>
+    )
+    await user.tab()
+    expect(button('本文内のボタン')).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(button('進む')).toHaveFocus()
+  })
+
+  it('背景をクリックしても閉じない', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<Dialog {...makeProps({ onClose })} />)
+    const scrim = screen.getByRole('dialog').parentElement as HTMLElement
+    await user.click(scrim)
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+})

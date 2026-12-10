@@ -1,5 +1,5 @@
 # 開発環境用ステージ
-FROM node:18-alpine AS development
+FROM node:26.15.0-alpine AS development
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ EXPOSE 8080
 CMD ["npm", "run", "dev"]
 
 # ビルドステージ
-FROM node:18-alpine AS build
+FROM node:26.15.0-alpine AS build
 
 WORKDIR /app
 

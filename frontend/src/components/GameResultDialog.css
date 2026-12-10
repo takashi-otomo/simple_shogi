@@ -1,0 +1,37 @@
+.game-result-dialog {
+  text-align: center;
+}
+
+.game-result-dialog .dialog__title {
+  font-family: var(--font-piece);
+  font-size: 36px;
+}
+
+.game-result-dialog .dialog__actions {
+  justify-content: center;
+}
+
+.game-result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.game-result-stats li {
+  display: flex;
+  flex-direction: column;
+}
+
+.game-result-stats__value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-result-stats__label {
+  color: var(--ink-3);
+  font-size: 12px;
+}

@@ -6,77 +6,76 @@
 
 - **目的**: ブラウザ上で人間同士が将棋を指すことができるシンプルなアプリケーションの提供
 - **対象ユーザー**: 将棋をオンラインで指したいPCユーザー
-- **技術スタック**: Vue.js 3 + TypeScript + Composition API
+- **技術スタック**: React 19 + TypeScript 6（Vue 版から全面移行）
+- **ランタイム**: Node.js 26.15.0（`npm audit` で脆弱性 0 件）
 - **インフラ**: Docker + Docker Compose
-- **デプロイ**: 静的ファイルとしてGitHub Pages対応
+- **デプロイ**: 静的ファイル（Nginx / GitHub Pages）
 
-## 🎮 実装完了機能
+関連ドキュメント:
 
-### 核心ゲーム機能
-- ✅ **完全な将棋盤（9×9）** - 正確な盤面表示とマス目管理
-- ✅ **全駒種対応** - 王・飛・角・金・銀・桂・香・歩の8種類の駒
-- ✅ **正確な移動ルール** - 駒種別の移動パターン実装
-- ✅ **成り駒機能** - 成り駒圏内での成り判定と選択ダイアログ
-- ✅ **持ち駒システム** - 駒の取得・駒打ち・駒打ち制限ルール
-- ✅ **王手・詰み判定** - 完全な王手・詰み検出アルゴリズム
-- ✅ **手番制御** - 先手・後手の交互手番管理
-- ✅ **不正手防止** - 王手放置防止などの完全ルール検証
+- UI デザイン: `design/shogi.pen`（Pencil。画面 01〜16、コンポーネント 22 種）
+- 機能仕様とデザインの対応: `docs/feature-spec.md`
+- React 版の実装設計（API・文言・担当）: `docs/react-design.md`
 
-### 高度なUI機能
-- ✅ **対戦開始ダイアログ** - 対局開始の確認と意図的な操作フロー
-- ✅ **対局時間計測** - リアルタイム時間追跡（持ち時間・考慮時間）
-- ✅ **対局履歴保存** - ローカルストレージへの対局記録保存
-- ✅ **統計情報表示** - 勝率・平均対局時間・手数などの統計
-- ✅ **手順表示** - 棋譜形式での手順記録・表示
-- ✅ **直感的操作** - クリック選択・可能手ハイライト
-- ✅ **視覚的フィードバック** - 王手・詰み状態の明確な表示
-- ✅ **ゲーム管理** - 投了・リセット・新規対局機能
-- ✅ **勝利表示ダイアログ** - 対局終了時の結果表示と次回対局への誘導
+## 🎮 機能
 
-### 技術・品質機能
-- ✅ **完全なTypeScript** - 型安全性とコード品質の保証
-- ✅ **包括的テスト** - 18のテストファイルによる高いテストカバレッジ
-- ✅ **レスポンシブデザイン** - PC環境での最適化
-- ✅ **ダークモード対応** - CSS media queriesによる自動切り替え
-- ✅ **キーボードショートカット** - Ctrl+R（リセット）、Escape（選択解除）
-- ✅ **アクセシビリティ** - フォーカス管理とスクリーンリーダー対応
+### 対局のルール
+- ✅ **9×9 の盤と平手の初期配置**、全駒種と成り駒の動き
+- ✅ **合法手だけを表示** - 自玉が王手になる手（ピンされた駒の移動など）は除く
+- ✅ **成り** - 敵陣に入る・出る手は「成る／成らない」を選ぶ。行き所のない駒は自動で成り、通知を出す
+- ✅ **持ち駒と駒打ち** - 二歩・行き所のない段への打ち・打ち歩詰めを禁止。王手中は合駒になるマスだけに打てる
+- ✅ **王手と詰み** - 持ち駒による合駒も考慮して詰みを判定し、自動で終局
+- ✅ **投了・局面リセット** - どちらも確認ダイアログを経て実行
+
+### 画面
+- ✅ **対局開始ダイアログ** - キャンセル後はヘッダーの「対局を始める」で開始
+- ✅ **対局時計** - 経過時間、先手・後手それぞれの消費時間と「この手」の考慮時間
+- ✅ **棋譜** - `▲７六歩` `△同銀` `▲２二角成` `▲９三歩不成` `△９五角打` の形式。駒打ちも記録
+- ✅ **対局結果ダイアログ** - 勝者・終局理由・手数・対局時間・両者の消費時間。「盤面を見る」で終局図を確認
+- ✅ **対局履歴と統計** - localStorage（キー `shogi_game_history_v2`、最大 100 件）、勝率・詰み/投了の件数・平均手数・平均対局時間、1 ページ 10 件、1 件削除と全削除（確認ダイアログ付き）
+- ✅ **ダークモード** - OS の設定に従って自動で切り替え
+- ✅ **キーボード** - Esc で選択解除、ダイアログは Enter/Esc と Tab のフォーカス循環に対応（Ctrl+R の独自リセットは廃止）
+- ✅ **アクセシビリティ** - 盤のマスは「７六 先手の歩」のように読み上げられるボタン、ダイアログは `role="dialog"`
 
 ## 🏗️ アーキテクチャ
 
-### コンポーネント構成
+### ディレクトリ構成
 ```
 frontend/src/
-├── components/
-│   ├── ShogiBoard.vue          # メインゲーム盤面
-│   ├── ShogiPiece.vue          # 個別駒表示
-│   ├── CapturedPieces.vue      # 持ち駒表示
-│   ├── GameTimer.vue           # 時間計測
-│   ├── GameHistory.vue         # 対局履歴
-│   ├── MoveHistory.vue         # 手順表示
-│   ├── GameStartDialog.vue     # 対戦開始ダイアログ
-│   ├── PromotionDialog.vue     # 成り選択ダイアログ
-│   ├── ResetButton.vue         # リセットボタン
-│   └── ResignButton.vue        # 投了ボタン
-├── utils/
-│   ├── boardUtils.ts           # 盤面管理
-│   ├── initialBoard.ts         # 初期配置
-│   ├── moveValidation.ts       # 移動検証
-│   ├── checkDetection.ts       # 王手・詰み判定
-│   ├── capturedPieces.ts       # 持ち駒管理
-│   ├── promotion.ts            # 成り処理
-│   └── gameStorage.ts          # 履歴保存
-└── types/
-    └── shogi.ts                # 型定義
+├── domain/                 # UI に依存しない純粋関数（イミュータブル）
+│   ├── types.ts            # 共有の型（設計上の契約）
+│   ├── pieces.ts           # 駒の字・名前
+│   ├── board.ts            # 初期配置・座標
+│   ├── movement.ts         # 駒の利き
+│   ├── promotion.ts        # 成りの判定
+│   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
+│   ├── kifu.ts             # 棋譜の表記・強制成りの通知文
+│   ├── game.ts             # 対局の進行（useReducer 用 reducer）
+│   ├── format.ts           # 時間・日付の書式
+│   └── history.ts          # 対局履歴の保存と統計
+├── hooks/
+│   ├── useGameClock.ts     # 対局時計
+│   └── useGameHistory.ts   # 対局履歴の状態
+├── components/             # 部品ごとに .tsx / .css / .test.tsx
+│   ├── Board, BoardCell, Piece, Komadai, PlayerPlate
+│   ├── AppHeader, TurnIndicator, Button
+│   ├── Dialog, ConfirmDialog, GameStartDialog, PromotionDialog, GameResultDialog, NoticeToast
+│   └── KifuPanel, MoveList, HistoryPanel
+├── styles/
+│   ├── tokens.css          # design/shogi.pen の変数を CSS 変数にしたもの（ライト／ダーク）
+│   └── global.css
+├── test/                   # テスト設定と盤面ヘルパー
+├── App.tsx                 # 画面の組み立て
+└── main.tsx
 ```
 
 ### Docker構成
 ```yaml
 services:
   frontend:
-    - Vue.js 3 + TypeScript
-    - Vite開発サーバー
+    - Node.js 26.15.0（node:26.15.0-alpine）
+    - Vite 開発サーバー（ポート 8080）
     - Nginx（プロダクション）
-    - ポート: 8080
 ```
 
 ## 🚀 クイックスタート
@@ -88,42 +87,42 @@ git clone https://github.com/motowo/simple_shogi.git
 cd simple_shogi
 
 # Docker環境を起動
-docker-compose up -d
+docker compose up -d --build
 
 # ブラウザで http://localhost:8080 を開く
 ```
 
 ### 開発コマンド
 ```bash
-# 開発サーバー起動
-docker-compose exec frontend npm run dev
-
 # テスト実行
-docker-compose exec frontend npm run test
+docker compose exec frontend npm run test
+
+# 型チェック
+docker compose exec frontend npm run type-check
 
 # コード品質チェック
-docker-compose exec frontend npm run lint
+docker compose exec frontend npm run lint
 
 # コード整形
-docker-compose exec frontend npm run format
+docker compose exec frontend npm run format
 
 # プロダクションビルド
-docker-compose exec frontend npm run build
+docker compose exec frontend npm run build
 ```
 
 ## 🧪 テスト・品質管理
 
-### テストカバレッジ
-- **18のテストファイル** - 全主要機能をカバー
-- **コンポーネントテスト** - 11のVueコンポーネントテスト
-- **ユニットテスト** - 7のユーティリティ関数テスト
-- **統合テスト** - ゲームフロー全体のテスト
+### テスト
+- **29 のテストファイル、718 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **ドメイン** - 駒の動き・成り・合法手・駒打ち・詰み・打ち歩詰め・棋譜・対局進行・履歴・書式
+- **フック** - 対局時計（fake timers）・対局履歴
+- **コンポーネント** - 各部品の表示・操作・アクセシブルな名前
+- **統合テスト** - 対局開始から投了・リセット・駒打ち・強制成り・詰み・履歴の削除まで
 
 ### 品質管理ツール
-- **ESLint** - コード品質とベストプラクティス
-- **Prettier** - 自動コード整形
-- **TypeScript** - 型安全性とコンパイル時エラー検出
-- **Vitest** - 高速テスト実行とカバレッジ
+- **ESLint 10**（flat config）+ typescript-eslint + react-hooks
+- **Prettier 3** - 自動コード整形
+- **TypeScript 6** - strict モード（typescript-eslint の対応範囲に合わせて 7.x ではなく 6.0 系を採用）
 
 ## 📋 開発フロー
 
@@ -235,16 +234,15 @@ git push -u origin feature/新機能名
 
 | 項目 | 技術・ツール |
 |------|-------------|
-| **フロントエンド** | Vue.js 3 + TypeScript + Composition API |
-| **ビルドツール** | Vite + TypeScript |
-| **テスト** | Vitest + Vue Test Utils |
-| **コード品質** | ESLint + Prettier |
-| **スタイル** | Scoped CSS + CSS Variables |
-| **型システム** | TypeScript Strict Mode |
-| **状態管理** | Composition API + Reactive |
+| **フロントエンド** | React 19.3 + TypeScript 6.0 |
+| **ビルドツール** | Vite 8.4 + @vitejs/plugin-react 6.3 |
+| **テスト** | Vitest 5.1 + jsdom + Testing Library |
+| **コード品質** | ESLint 10 + Prettier 3 |
+| **スタイル** | コンポーネントごとの CSS + CSS 変数（デザイントークン） |
+| **状態管理** | useReducer（純粋関数の reducer）+ カスタムフック |
 | **データ永続化** | LocalStorage |
+| **ランタイム** | Node.js 26.15.0 |
 | **インフラ** | Docker + Docker Compose |
-| **デプロイ** | GitHub Pages対応 |
 
 ## 🤝 コントリビューション
 

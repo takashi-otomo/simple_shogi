@@ -1,0 +1,50 @@
+.board {
+  display: grid;
+  grid-template-areas:
+    'files .'
+    'grid ranks';
+  grid-template-columns: auto 20px;
+  column-gap: 4px;
+  row-gap: 4px;
+  width: max-content;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.board__files {
+  grid-area: files;
+  display: flex;
+  justify-content: space-around;
+}
+
+.board__ranks {
+  grid-area: ranks;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.board__grid {
+  grid-area: grid;
+  border: 2px solid var(--kaya-line);
+  border-radius: var(--r-board);
+  background: var(--kaya);
+}
+
+.board__row {
+  display: flex;
+}
+
+.board__cell {
+  border-right: 1px solid var(--kaya-line);
+  border-bottom: 1px solid var(--kaya-line);
+}
+
+.board__cell:last-child {
+  border-right: 0;
+}
+
+.board__row:last-child .board__cell {
+  border-bottom: 0;
+}
