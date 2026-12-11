@@ -8,6 +8,8 @@ on:
 
 jobs:
   test:
+    # Update Guide（github-actions[bot]）が画像だけをコミットしたときは動かさない（2 重起動の防止）
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
 
     steps:
@@ -41,6 +43,8 @@ jobs:
       run: npm run build
 
   e2e:
+    # Update Guide（github-actions[bot]）が画像だけをコミットしたときは動かさない（2 重起動の防止）
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
 
     steps:
@@ -86,6 +90,8 @@ jobs:
         retention-days: 7
 
   docker:
+    # Update Guide（github-actions[bot]）が画像だけをコミットしたときは動かさない（2 重起動の防止）
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     
     steps:

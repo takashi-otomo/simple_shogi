@@ -18,8 +18,11 @@ permissions:
 
 jobs:
   update-guide:
-    # fork からの PR は GITHUB_TOKEN が読み取り専用になり push できないため対象外
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # fork からの PR は GITHUB_TOKEN が読み取り専用になり push できないため対象外。
+    # このワークフロー自身（github-actions[bot]）のコミットでは動かさない（2 重起動の防止）
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     env:
       # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
@@ -82,6 +85,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "ガイドに差分はありませんでした。"
           else
-            git commit -m "docs: 遊び方ガイドのスクリーンショットを更新"
+            # [skip ci]: このコミットで CI や Update Guide を再び起動しない
+            git commit -m "docs: 遊び方ガイドのスクリーンショットを更新 [skip ci]"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
