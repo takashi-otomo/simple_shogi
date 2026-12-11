@@ -11,6 +11,7 @@ import {
   isCheckmate,
   isInCheck
 } from './rules'
+import { revertMove } from './undo'
 import type {
   ForcedPromotionNotice,
   GameAction,
@@ -139,6 +140,26 @@ function selectHand(state: GameState, pieceType: HandPieceType): GameState {
   }
 }
 
+/** 待ったができるか（対局中で 1 手以上指していて、成りの確認待ちでない） */
+export function canUndo(state: GameState): boolean {
+  return state.status === 'playing' && state.kifu.length > 0 && state.pendingPromotion === null
+}
+
+/** 直前の 1 手を取り消す */
+function undo(state: GameState): GameState {
+  const last = state.kifu.at(-1)
+  if (!last || !canUndo(state)) return state
+  const position = revertMove(state.position, last.move)
+  return {
+    ...clearSelection(state),
+    position,
+    inCheck: isInCheck(position.board, position.turn),
+    kifu: state.kifu.slice(0, -1),
+    positionHistory: state.positionHistory.slice(0, -1),
+    notice: null
+  }
+}
+
 export function gameReducer(state: GameState, action: GameAction): GameState {
   const playing = state.status === 'playing'
   const choosing = state.pendingPromotion !== null
@@ -168,6 +189,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       }
     case 'RESET':
       return createInitialGameState()
+    case 'UNDO':
+      return undo(state)
     case 'DISMISS_NOTICE':
       return { ...state, notice: null }
   }

@@ -1,5 +1,5 @@
 /**
- * 対局の流れの E2E テスト。開始から指し手、成り、王手、終局、リセット、時計、ダイアログ操作まで。
+ * 対局の流れの E2E テスト。開始から指し手、成り、王手、終局、待った、やり直し、時計、ダイアログ操作まで。
  * 期待値は docs/feature-spec.md と docs/react-design.md の仕様に合わせる。
  */
 import { expect, test, type Locator, type Page } from '@playwright/test'
@@ -17,7 +17,7 @@ const plate = (page: Page, mark: '▲ 先手' | '△ 後手'): Locator =>
 
 const startDialog = (page: Page): Locator => dialogOf(page, '対局を始めますか？')
 const promotionDialog = (page: Page): Locator => dialogOf(page, '成りますか？')
-const resetDialog = (page: Page): Locator => dialogOf(page, '局面をリセットしますか？')
+const resetDialog = (page: Page): Locator => dialogOf(page, '初めからやり直しますか？')
 
 /** 期待するマスの一覧を hintedSquares と同じ順に並べる */
 const squares = (...names: string[]): string[] => [...names].sort()
@@ -469,11 +469,89 @@ test.describe('投了', () => {
   }
 })
 
-test.describe('局面リセット', () => {
+test.describe('待った', () => {
+  const undo = (page: Page): Locator => headerButton(page, '待った')
+
+  test('対局前と、1 手も指していないときは無効', async ({ page }) => {
+    await openFresh(page)
+    await dialogButton(startDialog(page), 'キャンセル').click()
+    await expect(undo(page)).toBeDisabled()
+    await headerButton(page, '対局を始める').click()
+    await expect(undo(page)).toBeDisabled()
+  })
+
+  test('1 手戻すと、確認なしで指す前の局面と手番に戻る', async ({ page }) => {
+    await openAndStart(page)
+    await move(page, '７七', '７六')
+    await undo(page).click()
+
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expectInitialBoard(page)
+    await expect(page.getByRole('region', { name: '棋譜' })).toContainText('0手')
+    await expect(turnStatus(page)).toContainText('先手の番です')
+    await expect(turnStatus(page)).toContainText('1手目')
+    await expect(undo(page)).toBeDisabled()
+  })
+
+  test('駒を取った手を戻すと、駒台の駒が消えて取られた駒が盤に戻る', async ({ page }) => {
+    await openAndStart(page)
+    await openBishopLines(page)
+    await move(page, '８八', '２二', true)
+    await move(page, '３一', '２二')
+    await undo(page).click()
+
+    await expect(hand(page, 'gote', '角')).toHaveCount(0)
+    await expect(cell(page, '２二')).toHaveAccessibleName('２二 先手の馬')
+    await expect(cell(page, '３一')).toHaveAccessibleName('３一 後手の銀')
+    await expect(hand(page, 'sente', '角')).toHaveAccessibleName('角 1枚')
+    await expect(turnStatus(page)).toContainText('後手の番です')
+  })
+
+  test('続けて 2 回押すと 2 手戻る', async ({ page }) => {
+    await openAndStart(page)
+    await openBishopLines(page)
+    await move(page, '２七', '２六')
+    await undo(page).click()
+    await undo(page).click()
+
+    expect(await kifu(page)).toEqual(['▲７六歩'])
+    await expect(cell(page, '３三')).toHaveAccessibleName('３三 後手の歩')
+    await expect(cell(page, '２七')).toHaveAccessibleName('２七 先手の歩')
+    await expect(turnStatus(page)).toContainText('後手の番です')
+  })
+
+  test('成った手を戻すと、駒は成る前に戻る', async ({ page }) => {
+    await openAndStart(page)
+    await openBishopLines(page)
+    await move(page, '８八', '２二', true)
+    await undo(page).click()
+
+    await expect(cell(page, '８八')).toHaveAccessibleName('８八 先手の角')
+    await expect(cell(page, '２二')).toHaveAccessibleName('２二 後手の角')
+    await expect(page.getByText('持ち駒はありません')).toHaveCount(2)
+    expect(await kifu(page)).toEqual(['▲７六歩', '△３四歩'])
+
+    // 戻した後は、あらためて成らない手を指せる
+    await move(page, '８八', '２二', false)
+    expect((await kifu(page)).at(-1)).toBe('▲２二角不成')
+  })
+
+  test('終局後は無効', async ({ page }) => {
+    await openAndStart(page)
+    await move(page, '７七', '７六')
+    await expect(undo(page)).toBeEnabled()
+    await headerButton(page, '投了').click()
+    await dialogButton(dialogOf(page, '後手が投了しますか？'), '投了する').click()
+    await dialogButton(dialogOf(page, '先手の勝ち'), '盤面を見る').click()
+    await expect(undo(page)).toBeDisabled()
+  })
+})
+
+test.describe('初めからやり直す', () => {
   test.beforeEach(async ({ page }) => {
     await openAndStart(page)
     await move(page, '７七', '７六')
-    await headerButton(page, '局面リセット').click()
+    await headerButton(page, '初めからやり直す').click()
   })
 
   test('確認ダイアログでキャンセルすると局面が残る', async ({ page }) => {
@@ -490,7 +568,7 @@ test.describe('局面リセット', () => {
   })
 
   test('実行すると初期局面・棋譜なし・開始ダイアログになる', async ({ page }) => {
-    await dialogButton(resetDialog(page), 'リセットする').click()
+    await dialogButton(resetDialog(page), 'やり直す').click()
     await expect(resetDialog(page)).toBeHidden()
     await expect(startDialog(page)).toBeVisible()
     await expectInitialBoard(page)
@@ -536,6 +614,20 @@ test.describe('対局時計', () => {
     await expect(sente).toContainText('この手 0:00')
   })
 
+  test('待ったすると手番が戻り、「この手」は 0 から数え直す', async ({ page }) => {
+    const sente = plate(page, '▲ 先手')
+    await page.clock.runFor(10_000)
+    await move(page, '７七', '７六')
+    await page.clock.runFor(7_000)
+    await headerButton(page, '待った').click()
+
+    await expect(sente).toContainText('この手 0:00')
+    await expect(plate(page, '△ 後手').locator('.player-plate__total')).toHaveText('0:07')
+    await page.clock.runFor(3_000)
+    await expect(sente).toContainText('この手 0:03')
+    await expect(headerTime(page)).toHaveText('0:20')
+  })
+
   test('終局すると時計が止まり、結果に使用時間が出る', async ({ page }) => {
     await page.clock.runFor(10_000)
     await move(page, '７七', '７六')
@@ -554,11 +646,11 @@ test.describe('対局時計', () => {
     await expect(page.locator('.player-plate__think')).toHaveCount(0)
   })
 
-  test('リセットすると時計が 0 に戻って止まる', async ({ page }) => {
+  test('やり直すと時計が 0 に戻って止まる', async ({ page }) => {
     await page.clock.runFor(10_000)
     await move(page, '７七', '７六')
-    await headerButton(page, '局面リセット').click()
-    await dialogButton(resetDialog(page), 'リセットする').click()
+    await headerButton(page, '初めからやり直す').click()
+    await dialogButton(resetDialog(page), 'やり直す').click()
     await page.clock.runFor(30_000)
     await expect(headerTime(page)).toHaveText('0:00')
     await expect(page.locator('.player-plate__total')).toHaveText(['0:00', '0:00'])
@@ -589,7 +681,7 @@ test.describe('ダイアログのフォーカス', () => {
     await expectTrappedIn(page, startDialog(page), ['キャンセル', '対局を始める'])
   })
 
-  test('投了と局面リセットの確認ダイアログ', async ({ page }) => {
+  test('投了と「初めからやり直す」の確認ダイアログ', async ({ page }) => {
     await openAndStart(page)
     await headerButton(page, '投了').click()
     await expectTrappedIn(page, dialogOf(page, '先手が投了しますか？'), [
@@ -598,8 +690,8 @@ test.describe('ダイアログのフォーカス', () => {
     ])
     await page.keyboard.press('Escape')
 
-    await headerButton(page, '局面リセット').click()
-    await expectTrappedIn(page, resetDialog(page), ['キャンセル', 'リセットする'])
+    await headerButton(page, '初めからやり直す').click()
+    await expectTrappedIn(page, resetDialog(page), ['キャンセル', 'やり直す'])
   })
 
   test('成りの確認ダイアログ', async ({ page }) => {
@@ -619,7 +711,7 @@ test.describe('ダイアログのフォーカス', () => {
 
   test('確認ダイアログを閉じると、開く前のボタンにフォーカスが戻る', async ({ page }) => {
     await openAndStart(page)
-    const reset = headerButton(page, '局面リセット')
+    const reset = headerButton(page, '初めからやり直す')
     await reset.focus()
     await page.keyboard.press('Enter')
     await expect(resetDialog(page)).toBeVisible()

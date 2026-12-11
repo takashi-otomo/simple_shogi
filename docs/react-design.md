@@ -262,7 +262,7 @@ export function useGameHistory(storage?: Storage): {
 |---|---|---|
 | `Button` | `kind?: 'primary' \| 'secondary' \| 'danger' \| 'danger-outline' \| 'quiet' \| 'danger-quiet'`（既定 secondary）、`size?: 'md' \| 'sm'`（既定 md）＋ `<button>` の属性 | `type="button"` 既定。`data-kind`・`data-size` 属性。履歴タブの「統計を隠す」「履歴をすべて削除」は sm |
 | `TurnIndicator` | `state: 'idle' \| 'turn' \| 'check' \| 'finished'`、`label`、`detail: string \| null` | `role="status"`。label と（あれば）detail を表示。`data-state` |
-| `AppHeader` | `status: GameStatus`、`turn: { state, label, detail }`、`elapsedSeconds`、`onStart`、`onResign`、`onReset` | ブランド「シンプル将棋」、`TurnIndicator`、経過時間 `formatClock`、ボタン: `idle` は「対局を始める」、`finished` は「新しい対局を始める」（primary、playing では出さない）／「投了」（danger-outline、playing 以外は disabled）／「局面リセット」（secondary、常に有効） |
+| `AppHeader` | `status: GameStatus`、`turn: { state, label, detail }`、`elapsedSeconds`、`onStart`、`onResign`、`onReset`、`canUndo: boolean`、`onUndo` | ブランド「シンプル将棋」、`TurnIndicator`、経過時間 `formatClock`、ボタン: `idle` は「対局を始める」、`finished` は「新しい対局を始める」（primary、playing では出さない）／「待った」（secondary、`canUndo` が false なら disabled）／「投了」（danger-outline、playing 以外は disabled）／「初めからやり直す」（secondary、常に有効）／「遊び方」（quiet） |
 | `Dialog` | `open`、`title`、`message?`、`children?`、`actions: ReactNode`、`onClose?()`、`initialFocus?: 'first' \| 'last'`（既定 last） | open のときだけ描画。`role="dialog"`、`aria-modal="true"`、`aria-labelledby` で title。Esc で `onClose`。開いたら actions 内のボタンにフォーカスし、Tab/Shift+Tab はダイアログ内を循環。背景（scrim）クリックでは閉じない |
 | `ConfirmDialog` | `open`、`title`、`message`、`confirmLabel`、`cancelLabel?`（既定「キャンセル」）、`danger?`、`onConfirm`、`onCancel` | `Dialog` を使う。確定ボタンは danger なら kind=danger、それ以外は primary。Esc は onCancel |
 | `GameStartDialog` | `open`、`onStart`、`onCancel` | タイトル「対局を始めますか？」、本文「先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。」、説明 3 行（「▲ 先手」「手前側。最初に指します」／「△ 後手」「奥側」／「時間」「持ち時間はなく、使った時間を記録します」）、ボタン「キャンセル」「対局を始める」。Enter で開始、Esc でキャンセル |
@@ -284,7 +284,8 @@ export function useGameHistory(storage?: Storage): {
 
 - 起動直後は `GameStartDialog` を開く。「キャンセル」で閉じ、ヘッダーの「対局を始める」で `START`（ダイアログは出さない）。
 - 「投了」→ `ConfirmDialog`（タイトル「{手番}が投了しますか？」、本文「投了すると{相手}の勝ちで対局が終わり、結果が対局履歴に保存されます。」、「対局を続ける」「投了する」danger）→ `RESIGN`。
-- 「局面リセット」→ `ConfirmDialog`（「局面をリセットしますか？」、「いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。」、「キャンセル」「リセットする」danger）→ `RESET` して `GameStartDialog` を開く。
+- 「初めからやり直す」→ `ConfirmDialog`（「初めからやり直しますか？」、「いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。」、「キャンセル」「やり直す」danger）→ `RESET` して `GameStartDialog` を開く。
+- 「待った」→ 確認なしで `UNDO`（`gameReducer` が直前の 1 手を取り消す。有効かどうかは `canUndo(state)`）。
 - `finished` になったら 1 回だけ `GameRecord` を保存し、`GameResultDialog` を開く。「盤面を見る」で閉じる。ダイアログとヘッダーの「新しい対局を始める」は `RESET` して `GameStartDialog` を開く。
 - 成り選択待ちなら `PromotionDialog`。`notice` があれば `NoticeToast`（`forcedPromotionMessage`）。
 - 配置: 左の列に後手の `PlayerPlate`・駒台・`RecordPanel`「対局履歴」、中央に盤、右の列に `RecordPanel`「棋譜」・先手の駒台・`PlayerPlate`。左右の列は同じ幅（360px）で盤を画面の中央に置き、1100px 未満では 1 列にする。盤のマスは CSS 変数 `--cell-w`／`--cell-h` で画面幅に合わせて縮める。盤の `checkSquare` は手番側が王手されているとき、その王のマス。

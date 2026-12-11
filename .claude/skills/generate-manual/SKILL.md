@@ -49,7 +49,19 @@ description: >
    `npm run guide:markdown` を、同じ `guide` サービスで実行します。
    frontend サービスは `./frontend` しかマウントしないため、`docs/manual/` へは書き出せません。
 
-6. テストと型チェックを実行する。
+6. コミットする画像を選ぶ。
+
+   | 画像 | 扱い |
+   |---|---|
+   | 新しく足した画像（`git status` で `??` と出るもの） | 手元で撮ったものをコミットする |
+   | 既存の画像の差し替え・`docs/manual/README.md` | コミットしない（`git checkout -- frontend/public/guide/images docs/manual` で戻す） |
+
+   新しい画像がないと、PR を作った直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。
+   さらに `Update Guide` のコミットには `[skip ci]` が付くため、画像がそろった状態で CI が動き直すこともありません。
+   既存の画像は、手元と CI で文字の描画がわずかに違うため、CI の `Update Guide` に撮り直しを任せます。
+   新しく足した画像も、CI の環境で撮った版との差が大きければ、`Update Guide` が差し替えます。
+
+7. テストと型チェックを実行する。
 
    ```bash
    docker-compose exec -T frontend npm run test

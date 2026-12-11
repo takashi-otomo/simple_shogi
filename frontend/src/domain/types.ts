@@ -133,6 +133,8 @@ export type GameAction =
   | { type: 'CHOOSE_PROMOTION'; promote: boolean }
   | { type: 'RESIGN' }
   | { type: 'RESET' }
+  /** 待った: 直前の 1 手を取り消す（対局中で 1 手以上指しているときだけ有効） */
+  | { type: 'UNDO' }
   | { type: 'DISMISS_NOTICE' }
 
 /** 対局履歴の 1 件（localStorage に保存） */

@@ -42,10 +42,18 @@ jobs:
       working-directory: ./frontend
       run: npm run build
 
-  e2e:
+  e2e-shard:
     # Update Guide（github-actions[bot]）が画像だけをコミットしたときは動かさない（2 重起動の防止）
     if: github.actor != 'github-actions[bot]'
+    name: e2e (${{ matrix.browser }} ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # 1 つ失敗しても残りは最後まで実行し、失敗をまとめて把握できるようにする
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
 
     steps:
     - uses: actions/checkout@v7
@@ -57,11 +65,12 @@ jobs:
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
-    - name: Install dependencies and browsers
+    - name: Install dependencies and browser
       working-directory: ./frontend
+      # このジョブで使うブラウザだけを入れる
       run: |
         npm ci
-        npx playwright install --with-deps chromium firefox webkit
+        npx playwright install --with-deps ${{ matrix.browser }}
 
     - name: Build and start preview server
       working-directory: ./frontend
@@ -78,19 +87,30 @@ jobs:
         cat /tmp/preview.log
         exit 1
 
-    - name: Run E2E tests (Chromium / Firefox / WebKit)
+    - name: Run E2E tests (${{ matrix.browser }} ${{ matrix.shard }}/3)
       working-directory: ./frontend
       env:
         BASE_URL: http://localhost:8080
-      run: npm run test:e2e
+      run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/3
 
     - name: Upload Playwright report
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: playwright-report
+        name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
         path: frontend/playwright-report
         retention-days: 7
+
+  e2e:
+    # 分割したジョブの結果を 1 つにまとめる（必須チェックに指定する名前を変えないため）
+    if: always() && github.actor != 'github-actions[bot]'
+    needs: e2e-shard
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check E2E results
+      run: |
+        echo "e2e-shard: ${{ needs.e2e-shard.result }}"
+        test "${{ needs.e2e-shard.result }}" = "success"
 
   docker:
     # Update Guide（github-actions[bot]）が画像だけをコミットしたときは動かさない（2 重起動の防止）

@@ -359,16 +359,102 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 
-  describe('局面リセット', () => {
-    it('確認してリセットすると初期配置と空の棋譜に戻り、開始ダイアログが開く', async () => {
+  describe('待った', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('1手指して「待った」を押すと、確認なしで初期局面・棋譜0手・先手の番に戻る', async () => {
+      const user = await startGame()
+      await play(user, '７七 先手の歩', '７六')
+
+      await user.click(button('待った'))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expectInitialPosition()
+      expect(screen.queryByRole('list', { name: '棋譜' })).not.toBeInTheDocument()
+      expect(screen.getByRole('region', { name: '棋譜' })).toHaveTextContent('0手')
+      expect(turnStatus()).toHaveTextContent('先手の番です')
+      expect(turnStatus()).toHaveTextContent('1手目')
+      expect(button('待った')).toBeDisabled()
+    })
+
+    it('駒を取った手を待ったすると、駒台の駒が消えて取られた駒が盤に戻る', async () => {
+      const user = await startGame()
+      await playOpening(user)
+      await play(user, '８八 先手の角', '２二 後手の角')
+      await clickInDialog(user, '成りますか？', '成る')
+      expect(komadai('先手の持ち駒')).not.toHaveTextContent('持ち駒はありません')
+
+      await user.click(button('待った'))
+
+      expect(komadai('先手の持ち駒')).toHaveTextContent('持ち駒はありません')
+      expect(cell('８八 先手の角')).toBeInTheDocument()
+      expect(cell('２二 後手の角')).toBeInTheDocument()
+      expect(kifuRows()).toHaveLength(2)
+      expect(turnStatus()).toHaveTextContent('先手の番です')
+      expect(turnStatus()).toHaveTextContent('3手目')
+    })
+
+    it('開始前と、1手も指していない対局中は無効', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      expect(button('待った')).toBeDisabled()
+
+      await user.click(button('対局を始める'))
+      expect(button('待った')).toBeDisabled()
+
+      await play(user, '７七 先手の歩', '７六')
+      expect(button('待った')).toBeEnabled()
+    })
+
+    it('終局後は無効', async () => {
       const user = await startGame()
       await playOpening(user)
 
-      await user.click(button('局面リセット'))
-      await clickInDialog(user, '局面をリセットしますか？', 'リセットする')
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      await clickInDialog(user, '後手の勝ち', '盤面を見る')
+
+      expect(button('待った')).toBeDisabled()
+    })
+
+    it('待ったの後も時計は止まらず、戻った手番の「この手」は0から数え直す', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      const { container } = render(<App />)
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      const sente = () => container.querySelector('.app__side--sente .player-plate')
+
+      act(() => {
+        vi.advanceTimersByTime(65_000)
+      })
+      await play(user, '７七 先手の歩', '７六')
+      act(() => {
+        vi.advanceTimersByTime(7000)
+      })
+      await user.click(button('待った'))
+
+      expect(sente()).toHaveTextContent('この手 0:00')
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      // 表示の更新は開始時刻から 1 秒ごとなので、切り捨てで 1 秒遅れて見えることがある
+      expect(sente()).toHaveTextContent(/この手 0:0[23]/)
+    })
+  })
+
+  describe('初めからやり直す', () => {
+    it('確認してやり直すと初期配置と空の棋譜に戻り、開始ダイアログが開く', async () => {
+      const user = await startGame()
+      await playOpening(user)
+
+      await user.click(button('初めからやり直す'))
+      await clickInDialog(user, '初めからやり直しますか？', 'やり直す')
 
       expect(dialog('対局を始めますか？')).toBeInTheDocument()
-      expect(queryDialog('局面をリセットしますか？')).not.toBeInTheDocument()
+      expect(queryDialog('初めからやり直しますか？')).not.toBeInTheDocument()
       expectInitialPosition()
       expect(screen.queryByRole('list', { name: '棋譜' })).not.toBeInTheDocument()
       expect(screen.getByText('まだ一手も指していません')).toBeInTheDocument()
