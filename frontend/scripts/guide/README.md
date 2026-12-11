@@ -15,7 +15,7 @@
 | `src/guide/scenarios.ts`             | `?scenario=<名前>` で再現する画面の状態                     |
 | `src/guide/markdown.ts`              | Markdown への変換                                           |
 | `scripts/guide/capture.ts`           | Playwright で撮影する                                       |
-| `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する                                |
+| `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ） |
 | `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                          |
 
 撮影の条件は固定しています。画面サイズは `GUIDE_VIEWPORT`、時刻は 2026-12-10 21:00（日本時間）、
@@ -55,3 +55,9 @@ Playwright のバージョンを上げるときは、`package.json` の `playwri
 - 画像はフォントの描画に影響されるため、手元（Docker）と CI で差分が出ることがあります。
   既存の画像は CI に撮り直しを任せ、手元で撮った版はコミットしません。新しく足した画像だけは、
   PR を作った直後の CI（ガイドの E2E）が通るように、手元で撮った版をコミットします。
+
+## スクロールする欄の中の要素
+
+- 注釈の対象が一部でも見えていれば、撮影前にスクロールしない。見えていない対象だけを画面に出す。
+  長い一覧を出そうとしてスクロールすると、同じ欄の上にある別の対象（統計など）が画面の外に出てしまうため。
+- 赤枠は、スクロールする欄と画面からはみ出した部分を除いた、実際に見えている範囲に付ける。
