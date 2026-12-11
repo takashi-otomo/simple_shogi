@@ -1,0 +1,317 @@
+/**
+ * 表示・レイアウトと、エラー・通信・キーボード操作・アクセシビリティの E2E テスト。
+ */
+import { expect, test, type Page } from '@playwright/test'
+import { cell, drop, hand, kifu, move, startGame } from './helpers'
+
+const VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 }
+]
+
+/** 横スクロール、盤のマス、駒のはみ出しをまとめて確かめる */
+async function expectNoOverflow(page: Page): Promise<void> {
+  const result = await page.evaluate(() => {
+    const root = document.documentElement
+    const EPSILON = 0.5
+    const inside = (inner: DOMRect, outer: DOMRect) =>
+      inner.left >= outer.left - EPSILON &&
+      inner.right <= outer.right + EPSILON &&
+      inner.top >= outer.top - EPSILON &&
+      inner.bottom <= outer.bottom + EPSILON
+    const grid = document.querySelector('.board__grid')!.getBoundingClientRect()
+    const cells = [...document.querySelectorAll('.board__grid .board-cell')]
+    return {
+      scrollOverflow: Math.max(0, root.scrollWidth - root.clientWidth),
+      cells: cells.length,
+      cellsOutside: cells
+        .filter((c) => {
+          const rect = c.getBoundingClientRect()
+          return !inside(rect, grid) || rect.left < 0 || rect.right > root.clientWidth
+        })
+        .map((c) => c.getAttribute('aria-label')),
+      piecesOutside: cells
+        .filter((c) => {
+          const piece = c.querySelector('.piece')
+          return piece && !inside(piece.getBoundingClientRect(), c.getBoundingClientRect())
+        })
+        .map((c) => c.getAttribute('aria-label'))
+    }
+  })
+  expect(result).toEqual({ scrollOverflow: 0, cells: 81, cellsOutside: [], piecesOutside: [] })
+}
+
+test.describe('画面幅ごとの表示', () => {
+  for (const viewport of VIEWPORTS) {
+    test.describe(`${viewport.width}×${viewport.height}`, () => {
+      test.use({ viewport })
+
+      test('対局前（開始ダイアログを閉じた後）にはみ出しがない', async ({ page }) => {
+        await page.goto('/')
+        await page.getByRole('dialog').getByRole('button', { name: 'キャンセル' }).click()
+        await expectNoOverflow(page)
+      })
+
+      test('対局開始直後にはみ出しがない', async ({ page }) => {
+        await page.goto('/')
+        await startGame(page)
+        await expectNoOverflow(page)
+      })
+
+      test('持ち駒と履歴があってもはみ出しがない', async ({ page }) => {
+        await page.goto('/?scenario=history')
+        await page.goto('/?scenario=drop')
+        await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
+        await expectNoOverflow(page)
+      })
+
+      test('終局後の盤面でもはみ出しがない', async ({ page }) => {
+        await page.goto('/?scenario=checkmate')
+        await page.getByRole('button', { name: '盤面を見る' }).click()
+        await expectNoOverflow(page)
+      })
+
+      test('ダイアログと遊び方が画面内に収まる', async ({ page }) => {
+        await page.goto('/')
+        const fits = async (name: string) => {
+          const box = (await page.getByRole('dialog', { name }).boundingBox())!
+          expect(box.x).toBeGreaterThanOrEqual(0)
+          expect(box.y).toBeGreaterThanOrEqual(0)
+          expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+          expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+        }
+        await fits('対局を始めますか？')
+        await startGame(page)
+        await page.getByRole('button', { name: '遊び方' }).click()
+        await fits('遊び方')
+        await expect(page.getByRole('button', { name: '閉じる' })).toBeInViewport({ ratio: 1 })
+        const bodyOverflow = await page
+          .locator('.guide__body')
+          .evaluate((el) => el.scrollWidth - el.clientWidth)
+        expect(bodyOverflow).toBeLessThanOrEqual(0)
+      })
+    })
+  }
+})
+
+test.describe('盤の配置', () => {
+  for (const width of [1440, 1920]) {
+    test(`幅 ${width} で盤の中心が画面の中心にある`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      await startGame(page)
+      const offset = await page.locator('.board__grid').evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return rect.left + rect.width / 2 - document.documentElement.clientWidth / 2
+      })
+      expect(Math.abs(offset)).toBeLessThanOrEqual(2)
+    })
+  }
+
+  /** 画面の上から順に並ぶはずの部品の位置 */
+  async function boxes(page: Page) {
+    const parts = [
+      page.locator('.app__side--gote .player-plate'),
+      page.getByRole('region', { name: '後手の持ち駒' }),
+      page.locator('.board'),
+      page.getByRole('region', { name: '先手の持ち駒' }),
+      page.locator('.app__side--sente .player-plate'),
+      page.getByRole('region', { name: '棋譜' }),
+      page.getByRole('region', { name: '対局履歴' })
+    ]
+    return Promise.all(parts.map(async (part) => (await part.boundingBox())!))
+  }
+
+  test('1100px 未満では 1 列に並ぶ', async ({ page }) => {
+    await page.setViewportSize({ width: 1099, height: 900 })
+    await page.goto('/')
+    await startGame(page)
+    const list = await boxes(page)
+    for (let i = 1; i < list.length; i++) {
+      expect(list[i].y).toBeGreaterThanOrEqual(list[i - 1].y + list[i - 1].height)
+    }
+    await expectNoOverflow(page)
+  })
+
+  for (const width of [1100, 1280, 1440]) {
+    test(`幅 ${width} では 3 列が重ならずに並ぶ`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      await startGame(page)
+      const [gotePlate, , board, , sentePlate, record, history] = await boxes(page)
+      for (const left of [gotePlate, history]) {
+        expect(left.x + left.width).toBeLessThanOrEqual(board.x)
+      }
+      for (const right of [sentePlate, record]) {
+        expect(right.x).toBeGreaterThanOrEqual(board.x + board.width)
+      }
+      await expectNoOverflow(page)
+    })
+  }
+})
+
+test.describe('テーマ', () => {
+  test('ダークモードでは背景が暗くなり、文字は明るくなる', async ({ page }) => {
+    const brightness = () =>
+      page.evaluate(() => {
+        const mean = (color: string) => {
+          const [r, g, b] = color.match(/[\d.]+/g)!.map(Number)
+          return (r + g + b) / 3
+        }
+        const style = getComputedStyle(document.body)
+        return { background: mean(style.backgroundColor), text: mean(style.color) }
+      })
+
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/')
+    const light = await brightness()
+    expect(light.background).toBeGreaterThan(200)
+    expect(light.text).toBeLessThan(60)
+
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect.poll(async () => (await brightness()).background).toBeLessThan(60)
+    expect((await brightness()).text).toBeGreaterThan(200)
+  })
+})
+
+test.describe('エラーと通信', () => {
+  test('ひと通り操作してもエラーと失敗したリクエストがない', async ({ page }) => {
+    const errors: string[] = []
+    const failed: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    page.on('requestfailed', (request) =>
+      failed.push(`${request.url()} ${request.failure()?.errorText}`)
+    )
+    page.on('response', (response) => {
+      if (response.status() >= 400) failed.push(`${response.url()} ${response.status()}`)
+    })
+    const dialogButton = (name: string) =>
+      page.getByRole('dialog').getByRole('button', { name, exact: true })
+
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await startGame(page)
+    // 成り・持ち駒の打ち込み
+    await move(page, '７七', '７六')
+    await move(page, '３三', '３四')
+    await move(page, '８八', '２二', true)
+    await move(page, '３一', '２二')
+    await drop(page, 'sente', '角', '５五')
+
+    // 遊び方（画像をすべて読み込む）
+    await page.getByRole('button', { name: '遊び方' }).click()
+    for (const image of await page.getByRole('dialog').locator('img').all()) {
+      await image.scrollIntoViewIfNeeded()
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.complete)).toBe(true)
+    }
+    await dialogButton('閉じる').click()
+
+    // 投了・新しい対局・リセット
+    await page.getByRole('button', { name: '投了', exact: true }).click()
+    await dialogButton('対局を続ける').click()
+    await page.getByRole('button', { name: '投了', exact: true }).click()
+    await dialogButton('投了する').click()
+    await dialogButton('盤面を見る').click()
+    await page.getByRole('button', { name: '新しい対局を始める' }).click()
+    await startGame(page)
+    await page.getByRole('button', { name: '局面リセット' }).click()
+    await dialogButton('リセットする').click()
+    await dialogButton('キャンセル').click()
+
+    // 履歴の削除
+    await page.getByRole('button', { name: /の対局を削除$/ }).click()
+    await dialogButton('削除する').click()
+    await expect(page.getByText('まだ対局の記録がありません')).toBeVisible()
+    await page.waitForLoadState('networkidle')
+
+    expect(errors).toEqual([])
+    expect(failed).toEqual([])
+  })
+})
+
+test.describe('キーボード操作', () => {
+  /** 指定した名前の要素にフォーカスが移るまで Tab を押す */
+  async function tabTo(page: Page, label: string, key = 'Tab'): Promise<void> {
+    for (let i = 0; i < 150; i++) {
+      const focused = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+      if (focused === label) return
+      await page.keyboard.press(key)
+    }
+    throw new Error(`Tab で「${label}」に移動できません`)
+  }
+
+  test('Tab と Enter / Space だけで対局を始めて 1 手指せる', async ({ page }) => {
+    await page.goto('/')
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeHidden()
+
+    await tabTo(page, '７七 先手の歩')
+    await page.keyboard.press('Enter')
+    await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
+    await tabTo(page, '７六', 'Shift+Tab')
+    await page.keyboard.press('Space')
+
+    await expect(cell(page, '７六')).toHaveAccessibleName('７六 先手の歩')
+    expect(await kifu(page)).toEqual(['▲７六歩'])
+  })
+
+  test('ダイアログ内で Tab を押してもフォーカスが外へ出ない', async ({ page }) => {
+    await page.goto('/')
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab')
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    }
+  })
+})
+
+test.describe('アクセシビリティ', () => {
+  test('盤の 81 マスはボタンで、重複しない名前を持つ', async ({ page }) => {
+    await page.goto('/')
+    await startGame(page)
+    const grid = page.getByRole('grid', { name: '将棋盤' })
+    await expect(grid.getByRole('button')).toHaveCount(81)
+    const names = await grid
+      .getByRole('button')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''))
+    for (const name of names) {
+      expect(name).toMatch(/^[１-９][一二三四五六七八九]( (先手|後手)の.+)?$/)
+    }
+    expect(new Set(names.map((name) => name.split(' ')[0])).size).toBe(81)
+  })
+
+  test('持ち駒は名前を持つボタンになる', async ({ page }) => {
+    await page.goto('/?scenario=drop')
+    await expect(hand(page, 'sente', '角')).toHaveAccessibleName('角 1枚')
+  })
+
+  const dialogs: [string, string, string?][] = [
+    ['開始', '/', undefined],
+    ['成り', '/?scenario=promotion', undefined],
+    ['結果', '/?scenario=checkmate', undefined],
+    ['投了の確認', '/?scenario=playing', '投了'],
+    ['リセットの確認', '/?scenario=playing', '局面リセット'],
+    ['遊び方', '/?scenario=playing', '遊び方'],
+    ['全削除の確認', '/?scenario=history', '履歴をすべて削除']
+  ]
+
+  for (const [title, path, button] of dialogs) {
+    test(`${title}ダイアログは role=dialog で名前を持つ`, async ({ page }) => {
+      await page.goto(path)
+      if (button) await page.getByRole('button', { name: button, exact: true }).click()
+      const dialog = page.getByRole('dialog')
+      await expect(dialog).toHaveCount(1)
+      await expect(dialog).toHaveAttribute('aria-modal', 'true')
+      await expect(dialog).toHaveAccessibleName(/\S/)
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    })
+  }
+})
