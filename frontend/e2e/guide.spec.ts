@@ -2,6 +2,7 @@
  * 遊び方ガイドと、撮影用シナリオ（?scenario=）の E2E テスト。
  */
 import { expect, test, type Page } from '@playwright/test'
+import { GUIDE } from '../src/guide/content'
 import type { ScenarioName } from '../src/guide/types'
 import { cell, hand, kifu, openFresh, startGame } from './helpers'
 
@@ -140,7 +141,11 @@ test.describe('目次と画像', () => {
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
     const images = guide(page).locator('img')
-    await expect(images).toHaveCount(16)
+    // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
+    const shotCount = GUIDE.sections
+      .flatMap((section) => section.steps)
+      .filter((step) => step.shot).length
+    await expect(images).toHaveCount(shotCount)
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', /\S/)
