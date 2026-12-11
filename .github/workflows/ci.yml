@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '26.15.0'
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
@@ -40,18 +40,63 @@ jobs:
       working-directory: ./frontend
       run: npm run build
 
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '26.15.0'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install dependencies and browsers
+      working-directory: ./frontend
+      run: |
+        npm ci
+        npx playwright install --with-deps chromium firefox webkit
+
+    - name: Build and start preview server
+      working-directory: ./frontend
+      run: |
+        npm run build
+        npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
+        for _ in $(seq 1 60); do
+          curl -fsS http://localhost:8080 > /dev/null 2>&1 && exit 0
+          sleep 1
+        done
+        cat /tmp/preview.log
+        exit 1
+
+    - name: Run E2E tests (Chromium / Firefox / WebKit)
+      working-directory: ./frontend
+      env:
+        BASE_URL: http://localhost:8080
+      run: npm run test:e2e
+
+    - name: Upload Playwright report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: frontend/playwright-report
+        retention-days: 7
+
   docker:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Build Docker image
-      run: docker-compose build
+      run: docker compose build
 
     - name: Test Docker environment
       run: |
-        docker-compose up -d
+        docker compose up -d
         sleep 10
         curl -f http://localhost:8080 || exit 1
-        docker-compose down
+        docker compose down

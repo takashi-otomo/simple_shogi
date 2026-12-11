@@ -98,6 +98,138 @@ describe('不正な要素を含む保存データ', () => {
   })
 })
 
+describe('引き分けと連続王手の千日手の記録', () => {
+  const load = (value: unknown) => {
+    const storage = memoryStorage()
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([value]))
+    return loadHistory(storage)
+  }
+
+  it('千日手の引き分け（winner が null）を読み込む', () => {
+    const draw = record('a', { winner: null, endReason: 'repetition' })
+    expect(load(draw)).toEqual([draw])
+  })
+
+  it('連続王手の千日手（勝者あり）を読み込む', () => {
+    const lost = record('a', { winner: 'gote', endReason: 'perpetualCheck' })
+    expect(load(lost)).toEqual([lost])
+  })
+
+  it('千日手なのに勝者がある記録は捨てる', () => {
+    expect(load(record('a', { winner: 'sente', endReason: 'repetition' }))).toEqual([])
+  })
+
+  it.each(['checkmate', 'resign', 'perpetualCheck'] as const)(
+    '勝者がないのに %s の記録は捨てる',
+    (endReason) => {
+      expect(load(record('a', { winner: null, endReason }))).toEqual([])
+    }
+  )
+})
+
+describe('旧 Vue 版の履歴の引き継ぎ', () => {
+  const LEGACY_KEY = 'shogi_game_history'
+
+  function legacy(id: string, overrides: Record<string, unknown> = {}) {
+    return {
+      id,
+      startTime: '2025-01-02T03:00:00.000Z',
+      endTime: '2025-01-02T03:20:00.000Z',
+      winner: 'gote',
+      gameEndReason: 'resign',
+      totalMoves: 55,
+      senteTotalTime: 400,
+      goteTotalTime: 500,
+      gameElapsedTime: 900,
+      ...overrides
+    }
+  }
+
+  const converted = (id: string): GameRecord => ({
+    id,
+    startedAt: '2025-01-02T03:00:00.000Z',
+    endedAt: '2025-01-02T03:20:00.000Z',
+    winner: 'gote',
+    endReason: 'resign',
+    totalMoves: 55,
+    elapsedSeconds: 900,
+    senteSeconds: 400,
+    goteSeconds: 500
+  })
+
+  function legacyStorage(value: unknown): Storage {
+    const storage = memoryStorage()
+    storage.setItem(LEGACY_KEY, JSON.stringify(value))
+    return storage
+  }
+
+  it('新しい形式に変換して返し、新しいキーに保存する', () => {
+    const storage = legacyStorage([legacy('a'), legacy('b')])
+    const expected = [converted('a'), converted('b')]
+    expect(loadHistory(storage)).toEqual(expected)
+    expect(JSON.parse(storage.getItem(HISTORY_STORAGE_KEY) ?? 'null')).toEqual(expected)
+  })
+
+  it('旧キーは消さない', () => {
+    const storage = legacyStorage([legacy('a')])
+    const before = storage.getItem(LEGACY_KEY)
+    loadHistory(storage)
+    expect(storage.getItem(LEGACY_KEY)).toBe(before)
+  })
+
+  it('欠けている項目や型の合わない項目がある要素は捨てる', () => {
+    const invalid = [
+      null,
+      'a',
+      {},
+      legacy('x', { id: 1 }),
+      legacy('x', { startTime: undefined }),
+      legacy('x', { endTime: undefined }),
+      legacy('x', { winner: undefined }),
+      legacy('x', { winner: 'draw' }),
+      legacy('x', { gameEndReason: null }),
+      legacy('x', { gameEndReason: 'repetition' }),
+      legacy('x', { totalMoves: '55' }),
+      legacy('x', { senteTotalTime: undefined }),
+      legacy('x', { goteTotalTime: null }),
+      legacy('x', { gameElapsedTime: undefined })
+    ]
+    const storage = legacyStorage([legacy('a'), ...invalid, legacy('b')])
+    expect(ids(loadHistory(storage))).toEqual(['a', 'b'])
+  })
+
+  it('新しい順の先頭 100 件までを引き継ぐ', () => {
+    const storage = legacyStorage(Array.from({ length: 101 }, (_, i) => legacy(`g${i}`)))
+    const result = loadHistory(storage)
+    expect(result).toHaveLength(100)
+    expect(result[0].id).toBe('g0')
+    expect(result[99].id).toBe('g99')
+  })
+
+  it.each([JSON.stringify([record('n')]), '[]', 'broken'])(
+    '新しいキーが既にあれば（%s）旧キーは見ない',
+    (raw) => {
+      const storage = legacyStorage([legacy('a')])
+      storage.setItem(HISTORY_STORAGE_KEY, raw)
+      expect(ids(loadHistory(storage))).not.toContain('a')
+      expect(storage.getItem(HISTORY_STORAGE_KEY)).toBe(raw)
+    }
+  )
+
+  it('すべて削除した後に旧履歴は戻らない', () => {
+    const storage = legacyStorage([legacy('a')])
+    loadHistory(storage)
+    clearHistory(storage)
+    expect(loadHistory(storage)).toEqual([])
+  })
+
+  it.each(['{not json', '{"id":"a"}'])('旧キーの値が %s なら []', (raw) => {
+    const storage = memoryStorage()
+    storage.setItem(LEGACY_KEY, raw)
+    expect(loadHistory(storage)).toEqual([])
+  })
+})
+
 describe('saveRecord', () => {
   it('保存して、保存後の一覧を返す', () => {
     const storage = memoryStorage()
@@ -193,8 +325,10 @@ describe('calculateStats', () => {
       goteWins: 0,
       senteWinRate: 0,
       goteWinRate: 0,
+      draws: 0,
       checkmates: 0,
       resigns: 0,
+      perpetualChecks: 0,
       averageMoves: 0,
       averageSeconds: 0
     })
@@ -212,10 +346,32 @@ describe('calculateStats', () => {
       goteWins: 1,
       senteWinRate: 67, // 66.67
       goteWinRate: 33, // 33.33
+      draws: 0,
       checkmates: 1,
       resigns: 2,
+      perpetualChecks: 0,
       averageMoves: 11, // 10.67
       averageSeconds: 101 // 100.67
+    })
+  })
+
+  it('引き分けと連続王手の千日手を数え、勝率の分母には引き分けも含める', () => {
+    const records = [
+      record('a', { winner: null, endReason: 'repetition' }),
+      record('b', { winner: null, endReason: 'repetition' }),
+      record('c', { winner: 'sente', endReason: 'perpetualCheck' }),
+      record('d', { winner: 'gote', endReason: 'resign' })
+    ]
+    expect(calculateStats(records)).toMatchObject({
+      total: 4,
+      senteWins: 1,
+      goteWins: 1,
+      senteWinRate: 25,
+      goteWinRate: 25,
+      draws: 2,
+      checkmates: 0,
+      resigns: 1,
+      perpetualChecks: 1
     })
   })
 
@@ -291,7 +447,10 @@ describe('resultLabel', () => {
     ['sente', 'checkmate', '先手の勝ち（詰み）'],
     ['gote', 'resign', '後手の勝ち（投了）'],
     ['sente', 'resign', '先手の勝ち（投了）'],
-    ['gote', 'checkmate', '後手の勝ち（詰み）']
+    ['gote', 'checkmate', '後手の勝ち（詰み）'],
+    [null, 'repetition', '引き分け（千日手）'],
+    ['sente', 'perpetualCheck', '先手の勝ち（連続王手の千日手）'],
+    ['gote', 'perpetualCheck', '後手の勝ち（連続王手の千日手）']
   ] as const)('%s / %s → %s', (winner, endReason, expected) => {
     expect(resultLabel(record('a', { winner, endReason }))).toBe(expected)
   })

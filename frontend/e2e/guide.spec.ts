@@ -1,0 +1,228 @@
+/**
+ * 遊び方ガイドと、撮影用シナリオ（?scenario=）の E2E テスト。
+ */
+import { expect, test, type Page } from '@playwright/test'
+import type { ScenarioName } from '../src/guide/types'
+import { cell, hand, kifu, openFresh, startGame } from './helpers'
+
+const SECTION_TITLES = [
+  '対局を始める',
+  '駒を動かす',
+  '持ち駒を打つ',
+  '成る',
+  '王手と詰み',
+  '投了・局面リセット',
+  '千日手',
+  '棋譜と対局履歴'
+]
+
+const guide = (page: Page) => page.getByRole('dialog', { name: '遊び方' })
+const openButton = (page: Page) => page.getByRole('button', { name: '遊び方', exact: true })
+
+async function openGuide(page: Page): Promise<void> {
+  await openButton(page).click()
+  await expect(guide(page)).toBeVisible()
+}
+
+/** 対局を始めて ▲７七の歩を選んだ状態にする */
+async function openWithSelection(page: Page): Promise<void> {
+  await openFresh(page)
+  await startGame(page)
+  await cell(page, '７七').click()
+  await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
+}
+
+/** 選択も手番もそのままで、続けて指せる */
+async function expectSelectionKept(page: Page): Promise<void> {
+  await expect(guide(page)).toBeHidden()
+  await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
+  await expect(cell(page, '７六')).toHaveAttribute('data-state', 'hint')
+  await cell(page, '７六').click()
+  expect(await kifu(page)).toEqual(['▲７六歩'])
+}
+
+test.describe('開閉', () => {
+  test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '閉じる' }).click()
+    await expectSelectionKept(page)
+  })
+
+  test('Esc で閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await expect(guide(page).getByRole('button', { name: '閉じる' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expectSelectionKept(page)
+  })
+
+  test('本文を押した後に Esc で閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await guide(page).getByRole('heading', { name: '駒を動かす', level: 3 }).click()
+    await page.keyboard.press('Escape')
+    await expectSelectionKept(page)
+  })
+
+  test('見出し「遊び方」を押した後に Esc で閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await guide(page).getByRole('heading', { name: '遊び方', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await expectSelectionKept(page)
+  })
+
+  test('対局前でも開閉でき、閉じた後に対局を始められる', async ({ page }) => {
+    await openFresh(page)
+    await page.getByRole('dialog').getByRole('button', { name: 'キャンセル' }).click()
+    await openGuide(page)
+    await page.keyboard.press('Escape')
+    await expect(guide(page)).toBeHidden()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.getByRole('button', { name: '対局を始める' }).click()
+    await cell(page, '７七').click()
+    await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
+  })
+
+  test('開き直すと先頭から表示する', async ({ page }) => {
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+    await guide(page).getByRole('link', { name: '千日手' }).click()
+    await guide(page).getByRole('button', { name: '閉じる' }).click()
+    await openGuide(page)
+    await expect
+      .poll(() =>
+        guide(page)
+          .locator('.guide__body')
+          .evaluate((el) => el.scrollTop)
+      )
+      .toBe(0)
+  })
+})
+
+test.describe('目次と画像', () => {
+  test.beforeEach(async ({ page }) => {
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+  })
+
+  test('目次に全セクションがそろっている', async ({ page }) => {
+    const toc = guide(page).getByRole('navigation', { name: '目次' })
+    await expect(toc.getByRole('link')).toHaveText(SECTION_TITLES)
+    await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText(SECTION_TITLES)
+  })
+
+  test('目次を押すと、そのセクションへスクロールする', async ({ page }) => {
+    const toc = guide(page).getByRole('navigation', { name: '目次' })
+    const body = guide(page).locator('.guide__body')
+    // 下へ順にたどった後、先頭へ戻る
+    for (const title of [...SECTION_TITLES.slice(1), SECTION_TITLES[0]]) {
+      await toc.getByRole('link', { name: title, exact: true }).click()
+      const heading = body.getByRole('heading', { name: title, exact: true, level: 3 })
+      await expect(heading).toBeInViewport()
+      // 見出しが本文の上端に来る（末尾のセクションは、下端までスクロールしていればよい）
+      await expect
+        .poll(() =>
+          heading.evaluate((el) => {
+            const scroller = el.closest('.guide__body')!
+            const offset = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+            const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
+            return Math.abs(offset) <= 4 || (atBottom && offset >= 0)
+          })
+        )
+        .toBe(true)
+    }
+  })
+
+  test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
+    const images = guide(page).locator('img')
+    await expect(images).toHaveCount(16)
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded()
+      await expect(image).toHaveAttribute('alt', /\S/)
+      await expect
+        .poll(() => image.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), {
+          message: (await image.getAttribute('src')) ?? ''
+        })
+        .toBeGreaterThan(0)
+    }
+  })
+})
+
+/** シナリオごとに、再現されているはずの画面を確かめる */
+const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
+  start: async (page) => {
+    await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+  },
+  playing: async (page) => {
+    expect(await kifu(page)).toEqual(['▲７六歩', '△３四歩'])
+  },
+  'select-piece': async (page) => {
+    await expect(cell(page, '８八')).toHaveAttribute('data-state', 'selected')
+  },
+  drop: async (page) => {
+    await expect(hand(page, 'sente', '角')).toHaveAttribute('aria-pressed', 'true')
+  },
+  check: async (page) => {
+    await expect(page.getByText('王手されています')).toBeVisible()
+    await expect(cell(page, '５九')).toHaveAttribute('data-state', 'check')
+  },
+  promotion: async (page) => {
+    await expect(page.getByRole('dialog', { name: '成りますか？' })).toBeVisible()
+  },
+  'forced-promotion': async (page) => {
+    await expect(cell(page, '２一')).toHaveAccessibleName('２一 先手のと')
+    await expect(page.getByText('自動で成りました')).toBeVisible()
+  },
+  checkmate: async (page) => {
+    await expect(page.getByRole('dialog', { name: '先手の勝ち' })).toContainText(
+      '後手の王が詰みました'
+    )
+  },
+  'resign-confirm': async (page) => {
+    await page.getByRole('button', { name: '投了', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: '先手が投了しますか？' })).toBeVisible()
+  },
+  repetition: async (page) => {
+    await expect(page.getByRole('dialog', { name: '引き分け' })).toContainText('千日手')
+  },
+  history: async (page) => {
+    await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
+  }
+}
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  return errors
+}
+
+test.describe('撮影用シナリオ', () => {
+  for (const [name, check] of Object.entries(SCENARIO_CHECKS)) {
+    test(`?scenario=${name} がエラーなく開く`, async ({ page }) => {
+      const errors = collectErrors(page)
+      await page.goto(`/?scenario=${name}`)
+      await expect(page.locator('.board').getByRole('button')).toHaveCount(81)
+      await check(page)
+      expect(errors).toEqual([])
+    })
+  }
+
+  for (const name of ['unknown', '', 'toString', '__proto__']) {
+    test(`不明なシナリオ名「${name}」では通常の画面になる`, async ({ page }) => {
+      const errors = collectErrors(page)
+      await page.goto(`/?scenario=${name}`)
+      await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+      await expect(page.getByText('まだ対局の記録がありません')).toBeVisible()
+      await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
+      expect(errors).toEqual([])
+    })
+  }
+})

@@ -65,7 +65,16 @@ function expectStat(label: string, value: string) {
   expect(within(item).getByText(value)).toBeInTheDocument()
 }
 
-const STAT_LABELS = ['先手の勝率', '後手の勝率', '詰み', '平均手数', '平均対局時間', '投了']
+const STAT_LABELS = [
+  '先手の勝率',
+  '後手の勝率',
+  '引き分け',
+  '詰み',
+  '投了',
+  '連続王手',
+  '平均手数',
+  '平均対局時間'
+]
 
 describe('HistoryPanel: 記録なし', () => {
   it('空の文言を表示する', () => {
@@ -94,7 +103,26 @@ describe('HistoryPanel: 見出しと統計', () => {
     expect(screen.getByRole('heading', { name: 'これまでの12局' })).toBeInTheDocument()
   })
 
-  it('統計 6 項目の値を表示する', () => {
+  it('統計 8 項目を順に表示する', () => {
+    renderPanel(statsRecords())
+
+    const labels = Array.from(document.querySelectorAll('.history-panel__stat-label'))
+    expect(labels.map((el) => el.textContent)).toEqual(STAT_LABELS)
+  })
+
+  it('引き分けと連続王手の局数を表示する', () => {
+    renderPanel([
+      makeRecord(0, { winner: null, endReason: 'repetition' }),
+      makeRecord(1, { winner: null, endReason: 'repetition' }),
+      makeRecord(2, { winner: 'gote', endReason: 'perpetualCheck' })
+    ])
+
+    expectStat('引き分け', '2局')
+    expectStat('連続王手', '1局')
+    expectStat('投了', '0局')
+  })
+
+  it('統計の値を表示する', () => {
     renderPanel(statsRecords())
 
     expectStat('先手の勝率', '58%')
@@ -152,6 +180,21 @@ describe('HistoryPanel: 一覧と削除', () => {
     expect(second.getByText('1月5日 09:07')).toBeInTheDocument()
     expect(second.getByText('42手')).toBeInTheDocument()
     expect(second.getByText('6分22秒')).toBeInTheDocument()
+  })
+
+  it('引き分けと連続王手の千日手の行を表示し、引き分けは中立の印にする', () => {
+    renderPanel([
+      makeRecord(0, { winner: null, endReason: 'repetition' }),
+      makeRecord(1, { winner: 'gote', endReason: 'perpetualCheck' })
+    ])
+
+    const draw = rowOf('12月10日 21:48 の対局を削除')
+    expect(within(draw).getByText('引き分け（千日手）')).toBeInTheDocument()
+    expect(draw.querySelector('.history-panel__mark')).toHaveAttribute('data-winner', 'draw')
+
+    const lost = rowOf('12月10日 21:47 の対局を削除')
+    expect(within(lost).getByText('後手の勝ち（連続王手の千日手）')).toBeInTheDocument()
+    expect(lost.querySelector('.history-panel__mark')).toHaveAttribute('data-winner', 'gote')
   })
 
   it('records の順に並べる', () => {

@@ -7,7 +7,8 @@ import './GameResultDialog.css'
 
 export interface GameResultDialogProps {
   open: boolean
-  winner: Player
+  /** 引き分け（千日手）のときは null */
+  winner: Player | null
   endReason: EndReason
   totalMoves: number
   elapsedSeconds: number
@@ -15,6 +16,17 @@ export interface GameResultDialogProps {
   goteSeconds: number
   onViewBoard: () => void
   onNewGame: () => void
+}
+
+/** 終局の理由を説明する文 */
+function causeText(winner: Player | null, endReason: EndReason): string {
+  if (winner === null) return '同じ局面が4回現れたため、千日手で引き分けになりました。'
+  const loser = playerName(opponent(winner))
+  if (endReason === 'resign') return `${loser}が投了しました。`
+  if (endReason === 'perpetualCheck') {
+    return `${loser}が連続王手の千日手を指したため、反則負けになりました。`
+  }
+  return `${loser}の王が詰みました。`
 }
 
 export function GameResultDialog({
@@ -28,8 +40,8 @@ export function GameResultDialog({
   onViewBoard,
   onNewGame
 }: GameResultDialogProps) {
-  const loser = playerName(opponent(winner))
-  const cause = endReason === 'resign' ? `${loser}が投了しました。` : `${loser}の王が詰みました。`
+  const title = winner === null ? '引き分け' : `${playerName(winner)}の勝ち`
+  const cause = causeText(winner, endReason)
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],
@@ -40,7 +52,7 @@ export function GameResultDialog({
   return (
     <Dialog
       open={open}
-      title={`${playerName(winner)}の勝ち`}
+      title={title}
       message={`${cause}結果を対局履歴に保存しました。`}
       className="game-result-dialog"
       onClose={onViewBoard}

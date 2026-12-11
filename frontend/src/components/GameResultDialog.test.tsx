@@ -39,6 +39,25 @@ describe('GameResultDialog', () => {
     expect(dialog).toHaveTextContent(`${body}結果を対局履歴に保存しました。`)
   })
 
+  it('千日手は引き分けとして表示する', () => {
+    renderDialog({ winner: null, endReason: 'repetition' })
+    const dialog = screen.getByRole('dialog', { name: '引き分け' })
+    expect(dialog).toHaveTextContent(
+      '同じ局面が4回現れたため、千日手で引き分けになりました。結果を対局履歴に保存しました。'
+    )
+  })
+
+  it.each([
+    ['sente', '先手の勝ち', '後手'],
+    ['gote', '後手の勝ち', '先手']
+  ] as const)('連続王手の千日手は %s の勝ちとして表示する', (winner, title, loser) => {
+    renderDialog({ winner, endReason: 'perpetualCheck' })
+    const dialog = screen.getByRole('dialog', { name: title })
+    expect(dialog).toHaveTextContent(
+      `${loser}が連続王手の千日手を指したため、反則負けになりました。結果を対局履歴に保存しました。`
+    )
+  })
+
   it.each([
     ['87手', '手数'],
     ['39分45秒', '対局時間'],

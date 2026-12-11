@@ -93,6 +93,17 @@ describe('useGameHistory', () => {
     expect(stored(storage)).toEqual([])
   })
 
+  it('引き分けの記録（winner が null）も保存して読み直せる', () => {
+    const storage = memoryStorage()
+    const draw: GameRecord = { ...record('d'), winner: null, endReason: 'repetition' }
+    const first = renderHook(() => useGameHistory(storage))
+
+    act(() => first.result.current.add(draw))
+
+    const second = renderHook(() => useGameHistory(storage))
+    expect(second.result.current.records).toEqual([draw])
+  })
+
   it('storage を省略すると localStorage を使う', () => {
     localStorage.setItem(KEY, JSON.stringify([record('a')]))
     const { result } = renderHook(() => useGameHistory())

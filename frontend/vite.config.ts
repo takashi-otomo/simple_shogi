@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 8080,
+    // ガイド撮影用の guide コンテナから http://frontend:8080 で開くため
+    allowedHosts: ['frontend'],
     watch: {
       usePolling: true // Docker環境でのホットリロード用
     }
@@ -15,6 +17,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // ブラウザの E2E テスト（Playwright）は vitest では実行しない
+    include: ['src/**/*.test.{ts,tsx}'],
     css: true,
     restoreMocks: true,
     coverage: {

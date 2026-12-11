@@ -14,7 +14,7 @@ import { PromotionDialog } from './components/PromotionDialog'
 import { pieceAt } from './domain/board'
 import { formatRecordDate } from './domain/format'
 import { createInitialGameState, gameReducer, turnIndicator } from './domain/game'
-import { createRecordId } from './domain/history'
+import { createRecordId, resultParts } from './domain/history'
 import { forcedPromotionMessage } from './domain/kifu'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
@@ -60,7 +60,7 @@ export function App({ initialGame }: AppProps) {
   // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
   const addRecord = history.add
   useEffect(() => {
-    if (status !== 'finished' || !winner || !endReason) {
+    if (status !== 'finished' || !endReason) {
       savedRef.current = false
       return
     }
@@ -83,7 +83,10 @@ export function App({ initialGame }: AppProps) {
   useEffect(() => {
     if (dialogOpen) return
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dispatch({ type: 'CLEAR_SELECTION' })
+      if (event.key !== 'Escape') return
+      // ヘッダーが開く「遊び方」などのダイアログが出ているときは、ダイアログを閉じる操作にだけ使う
+      if (document.querySelector('[role="dialog"]')) return
+      dispatch({ type: 'CLEAR_SELECTION' })
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
@@ -189,12 +192,13 @@ export function App({ initialGame }: AppProps) {
         <PromotionDialog
           open
           piece={promotingPiece}
+          from={pendingPromotion.from}
           to={pendingPromotion.to}
           onChoose={(promote) => dispatch({ type: 'CHOOSE_PROMOTION', promote })}
         />
       )}
 
-      {winner && endReason && (
+      {status === 'finished' && endReason && (
         <GameResultDialog
           open={resultOpen}
           winner={winner}
@@ -239,11 +243,11 @@ function confirmationText(
         confirmLabel: 'リセットする'
       }
     case 'delete': {
-      const { startedAt, winner, endReason } = confirmation.record
-      const result = `${playerName(winner)}の勝ち・${endReason === 'checkmate' ? '詰み' : '投了'}`
+      const { startedAt } = confirmation.record
+      const { outcome, reason } = resultParts(confirmation.record)
       return {
         title: 'この対局を削除しますか？',
-        message: `${formatRecordDate(startedAt)} の対局（${result}）を履歴から削除します。統計も計算し直します。元に戻せません。`,
+        message: `${formatRecordDate(startedAt)} の対局（${outcome}・${reason}）を履歴から削除します。統計も計算し直します。元に戻せません。`,
         confirmLabel: '削除する'
       }
     }

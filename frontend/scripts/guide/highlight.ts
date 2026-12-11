@@ -1,0 +1,140 @@
+/**
+ * 指定した要素に赤枠と丸数字を重ねて撮影し、撮影後に注釈を取り除くヘルパー。
+ * 元になるコード: docs/ai-ui-workflow/reference/scripts/manual/highlight.ts
+ *
+ * - ネイティブ <dialog>.showModal() などの top layer が開いているときは、
+ *   注釈を popover として top layer に載せる（z-index では top layer を越えられないため）。
+ * - 固定時間の待機はせず、Web フォントの読み込み完了と 2 フレームの描画を待つ。
+ */
+import { mkdir } from 'node:fs/promises'
+import { dirname } from 'node:path'
+import type { Locator, Page } from 'playwright'
+
+export interface Highlight {
+  locator: Locator
+  /** 丸数字に表示する番号 */
+  label: number
+}
+
+const OVERLAY_ID = '__guide_annotation_overlay__'
+
+/** Web フォントの読み込みと描画の確定を待つ */
+export async function waitForRender(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    )
+  })
+}
+
+export async function captureWithAnnotations(
+  page: Page,
+  highlights: Highlight[],
+  path: string
+): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  // フォントの差し替えで要素がずれるため、座標を取る前に読み込みを待つ
+  await waitForRender(page)
+
+  const items = []
+  for (const { locator, label } of highlights) {
+    await locator.waitFor({ state: 'visible' })
+    const box = await locator.boundingBox()
+    if (!box) {
+      throw new Error(`番号 ${label} の対象要素の座標を取得できませんでした`)
+    }
+    items.push({ ...box, label })
+  }
+
+  try {
+    await page.evaluate(
+      ({ items, overlayId }) => {
+        const topLayerOpen = document.querySelector(':modal') !== null
+
+        const container = document.createElement('div')
+        container.id = overlayId
+        Object.assign(container.style, {
+          pointerEvents: 'none',
+          zIndex: '2147483647',
+          top: '0',
+          left: '0',
+          margin: '0',
+          padding: '0',
+          border: '0',
+          background: 'transparent',
+          overflow: 'visible'
+        })
+        if (topLayerOpen) {
+          // top layer では position: fixed になるため、ビューポート座標のまま配置する
+          container.setAttribute('popover', 'manual')
+          Object.assign(container.style, {
+            position: 'fixed',
+            width: '100vw',
+            height: '100vh',
+            inset: '0'
+          })
+        } else {
+          Object.assign(container.style, { position: 'absolute', width: '100%', height: '100%' })
+        }
+
+        const offsetX = topLayerOpen ? 0 : window.scrollX
+        const offsetY = topLayerOpen ? 0 : window.scrollY
+        const pad = 4
+        const badgeSize = 26
+
+        for (const item of items) {
+          const left = item.x + offsetX - pad
+          const top = item.y + offsetY - pad
+
+          const frame = document.createElement('div')
+          Object.assign(frame.style, {
+            position: 'absolute',
+            left: `${left}px`,
+            top: `${top}px`,
+            width: `${item.width + pad * 2}px`,
+            height: `${item.height + pad * 2}px`,
+            border: '3px solid #EF4444',
+            borderRadius: '6px',
+            boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.85)',
+            boxSizing: 'border-box'
+          })
+
+          const badge = document.createElement('div')
+          badge.textContent = String(item.label)
+          // 画面の端にある要素でも丸数字が切れないように、位置を画面内に収める
+          Object.assign(badge.style, {
+            position: 'absolute',
+            left: `${Math.max(2, left - badgeSize / 2)}px`,
+            top: `${Math.max(2, top - badgeSize / 2)}px`,
+            width: `${badgeSize}px`,
+            height: `${badgeSize}px`,
+            borderRadius: '9999px',
+            backgroundColor: '#EF4444',
+            color: '#FFFFFF',
+            fontFamily: 'sans-serif',
+            fontSize: '14px',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
+            border: '2px solid #FFFFFF',
+            boxSizing: 'border-box'
+          })
+
+          container.append(frame, badge)
+        }
+
+        document.body.appendChild(container)
+        if (topLayerOpen) container.showPopover()
+      },
+      { items, overlayId: OVERLAY_ID }
+    )
+
+    await waitForRender(page)
+    await page.screenshot({ path, animations: 'disabled' })
+  } finally {
+    await page.evaluate((overlayId) => document.getElementById(overlayId)?.remove(), OVERLAY_ID)
+  }
+}

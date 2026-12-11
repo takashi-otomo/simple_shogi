@@ -25,6 +25,7 @@
 - ✅ **成り** - 敵陣に入る・出る手は「成る／成らない」を選ぶ。行き所のない駒は自動で成り、通知を出す
 - ✅ **持ち駒と駒打ち** - 後手の持ち駒は盤上の後手の駒と同じく逆さ向きで表示。二歩・行き所のない段への打ち・打ち歩詰めを禁止。王手中は合駒になるマスだけに打てる
 - ✅ **王手と詰み** - 持ち駒による合駒も考慮して詰みを判定し、自動で終局
+- ✅ **千日手** - 同じ局面（盤面・持ち駒・手番）が 4 回現れたら引き分け。一方が王手をかけ続けていた場合は、その側の反則負け（連続王手の千日手）
 - ✅ **投了・局面リセット** - どちらも確認ダイアログを経て実行
 
 ### 画面
@@ -32,7 +33,8 @@
 - ✅ **対局時計** - 経過時間、先手・後手それぞれの消費時間と「この手」の考慮時間
 - ✅ **棋譜** - `▲７六歩` `△同銀` `▲２二角成` `▲９三歩不成` `△９五角打` の形式。駒打ちも記録
 - ✅ **対局結果ダイアログ** - 勝者・終局理由・手数・対局時間・両者の消費時間。「盤面を見る」で終局図を確認
-- ✅ **対局履歴と統計** - localStorage（キー `shogi_game_history_v2`、最大 100 件）、勝率・詰み/投了の件数・平均手数・平均対局時間、1 ページ 10 件、1 件削除と全削除（確認ダイアログ付き）
+- ✅ **対局履歴と統計** - localStorage（キー `shogi_game_history_v2`、最大 100 件）、統計 8 項目（勝率・引き分け・詰み・投了・連続王手の件数・平均手数・平均対局時間）、1 ページ 10 件、1 件削除と全削除（確認ダイアログ付き）。Vue 版の履歴（`shogi_game_history`）は初回に自動で引き継ぐ
+- ✅ **遊び方ガイド** - ヘッダーの「遊び方」で開く。同じ内容を [docs/manual/README.md](docs/manual/README.md) にも出力
 - ✅ **ダークモード** - OS の設定に従って自動で切り替え
 - ✅ **キーボード** - Esc で選択解除、ダイアログは Enter/Esc と Tab のフォーカス循環に対応（Ctrl+R の独自リセットは廃止）
 - ✅ **盤を中央に置くレイアウト** - 左に後手の駒台と対局履歴、右に棋譜と先手の駒台。狭い画面では 1 列にし、マスと駒を縮めて盤がはみ出さないようにする
@@ -52,8 +54,9 @@ frontend/src/
 │   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
 │   ├── kifu.ts             # 棋譜の表記・強制成りの通知文
 │   ├── game.ts             # 対局の進行（useReducer 用 reducer）
+│   ├── repetition.ts       # 千日手・連続王手の千日手の判定
 │   ├── format.ts           # 時間・日付の書式
-│   └── history.ts          # 対局履歴の保存と統計
+│   └── history.ts          # 対局履歴の保存・統計・旧版の履歴の引き継ぎ
 ├── hooks/
 │   ├── useGameClock.ts     # 対局時計
 │   └── useGameHistory.ts   # 対局履歴の状態
@@ -65,9 +68,14 @@ frontend/src/
 ├── styles/
 │   ├── tokens.css          # design/shogi.pen の変数を CSS 変数にしたもの（ライト／ダーク）
 │   └── global.css
+├── guide/                  # 遊び方ガイド（内容定義・撮影用シナリオ・Markdown 生成・GuideDialog）
 ├── test/                   # テスト設定と盤面ヘルパー
 ├── App.tsx                 # 画面の組み立て
-└── main.tsx
+└── main.tsx                # ?scenario= で撮影用の局面を再現（開発時のみ）
+
+frontend/scripts/guide/     # Playwright による撮影（highlight.ts / capture.ts）と Markdown 出力
+frontend/public/guide/images/  # 注釈付きスクリーンショット（自動生成）
+docs/manual/                # 遊び方マニュアル（自動生成）
 ```
 
 ### Docker構成
@@ -109,12 +117,35 @@ docker compose exec frontend npm run format
 
 # プロダクションビルド
 docker compose exec frontend npm run build
+
+# ブラウザでの E2E テスト（Playwright。Chromium・Firefox・WebKit）
+docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 ```
+
+## 📖 遊び方ガイドの自動作成
+
+アプリ内の「遊び方」と [docs/manual/README.md](docs/manual/README.md) は、`frontend/src/guide/content.ts` の 1 つの定義から作ります。スクリーンショットは Playwright で撮影し、説明する要素に赤枠と丸数字を付けます。
+
+```bash
+# frontend の開発サーバーを起動した状態で、撮影と Markdown 生成を行う
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
+```
+
+- 撮影したい状態は `http://localhost:8080/?scenario=<名前>` で再現します（`src/guide/scenarios.ts`。開発サーバーか `VITE_GUIDE_SCENARIOS=true` のビルドでだけ有効）。
+- PR で画面のコードが変わると、GitHub Actions（`.github/workflows/update-guide.yml`）が撮り直して PR ブランチにコミットします。
+- Claude Code では Skill `generate-manual` が、画面の変更に合わせて内容定義の更新から撮影までを行います。
 
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **33 のテストファイル、1578 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **40 のテストファイル、1710 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **E2E テスト 155 件 × 3 ブラウザ = 465 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
+  - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・投了・リセット・時計・ダイアログのフォーカス）
+  - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
+  - `history.spec.ts` 対局履歴（保存と再読み込み・統計・削除・ページ送り・旧版の引き継ぎ・壊れたデータ）
+  - `guide.spec.ts` 遊び方ガイド（開閉・目次・画像・全シナリオ）
+  - `layout.spec.ts` 表示（幅 390〜1920 で横スクロールと盤の重なりがないこと、盤の中央配置、ダークモード、コンソールエラー・失敗したリクエストがないこと、キーボード操作、アクセシビリティ）
+  - CI（`.github/workflows/ci.yml` の `e2e` ジョブ）でも 3 ブラウザで実行する
 - **ドメイン** - 駒の動き・成り・合法手・駒打ち・詰み・打ち歩詰め・棋譜・対局進行・履歴・書式
 - **フック** - 対局時計（fake timers）・対局履歴
 - **コンポーネント** - 各部品の表示・操作・アクセシブルな名前
@@ -123,7 +154,8 @@ docker compose exec frontend npm run build
 - **持ち駒全種のテスト** - 歩・香・桂・銀・金・角・飛を持つときの打てるマス、王手中の合駒、成り駒を取ったときの戻り方（`rules.hand-all.test.ts`）
 - **盤の外に出ないこと** - 全駒種を盤の四隅・四辺に置いたときの移動先と、すべての打ち先が盤内であること
 - **ランダム対局の不変条件** - シード付き乱数で 30 局・約 5800 手を指し、毎手「自玉が王手のままでない・二歩なし・行き所のない駒なし・駒の総数 40 枚・打ち歩詰めなし・詰み判定が正しい・盤外の手なし」を検証（`rules.invariants.test.ts`）
-- **対象外** - 千日手（連続王手の千日手を含む）は未実装のためテストしていない
+- **千日手** - 局面キーの一致、4 回目での終局、連続王手の千日手（先手・後手）、両者王手の扱い、履歴・統計・結果ダイアログ（`repetition.test.ts`、`game.test.ts`、`App.test.tsx`）
+- **遊び方ガイド** - 内容定義の整合（画像 id の重複、シナリオの存在、番号の連番）、撮影用シナリオの局面、全注釈の対象が画面上で 1 つに決まること（`src/guide/*.test.ts`）
 
 ### 品質管理ツール
 - **ESLint 10**（flat config）+ typescript-eslint + react-hooks

@@ -50,7 +50,8 @@
 }
 
 /* 狭い画面: 1 段目にロゴと手番表示、2 段目に時間と操作を置き、横にはみ出さないようにする */
-@media (max-width: 719px) {
+/* 操作ボタンが 1 行に収まらない幅では、ヘッダーを 2 段にする */
+@media (max-width: 959px) {
   .app-header {
     grid-template-columns: auto 1fr;
     grid-template-areas:
