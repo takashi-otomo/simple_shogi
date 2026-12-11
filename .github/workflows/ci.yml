@@ -75,12 +75,41 @@ jobs:
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
-    - name: Install dependencies and browser
+    - name: Install dependencies
       working-directory: ./frontend
-      # このジョブで使うブラウザだけを入れる
+      run: npm ci
+
+    # ブラウザの準備で時間がかかるのは、ブラウザ本体ではなく OS パッケージ（apt）のダウンロード。
+    # Ubuntu のミラーが遅いと 10 分以上かかるため、ダウンロードした .deb とブラウザ本体をキャッシュする
+    - name: Prepare browser cache keys
+      id: browser-cache
+      working-directory: ./frontend
       run: |
-        npm ci
+        echo "playwright=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+        # apt が .deb を消さずにキャッシュ用のディレクトリへ残すようにする
+        mkdir -p "$HOME/apt-archives/partial"
+        printf 'Dir::Cache::Archives "%s/apt-archives";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" \
+          | sudo tee /etc/apt/apt.conf.d/99-keep-archives > /dev/null
+
+    - name: Cache browser and OS packages
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/apt-archives/*.deb
+        # ランナーのイメージが更新されたら新しいキーで保存し直す。それまでは前のキャッシュを使い、差分だけをダウンロードする
+        key: e2e-${{ matrix.browser }}-pw${{ steps.browser-cache.outputs.playwright }}-${{ steps.browser-cache.outputs.image }}
+        restore-keys: |
+          e2e-${{ matrix.browser }}-pw${{ steps.browser-cache.outputs.playwright }}-
+
+    - name: Install browser
+      working-directory: ./frontend
+      # このジョブで使うブラウザだけを入れる。キャッシュにあるブラウザと .deb はダウンロードしない
+      run: |
         npx playwright install --with-deps ${{ matrix.browser }}
+        # キャッシュ保存時に読めるようにする（apt は root で書き込む）
+        sudo chmod -R a+r "$HOME/apt-archives"
 
     - name: Build and start preview server
       working-directory: ./frontend
