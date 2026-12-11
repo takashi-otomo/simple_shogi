@@ -77,6 +77,7 @@ frontend/src/
 frontend/scripts/guide/     # Playwright による撮影（highlight.ts / capture.ts）と Markdown 出力
 frontend/public/guide/images/  # 注釈付きスクリーンショット（自動生成）
 docs/manual/                # 遊び方マニュアル（自動生成）
+docs/guide-automation/      # ガイド自動生成の仕組みの解説（構成・導入手順・運用・ハマりどころ）
 ```
 
 ### Docker構成
@@ -135,6 +136,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 - 撮影したい状態は `http://localhost:8080/?scenario=<名前>` で再現します（`src/guide/scenarios.ts`。開発サーバーか `VITE_GUIDE_SCENARIOS=true` のビルドでだけ有効）。
 - PR で画面のコードが変わると、GitHub Actions（`.github/workflows/update-guide.yml`）が撮り直して PR ブランチにコミットします。
 - Claude Code では Skill `generate-manual` が、画面の変更に合わせて内容定義の更新から撮影までを行います。
+- 仕組み・導入手順・ハマりどころ・向き不向きは [docs/guide-automation/](docs/guide-automation/README.md) にまとめています。
 
 ## 🧪 テスト・品質管理
 
@@ -147,6 +149,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
   - `guide.spec.ts` 遊び方ガイド（開閉・目次・画像・全シナリオ）
   - `layout.spec.ts` 表示（幅 390〜1920 で横スクロールと盤の重なりがないこと、盤の中央配置、ダークモード、コンソールエラー・失敗したリクエストがないこと、キーボード操作、アクセシビリティ）
   - CI（`.github/workflows/ci.yml`）では、ブラウザ 3 種 × 3 分割の 9 ジョブ（`e2e-shard`）で並列に実行し、`e2e` ジョブで結果をまとめる
+  - 変更がドキュメントだけ（`*.md`、`docs/`、`.claude/`）のときは CI を動かさない
 - **ドメイン** - 駒の動き・成り・合法手・駒打ち・詰み・打ち歩詰め・棋譜・対局進行・履歴・書式
 - **フック** - 対局時計（fake timers）・対局履歴
 - **コンポーネント** - 各部品の表示・操作・アクセシブルな名前
