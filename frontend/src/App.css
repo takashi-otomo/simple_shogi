@@ -1,68 +1,103 @@
-/* ヘッダー下を「対局の盤面」と「記録」に分ける（design/shogi.pen 画面 01） */
+/*
+ * 盤を画面の中央に置く（design/shogi.pen 画面 17）。
+ * 左の列: 後手のプレート・駒台・対局履歴 / 中央: 盤 / 右の列: 棋譜・先手の駒台・プレート。
+ * 左右の列を同じ幅にして、盤の中心を画面の中心にそろえる。
+ */
 .app {
+  --side-width: 360px;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  min-height: 720px;
+  min-height: 100vh;
   background: var(--bg);
 }
 
 .app__main {
-  display: flex;
-  flex: 1;
-  gap: 32px;
-  min-height: 0;
-  padding: 24px;
-}
-
-.app__table {
-  display: flex;
-  flex: 1;
-  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, var(--side-width)) auto minmax(0, var(--side-width));
   justify-content: center;
-  gap: 24px;
+  align-items: stretch;
+  gap: 28px;
+  padding: 28px 32px;
 }
 
-/* 駒台と時計は盤の高さに合わせ、後手は上、先手は下に寄せる */
+.app__board {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* 列の高さは盤に合わせる（中身の量で行の高さを変えない） */
 .app__side {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
+  contain: size;
 }
 
-.app__side--gote {
-  justify-content: flex-start;
+.app__side > .record-panel {
+  flex: 1;
 }
 
-.app__side--sente {
-  justify-content: flex-end;
+.app__side--gote > .player-plate,
+.app__side--gote > .komadai,
+.app__side--sente > .player-plate,
+.app__side--sente > .komadai {
+  width: auto;
 }
 
-.app__records {
-  flex: none;
-  width: 320px;
-  min-height: 0;
-}
-
-/* 横に並ばない幅では、記録を盤の下に回す */
-@media (max-width: 1279px) {
-  .app {
-    height: auto;
-    min-height: 100vh;
-  }
-
+/*
+ * 3 列が並ばない幅では 1 列にする。
+ * 後手のプレート・駒台 → 盤 → 先手の駒台・プレート → 棋譜 → 対局履歴 の順。
+ */
+@media (max-width: 1099px) {
   .app__main {
-    flex-direction: column;
-    align-items: center;
+    grid-template-columns: minmax(0, calc(var(--cell-w) * 9 + 56px));
+    grid-template-areas:
+      'gote-plate'
+      'gote-stand'
+      'board'
+      'sente-stand'
+      'sente-plate'
+      'kifu'
+      'history';
+    gap: 12px;
+    padding: 16px 12px;
   }
 
-  .app__table {
-    flex: none;
+  .app__side {
+    display: contents;
   }
 
-  .app__records {
-    width: 100%;
-    max-width: 920px;
+  .app__side--gote > .player-plate {
+    grid-area: gote-plate;
+  }
+
+  .app__side--gote > .komadai {
+    grid-area: gote-stand;
+    min-height: 0;
+  }
+
+  .app__side--gote > .record-panel {
+    grid-area: history;
     height: 360px;
+  }
+
+  .app__board {
+    grid-area: board;
+  }
+
+  .app__side--sente > .record-panel {
+    grid-area: kifu;
+    height: 280px;
+  }
+
+  .app__side--sente > .komadai {
+    grid-area: sente-stand;
+    min-height: 0;
+  }
+
+  .app__side--sente > .player-plate {
+    grid-area: sente-plate;
   }
 }

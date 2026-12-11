@@ -19,6 +19,7 @@ const komadai = (name: '先手の持ち駒' | '後手の持ち駒') => screen.ge
 
 const turnStatus = () => screen.getByRole('status')
 
+const historyRegion = () => screen.getByRole('region', { name: '対局履歴' })
 const kifuRows = () => within(screen.getByRole('list', { name: '棋譜' })).getAllByRole('listitem')
 
 function storedHistory(): GameRecord[] {
@@ -66,6 +67,34 @@ function expectInitialPosition() {
 }
 
 describe('App（統合テスト）', { timeout: 20000 }, () => {
+  describe('画面の構成', () => {
+    it('盤の左右に記録を置き、「棋譜」と「対局履歴」を同時に表示する（タブで切り替えない）', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      expect(screen.getByRole('region', { name: '棋譜' })).toBeInTheDocument()
+      expect(historyRegion()).toBeInTheDocument()
+      expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    })
+
+    it('左の列は後手（プレート・駒台・対局履歴）、右の列は先手（棋譜・駒台・プレート）の順に並ぶ', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      const gote = container.querySelector('.app__side--gote')
+      const sente = container.querySelector('.app__side--sente')
+      expect(gote).not.toBeNull()
+      expect(sente).not.toBeNull()
+      const regions = (el: Element) =>
+        Array.from(el.querySelectorAll('section[aria-label], section[aria-labelledby]')).map(
+          (section) =>
+            section.getAttribute('aria-label') ?? section.querySelector('h2')?.textContent
+        )
+      expect(regions(gote!)).toEqual(['後手の持ち駒', '対局履歴'])
+      expect(regions(sente!)).toEqual(['棋譜', '先手の持ち駒'])
+    })
+  })
+
   describe('対局の開始', () => {
     it('起動直後に開始ダイアログが開き、「対局を始める」で対局が始まる', async () => {
       const user = userEvent.setup()
@@ -181,8 +210,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(button('投了')).toBeDisabled()
       expect(cell('７六 先手の歩')).toBeInTheDocument()
 
-      await user.click(screen.getByRole('tab', { name: '対局履歴' }))
-      const panel = screen.getByRole('tabpanel')
+      const panel = historyRegion()
       expect(panel).toHaveTextContent('これまでの1局')
       expect(within(panel).getAllByText('後手の勝ち（投了）')).toHaveLength(1)
 
@@ -351,13 +379,12 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const user = userEvent.setup()
       render(<App />)
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
-      await user.click(screen.getByRole('tab', { name: '対局履歴' }))
       return user
     }
 
     it('行の削除ボタンから確認して、その1件を削除する', async () => {
       const user = await openHistory()
-      expect(screen.getByRole('tabpanel')).toHaveTextContent('これまでの2局')
+      expect(historyRegion()).toHaveTextContent('これまでの2局')
 
       await user.click(button('12月10日 21:38 の対局を削除'))
       expect(dialog('この対局を削除しますか？')).toHaveTextContent(
@@ -366,7 +393,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await clickInDialog(user, 'この対局を削除しますか？', '削除する')
 
       expect(queryDialog()).not.toBeInTheDocument()
-      expect(screen.getByRole('tabpanel')).toHaveTextContent('これまでの1局')
+      expect(historyRegion()).toHaveTextContent('これまでの1局')
       expect(
         screen.queryByRole('button', { name: '12月10日 21:38 の対局を削除' })
       ).not.toBeInTheDocument()

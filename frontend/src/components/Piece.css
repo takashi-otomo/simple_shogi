@@ -11,9 +11,10 @@
 }
 
 .piece--board {
-  width: 44px;
-  height: 50px;
-  font-size: 25px;
+  /* マスの大きさに比例させ、マスより大きくならないようにする（54×60 のマスで 44×50） */
+  width: calc(var(--cell-w) * 44 / 54);
+  height: calc(var(--cell-h) * 50 / 60);
+  font-size: calc(var(--cell-w) * 25 / 54);
 }
 
 .piece--stand {

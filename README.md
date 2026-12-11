@@ -35,6 +35,7 @@
 - ✅ **対局履歴と統計** - localStorage（キー `shogi_game_history_v2`、最大 100 件）、勝率・詰み/投了の件数・平均手数・平均対局時間、1 ページ 10 件、1 件削除と全削除（確認ダイアログ付き）
 - ✅ **ダークモード** - OS の設定に従って自動で切り替え
 - ✅ **キーボード** - Esc で選択解除、ダイアログは Enter/Esc と Tab のフォーカス循環に対応（Ctrl+R の独自リセットは廃止）
+- ✅ **盤を中央に置くレイアウト** - 左に後手の駒台と対局履歴、右に棋譜と先手の駒台。狭い画面では 1 列にし、マスと駒を縮めて盤がはみ出さないようにする
 - ✅ **アクセシビリティ** - 盤のマスは「７六 先手の歩」のように読み上げられるボタン、ダイアログは `role="dialog"`
 
 ## 🏗️ アーキテクチャ
@@ -60,7 +61,7 @@ frontend/src/
 │   ├── Board, BoardCell, Piece, Komadai, PlayerPlate
 │   ├── AppHeader, TurnIndicator, Button
 │   ├── Dialog, ConfirmDialog, GameStartDialog, PromotionDialog, GameResultDialog, NoticeToast
-│   └── KifuPanel, MoveList, HistoryPanel
+│   └── RecordPanel, MoveList, HistoryPanel
 ├── styles/
 │   ├── tokens.css          # design/shogi.pen の変数を CSS 変数にしたもの（ライト／ダーク）
 │   └── global.css
@@ -113,11 +114,16 @@ docker compose exec frontend npm run build
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **29 のテストファイル、725 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **33 のテストファイル、1578 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **ドメイン** - 駒の動き・成り・合法手・駒打ち・詰み・打ち歩詰め・棋譜・対局進行・履歴・書式
 - **フック** - 対局時計（fake timers）・対局履歴
 - **コンポーネント** - 各部品の表示・操作・アクセシブルな名前
 - **統合テスト** - 対局開始から投了・リセット・駒打ち・強制成り・詰み・履歴の削除まで
+- **反則の網羅テスト** - 二歩（全 9 筋）・打ち歩詰め・行き所のない駒・王手放置・自殺手とピン・全 14 駒種の動き・二手指しを先手・後手の両方で検証（`rules.fouls.test.ts`、画面操作は `App.fouls.test.tsx`）
+- **持ち駒全種のテスト** - 歩・香・桂・銀・金・角・飛を持つときの打てるマス、王手中の合駒、成り駒を取ったときの戻り方（`rules.hand-all.test.ts`）
+- **盤の外に出ないこと** - 全駒種を盤の四隅・四辺に置いたときの移動先と、すべての打ち先が盤内であること
+- **ランダム対局の不変条件** - シード付き乱数で 30 局・約 5800 手を指し、毎手「自玉が王手のままでない・二歩なし・行き所のない駒なし・駒の総数 40 枚・打ち歩詰めなし・詰み判定が正しい・盤外の手なし」を検証（`rules.invariants.test.ts`）
+- **対象外** - 千日手（連続王手の千日手を含む）は未実装のためテストしていない
 
 ### 品質管理ツール
 - **ESLint 10**（flat config）+ typescript-eslint + react-hooks

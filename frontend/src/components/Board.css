@@ -1,9 +1,10 @@
 .board {
   display: grid;
+  /* 右の段の数字と同じ幅の空き列を左にも置き、マス目の中心を盤全体の中心にそろえる */
   grid-template-areas:
-    'files .'
-    'grid ranks';
-  grid-template-columns: auto 20px;
+    '. files .'
+    '. grid ranks';
+  grid-template-columns: 20px auto 20px;
   column-gap: 4px;
   row-gap: 4px;
   width: max-content;

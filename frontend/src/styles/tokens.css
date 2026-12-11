@@ -1,5 +1,8 @@
 /* design/shogi.pen の変数をそのまま CSS 変数にしたもの。ダークは OS の設定に従う。 */
 :root {
+  /* 盤のマスの大きさ。画面が狭いときは縮め、盤と駒が画面からはみ出さないようにする（最大 54×60） */
+  --cell-w: clamp(28px, calc((100vw - 76px) / 9), 54px);
+  --cell-h: calc(var(--cell-w) * 60 / 54);
   --bg: #eeefec;
   --surface: #fafaf8;
   --surface-2: #e4e5e1;

@@ -37,7 +37,7 @@ docker compose exec frontend npx tsc -b --noEmit                          # 型�
 | H 時計・履歴・書式 | `src/domain/format.ts`、`src/domain/history.ts`、`src/hooks/useGameClock.ts`、`src/hooks/useGameHistory.ts` |
 | UA 盤まわりの部品 | `src/components/Piece`、`BoardCell`、`Board`、`Komadai`、`PlayerPlate` |
 | UB 操作部品・ダイアログ | `src/components/Button`、`TurnIndicator`、`AppHeader`、`Dialog`、`ConfirmDialog`、`GameStartDialog`、`PromotionDialog`、`GameResultDialog`、`NoticeToast` |
-| UC 右パネル | `src/components/KifuPanel`、`MoveList`、`HistoryPanel` |
+| UC 記録パネル | `src/components/RecordPanel`、`MoveList`、`HistoryPanel` |
 | AP 画面の組み立て | `src/App.tsx`、`src/App.css`、`src/main.tsx`、`src/App.test.tsx` |
 
 `src/components/X` は `X.tsx`、`X.css`、`X.test.tsx` の 3 ファイルを指す。
@@ -271,7 +271,7 @@ export function useGameHistory(storage?: Storage): {
 
 | コンポーネント | props | 表示・振る舞い |
 |---|---|---|
-| `KifuPanel` | `tab: 'kifu' \| 'history'`、`onTabChange(tab)`、`kifu: ReactNode`、`history: ReactNode` | `role="tablist"`（aria-label「記録」）に `role="tab"` の「棋譜」「対局履歴」（`aria-selected`）。選択中のタブの中身だけを `role="tabpanel"` で表示 |
+| `RecordPanel` | `title: string`、`meta?: string`、`children: ReactNode` | `<section>` を見出し（`h2`）の名前の region にする。`meta`（「6手」「12局」）は見出しの右。中身が多いときは本体だけスクロールする。タブは使わない |
 | `MoveList` | `entries: string[]`（棋譜の表記） | 0 件なら「まだ一手も指していません」と「先手の駒を選ぶと、動かせるマスが表示されます」。それ以外は `<ol aria-label="棋譜">` に「{番号}」と表記。最後の手の `<li>` に `aria-current="true"`。更新時に最後の手が見えるようにスクロール（jsdom では呼べない場合があるので `scrollIntoView?.()`） |
 | `HistoryPanel` | `records: GameRecord[]`、`onRequestDelete(record)`、`onRequestClearAll()` | 0 件なら「まだ対局の記録がありません」「対局が終わると、結果と統計がここに表示されます」だけ。1 件以上: 見出し「これまでの{n}局」、切り替えボタン「統計を隠す」/「統計を表示」（初期は表示）、統計 6 項目（「{n}%／先手の勝率」「{n}%／後手の勝率」「{n}局／詰み」「{n}手／平均手数」「{formatMinutes}／平均対局時間」「{n}局／投了」）、1 ページ 10 件の一覧（行: `resultLabel`、`formatRecordDate`、「{n}手」、`formatDuration`、削除ボタン aria-label「{formatRecordDate} の対局を削除」）、「履歴をすべて削除」、ページ送り「前へ」「{page} / {total} ページ」「次へ」（端では disabled。1 ページしかなければページ送り自体を出さない）。records が減ってページが範囲外になったら最終ページに丸める |
 
@@ -284,9 +284,9 @@ export function useGameHistory(storage?: Storage): {
 - 「局面リセット」→ `ConfirmDialog`（「局面をリセットしますか？」、「いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。」、「キャンセル」「リセットする」danger）→ `RESET` して `GameStartDialog` を開く。
 - `finished` になったら 1 回だけ `GameRecord` を保存し、`GameResultDialog` を開く。「盤面を見る」で閉じる。ダイアログとヘッダーの「新しい対局を始める」は `RESET` して `GameStartDialog` を開く。
 - 成り選択待ちなら `PromotionDialog`。`notice` があれば `NoticeToast`（`forcedPromotionMessage`）。
-- 盤: 後手の駒台（左上）・盤・先手の駒台（右下）、左右に `PlayerPlate`。盤の `checkSquare` は手番側が王手されているとき、その王のマス。
+- 配置: 左の列に後手の `PlayerPlate`・駒台・`RecordPanel`「対局履歴」、中央に盤、右の列に `RecordPanel`「棋譜」・先手の駒台・`PlayerPlate`。左右の列は同じ幅（360px）で盤を画面の中央に置き、1100px 未満では 1 列にする。盤のマスは CSS 変数 `--cell-w`／`--cell-h` で画面幅に合わせて縮める。盤の `checkSquare` は手番側が王手されているとき、その王のマス。
   詰みで終局したときは、詰まされた側の王のマスを `checkSquare` にする。
 - 駒台は手番側のものだけ選択可能（`playing` のとき）。
-- 右パネル: `KifuPanel` に `MoveList`（棋譜の表記）と `HistoryPanel`。履歴の削除は `ConfirmDialog`（「この対局を削除しますか？」「{日時} の対局（{resultLabel のかっこ内を含む表記}）を履歴から削除します。統計も計算し直します。元に戻せません。」「キャンセル」「削除する」danger）、すべて削除は（「対局履歴をすべて削除しますか？」「{n}局の記録と統計がすべて消えます。元に戻せません。」「キャンセル」「すべて削除する」danger）。
+- 記録: 「棋譜」の `RecordPanel` に `MoveList`（棋譜の表記）、「対局履歴」の `RecordPanel` に `HistoryPanel`。履歴の削除は `ConfirmDialog`（「この対局を削除しますか？」「{日時} の対局（{resultLabel のかっこ内を含む表記}）を履歴から削除します。統計も計算し直します。元に戻せません。」「キャンセル」「削除する」danger）、すべて削除は（「対局履歴をすべて削除しますか？」「{n}局の記録と統計がすべて消えます。元に戻せません。」「キャンセル」「すべて削除する」danger）。
 - キーボード: ダイアログが開いていないとき Esc で `CLEAR_SELECTION`。Ctrl/Cmd+R の独自処理はしない（ブラウザの再読み込みに任せる）。
 - `GameRecord` の `startedAt` は `START` した時刻、`endedAt` は終局時刻、時間は `useGameClock` の値。

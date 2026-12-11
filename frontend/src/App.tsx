@@ -5,7 +5,7 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { GameResultDialog } from './components/GameResultDialog'
 import { GameStartDialog } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
-import { KifuPanel, type KifuPanelProps } from './components/KifuPanel'
+import { RecordPanel } from './components/RecordPanel'
 import { Komadai } from './components/Komadai'
 import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
@@ -48,7 +48,6 @@ export function App({ initialGame }: AppProps) {
   const [startOpen, setStartOpen] = useState(status === 'idle')
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
-  const [tab, setTab] = useState<KifuPanelProps['tab']>('kifu')
 
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => new Date().toISOString())
@@ -150,11 +149,18 @@ export function App({ initialGame }: AppProps) {
       />
 
       <main className="app__main">
-        <div className="app__table">
-          <div className="app__side app__side--gote">
-            {plate('gote')}
-            {komadai('gote')}
-          </div>
+        <div className="app__side app__side--gote">
+          {plate('gote')}
+          {komadai('gote')}
+          <RecordPanel title="対局履歴" meta={`${history.records.length}局`}>
+            <HistoryPanel
+              records={history.records}
+              onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+              onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+            />
+          </RecordPanel>
+        </div>
+        <div className="app__board">
           <Board
             board={position.board}
             selected={selection?.kind === 'square' ? selection.square : null}
@@ -162,25 +168,13 @@ export function App({ initialGame }: AppProps) {
             checkSquare={showCheck ? findKing(position.board, position.turn) : null}
             onSquareClick={selectSquare}
           />
-          <div className="app__side app__side--sente">
-            {komadai('sente')}
-            {plate('sente')}
-          </div>
         </div>
-
-        <div className="app__records">
-          <KifuPanel
-            tab={tab}
-            onTabChange={setTab}
-            kifu={<MoveList entries={kifu.map((entry) => entry.notation)} />}
-            history={
-              <HistoryPanel
-                records={history.records}
-                onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-                onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
-              />
-            }
-          />
+        <div className="app__side app__side--sente">
+          <RecordPanel title="棋譜" meta={`${kifu.length}手`}>
+            <MoveList entries={kifu.map((entry) => entry.notation)} />
+          </RecordPanel>
+          {komadai('sente')}
+          {plate('sente')}
         </div>
       </main>
 
