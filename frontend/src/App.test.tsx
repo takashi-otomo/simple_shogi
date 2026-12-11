@@ -390,6 +390,19 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'piece')
       expect(cell('７六')).toHaveAttribute('data-state', 'empty')
     })
+
+    it('遊び方の見出しを押してから Esc で閉じても、駒の選択は解除しない', async () => {
+      const user = await startGame()
+      await user.click(cell('７七 先手の歩'))
+      await user.click(button('遊び方'))
+      // フォーカスできない見出しを押すと、フォーカスはダイアログの外（body）に移る
+      await user.click(screen.getByRole('heading', { name: '遊び方', level: 2 }))
+
+      await user.keyboard('{Escape}')
+
+      expect(queryDialog('遊び方')).not.toBeInTheDocument()
+      expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'selected')
+    })
   })
 
   describe('対局履歴の削除', () => {

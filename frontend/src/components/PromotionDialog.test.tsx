@@ -54,6 +54,36 @@ describe('PromotionDialog', () => {
     expect(screen.getByText(`${name}のまま`)).toBeInTheDocument()
   })
 
+  it('敵陣から出る移動では「敵陣から出ます」と書き、移動先を敵陣と呼ばない', () => {
+    render(
+      <PromotionDialog
+        open
+        piece={piece('bishop')}
+        from={sq('１三')}
+        to={sq('２四')}
+        onChoose={vi.fn()}
+      />
+    )
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('角が敵陣（１三）から出ます。成ると「馬」になります。')
+    expect(dialog).not.toHaveTextContent('２四')
+  })
+
+  it('後手の駒が敵陣から出るときも同じ文言にする', () => {
+    render(
+      <PromotionDialog
+        open
+        piece={piece('silver', 'gote')}
+        from={sq('５七')}
+        to={sq('４六')}
+        onChoose={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      '銀が敵陣（５七）から出ます。成ると「成銀」になります。'
+    )
+  })
+
   it('後手の駒でも本文を表示する', () => {
     renderDialog(piece('bishop', 'gote'), sq('８八'))
     expect(screen.getByRole('dialog')).toHaveTextContent(

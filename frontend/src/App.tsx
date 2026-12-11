@@ -83,7 +83,10 @@ export function App({ initialGame }: AppProps) {
   useEffect(() => {
     if (dialogOpen) return
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dispatch({ type: 'CLEAR_SELECTION' })
+      if (event.key !== 'Escape') return
+      // ヘッダーが開く「遊び方」などのダイアログが出ているときは、ダイアログを閉じる操作にだけ使う
+      if (document.querySelector('[role="dialog"]')) return
+      dispatch({ type: 'CLEAR_SELECTION' })
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
@@ -189,6 +192,7 @@ export function App({ initialGame }: AppProps) {
         <PromotionDialog
           open
           piece={promotingPiece}
+          from={pendingPromotion.from}
           to={pendingPromotion.to}
           onChoose={(promote) => dispatch({ type: 'CHOOSE_PROMOTION', promote })}
         />

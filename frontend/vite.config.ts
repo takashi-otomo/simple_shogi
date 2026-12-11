@@ -17,6 +17,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // ブラウザの E2E テスト（Playwright）は vitest では実行しない
+    include: ['src/**/*.test.{ts,tsx}'],
     css: true,
     restoreMocks: true,
     coverage: {

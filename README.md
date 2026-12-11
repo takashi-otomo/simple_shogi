@@ -117,6 +117,9 @@ docker compose exec frontend npm run format
 
 # プロダクションビルド
 docker compose exec frontend npm run build
+
+# ブラウザでの E2E テスト（Playwright。Chromium・Firefox・WebKit）
+docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 ```
 
 ## 📖 遊び方ガイドの自動作成
@@ -135,7 +138,14 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **40 のテストファイル、1707 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **40 のテストファイル、1710 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **E2E テスト 155 件 × 3 ブラウザ = 465 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
+  - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・投了・リセット・時計・ダイアログのフォーカス）
+  - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
+  - `history.spec.ts` 対局履歴（保存と再読み込み・統計・削除・ページ送り・旧版の引き継ぎ・壊れたデータ）
+  - `guide.spec.ts` 遊び方ガイド（開閉・目次・画像・全シナリオ）
+  - `layout.spec.ts` 表示（幅 390〜1920 で横スクロールと盤の重なりがないこと、盤の中央配置、ダークモード、コンソールエラー・失敗したリクエストがないこと、キーボード操作、アクセシビリティ）
+  - CI（`.github/workflows/ci.yml` の `e2e` ジョブ）でも 3 ブラウザで実行する
 - **ドメイン** - 駒の動き・成り・合法手・駒打ち・詰み・打ち歩詰め・棋譜・対局進行・履歴・書式
 - **フック** - 対局時計（fake timers）・対局履歴
 - **コンポーネント** - 各部品の表示・操作・アクセシブルな名前
