@@ -1,10 +1,20 @@
 name: CI
 
+# ドキュメントだけの変更（Markdown、docs/、Skill の手順書）では動かさない。
+# 変更したファイルがすべて paths-ignore に当たるときだけ省略され、コードが 1 つでも含まれれば動く。
 on:
   push:
     branches: [ main, develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.claude/**'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.claude/**'
 
 jobs:
   test:

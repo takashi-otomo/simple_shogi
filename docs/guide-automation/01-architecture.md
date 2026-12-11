@@ -111,7 +111,7 @@ flowchart TB
   pr --> docker
 ```
 
-`CI` は `main` と `develop` への push と、`main` 向けのプルリクエストで動きます。`Update Guide` はプルリクエストでのみ動きます。
+`CI` は `main` と `develop` への push と、`main` 向けのプルリクエストで動きます。ただし、変更したファイルがすべてドキュメント（`*.md`、`docs/`、`.claude/`）のときは、`CI` は動きません（`paths-ignore`）。`Update Guide` はプルリクエストでのみ動きます。
 
 ## 構成要素の一覧
 

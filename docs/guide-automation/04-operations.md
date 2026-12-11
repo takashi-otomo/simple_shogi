@@ -112,6 +112,8 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 
 `frontend/src/` か `frontend/scripts/guide/` を変更した PR では、`CI` と `Update Guide` が同時に動きます。
 
+ドキュメントだけの PR（変更がすべて `*.md`、`docs/`、`.claude/` のもの）では、どちらも動きません。ドキュメントの変更ではテストする意味がないためです。
+
 `Update Guide` の流れ:
 
 1. PR ブランチを取得し、`VITE_GUIDE_SCENARIOS=true` でビルドします。
