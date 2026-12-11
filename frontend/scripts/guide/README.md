@@ -8,15 +8,15 @@
 
 ## 仕組み
 
-| ファイル | 役割 |
-|---|---|
-| `src/guide/types.ts` | 内容の型 |
-| `src/guide/content.ts` | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象 |
-| `src/guide/scenarios.ts` | `?scenario=<名前>` で再現する画面の状態 |
-| `src/guide/markdown.ts` | Markdown への変換 |
-| `scripts/guide/capture.ts` | Playwright で撮影する |
-| `scripts/guide/highlight.ts` | 赤枠と丸数字を重ねて撮影する |
-| `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す |
+| ファイル                             | 役割                                                        |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `src/guide/types.ts`                 | 内容の型                                                    |
+| `src/guide/content.ts`               | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象 |
+| `src/guide/scenarios.ts`             | `?scenario=<名前>` で再現する画面の状態                     |
+| `src/guide/markdown.ts`              | Markdown への変換                                           |
+| `scripts/guide/capture.ts`           | Playwright で撮影する                                       |
+| `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する                                |
+| `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                          |
 
 撮影の条件は固定しています。画面サイズは `GUIDE_VIEWPORT`、時刻は 2026-12-10 21:00（日本時間）、
 ロケールは `ja-JP`、動きは `reducedMotion: 'reduce'` です。

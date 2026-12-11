@@ -5,11 +5,13 @@
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
  * アプリは dev サーバーか、VITE_GUIDE_SCENARIOS=true でビルドしたものを使う。
  */
+import { access, rename, rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
+import { countDifferentPixels, NOISE_PIXELS } from './compare'
 import { captureWithAnnotations } from './highlight'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
@@ -24,7 +26,7 @@ function toLocator(page: Page, target: GuideTarget): Locator {
     : page.getByRole(target.role, { name: target.name, exact: target.exact })
 }
 
-async function capture(browser: Browser, shot: GuideShot): Promise<void> {
+async function capture(browser: Browser, shot: GuideShot, path: string): Promise<void> {
   // 履歴などの保存内容が次の撮影に残らないよう、1 枚ごとにコンテキストを作り直す
   const context = await browser.newContext({
     viewport: { ...GUIDE_VIEWPORT },
@@ -64,10 +66,41 @@ async function capture(browser: Browser, shot: GuideShot): Promise<void> {
       await locator.scrollIntoViewIfNeeded()
     }
 
-    await captureWithAnnotations(page, highlights, `${OUT_DIR}${shot.id}.png`)
+    await captureWithAnnotations(page, highlights, path)
   } finally {
     await context.close()
   }
+}
+
+const exists = (path: string) =>
+  access(path).then(
+    () => true,
+    () => false
+  )
+
+/**
+ * 撮影して、前の画像との違いが描画の揺れ程度なら前の画像を残す。
+ * 違いが大きいとき（画面が変わったとき）だけ置き換える
+ */
+async function captureAndKeepIfSame(
+  browser: Browser,
+  shot: GuideShot
+): Promise<'updated' | 'unchanged'> {
+  const path = `${OUT_DIR}${shot.id}.png`
+  const fresh = `${OUT_DIR}${shot.id}.new.png`
+  await capture(browser, shot, fresh)
+  const same =
+    (await exists(path)) &&
+    (await countDifferentPixels(browser, path, fresh).catch(async (error: unknown) => {
+      await rm(fresh, { force: true })
+      throw error
+    })) <= NOISE_PIXELS
+  if (same) {
+    await rm(fresh)
+    return 'unchanged'
+  }
+  await rename(fresh, path)
+  return 'updated'
 }
 
 async function main(): Promise<void> {
@@ -91,8 +124,8 @@ async function main(): Promise<void> {
   try {
     for (const shot of shots) {
       try {
-        await capture(browser, shot)
-        console.log(`OK   ${shot.id}`)
+        const result = await captureAndKeepIfSame(browser, shot)
+        console.log(`${result === 'updated' ? '更新' : '同じ'} ${shot.id}`)
       } catch (error) {
         failed.push(shot.id)
         console.error(`失敗 ${shot.id}:`, error instanceof Error ? error.message : error)
