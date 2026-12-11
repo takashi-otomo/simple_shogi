@@ -1,0 +1,85 @@
+/* Dialog.css より後に読まれても先に読まれても効くよう、詳細度を上げる */
+.dialog.guide-dialog {
+  width: 1040px;
+  height: 100%;
+  overflow: hidden;
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+.guide__toc {
+  overflow: auto;
+}
+
+.guide__toc ul,
+.guide__legend {
+  list-style: none;
+}
+
+.guide__toc a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--r-control);
+  color: var(--ai);
+  text-decoration: none;
+}
+
+.guide__toc a:hover {
+  background: var(--ai-soft);
+}
+
+.guide__body {
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.guide__section + .guide__section {
+  margin-top: 32px;
+}
+
+.guide__section-title {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.guide__step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.guide__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 900;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.guide__legend {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+
+/* 狭い画面では目次を本文の上に置く */
+@media (max-width: 719px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .guide__toc ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

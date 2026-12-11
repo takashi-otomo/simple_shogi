@@ -18,15 +18,20 @@
   align-items: stretch;
   gap: 28px;
   padding: 28px 32px;
+  flex: 1;
 }
 
 .app__board {
   display: flex;
+  align-self: start;
   justify-content: center;
   min-width: 0;
 }
 
-/* 列の高さは盤に合わせる（中身の量で行の高さを変えない） */
+/*
+ * 列の高さは「盤の高さ」と「画面の残りの高さ」の大きいほうに合わせる
+ * （中身の量で行の高さを変えない）。縦に余裕がある画面では、対局履歴と棋譜が下まで伸びる
+ */
 .app__side {
   display: flex;
   flex-direction: column;
@@ -63,6 +68,8 @@
       'history';
     gap: 12px;
     padding: 16px 12px;
+    /* 画面が縦に長くても行を引き伸ばさない */
+    align-content: start;
   }
 
   .app__side {

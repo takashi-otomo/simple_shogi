@@ -16,6 +16,26 @@ services:
     stdin_open: true
     tty: true
 
+  # 遊び方ガイドの撮影用（通常の `docker-compose up` では起動しない）
+  #   docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
+  guide:
+    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    profiles: ["guide"]
+    working_dir: /app/frontend
+    volumes:
+      # docs/manual にも書き出すため、リポジトリ全体をマウントする
+      - .:/app
+      # node_modules はホストや frontend サービスと共有しない
+      - guide_node_modules:/app/frontend/node_modules
+    environment:
+      - BASE_URL=http://frontend:8080
+    depends_on:
+      - frontend
+    # Chromium を安定して動かすための Playwright 推奨設定
+    init: true
+    ipc: host
+    command: sh -c "npm ci && npm run guide"
+
   # 将来の拡張用（現在はコメントアウト）
   # backend:
   #   build:
@@ -44,3 +64,6 @@ services:
 
 # volumes:
 #   postgres_data:
+
+volumes:
+  guide_node_modules:

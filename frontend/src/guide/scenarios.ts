@@ -1,0 +1,147 @@
+/**
+ * 撮影用に画面を再現するシナリオ。
+ * GameState は手で組み立てず、実際の指し手を gameReducer に通して作る。
+ */
+import { createInitialGameState, gameReducer } from '../domain/game'
+import type {
+  EndReason,
+  GameAction,
+  GameRecord,
+  GameState,
+  HandPieceType,
+  Player,
+  Square
+} from '../domain/types'
+import type { ScenarioName } from './types'
+
+/** 符号の筋と段（例: '76' = ７六）をマスにする */
+function square(code: string): Square {
+  return { row: Number(code[1]) - 1, col: 9 - Number(code[0]) }
+}
+
+/**
+ * 1 手の指定。
+ * '7776' = ７七から７六へ、末尾の '+' は成る、'=' は成らない、'bishop*95' は持ち駒を打つ
+ */
+type MoveCode = string
+
+function apply(state: GameState, actions: GameAction[], code: MoveCode): GameState {
+  const next = actions.reduce(gameReducer, state)
+  // 指し手の指定を間違えたまま撮影しないようにする
+  if (next === state || next.kifu.length === state.kifu.length) {
+    throw new Error(`指せない手です: ${code}`)
+  }
+  return next
+}
+
+function play(state: GameState, code: MoveCode): GameState {
+  const drop = code.split('*')
+  if (drop.length === 2) {
+    return apply(
+      state,
+      [
+        { type: 'SELECT_HAND', pieceType: drop[0] as HandPieceType },
+        { type: 'SELECT_SQUARE', square: square(drop[1]) }
+      ],
+      code
+    )
+  }
+  const actions: GameAction[] = [
+    { type: 'SELECT_SQUARE', square: square(code.slice(0, 2)) },
+    { type: 'SELECT_SQUARE', square: square(code.slice(2, 4)) }
+  ]
+  if (code.length === 5) actions.push({ type: 'CHOOSE_PROMOTION', promote: code[4] === '+' })
+  return apply(state, actions, code)
+}
+
+const started = (): GameState => gameReducer(createInitialGameState(), { type: 'START' })
+
+const after = (...codes: MoveCode[]): GameState => codes.reduce(play, started())
+
+/** ▲７六歩 △３四歩 */
+const opening = (): GameState => after('7776', '3334')
+
+const selectBishop = (): GameState =>
+  gameReducer(opening(), { type: 'SELECT_SQUARE', square: square('88') })
+
+const scene = (game: GameState): { game: GameState; history: GameRecord[] } => ({
+  game,
+  history: []
+})
+
+/** 飛車を往復して初期局面に戻る 4 手 */
+const ROOK_SHUFFLE: MoveCode[] = ['2848', '8262', '4828', '6282']
+
+type RecordRow = [day: number, Player | null, EndReason, moves: number, sente: number, gote: number]
+
+/** 新しい順 */
+const HISTORY_ROWS: RecordRow[] = [
+  [12, 'sente', 'checkmate', 87, 402, 355],
+  [11, 'gote', 'resign', 64, 280, 311],
+  [10, null, 'repetition', 96, 512, 498],
+  [9, 'sente', 'resign', 53, 221, 246],
+  [8, 'gote', 'checkmate', 102, 633, 587],
+  [7, 'sente', 'perpetualCheck', 78, 390, 441],
+  [6, 'sente', 'checkmate', 71, 345, 298],
+  [5, 'gote', 'resign', 48, 190, 205],
+  [4, 'sente', 'checkmate', 93, 476, 520],
+  [3, 'gote', 'checkmate', 110, 702, 655],
+  [2, 'sente', 'resign', 39, 150, 162],
+  [1, 'gote', 'resign', 58, 260, 274]
+]
+
+function historyRecords(): GameRecord[] {
+  return HISTORY_ROWS.map(([day, winner, endReason, totalMoves, senteSeconds, goteSeconds]) => {
+    const elapsedSeconds = senteSeconds + goteSeconds
+    const start = Date.UTC(2026, 11, day, 11, 0, 0)
+    return {
+      id: `guide_${day}`,
+      startedAt: new Date(start).toISOString(),
+      endedAt: new Date(start + elapsedSeconds * 1000).toISOString(),
+      winner,
+      endReason,
+      totalMoves,
+      elapsedSeconds,
+      senteSeconds,
+      goteSeconds
+    }
+  })
+}
+
+export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: GameRecord[] }> = {
+  start: () => scene(createInitialGameState()),
+  playing: () => scene(opening()),
+  'select-piece': () => scene(selectBishop()),
+  drop: () =>
+    scene(
+      gameReducer(after('7776', '3334', '8822+', '3122'), {
+        type: 'SELECT_HAND',
+        pieceType: 'bishop'
+      })
+    ),
+  check: () => scene(after('7776', '3334', '8822+', '3122', '3948', 'bishop*95')),
+  promotion: () =>
+    scene(gameReducer(selectBishop(), { type: 'SELECT_SQUARE', square: square('22') })),
+  'forced-promotion': () =>
+    scene(
+      after(
+        '2726',
+        '9394',
+        '2625',
+        '9495',
+        '2524',
+        '6364',
+        '2423=',
+        '1314',
+        '2322=',
+        '7374',
+        '2221'
+      )
+    ),
+  // ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み
+  checkmate: () => scene(after('7776', '7162', '8844', '5354', '4462=', '5152', 'silver*53')),
+  'resign-confirm': () => scene(opening()),
+  // 同じ手順を 3 回繰り返すと、開始局面が 4 回現れる
+  repetition: () => scene(after(...ROOK_SHUFFLE, ...ROOK_SHUFFLE, ...ROOK_SHUFFLE)),
+  history: () => ({ game: started(), history: historyRecords() })
+}

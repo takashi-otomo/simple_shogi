@@ -2,6 +2,7 @@ import { createInitialPosition, pieceAt, sameSquare } from './board'
 import { formatMove } from './kifu'
 import { opponent, playerName } from './pieces'
 import { canPromote, mustPromote } from './promotion'
+import { judgeRepetition, positionKey } from './repetition'
 import {
   applyBoardMove,
   applyDrop,
@@ -15,20 +16,24 @@ import type {
   GameAction,
   GameState,
   HandPieceType,
+  KifuEntry,
   Move,
+  Player,
   Position,
   Square
 } from './types'
 
 export function createInitialGameState(): GameState {
+  const position = createInitialPosition()
   return {
     status: 'idle',
-    position: createInitialPosition(),
+    position,
     selection: null,
     legalTargets: [],
     inCheck: false,
     pendingPromotion: null,
     kifu: [],
+    positionHistory: [positionKey(position)],
     winner: null,
     endReason: null,
     notice: null
@@ -39,7 +44,26 @@ function clearSelection(state: GameState): GameState {
   return { ...state, selection: null, legalTargets: [] }
 }
 
-/** 指した後の局面を反映し、棋譜の追加と王手・詰みの判定を行う */
+/** 指した後の局面から終局かどうかを判定する。詰みは千日手より優先する */
+function judgeEnd(
+  position: Position,
+  mover: Player,
+  positionHistory: string[],
+  kifu: KifuEntry[]
+): Pick<GameState, 'winner' | 'endReason'> {
+  if (isCheckmate(position)) return { winner: mover, endReason: 'checkmate' }
+  const repetition = judgeRepetition(positionHistory, kifu)
+  switch (repetition.kind) {
+    case 'none':
+      return { winner: null, endReason: null }
+    case 'draw':
+      return { winner: null, endReason: 'repetition' }
+    case 'perpetualCheck':
+      return { winner: opponent(repetition.loser), endReason: 'perpetualCheck' }
+  }
+}
+
+/** 指した後の局面を反映し、棋譜の追加と王手・終局の判定を行う */
 function commitMove(
   state: GameState,
   position: Position,
@@ -47,18 +71,21 @@ function commitMove(
   forcedType: ForcedPromotionNotice['pieceType'] | null = null
 ): GameState {
   const notation = formatMove(move, state.kifu.at(-1)?.move ?? null)
-  const checkmate = isCheckmate(position)
+  const check = isInCheck(position.board, position.turn)
+  const kifu = [...state.kifu, { move, notation, forcedPromotion: forcedType !== null, check }]
+  const positionHistory = [...state.positionHistory, positionKey(position)]
+  const end = judgeEnd(position, move.player, positionHistory, kifu)
   return {
     ...state,
-    status: checkmate ? 'finished' : state.status,
+    status: end.endReason ? 'finished' : state.status,
     position,
     selection: null,
     legalTargets: [],
-    inCheck: isInCheck(position.board, position.turn),
+    inCheck: check,
     pendingPromotion: null,
-    kifu: [...state.kifu, { move, notation, forcedPromotion: forcedType !== null }],
-    winner: checkmate ? move.player : null,
-    endReason: checkmate ? 'checkmate' : null,
+    kifu,
+    positionHistory,
+    ...end,
     notice: forcedType
       ? { kind: 'forcedPromotion', owner: move.player, pieceType: forcedType, notation }
       : null
@@ -156,6 +183,9 @@ export function turnIndicator(state: GameState): {
   if (state.status === 'finished' && state.winner) {
     const label = `${playerName(state.winner)}の勝ちで終わりました`
     return { state: 'finished', label, detail: null }
+  }
+  if (state.endReason === 'repetition') {
+    return { state: 'finished', label: '千日手で引き分けになりました', detail: null }
   }
   const detail = `${state.kifu.length + 1}手目`
   if (state.inCheck) return { state: 'check', label: '王手されています', detail }

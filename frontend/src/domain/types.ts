@@ -72,11 +72,19 @@ export interface KifuEntry {
   notation: string
   /** 行き所のない駒のため自動で成った手 */
   forcedPromotion: boolean
+  /** この手で相手の王に王手をかけたか（連続王手の千日手の判定に使う） */
+  check: boolean
 }
 
 export type GameStatus = 'idle' | 'playing' | 'finished'
 
-export type EndReason = 'checkmate' | 'resign'
+/**
+ * 終局理由
+ * - checkmate: 詰み / resign: 投了
+ * - repetition: 千日手（同一局面 4 回）で引き分け。winner は null
+ * - perpetualCheck: 連続王手の千日手。王手をかけ続けた側の反則負け
+ */
+export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck'
 
 export type Selection =
   { kind: 'square'; square: Square } | { kind: 'hand'; pieceType: HandPieceType } | null
@@ -106,6 +114,12 @@ export interface GameState {
   inCheck: boolean
   pendingPromotion: PendingPromotion | null
   kifu: KifuEntry[]
+  /**
+   * 千日手の判定用。開始局面と、各手を指した後の局面のキー（positionKey）。
+   * 常に kifu.length + 1 件
+   */
+  positionHistory: string[]
+  /** 勝者。引き分け（千日手）と対局中は null */
   winner: Player | null
   endReason: EndReason | null
   notice: Notice | null
@@ -128,7 +142,8 @@ export interface GameRecord {
   startedAt: string
   /** ISO 8601 */
   endedAt: string
-  winner: Player
+  /** 引き分け（endReason が repetition）のときだけ null */
+  winner: Player | null
   endReason: EndReason
   totalMoves: number
   elapsedSeconds: number
@@ -143,8 +158,12 @@ export interface HistoryStats {
   /** 0〜100 の整数（四捨五入）。対局 0 件なら 0 */
   senteWinRate: number
   goteWinRate: number
+  /** 引き分け（千日手）の局数 */
+  draws: number
   checkmates: number
   resigns: number
+  /** 連続王手の千日手で終わった局数 */
+  perpetualChecks: number
   /** 四捨五入した整数。0 件なら 0 */
   averageMoves: number
   /** 四捨五入した整数（秒）。0 件なら 0 */

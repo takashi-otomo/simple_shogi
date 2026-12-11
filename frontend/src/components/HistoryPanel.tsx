@@ -29,10 +29,12 @@ export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: Hi
   const statItems = [
     { label: '先手の勝率', value: `${stats.senteWinRate}%` },
     { label: '後手の勝率', value: `${stats.goteWinRate}%` },
+    { label: '引き分け', value: `${stats.draws}局` },
     { label: '詰み', value: `${stats.checkmates}局` },
+    { label: '投了', value: `${stats.resigns}局` },
+    { label: '連続王手', value: `${stats.perpetualChecks}局` },
     { label: '平均手数', value: `${stats.averageMoves}手` },
-    { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) },
-    { label: '投了', value: `${stats.resigns}局` }
+    { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) }
   ]
 
   return (
@@ -62,7 +64,7 @@ export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: Hi
             <li key={record.id} className="history-panel__row">
               <span
                 className="history-panel__mark"
-                data-winner={record.winner}
+                data-winner={record.winner ?? 'draw'}
                 aria-hidden="true"
               />
               <div className="history-panel__info">

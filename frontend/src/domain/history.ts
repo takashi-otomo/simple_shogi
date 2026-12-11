@@ -1,8 +1,20 @@
-import type { GameRecord, HistoryStats } from './types'
+import { playerName } from './pieces'
+import type { EndReason, GameRecord, HistoryStats } from './types'
 
 export const HISTORY_STORAGE_KEY = 'shogi_game_history_v2'
+/** 旧 Vue 版の保存キー（読み込むだけで、消さない） */
+const LEGACY_STORAGE_KEY = 'shogi_game_history'
 export const MAX_RECORDS = 100
 export const PAGE_SIZE = 10
+
+/** 勝者がないのは千日手の引き分けのときだけ */
+function isResult(winner: unknown, endReason: unknown): boolean {
+  if (endReason === 'repetition') return winner === null
+  return (
+    (winner === 'sente' || winner === 'gote') &&
+    (endReason === 'checkmate' || endReason === 'resign' || endReason === 'perpetualCheck')
+  )
+}
 
 /** 保存データの要素が GameRecord の全フィールドを正しい型で持つか */
 function isGameRecord(value: unknown): value is GameRecord {
@@ -10,16 +22,45 @@ function isGameRecord(value: unknown): value is GameRecord {
   const r = value as Record<string, unknown>
   return (
     [r.id, r.startedAt, r.endedAt].every((v) => typeof v === 'string') &&
-    (r.winner === 'sente' || r.winner === 'gote') &&
-    (r.endReason === 'checkmate' || r.endReason === 'resign') &&
+    isResult(r.winner, r.endReason) &&
     [r.totalMoves, r.elapsedSeconds, r.senteSeconds, r.goteSeconds].every((v) => Number.isFinite(v))
   )
 }
 
+/** 旧 Vue 版の 1 件を GameRecord の形にする。欠けや型の不一致は isGameRecord で除く */
+function fromLegacy(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null) return null
+  const r = value as Record<string, unknown>
+  // 旧版の終局理由は詰みと投了だけ
+  if (r.gameEndReason !== 'checkmate' && r.gameEndReason !== 'resign') return null
+  return {
+    id: r.id,
+    startedAt: r.startTime,
+    endedAt: r.endTime,
+    winner: r.winner,
+    endReason: r.gameEndReason,
+    totalMoves: r.totalMoves,
+    elapsedSeconds: r.gameElapsedTime,
+    senteSeconds: r.senteTotalTime,
+    goteSeconds: r.goteTotalTime
+  }
+}
+
+function parseArray(raw: string): unknown[] {
+  const parsed: unknown = JSON.parse(raw)
+  return Array.isArray(parsed) ? parsed : []
+}
+
 export function loadHistory(storage: Storage = window.localStorage): GameRecord[] {
   try {
-    const parsed: unknown = JSON.parse(storage.getItem(HISTORY_STORAGE_KEY) ?? '[]')
-    return Array.isArray(parsed) ? parsed.filter(isGameRecord) : []
+    const raw = storage.getItem(HISTORY_STORAGE_KEY)
+    if (raw !== null) return parseArray(raw).filter(isGameRecord)
+
+    // 新しいキーがまだ無ければ、旧 Vue 版の履歴を引き継ぐ
+    const legacy = storage.getItem(LEGACY_STORAGE_KEY)
+    if (legacy === null) return []
+    const records = parseArray(legacy).map(fromLegacy).filter(isGameRecord).slice(0, MAX_RECORDS)
+    return writeHistory(records, storage)
   } catch {
     return []
   }
@@ -56,8 +97,9 @@ export function clearHistory(storage: Storage = window.localStorage): GameRecord
 export function calculateStats(records: GameRecord[]): HistoryStats {
   const total = records.length
   const senteWins = records.filter((r) => r.winner === 'sente').length
-  const goteWins = total - senteWins
-  const checkmates = records.filter((r) => r.endReason === 'checkmate').length
+  const goteWins = records.filter((r) => r.winner === 'gote').length
+  const countBy = (reason: EndReason): number =>
+    records.filter((r) => r.endReason === reason).length
   const perGame = (sum: number): number => (total === 0 ? 0 : Math.round(sum / total))
   return {
     total,
@@ -65,8 +107,10 @@ export function calculateStats(records: GameRecord[]): HistoryStats {
     goteWins,
     senteWinRate: perGame(senteWins * 100),
     goteWinRate: perGame(goteWins * 100),
-    checkmates,
-    resigns: total - checkmates,
+    draws: countBy('repetition'),
+    checkmates: countBy('checkmate'),
+    resigns: countBy('resign'),
+    perpetualChecks: countBy('perpetualCheck'),
     averageMoves: perGame(records.reduce((sum, r) => sum + r.totalMoves, 0)),
     averageSeconds: perGame(records.reduce((sum, r) => sum + r.elapsedSeconds, 0))
   }
@@ -83,10 +127,25 @@ export function paginate<T>(
   return { items: items.slice(start, start + pageSize), page: current, totalPages }
 }
 
+const REASON_LABELS: Record<EndReason, string> = {
+  checkmate: '詰み',
+  resign: '投了',
+  repetition: '千日手',
+  perpetualCheck: '連続王手の千日手'
+}
+
+/** 対局結果を「勝敗」と「終局理由」の文言に分ける */
+export function resultParts({ winner, endReason }: GameRecord): {
+  outcome: string
+  reason: string
+} {
+  const outcome = winner === null ? '引き分け' : `${playerName(winner)}の勝ち`
+  return { outcome, reason: REASON_LABELS[endReason] }
+}
+
 export function resultLabel(record: GameRecord): string {
-  const winner = record.winner === 'sente' ? '先手' : '後手'
-  const reason = record.endReason === 'checkmate' ? '詰み' : '投了'
-  return `${winner}の勝ち（${reason}）`
+  const { outcome, reason } = resultParts(record)
+  return `${outcome}（${reason}）`
 }
 
 export function createRecordId(now: Date): string {

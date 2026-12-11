@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Set up Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '18'
+        node-version: '26.15.0'
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
 
@@ -44,14 +44,14 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Build Docker image
-      run: docker-compose build
+      run: docker compose build
 
     - name: Test Docker environment
       run: |
-        docker-compose up -d
+        docker compose up -d
         sleep 10
         curl -f http://localhost:8080 || exit 1
-        docker-compose down
+        docker compose down

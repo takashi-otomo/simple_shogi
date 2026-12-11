@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { hand, INITIAL_ROWS, makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
 import { createInitialGameState, gameReducer, turnIndicator } from './game'
+import { positionKey } from './repetition'
 import type { GameAction, GameState, HandPieceType, Position } from './types'
 
 const select = (code: string): GameAction => ({ type: 'SELECT_SQUARE', square: sq(code) })
@@ -60,6 +61,7 @@ describe('createInitialGameState', () => {
       inCheck: false,
       pendingPromotion: null,
       kifu: [],
+      positionHistory: [positionKey(createInitialGameState().position)],
       winner: null,
       endReason: null,
       notice: null
@@ -195,7 +197,8 @@ describe('指し手の進行', () => {
           captured: null
         },
         notation: '▲７六歩',
-        forcedPromotion: false
+        forcedPromotion: false,
+        check: false
       }
     ])
   })
@@ -408,7 +411,8 @@ describe('駒打ち', () => {
       {
         move: { kind: 'drop', player: 'sente', to: sq('55'), pieceType: 'pawn' },
         notation: '▲５五歩打',
-        forcedPromotion: false
+        forcedPromotion: false,
+        check: false
       }
     ])
   })
@@ -618,5 +622,166 @@ describe('turnIndicator', () => {
       label: '後手の勝ちで終わりました',
       detail: null
     })
+  })
+})
+
+/** [from, to] の手順を順に指す。毎手 positionHistory の件数も確かめる */
+function playMoves(state: GameState, moves: [string, string][]): GameState {
+  return moves.reduce((current, [from, to]) => {
+    const next = move(current, from, to)
+    expect(next.kifu).toHaveLength(current.kifu.length + 1)
+    expect(next.positionHistory).toHaveLength(next.kifu.length + 1)
+    expect(next.positionHistory.at(-1)).toBe(positionKey(next.position))
+    return next
+  }, state)
+}
+
+const times = <T>(n: number, items: T[]): T[] => Array.from({ length: n }, () => items).flat()
+
+/** 指定した局面から対局中の状態を組み立てる（局面の履歴も開始局面に合わせる） */
+function startingFrom(position: Position): GameState {
+  return { ...playingWith(position), positionHistory: [positionKey(position)] }
+}
+
+/** 飛を往復させる 4 手。指し終わると開始局面に戻る */
+const ROOK_CYCLE: [string, string][] = [
+  ['28', '48'],
+  ['82', '62'],
+  ['48', '28'],
+  ['62', '82']
+]
+
+describe('千日手', () => {
+  const drawn = () => playMoves(started(), times(3, ROOK_CYCLE))
+
+  it('指した手には王手かどうかを記録する', () => {
+    expect(afterOpening().kifu.map((e) => e.check)).toEqual([false, false])
+    expect(checking().kifu.at(-1)?.check).toBe(true)
+  })
+
+  it('同一局面が 3 回目までは終局しない', () => {
+    const state = playMoves(started(), times(3, ROOK_CYCLE).slice(0, -1))
+    expect(state.status).toBe('playing')
+    expect(state.endReason).toBeNull()
+  })
+
+  it('開始局面が 4 回目に現れると引き分けで終局する', () => {
+    const state = drawn()
+    expect(state.kifu).toHaveLength(12)
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBeNull()
+    expect(state.endReason).toBe('repetition')
+    expectNoSelection(state)
+  })
+
+  it.each<GameAction>([
+    select('28'),
+    selectHand('pawn'),
+    { type: 'RESIGN' },
+    { type: 'CLEAR_SELECTION' },
+    { type: 'START' }
+  ])('千日手で終局した後の $type は内容を変えない', (action) => {
+    const state = drawn()
+    expect(run(state, action)).toEqual(state)
+  })
+
+  it('RESET で局面の履歴も開始局面の 1 件に戻る', () => {
+    const state = run(drawn(), { type: 'RESET' })
+    expect(state).toEqual(createInitialGameState())
+    expect(state.positionHistory).toHaveLength(1)
+  })
+
+  it('turnIndicator は引き分けを表示する', () => {
+    expect(turnIndicator(drawn())).toEqual({
+      state: 'finished',
+      label: '千日手で引き分けになりました',
+      detail: null
+    })
+  })
+
+  it('詰みになる手は千日手より優先する', () => {
+    // 詰みの局面がすでに 3 回現れていたことにする
+    const key = positionKey(mated().position)
+    const before = { ...mateInOne(), positionHistory: [key, key, key] }
+    const state = run(before, selectHand('gold'), select('52'))
+    expect(state.endReason).toBe('checkmate')
+    expect(state.winner).toBe('sente')
+  })
+})
+
+describe('連続王手の千日手', () => {
+  const sentePosition = (turn: 'sente' | 'gote', rook: '45' | '55') =>
+    makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        rook === '45' ? '・ ・ ・ ・ ・ ^飛 ・ ・ ・' : '・ ・ ・ ・ ^飛 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '^王 ・ ・ ・ ・ ・ ・ ・ ・'
+      ],
+      turn
+    })
+
+  /** 先手が王手をかけ続ける 4 手 */
+  const SENTE_CHECKS: [string, string][] = [
+    ['45', '55'],
+    ['51', '41'],
+    ['55', '45'],
+    ['41', '51']
+  ]
+
+  it('王手をかけ続けた先手の反則負けになる', () => {
+    const start = startingFrom(sentePosition('sente', '45'))
+    const before = playMoves(start, times(3, SENTE_CHECKS).slice(0, -1))
+    expect(before.status).toBe('playing')
+
+    const state = playMoves(before, [['41', '51']])
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('gote')
+    expect(state.endReason).toBe('perpetualCheck')
+    expect(turnIndicator(state).label).toBe('後手の勝ちで終わりました')
+  })
+
+  it('逃げる側の手番の局面が繰り返されても、王手をかけた側が負ける', () => {
+    const start = startingFrom(sentePosition('gote', '55'))
+    const cycle: [string, string][] = [...SENTE_CHECKS.slice(1), SENTE_CHECKS[0]]
+    const state = playMoves(start, times(3, cycle))
+    expect(state.endReason).toBe('perpetualCheck')
+    expect(state.winner).toBe('gote')
+  })
+
+  it('王手をかけ続けた後手の反則負けになる', () => {
+    const start = startingFrom(
+      makePosition({
+        rows: [
+          '・ ・ ・ ・ ・ ・ ・ ・ v王',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ v飛 ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+        ],
+        turn: 'gote'
+      })
+    )
+    const state = playMoves(
+      start,
+      times(3, [
+        ['65', '55'],
+        ['59', '69'],
+        ['55', '65'],
+        ['69', '59']
+      ] as [string, string][])
+    )
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('sente')
+    expect(state.endReason).toBe('perpetualCheck')
   })
 })

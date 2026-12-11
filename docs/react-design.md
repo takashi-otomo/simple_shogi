@@ -39,6 +39,9 @@ docker compose exec frontend npx tsc -b --noEmit                          # 型�
 | UB 操作部品・ダイアログ | `src/components/Button`、`TurnIndicator`、`AppHeader`、`Dialog`、`ConfirmDialog`、`GameStartDialog`、`PromotionDialog`、`GameResultDialog`、`NoticeToast` |
 | UC 記録パネル | `src/components/RecordPanel`、`MoveList`、`HistoryPanel` |
 | AP 画面の組み立て | `src/App.tsx`、`src/App.css`、`src/main.tsx`、`src/App.test.tsx` |
+| S 千日手 | `src/domain/repetition.ts`（`positionKey`、`judgeRepetition`）。`game.ts` の指し手の確定で呼ぶ |
+| GD 遊び方ガイド | `src/guide/`（`types.ts` は設計者固定。`content.ts` 内容定義、`scenarios.ts` 撮影用の局面、`scenarioFromUrl.ts`、`markdown.ts`、`GuideDialog`）、`AppHeader` の「遊び方」 |
+| GC ガイドの撮影 | `scripts/guide/`（`highlight.ts`、`capture.ts`、`generate-markdown.ts`）、`docker-compose.yml` の `guide` サービス、`.github/workflows/update-guide.yml`、`.claude/skills/generate-manual/` |
 
 `src/components/X` は `X.tsx`、`X.css`、`X.test.tsx` の 3 ファイルを指す。
 他の担当のファイルは読み取りのみとし、編集しない。

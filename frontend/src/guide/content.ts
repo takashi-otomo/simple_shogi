@@ -1,0 +1,322 @@
+/**
+ * 遊び方ガイドの内容。アプリ内ダイアログ・Markdown・撮影はすべてこの定義を使う。
+ * 画面の文言を変えたら、ここも合わせて直す。
+ */
+import type { Guide, GuideHighlight, GuideTarget } from './types'
+
+const button = (name: string): GuideTarget => ({ role: 'button', name, exact: true })
+const region = (name: string): GuideTarget => ({ role: 'region', name, exact: true })
+const css = (selector: string): GuideTarget => ({ css: selector })
+
+/** 指定順に 1 から番号を振る */
+const marks = (...items: [GuideTarget, string][]): GuideHighlight[] =>
+  items.map(([target, caption], index) => ({ target, label: index + 1, caption }))
+
+export const GUIDE: Guide = {
+  title: 'シンプル将棋の遊び方',
+  intro:
+    'シンプル将棋は、1 台の画面で先手と後手が交代しながら指す将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。',
+  sections: [
+    {
+      id: 'start',
+      title: '対局を始める',
+      steps: [
+        {
+          title: '開始ダイアログから始める',
+          body: [
+            'アプリを開くと「対局を始めますか？」と表示されます。「対局を始める」を押すと時計が動き出し、手前側の先手から指します。Enter キーでも始められます。',
+            '持ち時間はありません。使った時間を記録します。'
+          ],
+          shot: {
+            id: 'start-dialog',
+            scenario: 'start',
+            alt: '対局を始めるかを確認するダイアログ',
+            highlights: marks(
+              [css('[role="dialog"] [data-kind="primary"]'), '対局を始める'],
+              [button('キャンセル'), 'ダイアログを閉じて、まだ始めない']
+            )
+          }
+        },
+        {
+          title: 'ヘッダーから始める',
+          body: [
+            '「キャンセル」や Esc キーでダイアログを閉じた後は、画面上部の「対局を始める」を押すと始まります。'
+          ],
+          shot: {
+            id: 'start-header',
+            scenario: 'start',
+            actions: [{ type: 'click', target: button('キャンセル') }],
+            alt: '対局前の画面。ヘッダーに「対局を始める」ボタンがある',
+            highlights: marks(
+              [css('.app-header__actions [data-kind="primary"]'), 'ここから対局を始める'],
+              [css('.turn-indicator'), 'いまの状態（対局前です）']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'move',
+      title: '駒を動かす',
+      steps: [
+        {
+          title: '駒を選ぶ',
+          body: [
+            '手番側の駒を押すと、動けるマスに点が表示されます。相手の駒を取れるマスは色が付きます。',
+            '選んだ駒をもう一度押すか、Esc キーを押すと選択を解除します。自分の別の駒を押すと選び直せます。'
+          ],
+          shot: {
+            id: 'move-select',
+            scenario: 'select-piece',
+            alt: '角を選び、動けるマスが表示された盤面',
+            highlights: marks(
+              [button('８八 先手の角'), '選んだ駒'],
+              [button('７七'), '点のあるマスに動けます'],
+              [button('２二 後手の角'), '色の付いた相手の駒は取れます']
+            )
+          }
+        },
+        {
+          title: '指すと手番が替わる',
+          body: [
+            '表示されたマスを押すと駒が動き、相手の番になります。指した手は右の「棋譜」に記録されます（画面の幅が狭い場合は盤の下）。'
+          ],
+          shot: {
+            id: 'move-done',
+            scenario: 'playing',
+            alt: '▲７六歩 △３四歩 まで指した画面',
+            highlights: marks(
+              [css('.turn-indicator'), 'どちらの番かと手数'],
+              [region('棋譜'), '指した手の記録'],
+              [css('.player-plate[data-active="true"]'), '指す番の使用時間と、この手の考慮時間']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'drop',
+      title: '持ち駒を打つ',
+      steps: [
+        {
+          title: '駒台の駒を選んで打つ',
+          body: [
+            '取った駒は自分の駒台に並びます。手番のときに駒台の駒を押すと打てるマスに点が表示されるので、そのマスを押して打ちます。',
+            '同じ筋に自分の歩がある場所への歩（二歩）、打ち歩詰め、行き所のない段への打ち込みはできません。打てないマスには点が表示されません。'
+          ],
+          shot: {
+            id: 'drop-select',
+            scenario: 'drop',
+            alt: '持ち駒の角を選び、打てるマスが表示された盤面',
+            highlights: marks(
+              [css('[aria-label="先手の持ち駒"] .komadai__piece'), '打つ持ち駒を選びます'],
+              [button('５五'), '点のあるマスに打てます']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'promotion',
+      title: '成る',
+      steps: [
+        {
+          title: '成るかどうかを選ぶ',
+          body: [
+            '成れる駒が敵陣（相手側の 3 段）に入る、敵陣の中で動く、敵陣から出るときは「成りますか？」と確認されます。「成る」か「成らない」を選びます。'
+          ],
+          shot: {
+            id: 'promotion-dialog',
+            scenario: 'promotion',
+            alt: '角が敵陣に入るときの成りの確認ダイアログ',
+            highlights: marks(
+              [button('成る'), '成って「馬」にする'],
+              [button('成らない'), '角のまま進む']
+            )
+          }
+        },
+        {
+          title: '自動で成る場合',
+          body: [
+            '歩と香が一番奥の段に、桂が奥の 2 段に進むと、その先に動けないため自動で成ります。画面に「自動で成りました」という通知が出て、数秒で消えます。'
+          ],
+          shot: {
+            id: 'promotion-forced',
+            scenario: 'forced-promotion',
+            alt: '歩が自動で成り、通知が表示された画面',
+            highlights: marks(
+              [button('２一 先手のと'), '自動で「と」になった歩'],
+              [css('.notice-toast'), '自動で成ったことの通知']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'check',
+      title: '王手と詰み',
+      steps: [
+        {
+          title: '王手されたら防ぐ',
+          body: [
+            '王手されると画面上部に「王手されています」と表示され、王のマスが赤くなります。',
+            '王手を防ぐ手（王を逃げる、王手している駒を取る、間に駒を置く）しか指せません。'
+          ],
+          shot: {
+            id: 'check-warning',
+            scenario: 'check',
+            alt: '先手の王が角に王手されている画面',
+            highlights: marks(
+              [css('.turn-indicator'), '王手の表示'],
+              [button('５九 先手の王'), '王手されている王'],
+              [button('９五 後手の角'), '王手している駒']
+            )
+          }
+        },
+        {
+          title: '詰みで終局する',
+          body: [
+            '王手を防ぐ手がなくなると詰みで、対局が終わります。結果は対局履歴に保存されます。'
+          ],
+          shot: {
+            id: 'checkmate-result',
+            scenario: 'checkmate',
+            alt: '詰みで終局し、結果が表示されたダイアログ',
+            highlights: marks(
+              [css('.game-result-stats'), '手数と使った時間'],
+              [button('盤面を見る'), '最後の局面を確認する'],
+              [css('[role="dialog"] [data-kind="primary"]'), '次の対局を始める']
+            )
+          }
+        },
+        {
+          title: '最後の局面を確認する',
+          body: [
+            '「盤面を見る」を押すとダイアログが閉じ、終局した局面を確認できます。次の対局は画面上部の「新しい対局を始める」から始めます。'
+          ],
+          shot: {
+            id: 'checkmate-board',
+            scenario: 'checkmate',
+            actions: [{ type: 'click', target: button('盤面を見る') }],
+            alt: '詰みの局面を表示した画面',
+            highlights: marks(
+              [button('５二 後手の王'), '詰まされた王'],
+              [button('５三 先手の銀'), '詰ませた駒'],
+              [button('新しい対局を始める'), '次の対局を始める']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'resign',
+      title: '投了・局面リセット',
+      steps: [
+        {
+          title: 'ボタンの場所',
+          body: [
+            '対局をやめるときは、画面上部の「投了」か「局面リセット」を使います。どちらも確認してから実行します。'
+          ],
+          shot: {
+            id: 'resign-buttons',
+            scenario: 'playing',
+            alt: 'ヘッダーの投了ボタンと局面リセットボタン',
+            highlights: marks(
+              [button('投了'), '負けを認めて終局する'],
+              [button('局面リセット'), '最初からやり直す']
+            )
+          }
+        },
+        {
+          title: '投了する',
+          body: [
+            '「投了」を押して「投了する」を選ぶと、手番側の負けで終局し、結果が対局履歴に保存されます。「対局を続ける」で戻れます。'
+          ],
+          shot: {
+            id: 'resign-confirm',
+            scenario: 'resign-confirm',
+            actions: [{ type: 'click', target: button('投了') }],
+            alt: '投了の確認ダイアログ',
+            highlights: marks(
+              [button('投了する'), '投了して終局する'],
+              [button('対局を続ける'), '投了せずに戻る']
+            )
+          }
+        },
+        {
+          title: '局面をリセットする',
+          body: [
+            '「局面リセット」を押して「リセットする」を選ぶと、いまの局面と棋譜が消えて初期配置に戻ります。この対局は履歴に残りません。'
+          ],
+          shot: {
+            id: 'reset-confirm',
+            scenario: 'playing',
+            actions: [{ type: 'click', target: button('局面リセット') }],
+            alt: '局面リセットの確認ダイアログ',
+            highlights: marks(
+              [button('リセットする'), '初期配置に戻す'],
+              [button('キャンセル'), '対局に戻る']
+            )
+          }
+        }
+      ]
+    },
+    {
+      id: 'repetition',
+      title: '千日手',
+      steps: [
+        {
+          title: '同じ局面が 4 回現れると終局する',
+          body: [
+            '盤上の駒、持ち駒、手番がすべて同じ局面が 4 回現れると千日手になり、引き分けで対局が終わります。',
+            'ただし、一方が王手をかけ続けて千日手になった場合（連続王手の千日手）は、王手をかけた側の負けです。'
+          ],
+          shot: {
+            id: 'repetition-result',
+            scenario: 'repetition',
+            alt: '千日手で引き分けになった結果のダイアログ',
+            highlights: marks([css('.game-result-dialog'), '千日手の結果'])
+          }
+        }
+      ]
+    },
+    {
+      id: 'history',
+      title: '棋譜と対局履歴',
+      steps: [
+        {
+          title: '棋譜と対局履歴を見る',
+          body: [
+            '右の「棋譜」にはいまの対局の手が、左の「対局履歴」には終わった対局の結果と統計が表示されます（画面の幅が狭い場合は盤の下に並びます）。',
+            '対局履歴はこのブラウザに新しい順で 100 件まで保存され、10 件ずつページを切り替えて見られます。「統計を隠す」で統計を畳めます。'
+          ],
+          shot: {
+            id: 'history-list',
+            scenario: 'history',
+            alt: '12 局の対局履歴と統計が表示された画面',
+            highlights: marks(
+              [region('棋譜'), 'いまの対局の棋譜'],
+              [css('.history-panel__stats'), 'これまでの対局の統計'],
+              [css('.history-panel__list'), '対局ごとの結果']
+            )
+          }
+        },
+        {
+          title: '記録を削除する',
+          body: [
+            '各対局の「×」でその 1 件を、「履歴をすべて削除」で全件を削除できます。どちらも確認してから削除し、元に戻せません。'
+          ],
+          shot: {
+            id: 'history-delete',
+            scenario: 'history',
+            alt: '対局履歴の削除ボタン',
+            highlights: marks(
+              [css('.history-panel__row:last-child .history-panel__delete'), 'この 1 件を削除'],
+              [button('履歴をすべて削除'), 'すべての記録を削除']
+            )
+          }
+        }
+      ]
+    }
+  ]
+}
