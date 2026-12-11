@@ -65,6 +65,9 @@ jobs:
 
     - name: Build and start preview server
       working-directory: ./frontend
+      env:
+        # E2E テストは ?scenario= で局面を再現するため、撮影用シナリオを有効にしてビルドする
+        VITE_GUIDE_SCENARIOS: 'true'
       run: |
         npm run build
         npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
