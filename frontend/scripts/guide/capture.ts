@@ -12,7 +12,7 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
 import { countDifferentPixels, NOISE_PIXELS } from './compare'
-import { captureWithAnnotations } from './highlight'
+import { captureWithAnnotations, visibleBox } from './highlight'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
 const OUT_DIR = fileURLToPath(new URL('../../public/guide/images/', import.meta.url))
@@ -61,9 +61,13 @@ async function capture(browser: Browser, shot: GuideShot, path: string): Promise
       locator: toLocator(page, target),
       label
     }))
-    // スクロールする欄の中にある要素（対局履歴の削除ボタンなど）を画面に出す
+    // スクロールする欄の中で隠れている要素（対局履歴の削除ボタンなど）だけを画面に出す。
+    // 一部でも見えている要素ではスクロールしない。長い一覧を出そうとしてスクロールすると、
+    // 同じ欄の上にある別の注釈対象（統計など）が画面の外に出てしまうため
     for (const { locator } of highlights) {
-      await locator.scrollIntoViewIfNeeded()
+      if ((await visibleBox(locator)) === null) {
+        await locator.scrollIntoViewIfNeeded()
+      }
     }
 
     await captureWithAnnotations(page, highlights, path)
