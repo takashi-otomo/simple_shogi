@@ -31,6 +31,20 @@
   color: var(--shu);
 }
 
+.button[data-kind='quiet'] {
+  color: var(--ink-2);
+}
+
+.button[data-kind='danger-quiet'] {
+  color: var(--shu);
+}
+
+.button[data-size='sm'] {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
 .button:disabled {
   opacity: 0.45;
 }

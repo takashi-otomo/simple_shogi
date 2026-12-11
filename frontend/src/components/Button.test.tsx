@@ -16,13 +16,23 @@ describe('Button', () => {
     expect(button).toHaveAttribute('type', 'button')
   })
 
-  it.each(['primary', 'secondary', 'danger', 'danger-outline', 'quiet'] as const)(
+  it.each(['primary', 'secondary', 'danger', 'danger-outline', 'quiet', 'danger-quiet'] as const)(
     'kind=%s を data-kind に出す',
     (kind) => {
       render(<Button kind={kind}>ボタン</Button>)
       expect(screen.getByRole('button')).toHaveAttribute('data-kind', kind)
     }
   )
+
+  it('既定の大きさは md', () => {
+    render(<Button>ボタン</Button>)
+    expect(screen.getByRole('button')).toHaveAttribute('data-size', 'md')
+  })
+
+  it('size=sm を data-size に出す', () => {
+    render(<Button size="sm">小さいボタン</Button>)
+    expect(screen.getByRole('button')).toHaveAttribute('data-size', 'sm')
+  })
 
   it('type を上書きできる', () => {
     render(<Button type="submit">送信</Button>)

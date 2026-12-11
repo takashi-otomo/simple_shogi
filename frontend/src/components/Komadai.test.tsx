@@ -33,6 +33,18 @@ describe('Komadai', () => {
     expect(region).toBeInTheDocument()
   })
 
+  it('後手の持ち駒は盤上の後手の駒と同じく逆さ向き（data-owner=gote）で表示する', () => {
+    const { region } = renderKomadai({ owner: 'gote', hand: hand({ pawn: 1, rook: 1 }) })
+    const pieces = within(region).getAllByRole('img')
+    expect(pieces).toHaveLength(2)
+    for (const piece of pieces) expect(piece).toHaveAttribute('data-owner', 'gote')
+  })
+
+  it('先手の持ち駒は正位置（data-owner=sente）で表示する', () => {
+    const { region } = renderKomadai({ owner: 'sente', hand: hand({ pawn: 1 }) })
+    expect(within(region).getByRole('img')).toHaveAttribute('data-owner', 'sente')
+  })
+
   it('1 枚もなければ「持ち駒はありません」を表示し、ボタンはない', () => {
     const { region } = renderKomadai()
     expect(within(region).getByText('持ち駒はありません')).toBeInTheDocument()

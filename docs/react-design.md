@@ -257,7 +257,7 @@ export function useGameHistory(storage?: Storage): {
 
 | コンポーネント | props | 表示・振る舞い |
 |---|---|---|
-| `Button` | `kind?: 'primary' \| 'secondary' \| 'danger' \| 'danger-outline' \| 'quiet'`（既定 secondary）＋ `<button>` の属性 | `type="button"` 既定。`data-kind` 属性 |
+| `Button` | `kind?: 'primary' \| 'secondary' \| 'danger' \| 'danger-outline' \| 'quiet' \| 'danger-quiet'`（既定 secondary）、`size?: 'md' \| 'sm'`（既定 md）＋ `<button>` の属性 | `type="button"` 既定。`data-kind`・`data-size` 属性。履歴タブの「統計を隠す」「履歴をすべて削除」は sm |
 | `TurnIndicator` | `state: 'idle' \| 'turn' \| 'check' \| 'finished'`、`label`、`detail: string \| null` | `role="status"`。label と（あれば）detail を表示。`data-state` |
 | `AppHeader` | `status: GameStatus`、`turn: { state, label, detail }`、`elapsedSeconds`、`onStart`、`onResign`、`onReset` | ブランド「シンプル将棋」、`TurnIndicator`、経過時間 `formatClock`、ボタン: `idle` は「対局を始める」、`finished` は「新しい対局を始める」（primary、playing では出さない）／「投了」（danger-outline、playing 以外は disabled）／「局面リセット」（secondary、常に有効） |
 | `Dialog` | `open`、`title`、`message?`、`children?`、`actions: ReactNode`、`onClose?()`、`initialFocus?: 'first' \| 'last'`（既定 last） | open のときだけ描画。`role="dialog"`、`aria-modal="true"`、`aria-labelledby` で title。Esc で `onClose`。開いたら actions 内のボタンにフォーカスし、Tab/Shift+Tab はダイアログ内を循環。背景（scrim）クリックでは閉じない |

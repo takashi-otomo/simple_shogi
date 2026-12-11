@@ -148,11 +148,11 @@
 
 | 土台パーツ | 参照しているもの | バリアントで上書きしている差分 |
 |---|---|---|
-| `Piece Base` | `Piece`（先手／後手 × 成りなし／成り） | 後手は形と文字を 180° 回転、成りは文字を朱色 |
+| `Piece Base` | `Piece`（先手／後手 × 成りなし／成り） | 後手は形と文字を 180° 回転、成りは文字を朱色。形は上がとがり下に向かって広がる将棋の駒の五角形（React の `Piece.css` と同じ比率） |
 | `Board Cell Base` | `Board Cell`（6 状態） | 背景色、駒の表示、移動先の点 |
-| `Captured Piece Base` | `Captured Piece`（通常／選択中） | 選択中は背景、枠線 |
+| `Captured Piece Base` | `Captured Piece`（通常／選択中 × 先手／後手） | 選択中は背景、枠線。後手は駒を後手向き（逆さ）にし、盤上の後手の駒と同じ向きにそろえる |
 | `Player Plate Base` | `Player Plate`（指す番／待機中 × 先手／後手） | 後手は駒印・記号・名前、待機中は文字色を薄くし「指す番」バッジと考慮時間を隠す |
-| `Button Base` | `Button`（5 種類） | 背景、枠線、文字色、ボタンの文言 |
+| `Button Base` | `Button`（6 種類 × 大きさ md／sm） | 背景、枠線、文字色、ボタンの文言。sm は余白を詰め文字を 12px にする。種類に `danger-quiet`（朱色の文字だけのボタン）を追加 |
 | `Turn Indicator Base` | `Turn Indicator`（4 状態） | 点の色、文言、背景（王手）、手数表示の有無 |
 | `Tab Base` | `Tab`（選択中／未選択） | 未選択は下線、文字色、文字の太さ |
 | `Move Row Base` | `Move Row`（通常／最新） | 最新の手は背景、文字の太さ |
@@ -169,7 +169,7 @@
 - `Coord Label` → `File Labels`／`Rank Labels` → `Board`
 - `Button Base` → `Button` → `App Header`／`Dialog`／`Kifu Panel` など
 
-残っている点: 履歴タブの小さいボタン（「統計を隠す」「履歴をすべて削除」）は、`Button` の文字サイズを画面側で 12 に上書きしている。土台の文字サイズを変えても、この 2 つには反映されない。
+履歴タブの小さいボタン（「統計を隠す」は `quiet`・`sm`、「履歴をすべて削除」は `danger-quiet`・`sm`）もバリアントで表すようにしたので、画面側での文字サイズの上書きはなくなった。
 
 ---
 

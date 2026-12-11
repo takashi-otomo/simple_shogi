@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../domain/format'
 import { calculateStats, paginate, resultLabel } from '../domain/history'
 import type { GameRecord } from '../domain/types'
+import { Button } from './Button'
 import './HistoryPanel.css'
 
 export interface HistoryPanelProps {
@@ -38,13 +39,9 @@ export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: Hi
     <div className="history-panel">
       <div className="history-panel__header">
         <h2 className="history-panel__title">これまでの{records.length}局</h2>
-        <button
-          type="button"
-          className="history-panel__link"
-          onClick={() => setShowStats((shown) => !shown)}
-        >
+        <Button kind="quiet" size="sm" onClick={() => setShowStats((shown) => !shown)}>
           {showStats ? '統計を隠す' : '統計を表示'}
-        </button>
+        </Button>
       </div>
 
       {showStats && (
@@ -113,9 +110,14 @@ export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: Hi
         </div>
       )}
 
-      <button type="button" className="history-panel__clear" onClick={onRequestClearAll}>
+      <Button
+        kind="danger-quiet"
+        size="sm"
+        className="history-panel__clear"
+        onClick={onRequestClearAll}
+      >
         履歴をすべて削除
-      </button>
+      </Button>
     </div>
   )
 }

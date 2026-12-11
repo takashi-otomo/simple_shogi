@@ -255,3 +255,19 @@ describe('HistoryPanel: ページ送り', () => {
     expect(screen.queryByText(/ページ/)).not.toBeInTheDocument()
   })
 })
+
+describe('HistoryPanel: 小さいボタン', () => {
+  it('「統計を隠す」は Button の quiet・sm で表示する', () => {
+    renderPanel(statsRecords())
+    const toggle = screen.getByRole('button', { name: '統計を隠す' })
+    expect(toggle).toHaveAttribute('data-kind', 'quiet')
+    expect(toggle).toHaveAttribute('data-size', 'sm')
+  })
+
+  it('「履歴をすべて削除」は Button の danger-quiet・sm で表示する', () => {
+    renderPanel(statsRecords())
+    const clear = screen.getByRole('button', { name: '履歴をすべて削除' })
+    expect(clear).toHaveAttribute('data-kind', 'danger-quiet')
+    expect(clear).toHaveAttribute('data-size', 'sm')
+  })
+})
