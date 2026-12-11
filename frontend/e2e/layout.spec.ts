@@ -211,7 +211,7 @@ test.describe('エラーと通信', () => {
     }
     await dialogButton('閉じる').click()
 
-    // 投了・新しい対局・リセット
+    // 投了・新しい対局・やり直し
     await page.getByRole('button', { name: '投了', exact: true }).click()
     await dialogButton('対局を続ける').click()
     await page.getByRole('button', { name: '投了', exact: true }).click()
@@ -219,8 +219,8 @@ test.describe('エラーと通信', () => {
     await dialogButton('盤面を見る').click()
     await page.getByRole('button', { name: '新しい対局を始める' }).click()
     await startGame(page)
-    await page.getByRole('button', { name: '局面リセット' }).click()
-    await dialogButton('リセットする').click()
+    await page.getByRole('button', { name: '初めからやり直す' }).click()
+    await dialogButton('やり直す').click()
     await dialogButton('キャンセル').click()
 
     // 履歴の削除
@@ -298,7 +298,7 @@ test.describe('アクセシビリティ', () => {
     ['成り', '/?scenario=promotion', undefined],
     ['結果', '/?scenario=checkmate', undefined],
     ['投了の確認', '/?scenario=playing', '投了'],
-    ['リセットの確認', '/?scenario=playing', '局面リセット'],
+    ['やり直しの確認', '/?scenario=playing', '初めからやり直す'],
     ['遊び方', '/?scenario=playing', '遊び方'],
     ['全削除の確認', '/?scenario=history', '履歴をすべて削除']
   ]

@@ -8,7 +8,9 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     status: 'playing',
     turn: { state: 'turn', label: '先手の番です', detail: '3手目' },
     elapsedSeconds: 272,
+    canUndo: true,
     onStart: vi.fn(),
+    onUndo: vi.fn(),
     onResign: vi.fn(),
     onReset: vi.fn(),
     ...overrides
@@ -48,15 +50,15 @@ describe('AppHeader', () => {
     expect(button('対局を始める')).toHaveAttribute('data-kind', 'primary')
     expect(queryButton('新しい対局を始める')).not.toBeInTheDocument()
     expect(button('投了')).toBeDisabled()
-    expect(button('局面リセット')).toBeEnabled()
+    expect(button('初めからやり直す')).toBeEnabled()
   })
 
-  it('playing: 開始ボタンは出さず、投了と局面リセットが有効', () => {
+  it('playing: 開始ボタンは出さず、投了と初めからやり直すが有効', () => {
     renderHeader({ status: 'playing' })
     expect(queryButton('対局を始める')).not.toBeInTheDocument()
     expect(queryButton('新しい対局を始める')).not.toBeInTheDocument()
     expect(button('投了')).toBeEnabled()
-    expect(button('局面リセット')).toBeEnabled()
+    expect(button('初めからやり直す')).toBeEnabled()
   })
 
   it('finished: 「新しい対局を始める」(primary) があり、投了は disabled', () => {
@@ -64,13 +66,13 @@ describe('AppHeader', () => {
     expect(button('新しい対局を始める')).toHaveAttribute('data-kind', 'primary')
     expect(queryButton('対局を始める')).not.toBeInTheDocument()
     expect(button('投了')).toBeDisabled()
-    expect(button('局面リセット')).toBeEnabled()
+    expect(button('初めからやり直す')).toBeEnabled()
   })
 
-  it('投了は danger-outline、局面リセットは secondary', () => {
+  it('投了は danger-outline、初めからやり直すは secondary', () => {
     renderHeader()
     expect(button('投了')).toHaveAttribute('data-kind', 'danger-outline')
-    expect(button('局面リセット')).toHaveAttribute('data-kind', 'secondary')
+    expect(button('初めからやり直す')).toHaveAttribute('data-kind', 'secondary')
   })
 
   it.each([
@@ -85,6 +87,39 @@ describe('AppHeader', () => {
     expect(props.onReset).not.toHaveBeenCalled()
   })
 
+  it('「待った」は secondary (md) で、canUndo が true なら有効', () => {
+    renderHeader({ canUndo: true })
+    expect(button('待った')).toBeEnabled()
+    expect(button('待った')).toHaveAttribute('data-kind', 'secondary')
+    expect(button('待った')).toHaveAttribute('data-size', 'md')
+  })
+
+  it.each(['idle', 'playing', 'finished'] as const)(
+    '%s: canUndo が false なら「待った」は disabled',
+    (status) => {
+      renderHeader({ status, canUndo: false })
+      expect(button('待った')).toBeDisabled()
+    }
+  )
+
+  it('「待った」で onUndo を呼ぶ', async () => {
+    const user = userEvent.setup()
+    const props = renderHeader()
+    await user.click(button('待った'))
+    expect(props.onUndo).toHaveBeenCalledTimes(1)
+    expect(props.onResign).not.toHaveBeenCalled()
+    expect(props.onReset).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['idle', ['対局を始める', '待った', '投了', '初めからやり直す', '遊び方']],
+    ['playing', ['待った', '投了', '初めからやり直す', '遊び方']],
+    ['finished', ['新しい対局を始める', '待った', '投了', '初めからやり直す', '遊び方']]
+  ] as const)('%s: 操作ボタンが決まった順に並ぶ', (status, names) => {
+    renderHeader({ status })
+    expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual(names)
+  })
+
   it('投了で onResign を呼ぶ', async () => {
     const user = userEvent.setup()
     const props = renderHeader()
@@ -93,10 +128,10 @@ describe('AppHeader', () => {
     expect(props.onReset).not.toHaveBeenCalled()
   })
 
-  it('局面リセットで onReset を呼ぶ', async () => {
+  it('初めからやり直すで onReset を呼ぶ', async () => {
     const user = userEvent.setup()
     const props = renderHeader()
-    await user.click(button('局面リセット'))
+    await user.click(button('初めからやり直す'))
     expect(props.onReset).toHaveBeenCalledTimes(1)
     expect(props.onResign).not.toHaveBeenCalled()
   })

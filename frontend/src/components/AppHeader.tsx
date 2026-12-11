@@ -10,7 +10,10 @@ export interface AppHeaderProps {
   status: GameStatus
   turn: TurnIndicatorProps
   elapsedSeconds: number
+  /** 「待った」で戻せる手があるか */
+  canUndo: boolean
   onStart: () => void
+  onUndo: () => void
   onResign: () => void
   onReset: () => void
 }
@@ -19,7 +22,9 @@ export function AppHeader({
   status,
   turn,
   elapsedSeconds,
+  canUndo,
   onStart,
+  onUndo,
   onResign,
   onReset
 }: AppHeaderProps) {
@@ -52,10 +57,13 @@ export function AppHeader({
               {status === 'idle' ? '対局を始める' : '新しい対局を始める'}
             </Button>
           )}
+          <Button disabled={!canUndo} onClick={onUndo}>
+            待った
+          </Button>
           <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
             投了
           </Button>
-          <Button onClick={onReset}>局面リセット</Button>
+          <Button onClick={onReset}>初めからやり直す</Button>
           <Button kind="quiet" onClick={() => setGuideOpen(true)}>
             遊び方
           </Button>

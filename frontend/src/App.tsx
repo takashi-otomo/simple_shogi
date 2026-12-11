@@ -13,7 +13,7 @@ import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
 import { pieceAt } from './domain/board'
 import { formatRecordDate } from './domain/format'
-import { createInitialGameState, gameReducer, turnIndicator } from './domain/game'
+import { canUndo, createInitialGameState, gameReducer, turnIndicator } from './domain/game'
 import { createRecordId, resultParts } from './domain/history'
 import { forcedPromotionMessage } from './domain/kifu'
 import { opponent, playerName } from './domain/pieces'
@@ -146,7 +146,9 @@ export function App({ initialGame }: AppProps) {
         status={status}
         turn={turnIndicator(state)}
         elapsedSeconds={clock.elapsed}
+        canUndo={canUndo(state)}
         onStart={status === 'finished' ? newGame : startGame}
+        onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onReset={() => setConfirmation({ kind: 'reset' })}
       />
@@ -238,9 +240,9 @@ function confirmationText(
       }
     case 'reset':
       return {
-        title: '局面をリセットしますか？',
+        title: '初めからやり直しますか？',
         message: 'いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。',
-        confirmLabel: 'リセットする'
+        confirmLabel: 'やり直す'
       }
     case 'delete': {
       const { startedAt } = confirmation.record

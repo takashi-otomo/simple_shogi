@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hand, INITIAL_ROWS, makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
-import { createInitialGameState, gameReducer, turnIndicator } from './game'
+import { canUndo, createInitialGameState, gameReducer, turnIndicator } from './game'
 import { positionKey } from './repetition'
 import type { GameAction, GameState, HandPieceType, Position } from './types'
 
@@ -783,5 +783,127 @@ describe('連続王手の千日手', () => {
     expect(state.status).toBe('finished')
     expect(state.winner).toBe('sente')
     expect(state.endReason).toBe('perpetualCheck')
+  })
+})
+
+const undo: GameAction = { type: 'UNDO' }
+
+describe('待った（UNDO）', () => {
+  it('1 手指して待ったすると、対局開始直後の状態に戻る', () => {
+    const state = run(move(started(), '77', '76'), undo)
+    expect(state).toEqual(started())
+    expect(state.position.turn).toBe('sente')
+    expect(state.kifu).toEqual([])
+    expect(state.positionHistory).toHaveLength(1)
+  })
+
+  it('選択中の駒があれば選択も消える', () => {
+    const state = run(move(started(), '77', '76'), select('33'), undo)
+    expect(state).toEqual(started())
+  })
+
+  it('駒を取った手を戻すと、取った駒が盤に戻り持ち駒から消える', () => {
+    const state = run(pendingBishop(), choose(true), undo)
+    expect(state).toEqual(afterOpening())
+    expect(state.position.board[7][1]).toEqual({ type: 'bishop', owner: 'sente', promoted: false })
+    expect(state.position.board[1][7]).toEqual({ type: 'bishop', owner: 'gote', promoted: false })
+    expect(state.position.hands.sente).toEqual(hand())
+  })
+
+  it('不成の手を戻せる', () => {
+    expect(run(pendingBishop(), choose(false), undo)).toEqual(afterOpening())
+  })
+
+  it('成り駒を取った手を戻すと、成り駒のまま盤に戻る', () => {
+    const before = run(pendingBishop(), choose(true))
+    const state = run(move(before, '31', '22'), undo)
+    expect(state).toEqual(before)
+    expect(state.position.board[1][7]).toEqual({ type: 'bishop', owner: 'sente', promoted: true })
+    expect(state.position.hands.gote).toEqual(hand())
+  })
+
+  it('強制成りの手を戻すと不成の歩に戻り、notice も消える', () => {
+    const start = startingFrom(
+      makePosition({
+        rows: [
+          '・ ・ ・ ・ ・ ・ v王 ・ ・',
+          '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+        ]
+      })
+    )
+    const forced = move(start, '92', '91')
+    expect(forced.notice).not.toBeNull()
+    expect(run(forced, undo)).toEqual(start)
+  })
+
+  it('駒打ちを戻すと持ち駒に戻る', () => {
+    const state = run(afterExchange(), selectHand('bishop'), select('55'), undo)
+    expect(state).toEqual(afterExchange())
+    expect(state.position.board[4][4]).toBeNull()
+    expect(state.position.hands.sente).toEqual(hand({ bishop: 1 }))
+  })
+
+  it('王手をかけた手を戻すと inCheck が下りる', () => {
+    const state = run(checking(), undo)
+    expect(state.inCheck).toBe(false)
+    expect(state).toEqual(afterExchange())
+  })
+
+  it('王手を解除した手を戻すと inCheck が立つ', () => {
+    const state = run(move(checking(), '21', '33'), undo)
+    expect(state.inCheck).toBe(true)
+    expect(state).toEqual(checking())
+  })
+
+  it('2 回続けて待ったすると 2 手前の状態になる', () => {
+    expect(run(afterExchange(), undo, undo)).toEqual(afterOpening())
+  })
+
+  it('待ったの後に別の手を指せる', () => {
+    const state = move(run(afterOpening(), undo), '83', '84')
+    expect(notations(state)).toEqual(['▲７六歩', '△８四歩'])
+    expect(state.positionHistory).toHaveLength(3)
+    expect(state.positionHistory.at(-1)).toBe(positionKey(state.position))
+  })
+
+  it('待ったで取り消した局面は千日手の回数に数えない', () => {
+    const almost = playMoves(started(), times(3, ROOK_CYCLE).slice(0, -1))
+    const replayed = playMoves(run(almost, undo), [['48', '28']])
+    expect(replayed.status).toBe('playing')
+    const state = playMoves(replayed, [['62', '82']])
+    expect(state.endReason).toBe('repetition')
+    expect(state.kifu).toHaveLength(12)
+  })
+
+  it('引数の state を書き換えない', () => {
+    const state = afterExchange()
+    const snapshot = structuredClone(state)
+    run(state, undo)
+    expect(state).toEqual(snapshot)
+  })
+
+  it.each([
+    ['対局前', createInitialGameState],
+    ['0 手', started],
+    ['成り確認待ち', pendingBishop],
+    ['投了後', () => run(afterOpening(), { type: 'RESIGN' })],
+    ['詰みで終局後', mated],
+    ['千日手で終局後', () => playMoves(started(), times(3, ROOK_CYCLE))]
+  ] as const)('%sは何も変えず、canUndo は false', (_label, make) => {
+    const state = make()
+    expect(run(state, undo)).toBe(state)
+    expect(canUndo(state)).toBe(false)
+  })
+
+  it('対局中で 1 手以上指していれば canUndo は true', () => {
+    expect(canUndo(move(started(), '77', '76'))).toBe(true)
+    expect(canUndo(run(afterOpening(), select('27')))).toBe(true)
   })
 })

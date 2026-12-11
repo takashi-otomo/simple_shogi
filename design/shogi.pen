@@ -661,6 +661,9 @@
                 "SKMig": {
                   "enabled": true
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -2073,6 +2076,9 @@
                 },
                 "s1SYOu": {
                   "content": "4:40"
+                },
+                "wAHwx": {
+                  "opacity": 0.4
                 }
               }
             },
@@ -4492,7 +4498,7 @@
                   "width": 400,
                   "descendants": {
                     "VnrBL": {
-                      "content": "局面をリセットしますか？"
+                      "content": "初めからやり直しますか？"
                     },
                     "f8ECKi": {
                       "content": "いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。"
@@ -4501,7 +4507,7 @@
                       "content": "キャンセル"
                     },
                     "AZ0tm/c5f6g": {
-                      "content": "リセットする"
+                      "content": "やり直す"
                     }
                   }
                 }
@@ -4547,6 +4553,9 @@
                 },
                 "s1SYOu": {
                   "content": "6:22"
+                },
+                "wAHwx": {
+                  "opacity": 0.4
                 },
                 "AMdau": {
                   "opacity": 0.4
@@ -5464,6 +5473,9 @@
                 },
                 "SKMig": {
                   "enabled": true
+                },
+                "wAHwx": {
+                  "opacity": 0.4
                 },
                 "AMdau": {
                   "opacity": 0.4
@@ -7569,6 +7581,9 @@
                 "s1SYOu": {
                   "content": "39:45"
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -8726,6 +8741,9 @@
                 "SKMig/c5f6g": {
                   "content": "新しい対局を始める"
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -9748,6 +9766,9 @@
                 "SKMig": {
                   "enabled": true
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -10261,6 +10282,9 @@
                 },
                 "SKMig": {
                   "enabled": true
+                },
+                "wAHwx": {
+                  "opacity": 0.4
                 },
                 "AMdau": {
                   "opacity": 0.4
@@ -10814,6 +10838,9 @@
                 "SKMig": {
                   "enabled": true
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -11366,6 +11393,9 @@
                 "SKMig": {
                   "enabled": true
                 },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
                 "AMdau": {
                   "opacity": 0.4
                 }
@@ -11614,6 +11644,9 @@
                 },
                 "SKMig": {
                   "enabled": false
+                },
+                "wAHwx": {
+                  "opacity": 0.4
                 },
                 "AMdau": {
                   "opacity": 0.4
@@ -13432,7 +13465,7 @@
                                   "id": "b6expC",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "6. 投了・局面リセット",
+                                  "content": "6. 待った・投了・やり直し",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -16201,6 +16234,21 @@
                       }
                     },
                     {
+                      "id": "wAHwx",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "name": "Undo Button",
+                      "variant": {
+                        "kind": "secondary",
+                        "size": "md"
+                      },
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "待った"
+                        }
+                      }
+                    },
+                    {
                       "id": "AMdau",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -16224,7 +16272,7 @@
                       },
                       "descendants": {
                         "c5f6g": {
-                          "content": "局面リセット"
+                          "content": "初めからやり直す"
                         }
                       }
                     },

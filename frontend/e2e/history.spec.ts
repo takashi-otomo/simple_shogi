@@ -106,12 +106,12 @@ test.describe('対局結果の保存', () => {
     await expect(rows(page).nth(1)).toContainText('後手の勝ち（投了）')
   })
 
-  test('局面リセットした対局は履歴に残らない', async ({ page }) => {
+  test('初めからやり直した対局は履歴に残らない', async ({ page }) => {
     await openWith(page, {})
     await startGame(page)
     await move(page, '７七', '７六')
-    await page.getByRole('button', { name: '局面リセット' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'リセットする' }).click()
+    await page.getByRole('button', { name: '初めからやり直す' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'やり直す' }).click()
 
     await expect(panel(page).getByText(EMPTY_TEXT)).toBeVisible()
     expect(await storedRecords(page)).toEqual([])
