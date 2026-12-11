@@ -1,7 +1,7 @@
 # 機能仕様と Pencil デザインの対応
 
 - 対象コード: `frontend/src`（Vue 版、`feature/react-migration` ブランチ時点）
-- 対象デザイン: `design/shogi.pen`（画面 01〜16、コンポーネント 22 種）
+- 対象デザイン: `design/shogi.pen`（画面 01〜16、コンポーネント 22 種＋土台パーツ 12 種）
 - 確認日: 2026-12-10（同日、⚠️ の項目とデザイン内の矛盾を Pencil で修正済み。修正後の対応を記載）
 - React 版の実装設計: `docs/react-design.md`
 
@@ -141,6 +141,35 @@
 
 - コンポーネント `Notice Toast` を追加（朱色の帯、タイトル、本文）。
 - `App Header` に `Start Button`（既定は非表示）を追加し、操作欄の幅を中身に合わせるようにした。
+
+## コンポーネントの連動構造
+
+「コンポーネント」ページ右端の「土台パーツ」に、部品の土台を置いた。状態ごとのバリアントは土台のコピーではなく、土台を参照して差分だけを上書きしている。土台を直すと、全バリアントと全画面に反映される（駒の文字サイズで試し、1364 個すべてに反映されることを確認した）。
+
+| 土台パーツ | 参照しているもの | バリアントで上書きしている差分 |
+|---|---|---|
+| `Piece Base` | `Piece`（先手／後手 × 成りなし／成り） | 後手は形と文字を 180° 回転、成りは文字を朱色 |
+| `Board Cell Base` | `Board Cell`（6 状態） | 背景色、駒の表示、移動先の点 |
+| `Captured Piece Base` | `Captured Piece`（通常／選択中） | 選択中は背景、枠線 |
+| `Player Plate Base` | `Player Plate`（指す番／待機中 × 先手／後手） | 後手は駒印・記号・名前、待機中は文字色を薄くし「指す番」バッジと考慮時間を隠す |
+| `Button Base` | `Button`（5 種類） | 背景、枠線、文字色、ボタンの文言 |
+| `Turn Indicator Base` | `Turn Indicator`（4 状態） | 点の色、文言、背景（王手）、手数表示の有無 |
+| `Tab Base` | `Tab`（選択中／未選択） | 未選択は下線、文字色、文字の太さ |
+| `Move Row Base` | `Move Row`（通常／最新） | 最新の手は背景、文字の太さ |
+| `Game Record Row Base` | `Game Record Row`（先手勝ち／後手勝ち） | 後手勝ちは左端の色、結果の文言 |
+| `Coord Label` | `File Labels` と `Rank Labels` の 18 文字 | 文字（１〜９、一〜九）と段の高さ |
+| `Icon Button` | 履歴の削除ボタン、ページ送りの前後ボタン | アイコンの種類、色、無効時の薄さ |
+| `Turn Badge` | `Player Plate Base` の「指す番」 | なし |
+
+部品の入れ子は次のとおり。どの階層を直しても、それを使う上位の部品に反映される。
+
+- `Piece Base` → `Piece` → `Board Cell` → `Board` → 各画面
+- `Piece` → `Captured Piece` → `Komadai` の持ち駒 → 各画面
+- `Piece` → `Player Plate` の駒印・`App Header` のロゴ・`Promotion Choice`
+- `Coord Label` → `File Labels`／`Rank Labels` → `Board`
+- `Button Base` → `Button` → `App Header`／`Dialog`／`Kifu Panel` など
+
+残っている点: 履歴タブの小さいボタン（「統計を隠す」「履歴をすべて削除」）は、`Button` の文字サイズを画面側で 12 に上書きしている。土台の文字サイズを変えても、この 2 つには反映されない。
 
 ---
 
