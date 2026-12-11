@@ -28,6 +28,35 @@ export async function waitForRender(page: Page): Promise<void> {
   })
 }
 
+/**
+ * 要素のうち、実際に見えている範囲（スクロールする欄と画面の外に出た部分を除いた矩形）を返す。
+ * 欄より大きい要素（長い一覧など）に、欄の外まで赤枠がはみ出さないようにするため。
+ * 見えている部分がなければ null
+ */
+export async function visibleBox(
+  locator: Locator
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  return locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    let left = Math.max(rect.left, 0)
+    let top = Math.max(rect.top, 0)
+    let right = Math.min(rect.right, window.innerWidth)
+    let bottom = Math.min(rect.bottom, window.innerHeight)
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node)
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const clip = node.getBoundingClientRect()
+        left = Math.max(left, clip.left)
+        top = Math.max(top, clip.top)
+        right = Math.min(right, clip.right)
+        bottom = Math.min(bottom, clip.bottom)
+      }
+    }
+    if (right - left < 1 || bottom - top < 1) return null
+    return { x: left, y: top, width: right - left, height: bottom - top }
+  })
+}
+
 export async function captureWithAnnotations(
   page: Page,
   highlights: Highlight[],
@@ -40,9 +69,9 @@ export async function captureWithAnnotations(
   const items = []
   for (const { locator, label } of highlights) {
     await locator.waitFor({ state: 'visible' })
-    const box = await locator.boundingBox()
+    const box = await visibleBox(locator)
     if (!box) {
-      throw new Error(`番号 ${label} の対象要素の座標を取得できませんでした`)
+      throw new Error(`番号 ${label} の対象要素が画面に見えていません`)
     }
     items.push({ ...box, label })
   }

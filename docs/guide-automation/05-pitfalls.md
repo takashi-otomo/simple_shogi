@@ -7,7 +7,7 @@
 
 | 分類 | 項目 |
 |---|---|
-| 撮影 | [1](#p1) シナリオが本番ビルドで無効、[2](#p2) 画像が 2 つの版を行き来、[3](#p3) `__name` エラー、[4](#p4) 手元と CI の描画差、[9](#p9) 注釈対象が写らない |
+| 撮影 | [1](#p1) シナリオが本番ビルドで無効、[2](#p2) 画像が 2 つの版を行き来、[3](#p3) `__name` エラー、[4](#p4) 手元と CI の描画差、[9](#p9) 注釈対象が写らない、[19](#p19) 長い一覧で別の注釈がずれる |
 | CI | [5](#p5) bot コミットで再起動、[6](#p6) `[skip ci]` の誤爆、[7](#p7) 新しい画像がなく E2E が失敗、[8](#p8) 枚数の決め打ち、[13](#p13) fork の PR、[14](#p14) `GITHUB_TOKEN` の制限、[17](#p17) コマンド注入、[18](#p18) E2E が遅い |
 | 手元の環境 | [10](#p10) Vite が Host を拒否、[11](#p11) 書き出し先がマウント外、[12](#p12) 負荷が高すぎる |
 | アプリ側 | [15](#p15) Esc で選択が消える、[16](#p16) ダイアログのセレクタ |
@@ -216,6 +216,8 @@ for (const { locator } of highlights) {
 
 **再発防止 / 見分け方**: `locator.waitFor({ state: 'visible' })` は、スクロールする欄に隠れた要素でも通ることがあります。撮影が成功しても、画像は 1 枚ずつ目で確認してください。
 
+> この対処には副作用がありました。すべての対象をスクロールで出すと、別の対象が欄の外へ押し出されます。[#19](#p19) で直しています。
+
 <a id="p10"></a>
 
 ## 10. Docker の `guide` サービスから開くと Vite が拒否する
@@ -398,3 +400,53 @@ steps:
 分割すると必須チェックの名前が変わるので、結果をまとめる `e2e` ジョブを置いています。
 
 **再発防止 / 見分け方**: 全体の時間は一番遅いジョブで決まります。実測した回では `firefox 1/3` が 229 秒で、そのうちブラウザの準備が 157 秒でした（テストは 58 秒）。分割を増やしても準備時間は減りません。また、ジョブを増やすと合計の実行時間は増えます（[07](07-when-to-use.md#cost) を参照）。
+
+<a id="p19"></a>
+
+## 19. 長い一覧を画面に出そうとして、同じ欄の別の注釈がずれた
+
+**症状**: `history-list.png` で、注釈 ②（統計）の赤枠が何もない場所（後手の駒台の上）を囲んでいました。③（対局ごとの結果）の赤枠は、対局履歴の欄から画面の下までははみ出していました。撮影はエラーなく成功していました。
+
+**原因**: 2 つあります。
+
+- [#9](#p9) の対処で、撮影前にすべての対象へ `scrollIntoViewIfNeeded()` をかけていました。一覧は欄より長いので、一覧を出そうとして欄がスクロールし、上にある統計が欄の外へ出ました。統計の座標は欄の外を指したまま取得されます。
+- 赤枠を `boundingBox()`（要素全体の大きさ）で描いていたので、欄に隠れた部分まで枠が伸びていました。
+
+**対処**（PR #7）: 
+
+```ts
+// capture.ts: まったく見えていない対象だけをスクロールで出す
+for (const { locator } of highlights) {
+  if ((await visibleBox(locator)) === null) {
+    await locator.scrollIntoViewIfNeeded()
+  }
+}
+```
+
+```ts
+// highlight.ts: 要素の矩形を、overflow が visible 以外の祖先と画面の矩形で切り詰める
+export async function visibleBox(locator: Locator) {
+  return locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    let left = Math.max(rect.left, 0)
+    let top = Math.max(rect.top, 0)
+    let right = Math.min(rect.right, window.innerWidth)
+    let bottom = Math.min(rect.bottom, window.innerHeight)
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node)
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+        const clip = node.getBoundingClientRect()
+        left = Math.max(left, clip.left)
+        top = Math.max(top, clip.top)
+        right = Math.min(right, clip.right)
+        bottom = Math.min(bottom, clip.bottom)
+      }
+    }
+    if (right - left < 1 || bottom - top < 1) return null
+    return { x: left, y: top, width: right - left, height: bottom - top }
+  })
+}
+```
+
+**再発防止 / 見分け方**: 1 枚に複数の注釈があり、対象が同じスクロール欄の中にある画像は、とくに注意して目で確認します。どの赤枠も、欄の内側に収まり、説明どおりの要素を囲んでいるかを見ます。
+

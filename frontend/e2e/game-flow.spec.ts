@@ -139,7 +139,11 @@ test.describe('開始ダイアログ', () => {
   }
 
   test('開始前は盤を押しても何も起きない', async ({ page }) => {
+    // ダイアログが出る前に Esc を押すと効かず、後から出たダイアログが盤の操作をふさぐ
+    const dialog = startDialog(page)
+    await expect(dialog).toBeVisible()
     await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
     await cell(page, '７七').click()
     await expect(cell(page, '７七')).toHaveAttribute('data-state', 'piece')
     expect(await hintedSquares(page)).toEqual([])

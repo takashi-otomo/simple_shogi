@@ -181,9 +181,12 @@ function toLocator(page: Page, target: GuideTarget): Locator {
 // クリックした位置のホバー表示が写らないように、ポインターを画面の隅へ移す
 await page.mouse.move(0, 0)
 // …
-// スクロールする欄の中にある要素（対局履歴の削除ボタンなど）を画面に出す
+// スクロールする欄の中で隠れている要素（対局履歴の削除ボタンなど）だけを画面に出す。
+// 一部でも見えている要素ではスクロールしない（05 章 #19）
 for (const { locator } of highlights) {
-  await locator.scrollIntoViewIfNeeded()
+  if ((await visibleBox(locator)) === null) {
+    await locator.scrollIntoViewIfNeeded()
+  }
 }
 ```
 
@@ -196,7 +199,7 @@ for (const { locator } of highlights) {
 注釈は画像処理ではなく、**撮影の直前にページの DOM へ要素を重ねて** 描きます。撮影後に取り除きます。
 
 1. Web フォントの読み込み（`document.fonts.ready`）と 2 フレーム分の描画を待ちます。固定時間の待機はしません。
-2. 各対象が表示されるのを待ち、`boundingBox()` で座標を取ります。
+2. 各対象が表示されるのを待ち、`visibleBox()` で座標を取ります。要素の矩形から、スクロールする欄（`overflow` が `visible` 以外の祖先）と画面の外にはみ出した部分を除いた、実際に見えている範囲です。見えている部分がなければエラーにします。
 3. 座標をもとに、赤枠と丸数字の `div` を追加します。
 4. もう一度描画を待ち、`page.screenshot({ path, animations: 'disabled' })` で撮ります。
 5. `finally` で追加した要素を削除します。

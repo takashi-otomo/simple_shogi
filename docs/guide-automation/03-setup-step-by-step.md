@@ -491,6 +491,8 @@ async function capture(browser: Browser, shot: GuideShot, path: string): Promise
       locator: toLocator(page, target),
       label
     }))
+    // 簡略版。欄より長い要素がある画面では、05 章 #19 の visibleBox で
+    // 「見えていない対象だけスクロールする」「見えている範囲に枠を付ける」にする
     for (const { locator } of highlights) await locator.scrollIntoViewIfNeeded()
 
     await captureWithAnnotations(page, highlights, path)
