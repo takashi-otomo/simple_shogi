@@ -37,7 +37,8 @@ description: >
    - `shot.id` は画像のファイル名になる。重複させない。
 3. 撮影したい状態がなければ、`frontend/src/guide/scenarios.ts` にシナリオを追加し、
    `types.ts` の `ScenarioName` にも名前を足す。実際に指せる手順で到達できる局面にする。
-4. 不要になった画像は `frontend/public/guide/images/` から削除する（撮影では消えない）。
+4. 不要になった画像は `git rm frontend/public/guide/images/<id>.png` で削除する（撮影では消えない）。
+   ただの `rm` で消すと、手順 6 の `git checkout --` で復活してしまう。
 5. 撮影と Markdown の生成を実行する（リポジトリ直下）。
 
    ```bash
