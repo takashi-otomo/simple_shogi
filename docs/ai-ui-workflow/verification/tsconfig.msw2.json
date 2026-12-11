@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["pdf-code/src/*"],
+      "msw": ["node_modules/msw2/lib/core/index.d.mts"],
+      "msw/browser": ["node_modules/msw2/lib/browser/index.d.mts"]
+    }
+  },
+  "include": ["pdf-code/**/*.ts", "pdf-code/**/*.tsx"]
+}

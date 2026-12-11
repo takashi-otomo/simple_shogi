@@ -1,0 +1,115 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { INITIAL_ROWS, parseBoard, sq } from '../test/fixtures'
+import { Board, type BoardProps } from './Board'
+
+const renderBoard = (props: Partial<BoardProps> = {}) => {
+  const onSquareClick = vi.fn()
+  render(
+    <Board
+      board={parseBoard(INITIAL_ROWS)}
+      selected={null}
+      targets={[]}
+      checkSquare={null}
+      onSquareClick={onSquareClick}
+      {...props}
+    />
+  )
+  const grid = screen.getByRole('grid', { name: '将棋盤' })
+  const cell = (name: string) => within(grid).getByRole('button', { name })
+  return { onSquareClick, grid, cell }
+}
+
+const countState = (cells: HTMLElement[], state: string) =>
+  cells.filter((c) => c.getAttribute('data-state') === state).length
+
+const expectInOrder = (elements: HTMLElement[]) => {
+  elements.slice(1).forEach((el, i) => {
+    expect(elements[i].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+}
+
+describe('Board', () => {
+  it('名前が「将棋盤」の grid に 81 マスを表示する', () => {
+    const { grid } = renderBoard()
+    expect(within(grid).getAllByRole('button')).toHaveLength(81)
+  })
+
+  it('各マスは盤面の駒に対応する', () => {
+    const { cell } = renderBoard()
+    expect(cell('９一 後手の香')).toBeInTheDocument()
+    expect(cell('８二 後手の飛')).toBeInTheDocument()
+    expect(cell('７七 先手の歩')).toBeInTheDocument()
+    expect(cell('８八 先手の角')).toBeInTheDocument()
+    expect(cell('２八 先手の飛')).toBeInTheDocument()
+    expect(cell('５九 先手の王')).toBeInTheDocument()
+    expect(cell('５五')).toBeInTheDocument()
+  })
+
+  it('マスは段ごとに ９筋→１筋の順に並ぶ', () => {
+    const { grid } = renderBoard()
+    const cells = within(grid).getAllByRole('button')
+    expect(cells[0]).toHaveAccessibleName('９一 後手の香')
+    expect(cells[8]).toHaveAccessibleName('１一 後手の香')
+    expect(cells[80]).toHaveAccessibleName('１九 先手の香')
+  })
+
+  it('筋のラベルを 9〜1 の順に表示する', () => {
+    renderBoard()
+    const labels = [9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) =>
+      screen.getByText(new RegExp(`^[${n}${'１２３４５６７８９'[n - 1]}]$`))
+    )
+    expectInOrder(labels)
+  })
+
+  it('段のラベルを 一〜九 の順に表示する', () => {
+    renderBoard()
+    const labels = [...'一二三四五六七八九'].map((c) => screen.getByText(c, { exact: true }))
+    expectInOrder(labels)
+  })
+
+  it('選択もハイライトもなければ empty と piece だけ', () => {
+    const { grid } = renderBoard()
+    const cells = within(grid).getAllByRole('button')
+    expect(countState(cells, 'piece')).toBe(40)
+    expect(countState(cells, 'empty')).toBe(41)
+  })
+
+  it('selected のマスと targets の空きマスを反映する', () => {
+    const { grid, cell } = renderBoard({ selected: sq('77'), targets: [sq('76')] })
+    expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'selected')
+    expect(cell('７六')).toHaveAttribute('data-state', 'hint')
+    const cells = within(grid).getAllByRole('button')
+    expect(countState(cells, 'selected')).toBe(1)
+    expect(countState(cells, 'hint')).toBe(1)
+  })
+
+  it('targets に駒があるマスは capture になる', () => {
+    const { cell } = renderBoard({ selected: sq('88'), targets: [sq('33'), sq('55')] })
+    expect(cell('３三 後手の歩')).toHaveAttribute('data-state', 'capture')
+    expect(cell('５五')).toHaveAttribute('data-state', 'hint')
+  })
+
+  it('持ち駒の選択中（selected なし）でも targets を反映する', () => {
+    const { grid, cell } = renderBoard({ targets: [sq('54'), sq('55')] })
+    expect(cell('５四')).toHaveAttribute('data-state', 'hint')
+    expect(cell('５五')).toHaveAttribute('data-state', 'hint')
+    expect(countState(within(grid).getAllByRole('button'), 'selected')).toBe(0)
+  })
+
+  it('checkSquare のマスは check になる', () => {
+    const { grid, cell } = renderBoard({ checkSquare: sq('59') })
+    expect(cell('５九 先手の王')).toHaveAttribute('data-state', 'check')
+    expect(countState(within(grid).getAllByRole('button'), 'check')).toBe(1)
+  })
+
+  it('マスをクリックすると onSquareClick(square) を呼ぶ', async () => {
+    const user = userEvent.setup()
+    const { cell, onSquareClick } = renderBoard()
+    await user.click(cell('７七 先手の歩'))
+    expect(onSquareClick).toHaveBeenLastCalledWith(sq('77'))
+    await user.click(cell('５五'))
+    expect(onSquareClick).toHaveBeenLastCalledWith(sq('55'))
+    expect(onSquareClick).toHaveBeenCalledTimes(2)
+  })
+})

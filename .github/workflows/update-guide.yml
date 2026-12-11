@@ -1,0 +1,91 @@
+# 遊び方ガイドのスクリーンショットと docs/manual/README.md を撮り直し、差分を PR ブランチへコミットする。
+# 元になる定義: docs/ai-ui-workflow/reference/workflows/update-manual-screenshots.yml
+name: Update Guide
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/src/**'
+      - 'frontend/scripts/guide/**'
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: update-guide-${{ github.head_ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  update-guide:
+    # fork からの PR は GITHUB_TOKEN が読み取り専用になり push できないため対象外。
+    # このワークフロー自身（github-actions[bot]）のコミットでは動かさない（2 重起動の防止）
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    env:
+      # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
+      TARGET_BRANCH: ${{ github.head_ref }}
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: PR ブランチを取得
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+
+      - name: Node.js を用意
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 依存関係と Chromium を導入
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 撮影用にビルド
+        env:
+          VITE_GUIDE_SCENARIOS: 'true'
+        run: npm run build
+
+      - name: プレビューサーバーを起動して撮影
+        env:
+          BASE_URL: http://localhost:8080
+        run: |
+          npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "${PREVIEW_PID}" 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 60); do
+            if curl -fsS "${BASE_URL}" > /dev/null 2>&1; then
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo "プレビューサーバーが起動しませんでした。"
+              cat /tmp/preview.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          npm run guide
+
+      - name: 差分があればコミットして push
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/public/guide/images docs/manual
+          if git diff --cached --quiet; then
+            echo "ガイドに差分はありませんでした。"
+          else
+            # [skip ci]: このコミットで CI や Update Guide を再び起動しない
+            git commit -m "docs: 遊び方ガイドのスクリーンショットを更新 [skip ci]"
+            git push origin "HEAD:${TARGET_BRANCH}"
+          fi

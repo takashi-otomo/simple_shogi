@@ -1,0 +1,787 @@
+import { describe, expect, it } from 'vitest'
+import { hand, INITIAL_ROWS, makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
+import { createInitialGameState, gameReducer, turnIndicator } from './game'
+import { positionKey } from './repetition'
+import type { GameAction, GameState, HandPieceType, Position } from './types'
+
+const select = (code: string): GameAction => ({ type: 'SELECT_SQUARE', square: sq(code) })
+const selectHand = (pieceType: HandPieceType): GameAction => ({ type: 'SELECT_HAND', pieceType })
+const choose = (promote: boolean): GameAction => ({ type: 'CHOOSE_PROMOTION', promote })
+
+function run(state: GameState, ...actions: GameAction[]): GameState {
+  return actions.reduce(gameReducer, state)
+}
+
+/** from を選んで to を押す */
+function move(state: GameState, from: string, to: string): GameState {
+  return run(state, select(from), select(to))
+}
+
+function started(): GameState {
+  return run(createInitialGameState(), { type: 'START' })
+}
+
+function playingWith(position: Position): GameState {
+  return { ...createInitialGameState(), status: 'playing', position }
+}
+
+const notations = (state: GameState) => state.kifu.map((e) => e.notation)
+
+/** ▲７六歩 △３四歩 まで */
+function afterOpening(): GameState {
+  return move(move(started(), '77', '76'), '33', '34')
+}
+
+/** ▲２二角（成り選択待ち） */
+function pendingBishop(): GameState {
+  return move(afterOpening(), '88', '22')
+}
+
+/** ▲２二角成 △同銀 まで */
+function afterExchange(): GameState {
+  return move(run(pendingBishop(), choose(true)), '31', '22')
+}
+
+function expectNoSelection(state: GameState) {
+  expect(state.selection).toBeNull()
+  expect(state.legalTargets).toEqual([])
+}
+
+describe('createInitialGameState', () => {
+  it('idle・平手の初期局面・選択なし・棋譜なし', () => {
+    expect(createInitialGameState()).toEqual({
+      status: 'idle',
+      position: {
+        board: parseBoard(INITIAL_ROWS),
+        hands: { sente: hand(), gote: hand() },
+        turn: 'sente'
+      },
+      selection: null,
+      legalTargets: [],
+      inCheck: false,
+      pendingPromotion: null,
+      kifu: [],
+      positionHistory: [positionKey(createInitialGameState().position)],
+      winner: null,
+      endReason: null,
+      notice: null
+    })
+  })
+})
+
+describe('START と対局外の操作', () => {
+  it('START で idle から playing になる', () => {
+    expect(started()).toEqual({ ...createInitialGameState(), status: 'playing' })
+  })
+
+  it('playing 中の START は無視する', () => {
+    const state = run(afterOpening(), select('27'))
+    expect(run(state, { type: 'START' })).toEqual(state)
+  })
+
+  it('finished 後の START は無視する', () => {
+    const state = run(started(), { type: 'RESIGN' })
+    expect(run(state, { type: 'START' })).toEqual(state)
+  })
+
+  const ignored: GameAction[] = [
+    select('77'),
+    selectHand('pawn'),
+    { type: 'CLEAR_SELECTION' },
+    choose(true),
+    { type: 'RESIGN' }
+  ]
+
+  it.each(ignored)('idle 中の $type は内容を変えない', (action) => {
+    expect(run(createInitialGameState(), action)).toEqual(createInitialGameState())
+  })
+
+  it.each(ignored)('finished 中の $type は内容を変えない', (action) => {
+    const state = run(afterExchange(), { type: 'RESIGN' })
+    expect(run(state, action)).toEqual(state)
+  })
+})
+
+describe('駒の選択', () => {
+  it('手番の駒を選ぶと選択と移動先が入る', () => {
+    const state = run(started(), select('77'))
+    expect(state.selection).toEqual({ kind: 'square', square: sq('77') })
+    expect(squaresToCodes(state.legalTargets)).toEqual(['76'])
+  })
+
+  it('飛車の移動先は味方の駒を含まない', () => {
+    const state = run(started(), select('28'))
+    expect(squaresToCodes(state.legalTargets)).toEqual(['18', '38', '48', '58', '68', '78'])
+  })
+
+  it('動けない駒も選択でき、移動先は空', () => {
+    const state = run(started(), select('88'))
+    expect(state.selection).toEqual({ kind: 'square', square: sq('88') })
+    expect(state.legalTargets).toEqual([])
+  })
+
+  it('同じマスをもう一度押すと解除する', () => {
+    expectNoSelection(run(started(), select('77'), select('77')))
+  })
+
+  it('別の自分の駒を押すと選び直す', () => {
+    const state = run(started(), select('77'), select('39'))
+    expect(state.selection).toEqual({ kind: 'square', square: sq('39') })
+    expect(squaresToCodes(state.legalTargets)).toEqual(['38', '48'])
+  })
+
+  it.each([
+    ['相手の駒', '33'],
+    ['移動先でない空きマス', '55']
+  ])('選択中に%sを押すと解除し、局面は変わらない', (_label, code) => {
+    const state = run(started(), select('77'), select(code))
+    expectNoSelection(state)
+    expect(state.position).toEqual(started().position)
+    expect(state.kifu).toEqual([])
+  })
+
+  it.each([
+    ['相手の駒', '33'],
+    ['空きマス', '55']
+  ])('未選択で%sを押しても何も選ばない', (_label, code) => {
+    expectNoSelection(run(started(), select(code)))
+  })
+
+  it('後手番では後手の駒を選べて、先手の駒は選べない', () => {
+    const state = move(started(), '77', '76')
+    expectNoSelection(run(state, select('76')))
+    expect(squaresToCodes(run(state, select('33')).legalTargets)).toEqual(['34'])
+  })
+
+  it('CLEAR_SELECTION で選択と移動先を消す', () => {
+    expectNoSelection(run(started(), select('77'), { type: 'CLEAR_SELECTION' }))
+  })
+
+  it('自玉が王手になる手は移動先に含めない', () => {
+    const position = makePosition({
+      rows: [
+        '・ ・ ・ ・ v飛 ・ v王 ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^金 ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ]
+    })
+    const state = run(playingWith(position), select('58'))
+    expect(squaresToCodes(state.legalTargets)).toEqual(['57'])
+  })
+})
+
+describe('指し手の進行', () => {
+  it('移動すると局面・手番・棋譜が更新され、選択が消える', () => {
+    const state = move(started(), '77', '76')
+    expect(state.position.board[5][2]).toEqual({ type: 'pawn', owner: 'sente', promoted: false })
+    expect(state.position.board[6][2]).toBeNull()
+    expect(state.position.turn).toBe('gote')
+    expectNoSelection(state)
+    expect(state.pendingPromotion).toBeNull()
+    expect(state.inCheck).toBe(false)
+    expect(state.kifu).toEqual([
+      {
+        move: {
+          kind: 'move',
+          player: 'sente',
+          from: sq('77'),
+          to: sq('76'),
+          piece: { type: 'pawn', owner: 'sente', promoted: false },
+          promote: false,
+          captured: null
+        },
+        notation: '▲７六歩',
+        forcedPromotion: false,
+        check: false
+      }
+    ])
+  })
+
+  it('成れる手は成り選択待ちになり、局面と棋譜はまだ変わらない', () => {
+    const state = pendingBishop()
+    expect(state.pendingPromotion).toEqual({ from: sq('88'), to: sq('22') })
+    expect(state.selection).toEqual({ kind: 'square', square: sq('88') })
+    expect(state.position).toEqual(afterOpening().position)
+    expect(notations(state)).toEqual(['▲７六歩', '△３四歩'])
+  })
+
+  const ignoredWhilePending: GameAction[] = [
+    select('22'),
+    select('77'),
+    select('27'),
+    select('88'),
+    { type: 'CLEAR_SELECTION' }
+  ]
+
+  it.each(ignoredWhilePending)('成り選択待ち中の $type $square は無視する', (action) => {
+    const state = pendingBishop()
+    expect(run(state, action)).toEqual(state)
+  })
+
+  it('成り選択待ちでない CHOOSE_PROMOTION は無視する', () => {
+    const state = run(started(), select('77'))
+    expect(run(state, choose(true))).toEqual(state)
+  })
+
+  it('▲７六歩 △３四歩 ▲２二角成 △同銀 の棋譜と持ち駒', () => {
+    const state = afterExchange()
+    expect(notations(state)).toEqual(['▲７六歩', '△３四歩', '▲２二角成', '△同銀'])
+    expect(state.position.hands).toEqual({
+      sente: hand({ bishop: 1 }),
+      gote: hand({ bishop: 1 })
+    })
+    expect(state.position.board[1][7]).toEqual({ type: 'silver', owner: 'gote', promoted: false })
+    expect(state.position.turn).toBe('sente')
+    expect(state.pendingPromotion).toBeNull()
+    expectNoSelection(state)
+  })
+
+  it('CHOOSE_PROMOTION true で駒が成る', () => {
+    const state = run(pendingBishop(), choose(true))
+    expect(state.position.board[1][7]).toEqual({ type: 'bishop', owner: 'sente', promoted: true })
+    expect(state.position.turn).toBe('gote')
+    expect(state.pendingPromotion).toBeNull()
+    expectNoSelection(state)
+    expect(state.kifu[2].forcedPromotion).toBe(false)
+    expect(state.notice).toBeNull()
+  })
+
+  it('CHOOSE_PROMOTION false で「不成」になる', () => {
+    const state = run(pendingBishop(), choose(false))
+    expect(state.position.board[1][7]).toEqual({ type: 'bishop', owner: 'sente', promoted: false })
+    expect(notations(state)).toEqual(['▲７六歩', '△３四歩', '▲２二角不成'])
+    expect(state.position.hands.sente).toEqual(hand({ bishop: 1 }))
+    expect(state.position.turn).toBe('gote')
+    expect(state.pendingPromotion).toBeNull()
+  })
+
+  it('成り選択待ち中の SELECT_HAND は無視する', () => {
+    const position = makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '^銀 ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ],
+      senteHand: { gold: 1 }
+    })
+    const state = move(playingWith(position), '94', '93')
+    expect(state.pendingPromotion).not.toBeNull()
+    expect(run(state, selectHand('gold'))).toEqual(state)
+  })
+
+  it('引数の state を書き換えない', () => {
+    const state = run(pendingBishop())
+    const snapshot = structuredClone(state)
+    run(state, choose(true))
+    expect(state).toEqual(snapshot)
+  })
+})
+
+describe('強制成り', () => {
+  const pawnPosition = () =>
+    makePosition({
+      rows: [
+        '・ ・ ・ ・ ・ ・ v王 ・ ・',
+        '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ v歩',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ]
+    })
+
+  const forced = () => move(playingWith(pawnPosition()), '92', '91')
+
+  it('歩が最奥段に進むと選択なしで成り、notice と棋譜に残る', () => {
+    const state = forced()
+    expect(state.pendingPromotion).toBeNull()
+    expect(state.position.board[0][0]).toEqual({ type: 'pawn', owner: 'sente', promoted: true })
+    expect(state.position.turn).toBe('gote')
+    expect(notations(state)).toEqual(['▲９一歩成'])
+    expect(state.kifu[0].forcedPromotion).toBe(true)
+    expect(state.notice).toEqual({
+      kind: 'forcedPromotion',
+      owner: 'sente',
+      pieceType: 'pawn',
+      notation: '▲９一歩成'
+    })
+  })
+
+  it('駒を選んだだけでは notice は消えない', () => {
+    expect(run(forced(), select('31')).notice).toEqual(forced().notice)
+  })
+
+  it('次の通常の手で notice が null に戻る', () => {
+    const state = move(forced(), '31', '32')
+    expect(state.notice).toBeNull()
+    expect(state.kifu[1].forcedPromotion).toBe(false)
+    expect(state.kifu[0].forcedPromotion).toBe(true)
+  })
+
+  it('DISMISS_NOTICE は notice だけを消す', () => {
+    const state = forced()
+    expect(run(state, { type: 'DISMISS_NOTICE' })).toEqual({ ...state, notice: null })
+  })
+
+  it.each<GameAction>([{ type: 'RESIGN' }, { type: 'RESET' }])(
+    '$type で notice が null になる',
+    (action) => {
+      expect(run(forced(), action).notice).toBeNull()
+    }
+  )
+
+  it.each([
+    ['香', '17', '19', '△１九香成', 'lance'],
+    ['桂', '36', '28', '△２八桂成', 'knight']
+  ] as const)('後手の%sも強制的に成る', (char, from, to, notation, pieceType) => {
+    const rows = [
+      '・ ・ ・ ・ v王 ・ ・ ・ ・',
+      '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      char === '桂' ? '・ ・ ・ ・ ・ ・ v桂 ・ ・' : '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      char === '香' ? '・ ・ ・ ・ ・ ・ ・ ・ v香' : '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      '・ ・ ・ ・ ・ ・ ・ ・ ・',
+      '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+    ]
+    const state = move(playingWith(makePosition({ rows, turn: 'gote' })), from, to)
+    expect(state.pendingPromotion).toBeNull()
+    expect(notations(state)).toEqual([notation])
+    expect(state.kifu[0].forcedPromotion).toBe(true)
+    expect(state.notice).toEqual({ kind: 'forcedPromotion', owner: 'gote', pieceType, notation })
+  })
+})
+
+describe('駒打ち', () => {
+  const dropPosition = () =>
+    makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ^歩 ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ],
+      senteHand: { pawn: 2, gold: 1 },
+      goteHand: { silver: 1 }
+    })
+
+  const dropping = () => playingWith(dropPosition())
+
+  it('持ち駒を選ぶと打てるマスが入る（二歩・行き所のないマスを除く）', () => {
+    const state = run(dropping(), selectHand('pawn'))
+    expect(state.selection).toEqual({ kind: 'hand', pieceType: 'pawn' })
+    const codes = squaresToCodes(state.legalTargets)
+    expect(codes).toContain('55')
+    expect(codes).not.toContain('75') // 二歩
+    expect(codes).not.toContain('51') // 駒がある
+    expect(codes).not.toContain('11') // 行き所がない
+    // 二〜九段の 8 筋 × 8 段から、玉のいる５九を除く
+    expect(codes).toHaveLength(63)
+  })
+
+  it('打つと局面・持ち駒・手番が更新され、棋譜に「打」で残る', () => {
+    const state = run(dropping(), selectHand('pawn'), select('55'))
+    expect(state.position.board[4][4]).toEqual({ type: 'pawn', owner: 'sente', promoted: false })
+    expect(state.position.hands.sente).toEqual(hand({ pawn: 1, gold: 1 }))
+    expect(state.position.turn).toBe('gote')
+    expectNoSelection(state)
+    expect(state.pendingPromotion).toBeNull()
+    expect(state.kifu).toEqual([
+      {
+        move: { kind: 'drop', player: 'sente', to: sq('55'), pieceType: 'pawn' },
+        notation: '▲５五歩打',
+        forcedPromotion: false,
+        check: false
+      }
+    ])
+  })
+
+  it('同じ持ち駒をもう一度選ぶと解除する', () => {
+    expectNoSelection(run(dropping(), selectHand('pawn'), selectHand('pawn')))
+  })
+
+  it('別の持ち駒を選ぶと選び直す', () => {
+    const state = run(dropping(), selectHand('pawn'), selectHand('gold'))
+    expect(state.selection).toEqual({ kind: 'hand', pieceType: 'gold' })
+    expect(squaresToCodes(state.legalTargets)).toContain('11')
+  })
+
+  it('盤上の駒の選択から持ち駒の選択へ切り替えられる', () => {
+    const state = run(dropping(), select('59'), selectHand('gold'))
+    expect(state.selection).toEqual({ kind: 'hand', pieceType: 'gold' })
+  })
+
+  it('持ち駒の選択中に自分の盤上の駒を押すと選び直す', () => {
+    const state = run(dropping(), selectHand('gold'), select('77'))
+    expect(state.selection).toEqual({ kind: 'square', square: sq('77') })
+    expect(squaresToCodes(state.legalTargets)).toEqual(['76'])
+  })
+
+  it('打てないマスを押すと選択を解除し、打たない', () => {
+    const state = run(dropping(), selectHand('pawn'), select('75'))
+    expectNoSelection(state)
+    expect(state.position).toEqual(dropPosition())
+    expect(state.kifu).toEqual([])
+  })
+
+  it('CLEAR_SELECTION で持ち駒の選択を解除する', () => {
+    expectNoSelection(run(dropping(), selectHand('pawn'), { type: 'CLEAR_SELECTION' }))
+  })
+
+  it.each<HandPieceType>(['rook', 'silver'])(
+    '持っていない駒（%s）の SELECT_HAND は無視する',
+    (pieceType) => {
+      const state = run(dropping(), select('77'))
+      expect(run(state, selectHand(pieceType))).toEqual(state)
+    }
+  )
+
+  it('交換した角を打てる', () => {
+    const state = run(afterExchange(), selectHand('bishop'), select('55'))
+    expect(notations(state).at(-1)).toBe('▲５五角打')
+    expect(state.position.hands.sente).toEqual(hand())
+  })
+})
+
+/** ▲３三角打（後手玉に王手） */
+function checking(): GameState {
+  return run(afterExchange(), selectHand('bishop'), select('33'))
+}
+
+/** 金を打てば後手玉が詰む局面 */
+function mateInOne(): GameState {
+  return playingWith(
+    makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^歩 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ],
+      senteHand: { gold: 1 }
+    })
+  )
+}
+
+const mated = () => run(mateInOne(), selectHand('gold'), select('52'))
+
+describe('王手と詰み', () => {
+  it('王手をかけると inCheck が立ち、対局は続く', () => {
+    const state = checking()
+    expect(notations(state).at(-1)).toBe('▲３三角打')
+    expect(state.inCheck).toBe(true)
+    expect(state.status).toBe('playing')
+    expect(state.winner).toBeNull()
+    expect(state.endReason).toBeNull()
+  })
+
+  it('王手を解除すると inCheck が下りる', () => {
+    const state = move(checking(), '21', '33')
+    expect(notations(state).at(-1)).toBe('△同桂')
+    expect(state.inCheck).toBe(false)
+  })
+
+  it('詰ませると finished になり、指した側が勝つ', () => {
+    const state = mated()
+    expect(notations(state)).toEqual(['▲５二金打'])
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('sente')
+    expect(state.endReason).toBe('checkmate')
+    expect(state.inCheck).toBe(true)
+    expectNoSelection(state)
+    expect(state.pendingPromotion).toBeNull()
+  })
+
+  it('後手が詰ませれば後手の勝ち', () => {
+    const position = makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ v歩 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ],
+      goteHand: { gold: 1 },
+      turn: 'gote'
+    })
+    const state = run(playingWith(position), selectHand('gold'), select('58'))
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('gote')
+    expect(state.endReason).toBe('checkmate')
+  })
+})
+
+describe('RESIGN と RESET', () => {
+  it.each([
+    ['先手番', started, 'gote'],
+    ['後手番', () => move(started(), '77', '76'), 'sente']
+  ] as const)('%sで投了すると手番の相手が勝つ', (_label, make, winner) => {
+    const state = run(make(), { type: 'RESIGN' })
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe(winner)
+    expect(state.endReason).toBe('resign')
+  })
+
+  it('投了は選択を消し、局面と棋譜は残す', () => {
+    const before = run(afterOpening(), select('88'))
+    const state = run(before, { type: 'RESIGN' })
+    expectNoSelection(state)
+    expect(state.position).toEqual(before.position)
+    expect(state.kifu).toEqual(before.kifu)
+  })
+
+  it('成り選択待ちでも投了でき、成り待ちが消える', () => {
+    const state = run(pendingBishop(), { type: 'RESIGN' })
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('gote')
+    expect(state.pendingPromotion).toBeNull()
+    expectNoSelection(state)
+  })
+
+  it.each([
+    ['idle', createInitialGameState],
+    ['playing', afterExchange],
+    ['成り選択待ち', pendingBishop],
+    ['finished', mated]
+  ] as const)('%s から RESET すると初期状態に戻る', (_label, make) => {
+    expect(run(make(), { type: 'RESET' })).toEqual(createInitialGameState())
+  })
+})
+
+describe('turnIndicator', () => {
+  it('idle', () => {
+    expect(turnIndicator(createInitialGameState())).toEqual({
+      state: 'idle',
+      label: '対局前です',
+      detail: null
+    })
+  })
+
+  it('playing・王手なしは手番と次の手数', () => {
+    expect(turnIndicator(started())).toEqual({
+      state: 'turn',
+      label: '先手の番です',
+      detail: '1手目'
+    })
+    expect(turnIndicator(move(started(), '77', '76'))).toEqual({
+      state: 'turn',
+      label: '後手の番です',
+      detail: '2手目'
+    })
+  })
+
+  it('playing・王手', () => {
+    expect(turnIndicator(checking())).toEqual({
+      state: 'check',
+      label: '王手されています',
+      detail: '6手目'
+    })
+  })
+
+  it('詰みで終局', () => {
+    expect(turnIndicator(mated())).toEqual({
+      state: 'finished',
+      label: '先手の勝ちで終わりました',
+      detail: null
+    })
+  })
+
+  it('投了で終局', () => {
+    expect(turnIndicator(run(started(), { type: 'RESIGN' }))).toEqual({
+      state: 'finished',
+      label: '後手の勝ちで終わりました',
+      detail: null
+    })
+  })
+})
+
+/** [from, to] の手順を順に指す。毎手 positionHistory の件数も確かめる */
+function playMoves(state: GameState, moves: [string, string][]): GameState {
+  return moves.reduce((current, [from, to]) => {
+    const next = move(current, from, to)
+    expect(next.kifu).toHaveLength(current.kifu.length + 1)
+    expect(next.positionHistory).toHaveLength(next.kifu.length + 1)
+    expect(next.positionHistory.at(-1)).toBe(positionKey(next.position))
+    return next
+  }, state)
+}
+
+const times = <T>(n: number, items: T[]): T[] => Array.from({ length: n }, () => items).flat()
+
+/** 指定した局面から対局中の状態を組み立てる（局面の履歴も開始局面に合わせる） */
+function startingFrom(position: Position): GameState {
+  return { ...playingWith(position), positionHistory: [positionKey(position)] }
+}
+
+/** 飛を往復させる 4 手。指し終わると開始局面に戻る */
+const ROOK_CYCLE: [string, string][] = [
+  ['28', '48'],
+  ['82', '62'],
+  ['48', '28'],
+  ['62', '82']
+]
+
+describe('千日手', () => {
+  const drawn = () => playMoves(started(), times(3, ROOK_CYCLE))
+
+  it('指した手には王手かどうかを記録する', () => {
+    expect(afterOpening().kifu.map((e) => e.check)).toEqual([false, false])
+    expect(checking().kifu.at(-1)?.check).toBe(true)
+  })
+
+  it('同一局面が 3 回目までは終局しない', () => {
+    const state = playMoves(started(), times(3, ROOK_CYCLE).slice(0, -1))
+    expect(state.status).toBe('playing')
+    expect(state.endReason).toBeNull()
+  })
+
+  it('開始局面が 4 回目に現れると引き分けで終局する', () => {
+    const state = drawn()
+    expect(state.kifu).toHaveLength(12)
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBeNull()
+    expect(state.endReason).toBe('repetition')
+    expectNoSelection(state)
+  })
+
+  it.each<GameAction>([
+    select('28'),
+    selectHand('pawn'),
+    { type: 'RESIGN' },
+    { type: 'CLEAR_SELECTION' },
+    { type: 'START' }
+  ])('千日手で終局した後の $type は内容を変えない', (action) => {
+    const state = drawn()
+    expect(run(state, action)).toEqual(state)
+  })
+
+  it('RESET で局面の履歴も開始局面の 1 件に戻る', () => {
+    const state = run(drawn(), { type: 'RESET' })
+    expect(state).toEqual(createInitialGameState())
+    expect(state.positionHistory).toHaveLength(1)
+  })
+
+  it('turnIndicator は引き分けを表示する', () => {
+    expect(turnIndicator(drawn())).toEqual({
+      state: 'finished',
+      label: '千日手で引き分けになりました',
+      detail: null
+    })
+  })
+
+  it('詰みになる手は千日手より優先する', () => {
+    // 詰みの局面がすでに 3 回現れていたことにする
+    const key = positionKey(mated().position)
+    const before = { ...mateInOne(), positionHistory: [key, key, key] }
+    const state = run(before, selectHand('gold'), select('52'))
+    expect(state.endReason).toBe('checkmate')
+    expect(state.winner).toBe('sente')
+  })
+})
+
+describe('連続王手の千日手', () => {
+  const sentePosition = (turn: 'sente' | 'gote', rook: '45' | '55') =>
+    makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        rook === '45' ? '・ ・ ・ ・ ・ ^飛 ・ ・ ・' : '・ ・ ・ ・ ^飛 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ・',
+        '^王 ・ ・ ・ ・ ・ ・ ・ ・'
+      ],
+      turn
+    })
+
+  /** 先手が王手をかけ続ける 4 手 */
+  const SENTE_CHECKS: [string, string][] = [
+    ['45', '55'],
+    ['51', '41'],
+    ['55', '45'],
+    ['41', '51']
+  ]
+
+  it('王手をかけ続けた先手の反則負けになる', () => {
+    const start = startingFrom(sentePosition('sente', '45'))
+    const before = playMoves(start, times(3, SENTE_CHECKS).slice(0, -1))
+    expect(before.status).toBe('playing')
+
+    const state = playMoves(before, [['41', '51']])
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('gote')
+    expect(state.endReason).toBe('perpetualCheck')
+    expect(turnIndicator(state).label).toBe('後手の勝ちで終わりました')
+  })
+
+  it('逃げる側の手番の局面が繰り返されても、王手をかけた側が負ける', () => {
+    const start = startingFrom(sentePosition('gote', '55'))
+    const cycle: [string, string][] = [...SENTE_CHECKS.slice(1), SENTE_CHECKS[0]]
+    const state = playMoves(start, times(3, cycle))
+    expect(state.endReason).toBe('perpetualCheck')
+    expect(state.winner).toBe('gote')
+  })
+
+  it('王手をかけ続けた後手の反則負けになる', () => {
+    const start = startingFrom(
+      makePosition({
+        rows: [
+          '・ ・ ・ ・ ・ ・ ・ ・ v王',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ v飛 ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+        ],
+        turn: 'gote'
+      })
+    )
+    const state = playMoves(
+      start,
+      times(3, [
+        ['65', '55'],
+        ['59', '69'],
+        ['55', '65'],
+        ['69', '59']
+      ] as [string, string][])
+    )
+    expect(state.status).toBe('finished')
+    expect(state.winner).toBe('sente')
+    expect(state.endReason).toBe('perpetualCheck')
+  })
+})

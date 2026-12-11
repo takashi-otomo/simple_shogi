@@ -1,0 +1,122 @@
+/*
+ * 盤を画面の中央に置く（design/shogi.pen 画面 17）。
+ * 左の列: 後手のプレート・駒台・対局履歴 / 中央: 盤 / 右の列: 棋譜・先手の駒台・プレート。
+ * 左右の列を同じ幅にして、盤の中心を画面の中心にそろえる。
+ */
+.app {
+  --side-width: 360px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.app__main {
+  display: grid;
+  /* 盤の列は盤の幅を必ず確保し、残りを左右の列で分ける（狭いと盤が左右に重なるため） */
+  grid-template-columns: minmax(0, var(--side-width)) max-content minmax(0, var(--side-width));
+  justify-content: center;
+  align-items: stretch;
+  gap: 28px;
+  padding: 28px 32px;
+  flex: 1;
+}
+
+/*
+ * 3 列で並べるときは、左右の列に最低 260px を残せるようにマスの大きさを決める。
+ * 100vw - 余白 64px - 列の間 56px - 左右の列 520px - 座標の文字 40px を 9 マスで割る
+ */
+@media (min-width: 1100px) {
+  .app {
+    --cell-w: clamp(28px, calc((100vw - 680px) / 9), 54px);
+    --cell-h: calc(var(--cell-w) * 60 / 54);
+  }
+}
+
+.app__board {
+  display: flex;
+  align-self: start;
+  justify-content: center;
+  min-width: 0;
+}
+
+/*
+ * 列の高さは「盤の高さ」と「画面の残りの高さ」の大きいほうに合わせる
+ * （中身の量で行の高さを変えない）。縦に余裕がある画面では、対局履歴と棋譜が下まで伸びる
+ */
+.app__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  contain: size;
+}
+
+.app__side > .record-panel {
+  flex: 1;
+}
+
+.app__side--gote > .player-plate,
+.app__side--gote > .komadai,
+.app__side--sente > .player-plate,
+.app__side--sente > .komadai {
+  width: auto;
+}
+
+/*
+ * 3 列が並ばない幅では 1 列にする。
+ * 後手のプレート・駒台 → 盤 → 先手の駒台・プレート → 棋譜 → 対局履歴 の順。
+ */
+@media (max-width: 1099px) {
+  .app__main {
+    grid-template-columns: minmax(0, calc(var(--cell-w) * 9 + 56px));
+    grid-template-areas:
+      'gote-plate'
+      'gote-stand'
+      'board'
+      'sente-stand'
+      'sente-plate'
+      'kifu'
+      'history';
+    gap: 12px;
+    padding: 16px 12px;
+    /* 画面が縦に長くても行を引き伸ばさない */
+    align-content: start;
+  }
+
+  .app__side {
+    display: contents;
+  }
+
+  .app__side--gote > .player-plate {
+    grid-area: gote-plate;
+  }
+
+  .app__side--gote > .komadai {
+    grid-area: gote-stand;
+    min-height: 0;
+  }
+
+  .app__side--gote > .record-panel {
+    grid-area: history;
+    height: 360px;
+  }
+
+  .app__board {
+    grid-area: board;
+  }
+
+  .app__side--sente > .record-panel {
+    grid-area: kifu;
+    height: 280px;
+  }
+
+  .app__side--sente > .komadai {
+    grid-area: sente-stand;
+    min-height: 0;
+  }
+
+  .app__side--sente > .player-plate {
+    grid-area: sente-plate;
+  }
+}

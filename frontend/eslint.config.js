@@ -1,45 +1,31 @@
 import js from '@eslint/js'
-import pluginVue from 'eslint-plugin-vue'
-import tseslint from '@typescript-eslint/eslint-plugin'
-import tsParser from '@typescript-eslint/parser'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
 import prettier from 'eslint-config-prettier'
 
-export default [
+export default tseslint.config(
+  { ignores: ['dist', 'coverage', 'node_modules', 'frontend'] },
   {
-    ignores: ['dist/*', 'node_modules/*', 'coverage/*']
-  },
-  js.configs.recommended,
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.vue'],
+    files: ['**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        sourceType: 'module'
-      }
+      ecmaVersion: 2023,
+      globals: { ...globals.browser }
     },
     plugins: {
-      '@typescript-eslint': tseslint
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh
     },
     rules: {
-      ...tseslint.configs.recommended.rules,
-      '@typescript-eslint/no-unused-vars': 'warn'
+      ...reactHooks.configs.recommended.rules,
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }]
     }
   },
   {
-    files: ['**/*.vue'],
-    languageOptions: {
-      parser: pluginVue.parser,
-      parserOptions: {
-        parser: tsParser
-      }
-    },
-    plugins: {
-      vue: pluginVue
-    },
-    rules: {
-      ...pluginVue.configs['vue3-recommended'].rules
-    }
+    files: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    rules: { 'react-refresh/only-export-components': 'off' }
   },
   prettier
-]
+)

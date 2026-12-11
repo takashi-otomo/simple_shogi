@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["pdf-code/src/*"] } },
+  "include": ["pdf-code/**/*.ts", "pdf-code/**/*.tsx"]
+}

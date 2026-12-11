@@ -1,0 +1,67 @@
+/* design/shogi.pen の変数をそのまま CSS 変数にしたもの。ダークは OS の設定に従う。 */
+:root {
+  /* 盤のマスの大きさ。画面が狭いときは縮め、盤と駒が画面からはみ出さないようにする（最大 54×60） */
+  --cell-w: clamp(28px, calc((100vw - 76px) / 9), 54px);
+  --cell-h: calc(var(--cell-w) * 60 / 54);
+  --bg: #eeefec;
+  --surface: #fafaf8;
+  --surface-2: #e4e5e1;
+  --piece-ink: #1f1d1a;
+  --piece-promoted: #b8352a;
+  --scrim: #1f1d1a8c;
+  --line: #d3d4cf;
+  --ink: #1f1d1a;
+  --ink-2: #5b5852;
+  --ink-3: #8b8880;
+  --ai: #27406b;
+  --ai-soft: #27406b1a;
+  --on-ai: #ffffff;
+  --shu: #b8352a;
+  --shu-soft: #b8352a1f;
+  --on-shu: #ffffff;
+  --kaya: #d9b47a;
+  --kaya-line: #5e4123;
+  --komadai: #c99a5b;
+  --komadai-edge: #9c7238;
+  --tsuge: #f1ddae;
+  --tsuge-edge: #a98049;
+  --cell-hint: #27406bcc;
+  --cell-capture: #27406b38;
+  --cell-selected: #27406b52;
+  --cell-check: #b8352a59;
+  --font-ui: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-piece: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+  --r-board: 2px;
+  --r-stand: 4px;
+  --r-control: 6px;
+  --r-dialog: 12px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171615;
+    --surface: #201e1c;
+    --surface-2: #2a2825;
+    --scrim: #000000b3;
+    --line: #3a3733;
+    --ink: #edebe6;
+    --ink-2: #b3afa7;
+    --ink-3: #7d7972;
+    --ai: #8fa8d8;
+    --ai-soft: #8fa8d82e;
+    --on-ai: #12161f;
+    --shu: #e06a5c;
+    --shu-soft: #e06a5c2e;
+    --kaya: #b99260;
+    --kaya-line: #3e2a15;
+    --komadai: #a07848;
+    --komadai-edge: #7a5530;
+    --tsuge: #e7cf9a;
+    --tsuge-edge: #8b6534;
+    --cell-hint: #1b2b4acc;
+    --cell-capture: #27406b59;
+    --cell-selected: #27406b73;
+    --cell-check: #b8352a73;
+  }
+}

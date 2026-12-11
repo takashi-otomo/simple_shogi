@@ -1,0 +1,33 @@
+.record-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.record-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.record-panel__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.record-panel__meta {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.record-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}

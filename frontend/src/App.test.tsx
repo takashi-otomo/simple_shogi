@@ -1,0 +1,483 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { App } from './App'
+import { createInitialGameState, gameReducer } from './domain/game'
+import type { GameRecord, GameState } from './domain/types'
+import { makePosition, sq } from './test/fixtures'
+
+const HISTORY_KEY = 'shogi_game_history_v2'
+
+const button = (name: string) => screen.getByRole('button', { name })
+const dialog = (name: string) => screen.getByRole('dialog', { name })
+const queryDialog = (name?: string) => screen.queryByRole('dialog', name ? { name } : undefined)
+
+/** 盤のマス。アクセシブル名は「７七 先手の歩」、空きマスは「７六」 */
+const cell = (name: string) =>
+  within(screen.getByRole('grid', { name: '将棋盤' })).getByRole('button', { name })
+
+const komadai = (name: '先手の持ち駒' | '後手の持ち駒') => screen.getByRole('region', { name })
+
+const turnStatus = () => screen.getByRole('status')
+
+const historyRegion = () => screen.getByRole('region', { name: '対局履歴' })
+const kifuRows = () => within(screen.getByRole('list', { name: '棋譜' })).getAllByRole('listitem')
+
+function storedHistory(): GameRecord[] {
+  return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]') as GameRecord[]
+}
+
+async function clickInDialog(user: UserEvent, title: string, name: string) {
+  await user.click(within(dialog(title)).getByRole('button', { name }))
+}
+
+/** 描画して開始ダイアログから対局を始める */
+async function startGame(): Promise<UserEvent> {
+  const user = userEvent.setup()
+  render(<App />)
+  await clickInDialog(user, '対局を始めますか？', '対局を始める')
+  return user
+}
+
+async function play(user: UserEvent, from: string, to: string) {
+  await user.click(cell(from))
+  await user.click(cell(to))
+}
+
+/** ▲７六歩 △３四歩 */
+async function playOpening(user: UserEvent) {
+  await play(user, '７七 先手の歩', '７六')
+  await play(user, '３三 後手の歩', '３四')
+}
+
+/** ▲７六歩 △３四歩 ▲２二角成 △同銀 */
+async function playBishopExchange(user: UserEvent) {
+  await playOpening(user)
+  await play(user, '８八 先手の角', '２二 後手の角')
+  await clickInDialog(user, '成りますか？', '成る')
+  await play(user, '３一 後手の銀', '２二 先手の馬')
+}
+
+function expectInitialPosition() {
+  expect(cell('７七 先手の歩')).toBeInTheDocument()
+  expect(cell('７六')).toBeInTheDocument()
+  expect(cell('３三 後手の歩')).toBeInTheDocument()
+  expect(cell('３四')).toBeInTheDocument()
+  expect(cell('８八 先手の角')).toBeInTheDocument()
+  expect(cell('２二 後手の角')).toBeInTheDocument()
+}
+
+/** ▲４八飛 △６二飛 ▲２八飛 △８二飛 を繰り返し、開始局面が 4 回目になる 1 手前まで指した状態 */
+function beforeRepetition(): GameState {
+  const cycle = [
+    ['28', '48'],
+    ['82', '62'],
+    ['48', '28'],
+    ['62', '82']
+  ]
+  const moves = [...cycle, ...cycle, ...cycle].slice(0, -1)
+  return moves.reduce(
+    (state, [from, to]) =>
+      gameReducer(gameReducer(state, { type: 'SELECT_SQUARE', square: sq(from) }), {
+        type: 'SELECT_SQUARE',
+        square: sq(to)
+      }),
+    gameReducer(createInitialGameState(), { type: 'START' })
+  )
+}
+
+describe('App（統合テスト）', { timeout: 20000 }, () => {
+  describe('画面の構成', () => {
+    it('盤の左右に記録を置き、「棋譜」と「対局履歴」を同時に表示する（タブで切り替えない）', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      expect(screen.getByRole('region', { name: '棋譜' })).toBeInTheDocument()
+      expect(historyRegion()).toBeInTheDocument()
+      expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    })
+
+    it('左の列は後手（プレート・駒台・対局履歴）、右の列は先手（棋譜・駒台・プレート）の順に並ぶ', async () => {
+      const user = userEvent.setup()
+      const { container } = render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      const gote = container.querySelector('.app__side--gote')
+      const sente = container.querySelector('.app__side--sente')
+      expect(gote).not.toBeNull()
+      expect(sente).not.toBeNull()
+      const regions = (el: Element) =>
+        Array.from(el.querySelectorAll('section[aria-label], section[aria-labelledby]')).map(
+          (section) =>
+            section.getAttribute('aria-label') ?? section.querySelector('h2')?.textContent
+        )
+      expect(regions(gote!)).toEqual(['後手の持ち駒', '対局履歴'])
+      expect(regions(sente!)).toEqual(['棋譜', '先手の持ち駒'])
+    })
+  })
+
+  describe('対局の開始', () => {
+    it('起動直後に開始ダイアログが開き、「対局を始める」で対局が始まる', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+
+      expect(dialog('対局を始めますか？')).toBeInTheDocument()
+
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(turnStatus()).toHaveTextContent('先手の番です')
+      expect(turnStatus()).toHaveTextContent('1手目')
+      expectInitialPosition()
+    })
+
+    it('キャンセルすると盤は反応せず、ヘッダーの「対局を始める」でダイアログなしに開始できる', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(turnStatus()).toHaveTextContent('対局前です')
+
+      await user.click(cell('７七 先手の歩'))
+      expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'piece')
+      expect(cell('７六')).toHaveAttribute('data-state', 'empty')
+      await user.click(cell('７六'))
+      expect(cell('７七 先手の歩')).toBeInTheDocument()
+
+      await user.click(button('対局を始める'))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(turnStatus()).toHaveTextContent('先手の番です')
+      expect(turnStatus()).toHaveTextContent('1手目')
+
+      await play(user, '７七 先手の歩', '７六')
+      expect(cell('７六 先手の歩')).toBeInTheDocument()
+    })
+  })
+
+  describe('指し手と棋譜', () => {
+    it('▲７六歩 △３四歩が棋譜に残り、手番表示が3手目になる', async () => {
+      const user = await startGame()
+
+      await playOpening(user)
+
+      expect(cell('７六 先手の歩')).toBeInTheDocument()
+      expect(cell('３四 後手の歩')).toBeInTheDocument()
+      expect(kifuRows()).toHaveLength(2)
+      expect(kifuRows()[0]).toHaveTextContent('▲７六歩')
+      expect(kifuRows()[1]).toHaveTextContent('△３四歩')
+      expect(turnStatus()).toHaveTextContent('先手の番です')
+      expect(turnStatus()).toHaveTextContent('3手目')
+    })
+
+    it('角を成って取ると持ち駒になり、△同銀で取り返せる', async () => {
+      const user = await startGame()
+      await playOpening(user)
+
+      await play(user, '８八 先手の角', '２二 後手の角')
+      expect(dialog('成りますか？')).toBeInTheDocument()
+      await clickInDialog(user, '成りますか？', '成る')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(cell('２二 先手の馬')).toBeInTheDocument()
+      expect(kifuRows()[2]).toHaveTextContent('▲２二角成')
+      expect(
+        within(komadai('先手の持ち駒')).getByRole('button', { name: '角 1枚' })
+      ).toBeInTheDocument()
+
+      await play(user, '３一 後手の銀', '２二 先手の馬')
+
+      expect(cell('２二 後手の銀')).toBeInTheDocument()
+      expect(kifuRows()).toHaveLength(4)
+      expect(kifuRows()[3]).toHaveTextContent('△同銀')
+      expect(
+        within(komadai('後手の持ち駒')).getByRole('button', { name: '角 1枚' })
+      ).toBeInTheDocument()
+    })
+
+    it('持ち駒の角を空きマスに打つと、棋譜に「打」で残る', async () => {
+      const user = await startGame()
+      await playBishopExchange(user)
+
+      await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '角 1枚' }))
+      await user.click(cell('５五'))
+
+      expect(cell('５五 先手の角')).toBeInTheDocument()
+      expect(kifuRows()).toHaveLength(5)
+      expect(kifuRows()[4]).toHaveTextContent('▲５五角打')
+      expect(komadai('先手の持ち駒')).toHaveTextContent('持ち駒はありません')
+      expect(turnStatus()).toHaveTextContent('後手の番です')
+      expect(turnStatus()).toHaveTextContent('6手目')
+    })
+  })
+
+  describe('投了', () => {
+    it('確認して投了すると結果ダイアログが出て、対局履歴に1件保存される', async () => {
+      const user = await startGame()
+      await playOpening(user)
+
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+
+      const result = dialog('後手の勝ち')
+      expect(result).toHaveTextContent('先手が投了しました。結果を対局履歴に保存しました。')
+
+      await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(button('新しい対局を始める')).toBeEnabled()
+      expect(button('投了')).toBeDisabled()
+      expect(cell('７六 先手の歩')).toBeInTheDocument()
+
+      const panel = historyRegion()
+      expect(panel).toHaveTextContent('これまでの1局')
+      expect(within(panel).getAllByText('後手の勝ち（投了）')).toHaveLength(1)
+
+      const records = storedHistory()
+      expect(records).toHaveLength(1)
+      expect(records[0]).toMatchObject({ winner: 'gote', endReason: 'resign', totalMoves: 2 })
+    })
+
+    it('StrictModeでも、終局した対局は1件だけ保存される', async () => {
+      const user = userEvent.setup()
+      render(<App />, { reactStrictMode: true })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+
+      expect(storedHistory()).toHaveLength(1)
+    })
+  })
+
+  describe('途中の局面から', () => {
+    const playingFrom = (opts: Parameters<typeof makePosition>[0]): GameState => ({
+      ...createInitialGameState(),
+      status: 'playing',
+      position: makePosition(opts)
+    })
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('行き所のない歩は確認なしで成り、通知が5秒で消える', async () => {
+      // Testing Library は Vitest の fake timers を認識しないので、時間は自動でも進める
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(
+        <App
+          initialGame={playingFrom({
+            rows: [
+              '・ ・ ・ ・ ・ ・ v王 ・ ・',
+              '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+            ]
+          })}
+        />
+      )
+      expect(queryDialog()).not.toBeInTheDocument()
+
+      await play(user, '９二 先手の歩', '９一')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(cell('９一 先手のと')).toBeInTheDocument()
+      expect(kifuRows()[0]).toHaveTextContent('▲９一歩成')
+      const toast = screen.getByText('自動で成りました').closest('[role="status"]')
+      expect(toast).toHaveTextContent(
+        '歩は一段目では動けないため、成りを選ばずに「と」になりました（▲９一歩成）。'
+      )
+
+      act(() => {
+        vi.advanceTimersByTime(5000)
+      })
+
+      expect(screen.queryByText('自動で成りました')).not.toBeInTheDocument()
+    })
+
+    it('頭金で詰ますと結果ダイアログが出て、詰みとして保存される', async () => {
+      const user = userEvent.setup()
+      render(
+        <App
+          initialGame={playingFrom({
+            rows: [
+              '・ ・ ・ ・ v王 ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ^歩 ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ・ ・ ・ ・ ・',
+              '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+            ],
+            senteHand: { gold: 1 }
+          })}
+        />
+      )
+
+      await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '金 1枚' }))
+      await user.click(cell('５二'))
+
+      const result = dialog('先手の勝ち')
+      expect(result).toHaveTextContent('後手の王が詰みました。結果を対局履歴に保存しました。')
+      await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(cell('５一 後手の王')).toHaveAttribute('data-state', 'check')
+      expect(turnStatus()).toHaveTextContent('先手の勝ちで終わりました')
+      const records = storedHistory()
+      expect(records).toHaveLength(1)
+      expect(records[0]).toMatchObject({ winner: 'sente', endReason: 'checkmate', totalMoves: 1 })
+      expect(Number.isNaN(Date.parse(records[0].startedAt))).toBe(false)
+    })
+  })
+
+  describe('千日手', () => {
+    it('同じ局面が4回現れると引き分けのダイアログが出て、対局履歴に1件保存される', async () => {
+      const user = userEvent.setup()
+      render(<App initialGame={beforeRepetition()} />, { reactStrictMode: true })
+      expect(queryDialog()).not.toBeInTheDocument()
+
+      await play(user, '６二 後手の飛', '８二')
+
+      const result = dialog('引き分け')
+      expect(result).toHaveTextContent('千日手で引き分けになりました。')
+      await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(within(historyRegion()).getAllByText('引き分け（千日手）')).toHaveLength(1)
+      const records = storedHistory()
+      expect(records).toHaveLength(1)
+      expect(records[0]).toMatchObject({ winner: null, endReason: 'repetition', totalMoves: 12 })
+    })
+  })
+
+  describe('局面リセット', () => {
+    it('確認してリセットすると初期配置と空の棋譜に戻り、開始ダイアログが開く', async () => {
+      const user = await startGame()
+      await playOpening(user)
+
+      await user.click(button('局面リセット'))
+      await clickInDialog(user, '局面をリセットしますか？', 'リセットする')
+
+      expect(dialog('対局を始めますか？')).toBeInTheDocument()
+      expect(queryDialog('局面をリセットしますか？')).not.toBeInTheDocument()
+      expectInitialPosition()
+      expect(screen.queryByRole('list', { name: '棋譜' })).not.toBeInTheDocument()
+      expect(screen.getByText('まだ一手も指していません')).toBeInTheDocument()
+      expect(turnStatus()).toHaveTextContent('対局前です')
+      expect(storedHistory()).toHaveLength(0)
+    })
+  })
+
+  describe('キーボード操作', () => {
+    it('ダイアログが開いていないとき、Escで駒の選択を解除する', async () => {
+      const user = await startGame()
+
+      await user.click(cell('７七 先手の歩'))
+      expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'selected')
+      expect(cell('７六')).toHaveAttribute('data-state', 'hint')
+
+      await user.keyboard('{Escape}')
+
+      expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'piece')
+      expect(cell('７六')).toHaveAttribute('data-state', 'empty')
+    })
+
+    it('遊び方の見出しを押してから Esc で閉じても、駒の選択は解除しない', async () => {
+      const user = await startGame()
+      await user.click(cell('７七 先手の歩'))
+      await user.click(button('遊び方'))
+      // フォーカスできない見出しを押すと、フォーカスはダイアログの外（body）に移る
+      await user.click(screen.getByRole('heading', { name: '遊び方', level: 2 }))
+
+      await user.keyboard('{Escape}')
+
+      expect(queryDialog('遊び方')).not.toBeInTheDocument()
+      expect(cell('７七 先手の歩')).toHaveAttribute('data-state', 'selected')
+    })
+  })
+
+  describe('対局履歴の削除', () => {
+    // formatRecordDate はローカル時刻で表示するため、ローカル時刻から ISO 文字列を作る
+    const record = (id: string, day: number, overrides: Partial<GameRecord> = {}): GameRecord => ({
+      id,
+      startedAt: new Date(2026, 11, day, 21, 38).toISOString(),
+      endedAt: new Date(2026, 11, day, 21, 48).toISOString(),
+      winner: 'sente',
+      endReason: 'checkmate',
+      totalMoves: 80,
+      elapsedSeconds: 600,
+      senteSeconds: 300,
+      goteSeconds: 300,
+      ...overrides
+    })
+
+    async function openHistory(): Promise<UserEvent> {
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify([
+          record('game_2', 10),
+          record('game_1', 9, { winner: 'gote', endReason: 'resign' })
+        ])
+      )
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      return user
+    }
+
+    it('行の削除ボタンから確認して、その1件を削除する', async () => {
+      const user = await openHistory()
+      expect(historyRegion()).toHaveTextContent('これまでの2局')
+
+      await user.click(button('12月10日 21:38 の対局を削除'))
+      expect(dialog('この対局を削除しますか？')).toHaveTextContent(
+        '12月10日 21:38 の対局（先手の勝ち・詰み）を履歴から削除します。'
+      )
+      await clickInDialog(user, 'この対局を削除しますか？', '削除する')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(historyRegion()).toHaveTextContent('これまでの1局')
+      expect(
+        screen.queryByRole('button', { name: '12月10日 21:38 の対局を削除' })
+      ).not.toBeInTheDocument()
+      expect(button('12月9日 21:38 の対局を削除')).toBeInTheDocument()
+      expect(storedHistory().map((r) => r.id)).toEqual(['game_1'])
+    })
+
+    it.each([
+      [{ winner: null, endReason: 'repetition' }, '引き分け・千日手'],
+      [{ winner: 'sente', endReason: 'perpetualCheck' }, '先手の勝ち・連続王手の千日手']
+    ] as const)('削除の確認文に結果を入れる（%o）', async (overrides, result) => {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify([record('game_1', 10, overrides)]))
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+
+      await user.click(button('12月10日 21:38 の対局を削除'))
+
+      expect(dialog('この対局を削除しますか？')).toHaveTextContent(
+        `12月10日 21:38 の対局（${result}）を履歴から削除します。`
+      )
+    })
+
+    it('「履歴をすべて削除」から確認して、すべて削除する', async () => {
+      const user = await openHistory()
+
+      await user.click(button('履歴をすべて削除'))
+      await clickInDialog(user, '対局履歴をすべて削除しますか？', 'すべて削除する')
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(screen.getByText('まだ対局の記録がありません')).toBeInTheDocument()
+      expect(storedHistory()).toHaveLength(0)
+    })
+  })
+})

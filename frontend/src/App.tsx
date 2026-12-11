@@ -1,0 +1,264 @@
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { AppHeader } from './components/AppHeader'
+import { Board } from './components/Board'
+import { ConfirmDialog } from './components/ConfirmDialog'
+import { GameResultDialog } from './components/GameResultDialog'
+import { GameStartDialog } from './components/GameStartDialog'
+import { HistoryPanel } from './components/HistoryPanel'
+import { RecordPanel } from './components/RecordPanel'
+import { Komadai } from './components/Komadai'
+import { MoveList } from './components/MoveList'
+import { NoticeToast } from './components/NoticeToast'
+import { PlayerPlate } from './components/PlayerPlate'
+import { PromotionDialog } from './components/PromotionDialog'
+import { pieceAt } from './domain/board'
+import { formatRecordDate } from './domain/format'
+import { createInitialGameState, gameReducer, turnIndicator } from './domain/game'
+import { createRecordId, resultParts } from './domain/history'
+import { forcedPromotionMessage } from './domain/kifu'
+import { opponent, playerName } from './domain/pieces'
+import { findKing } from './domain/rules'
+import type { GameRecord, GameState, Player, Square } from './domain/types'
+import { useGameClock } from './hooks/useGameClock'
+import { useGameHistory } from './hooks/useGameHistory'
+import './App.css'
+
+/** 確認ダイアログで確定を待っている操作 */
+type Confirmation =
+  | { kind: 'resign' }
+  | { kind: 'reset' }
+  | { kind: 'delete'; record: GameRecord }
+  | { kind: 'clear' }
+
+export interface AppProps {
+  /** テスト用の開始状態。省略時は対局前の初期局面 */
+  initialGame?: GameState
+}
+
+export function App({ initialGame }: AppProps) {
+  const [state, dispatch] = useReducer(
+    gameReducer,
+    initialGame,
+    (game) => game ?? createInitialGameState()
+  )
+  const { status, position, selection, pendingPromotion, winner, endReason, kifu } = state
+  const clock = useGameClock(status, position.turn)
+  const history = useGameHistory()
+
+  const [startOpen, setStartOpen] = useState(status === 'idle')
+  const [resultClosed, setResultClosed] = useState(false)
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+
+  // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
+  const [mountedAt] = useState(() => new Date().toISOString())
+  const startedAtRef = useRef(mountedAt)
+  const savedRef = useRef(false)
+
+  const resultOpen = status === 'finished' && !resultClosed
+  const dialogOpen = startOpen || resultOpen || confirmation !== null || pendingPromotion !== null
+
+  // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
+  const addRecord = history.add
+  useEffect(() => {
+    if (status !== 'finished' || !endReason) {
+      savedRef.current = false
+      return
+    }
+    if (savedRef.current) return
+    savedRef.current = true
+    const now = new Date()
+    addRecord({
+      id: createRecordId(now),
+      startedAt: startedAtRef.current,
+      endedAt: now.toISOString(),
+      winner,
+      endReason,
+      totalMoves: kifu.length,
+      elapsedSeconds: clock.elapsed,
+      senteSeconds: clock.sente,
+      goteSeconds: clock.gote
+    })
+  }, [status, winner, endReason, kifu.length, clock, addRecord])
+
+  useEffect(() => {
+    if (dialogOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      // ヘッダーが開く「遊び方」などのダイアログが出ているときは、ダイアログを閉じる操作にだけ使う
+      if (document.querySelector('[role="dialog"]')) return
+      dispatch({ type: 'CLEAR_SELECTION' })
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [dialogOpen])
+
+  const startGame = useCallback(() => {
+    startedAtRef.current = new Date().toISOString()
+    setStartOpen(false)
+    dispatch({ type: 'START' })
+  }, [])
+
+  const newGame = () => {
+    dispatch({ type: 'RESET' })
+    setResultClosed(false)
+    setStartOpen(true)
+  }
+
+  const closeConfirmation = () => setConfirmation(null)
+
+  const confirm = () => {
+    if (confirmation?.kind === 'resign') dispatch({ type: 'RESIGN' })
+    if (confirmation?.kind === 'reset') newGame()
+    if (confirmation?.kind === 'delete') history.remove(confirmation.record.id)
+    if (confirmation?.kind === 'clear') history.clear()
+    closeConfirmation()
+  }
+
+  const showCheck = state.inCheck && (status === 'playing' || endReason === 'checkmate')
+  const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
+
+  const selectSquare = (square: Square) => dispatch({ type: 'SELECT_SQUARE', square })
+
+  const komadai = (owner: Player) => (
+    <Komadai
+      owner={owner}
+      hand={position.hands[owner]}
+      selectedType={
+        position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
+      }
+      selectable={status === 'playing' && position.turn === owner && !pendingPromotion}
+      onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
+    />
+  )
+
+  const plate = (owner: Player) => (
+    <PlayerPlate
+      owner={owner}
+      active={status === 'playing' && position.turn === owner}
+      totalSeconds={clock[owner]}
+      thinkSeconds={clock.currentThink}
+    />
+  )
+
+  return (
+    <div className="app">
+      <AppHeader
+        status={status}
+        turn={turnIndicator(state)}
+        elapsedSeconds={clock.elapsed}
+        onStart={status === 'finished' ? newGame : startGame}
+        onResign={() => setConfirmation({ kind: 'resign' })}
+        onReset={() => setConfirmation({ kind: 'reset' })}
+      />
+
+      <main className="app__main">
+        <div className="app__side app__side--gote">
+          {plate('gote')}
+          {komadai('gote')}
+          <RecordPanel title="対局履歴" meta={`${history.records.length}局`}>
+            <HistoryPanel
+              records={history.records}
+              onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+              onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+            />
+          </RecordPanel>
+        </div>
+        <div className="app__board">
+          <Board
+            board={position.board}
+            selected={selection?.kind === 'square' ? selection.square : null}
+            targets={state.legalTargets}
+            checkSquare={showCheck ? findKing(position.board, position.turn) : null}
+            onSquareClick={selectSquare}
+          />
+        </div>
+        <div className="app__side app__side--sente">
+          <RecordPanel title="棋譜" meta={`${kifu.length}手`}>
+            <MoveList entries={kifu.map((entry) => entry.notation)} />
+          </RecordPanel>
+          {komadai('sente')}
+          {plate('sente')}
+        </div>
+      </main>
+
+      <NoticeToast
+        notice={state.notice && forcedPromotionMessage(state.notice)}
+        onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
+      />
+
+      <GameStartDialog open={startOpen} onStart={startGame} onCancel={() => setStartOpen(false)} />
+
+      {pendingPromotion && promotingPiece && (
+        <PromotionDialog
+          open
+          piece={promotingPiece}
+          from={pendingPromotion.from}
+          to={pendingPromotion.to}
+          onChoose={(promote) => dispatch({ type: 'CHOOSE_PROMOTION', promote })}
+        />
+      )}
+
+      {status === 'finished' && endReason && (
+        <GameResultDialog
+          open={resultOpen}
+          winner={winner}
+          endReason={endReason}
+          totalMoves={kifu.length}
+          elapsedSeconds={clock.elapsed}
+          senteSeconds={clock.sente}
+          goteSeconds={clock.gote}
+          onViewBoard={() => setResultClosed(true)}
+          onNewGame={newGame}
+        />
+      )}
+
+      <ConfirmDialog
+        {...confirmationText(confirmation, position.turn, history.records.length)}
+        open={confirmation !== null}
+        danger
+        onConfirm={confirm}
+        onCancel={closeConfirmation}
+      />
+    </div>
+  )
+}
+
+function confirmationText(
+  confirmation: Confirmation | null,
+  turn: Player,
+  recordCount: number
+): { title: string; message: string; confirmLabel: string; cancelLabel?: string } {
+  switch (confirmation?.kind) {
+    case 'resign':
+      return {
+        title: `${playerName(turn)}が投了しますか？`,
+        message: `投了すると${playerName(opponent(turn))}の勝ちで対局が終わり、結果が対局履歴に保存されます。`,
+        confirmLabel: '投了する',
+        cancelLabel: '対局を続ける'
+      }
+    case 'reset':
+      return {
+        title: '局面をリセットしますか？',
+        message: 'いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。',
+        confirmLabel: 'リセットする'
+      }
+    case 'delete': {
+      const { startedAt } = confirmation.record
+      const { outcome, reason } = resultParts(confirmation.record)
+      return {
+        title: 'この対局を削除しますか？',
+        message: `${formatRecordDate(startedAt)} の対局（${outcome}・${reason}）を履歴から削除します。統計も計算し直します。元に戻せません。`,
+        confirmLabel: '削除する'
+      }
+    }
+    case 'clear':
+      return {
+        title: '対局履歴をすべて削除しますか？',
+        message: `${recordCount}局の記録と統計がすべて消えます。元に戻せません。`,
+        confirmLabel: 'すべて削除する'
+      }
+    default:
+      // ダイアログは閉じているので表示されない
+      return { title: '', message: '', confirmLabel: '' }
+  }
+}

@@ -1,0 +1,125 @@
+import { useState } from 'react'
+import { formatDuration, formatMinutes, formatRecordDate } from '../domain/format'
+import { calculateStats, paginate, resultLabel } from '../domain/history'
+import type { GameRecord } from '../domain/types'
+import { Button } from './Button'
+import './HistoryPanel.css'
+
+export interface HistoryPanelProps {
+  records: GameRecord[]
+  onRequestDelete: (record: GameRecord) => void
+  onRequestClearAll: () => void
+}
+
+export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: HistoryPanelProps) {
+  const [showStats, setShowStats] = useState(true)
+  const [requestedPage, setRequestedPage] = useState(1)
+
+  if (records.length === 0) {
+    return (
+      <div className="history-panel__empty">
+        <p>まだ対局の記録がありません</p>
+        <p className="history-panel__hint">対局が終わると、結果と統計がここに表示されます</p>
+      </div>
+    )
+  }
+
+  const { items, page, totalPages } = paginate(records, requestedPage)
+  const stats = calculateStats(records)
+  const statItems = [
+    { label: '先手の勝率', value: `${stats.senteWinRate}%` },
+    { label: '後手の勝率', value: `${stats.goteWinRate}%` },
+    { label: '引き分け', value: `${stats.draws}局` },
+    { label: '詰み', value: `${stats.checkmates}局` },
+    { label: '投了', value: `${stats.resigns}局` },
+    { label: '連続王手', value: `${stats.perpetualChecks}局` },
+    { label: '平均手数', value: `${stats.averageMoves}手` },
+    { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) }
+  ]
+
+  return (
+    <div className="history-panel">
+      <div className="history-panel__header">
+        <h2 className="history-panel__title">これまでの{records.length}局</h2>
+        <Button kind="quiet" size="sm" onClick={() => setShowStats((shown) => !shown)}>
+          {showStats ? '統計を隠す' : '統計を表示'}
+        </Button>
+      </div>
+
+      {showStats && (
+        <div className="history-panel__stats">
+          {statItems.map(({ label, value }) => (
+            <div key={label} className="history-panel__stat">
+              <span className="history-panel__stat-value">{value}</span>
+              <span className="history-panel__stat-label">{label}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <ul className="history-panel__list">
+        {items.map((record) => {
+          const date = formatRecordDate(record.startedAt)
+          return (
+            <li key={record.id} className="history-panel__row">
+              <span
+                className="history-panel__mark"
+                data-winner={record.winner ?? 'draw'}
+                aria-hidden="true"
+              />
+              <div className="history-panel__info">
+                <span className="history-panel__result">{resultLabel(record)}</span>
+                <div className="history-panel__meta">
+                  <span>{date}</span>
+                  <span>{record.totalMoves}手</span>
+                  <span>{formatDuration(record.elapsedSeconds)}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="history-panel__delete"
+                aria-label={`${date} の対局を削除`}
+                onClick={() => onRequestDelete(record)}
+              >
+                ×
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+
+      {totalPages > 1 && (
+        <div className="history-panel__pager">
+          <button
+            type="button"
+            className="history-panel__page-button"
+            disabled={page === 1}
+            onClick={() => setRequestedPage(page - 1)}
+          >
+            前へ
+          </button>
+          <span>
+            {page} / {totalPages} ページ
+          </span>
+          <button
+            type="button"
+            className="history-panel__page-button"
+            disabled={page === totalPages}
+            onClick={() => setRequestedPage(page + 1)}
+          >
+            次へ
+          </button>
+        </div>
+      )}
+
+      <Button
+        kind="danger-quiet"
+        size="sm"
+        className="history-panel__clear"
+        onClick={onRequestClearAll}
+      >
+        履歴をすべて削除
+      </Button>
+    </div>
+  )
+}

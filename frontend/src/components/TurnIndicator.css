@@ -1,0 +1,41 @@
+.turn-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  white-space: nowrap;
+}
+
+.turn-indicator::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.turn-indicator[data-state='turn']::before {
+  background: var(--ai);
+}
+
+.turn-indicator[data-state='check'] {
+  border-color: var(--shu);
+  background: var(--shu-soft);
+  color: var(--shu);
+}
+
+.turn-indicator[data-state='check']::before {
+  background: var(--shu);
+}
+
+.turn-indicator__label {
+  font-weight: 700;
+}
+
+.turn-indicator__detail {
+  color: var(--ink-2);
+  font-size: 12px;
+}
