@@ -22,7 +22,7 @@ describe('GameStartDialog', () => {
     renderDialog()
     const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
     expect(dialog).toHaveTextContent(
-      '先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。'
+      '先手（手前側）から指します。「対局開始」を押すと時計が動き出します。'
     )
   })
 
@@ -38,16 +38,16 @@ describe('GameStartDialog', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent(text)
   })
 
-  it('キャンセルと対局を始めるボタンがあり、対局を始めるにフォーカスする', () => {
+  it('キャンセルと対局開始ボタンがあり、対局開始にフォーカスする', () => {
     renderDialog()
     expect(button('キャンセル')).toBeInTheDocument()
-    expect(button('対局を始める')).toHaveFocus()
+    expect(button('対局開始')).toHaveFocus()
   })
 
-  it('「対局を始める」で onStart を呼ぶ', async () => {
+  it('「対局開始」で onStart を呼ぶ', async () => {
     const user = userEvent.setup()
     const { onStart, onCancel } = renderDialog()
-    await user.click(button('対局を始める'))
+    await user.click(button('対局開始'))
     expect(onStart).toHaveBeenCalledTimes(1)
     expect(onCancel).not.toHaveBeenCalled()
   })
@@ -71,7 +71,7 @@ describe('GameStartDialog', () => {
   it('ボタン以外にフォーカスがあるときの Enter でも onStart を呼ぶ', async () => {
     const user = userEvent.setup()
     const { onStart, onCancel } = renderDialog()
-    button('対局を始める').blur()
+    button('対局開始').blur()
     await user.keyboard('{Enter}')
     expect(onStart).toHaveBeenCalledTimes(1)
     expect(onCancel).not.toHaveBeenCalled()

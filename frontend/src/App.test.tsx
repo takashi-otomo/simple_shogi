@@ -34,7 +34,7 @@ async function clickInDialog(user: UserEvent, title: string, name: string) {
 async function startGame(): Promise<UserEvent> {
   const user = userEvent.setup()
   render(<App />)
-  await clickInDialog(user, '対局を始めますか？', '対局を始める')
+  await clickInDialog(user, '対局を始めますか？', '対局開始')
   return user
 }
 
@@ -115,13 +115,13 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   })
 
   describe('対局の開始', () => {
-    it('起動直後に開始ダイアログが開き、「対局を始める」で対局が始まる', async () => {
+    it('起動直後に開始ダイアログが開き、「対局開始」で対局が始まる', async () => {
       const user = userEvent.setup()
       render(<App />)
 
       expect(dialog('対局を始めますか？')).toBeInTheDocument()
 
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await clickInDialog(user, '対局を始めますか？', '対局開始')
 
       expect(queryDialog()).not.toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('先手の番です')
@@ -241,7 +241,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('StrictModeでも、終局した対局は1件だけ保存される', async () => {
       const user = userEvent.setup()
       render(<App />, { reactStrictMode: true })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await clickInDialog(user, '対局を始めますか？', '対局開始')
 
       await user.click(button('投了'))
       await clickInDialog(user, '先手が投了しますか？', '投了する')
@@ -424,7 +424,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
       const { container } = render(<App />)
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await clickInDialog(user, '対局を始めますか？', '対局開始')
       const sente = () => container.querySelector('.app__side--sente .player-plate')
 
       act(() => {

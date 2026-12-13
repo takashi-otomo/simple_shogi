@@ -44,7 +44,7 @@ export async function openFresh(page: Page, path = '/'): Promise<void> {
 export async function startGame(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await dialog.getByRole('button', { name: '対局開始' }).click()
   await expect(dialog).toBeHidden()
 }
 

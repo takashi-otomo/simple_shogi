@@ -86,17 +86,17 @@ test.describe('開始ダイアログ', () => {
     const dialog = startDialog(page)
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText(
-      '先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。'
+      '先手（手前側）から指します。「対局開始」を押すと時計が動き出します。'
     )
     await expect(dialog).toContainText('持ち時間はなく、使った時間を記録します')
     await expect(dialogButton(dialog, 'キャンセル')).toBeVisible()
-    await expect(dialogButton(dialog, '対局を始める')).toBeFocused()
+    await expect(dialogButton(dialog, '対局開始')).toBeFocused()
     await expect(turnStatus(page)).toHaveText('対局前です')
     await expect(headerButton(page, '投了')).toBeDisabled()
     await expectInitialBoard(page)
   })
 
-  test('「対局を始める」で対局が始まる', async ({ page }) => {
+  test('「対局開始」で対局が始まる', async ({ page }) => {
     await startGame(page)
     await expect(turnStatus(page)).toContainText('先手の番です')
     await expect(turnStatus(page)).toContainText('1手目')
@@ -682,7 +682,7 @@ test.describe('ダイアログのフォーカス', () => {
 
   test('開始ダイアログ', async ({ page }) => {
     await openFresh(page)
-    await expectTrappedIn(page, startDialog(page), ['キャンセル', '対局を始める'])
+    await expectTrappedIn(page, startDialog(page), ['キャンセル', '対局開始'])
   })
 
   test('投了と「初めからやり直す」の確認ダイアログ', async ({ page }) => {

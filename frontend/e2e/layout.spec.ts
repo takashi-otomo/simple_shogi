@@ -248,7 +248,7 @@ test.describe('キーボード操作', () => {
   test('Tab と Enter / Space だけで対局を始めて 1 手指せる', async ({ page }) => {
     await page.goto('/')
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeFocused()
+    await expect(dialog.getByRole('button', { name: '対局開始' })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(dialog).toBeHidden()
 

@@ -33,13 +33,13 @@ export function GameStartDialog({ open, onStart, onCancel }: GameStartDialogProp
     <Dialog
       open={open}
       title="対局を始めますか？"
-      message="先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。"
+      message="先手（手前側）から指します。「対局開始」を押すと時計が動き出します。"
       onClose={onCancel}
       actions={
         <>
           <Button onClick={onCancel}>キャンセル</Button>
           <Button kind="primary" onClick={onStart}>
-            対局を始める
+            対局開始
           </Button>
         </>
       }
