@@ -10,7 +10,7 @@ import {
 import { NOISE_PIXELS } from './compare'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
-export const RECORDER_VERSION = 3
+export const RECORDER_VERSION = 4
 
 /**
  * キーフレームの比較で、色の差がこの値以下の画素は数えない。
@@ -133,4 +133,12 @@ export function decideUpdate(input: {
     return { action: 'replace', reason: `キーフレーム ${changed + 1} 枚目の画面が変わりました` }
   }
   return { action: 'keep', reason: '変更なし' }
+}
+
+/**
+ * 1 本の動画で撮るキーフレームの枚数。最初の画面（最初の手順の前）の 1 枚と、各手順のあとの 1 枚ずつ。
+ * 最初の画面がないと、開始ダイアログのような、最初の手順で閉じる画面の変化を検出できない
+ */
+export function keyframeCount(video: GuideVideo): number {
+  return 1 + video.chapters.reduce((sum, chapter) => sum + chapter.steps.length, 0)
 }

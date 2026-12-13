@@ -139,16 +139,17 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 動画を微調整するときは、何を変えたいかで編集する場所と作り直すコマンドが決まります。
 コマンドはすべてリポジトリ直下で実行します（`<id>` は `start-and-move`、`drop-piece`、`promotion-choice`）。
 
-| 変えたいこと                         | 編集する場所                        | 作り直すコマンド                                             |
-| ------------------------------------ | ----------------------------------- | ------------------------------------------------------------ |
-| 字幕と読み上げの文                   | `content.ts` の `narration`         | `guide:audio`（収まらなければ `guide:video -- --only <id>`） |
-| 読み間違い                           | `pronunciation.ts`                  | `guide:audio`                                                |
-| 話す速さ・抑揚・声の高さ・話者       | `content.ts` の `GUIDE.voice`       | `guide:audio`（速さを下げると収まらないことがある）          |
-| 効果音の音量（読み上げとの釣り合い） | `GUIDE.voice.sfxVolume`             | `guide:audio`                                                |
-| 全体の音量                           | 調整しない（下の注を参照）          | －                                                           |
-| 手順の間                             | `pauseAfter`                        | `guide:video -- --only <id>`（録画が必要）                   |
-| 操作・手順の追加・削除・シナリオ     | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>`                                 |
-| チャプターの題名                     | `content.ts` の `chapters` の題名   | `guide:audio`                                                |
+| 変えたいこと                             | 編集する場所                        | 作り直すコマンド                                             |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| 字幕と読み上げの文（画面は変えていない） | `content.ts` の `narration`         | `guide:audio`（収まらなければ `guide:video -- --only <id>`） |
+| 画面の文言・配置・操作の変更に合わせる   | `content.ts`                        | `guide:video -- --only <id>`（`guide:audio` は使わない）     |
+| 読み間違い                               | `pronunciation.ts`                  | `guide:audio`                                                |
+| 話す速さ・抑揚・声の高さ・話者           | `content.ts` の `GUIDE.voice`       | `guide:audio`（速さを下げると収まらないことがある）          |
+| 効果音の音量（読み上げとの釣り合い）     | `GUIDE.voice.sfxVolume`             | `guide:audio`                                                |
+| 全体の音量                               | 調整しない（下の注を参照）          | －                                                           |
+| 手順の間                                 | `pauseAfter`                        | `guide:video -- --only <id>`（録画が必要）                   |
+| 操作・手順の追加・削除・シナリオ         | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>`                                 |
+| チャプターの題名                         | `content.ts` の `chapters` の題名   | `guide:audio`                                                |
 
 ```bash
 # 音声だけ作り直す（録画しない。1 本だけなら -- --only <id>）
@@ -163,7 +164,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 
 ### `guide:audio`（音声だけの作り直し）
 
-`npm run guide:audio`（`capture-video.ts --audio-only`）は、録画しません。いまの MP4 の映像とマニフェストに残した手順の時刻を使い、読み上げを合成し直し、効果音と混ぜ、音量をそろえて MP4 を作り直します。
+`npm run guide:audio`（`capture-video.ts --audio-only`）は、録画しません。そのため、**画面（文言・配置・操作）を変えたときは使いません**。字幕だけ直すと、動画に古い画面が残ります。CI の録画では、最初の画面を含むキーフレームで画面の変化を検出して作り直しますが、手元で確かめるときは `guide:video` で録画してください。いまの MP4 の映像とマニフェストに残した手順の時刻を使い、読み上げを合成し直し、効果音と混ぜ、音量をそろえて MP4 を作り直します。
 字幕とチャプターの文と題名、`videoTimeline.json` も書き直します。3 本で 60 秒以内が目標です。VOICEVOX が必要です。
 
 次の場合は、何も書き換えずに終了コード 1 で終わります。そのときは `npm run guide:video -- --only <id>` で録画からやり直します。

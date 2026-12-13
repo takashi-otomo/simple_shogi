@@ -63,6 +63,7 @@ import {
   definitionHash,
   KEYFRAME_CHANNEL_TOLERANCE,
   RECORDER_VERSION,
+  keyframeCount,
   structureHash,
   type HashEnvironment,
   type Manifest,
@@ -179,6 +180,11 @@ async function record(
     result.readyMs = Date.now() - t0
     await sleep(MARGIN_MS)
 
+    // 最初の画面（最初の手順の前）もキーフレームにする。開始ダイアログのように、最初の手順で閉じる画面の変化を検出するため
+    const initialKeyframe = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
+    await page.screenshot({ path: initialKeyframe })
+    result.keyframes.push(initialKeyframe)
+
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
       result.chapters.push({ title: chapter.title, startMs: Date.now() - t0 })
       for (const [stepIndex, step] of chapter.steps.entries()) {
@@ -246,6 +252,11 @@ async function record(
       }
     }
     await sleep(MARGIN_MS)
+    if (result.keyframes.length !== keyframeCount(video)) {
+      throw new Error(
+        `キーフレームの枚数が合いません（${result.keyframes.length} 枚、想定は ${keyframeCount(video)} 枚）`
+      )
+    }
   } finally {
     await context.close()
   }
@@ -492,6 +503,9 @@ async function main(): Promise<void> {
     await writeTimelineJson(all, manifests)
     console.log(
       `読み上げを作り直した動画: ${manifests.size}/${videos.length} 本（出力先 ${VIDEO_DIR}）`
+    )
+    console.log(
+      '注意: 映像は録画し直していません。画面（文言・配置・操作）を変えたときは guide:video で録画してください（CI の録画では、画面の変化をキーフレームで検出して作り直します）'
     )
     return
   }
