@@ -267,7 +267,23 @@ test.describe('操作動画', () => {
         .getByRole('button')
       await expect(buttons).toHaveCount(cueCount)
     })
+
+    test(`動画「${title}」の MP4 に AAC の音声が入っている`, async ({ page }) => {
+      const response = await page.request.get(`/guide/videos/${id}.mp4`)
+      expect(response.ok()).toBe(true)
+      // AAC の音声トラックは、MP4 の中に「mp4a」の目印を持つ
+      const body = await response.body()
+      expect(body.includes(Buffer.from('mp4a'))).toBe(true)
+    })
   }
+
+  test('「遊び方」の末尾に、音声のクレジット「音声: VOICEVOX:冥鳴ひまり」が見える', async ({
+    page
+  }) => {
+    const credit = guide(page).getByText('音声: VOICEVOX:冥鳴ひまり')
+    await credit.scrollIntoViewIfNeeded()
+    await expect(credit).toBeVisible()
+  })
 
   test('2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る', async ({ page }) => {
     const chapter = timeline['start-and-move'].chapters[1]

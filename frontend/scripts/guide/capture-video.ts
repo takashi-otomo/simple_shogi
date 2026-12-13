@@ -3,7 +3,8 @@
  *
  * 使い方: npm run guide:video [-- --only <id>]
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
- * 録画には FFmpeg が要る（docker-compose --profile guide で実行する）。
+ * 録画には FFmpeg と VOICEVOX エンジンが要る（docker-compose --profile guide で実行する）。
+ * エンジンの URL は環境変数 VOICEVOX_URL（既定 http://127.0.0.1:50021）。
  *
  * 録画のたびに動画の見た目がわずかに揺れるため、操作ごとのキーフレーム（静止画）を
  * 前回と比べ、画面が変わったときだけ動画を作り直す。
@@ -15,15 +16,34 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
+import { applyPronunciation, PRONUNCIATION } from '../../src/guide/pronunciation'
 import {
   GUIDE_VIDEO_SIZE,
   GUIDE_VIEWPORT,
   type GuideTarget,
   stepPauseSeconds,
+  stepSfx,
   type GuideVideo
 } from '../../src/guide/types'
+import {
+  detectMarker,
+  MARKER_HIDE_SCRIPT,
+  MARKER_SHOW_SCRIPT,
+  MARKER_VISIBLE_MS,
+  startSecondsFor
+} from './calibration'
 import { countDifferentPixels } from './compare'
-import { encodeVideo, checkVideoSpec, probeVideo } from './encode'
+import {
+  buildMixInputs,
+  checkVideoSpec,
+  encodeVideo,
+  measureLoudness,
+  mixAndNormalize,
+  probeVideo
+} from './encode'
+import { checkNarrationOverlap, stepEndMs } from './narration'
+import { createSfx, SFX_KINDS, type SfxKind } from './sfx'
+import { engineVersion, synthesize, voicevoxUrl, waitForEngine, wavDurationSeconds } from './tts'
 import {
   buildChaptersVtt,
   buildFfmetadata,
@@ -39,7 +59,9 @@ import {
   definitionHash,
   KEYFRAME_CHANNEL_TOLERANCE,
   RECORDER_VERSION,
-  type Manifest
+  type HashEnvironment,
+  type Manifest,
+  type TimelineStep
 } from './video-manifest'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
@@ -70,17 +92,49 @@ function toLocator(page: Page, target: GuideTarget): Locator {
 
 const keyframeName = (index: number) => `${String(index + 1).padStart(2, '0')}.png`
 
+/** 合成した読み上げ（WAV のパスと長さ）。キーは narrationKey */
+type Narrations = Map<string, { path: string; durationMs: number }>
+
+const narrationKey = (chapter: number, index: number) => `${chapter}:${index}`
+
 interface Recording {
   webm: string
+  /** 録画の準備ができた時刻（マーカーを消したあと） */
   readyMs: number
+  /** マーカーを出した時刻（録画の開始のずれを測る基準） */
+  markMs: number
   keyframes: string[]
   chapters: { title: string; startMs: number }[]
-  steps: { chapter: number; index: number; startMs: number; actionMs: number }[]
+  steps: TimelineStep[]
 }
 
 class StepError extends Error {}
 
-async function record(browser: Browser, video: GuideVideo, tmp: string): Promise<Recording> {
+/** 動画の台本をすべて合成して WAV にし、長さを測る（録画の待ち時間を決めるため、録画の前に行う） */
+async function synthesizeNarrations(
+  video: GuideVideo,
+  url: string,
+  dir: string
+): Promise<Narrations> {
+  const result: Narrations = new Map()
+  for (const [c, chapter] of video.chapters.entries()) {
+    for (const [i, step] of chapter.steps.entries()) {
+      if (!step.narration) continue
+      const wav = await synthesize(url, applyPronunciation(step.narration), GUIDE.voice)
+      const path = join(dir, `voice-${c}-${i}.wav`)
+      await writeFile(path, wav)
+      result.set(narrationKey(c, i), { path, durationMs: wavDurationSeconds(wav) * 1000 })
+    }
+  }
+  return result
+}
+
+async function record(
+  browser: Browser,
+  video: GuideVideo,
+  tmp: string,
+  narrations: Narrations
+): Promise<Recording> {
   const t0 = Date.now()
   const context = await browser.newContext({
     viewport: { ...GUIDE_VIEWPORT },
@@ -88,7 +142,14 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo'
   })
-  const result: Recording = { webm: '', readyMs: 0, keyframes: [], chapters: [], steps: [] }
+  const result: Recording = {
+    webm: '',
+    readyMs: 0,
+    markMs: 0,
+    keyframes: [],
+    chapters: [],
+    steps: []
+  }
   let page: Page | undefined
   try {
     context.setDefaultTimeout(TIMEOUT_MS)
@@ -103,6 +164,13 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
       throw new Error(`${url.href} を開けませんでした（HTTP ${response?.status() ?? '応答なし'}）`)
     }
     await page.getByRole('grid', { name: '将棋盤' }).waitFor({ state: 'visible' })
+    // 録画開始のずれを測るため、マゼンタの四角を出して時刻を記録し、消してから動画を始める
+    // 時刻は Node 側で取る。ページ内の Date と performance は page.clock で固定した日時を基準に
+    // 動くため、実際の時刻と比べられない（2026-12-13 に約 65.8 時間ずれた）
+    await page.evaluate(MARKER_SHOW_SCRIPT)
+    result.markMs = Date.now() - t0
+    await sleep(MARKER_VISIBLE_MS)
+    await page.evaluate(MARKER_HIDE_SCRIPT)
     result.readyMs = Date.now() - t0
     await sleep(MARGIN_MS)
 
@@ -113,6 +181,27 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
         const startMs = Date.now() - t0
         try {
           const { action } = step
+          const voice = narrations.get(narrationKey(chapterIndex, stepIndex))
+          const sfx = stepSfx(step)
+          /** 操作の瞬間を記録する（読み上げは手順の開始から、効果音は操作の瞬間に鳴らす） */
+          const markAction = (): number => {
+            const actionMs = Date.now() - t0
+            const entry: TimelineStep = {
+              chapter: chapterIndex,
+              index: stepIndex,
+              startMs,
+              actionMs
+            }
+            if (voice) entry.voice = { startMs, durationMs: Math.round(voice.durationMs) }
+            if (sfx !== 'none') {
+              entry.sfx = sfx
+              entry.sfxMs = actionMs
+            }
+            result.steps.push(entry)
+            return actionMs
+          }
+          let actionMs: number
+          let actionDurationMs = 0
           if (action.type === 'click') {
             const locator = toLocator(page, action.target)
             await locator.scrollIntoViewIfNeeded()
@@ -122,32 +211,26 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
             const y = Math.round(box.y + box.height / 2)
             await page.evaluate(`window.__guideMoveCursor(${x}, ${y})`)
             await sleep(CURSOR_MOVE_MS + CLICK_DELAY_MS)
-            result.steps.push({
-              chapter: chapterIndex,
-              index: stepIndex,
-              startMs,
-              actionMs: Date.now() - t0
-            })
+            actionMs = markAction()
             await page.evaluate(`window.__guideRipple(${x}, ${y})`)
             await locator.click()
           } else if (action.type === 'press') {
-            result.steps.push({
-              chapter: chapterIndex,
-              index: stepIndex,
-              startMs,
-              actionMs: Date.now() - t0
-            })
+            actionMs = markAction()
             await page.keyboard.press(action.key)
           } else {
-            result.steps.push({
-              chapter: chapterIndex,
-              index: stepIndex,
-              startMs,
-              actionMs: Date.now() - t0
-            })
-            await sleep(action.seconds * 1000)
+            actionMs = markAction()
+            actionDurationMs = action.seconds * 1000
+            await sleep(actionDurationMs)
           }
-          await sleep(stepPauseSeconds(step) * 1000)
+          // 操作のあとの待ち時間と、読み上げが終わって少し間を置く時刻の遅いほうまで待つ
+          const endMs = stepEndMs({
+            startMs,
+            actionMs,
+            actionDurationMs,
+            pauseMs: stepPauseSeconds(step) * 1000,
+            voiceDurationMs: voice?.durationMs
+          })
+          await sleep(endMs - (Date.now() - t0))
           const path = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
           await page.screenshot({ path })
           result.keyframes.push(path)
@@ -176,16 +259,22 @@ async function readManifest(path: string): Promise<Manifest | null> {
 }
 
 /** 動画を処理し、その時点のマニフェスト（keep なら前回のもの）を返す */
-async function processVideo(browser: Browser, video: GuideVideo): Promise<Manifest> {
+async function processVideo(
+  browser: Browser,
+  video: GuideVideo,
+  environment: HashEnvironment,
+  voiceUrl: string
+): Promise<Manifest> {
   const tmp = await mkdtemp(join(tmpdir(), `guide-video-${video.id}-`))
   try {
-    const recording = await record(browser, video, tmp)
+    const narrations = await synthesizeNarrations(video, voiceUrl, tmp)
+    const recording = await record(browser, video, tmp, narrations)
 
     const keyframeDir = join(KEYFRAME_DIR, video.id)
     const manifestPath = join(keyframeDir, 'manifest.json')
     const mp4Path = join(VIDEO_DIR, `${video.id}.mp4`)
     const previous = await readManifest(manifestPath)
-    const nextHash = definitionHash(video)
+    const nextHash = definitionHash(video, environment)
 
     let keyframeDiffs: number[] | null = null
     if (previous !== null && previous.keyframes === recording.keyframes.length) {
@@ -211,35 +300,73 @@ async function processVideo(browser: Browser, video: GuideVideo): Promise<Manife
       return previous
     }
 
+    // 録画した WebM でマーカーが最初に写った時刻から、録画開始のずれを求める
     const { readyMs } = recording
+    const detectedMs = await detectMarker(recording.webm)
+    if (detectedMs === null) {
+      console.warn(`警告 ${video.id}: 録画にマーカーが写っていません。ずれを 0 として扱います`)
+    }
+    const { offsetMs, startSeconds } = startSecondsFor({
+      readyMs,
+      markMs: recording.markMs,
+      detectedMs
+    })
+    console.log(`録画開始のずれ ${video.id}: ${offsetMs}ms`)
+
     const timeline: Manifest['timeline'] = {
       chapters: recording.chapters.map((c) => ({ title: c.title, startMs: c.startMs - readyMs })),
       steps: recording.steps.map((s) => ({
         ...s,
         startMs: s.startMs - readyMs,
-        actionMs: s.actionMs - readyMs
+        actionMs: s.actionMs - readyMs,
+        ...(s.voice && { voice: { ...s.voice, startMs: s.voice.startMs - readyMs } }),
+        ...(s.sfxMs !== undefined && { sfxMs: s.sfxMs - readyMs })
       }))
     }
 
-    // チャプターの終わりに動画の長さが要るため、まずチャプターなしで変換して長さを測り、
-    // そのあとチャプター付きで変換し直す
+    // チャプターの終わりに動画の長さが要るため、まず音声なし・チャプターなしで変換して長さを測り、
+    // そのあと音声とチャプター付きで変換し直す
     const draft = join(tmp, `${video.id}-draft.mp4`)
-    await encodeVideo({
-      input: recording.webm,
-      output: draft,
-      startSeconds: readyMs / 1000
-    })
+    await encodeVideo({ input: recording.webm, output: draft, startSeconds })
     const durationSeconds = (await probeVideo(draft)).durationSeconds
+
+    const overlaps = checkNarrationOverlap(video, timeline, durationSeconds * 1000)
+    if (overlaps.length > 0) {
+      throw new Error(`読み上げが重なっています: ${overlaps.join(' / ')}`)
+    }
+
+    // 読み上げと効果音を混ぜ、2 パスの loudnorm で -16 LUFS にそろえる
+    const sfxPaths = {} as Record<SfxKind, string>
+    for (const kind of SFX_KINDS) {
+      sfxPaths[kind] = join(tmp, `sfx-${kind}.wav`)
+      await createSfx(kind, sfxPaths[kind])
+    }
+    const mixInputs = buildMixInputs(timeline.steps, {
+      voicePath: (c, i) => narrations.get(narrationKey(c, i))?.path ?? '',
+      sfxPaths,
+      sfxVolume: GUIDE.voice.sfxVolume
+    })
+    if (mixInputs.length === 0) throw new Error(`動画 ${video.id} に読み上げも効果音もありません`)
+    const audioPath = join(tmp, `${video.id}-audio.wav`)
+    await mixAndNormalize({
+      inputs: mixInputs,
+      durationSeconds,
+      mixPath: join(tmp, `${video.id}-mix.wav`),
+      output: audioPath
+    })
+
     const metadataPath = join(tmp, `${video.id}.ffmetadata`)
     await writeFile(metadataPath, buildFfmetadata(video, timeline, durationSeconds))
     const encoded = join(tmp, `${video.id}.mp4`)
     await encodeVideo({
       input: recording.webm,
       output: encoded,
-      startSeconds: readyMs / 1000,
+      startSeconds,
+      audio: audioPath,
       metadata: metadataPath
     })
     const probe = await probeVideo(encoded)
+    probe.loudnessLufs = await measureLoudness(encoded)
     const problems = checkVideoSpec(probe, { chapters: video.chapters.length })
     if (problems.length > 0) {
       throw new Error(`動画 ${video.id} が基準を満たしません: ${problems.join(' / ')}`)
@@ -258,6 +385,7 @@ async function processVideo(browser: Browser, video: GuideVideo): Promise<Manife
       definitionHash: nextHash,
       keyframes: recording.keyframes.length,
       durationSeconds: Math.round(probe.durationSeconds * 1000) / 1000,
+      offsetMs,
       timeline
     }
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
@@ -321,13 +449,23 @@ async function main(): Promise<void> {
     )
   }
 
+  // 読み上げの合成に使うエンジンを待ち、その版を定義のハッシュに入れる
+  const voiceUrl = voicevoxUrl()
+  await waitForEngine(voiceUrl)
+  const environment: HashEnvironment = {
+    voice: GUIDE.voice,
+    pronunciation: PRONUNCIATION,
+    engineVersion: await engineVersion(voiceUrl)
+  }
+  console.log(`VOICEVOX エンジン ${environment.engineVersion}（${voiceUrl}）`)
+
   const failed: string[] = []
   const manifests = new Map<string, Manifest>()
   const browser = await chromium.launch()
   try {
     for (const video of videos) {
       try {
-        manifests.set(video.id, await processVideo(browser, video))
+        manifests.set(video.id, await processVideo(browser, video, environment, voiceUrl))
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         failed.push(`${video.id}: ${message}`)

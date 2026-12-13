@@ -1,13 +1,14 @@
 {
-  "version": 2,
-  "definitionHash": "e2bd6fb1fc5701752765cb3481b2fc3f6173b27b97fe9a9df7b3c37010d1305d",
+  "version": 3,
+  "definitionHash": "5f0373a3a382038597b6d13a9aa719a519ce43ec55e78c2f03f3871e64fe9fd2",
   "keyframes": 2,
-  "durationSeconds": 11,
+  "durationSeconds": 11.16,
+  "offsetMs": -303,
   "timeline": {
     "chapters": [
       {
         "title": "成るかどうかを選ぶ",
-        "startMs": 802
+        "startMs": 801
       }
     ],
     "steps": [
@@ -15,13 +16,25 @@
         "chapter": 0,
         "index": 0,
         "startMs": 802,
-        "actionMs": 1497
+        "actionMs": 1497,
+        "voice": {
+          "startMs": 802,
+          "durationMs": 3829
+        },
+        "sfx": "click",
+        "sfxMs": 1497
       },
       {
         "chapter": 0,
         "index": 1,
-        "startMs": 5515,
-        "actionMs": 6181
+        "startMs": 5443,
+        "actionMs": 6127,
+        "voice": {
+          "startMs": 5443,
+          "durationMs": 3083
+        },
+        "sfx": "click",
+        "sfxMs": 6127
       }
     ]
   }

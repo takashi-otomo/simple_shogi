@@ -44,6 +44,7 @@ description: >
      - 平易な日本語で、40 文字以下にし、「。」で終える。
      - 画面の文言（ボタン名、メッセージ）と一字一句そろえる。
      - 「モーダル」などの開発用語は使わない。
+     - 字幕は読み上げの原稿でもある。声に出して自然な文にする（記号や英字の多用を避ける）。読み間違えた語は `frontend/src/guide/pronunciation.ts` に足す。
      - 字幕を変えると定義のハッシュが変わり、その動画は撮り直される。字幕があると操作のあとの待ちが延びるため、長さが 40 秒を超えないか確かめる。
    - `frontend/src/guide/videoTimeline.json`、`<id>.ja.vtt`、`<id>.chapters.vtt` は録画が書き出す。手で編集しない。
 3. 撮影したい状態がなければ、`frontend/src/guide/scenarios.ts` にシナリオを追加し、
@@ -57,6 +58,7 @@ description: >
    docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
    ```
 
+   動画の録画には VOICEVOX のエンジンが必要です。`docker-compose --profile guide run --rm guide ...` なら `voicevox` サービスも一緒に起動します（イメージは約 2GB で、初回は取得に時間がかかります）。
    動画だけなら `npm run guide:video`（1 本だけなら `-- --only <id>`）。
    録画の見た目や変換の設定（カーソル、FFmpeg の引数など）を変えたときは、
    `frontend/scripts/guide/video-manifest.ts` の `RECORDER_VERSION` を上げる（上げないと撮り直されない）。
@@ -96,6 +98,9 @@ description: >
 - [ ] 動画の長さが 3〜40 秒、大きさが 1280×800 で、ログに `失敗` が出ていない
 - [ ] アプリの「遊び方」ダイアログで動画が再生できる
 - [ ] 字幕が操作と合っている（カーソルが動き出すときに出て、次の手順の開始まで残る）
+- [ ] 読み上げが操作と合っている（手順の開始から 0.3 秒以内に始まる）
+- [ ] 読み間違いがない（あれば `pronunciation.ts` に足す）
+- [ ] 音量がそろっている（動画ごとに、読み上げが小さすぎたり効果音が大きすぎたりしない）
 - [ ] チャプターの一覧のボタンを押すと、その位置へ移って再生する
 
 仕組みの詳細は `frontend/scripts/guide/README.md` を参照してください。

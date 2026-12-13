@@ -105,6 +105,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 定義のハッシュと、手順ごとのキーフレーム（`frontend/scripts/guide/keyframes/<id>/`）が前回と同じなら、動画は書き換わらず `同じ <id>` と出ます。
 カーソルの見た目や FFmpeg の設定を変えたときは、`video-manifest.ts` の `RECORDER_VERSION` を上げると、全動画が撮り直されます。
 動画を作り直すたびに、字幕（`<id>.ja.vtt`）、チャプター（`<id>.chapters.vtt`）、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` も書き出されます。字幕やチャプターの文を変えると、その動画は撮り直されます。`videoTimeline.json` は手で編集しないでください。
+録画には VOICEVOX のエンジンが要ります。`docker-compose --profile guide run --rm guide ...` なら `voicevox` サービスも一緒に起動します（イメージは約 2GB で、初回は取得に時間がかかります）。読み間違いは `frontend/src/guide/pronunciation.ts` に足して撮り直します。
 新しい動画は、画像と同じ理由で、手元で録画した版をコミットします（ガイドの E2E が動画の読み込みを確かめるため）。
 
 ### 画像が「同じ」と判定されて更新されないとき

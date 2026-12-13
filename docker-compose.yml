@@ -33,12 +33,20 @@ services:
       - guide_node_modules:/app/frontend/node_modules
     environment:
       - BASE_URL=http://frontend:8080
+      - VOICEVOX_URL=http://voicevox:50021
     depends_on:
       - frontend
+      - voicevox
     # Chromium を安定して動かすための Playwright 推奨設定
     init: true
     ipc: host
     command: sh -c "npm ci && npm run guide"
+
+  # 操作動画の読み上げ用の VOICEVOX エンジン（`guide` サービスと一緒に起動する）
+  # イメージは約 2GB。版を固定しているので、latest には変えないこと（版が変わると声が変わり、動画が作り直される）
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-0.26.2
+    profiles: ["guide"]
 
   # 将来の拡張用（現在はコメントアウト）
   # backend:

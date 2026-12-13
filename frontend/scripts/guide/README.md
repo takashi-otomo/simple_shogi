@@ -66,6 +66,7 @@ Playwright のバージョンを上げるときは、`package.json` の `playwri
 
 ```bash
 # 3 本すべて（`npm run guide` にも含まれる。撮影 → 録画 → Markdown の順）
+# voicevox サービス（読み上げ用のエンジン）も一緒に起動する
 docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video"
 # 1 本だけ
 docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video -- --only <id>"
@@ -118,6 +119,21 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 - 字幕とチャプターを足したため `RECORDER_VERSION` を 2 に上げています。そのため、すべての動画が一度撮り直されます。
 - アプリの「遊び方」では、`<video>` に字幕（`kind="subtitles"`）とチャプター（`kind="chapters"`）の `<track>` を付け、動画の下にチャプターの一覧を出します。押すとその位置へ移って再生します。
 
+### 読み上げと効果音
+
+動画には、字幕の文を読み上げる音声と効果音が付きます。読み上げは [VOICEVOX](https://voicevox.hiroshiba.jp/) のエンジンで作ります。
+
+- **エンジンの起動**: Docker では `voicevox` サービス（`voicevox/voicevox_engine:cpu-0.26.2`、プロファイル `guide`）です。`docker-compose --profile guide run --rm guide ...` で `guide` と一緒に起動します。イメージは約 2GB で、初回は取得に時間がかかります。版は固定しています（latest にしない。版が変わると声が変わり、動画が撮り直されます）。
+- **接続先**: 環境変数 `VOICEVOX_URL`（省略時は `http://127.0.0.1:50021`）。`guide` サービスでは `http://voicevox:50021` です。エンジンが起動するまでは録画スクリプトが待ち、接続できなければエラーで止まります。
+- **声**: 冥鳴ひまり（ノーマル、抑揚 1.3 倍）。設定は `src/guide/content.ts` の `GUIDE.voice` です。
+- **待ち時間**: 録画の前に、字幕の文をすべて読み上げた音声にします。字幕のある手順の待ちは、字幕の文字数ではなく、音声の長さで決まります。
+- **読みの辞書**: `src/guide/pronunciation.ts`。読み間違えた語は、ここに足します。
+- **効果音**: クリックなどの効果音は、FFmpeg で合成します（外部の素材は使いません）。音量は `GUIDE.voice` の `0.35` です。
+- **音量**: 読み上げと効果音を FFmpeg で混ぜ、loudnorm を 2 パス（1 回目で測り、2 回目でその値を使ってそろえる）で -16 LUFS にします。AAC の音声として MP4 に入れます。
+- **録画開始のずれ**: 録画の最初に画面へ一瞬出す目印（緑）の位置を測り、読み上げと効果音の開始をそのぶん補正します。
+- **`RECORDER_VERSION`**: 読み上げと効果音を足したため 3 に上げています。そのため、すべての動画が一度撮り直されます。
+- **クレジット**: 「音声: VOICEVOX:冥鳴ひまり」を、アプリの「遊び方」の末尾と `docs/manual/README.md` の末尾に出します。
+
 ## CI
 
 `.github/workflows/update-guide.yml` は、`frontend/src/` か `frontend/scripts/guide/` を変更した
@@ -126,6 +142,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 
 - FFmpeg は apt で入れます。`.deb` は `actions/cache` に保存し、キーは `guide-ffmpeg-<ImageOS>-<ImageVersion>`（ブラウザの E2E のキャッシュとは別）です。導入にかかった秒数はログに出ます。
 - ジョブには 20 分の `timeout-minutes` があります。
+- 読み上げ用の VOICEVOX エンジンは、ジョブの `services:` で起動します。ジョブは runner の上で直接動くので、録画の手順には `VOICEVOX_URL=http://127.0.0.1:50021` を渡します。
 
 - fork からのプルリクエストでは実行しません。
 - `GITHUB_TOKEN` で push したコミットでも、PR のワークフローの実行が承認待ちとして作られることがあります。

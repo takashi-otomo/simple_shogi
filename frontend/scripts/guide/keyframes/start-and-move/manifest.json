@@ -1,8 +1,9 @@
 {
-  "version": 2,
-  "definitionHash": "bb59d90dd9fee3035d254b72bede12d4b66e59fdfb1b5a88f69cb4bf4506e6bd",
+  "version": 3,
+  "definitionHash": "83d2a53e245d79d074bd6d2c0715dbbf6a533efd849b4a7bf956c1b742cab628",
   "keyframes": 5,
-  "durationSeconds": 28.16,
+  "durationSeconds": 28.24,
+  "offsetMs": -295,
   "timeline": {
     "chapters": [
       {
@@ -11,7 +12,7 @@
       },
       {
         "title": "駒を動かす",
-        "startMs": 6612
+        "startMs": 6544
       }
     ],
     "steps": [
@@ -19,31 +20,61 @@
         "chapter": 0,
         "index": 0,
         "startMs": 801,
-        "actionMs": 1497
+        "actionMs": 1513,
+        "voice": {
+          "startMs": 801,
+          "durationMs": 5248
+        },
+        "sfx": "click",
+        "sfxMs": 1513
       },
       {
         "chapter": 1,
         "index": 0,
-        "startMs": 6612,
-        "actionMs": 7281
+        "startMs": 6544,
+        "actionMs": 7231,
+        "voice": {
+          "startMs": 6544,
+          "durationMs": 5664
+        },
+        "sfx": "click",
+        "sfxMs": 7231
       },
       {
         "chapter": 1,
         "index": 1,
-        "startMs": 13075,
-        "actionMs": 13781
+        "startMs": 12990,
+        "actionMs": 13655,
+        "voice": {
+          "startMs": 12990,
+          "durationMs": 4011
+        },
+        "sfx": "click",
+        "sfxMs": 13655
       },
       {
         "chapter": 1,
         "index": 2,
-        "startMs": 18281,
-        "actionMs": 18948
+        "startMs": 18118,
+        "actionMs": 18816,
+        "voice": {
+          "startMs": 18118,
+          "durationMs": 3264
+        },
+        "sfx": "click",
+        "sfxMs": 18816
       },
       {
         "chapter": 1,
         "index": 3,
-        "startMs": 22527,
-        "actionMs": 23210
+        "startMs": 22357,
+        "actionMs": 23059,
+        "voice": {
+          "startMs": 22357,
+          "durationMs": 3232
+        },
+        "sfx": "click",
+        "sfxMs": 23059
       }
     ]
   }

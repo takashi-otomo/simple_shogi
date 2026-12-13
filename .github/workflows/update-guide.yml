@@ -25,6 +25,13 @@ jobs:
       github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # 読み上げ用の VOICEVOX エンジン。ジョブは runner 上で直接動くので、公開したポートへ 127.0.0.1 で接続する。
+    # 起動待ちは録画スクリプトが行う
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-0.26.2
+        ports:
+          - '50021:50021'
     env:
       # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
       TARGET_BRANCH: ${{ github.head_ref }}
@@ -92,6 +99,7 @@ jobs:
       - name: プレビューサーバーを起動して撮影・録画
         env:
           BASE_URL: http://localhost:8080
+          VOICEVOX_URL: http://127.0.0.1:50021
         run: |
           npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
           PREVIEW_PID=$!
