@@ -31,17 +31,29 @@ export const GUIDE: Guide = {
             steps: [
               {
                 action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
-                pauseAfter: 1.5
+                narration: '「対局を始める」を押すと、時計が動き出して対局が始まります。'
               }
             ]
           },
           {
             title: '駒を動かす',
             steps: [
-              { action: { type: 'click', target: css('[aria-label^="７七 "]') } },
-              { action: { type: 'click', target: css('[aria-label="７六"]') } },
-              { action: { type: 'click', target: css('[aria-label^="３三 "]') } },
-              { action: { type: 'click', target: css('[aria-label="３四"]') } }
+              {
+                action: { type: 'click', target: css('[aria-label^="７七 "]') },
+                narration: '先手から指します。動かしたい駒を押すと、動かせるマスに点が付きます。'
+              },
+              {
+                action: { type: 'click', target: css('[aria-label="７六"]') },
+                narration: '点の付いたマスを押すと駒が動き、後手の番になります。'
+              },
+              {
+                action: { type: 'click', target: css('[aria-label^="３三 "]') },
+                narration: '後手も同じように、動かしたい駒を押します。'
+              },
+              {
+                action: { type: 'click', target: css('[aria-label="３四"]') },
+                narration: '指した手は、右側の棋譜に記録されます。'
+              }
             ]
           }
         ]
@@ -136,9 +148,14 @@ export const GUIDE: Guide = {
                 action: {
                   type: 'click',
                   target: css('[aria-label="先手の持ち駒"] [aria-label="角 1枚"]')
-                }
+                },
+                narration:
+                  '取った駒は駒台に置かれます。駒台の駒を押すと、打てるマスに点が付きます。'
               },
-              { action: { type: 'click', target: css('[aria-label="５五"]') } }
+              {
+                action: { type: 'click', target: css('[aria-label="５五"]') },
+                narration: '点の付いたマスを押すと、その駒を打てます。'
+              }
             ]
           }
         ]
@@ -176,9 +193,12 @@ export const GUIDE: Guide = {
             steps: [
               {
                 action: { type: 'click', target: css('[aria-label^="２二 "]') },
-                pauseAfter: 2
+                narration: '敵陣に入ると、成るかどうかを選ぶ画面が出ます。'
               },
-              { action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') } }
+              {
+                action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
+                narration: '「成る」を押すと、角が馬に成ります。'
+              }
             ]
           }
         ]

@@ -137,7 +137,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 - 撮影したい状態は `http://localhost:8080/?scenario=<名前>` で再現します（`src/guide/scenarios.ts`。開発サーバーか `VITE_GUIDE_SCENARIOS=true` のビルドでだけ有効）。
 - PR で画面のコードが変わると、GitHub Actions（`.github/workflows/update-guide.yml`）が撮り直して PR ブランチにコミットします。
 - Claude Code では Skill `generate-manual` が、画面の変更に合わせて内容定義の更新から撮影までを行います。
-- 操作動画（3 本）も同じ定義から録画します（`npm run guide:video`。FFmpeg が要るので `guide` サービスで実行）。動画はアプリの「遊び方」で再生でき、[docs/manual/README.md](docs/manual/README.md) ではサムネイル画像から MP4 へリンクします。
+- 操作動画（3 本。字幕とチャプター付き）も同じ定義から録画します（`npm run guide:video`。FFmpeg が要るので `guide` サービスで実行）。動画はアプリの「遊び方」で再生でき、[docs/manual/README.md](docs/manual/README.md) ではサムネイル画像から MP4 へリンクします。
 - 仕組み・導入手順・ハマりどころ・向き不向きは [docs/guide-automation/](docs/guide-automation/README.md) にまとめています。
 
 ## 🧪 テスト・品質管理

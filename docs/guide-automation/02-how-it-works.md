@@ -321,7 +321,8 @@ Esc キーは、背後の画面にある「駒の選択解除」と競合しま�
 1. `?scenario=<名前>` で開き、`recordVideo`（1280×800）で録画する。仮想カーソルと波紋を重ね、手順ごとにキーフレームを撮る。
 2. 録画の先頭の目印（画面全体が一瞬緑）より前を切り落とし、FFmpeg で H.264（CRF 28）の MP4 に変換する。
 3. `ffprobe` で大きさと長さ（3〜40 秒）を検査する。
-4. 定義のハッシュと前回のキーフレームを比べ、同じなら動画を書き換えない（動画はバイト列が毎回変わるため、出力の比較では判定できない。[05 の 20](05-pitfalls.md#p20)）。
+4. 字幕（`narration`）とチャプターから、`<id>.ja.vtt`、`<id>.chapters.vtt`、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` を書き出す。字幕は手順の開始から次の手順の開始まで表示し、字幕のある手順は読み終える時間だけ待ちを延ばす。
+5. 定義のハッシュと前回のキーフレームを比べ、同じなら動画を書き換えない（動画はバイト列が毎回変わるため、出力の比較では判定できない。[05 の 20](05-pitfalls.md#p20)）。
 
 `npm run guide` は、撮影 → 録画 → Markdown の順に実行します。1 本だけなら `npm run guide:video -- --only <id>` です。
 
@@ -351,7 +352,7 @@ for (const { target } of shot.highlights) {
 
 - 開閉：「閉じる」や Esc で閉じても駒の選択が残る。開き直すと先頭から表示する
 - 目次と画像：目次が全章そろい、押すとその章へスクロールする。画像の枚数が `GUIDE` と一致し、すべて読み込まれ、代替テキストがある
-- 操作動画：「遊び方」に 3 本あり、アクセシブル名・`src`・`poster` が決まっている。各動画は `load()` でメタデータが読み込まれ、長さが 3〜40 秒
+- 操作動画：「遊び方」に 3 本あり、アクセシブル名・`src`・`poster` が決まっている。各動画は `load()` でメタデータが読み込まれ、長さが 3〜40 秒。字幕が読み込めて、チャプターの一覧のボタンの数が `chapters.vtt` と同じで、押すとその位置へ移る
 - シナリオ：全シナリオがエラーなく開き、意図した画面になる。不明な名前では通常の画面になる
 
 画像の読み込みを確かめるため、`shot` を追加した PR には、手元で撮った新しい画像もコミットします。ないと、PR を作った直後の CI が失敗します。
@@ -412,7 +413,7 @@ permissions:
 ジョブには `timeout-minutes: 20` があります。撮影や録画が 1 件でも失敗すると手順 7 が失敗し、コミットはされません。
 
 ```bash
-git add frontend/public/guide/images frontend/public/guide/videos frontend/scripts/guide/keyframes docs/manual
+git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes docs/manual
 if git diff --cached --quiet; then
   echo "ガイドに差分はありませんでした。"
 else

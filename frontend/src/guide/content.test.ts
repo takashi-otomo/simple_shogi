@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
 import { SCENARIOS } from './scenarios'
+import { stepPauseSeconds, type GuideVideoTimeline } from './types'
+import timelineJson from './videoTimeline.json'
+
+const timeline = timelineJson as Record<string, GuideVideoTimeline>
 
 const steps = GUIDE.sections.flatMap((section) => section.steps)
 const shots = steps.flatMap((step) => (step.shot ? [step.shot] : []))
@@ -41,6 +45,34 @@ describe('GUIDE', () => {
       expect(new Set(ids).size).toBe(ids.length)
       for (const shot of shots) expect(ids).not.toContain(shot.id)
     })
+
+    it.each(videos.map((v) => [v.id, v] as const))(
+      '%s: すべての手順に、40 文字以下で「。」で終わる字幕がある',
+      (_, video) => {
+        for (const step of video.chapters.flatMap((c) => c.steps)) {
+          expect(step.narration?.trim()).toBeTruthy()
+          expect(step.narration!.length).toBeLessThanOrEqual(40)
+          expect(step.narration!.endsWith('。')).toBe(true)
+        }
+      }
+    )
+
+    it.each(videos.map((v) => [v.id, v] as const))('%s: 合計時間の目安が 40 秒未満', (_, video) => {
+      const steps = video.chapters.flatMap((c) => c.steps)
+      const total =
+        steps.reduce((sum, step) => sum + stepPauseSeconds(step), 0) + steps.length * 0.65
+      expect(total).toBeLessThan(40)
+    })
+
+    it.each(videos.map((v) => [v.id, v] as const))(
+      '%s: videoTimeline.json のチャプターの数と題名が一致する',
+      (_, video) => {
+        expect(timeline[video.id]).toBeDefined()
+        expect(timeline[video.id].chapters.map((c) => c.title)).toEqual(
+          video.chapters.map((c) => c.title)
+        )
+      }
+    )
 
     it.each(videos.map((v) => [v.id, v] as const))(
       '%s: scenario と poster が存在し、チャプターと操作がある',

@@ -9,7 +9,7 @@ import {
 import { NOISE_PIXELS } from './compare'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
-export const RECORDER_VERSION = 1
+export const RECORDER_VERSION = 2
 
 /**
  * キーフレームの比較で、色の差がこの値以下の画素は数えない。
@@ -26,7 +26,7 @@ export interface Manifest {
   /** 時刻は動画の先頭（切り出し後）を 0 としたミリ秒 */
   timeline: {
     chapters: { title: string; startMs: number }[]
-    steps: { chapter: number; index: number; actionMs: number }[]
+    steps: { chapter: number; index: number; startMs: number; actionMs: number }[]
   }
 }
 

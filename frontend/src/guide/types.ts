@@ -62,7 +62,12 @@ export type GuideVideoAction = GuideAction | { type: 'wait'; seconds: number }
 
 export interface GuideVideoStep {
   action: GuideVideoAction
-  /** この操作のあとに待つ秒数。省略時は GUIDE_VIDEO_STEP_PAUSE */
+  /**
+   * 字幕（フェーズ 3 からは読み上げにも使う）。この手順の開始（カーソルが動き出す時点）から、
+   * 次の手順の開始まで表示する
+   */
+  narration?: string
+  /** この操作のあとに待つ秒数。省略時は GUIDE_VIDEO_STEP_PAUSE。字幕が長いときは自動で延ばす */
   pauseAfter?: number
 }
 
@@ -116,3 +121,28 @@ export const GUIDE_VIDEO_STEP_PAUSE = 1.2
 
 /** アプリから見た動画の URL（vite の public/guide/videos） */
 export const GUIDE_VIDEO_URL_BASE = '/guide/videos'
+
+/** 字幕を読むのにかかる時間の目安（1 秒あたりの文字数） */
+export const NARRATION_CHARS_PER_SECOND = 6
+
+/**
+ * 操作のあとに待つ秒数。字幕があれば、読み終わるまでの時間（文字数 ÷ NARRATION_CHARS_PER_SECOND、
+ * 0.1 秒単位で切り上げ）より短くしない
+ */
+export function stepPauseSeconds(step: GuideVideoStep): number {
+  const base = step.pauseAfter ?? GUIDE_VIDEO_STEP_PAUSE
+  if (!step.narration) return base
+  const reading = Math.ceil((step.narration.length / NARRATION_CHARS_PER_SECOND) * 10) / 10
+  return Math.max(base, reading)
+}
+
+/**
+ * 録画したときのチャプターの時刻（src/guide/videoTimeline.json）。
+ * scripts/guide/capture-video.ts が動画を作り直すたびに書き出す。手で編集しない
+ */
+export interface GuideVideoTimeline {
+  /** 動画の長さ（秒、小数 3 桁） */
+  durationSeconds: number
+  /** 各チャプターの開始（秒、小数 3 桁）。content.ts のチャプターと同じ順 */
+  chapters: { title: string; startSeconds: number }[]
+}

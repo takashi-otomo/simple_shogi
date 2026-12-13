@@ -3,6 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from './content'
 import { GuideDialog } from './GuideDialog'
+import { formatTimestamp } from './markdown'
+import type { GuideVideoTimeline } from './types'
+import timelineJson from './videoTimeline.json'
+
+const timeline = timelineJson as Record<string, GuideVideoTimeline>
 
 const steps = GUIDE.sections.flatMap((s) => s.steps)
 const shots = steps.flatMap((s) => (s.shot ? [s.shot] : []))
@@ -54,6 +59,56 @@ describe('GuideDialog', () => {
       expect(element).toHaveAttribute('preload', 'none')
       expect(element.closest('figure')).toHaveTextContent(`▶ 動画: ${video.title}`)
     }
+  })
+
+  it('各動画に、日本語の字幕とチャプターの track がある', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    for (const { video } of GUIDE.sections) {
+      if (!video) continue
+      const element = screen.getByLabelText(video.title)
+      const subtitles = element.querySelector('track[kind="subtitles"]')
+      expect(subtitles).toHaveAttribute('src', `/guide/videos/${video.id}.ja.vtt`)
+      expect(subtitles).toHaveAttribute('srclang', 'ja')
+      expect(subtitles).toHaveAttribute('label', '日本語')
+      expect(subtitles).toHaveAttribute('default')
+      const chapters = element.querySelector('track[kind="chapters"]')
+      expect(chapters).toHaveAttribute('src', `/guide/videos/${video.id}.chapters.vtt`)
+      expect(chapters).toHaveAttribute('srclang', 'ja')
+    }
+  })
+
+  it('チャプターのボタンの文と数が videoTimeline.json と一致する', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    for (const { video } of GUIDE.sections) {
+      if (!video) continue
+      const list = screen.getByRole('list', { name: `${video.title}のチャプター` })
+      const buttons = within(list).getAllByRole('button')
+      expect(buttons.map((b) => b.textContent)).toEqual(
+        timeline[video.id].chapters.map((c) => `${formatTimestamp(c.startSeconds)} ${c.title}`)
+      )
+    }
+  })
+
+  it('チャプターのボタンを押すと、その時刻に移して再生する', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const video = GUIDE.sections.find((s) => s.id === 'start')!.video!
+    const chapter = timeline[video.id].chapters[1]
+    const list = screen.getByRole('list', { name: `${video.title}のチャプター` })
+    await userEvent.setup().click(within(list).getAllByRole('button')[1])
+    expect((screen.getByLabelText(video.title) as HTMLVideoElement).currentTime).toBe(
+      chapter.startSeconds
+    )
+    expect(play).toHaveBeenCalledTimes(1)
+    play.mockRestore()
+  })
+
+  it('再生が拒否されても、エラーにならない', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('x'))
+    render(<GuideDialog open onClose={vi.fn()} />)
+    await userEvent.setup().click(screen.getAllByRole('button', { name: /^0:\d\d / })[0])
+    expect(play).toHaveBeenCalled()
+    play.mockRestore()
   })
 
   it('「閉じる」で onClose を呼ぶ', async () => {

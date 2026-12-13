@@ -96,14 +96,33 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 ### 出力先
 
 - 動画: `frontend/public/guide/videos/<id>.mp4`
+- 字幕とチャプター: `frontend/public/guide/videos/<id>.ja.vtt`、`<id>.chapters.vtt`
+- 長さとチャプターの開始秒: `frontend/src/guide/videoTimeline.json`
 - キーフレームとマニフェスト: `frontend/scripts/guide/keyframes/<id>/`
 - アプリの「遊び方」はこの MP4 を再生します。`docs/manual/README.md` ではサムネイル画像から MP4 へリンクします。
+
+### 字幕とチャプター
+
+各動画の手順（`GuideVideo.chapters[].steps[]`）には、字幕の文 `narration` を付けられます。
+チャプターは、動画の章（`chapters`）がそのまま使われます。
+
+- 字幕は、その手順のカーソルが動き出す時点（手順の開始）から出し、次の手順の開始まで表示します。
+- 字幕がある手順は、字幕を読み終える時間を確保するため、操作のあとの待ちが自動で延びます（`types.ts` の `stepPauseSeconds`。1 秒あたり 6 文字）。字幕がない手順は、これまでどおりの待ち（`GUIDE_VIDEO_STEP_PAUSE`）です。
+- 録画のたびに、次のファイルを書き出します。
+  - `frontend/public/guide/videos/<id>.ja.vtt`: 字幕（WebVTT）
+  - `frontend/public/guide/videos/<id>.chapters.vtt`: チャプター（WebVTT）
+  - MP4 へのチャプターの埋め込み（`ffprobe -show_chapters` で確かめられます）
+  - `frontend/src/guide/videoTimeline.json`: 動画ごとの長さと、チャプターの開始秒。アプリのチャプターの一覧が使います。手で編集しないでください。
+- 最初のチャプターは 0 秒から始まります。
+- 字幕やチャプターを変えると定義のハッシュが変わるため、その動画は撮り直されます。
+- 字幕とチャプターを足したため `RECORDER_VERSION` を 2 に上げています。そのため、すべての動画が一度撮り直されます。
+- アプリの「遊び方」では、`<video>` に字幕（`kind="subtitles"`）とチャプター（`kind="chapters"`）の `<track>` を付け、動画の下にチャプターの一覧を出します。押すとその位置へ移って再生します。
 
 ## CI
 
 `.github/workflows/update-guide.yml` は、`frontend/src/` か `frontend/scripts/guide/` を変更した
 プルリクエストで撮影と録画をし、差分があれば PR のブランチにコミットします
-（画像、動画、キーフレーム、`docs/manual`）。
+（画像、動画、字幕、`videoTimeline.json`、キーフレーム、`docs/manual`）。
 
 - FFmpeg は apt で入れます。`.deb` は `actions/cache` に保存し、キーは `guide-ffmpeg-<ImageOS>-<ImageVersion>`（ブラウザの E2E のキャッシュとは別）です。導入にかかった秒数はログに出ます。
 - ジョブには 20 分の `timeout-minutes` があります。
