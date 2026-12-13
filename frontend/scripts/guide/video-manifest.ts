@@ -38,6 +38,8 @@ export interface TimelineStep {
 export interface Manifest {
   version: number
   definitionHash: string
+  /** 操作や間の構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
+  structureHash?: string
   keyframes: number
   durationSeconds: number
   /** 録画の開始のずれ（ミリ秒）。切り出しの開始は readyMs + offsetMs */
@@ -82,6 +84,29 @@ export function definitionHash(video: GuideVideo, environment: HashEnvironment):
       voice: environment.voice,
       pronunciation: environment.pronunciation,
       engineVersion: environment.engineVersion
+    })
+  )
+  return createHash('sha256').update(json).digest('hex')
+}
+
+/**
+ * 字幕の文（narration）とチャプターの題名を除いた構造のハッシュ。
+ * これが同じなら、文や題名だけの変更で、録画し直さずに読み上げと合成だけやり直せる
+ */
+export function structureHash(video: GuideVideo): string {
+  const structure = {
+    ...video,
+    chapters: video.chapters.map((chapter) => ({
+      steps: chapter.steps.map((step) => ({ ...step, narration: undefined }))
+    }))
+  }
+  const json = JSON.stringify(
+    canonical({
+      video: structure,
+      recorderVersion: RECORDER_VERSION,
+      stepPause: GUIDE_VIDEO_STEP_PAUSE,
+      size: GUIDE_VIDEO_SIZE,
+      viewport: GUIDE_VIEWPORT
     })
   )
   return createHash('sha256').update(json).digest('hex')

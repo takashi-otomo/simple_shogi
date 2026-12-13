@@ -18,6 +18,7 @@
     "type-check": "tsc -b --noEmit",
     "guide:capture": "tsx scripts/guide/capture.ts",
     "guide:video": "tsx scripts/guide/capture-video.ts",
+    "guide:audio": "tsx scripts/guide/capture-video.ts --audio-only",
     "guide:markdown": "tsx scripts/guide/generate-markdown.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "test:e2e": "playwright test"
