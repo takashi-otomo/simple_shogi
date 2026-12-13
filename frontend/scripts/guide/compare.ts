@@ -9,11 +9,16 @@ import type { Browser } from 'playwright'
 /** これ以下の画素数の違いは描画の揺れとみなす（1440×900 の約 0.02%） */
 export const NOISE_PIXELS = 300
 
-/** 2 枚の PNG で色の違う画素の数を返す。大きさが違えば Number.MAX_SAFE_INTEGER */
+/**
+ * 2 枚の PNG で色の違う画素の数を返す。大きさが違えば Number.MAX_SAFE_INTEGER。
+ * tolerance を指定すると、R・G・B のどれも差がその値以下の画素は数えない
+ * （半透明の重なりは実行環境によって色が 1〜2 段階揺れるため）
+ */
 export async function countDifferentPixels(
   browser: Browser,
   pathA: string,
-  pathB: string
+  pathB: string,
+  tolerance = 0
 ): Promise<number> {
   const toUrl = async (path: string) =>
     `data:image/png;base64,${(await readFile(path)).toString('base64')}`
@@ -42,7 +47,11 @@ export async function countDifferentPixels(
       const dataB = pixels(b)
       let count = 0
       for (let i = 0; i < dataA.length; i += 4) {
-        if (dataA[i] !== dataB[i] || dataA[i + 1] !== dataB[i + 1] || dataA[i + 2] !== dataB[i + 2]) count++
+        if (
+          Math.abs(dataA[i] - dataB[i]) > ${tolerance} ||
+          Math.abs(dataA[i + 1] - dataB[i + 1]) > ${tolerance} ||
+          Math.abs(dataA[i + 2] - dataB[i + 2]) > ${tolerance}
+        ) count++
       }
       return count
     })()`)) as number

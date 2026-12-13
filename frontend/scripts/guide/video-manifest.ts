@@ -11,6 +11,13 @@ import { NOISE_PIXELS } from './compare'
 /** 録画の見た目や変換の設定を変えたら上げる */
 export const RECORDER_VERSION = 1
 
+/**
+ * キーフレームの比較で、色の差がこの値以下の画素は数えない。
+ * 成りのダイアログの背後の半透明の影は、手元と CI で色が 1〜2 段階違って描かれ、
+ * 1 段階の差も数えると 8,000 画素ほど違うと判定されてしまうため（3 段階以上の差は 36 画素だった）
+ */
+export const KEYFRAME_CHANNEL_TOLERANCE = 2
+
 export interface Manifest {
   version: number
   definitionHash: string

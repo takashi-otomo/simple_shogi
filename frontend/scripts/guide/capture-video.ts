@@ -25,7 +25,13 @@ import {
 import { countDifferentPixels } from './compare'
 import { encodeVideo, checkVideoSpec, probeVideo } from './encode'
 import { CURSOR_MOVE_MS, OVERLAY_SCRIPT } from './video-overlay'
-import { decideUpdate, definitionHash, RECORDER_VERSION, type Manifest } from './video-manifest'
+import {
+  decideUpdate,
+  definitionHash,
+  KEYFRAME_CHANNEL_TOLERANCE,
+  RECORDER_VERSION,
+  type Manifest
+} from './video-manifest'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
 const VIDEO_DIR = fileURLToPath(new URL('../../public/guide/videos/', import.meta.url))
@@ -171,7 +177,9 @@ async function processVideo(browser: Browser, video: GuideVideo): Promise<void> 
       const olds = recording.keyframes.map((_, i) => join(keyframeDir, keyframeName(i)))
       if ((await Promise.all(olds.map(exists))).every(Boolean)) {
         keyframeDiffs = await Promise.all(
-          recording.keyframes.map((fresh, i) => countDifferentPixels(browser, olds[i], fresh))
+          recording.keyframes.map((fresh, i) =>
+            countDifferentPixels(browser, olds[i], fresh, KEYFRAME_CHANNEL_TOLERANCE)
+          )
         )
       }
     }
