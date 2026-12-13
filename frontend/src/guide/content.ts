@@ -43,7 +43,7 @@ export const GUIDE: Guide = {
             steps: [
               {
                 action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
-                narration: '「対局を始める」を押すと、時計が動き出して対局が始まります。'
+                narration: '「対局開始」を押すと、時計が動き出して対局が始まります。'
               }
             ]
           },
@@ -74,7 +74,7 @@ export const GUIDE: Guide = {
         {
           title: '開始ダイアログから始める',
           body: [
-            'アプリを開くと「対局を始めますか？」と表示されます。「対局を始める」を押すと時計が動き出し、手前側の先手から指します。Enter キーでも始められます。',
+            'アプリを開くと「対局を始めますか？」と表示されます。「対局開始」を押すと時計が動き出し、手前側の先手から指します。Enter キーでも始められます。',
             '持ち時間はありません。使った時間を記録します。'
           ],
           shot: {
@@ -82,7 +82,7 @@ export const GUIDE: Guide = {
             scenario: 'start',
             alt: '対局を始めるかを確認するダイアログ',
             highlights: marks(
-              [css('[role="dialog"] [data-kind="primary"]'), '対局を始める'],
+              [css('[role="dialog"] [data-kind="primary"]'), '対局開始'],
               [button('キャンセル'), 'ダイアログを閉じて、まだ始めない']
             )
           }

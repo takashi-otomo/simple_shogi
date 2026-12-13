@@ -51,7 +51,7 @@ describe('GuideDialog', () => {
       const legend = image.closest('figure')!
       for (const h of shot.highlights) expect(legend).toHaveTextContent(h.caption)
     }
-    expect(screen.getByText(/^① 対局を始める$/)).toBeInTheDocument()
+    expect(screen.getByText(/^① 対局開始$/)).toBeInTheDocument()
   })
 
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
