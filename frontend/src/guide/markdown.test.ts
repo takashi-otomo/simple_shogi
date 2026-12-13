@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
-import { renderGuideMarkdown } from './markdown'
-import type { Guide } from './types'
+import { formatTimestamp, renderGuideMarkdown } from './markdown'
+import type { Guide, GuideVideoTimeline } from './types'
+import timelineJson from './videoTimeline.json'
+
+const realTimeline = timelineJson as Record<string, GuideVideoTimeline>
+const timeline: Record<string, GuideVideoTimeline> = {
+  v: {
+    durationSeconds: 70,
+    chapters: [
+      { title: '章', startSeconds: 0 },
+      { title: '二つ目', startSeconds: 3.9 }
+    ]
+  }
+}
 
 const guide: Guide = {
   title: '題名',
@@ -40,7 +52,7 @@ const guide: Guide = {
 
 describe('renderGuideMarkdown', () => {
   it('見出し・目次・本文・画像・凡例を出す', () => {
-    expect(renderGuideMarkdown(guide, 'images', 'videos')).toBe(
+    expect(renderGuideMarkdown(guide, 'images', 'videos', timeline)).toBe(
       [
         '# 題名',
         'はじめに',
@@ -50,6 +62,7 @@ describe('renderGuideMarkdown', () => {
         '## 最初の章',
         '章の説明',
         '[![▶ 動画で見る: 動画の題](images/a.png)](videos/v.mp4)\n▶ [動画で見る: 動画の題（MP4）](videos/v.mp4)',
+        'チャプター: 0:00 章 ／ 0:03 二つ目',
         '### 手順 A',
         '段落 1',
         '段落 2',
@@ -71,10 +84,26 @@ describe('renderGuideMarkdown', () => {
     const markdown = renderGuideMarkdown(GUIDE, './images', './videos')
     for (const { video } of GUIDE.sections) {
       if (!video) continue
+      const line = realTimeline[video.id].chapters
+        .map((c) => `${formatTimestamp(c.startSeconds)} ${c.title}`)
+        .join(' ／ ')
+      expect(markdown).toContain(`（MP4）](./videos/${video.id}.mp4)\n\nチャプター: ${line}\n`)
       expect(markdown).toContain(
         `[![▶ 動画で見る: ${video.title}](./images/${video.poster}.png)](./videos/${video.id}.mp4)`
       )
       expect(markdown).toContain(`▶ [動画で見る: ${video.title}（MP4）](./videos/${video.id}.mp4)`)
     }
+  })
+})
+
+describe('formatTimestamp', () => {
+  it.each([
+    [0, '0:00'],
+    [0.802, '0:00'],
+    [3.085, '0:03'],
+    [59.99, '0:59'],
+    [65, '1:05']
+  ])('%s 秒 → %s（秒は切り捨て）', (seconds, expected) => {
+    expect(formatTimestamp(seconds)).toBe(expected)
   })
 })

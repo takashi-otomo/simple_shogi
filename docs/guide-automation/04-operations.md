@@ -104,6 +104,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 `<id>` は `content.ts` の `video.id`（`start-and-move`、`drop-piece`、`promotion-choice`）です。
 定義のハッシュと、手順ごとのキーフレーム（`frontend/scripts/guide/keyframes/<id>/`）が前回と同じなら、動画は書き換わらず `同じ <id>` と出ます。
 カーソルの見た目や FFmpeg の設定を変えたときは、`video-manifest.ts` の `RECORDER_VERSION` を上げると、全動画が撮り直されます。
+動画を作り直すたびに、字幕（`<id>.ja.vtt`）、チャプター（`<id>.chapters.vtt`）、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` も書き出されます。字幕やチャプターの文を変えると、その動画は撮り直されます。`videoTimeline.json` は手で編集しないでください。
 新しい動画は、画像と同じ理由で、手元で録画した版をコミットします（ガイドの E2E が動画の読み込みを確かめるため）。
 
 ### 画像が「同じ」と判定されて更新されないとき
@@ -130,7 +131,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 1. PR ブランチを取得し、`VITE_GUIDE_SCENARIOS=true` でビルドします。
 2. プレビューサーバーを起動し、`npm run guide` で全画像を撮影し、動画を録画して、Markdown を生成します。FFmpeg は apt で入れます（`.deb` はキャッシュされ、導入の秒数がログに出ます）。
 3. 画像ごとに前の版と比べます。ほぼ同じならログに `同じ <id>` と出て差し替えません。違えば `更新 <id>` と出て置き換えます。
-4. `frontend/public/guide/images`、`frontend/public/guide/videos`、`frontend/scripts/guide/keyframes`、`docs/manual` のどれかに差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]` というコミットを PR ブランチに push します。差分がなければ何もしません。
+4. `frontend/public/guide/images`、`frontend/public/guide/videos`（字幕を含む）、`frontend/src/guide/videoTimeline.json`、`frontend/scripts/guide/keyframes`、`docs/manual` のどれかに差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]` というコミットを PR ブランチに push します。差分がなければ何もしません。
 
 知っておくこと:
 

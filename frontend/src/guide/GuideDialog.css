@@ -97,3 +97,26 @@
   border: 1px solid var(--line);
   border-radius: var(--r-control);
 }
+
+.guide__chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 8px;
+  list-style: none;
+  font-size: 12px;
+}
+
+.guide__chapters button {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ai);
+  font: inherit;
+  cursor: pointer;
+}
+
+.guide__chapters button:hover {
+  background: var(--ai-soft);
+}

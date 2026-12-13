@@ -3,6 +3,7 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { GUIDE } from '../src/guide/content'
+import timeline from '../src/guide/videoTimeline.json' with { type: 'json' }
 import type { ScenarioName } from '../src/guide/types'
 import { cell, hand, kifu, openFresh, startGame } from './helpers'
 
@@ -218,6 +219,78 @@ test.describe('操作動画', () => {
       expect(duration).toBeLessThanOrEqual(40)
     })
   }
+
+  for (const { id, title } of VIDEOS) {
+    test(`動画「${title}」の字幕が読み込め、最初の字幕の文が空でない`, async ({ page }) => {
+      const video = guide(page).locator(`video[src="/guide/videos/${id}.mp4"]`)
+      await video.scrollIntoViewIfNeeded()
+      const firstCueText = await video.evaluate(
+        (el: HTMLVideoElement) =>
+          new Promise<string>((resolve, reject) => {
+            const track = Array.from(el.textTracks).find((t) => t.kind === 'subtitles')
+            if (!track) {
+              reject(new Error('字幕のトラックがありません'))
+              return
+            }
+            const timer = setTimeout(() => reject(new Error('字幕を読み込めませんでした')), 20000)
+            const check = () => {
+              if (track.cues && track.cues.length > 0) {
+                clearTimeout(timer)
+                resolve((track.cues[0] as VTTCue).text)
+                return true
+              }
+              return false
+            }
+            // mode が disabled のままだと、読み込まないブラウザがある
+            track.mode = 'hidden'
+            if (check()) return
+            const element = el.querySelector('track[kind="subtitles"]')
+            element?.addEventListener('load', check)
+            const poll = setInterval(() => {
+              if (check()) clearInterval(poll)
+            }, 200)
+            el.load()
+          })
+      )
+      expect(firstCueText.trim()).not.toBe('')
+    })
+
+    test(`動画「${title}」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ`, async ({
+      page
+    }) => {
+      const response = await page.request.get(`/guide/videos/${id}.chapters.vtt`)
+      expect(response.ok()).toBe(true)
+      const cueCount = (await response.text()).split('\n').filter((l) => l.includes('-->')).length
+      expect(cueCount).toBeGreaterThan(0)
+      const buttons = guide(page)
+        .getByRole('list', { name: `${title}のチャプター` })
+        .getByRole('button')
+      await expect(buttons).toHaveCount(cueCount)
+    })
+  }
+
+  test('2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る', async ({ page }) => {
+    const chapter = timeline['start-and-move'].chapters[1]
+    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    await video.scrollIntoViewIfNeeded()
+    await video.evaluate(
+      (el: HTMLVideoElement) =>
+        new Promise<void>((resolve) => {
+          if (el.readyState >= 1) return resolve()
+          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
+          el.load()
+        })
+    )
+    await guide(page)
+      .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
+      .getByRole('button', { name: new RegExp(chapter.title) })
+      .click()
+    await expect
+      .poll(async () => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeGreaterThanOrEqual(chapter.startSeconds - 0.5)
+    const current = await video.evaluate((el: HTMLVideoElement) => el.currentTime)
+    expect(current).toBeLessThanOrEqual(chapter.startSeconds + 0.5)
+  })
 })
 
 /** シナリオごとに、再現されているはずの画面を確かめる */

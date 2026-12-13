@@ -35,6 +35,13 @@ describe('definitionHash', () => {
     ).not.toBe(definitionHash(video))
   })
 
+  it('RECORDER_VERSION が 2 で、固定した定義のハッシュが決まっている', () => {
+    expect(RECORDER_VERSION).toBe(2)
+    expect(definitionHash(video)).toBe(
+      'f1b25959f387bd9b65da0759e8148a2092cde97003392ee03e403a3767205d1f'
+    )
+  })
+
   it('sha256 の 16 進文字列', () => {
     expect(definitionHash(video)).toMatch(/^[0-9a-f]{64}$/)
   })

@@ -20,16 +20,20 @@ export interface VideoProbe {
   pixFmt: string
   durationSeconds: number
   sizeBytes: number
+  chapters: number
 }
 
 export function buildEncodeArgs({
   input,
   output,
-  startSeconds
+  startSeconds,
+  metadata
 }: {
   input: string
   output: string
   startSeconds: number
+  /** チャプターを書いた FFMETADATA ファイルのパス */
+  metadata?: string
 }): string[] {
   return [
     '-y',
@@ -39,6 +43,9 @@ export function buildEncodeArgs({
     startSeconds.toFixed(3),
     '-i',
     input,
+    ...(metadata
+      ? ['-i', metadata, '-map', '0:v', '-map_metadata', '1', '-map_chapters', '1']
+      : []),
     '-an',
     '-c:v',
     'libx264',
@@ -61,6 +68,7 @@ export async function encodeVideo(args: {
   input: string
   output: string
   startSeconds: number
+  metadata?: string
 }): Promise<void> {
   try {
     await execFileAsync('ffmpeg', buildEncodeArgs(args))
@@ -80,6 +88,7 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
       'v:0',
       '-show_entries',
       'stream=codec_name,width,height,pix_fmt:format=duration',
+      '-show_chapters',
       '-of',
       'json',
       path
@@ -91,6 +100,7 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
   const info = JSON.parse(stdout) as {
     streams?: { codec_name?: string; width?: number; height?: number; pix_fmt?: string }[]
     format?: { duration?: string }
+    chapters?: unknown[]
   }
   const stream = info.streams?.[0]
   if (!stream) throw new Error(`${path} に映像がありません`)
@@ -100,12 +110,13 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
     codec: stream.codec_name ?? '',
     pixFmt: stream.pix_fmt ?? '',
     durationSeconds: Number(info.format?.duration ?? 0),
-    sizeBytes: (await stat(path)).size
+    sizeBytes: (await stat(path)).size,
+    chapters: info.chapters?.length ?? 0
   }
 }
 
 /** 基準を外れた点を日本語の文で返す。空なら合格 */
-export function checkVideoSpec(probe: VideoProbe): string[] {
+export function checkVideoSpec(probe: VideoProbe, expected?: { chapters: number }): string[] {
   const problems: string[] = []
   if (probe.codec !== 'h264') problems.push(`コーデックが h264 ではありません（${probe.codec}）`)
   if (probe.pixFmt !== 'yuv420p')
@@ -122,6 +133,9 @@ export function checkVideoSpec(probe: VideoProbe): string[] {
   }
   if (probe.sizeBytes > MAX_BYTES) {
     problems.push(`ファイルが ${MAX_BYTES} バイトを超えています（${probe.sizeBytes} バイト）`)
+  }
+  if (expected && probe.chapters !== expected.chapters) {
+    problems.push(`チャプターの数が ${expected.chapters} ではありません（${probe.chapters}）`)
   }
   return problems
 }

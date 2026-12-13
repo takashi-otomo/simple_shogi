@@ -116,7 +116,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/guide/images frontend/public/guide/videos frontend/scripts/guide/keyframes docs/manual
+          git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes docs/manual
           if git diff --cached --quiet; then
             echo "ガイドに差分はありませんでした。"
           else

@@ -17,13 +17,22 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import {
   GUIDE_VIDEO_SIZE,
-  GUIDE_VIDEO_STEP_PAUSE,
   GUIDE_VIEWPORT,
   type GuideTarget,
+  stepPauseSeconds,
   type GuideVideo
 } from '../../src/guide/types'
 import { countDifferentPixels } from './compare'
 import { encodeVideo, checkVideoSpec, probeVideo } from './encode'
+import {
+  buildChaptersVtt,
+  buildFfmetadata,
+  buildSubtitlesVtt,
+  buildTimelineJson,
+  chapterTimes,
+  stepLabel,
+  type TimelineEntry
+} from './vtt'
 import { CURSOR_MOVE_MS, OVERLAY_SCRIPT } from './video-overlay'
 import {
   decideUpdate,
@@ -35,6 +44,7 @@ import {
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
 const VIDEO_DIR = fileURLToPath(new URL('../../public/guide/videos/', import.meta.url))
+const TIMELINE_PATH = fileURLToPath(new URL('../../src/guide/videoTimeline.json', import.meta.url))
 const KEYFRAME_DIR = fileURLToPath(new URL('./keyframes/', import.meta.url))
 /** 撮影ごとの差分を防ぐための固定時刻（capture.ts と同じ） */
 const FIXED_TIME = new Date('2026-12-10T21:00:00+09:00')
@@ -65,7 +75,7 @@ interface Recording {
   readyMs: number
   keyframes: string[]
   chapters: { title: string; startMs: number }[]
-  steps: { chapter: number; index: number; actionMs: number }[]
+  steps: { chapter: number; index: number; startMs: number; actionMs: number }[]
 }
 
 class StepError extends Error {}
@@ -99,7 +109,8 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
       result.chapters.push({ title: chapter.title, startMs: Date.now() - t0 })
       for (const [stepIndex, step] of chapter.steps.entries()) {
-        const where = `チャプター ${chapterIndex + 1}「${chapter.title}」の手順 ${stepIndex + 1}`
+        const where = stepLabel(chapterIndex, chapter.title, stepIndex)
+        const startMs = Date.now() - t0
         try {
           const { action } = step
           if (action.type === 'click') {
@@ -114,6 +125,7 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
             result.steps.push({
               chapter: chapterIndex,
               index: stepIndex,
+              startMs,
               actionMs: Date.now() - t0
             })
             await page.evaluate(`window.__guideRipple(${x}, ${y})`)
@@ -122,6 +134,7 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
             result.steps.push({
               chapter: chapterIndex,
               index: stepIndex,
+              startMs,
               actionMs: Date.now() - t0
             })
             await page.keyboard.press(action.key)
@@ -129,11 +142,12 @@ async function record(browser: Browser, video: GuideVideo, tmp: string): Promise
             result.steps.push({
               chapter: chapterIndex,
               index: stepIndex,
+              startMs,
               actionMs: Date.now() - t0
             })
             await sleep(action.seconds * 1000)
           }
-          await sleep((step.pauseAfter ?? GUIDE_VIDEO_STEP_PAUSE) * 1000)
+          await sleep(stepPauseSeconds(step) * 1000)
           const path = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
           await page.screenshot({ path })
           result.keyframes.push(path)
@@ -161,7 +175,8 @@ async function readManifest(path: string): Promise<Manifest | null> {
   }
 }
 
-async function processVideo(browser: Browser, video: GuideVideo): Promise<void> {
+/** 動画を処理し、その時点のマニフェスト（keep なら前回のもの）を返す */
+async function processVideo(browser: Browser, video: GuideVideo): Promise<Manifest> {
   const tmp = await mkdtemp(join(tmpdir(), `guide-video-${video.id}-`))
   try {
     const recording = await record(browser, video, tmp)
@@ -192,17 +207,40 @@ async function processVideo(browser: Browser, video: GuideVideo): Promise<void> 
     })
     if (decision.action === 'keep') {
       console.log(`同じ ${video.id}`)
-      return
+      if (previous === null) throw new Error(`${video.id} のマニフェストがありません`)
+      return previous
     }
 
+    const { readyMs } = recording
+    const timeline: Manifest['timeline'] = {
+      chapters: recording.chapters.map((c) => ({ title: c.title, startMs: c.startMs - readyMs })),
+      steps: recording.steps.map((s) => ({
+        ...s,
+        startMs: s.startMs - readyMs,
+        actionMs: s.actionMs - readyMs
+      }))
+    }
+
+    // チャプターの終わりに動画の長さが要るため、まずチャプターなしで変換して長さを測り、
+    // そのあとチャプター付きで変換し直す
+    const draft = join(tmp, `${video.id}-draft.mp4`)
+    await encodeVideo({
+      input: recording.webm,
+      output: draft,
+      startSeconds: readyMs / 1000
+    })
+    const durationSeconds = (await probeVideo(draft)).durationSeconds
+    const metadataPath = join(tmp, `${video.id}.ffmetadata`)
+    await writeFile(metadataPath, buildFfmetadata(video, timeline, durationSeconds))
     const encoded = join(tmp, `${video.id}.mp4`)
     await encodeVideo({
       input: recording.webm,
       output: encoded,
-      startSeconds: recording.readyMs / 1000
+      startSeconds: readyMs / 1000,
+      metadata: metadataPath
     })
     const probe = await probeVideo(encoded)
-    const problems = checkVideoSpec(probe)
+    const problems = checkVideoSpec(probe, { chapters: video.chapters.length })
     if (problems.length > 0) {
       throw new Error(`動画 ${video.id} が基準を満たしません: ${problems.join(' / ')}`)
     }
@@ -215,21 +253,58 @@ async function processVideo(browser: Browser, video: GuideVideo): Promise<void> 
     for (const [i, path] of recording.keyframes.entries()) {
       await copyFile(path, join(keyframeDir, keyframeName(i)))
     }
-    const { readyMs } = recording
     const manifest: Manifest = {
       version: RECORDER_VERSION,
       definitionHash: nextHash,
       keyframes: recording.keyframes.length,
       durationSeconds: Math.round(probe.durationSeconds * 1000) / 1000,
-      timeline: {
-        chapters: recording.chapters.map((c) => ({ title: c.title, startMs: c.startMs - readyMs })),
-        steps: recording.steps.map((s) => ({ ...s, actionMs: s.actionMs - readyMs }))
-      }
+      timeline
     }
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+
+    // 字幕とチャプターの WebVTT（長さは変換後の動画に合わせる）
+    const subtitlesPath = join(VIDEO_DIR, `${video.id}.ja.vtt`)
+    const hasNarration = video.chapters.some((c) => c.steps.some((st) => st.narration))
+    if (hasNarration) {
+      await writeFile(subtitlesPath, buildSubtitlesVtt(video, timeline, probe.durationSeconds))
+    } else {
+      await rm(subtitlesPath, { force: true })
+    }
+    await writeFile(
+      join(VIDEO_DIR, `${video.id}.chapters.vtt`),
+      buildChaptersVtt(video, timeline, probe.durationSeconds)
+    )
     console.log(`更新 ${video.id}（${decision.reason}）`)
+    return manifest
   } finally {
     await rm(tmp, { recursive: true, force: true })
+  }
+}
+
+async function writeTimelineJson(
+  all: GuideVideo[],
+  processed: Map<string, Manifest>
+): Promise<void> {
+  const entries: TimelineEntry[] = []
+  for (const video of all) {
+    const manifest =
+      processed.get(video.id) ?? (await readManifest(join(KEYFRAME_DIR, video.id, 'manifest.json')))
+    if (!manifest)
+      throw new Error(`${video.id} のマニフェストがありません。--only なしで録画してください`)
+    entries.push({
+      id: video.id,
+      durationSeconds: manifest.durationSeconds,
+      chapters: chapterTimes(video, manifest.timeline, manifest.durationSeconds).map((c) => ({
+        title: c.title,
+        start: c.start
+      }))
+    })
+  }
+  const next = buildTimelineJson(entries)
+  const current = await readFile(TIMELINE_PATH, 'utf8').catch(() => null)
+  if (current !== next) {
+    await writeFile(TIMELINE_PATH, next)
+    console.log(`更新 ${TIMELINE_PATH}`)
   }
 }
 
@@ -247,11 +322,12 @@ async function main(): Promise<void> {
   }
 
   const failed: string[] = []
+  const manifests = new Map<string, Manifest>()
   const browser = await chromium.launch()
   try {
     for (const video of videos) {
       try {
-        await processVideo(browser, video)
+        manifests.set(video.id, await processVideo(browser, video))
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         failed.push(`${video.id}: ${message}`)
@@ -261,6 +337,9 @@ async function main(): Promise<void> {
   } finally {
     await browser.close()
   }
+
+  // 全動画の長さとチャプターの時刻を、アプリが読む JSON に書き出す（--only のときは他の動画も既存のマニフェストから）
+  if (failed.length === 0) await writeTimelineJson(all, manifests)
 
   console.log(`動画: ${videos.length - failed.length}/${videos.length} 本（出力先 ${VIDEO_DIR}）`)
   if (failed.length > 0) {

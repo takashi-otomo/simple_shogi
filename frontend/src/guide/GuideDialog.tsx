@@ -1,7 +1,8 @@
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
-import { circledNumber } from './markdown'
+import { useRef } from 'react'
+import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
 import {
   GUIDE_IMAGE_URL_BASE,
   GUIDE_VIDEO_URL_BASE,
@@ -38,6 +39,18 @@ function Shot({ shot }: { shot: GuideShot }) {
 }
 
 function Video({ video }: { video: GuideVideo }) {
+  const player = useRef<HTMLVideoElement>(null)
+  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
+  const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
+
+  const seek = (startSeconds: number) => {
+    const element = player.current
+    if (!element) return
+    element.currentTime = startSeconds
+    // 自動再生が拒否されても、コントローラから再生できるので無視する
+    element.play()?.catch(() => {})
+  }
+
   return (
     <figure className="guide__video">
       <video
@@ -45,10 +58,25 @@ function Video({ video }: { video: GuideVideo }) {
         controls
         preload="none"
         playsInline
-        src={`${GUIDE_VIDEO_URL_BASE}/${video.id}.mp4`}
+        ref={player}
+        src={`${urlBase}.mp4`}
         poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
         aria-label={video.title}
-      />
+      >
+        <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} default />
+        <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
+      </video>
+      {chapters.length > 0 && (
+        <ol className="guide__chapters" aria-label={`${video.title}のチャプター`}>
+          {chapters.map((chapter) => (
+            <li key={chapter.title}>
+              <button type="button" onClick={() => seek(chapter.startSeconds)}>
+                {`${formatTimestamp(chapter.startSeconds)} ${chapter.title}`}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
       <figcaption>{`▶ 動画: ${video.title}`}</figcaption>
     </figure>
   )
