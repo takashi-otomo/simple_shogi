@@ -5,6 +5,7 @@ import {
   decideUpdate,
   definitionHash,
   RECORDER_VERSION,
+  keyframeCount,
   type HashEnvironment,
   type Manifest
 } from './video-manifest'
@@ -74,10 +75,11 @@ describe('definitionHash', () => {
     expect(definitionHash(video, { ...env, ...patch })).not.toBe(definitionHash(video, env))
   })
 
-  it('RECORDER_VERSION が 3 で、固定した定義のハッシュが決まっている', () => {
-    expect(RECORDER_VERSION).toBe(3)
+  it('RECORDER_VERSION が 4 で、固定した定義のハッシュが決まっている', () => {
+    // 4: 最初の画面のキーフレームを追加（2026-12-13 の H4 の試験で、開始ダイアログの変化を検出できないと分かった）
+    expect(RECORDER_VERSION).toBe(4)
     expect(definitionHash(video, env)).toBe(
-      '3824a8e68473e2d3ba4b5b2eef8469c8e955a73a10dddd6ebf6311119f3980dc'
+      'e71e536e42c434cedd32c4d2d0c33c2e0036039e070d48ab8fb9abcdbab9f7d5'
     )
   })
 
@@ -111,5 +113,24 @@ describe('decideUpdate', () => {
     const result = decideUpdate({ ...base, ...patch })
     expect(result.action).toBe('replace')
     expect(result.reason.length).toBeGreaterThan(0)
+  })
+})
+
+describe('keyframeCount', () => {
+  it('最初の画面の 1 枚と、各手順のあとの 1 枚ずつ', () => {
+    const twoChapters = {
+      ...video,
+      chapters: [
+        { title: 'A', steps: [{ action: { type: 'wait', seconds: 1 } }] },
+        {
+          title: 'B',
+          steps: [
+            { action: { type: 'wait', seconds: 1 } },
+            { action: { type: 'press', key: 'Enter' } }
+          ]
+        }
+      ]
+    } as GuideVideo
+    expect(keyframeCount(twoChapters)).toBe(4)
   })
 })
