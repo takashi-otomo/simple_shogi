@@ -1,4 +1,4 @@
-# 遊び方ガイドのスクリーンショットと docs/manual/README.md を撮り直し、差分を PR ブランチへコミットする。
+# 遊び方ガイドのスクリーンショット・操作動画・docs/manual/README.md を撮り直し、差分を PR ブランチへコミットする。
 # 元になる定義: docs/ai-ui-workflow/reference/workflows/update-manual-screenshots.yml
 name: Update Guide
 
@@ -24,6 +24,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
       TARGET_BRANCH: ${{ github.head_ref }}
@@ -44,17 +45,51 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: apt のキャッシュを設定
+        id: cache-key
+        run: |
+          # ImageOS・ImageVersion はランナーの環境変数で、env コンテキストからは読めないため、出力に渡す
+          echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+          echo "os=${ImageOS}" >> "$GITHUB_OUTPUT"
+          # apt が .deb を消さずにキャッシュ用のディレクトリへ残すようにする
+          mkdir -p "$HOME/apt-archives/partial"
+          printf 'Dir::Cache::Archives "%s/apt-archives";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" \
+            | sudo tee /etc/apt/apt.conf.d/99-keep-archives > /dev/null
+
+      - name: ブラウザと FFmpeg のキャッシュ
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-archives/*.deb
+          # E2E のキャッシュ（e2e-...）とは別のキー。ランナーのイメージが更新されたら保存し直す
+          key: guide-ffmpeg-${{ steps.cache-key.outputs.image }}
+          restore-keys: |
+            guide-ffmpeg-${{ steps.cache-key.outputs.os }}-
+
       - name: 依存関係と Chromium を導入
         run: |
           npm ci
           npx playwright install --with-deps chromium
+          # キャッシュ保存時に読めるようにする（apt は root で書き込む）
+          sudo chmod -R a+r "$HOME/apt-archives"
+
+      - name: FFmpeg を導入
+        run: |
+          # 動画への変換に使う。ubuntu-latest には入っていない。導入にかかった時間を記録する（完成基準の測定用）
+          START=$(date +%s)
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo chmod -R a+r "$HOME/apt-archives"
+          echo "FFmpeg の導入にかかった時間: $(( $(date +%s) - START )) 秒"
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
 
       - name: 撮影用にビルド
         env:
           VITE_GUIDE_SCENARIOS: 'true'
         run: npm run build
 
-      - name: プレビューサーバーを起動して撮影
+      - name: プレビューサーバーを起動して撮影・録画
         env:
           BASE_URL: http://localhost:8080
         run: |
@@ -81,11 +116,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/guide/images docs/manual
+          git add frontend/public/guide/images frontend/public/guide/videos frontend/scripts/guide/keyframes docs/manual
           if git diff --cached --quiet; then
             echo "ガイドに差分はありませんでした。"
           else
             # [skip ci]: このコミットで CI や Update Guide を再び起動しない
-            git commit -m "docs: 遊び方ガイドのスクリーンショットを更新 [skip ci]"
+            git commit -m "docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi

@@ -4,13 +4,14 @@
 
 ## 全体像
 
-1 つの内容定義 `frontend/src/guide/content.ts`（定数 `GUIDE`）から、次の 3 つの成果物を作ります。
+1 つの内容定義 `frontend/src/guide/content.ts`（定数 `GUIDE`）から、次の 4 つの成果物を作ります。
 
 | 成果物 | 作り方 |
 | --- | --- |
 | アプリ内の「遊び方」ダイアログ | `GuideDialog.tsx` が `GUIDE` を直接描画する |
 | `docs/manual/README.md` | `GUIDE` を Markdown に変換して書き出す |
 | 赤枠と丸数字付きの PNG（`frontend/public/guide/images/`） | `GUIDE` の撮影指定に従い、Playwright でアプリを撮る |
+| 操作動画の MP4（`frontend/public/guide/videos/`、3 本） | `GUIDE` の `GuideSection.video` に従い、Playwright で録画し、FFmpeg で変換する |
 
 文章、画像のファイル名、撮影する局面、撮影前の操作、赤枠の対象、番号の説明がすべて `GUIDE` にまとまっています（Single Source of Truth）。PNG はアプリ内ダイアログと Markdown の両方から参照されます。
 
@@ -131,6 +132,11 @@ flowchart TB
 | `scripts/guide/highlight.ts` | 赤枠と丸数字を重ねて撮影 | Node（注釈の DOM 操作はブラウザ内） |
 | `scripts/guide/compare.ts` | 前の画像との画素比較 | Node（比較はブラウザ内） |
 | `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` の書き出し | Node |
+| `scripts/guide/capture-video.ts` | 操作動画の録画と MP4 への変換、撮り直しの判定 | Node（FFmpeg を呼ぶ） |
+| `scripts/guide/video-overlay.ts` | 動画に写す仮想カーソルと波紋 | ブラウザ内で動く文字列 |
+| `scripts/guide/video-manifest.ts` | 定義のハッシュ、`RECORDER_VERSION`、撮り直しの判定 | Node |
+| `scripts/guide/encode.ts` | FFmpeg での変換と ffprobe での検査 | Node |
+| `frontend/Dockerfile.guide` | `guide` サービスのイメージ（Playwright 公式イメージ + FFmpeg） | 手元 |
 | `e2e/guide.spec.ts` | ダイアログとシナリオの E2E テスト | Node（Playwright）/ CI |
 | `docker-compose.yml`（リポジトリ直下） | `frontend` と `guide` サービス | 手元 |
 | `.github/workflows/update-guide.yml` | 撮り直しとコミット | CI |
@@ -175,8 +181,8 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 
 | | `frontend` サービス | `guide` サービス |
 | --- | --- | --- |
-| 用途 | 開発サーバー（`npm run dev`、8080） | 撮影と Markdown 生成、E2E |
-| イメージ | `frontend/Dockerfile` の `development` | Playwright 公式イメージ |
+| 用途 | 開発サーバー（`npm run dev`、8080） | 撮影・録画と Markdown 生成、E2E |
+| イメージ | `frontend/Dockerfile` の `development` | `frontend/Dockerfile.guide`（Playwright 公式イメージに FFmpeg を足したもの） |
 | 起動 | `docker-compose up` | `--profile guide` を指定したときだけ |
 | マウント | `./frontend` → `/app` | リポジトリ全体 `.` → `/app`（作業ディレクトリは `/app/frontend`） |
 | `node_modules` | 匿名ボリューム | 名前付きボリューム `guide_node_modules` |
@@ -189,7 +195,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 
 ### CI
 
-`Update Guide` は Docker を使いません。`ubuntu-latest` に Node.js と Chromium を入れ、`VITE_GUIDE_SCENARIOS=true` でビルドしたアプリを `vite preview`（8080）で配信して撮影します。
+`Update Guide` は Docker を使いません。`ubuntu-latest` に Node.js、Chromium、FFmpeg（`ubuntu-latest` には入っていないので apt で導入し、`.deb` をキャッシュ）を入れ、`VITE_GUIDE_SCENARIOS=true` でビルドしたアプリを `vite preview`（8080）で配信して撮影します。
 
 ## 設計の判断と理由
 

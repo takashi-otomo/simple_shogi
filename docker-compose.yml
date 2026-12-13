@@ -19,7 +19,11 @@ services:
   # 遊び方ガイドの撮影用（通常の `docker-compose up` では起動しない）
   #   docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
   guide:
-    image: mcr.microsoft.com/playwright:v1.66.0-noble
+    # Playwright 公式イメージに FFmpeg を足したもの（frontend/Dockerfile.guide）
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.guide
+    image: simple_shogi-guide
     profiles: ["guide"]
     working_dir: /app/frontend
     volumes:

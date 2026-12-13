@@ -95,6 +95,17 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:mar
 
 `frontend` サービスは `./frontend` しかマウントしないため、`docs/manual/` へは書き出せません。必ず `guide` サービスで実行してください。
 
+### 動画だけ録り直す
+
+```bash
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video -- --only <id>"
+```
+
+`<id>` は `content.ts` の `video.id`（`start-and-move`、`drop-piece`、`promotion-choice`）です。
+定義のハッシュと、手順ごとのキーフレーム（`frontend/scripts/guide/keyframes/<id>/`）が前回と同じなら、動画は書き換わらず `同じ <id>` と出ます。
+カーソルの見た目や FFmpeg の設定を変えたときは、`video-manifest.ts` の `RECORDER_VERSION` を上げると、全動画が撮り直されます。
+新しい動画は、画像と同じ理由で、手元で録画した版をコミットします（ガイドの E2E が動画の読み込みを確かめるため）。
+
 ### 画像が「同じ」と判定されて更新されないとき
 
 違う画素が 300 個以下（`compare.ts` の `NOISE_PIXELS`）の変化は、描画の揺れとみなして前の画像を残します。ごく小さな見た目の変更（細いアイコンの差し替えなど）は、これに当たることがあります。
@@ -117,9 +128,9 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 `Update Guide` の流れ:
 
 1. PR ブランチを取得し、`VITE_GUIDE_SCENARIOS=true` でビルドします。
-2. プレビューサーバーを起動し、`npm run guide` で全画像を撮影して Markdown を生成します。
+2. プレビューサーバーを起動し、`npm run guide` で全画像を撮影し、動画を録画して、Markdown を生成します。FFmpeg は apt で入れます（`.deb` はキャッシュされ、導入の秒数がログに出ます）。
 3. 画像ごとに前の版と比べます。ほぼ同じならログに `同じ <id>` と出て差し替えません。違えば `更新 <id>` と出て置き換えます。
-4. `frontend/public/guide/images` か `docs/manual` に差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットを更新 [skip ci]` というコミットを PR ブランチに push します。差分がなければ何もしません。
+4. `frontend/public/guide/images`、`frontend/public/guide/videos`、`frontend/scripts/guide/keyframes`、`docs/manual` のどれかに差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]` というコミットを PR ブランチに push します。差分がなければ何もしません。
 
 知っておくこと:
 

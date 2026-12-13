@@ -11,6 +11,13 @@ const guide: Guide = {
       id: 'first',
       title: '最初の章',
       intro: '章の説明',
+      video: {
+        id: 'v',
+        title: '動画の題',
+        scenario: 'playing',
+        poster: 'a',
+        chapters: [{ title: '章', steps: [{ action: { type: 'wait', seconds: 1 } }] }]
+      },
       steps: [
         {
           title: '手順 A',
@@ -33,7 +40,7 @@ const guide: Guide = {
 
 describe('renderGuideMarkdown', () => {
   it('見出し・目次・本文・画像・凡例を出す', () => {
-    expect(renderGuideMarkdown(guide, 'images')).toBe(
+    expect(renderGuideMarkdown(guide, 'images', 'videos')).toBe(
       [
         '# 題名',
         'はじめに',
@@ -42,6 +49,7 @@ describe('renderGuideMarkdown', () => {
         '<a id="first"></a>',
         '## 最初の章',
         '章の説明',
+        '[![▶ 動画で見る: 動画の題](images/a.png)](videos/v.mp4)\n▶ [動画で見る: 動画の題（MP4）](videos/v.mp4)',
         '### 手順 A',
         '段落 1',
         '段落 2',
@@ -54,8 +62,19 @@ describe('renderGuideMarkdown', () => {
   })
 
   it('すべての shot の画像を指定した場所で参照する', () => {
-    const markdown = renderGuideMarkdown(GUIDE, './images')
+    const markdown = renderGuideMarkdown(GUIDE, './images', './videos')
     const shots = GUIDE.sections.flatMap((s) => s.steps).flatMap((s) => (s.shot ? [s.shot] : []))
     for (const shot of shots) expect(markdown).toContain(`(./images/${shot.id}.png)`)
+  })
+
+  it('すべての動画を、サムネイルと MP4 へのリンクで参照する', () => {
+    const markdown = renderGuideMarkdown(GUIDE, './images', './videos')
+    for (const { video } of GUIDE.sections) {
+      if (!video) continue
+      expect(markdown).toContain(
+        `[![▶ 動画で見る: ${video.title}](./images/${video.poster}.png)](./videos/${video.id}.mp4)`
+      )
+      expect(markdown).toContain(`▶ [動画で見る: ${video.title}（MP4）](./videos/${video.id}.mp4)`)
+    }
   })
 })

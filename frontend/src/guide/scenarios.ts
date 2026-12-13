@@ -64,6 +64,9 @@ const opening = (): GameState => after('7776', '3334')
 const selectBishop = (): GameState =>
   gameReducer(opening(), { type: 'SELECT_SQUARE', square: square('88') })
 
+/** ▲７六歩 △３四歩 ▲２二角成 △同銀 まで。先手の駒台に角がある */
+const dropReady = (): GameState => after('7776', '3334', '8822+', '3122')
+
 const scene = (game: GameState): { game: GameState; history: GameRecord[] } => ({
   game,
   history: []
@@ -112,13 +115,9 @@ export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: G
   start: () => scene(createInitialGameState()),
   playing: () => scene(opening()),
   'select-piece': () => scene(selectBishop()),
-  drop: () =>
-    scene(
-      gameReducer(after('7776', '3334', '8822+', '3122'), {
-        type: 'SELECT_HAND',
-        pieceType: 'bishop'
-      })
-    ),
+  // 先手の駒台に角がある局面（まだ選んでいない）
+  'drop-ready': () => scene(dropReady()),
+  drop: () => scene(gameReducer(dropReady(), { type: 'SELECT_HAND', pieceType: 'bishop' })),
   check: () => scene(after('7776', '3334', '8822+', '3122', '3948', 'bishop*95')),
   promotion: () =>
     scene(gameReducer(selectBishop(), { type: 'SELECT_SQUARE', square: square('22') })),

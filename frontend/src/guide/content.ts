@@ -20,6 +20,32 @@ export const GUIDE: Guide = {
     {
       id: 'start',
       title: '対局を始める',
+      video: {
+        id: 'start-and-move',
+        title: '対局の始め方と駒の動かし方',
+        scenario: 'start',
+        poster: 'start-dialog',
+        chapters: [
+          {
+            title: '対局を始める',
+            steps: [
+              {
+                action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
+                pauseAfter: 1.5
+              }
+            ]
+          },
+          {
+            title: '駒を動かす',
+            steps: [
+              { action: { type: 'click', target: css('[aria-label^="７七 "]') } },
+              { action: { type: 'click', target: css('[aria-label="７六"]') } },
+              { action: { type: 'click', target: css('[aria-label^="３三 "]') } },
+              { action: { type: 'click', target: css('[aria-label="３四"]') } }
+            ]
+          }
+        ]
+      },
       steps: [
         {
           title: '開始ダイアログから始める',
@@ -97,6 +123,26 @@ export const GUIDE: Guide = {
     {
       id: 'drop',
       title: '持ち駒を打つ',
+      video: {
+        id: 'drop-piece',
+        title: '持ち駒の打ち方',
+        scenario: 'drop-ready',
+        poster: 'drop-select',
+        chapters: [
+          {
+            title: '持ち駒を打つ',
+            steps: [
+              {
+                action: {
+                  type: 'click',
+                  target: css('[aria-label="先手の持ち駒"] [aria-label="角 1枚"]')
+                }
+              },
+              { action: { type: 'click', target: css('[aria-label="５五"]') } }
+            ]
+          }
+        ]
+      },
       steps: [
         {
           title: '駒台の駒を選んで打つ',
@@ -119,6 +165,24 @@ export const GUIDE: Guide = {
     {
       id: 'promotion',
       title: '成る',
+      video: {
+        id: 'promotion-choice',
+        title: '成るかどうかの選び方',
+        scenario: 'select-piece',
+        poster: 'promotion-dialog',
+        chapters: [
+          {
+            title: '成るかどうかを選ぶ',
+            steps: [
+              {
+                action: { type: 'click', target: css('[aria-label^="２二 "]') },
+                pauseAfter: 2
+              },
+              { action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') } }
+            ]
+          }
+        ]
+      },
       steps: [
         {
           title: '成るかどうかを選ぶ',

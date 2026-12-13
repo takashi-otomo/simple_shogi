@@ -17,6 +17,9 @@
 
 ## 対局を始める
 
+[![▶ 動画で見る: 対局の始め方と駒の動かし方](../../frontend/public/guide/images/start-dialog.png)](../../frontend/public/guide/videos/start-and-move.mp4)
+▶ [動画で見る: 対局の始め方と駒の動かし方（MP4）](../../frontend/public/guide/videos/start-and-move.mp4)
+
 ### 開始ダイアログから始める
 
 アプリを開くと「対局を始めますか？」と表示されます。「対局を始める」を押すと時計が動き出し、手前側の先手から指します。Enter キーでも始められます。
@@ -67,6 +70,9 @@
 
 ## 持ち駒を打つ
 
+[![▶ 動画で見る: 持ち駒の打ち方](../../frontend/public/guide/images/drop-select.png)](../../frontend/public/guide/videos/drop-piece.mp4)
+▶ [動画で見る: 持ち駒の打ち方（MP4）](../../frontend/public/guide/videos/drop-piece.mp4)
+
 ### 駒台の駒を選んで打つ
 
 取った駒は自分の駒台に並びます。手番のときに駒台の駒を押すと打てるマスに点が表示されるので、そのマスを押して打ちます。
@@ -81,6 +87,9 @@
 <a id="promotion"></a>
 
 ## 成る
+
+[![▶ 動画で見る: 成るかどうかの選び方](../../frontend/public/guide/images/promotion-dialog.png)](../../frontend/public/guide/videos/promotion-choice.mp4)
+▶ [動画で見る: 成るかどうかの選び方（MP4）](../../frontend/public/guide/videos/promotion-choice.mp4)
 
 ### 成るかどうかを選ぶ
 

@@ -9,9 +9,11 @@ import { renderGuideMarkdown } from '../../src/guide/markdown'
 
 /** docs/manual から見た画像の相対パス */
 const IMAGE_BASE = '../../frontend/public/guide/images'
+/** docs/manual から見た動画の相対パス */
+const VIDEO_BASE = '../../frontend/public/guide/videos'
 const OUT_DIR = new URL('../../../docs/manual/', import.meta.url)
 const OUT_FILE = new URL('README.md', OUT_DIR)
 
 await mkdir(OUT_DIR, { recursive: true })
-await writeFile(OUT_FILE, renderGuideMarkdown(GUIDE, IMAGE_BASE), 'utf8')
+await writeFile(OUT_FILE, renderGuideMarkdown(GUIDE, IMAGE_BASE, VIDEO_BASE), 'utf8')
 console.log(`生成: ${fileURLToPath(OUT_FILE)}`)

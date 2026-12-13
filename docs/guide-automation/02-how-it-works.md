@@ -312,6 +312,19 @@ shot.highlights.map((h) => `- ${circledNumber(h.label)} ${h.caption}`).join('\n'
 
 Esc キーは、背後の画面にある「駒の選択解除」と競合します。そこで、ダイアログを包む `div` の `onKeyDown` で伝播を止めて閉じます。フォーカスがその外にある場合に備え、`App.tsx` 側も `[role="dialog"]` があるときは選択を解除しません。
 
+### 操作動画（`scripts/guide/capture-video.ts`）
+
+動画のあるセクション（`GuideSection.video`）では、見出しの直後に `<figure class="guide__video"><video controls preload="none" src="/guide/videos/<id>.mp4" poster="/guide/images/<poster>.png" aria-label="<題名>">` を置きます。`docs/manual/README.md` では、サムネイル画像から MP4 へのリンクにします。
+
+録画の流れ:
+
+1. `?scenario=<名前>` で開き、`recordVideo`（1280×800）で録画する。仮想カーソルと波紋を重ね、手順ごとにキーフレームを撮る。
+2. 録画の先頭の目印（画面全体が一瞬緑）より前を切り落とし、FFmpeg で H.264（CRF 28）の MP4 に変換する。
+3. `ffprobe` で大きさと長さ（3〜40 秒）を検査する。
+4. 定義のハッシュと前回のキーフレームを比べ、同じなら動画を書き換えない（動画はバイト列が毎回変わるため、出力の比較では判定できない。[05 の 20](05-pitfalls.md#p20)）。
+
+`npm run guide` は、撮影 → 録画 → Markdown の順に実行します。1 本だけなら `npm run guide:video -- --only <id>` です。
+
 ## 8. テスト
 
 ### Vitest（`npm run test`）
@@ -338,6 +351,7 @@ for (const { target } of shot.highlights) {
 
 - 開閉：「閉じる」や Esc で閉じても駒の選択が残る。開き直すと先頭から表示する
 - 目次と画像：目次が全章そろい、押すとその章へスクロールする。画像の枚数が `GUIDE` と一致し、すべて読み込まれ、代替テキストがある
+- 操作動画：「遊び方」に 3 本あり、アクセシブル名・`src`・`poster` が決まっている。各動画は `load()` でメタデータが読み込まれ、長さが 3〜40 秒
 - シナリオ：全シナリオがエラーなく開き、意図した画面になる。不明な名前では通常の画面になる
 
 画像の読み込みを確かめるため、`shot` を追加した PR には、手元で撮った新しい画像もコミットします。ないと、PR を作った直後の CI が失敗します。
@@ -388,20 +402,22 @@ permissions:
 
 1. PR のブランチを checkout する（`ref: ${{ env.TARGET_BRANCH }}`）
 2. Node.js 26.15.0 を用意する
-3. `npm ci` と `npx playwright install --with-deps chromium`
-4. `VITE_GUIDE_SCENARIOS: 'true'` で `npm run build`
-5. `vite preview` を起動し、応答を最大 60 回（1 秒間隔）確かめてから `npm run guide`
-6. 差分があればコミットして push する
+3. apt のキャッシュを設定し、`actions/cache`（キー `guide-ffmpeg-<ImageOS>-<ImageVersion>`）でブラウザと `.deb` を復元する
+4. `npm ci` と `npx playwright install --with-deps chromium`
+5. FFmpeg を apt で導入する（かかった秒数をログに出す）
+6. `VITE_GUIDE_SCENARIOS: 'true'` で `npm run build`
+7. `vite preview` を起動し、応答を最大 60 回（1 秒間隔）確かめてから `npm run guide`（撮影 → 録画 → Markdown）
+8. 差分があればコミットして push する
 
-撮影が 1 枚でも失敗すると手順 5 が失敗し、コミットはされません。
+ジョブには `timeout-minutes: 20` があります。撮影や録画が 1 件でも失敗すると手順 7 が失敗し、コミットはされません。
 
 ```bash
-git add frontend/public/guide/images docs/manual
+git add frontend/public/guide/images frontend/public/guide/videos frontend/scripts/guide/keyframes docs/manual
 if git diff --cached --quiet; then
   echo "ガイドに差分はありませんでした。"
 else
   # [skip ci]: このコミットで CI や Update Guide を再び起動しない
-  git commit -m "docs: 遊び方ガイドのスクリーンショットを更新 [skip ci]"
+  git commit -m "docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]"
   git push origin "HEAD:${TARGET_BRANCH}"
 fi
 ```

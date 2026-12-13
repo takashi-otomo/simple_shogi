@@ -1,4 +1,4 @@
-import type { Guide, GuideStep } from './types'
+import type { Guide, GuideStep, GuideVideo } from './types'
 
 /** 1 → ①（20 まで） */
 export function circledNumber(n: number): string {
@@ -16,8 +16,22 @@ function stepBlocks({ title, body, shot }: GuideStep, imageBase: string): string
   return blocks
 }
 
-/** ガイドを Markdown にする。画像は imageBase/<shot の id>.png を参照する */
-export function renderGuideMarkdown(guide: Guide, imageBase: string): string {
+/** サムネイル付きのリンクと文字のリンク（GitHub は MP4 を埋め込み再生しないため） */
+function videoBlocks(video: GuideVideo, imageBase: string, videoBase: string): string[] {
+  const url = `${videoBase}/${video.id}.mp4`
+  return [
+    [
+      `[![▶ 動画で見る: ${video.title}](${imageBase}/${video.poster}.png)](${url})`,
+      `▶ [動画で見る: ${video.title}（MP4）](${url})`
+    ].join('\n')
+  ]
+}
+
+/**
+ * ガイドを Markdown にする。画像は imageBase/<shot の id>.png、
+ * 動画は videoBase/<動画の id>.mp4 を参照する
+ */
+export function renderGuideMarkdown(guide: Guide, imageBase: string, videoBase: string): string {
   const blocks = [
     `# ${guide.title}`,
     guide.intro,
@@ -28,6 +42,7 @@ export function renderGuideMarkdown(guide: Guide, imageBase: string): string {
       `<a id="${section.id}"></a>`,
       `## ${section.title}`,
       ...(section.intro ? [section.intro] : []),
+      ...(section.video ? videoBlocks(section.video, imageBase, videoBase) : []),
       ...section.steps.flatMap((step) => stepBlocks(step, imageBase))
     ])
   ]

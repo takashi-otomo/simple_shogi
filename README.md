@@ -76,6 +76,7 @@ frontend/src/
 
 frontend/scripts/guide/     # Playwright による撮影（highlight.ts / capture.ts）と Markdown 出力
 frontend/public/guide/images/  # 注釈付きスクリーンショット（自動生成）
+frontend/public/guide/videos/  # 操作動画（自動生成）
 docs/manual/                # 遊び方マニュアル（自動生成）
 docs/guide-automation/      # ガイド自動生成の仕組みの解説（構成・導入手順・運用・ハマりどころ）
 ```
@@ -136,6 +137,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 - 撮影したい状態は `http://localhost:8080/?scenario=<名前>` で再現します（`src/guide/scenarios.ts`。開発サーバーか `VITE_GUIDE_SCENARIOS=true` のビルドでだけ有効）。
 - PR で画面のコードが変わると、GitHub Actions（`.github/workflows/update-guide.yml`）が撮り直して PR ブランチにコミットします。
 - Claude Code では Skill `generate-manual` が、画面の変更に合わせて内容定義の更新から撮影までを行います。
+- 操作動画（3 本）も同じ定義から録画します（`npm run guide:video`。FFmpeg が要るので `guide` サービスで実行）。動画はアプリの「遊び方」で再生でき、[docs/manual/README.md](docs/manual/README.md) ではサムネイル画像から MP4 へリンクします。
 - 仕組み・導入手順・ハマりどころ・向き不向きは [docs/guide-automation/](docs/guide-automation/README.md) にまとめています。
 
 ## 🧪 テスト・品質管理
@@ -146,7 +148,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
   - `history.spec.ts` 対局履歴（保存と再読み込み・統計・削除・ページ送り・旧版の引き継ぎ・壊れたデータ）
-  - `guide.spec.ts` 遊び方ガイド（開閉・目次・画像・全シナリオ）
+  - `guide.spec.ts` 遊び方ガイド（開閉・目次・画像・操作動画・全シナリオ）
   - `layout.spec.ts` 表示（幅 390〜1920 で横スクロールと盤の重なりがないこと、盤の中央配置、ダークモード、コンソールエラー・失敗したリクエストがないこと、キーボード操作、アクセシビリティ）
   - CI（`.github/workflows/ci.yml`）では、ブラウザ 3 種 × 3 分割の 9 ジョブ（`e2e-shard`）で並列に実行し、`e2e` ジョブで結果をまとめる
   - ブラウザ本体と、ブラウザに必要な OS パッケージ（apt の .deb）は `actions/cache` でキャッシュする。Ubuntu のミラーが遅いと、このダウンロードだけで 10 分以上かかることがあるため

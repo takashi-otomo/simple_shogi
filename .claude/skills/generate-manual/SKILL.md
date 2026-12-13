@@ -2,7 +2,7 @@
 name: generate-manual
 description: >
   このリポジトリの将棋アプリの遊び方ガイド（アプリ内の「遊び方」ダイアログ、docs/manual/README.md、
-  赤枠と丸数字の付いたスクリーンショット）を画面の実装に合わせて更新する。
+  赤枠と丸数字の付いたスクリーンショット、操作動画）を画面の実装に合わせて更新する。
   「マニュアルを更新」「遊び方ガイドを直して」「操作手順書やスクリーンショットを作り直して」と
   依頼されたときや、画面の文言・配置・操作を変更したあとに使う。
 ---
@@ -35,17 +35,25 @@ description: >
    - `highlights` の `label` は 1 から順に振り、`caption` と画像の番号を対応させる。1 枚あたり 1〜3 個が目安。
    - 注釈の対象は `{ role, name }` を優先し、指定できないときだけ `{ css }` を使う。
    - `shot.id` は画像のファイル名になる。重複させない。
+   - 操作動画を付けるセクションには `video`（`GuideVideo`）を足す。`id`（ファイル名になる。重複させない）、
+     `title`（動画のアクセシブル名）、`scenario`（録画を始める状態）、`poster`（サムネイルにする画像の `shot.id`）、
+     `chapters`（章。題名と操作の並び）を書く。操作の対象は `shot` と同じ `{ role, name }` を優先する。
+     ダイアログと背後で同じ名前のボタンがあるときは、ダイアログの中に絞る（絞らないと背後のボタンを押そうとして止まる）。
+   - 動画は 1 本 3〜40 秒に収まるようにする。
 3. 撮影したい状態がなければ、`frontend/src/guide/scenarios.ts` にシナリオを追加し、
    `types.ts` の `ScenarioName` にも名前を足す。実際に指せる手順で到達できる局面にする。
 4. 不要になった画像は `git rm frontend/public/guide/images/<id>.png` で削除する（撮影では消えない）。
    ただの `rm` で消すと、手順 6 の `git checkout --` で復活してしまう。
-5. 撮影と Markdown の生成を実行する（リポジトリ直下）。
+5. 撮影・録画・Markdown の生成を実行する（リポジトリ直下）。
 
    ```bash
    docker-compose up -d
    docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
    ```
 
+   動画だけなら `npm run guide:video`（1 本だけなら `-- --only <id>`）。
+   録画の見た目や変換の設定（カーソル、FFmpeg の引数など）を変えたときは、
+   `frontend/scripts/guide/video-manifest.ts` の `RECORDER_VERSION` を上げる（上げないと撮り直されない）。
    1 枚だけ撮り直す場合は `npm run guide:capture -- --only <id>`、文章だけ直した場合は
    `npm run guide:markdown` を、同じ `guide` サービスで実行します。
    frontend サービスは `./frontend` しかマウントしないため、`docs/manual/` へは書き出せません。
@@ -55,9 +63,11 @@ description: >
    | 画像 | 扱い |
    |---|---|
    | 新しく足した画像（`git status` で `??` と出るもの） | 手元で撮ったものをコミットする |
+   | 新しく足した動画（`frontend/public/guide/videos/<id>.mp4`）と、そのキーフレーム（`frontend/scripts/guide/keyframes/<id>/`） | 手元で録画したものをコミットする |
    | 既存の画像の差し替え・`docs/manual/README.md` | コミットしない（`git checkout -- frontend/public/guide/images docs/manual` で戻す） |
 
    新しい画像がないと、PR を作った直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。
+   動画も同じで、新しい動画がないと E2E（動画が読み込めて 3〜40 秒か）が失敗します。
    さらに `Update Guide` のコミットには `[skip ci]` が付くため、画像がそろった状態で CI が動き直すこともありません。
    既存の画像は、手元と CI で文字の描画がわずかに違うため、CI の `Update Guide` に撮り直しを任せます。
    新しく足した画像も、CI の環境で撮った版との差が大きければ、`Update Guide` が差し替えます。
@@ -76,5 +86,8 @@ description: >
 - [ ] 説明の文言と画像内の文言が一致している
 - [ ] `docs/manual/README.md` の画像がすべて表示できる（`docs/manual/README.md` は手で編集しない）
 - [ ] アプリの「遊び方」ダイアログで画像が表示される
+- [ ] 動画を再生し（またはキーフレームを開き）、カーソルと波紋が操作の目標に重なっている
+- [ ] 動画の長さが 3〜40 秒、大きさが 1280×800 で、ログに `失敗` が出ていない
+- [ ] アプリの「遊び方」ダイアログで動画が再生できる
 
 仕組みの詳細は `frontend/scripts/guide/README.md` を参照してください。

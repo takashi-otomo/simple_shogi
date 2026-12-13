@@ -25,6 +25,42 @@ describe('GUIDE', () => {
     }
   })
 
+  describe('動画', () => {
+    const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))
+
+    it('3 本あり、セクション start・drop・promotion にある', () => {
+      expect(GUIDE.sections.filter((s) => s.video).map((s) => [s.id, s.video!.id])).toEqual([
+        ['start', 'start-and-move'],
+        ['drop', 'drop-piece'],
+        ['promotion', 'promotion-choice']
+      ])
+    })
+
+    it('動画の id は一意で、shot の id とも重ならない', () => {
+      const ids = videos.map((v) => v.id)
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const shot of shots) expect(ids).not.toContain(shot.id)
+    })
+
+    it.each(videos.map((v) => [v.id, v] as const))(
+      '%s: scenario と poster が存在し、チャプターと操作がある',
+      (_, video) => {
+        expect(Object.keys(SCENARIOS)).toContain(video.scenario)
+        expect(shots.map((s) => s.id)).toContain(video.poster)
+        expect(video.title.trim()).not.toBe('')
+        expect(video.chapters.length).toBeGreaterThan(0)
+        for (const chapter of video.chapters) {
+          expect(chapter.title.trim()).not.toBe('')
+          expect(chapter.steps.length).toBeGreaterThan(0)
+          for (const step of chapter.steps) {
+            if (step.action.type === 'wait') expect(step.action.seconds).toBeGreaterThan(0)
+            if (step.pauseAfter !== undefined) expect(step.pauseAfter).toBeGreaterThan(0)
+          }
+        }
+      }
+    )
+  })
+
   it('すべての shot の scenario が SCENARIOS にある', () => {
     for (const shot of shots) expect(Object.keys(SCENARIOS)).toContain(shot.scenario)
   })

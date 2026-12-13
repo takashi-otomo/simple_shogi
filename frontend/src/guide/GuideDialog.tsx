@@ -2,7 +2,12 @@ import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
 import { circledNumber } from './markdown'
-import { GUIDE_IMAGE_URL_BASE, type GuideShot } from './types'
+import {
+  GUIDE_IMAGE_URL_BASE,
+  GUIDE_VIDEO_URL_BASE,
+  type GuideShot,
+  type GuideVideo
+} from './types'
 import './GuideDialog.css'
 
 export interface GuideDialogProps {
@@ -28,6 +33,23 @@ function Shot({ shot }: { shot: GuideShot }) {
           ))}
         </ul>
       </figcaption>
+    </figure>
+  )
+}
+
+function Video({ video }: { video: GuideVideo }) {
+  return (
+    <figure className="guide__video">
+      <video
+        className="guide__video-player"
+        controls
+        preload="none"
+        playsInline
+        src={`${GUIDE_VIDEO_URL_BASE}/${video.id}.mp4`}
+        poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
+        aria-label={video.title}
+      />
+      <figcaption>{`▶ 動画: ${video.title}`}</figcaption>
     </figure>
   )
 }
@@ -69,6 +91,7 @@ export function GuideDialog({ open, onClose }: GuideDialogProps) {
               <section key={section.id} id={sectionId(section.id)} className="guide__section">
                 <h3 className="guide__section-title">{section.title}</h3>
                 {section.intro && <p>{section.intro}</p>}
+                {section.video && <Video video={section.video} />}
                 {section.steps.map((step) => (
                   <div key={step.title} className="guide__step">
                     <h4>{step.title}</h4>

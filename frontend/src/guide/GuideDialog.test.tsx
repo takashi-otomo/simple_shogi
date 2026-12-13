@@ -41,6 +41,21 @@ describe('GuideDialog', () => {
     expect(screen.getByText(/^① 対局を始める$/)).toBeInTheDocument()
   })
 
+  it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))
+    expect(videos).toHaveLength(3)
+    for (const video of videos) {
+      const element = screen.getByLabelText(video.title)
+      expect(element.tagName).toBe('VIDEO')
+      expect(element).toHaveAttribute('src', `/guide/videos/${video.id}.mp4`)
+      expect(element).toHaveAttribute('poster', `/guide/images/${video.poster}.png`)
+      expect(element).toHaveAttribute('controls')
+      expect(element).toHaveAttribute('preload', 'none')
+      expect(element.closest('figure')).toHaveTextContent(`▶ 動画: ${video.title}`)
+    }
+  })
+
   it('「閉じる」で onClose を呼ぶ', async () => {
     const onClose = vi.fn()
     render(<GuideDialog open onClose={onClose} />)
