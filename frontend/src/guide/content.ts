@@ -16,6 +16,18 @@ export const GUIDE: Guide = {
   title: 'シンプル将棋の遊び方',
   intro:
     'シンプル将棋は、1 台の画面で先手と後手が交代しながら指す将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。',
+  // 2026-12-13 の試聴で決定（docs/guide-video/05-phase0-findings.md の「話者の試聴」）
+  voice: {
+    engine: 'voicevox',
+    styleId: 14,
+    speakerName: '冥鳴ひまり',
+    styleName: 'ノーマル',
+    speedScale: 1.0,
+    intonationScale: 1.3,
+    pitchScale: 0,
+    volumeScale: 1.0,
+    sfxVolume: 0.35
+  },
   sections: [
     {
       id: 'start',

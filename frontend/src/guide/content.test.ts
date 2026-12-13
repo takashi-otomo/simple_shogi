@@ -29,6 +29,28 @@ describe('GUIDE', () => {
     }
   })
 
+  describe('音声', () => {
+    const { voice } = GUIDE
+
+    it('VOICEVOX の話者が決まっている', () => {
+      expect(voice.engine).toBe('voicevox')
+      expect(voice.speakerName).not.toBe('')
+    })
+
+    it('速さ・抑揚・音量が範囲内', () => {
+      expect(voice.speedScale).toBeGreaterThanOrEqual(0.5)
+      expect(voice.speedScale).toBeLessThanOrEqual(2)
+      expect(voice.intonationScale).toBeGreaterThanOrEqual(0)
+      expect(voice.intonationScale).toBeLessThanOrEqual(2)
+      expect(voice.volumeScale).toBeGreaterThan(0)
+    })
+
+    it('効果音の音量は 0 より大きく、読み上げより小さい（1 未満）', () => {
+      expect(voice.sfxVolume).toBeGreaterThan(0)
+      expect(voice.sfxVolume).toBeLessThan(1)
+    })
+  })
+
   describe('動画', () => {
     const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))
 

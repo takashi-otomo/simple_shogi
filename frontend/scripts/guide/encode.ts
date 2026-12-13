@@ -3,6 +3,8 @@ import { execFile } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { GUIDE_VIDEO_SIZE } from '../../src/guide/types'
+import type { SfxKind } from './sfx'
+import type { TimelineStep } from './video-manifest'
 
 const execFileAsync = promisify(execFile)
 
@@ -12,6 +14,10 @@ const FFMPEG_MISSING =
 export const MIN_SECONDS = 3
 export const MAX_SECONDS = 40
 export const MAX_BYTES = 2_000_000
+/** 目標のラウドネス（LUFS）と、許す幅 */
+export const TARGET_LUFS = -16
+export const LUFS_TOLERANCE = 1.5
+const LOUDNORM = `loudnorm=I=${TARGET_LUFS}:TP=-1.5:LRA=11`
 
 export interface VideoProbe {
   width: number
@@ -21,20 +27,29 @@ export interface VideoProbe {
   durationSeconds: number
   sizeBytes: number
   chapters: number
+  /** 音声のコーデック。音声がなければ空 */
+  audioCodec: string
+  /** 統合ラウドネス（LUFS）。測っていなければ null */
+  loudnessLufs: number | null
 }
 
 export function buildEncodeArgs({
   input,
   output,
   startSeconds,
-  metadata
+  metadata,
+  audio
 }: {
   input: string
   output: string
   startSeconds: number
   /** チャプターを書いた FFMETADATA ファイルのパス */
   metadata?: string
+  /** 動画の先頭に合わせて作った音声（WAV）。入力の順は 動画・音声・metadata */
+  audio?: string
 }): string[] {
+  const audioIndex = 1
+  const metadataIndex = audio ? 2 : 1
   return [
     '-y',
     '-v',
@@ -43,10 +58,14 @@ export function buildEncodeArgs({
     startSeconds.toFixed(3),
     '-i',
     input,
+    ...(audio ? ['-i', audio] : []),
+    ...(metadata ? ['-i', metadata] : []),
+    ...(audio || metadata ? ['-map', '0:v'] : []),
+    ...(audio ? ['-map', `${audioIndex}:a`] : []),
     ...(metadata
-      ? ['-i', metadata, '-map', '0:v', '-map_metadata', '1', '-map_chapters', '1']
+      ? ['-map_metadata', String(metadataIndex), '-map_chapters', String(metadataIndex)]
       : []),
-    '-an',
+    ...(audio ? ['-c:a', 'aac', '-b:a', '96k', '-ar', '48000', '-ac', '1'] : ['-an']),
     '-c:v',
     'libx264',
     '-preset',
@@ -61,21 +80,181 @@ export function buildEncodeArgs({
   ]
 }
 
+export interface MixInput {
+  path: string
+  delayMs: number
+  volume: number
+}
+
+/** タイムラインから、混ぜる音（読み上げと効果音）の一覧を作る */
+export function buildMixInputs(
+  steps: TimelineStep[],
+  options: {
+    voicePath: (chapter: number, index: number) => string
+    sfxPaths: Record<SfxKind, string>
+    sfxVolume: number
+  }
+): MixInput[] {
+  return steps.flatMap((step) => [
+    ...(step.voice
+      ? [
+          {
+            path: options.voicePath(step.chapter, step.index),
+            delayMs: step.voice.startMs,
+            volume: 1
+          }
+        ]
+      : []),
+    ...(step.sfx && step.sfxMs !== undefined
+      ? [{ path: options.sfxPaths[step.sfx], delayMs: step.sfxMs, volume: options.sfxVolume }]
+      : [])
+  ])
+}
+
+/** 音を adelay で置いて amix（normalize=0）で混ぜ、動画の長さに合わせた 48kHz モノラルの WAV にする */
+export function buildMixArgs({
+  inputs,
+  durationSeconds,
+  output
+}: {
+  inputs: MixInput[]
+  durationSeconds: number
+  output: string
+}): string[] {
+  if (inputs.length === 0) throw new Error('混ぜる音の入力がありません')
+  const chains = inputs.map(
+    (input, n) =>
+      `[${n}:a]aresample=48000,aformat=channel_layouts=mono,` +
+      `adelay=${Math.round(input.delayMs)}:all=1,volume=${input.volume}[a${n}]`
+  )
+  const labels = inputs.map((_, n) => `[a${n}]`).join('')
+  const graph = `${chains.join(';')};${labels}amix=inputs=${inputs.length}:normalize=0:duration=longest,apad[mix]`
+  return [
+    '-y',
+    '-v',
+    'error',
+    ...inputs.flatMap((input) => ['-i', input.path]),
+    '-filter_complex',
+    graph,
+    '-map',
+    '[mix]',
+    '-t',
+    durationSeconds.toFixed(3),
+    '-ar',
+    '48000',
+    '-ac',
+    '1',
+    '-c:a',
+    'pcm_f32le',
+    output
+  ]
+}
+
+export interface LoudnormMeasurement {
+  input_i: string
+  input_tp: string
+  input_lra: string
+  input_thresh: string
+  target_offset: string
+}
+
+/** 1 回目: loudnorm で音を測る（結果は標準エラーに JSON で出る） */
+export function buildLoudnormMeasureArgs(input: string): string[] {
+  return [
+    '-hide_banner',
+    '-nostats',
+    '-i',
+    input,
+    '-vn',
+    '-af',
+    `${LOUDNORM}:print_format=json`,
+    '-f',
+    'null',
+    '-'
+  ]
+}
+
+/** 2 回目: 1 回目の測定値を渡して、線形に -16 LUFS へそろえる */
+export function buildLoudnormApplyArgs(
+  input: string,
+  output: string,
+  measured: LoudnormMeasurement
+): string[] {
+  return [
+    '-y',
+    '-v',
+    'error',
+    '-i',
+    input,
+    '-af',
+    `${LOUDNORM}:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}` +
+      `:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}` +
+      `:offset=${measured.target_offset}:linear=true`,
+    '-ar',
+    '48000',
+    '-ac',
+    '1',
+    '-c:a',
+    'pcm_s16le',
+    output
+  ]
+}
+
+/** FFmpeg の出力から、loudnorm が出した最後の JSON を取り出す */
+export function parseLoudnormJson(output: string): LoudnormMeasurement {
+  const matches = output.match(/\{[^{}]*\}/g)
+  const text = matches?.at(-1)
+  if (!text) throw new Error('ラウドネスの測定結果（JSON）が見つかりません')
+  const json = JSON.parse(text) as Partial<LoudnormMeasurement>
+  const keys = ['input_i', 'input_tp', 'input_lra', 'input_thresh', 'target_offset'] as const
+  for (const key of keys) {
+    if (json[key] === undefined) throw new Error(`ラウドネスの測定結果に ${key} がありません`)
+  }
+  if (!Number.isFinite(Number(json.input_i))) {
+    throw new Error('音が無音のため、ラウドネスを測れません')
+  }
+  return json as LoudnormMeasurement
+}
+
 const isMissing = (error: unknown) =>
   typeof error === 'object' && error !== null && (error as { code?: unknown }).code === 'ENOENT'
 
-export async function encodeVideo(args: {
-  input: string
-  output: string
-  startSeconds: number
-  metadata?: string
-}): Promise<void> {
+async function runFfmpeg(args: string[]): Promise<{ stdout: string; stderr: string }> {
   try {
-    await execFileAsync('ffmpeg', buildEncodeArgs(args))
+    return await execFileAsync('ffmpeg', args, { maxBuffer: 64 * 1024 * 1024 })
   } catch (error) {
     if (isMissing(error)) throw new Error(FFMPEG_MISSING, { cause: error })
     throw error
   }
+}
+
+export async function encodeVideo(args: Parameters<typeof buildEncodeArgs>[0]): Promise<void> {
+  await runFfmpeg(buildEncodeArgs(args))
+}
+
+/** 音を混ぜ、2 パスの loudnorm で -16 LUFS にそろえた WAV を作る（途中の WAV は mixPath に置く） */
+export async function mixAndNormalize(args: {
+  inputs: MixInput[]
+  durationSeconds: number
+  mixPath: string
+  output: string
+}): Promise<void> {
+  await runFfmpeg(
+    buildMixArgs({
+      inputs: args.inputs,
+      durationSeconds: args.durationSeconds,
+      output: args.mixPath
+    })
+  )
+  const { stderr } = await runFfmpeg(buildLoudnormMeasureArgs(args.mixPath))
+  const measured = parseLoudnormJson(stderr)
+  await runFfmpeg(buildLoudnormApplyArgs(args.mixPath, args.output, measured))
+}
+
+/** 完成した動画（または音声）の統合ラウドネス（LUFS）を測る */
+export async function measureLoudness(path: string): Promise<number> {
+  const { stderr } = await runFfmpeg(buildLoudnormMeasureArgs(path))
+  return Number(parseLoudnormJson(stderr).input_i)
 }
 
 export async function probeVideo(path: string): Promise<VideoProbe> {
@@ -84,10 +263,8 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
     ;({ stdout } = await execFileAsync('ffprobe', [
       '-v',
       'error',
-      '-select_streams',
-      'v:0',
       '-show_entries',
-      'stream=codec_name,width,height,pix_fmt:format=duration',
+      'stream=codec_type,codec_name,width,height,pix_fmt:format=duration',
       '-show_chapters',
       '-of',
       'json',
@@ -98,11 +275,18 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
     throw error
   }
   const info = JSON.parse(stdout) as {
-    streams?: { codec_name?: string; width?: number; height?: number; pix_fmt?: string }[]
+    streams?: {
+      codec_type?: string
+      codec_name?: string
+      width?: number
+      height?: number
+      pix_fmt?: string
+    }[]
     format?: { duration?: string }
     chapters?: unknown[]
   }
-  const stream = info.streams?.[0]
+  const stream = info.streams?.find((st) => st.codec_type === 'video')
+  const audio = info.streams?.find((st) => st.codec_type === 'audio')
   if (!stream) throw new Error(`${path} に映像がありません`)
   return {
     width: stream.width ?? 0,
@@ -111,7 +295,9 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
     pixFmt: stream.pix_fmt ?? '',
     durationSeconds: Number(info.format?.duration ?? 0),
     sizeBytes: (await stat(path)).size,
-    chapters: info.chapters?.length ?? 0
+    chapters: info.chapters?.length ?? 0,
+    audioCodec: audio?.codec_name ?? '',
+    loudnessLufs: null
   }
 }
 
@@ -133,6 +319,16 @@ export function checkVideoSpec(probe: VideoProbe, expected?: { chapters: number 
   }
   if (probe.sizeBytes > MAX_BYTES) {
     problems.push(`ファイルが ${MAX_BYTES} バイトを超えています（${probe.sizeBytes} バイト）`)
+  }
+  if (probe.audioCodec !== 'aac') {
+    problems.push(`音声が AAC ではありません（${probe.audioCodec || '音声なし'}）`)
+  }
+  if (probe.loudnessLufs === null || !Number.isFinite(probe.loudnessLufs)) {
+    problems.push('ラウドネスを測れていません')
+  } else if (Math.abs(probe.loudnessLufs - TARGET_LUFS) > LUFS_TOLERANCE) {
+    problems.push(
+      `ラウドネスが ${TARGET_LUFS}±${LUFS_TOLERANCE} LUFS の範囲外です（${probe.loudnessLufs.toFixed(1)} LUFS）`
+    )
   }
   if (expected && probe.chapters !== expected.chapters) {
     problems.push(`チャプターの数が ${expected.chapters} ではありません（${probe.chapters}）`)

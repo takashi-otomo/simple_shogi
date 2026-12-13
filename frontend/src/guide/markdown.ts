@@ -1,4 +1,4 @@
-import type { Guide, GuideStep, GuideVideo, GuideVideoTimeline } from './types'
+import { voiceCredit, type Guide, GuideStep, GuideVideo, GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
 /** 録画したときのチャプターの時刻（動画の id ごと） */
@@ -70,7 +70,8 @@ export function renderGuideMarkdown(
       ...(section.intro ? [section.intro] : []),
       ...(section.video ? videoBlocks(section.video, imageBase, videoBase, timeline) : []),
       ...section.steps.flatMap((step) => stepBlocks(step, imageBase))
-    ])
+    ]),
+    `音声: ${voiceCredit(guide.voice)}`
   ]
   return `${blocks.join('\n\n')}\n`
 }

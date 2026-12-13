@@ -4,12 +4,13 @@ import {
   GUIDE_VIDEO_SIZE,
   GUIDE_VIDEO_STEP_PAUSE,
   GUIDE_VIEWPORT,
-  type GuideVideo
+  type GuideVideo,
+  type GuideVoiceSettings
 } from '../../src/guide/types'
 import { NOISE_PIXELS } from './compare'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
-export const RECORDER_VERSION = 2
+export const RECORDER_VERSION = 3
 
 /**
  * キーフレームの比較で、色の差がこの値以下の画素は数えない。
@@ -18,15 +19,33 @@ export const RECORDER_VERSION = 2
  */
 export const KEYFRAME_CHANNEL_TOLERANCE = 2
 
+/** 効果音の種類（'none' は記録しない） */
+export type RecordedSfx = 'click' | 'success'
+
+/** 録画したタイムラインの 1 手順。時刻は動画の先頭（切り出し後）を 0 としたミリ秒 */
+export interface TimelineStep {
+  chapter: number
+  index: number
+  startMs: number
+  actionMs: number
+  /** 読み上げの音声（台本があるとき） */
+  voice?: { startMs: number; durationMs: number }
+  /** 効果音の種類と、鳴らす時刻 */
+  sfx?: RecordedSfx
+  sfxMs?: number
+}
+
 export interface Manifest {
   version: number
   definitionHash: string
   keyframes: number
   durationSeconds: number
+  /** 録画の開始のずれ（ミリ秒）。切り出しの開始は readyMs + offsetMs */
+  offsetMs: number
   /** 時刻は動画の先頭（切り出し後）を 0 としたミリ秒 */
   timeline: {
     chapters: { title: string; startMs: number }[]
-    steps: { chapter: number; index: number; startMs: number; actionMs: number }[]
+    steps: TimelineStep[]
   }
 }
 
@@ -43,14 +62,26 @@ function canonical(value: unknown): unknown {
   return value
 }
 
-export function definitionHash(video: GuideVideo): string {
+/** 動画の定義のほかに、作り直しの判断に入れるもの */
+export interface HashEnvironment {
+  voice: GuideVoiceSettings
+  /** 読みの辞書（PRONUNCIATION） */
+  pronunciation: readonly (readonly [string, string])[]
+  /** VOICEVOX エンジンの版（/version） */
+  engineVersion: string
+}
+
+export function definitionHash(video: GuideVideo, environment: HashEnvironment): string {
   const json = JSON.stringify(
     canonical({
       video,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,
-      viewport: GUIDE_VIEWPORT
+      viewport: GUIDE_VIEWPORT,
+      voice: environment.voice,
+      pronunciation: environment.pronunciation,
+      engineVersion: environment.engineVersion
     })
   )
   return createHash('sha256').update(json).digest('hex')

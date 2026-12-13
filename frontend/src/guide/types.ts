@@ -69,6 +69,15 @@ export interface GuideVideoStep {
   narration?: string
   /** この操作のあとに待つ秒数。省略時は GUIDE_VIDEO_STEP_PAUSE。字幕が長いときは自動で延ばす */
   pauseAfter?: number
+  /** 効果音。省略時は click の操作なら 'click'、それ以外は 'none' */
+  sfx?: GuideVideoSfx
+}
+
+export type GuideVideoSfx = 'click' | 'success' | 'none'
+
+/** 手順の効果音（省略時の既定を含む） */
+export function stepSfx(step: GuideVideoStep): GuideVideoSfx {
+  return step.sfx ?? (step.action.type === 'click' ? 'click' : 'none')
 }
 
 export interface GuideVideoChapter {
@@ -101,11 +110,46 @@ export interface GuideSection {
   steps: GuideStep[]
 }
 
+/**
+ * 操作動画の読み上げと効果音の設定（動画全体で 1 か所）。
+ * 値を変えると定義のハッシュが変わり、3 本とも作り直される
+ */
+export interface GuideVoiceSettings {
+  /** 読み上げエンジン（いまは VOICEVOX だけ） */
+  engine: 'voicevox'
+  /** VOICEVOX の話し方の ID（/speakers の styles[].id） */
+  styleId: number
+  /** クレジットに出す話者の名前 */
+  speakerName: string
+  /** 話し方の名前（記録用） */
+  styleName: string
+  /** 話す速さ（1.0 が初期値） */
+  speedScale: number
+  /** 抑揚の強さ（1.0 が初期値） */
+  intonationScale: number
+  /** 声の高さ（0 が初期値） */
+  pitchScale: number
+  /** 読み上げの音量（1.0 が初期値） */
+  volumeScale: number
+  /** 効果音の音量（読み上げを 1.0 としたときの比。読み上げより小さくする） */
+  sfxVolume: number
+}
+
 export interface Guide {
   title: string
   intro: string
+  /** 操作動画の読み上げと効果音の設定 */
+  voice: GuideVoiceSettings
   sections: GuideSection[]
 }
+
+/** クレジット表記（例: 「VOICEVOX:冥鳴ひまり」）。「遊び方」とマニュアルの末尾に出す */
+export function voiceCredit(voice: GuideVoiceSettings): string {
+  return `VOICEVOX:${voice.speakerName}`
+}
+
+/** 読み上げが終わってから次の手順に進むまでの最小の間（秒） */
+export const NARRATION_GAP_SECONDS = 0.3
 
 /** 撮影時の画面サイズ（すべての画像で共通） */
 export const GUIDE_VIEWPORT = { width: 1440, height: 900 } as const

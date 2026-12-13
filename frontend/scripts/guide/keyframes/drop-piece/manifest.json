@@ -1,8 +1,9 @@
 {
-  "version": 2,
-  "definitionHash": "537d36b31b8f04e8bdcf247f78f5b6ebd7601d5e5e72c1e28c5564eb6056d59b",
+  "version": 3,
+  "definitionHash": "619e5909c9a3ca919c7369bfbe875e4f61238ac57ff46f7b693b06bcaa16d785",
   "keyframes": 2,
-  "durationSeconds": 13.6,
+  "durationSeconds": 13.76,
+  "offsetMs": -320,
   "timeline": {
     "chapters": [
       {
@@ -15,13 +16,25 @@
         "chapter": 0,
         "index": 0,
         "startMs": 811,
-        "actionMs": 1517
+        "actionMs": 1496,
+        "voice": {
+          "startMs": 811,
+          "durationMs": 5909
+        },
+        "sfx": "click",
+        "sfxMs": 1496
       },
       {
         "chapter": 0,
         "index": 1,
-        "startMs": 7633,
-        "actionMs": 8338
+        "startMs": 7565,
+        "actionMs": 8264,
+        "voice": {
+          "startMs": 7565,
+          "durationMs": 3189
+        },
+        "sfx": "click",
+        "sfxMs": 8264
       }
     ]
   }

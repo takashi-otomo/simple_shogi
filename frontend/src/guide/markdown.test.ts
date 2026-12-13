@@ -18,6 +18,17 @@ const timeline: Record<string, GuideVideoTimeline> = {
 const guide: Guide = {
   title: '題名',
   intro: 'はじめに',
+  voice: {
+    engine: 'voicevox',
+    styleId: 14,
+    speakerName: '冥鳴ひまり',
+    styleName: 'ノーマル',
+    speedScale: 1,
+    intonationScale: 1.3,
+    pitchScale: 0,
+    volumeScale: 1,
+    sfxVolume: 0.35
+  },
   sections: [
     {
       id: 'first',
@@ -69,7 +80,8 @@ describe('renderGuideMarkdown', () => {
         '![画像の説明](images/a.png)',
         '- ① 一つ目\n- ② 二つ目',
         '### 手順 B',
-        '画像なし'
+        '画像なし',
+        '音声: VOICEVOX:冥鳴ひまり'
       ].join('\n\n') + '\n'
     )
   })
@@ -93,6 +105,20 @@ describe('renderGuideMarkdown', () => {
       )
       expect(markdown).toContain(`▶ [動画で見る: ${video.title}（MP4）](./videos/${video.id}.mp4)`)
     }
+  })
+})
+
+describe('音声のクレジット', () => {
+  it('文書の末尾に、空行を挟んで 1 行で出す', () => {
+    const markdown = renderGuideMarkdown(guide, 'images', 'videos', timeline)
+    expect(markdown.endsWith('\n\n音声: VOICEVOX:冥鳴ひまり\n')).toBe(true)
+    expect(markdown.match(/^音声: /gm)).toHaveLength(1)
+  })
+
+  it('実際のガイドでも、末尾に出る', () => {
+    expect(
+      renderGuideMarkdown(GUIDE, 'images', 'videos').endsWith('\n\n音声: VOICEVOX:冥鳴ひまり\n')
+    ).toBe(true)
   })
 })
 

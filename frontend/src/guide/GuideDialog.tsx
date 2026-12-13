@@ -7,6 +7,7 @@ import {
   GUIDE_IMAGE_URL_BASE,
   GUIDE_VIDEO_URL_BASE,
   type GuideShot,
+  voiceCredit,
   type GuideVideo
 } from './types'
 import './GuideDialog.css'
@@ -131,6 +132,7 @@ export function GuideDialog({ open, onClose }: GuideDialogProps) {
                 ))}
               </section>
             ))}
+            <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
           </div>
         </div>
       </Dialog>

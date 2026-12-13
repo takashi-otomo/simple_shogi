@@ -316,10 +316,12 @@ Esc キーは、背後の画面にある「駒の選択解除」と競合しま�
 
 動画のあるセクション（`GuideSection.video`）では、見出しの直後に `<figure class="guide__video"><video controls preload="none" src="/guide/videos/<id>.mp4" poster="/guide/images/<poster>.png" aria-label="<題名>">` を置きます。`docs/manual/README.md` では、サムネイル画像から MP4 へのリンクにします。
 
-録画の流れ:
+録画の流れ（フェーズ 3 で、読み上げと効果音が加わりました）:
 
+0. 録画の前に、字幕の文を VOICEVOX（`VOICEVOX_URL`。冥鳴ひまり、ノーマル）で読み上げた音声にする。読みの辞書は `src/guide/pronunciation.ts`。字幕のある手順の待ちは、音声の長さに合わせる。
 1. `?scenario=<名前>` で開き、`recordVideo`（1280×800）で録画する。仮想カーソルと波紋を重ね、手順ごとにキーフレームを撮る。
 2. 録画の先頭の目印（画面全体が一瞬緑）より前を切り落とし、FFmpeg で H.264（CRF 28）の MP4 に変換する。
+   このとき、読み上げと効果音（FFmpeg で合成）を、録画開始の目印で測ったずれを補正して混ぜ、loudnorm（2 パス）で -16 LUFS にそろえて、AAC の音声として入れる。
 3. `ffprobe` で大きさと長さ（3〜40 秒）を検査する。
 4. 字幕（`narration`）とチャプターから、`<id>.ja.vtt`、`<id>.chapters.vtt`、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` を書き出す。字幕は手順の開始から次の手順の開始まで表示し、字幕のある手順は読み終える時間だけ待ちを延ばす。
 5. 定義のハッシュと前回のキーフレームを比べ、同じなら動画を書き換えない（動画はバイト列が毎回変わるため、出力の比較では判定できない。[05 の 20](05-pitfalls.md#p20)）。

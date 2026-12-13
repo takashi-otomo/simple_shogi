@@ -35,6 +35,14 @@ describe('GuideDialog', () => {
     expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(steps.length)
   })
 
+  it('本文の末尾に、音声のクレジットを出す', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const credit = screen.getByText('音声: VOICEVOX:冥鳴ひまり')
+    expect(credit).toHaveClass('guide__credit')
+    const body = credit.closest('.guide__body')!
+    expect(body.lastElementChild).toBe(credit)
+  })
+
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     for (const shot of shots) {

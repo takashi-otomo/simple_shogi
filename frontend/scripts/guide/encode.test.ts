@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { buildEncodeArgs, checkVideoSpec, type VideoProbe } from './encode'
+import {
+  buildEncodeArgs,
+  buildLoudnormApplyArgs,
+  buildLoudnormMeasureArgs,
+  buildMixArgs,
+  buildMixInputs,
+  checkVideoSpec,
+  parseLoudnormJson,
+  type VideoProbe
+} from './encode'
 
 describe('buildEncodeArgs', () => {
-  it('切り出し位置を小数 3 桁にして FFmpeg の引数を作る', () => {
+  it('音声もチャプターもなければ、切り出し位置を小数 3 桁にして音声なしの引数を作る', () => {
     expect(buildEncodeArgs({ input: 'in.webm', output: 'out.mp4', startSeconds: 0.8 })).toEqual([
       '-y',
       '-v',
@@ -26,7 +35,7 @@ describe('buildEncodeArgs', () => {
     ])
   })
 
-  it('metadata があればチャプターを引き継ぐ引数にする', () => {
+  it('metadata だけなら、入力 1 のチャプターを引き継ぐ', () => {
     const args = buildEncodeArgs({
       input: 'in.webm',
       output: 'out.mp4',
@@ -47,14 +56,184 @@ describe('buildEncodeArgs', () => {
       '-map_chapters',
       '1'
     ])
-    expect(args.slice(15)).toEqual(
-      buildEncodeArgs({ input: 'a', output: 'out.mp4', startSeconds: 0 }).slice(7)
-    )
+    expect(args).toContain('-an')
+  })
+
+  it('音声と metadata があれば、入力は 動画・音声・metadata の順で map がずれない', () => {
+    const args = buildEncodeArgs({
+      input: 'in.webm',
+      output: 'out.mp4',
+      startSeconds: 0.8,
+      audio: 'mix.wav',
+      metadata: 'meta.txt'
+    })
+    expect(args.slice(3, 19)).toEqual([
+      '-ss',
+      '0.800',
+      '-i',
+      'in.webm',
+      '-i',
+      'mix.wav',
+      '-i',
+      'meta.txt',
+      '-map',
+      '0:v',
+      '-map',
+      '1:a',
+      '-map_metadata',
+      '2',
+      '-map_chapters',
+      '2'
+    ])
+    // 音声は AAC 96kbps・48kHz・モノラル。映像は今までどおり
+    const at = (flag: string) => args[args.indexOf(flag) + 1]
+    expect(at('-c:a')).toBe('aac')
+    expect(at('-b:a')).toBe('96k')
+    expect(at('-ar')).toBe('48000')
+    expect(at('-ac')).toBe('1')
+    expect(at('-c:v')).toBe('libx264')
+    expect(at('-crf')).toBe('28')
+    expect(at('-pix_fmt')).toBe('yuv420p')
+    expect(args).toContain('+faststart')
+    expect(args).not.toContain('-an')
+    expect(args.at(-1)).toBe('out.mp4')
+  })
+
+  it('音声だけなら入力 1 の音声を map する', () => {
+    const args = buildEncodeArgs({ input: 'a', output: 'b', startSeconds: 0, audio: 'mix.wav' })
+    expect(args.slice(3, 11)).toEqual(['-ss', '0.000', '-i', 'a', '-i', 'mix.wav', '-map', '0:v'])
+    expect(args.slice(11, 13)).toEqual(['-map', '1:a'])
+    expect(args).not.toContain('-map_metadata')
   })
 
   it('小数 3 桁に丸める', () => {
     const args = buildEncodeArgs({ input: 'a', output: 'b', startSeconds: 1.23456 })
     expect(args[args.indexOf('-ss') + 1]).toBe('1.235')
+  })
+})
+
+describe('buildMixInputs', () => {
+  const steps = [
+    {
+      chapter: 0,
+      index: 0,
+      startMs: 0,
+      actionMs: 600,
+      voice: { startMs: 0, durationMs: 2000 },
+      sfx: 'click' as const,
+      sfxMs: 650
+    },
+    { chapter: 0, index: 1, startMs: 3000, actionMs: 3000 },
+    {
+      chapter: 1,
+      index: 0,
+      startMs: 5000,
+      actionMs: 5000,
+      voice: { startMs: 5000, durationMs: 1000 },
+      sfx: 'success' as const,
+      sfxMs: 5000
+    }
+  ]
+
+  it('読み上げは開始時刻に音量 1、効果音は sfxMs に sfxVolume で置く', () => {
+    expect(
+      buildMixInputs(steps, {
+        voicePath: (c, i) => `voice-${c}-${i}.wav`,
+        sfxPaths: { click: 'click.wav', success: 'success.wav' },
+        sfxVolume: 0.35
+      })
+    ).toEqual([
+      { path: 'voice-0-0.wav', delayMs: 0, volume: 1 },
+      { path: 'click.wav', delayMs: 650, volume: 0.35 },
+      { path: 'voice-1-0.wav', delayMs: 5000, volume: 1 },
+      { path: 'success.wav', delayMs: 5000, volume: 0.35 }
+    ])
+  })
+
+  it('音声も効果音もなければ空', () => {
+    expect(
+      buildMixInputs([{ chapter: 0, index: 0, startMs: 0, actionMs: 0 }], {
+        voicePath: () => 'x',
+        sfxPaths: { click: 'c', success: 's' },
+        sfxVolume: 0.35
+      })
+    ).toEqual([])
+  })
+})
+
+describe('buildMixArgs', () => {
+  const args = buildMixArgs({
+    inputs: [
+      { path: 'v.wav', delayMs: 1200, volume: 1 },
+      { path: 'c.wav', delayMs: 650.4, volume: 0.35 }
+    ],
+    durationSeconds: 12.3456,
+    output: 'mix.wav'
+  })
+
+  it('入力を順に並べ、adelay で置いて amix=normalize=0 で混ぜる', () => {
+    expect(args.filter((a) => a === '-i')).toHaveLength(2)
+    expect(args[args.indexOf('-i') + 1]).toBe('v.wav')
+    const graph = args[args.indexOf('-filter_complex') + 1]
+    expect(graph).toContain('[0:a]')
+    expect(graph).toContain('adelay=1200:all=1')
+    expect(graph).toContain('adelay=650:all=1')
+    expect(graph).toContain('volume=0.35')
+    expect(graph).toContain('amix=inputs=2:normalize=0:duration=longest')
+    expect(graph).toContain('apad')
+  })
+
+  it('動画の長さで切り、48kHz モノラルの WAV にする', () => {
+    expect(args[args.indexOf('-t') + 1]).toBe('12.346')
+    expect(args[args.indexOf('-ar') + 1]).toBe('48000')
+    expect(args[args.indexOf('-ac') + 1]).toBe('1')
+    expect(args.at(-1)).toBe('mix.wav')
+  })
+
+  it('入力が 0 本なら作れない', () => {
+    expect(() => buildMixArgs({ inputs: [], durationSeconds: 1, output: 'x' })).toThrow(/入力/)
+  })
+})
+
+describe('ラウドネスの 2 パス', () => {
+  it('1 回目は loudnorm（I=-16、TP=-1.5、LRA=11）で測り JSON を出す', () => {
+    const args = buildLoudnormMeasureArgs('mix.wav')
+    const af = args[args.indexOf('-af') + 1]
+    expect(af).toBe('loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json')
+    expect(args).toContain('mix.wav')
+    expect(args.slice(-3)).toEqual(['-f', 'null', '-'])
+  })
+
+  const measured = {
+    input_i: '-23.40',
+    input_tp: '-6.10',
+    input_lra: '3.20',
+    input_thresh: '-33.70',
+    target_offset: '0.30'
+  }
+
+  it('2 回目は measured_* と linear=true を渡す', () => {
+    const args = buildLoudnormApplyArgs('mix.wav', 'norm.wav', measured)
+    const af = args[args.indexOf('-af') + 1]
+    expect(af).toBe(
+      'loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=-23.40:measured_TP=-6.10:measured_LRA=3.20:measured_thresh=-33.70:offset=0.30:linear=true'
+    )
+    expect(args[args.indexOf('-ar') + 1]).toBe('48000')
+    expect(args.at(-1)).toBe('norm.wav')
+  })
+
+  it('FFmpeg の出力から、最後の JSON を取り出す', () => {
+    const stderr = `[Parsed_loudnorm_0 @ 0x1] \n${JSON.stringify(measured, null, 4)}\n`
+    expect(parseLoudnormJson(stderr)).toEqual(measured)
+  })
+
+  it('JSON がなければエラー', () => {
+    expect(() => parseLoudnormJson('何もありません')).toThrow(/ラウドネス/)
+  })
+
+  it('無音（-inf）のときは測れないのでエラー', () => {
+    const silent = JSON.stringify({ ...measured, input_i: '-inf' })
+    expect(() => parseLoudnormJson(silent)).toThrow(/無音/)
   })
 })
 
@@ -66,7 +245,9 @@ describe('checkVideoSpec', () => {
     pixFmt: 'yuv420p',
     durationSeconds: 20,
     sizeBytes: 1_000_000,
-    chapters: 2
+    chapters: 2,
+    audioCodec: 'aac',
+    loudnessLufs: -16
   }
 
   it('基準を満たせば問題なし', () => {
@@ -85,9 +266,19 @@ describe('checkVideoSpec', () => {
     ['高さ', { height: 900 }],
     ['短すぎる長さ', { durationSeconds: 2.9 }],
     ['長すぎる長さ', { durationSeconds: 40.1 }],
-    ['大きすぎるファイル', { sizeBytes: 2_000_001 }]
+    ['大きすぎるファイル', { sizeBytes: 2_000_001 }],
+    ['音声がない', { audioCodec: '' }],
+    ['音声が AAC でない', { audioCodec: 'mp3' }],
+    ['静かすぎる音', { loudnessLufs: -17.6 }],
+    ['大きすぎる音', { loudnessLufs: -14.4 }],
+    ['ラウドネスを測れていない', { loudnessLufs: null }]
   ])('%s が外れると 1 件の問題を返す', (_name, patch) => {
     expect(checkVideoSpec({ ...ok, ...patch })).toHaveLength(1)
+  })
+
+  it('ラウドネスは -16±1.5 LUFS までは合格', () => {
+    expect(checkVideoSpec({ ...ok, loudnessLufs: -17.5 })).toEqual([])
+    expect(checkVideoSpec({ ...ok, loudnessLufs: -14.5 })).toEqual([])
   })
 
   it('チャプターの数が期待と違えば問題にする', () => {

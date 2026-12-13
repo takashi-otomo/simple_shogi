@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { GuideVideo } from '../../src/guide/types'
 import { NOISE_PIXELS } from './compare'
-import { decideUpdate, definitionHash, RECORDER_VERSION, type Manifest } from './video-manifest'
+import {
+  decideUpdate,
+  definitionHash,
+  RECORDER_VERSION,
+  type HashEnvironment,
+  type Manifest
+} from './video-manifest'
 
 const video: GuideVideo = {
   id: 'basic',
@@ -9,6 +15,22 @@ const video: GuideVideo = {
   scenario: 'start',
   poster: 'p',
   chapters: [{ title: 'a', steps: [{ action: { type: 'press', key: 'Enter' } }] }]
+}
+
+const env: HashEnvironment = {
+  voice: {
+    engine: 'voicevox',
+    styleId: 14,
+    speakerName: '冥鳴ひまり',
+    styleName: 'ノーマル',
+    speedScale: 1,
+    intonationScale: 1.3,
+    pitchScale: 0,
+    volumeScale: 1,
+    sfxVolume: 0.35
+  },
+  pronunciation: [['玉', 'ぎょく']],
+  engineVersion: '0.26.2'
 }
 
 describe('definitionHash', () => {
@@ -20,30 +42,47 @@ describe('definitionHash', () => {
       title: '基本',
       id: 'basic'
     } as GuideVideo
-    expect(definitionHash(reordered)).toBe(definitionHash(video))
+    expect(definitionHash(reordered, env)).toBe(definitionHash(video, env))
   })
 
   it('内容が変われば変わる', () => {
-    expect(definitionHash({ ...video, title: '違う' })).not.toBe(definitionHash(video))
+    expect(definitionHash({ ...video, title: '違う' }, env)).not.toBe(definitionHash(video, env))
     expect(
-      definitionHash({
-        ...video,
-        chapters: [
-          { title: 'a', steps: [{ action: video.chapters[0].steps[0].action, pauseAfter: 2 }] }
-        ]
-      })
-    ).not.toBe(definitionHash(video))
+      definitionHash(
+        {
+          ...video,
+          chapters: [
+            { title: 'a', steps: [{ action: video.chapters[0].steps[0].action, pauseAfter: 2 }] }
+          ]
+        },
+        env
+      )
+    ).not.toBe(definitionHash(video, env))
   })
 
-  it('RECORDER_VERSION が 2 で、固定した定義のハッシュが決まっている', () => {
-    expect(RECORDER_VERSION).toBe(2)
-    expect(definitionHash(video)).toBe(
-      'f1b25959f387bd9b65da0759e8148a2092cde97003392ee03e403a3767205d1f'
+  it.each([
+    ['話者', { voice: { ...env.voice, styleId: 8 } }],
+    ['抑揚', { voice: { ...env.voice, intonationScale: 1.0 } }],
+    ['効果音の音量', { voice: { ...env.voice, sfxVolume: 0.5 } }],
+    ['読みの辞書', { pronunciation: [['玉', 'たま']] as HashEnvironment['pronunciation'] }],
+    [
+      '辞書の項目の追加',
+      { pronunciation: [...env.pronunciation, ['歩', 'ふ']] as HashEnvironment['pronunciation'] }
+    ],
+    ['エンジンの版', { engineVersion: '0.27.0' }]
+  ])('%s が変われば変わる', (_name, patch) => {
+    expect(definitionHash(video, { ...env, ...patch })).not.toBe(definitionHash(video, env))
+  })
+
+  it('RECORDER_VERSION が 3 で、固定した定義のハッシュが決まっている', () => {
+    expect(RECORDER_VERSION).toBe(3)
+    expect(definitionHash(video, env)).toBe(
+      '3824a8e68473e2d3ba4b5b2eef8469c8e955a73a10dddd6ebf6311119f3980dc'
     )
   })
 
   it('sha256 の 16 進文字列', () => {
-    expect(definitionHash(video)).toMatch(/^[0-9a-f]{64}$/)
+    expect(definitionHash(video, env)).toMatch(/^[0-9a-f]{64}$/)
   })
 })
 
@@ -53,6 +92,7 @@ describe('decideUpdate', () => {
     definitionHash: 'h',
     keyframes: 2,
     durationSeconds: 10,
+    offsetMs: 0,
     timeline: { chapters: [], steps: [] }
   }
   const base = { previous, nextHash: 'h', keyframeDiffs: [0, NOISE_PIXELS], videoExists: true }
