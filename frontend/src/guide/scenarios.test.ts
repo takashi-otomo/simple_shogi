@@ -22,6 +22,14 @@ describe('SCENARIOS', () => {
     expect(state.legalTargets).toContainEqual({ row: 1, col: 7 })
   })
 
+  it('drop-ready: 先手の駒台に角があり、まだ何も選んでいない', () => {
+    const state = game('drop-ready')
+    expect(state.position.turn).toBe('sente')
+    expect(state.position.hands.sente.bishop).toBe(1)
+    expect(state.selection).toBeNull()
+    expect(state.legalTargets).toEqual([])
+  })
+
   it('drop: 先手が持ち駒の角を選択している', () => {
     const state = game('drop')
     expect(state.position.turn).toBe('sente')

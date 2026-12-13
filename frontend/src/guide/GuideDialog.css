@@ -83,3 +83,17 @@
     flex-wrap: wrap;
   }
 }
+
+.guide__video {
+  margin: 0;
+}
+
+.guide__video-player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 800;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}

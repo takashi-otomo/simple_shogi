@@ -158,6 +158,68 @@ test.describe('目次と画像', () => {
   })
 })
 
+test.describe('操作動画', () => {
+  const VIDEOS = [
+    { id: 'start-and-move', title: '対局の始め方と駒の動かし方' },
+    { id: 'drop-piece', title: '持ち駒の打ち方' },
+    { id: 'promotion-choice', title: '成るかどうかの選び方' }
+  ]
+
+  test.beforeEach(async ({ page }) => {
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+  })
+
+  test('動画が 3 つあり、名前・動画ファイル・サムネイルが決まっている', async ({ page }) => {
+    const videos = guide(page).locator('video')
+    await expect(videos).toHaveCount(VIDEOS.length)
+    for (const [index, { id, title }] of VIDEOS.entries()) {
+      const video = videos.nth(index)
+      await expect(video).toHaveAccessibleName(title)
+      await expect(video).toHaveAttribute('src', `/guide/videos/${id}.mp4`)
+      await expect(video).toHaveAttribute('poster', /^\/guide\/images\/[\w-]+\.png$/)
+    }
+  })
+
+  for (const { id, title } of VIDEOS) {
+    test(`動画「${title}」が読み込め、長さが 3〜40 秒`, async ({ page }) => {
+      const video = guide(page).locator(`video[src="/guide/videos/${id}.mp4"]`)
+      await video.scrollIntoViewIfNeeded()
+      // preload="none" の動画は、WebKit では load() を呼ぶまで読み込まれない。
+      // load() を呼んでから loadedmetadata を待つ（すでに読み込み済みなら readyState で判断する）
+      const duration = await video.evaluate(
+        (el: HTMLVideoElement) =>
+          new Promise<number>((resolve, reject) => {
+            const timer = setTimeout(
+              () => reject(new Error('メタデータを読み込めませんでした')),
+              20000
+            )
+            const done = () => {
+              clearTimeout(timer)
+              resolve(el.duration)
+            }
+            el.addEventListener('loadedmetadata', done, { once: true })
+            el.addEventListener(
+              'error',
+              () => {
+                clearTimeout(timer)
+                reject(new Error(`動画を読み込めませんでした（code ${el.error?.code}）`))
+              },
+              { once: true }
+            )
+            el.load()
+          })
+      )
+      expect(await video.evaluate((el: HTMLVideoElement) => el.readyState)).toBeGreaterThanOrEqual(
+        1
+      )
+      expect(duration).toBeGreaterThanOrEqual(3)
+      expect(duration).toBeLessThanOrEqual(40)
+    })
+  }
+})
+
 /** シナリオごとに、再現されているはずの画面を確かめる */
 const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   start: async (page) => {
@@ -168,6 +230,10 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   },
   'select-piece': async (page) => {
     await expect(cell(page, '８八')).toHaveAttribute('data-state', 'selected')
+  },
+  'drop-ready': async (page) => {
+    await expect(hand(page, 'sente', '角')).toHaveAttribute('aria-pressed', 'false')
+    await expect(hand(page, 'sente', '角')).toBeEnabled()
   },
   drop: async (page) => {
     await expect(hand(page, 'sente', '角')).toHaveAttribute('aria-pressed', 'true')

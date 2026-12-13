@@ -1,0 +1,8 @@
+# 遊び方ガイドの撮影・録画用イメージ。
+# Playwright 公式イメージに、動画への変換に使う FFmpeg（ffprobe を含む）を足す。
+# Playwright のバージョンは package.json の playwright とそろえる。
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*

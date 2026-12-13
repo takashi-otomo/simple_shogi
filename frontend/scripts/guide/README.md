@@ -1,22 +1,27 @@
 # 遊び方ガイドの自動生成
 
-1 つの内容定義から、次の 3 つを作ります。
+1 つの内容定義から、次の 4 つを作ります。
 
 1. アプリ内の「遊び方」ダイアログ
 2. `docs/manual/README.md`
 3. 赤枠と丸数字の付いたスクリーンショット（`frontend/public/guide/images/<id>.png`）
+4. 操作動画（`frontend/public/guide/videos/<id>.mp4`。3 本）
 
 ## 仕組み
 
-| ファイル                             | 役割                                                        |
-| ------------------------------------ | ----------------------------------------------------------- |
-| `src/guide/types.ts`                 | 内容の型                                                    |
-| `src/guide/content.ts`               | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象 |
-| `src/guide/scenarios.ts`             | `?scenario=<名前>` で再現する画面の状態                     |
-| `src/guide/markdown.ts`              | Markdown への変換                                           |
-| `scripts/guide/capture.ts`           | Playwright で撮影する                                       |
+| ファイル                             | 役割                                                           |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `src/guide/types.ts`                 | 内容の型                                                       |
+| `src/guide/content.ts`               | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象    |
+| `src/guide/scenarios.ts`             | `?scenario=<名前>` で再現する画面の状態                        |
+| `src/guide/markdown.ts`              | Markdown への変換                                              |
+| `scripts/guide/capture.ts`           | Playwright で撮影する                                          |
 | `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ） |
-| `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                          |
+| `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                             |
+| `scripts/guide/capture-video.ts`     | 操作動画を録画して MP4 にする                                  |
+| `scripts/guide/video-overlay.ts`     | 動画に写す仮想カーソルとクリックの波紋                         |
+| `scripts/guide/video-manifest.ts`    | 撮り直しを判断するマニフェスト（`RECORDER_VERSION` もここ）    |
+| `scripts/guide/encode.ts`            | FFmpeg で MP4 に変換し、ffprobe で長さと大きさを検査する       |
 
 撮影の条件は固定しています。画面サイズは `GUIDE_VIEWPORT`、時刻は 2026-12-10 21:00（日本時間）、
 ロケールは `ja-JP`、動きは `reducedMotion: 'reduce'` です。
@@ -41,13 +46,67 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 Vite の dev サーバーが `frontend` というホスト名を受け付けるように、
 `vite.config.ts` の `server.allowedHosts` に `frontend` が必要です。
 
+`guide` サービスのイメージは `frontend/Dockerfile.guide` で作ります。Playwright 公式イメージに、
+動画への変換に使う FFmpeg（`ffprobe` を含む）を足したものです。初回は `docker-compose --profile guide build guide`
+（または最初の `run`）でビルドされます。
+
 Playwright のバージョンを上げるときは、`package.json` の `playwright` と
-`docker-compose.yml` のイメージのタグを同じ値にそろえます。
+`frontend/Dockerfile.guide` の `FROM` のタグを同じ値にそろえます。
+
+## 操作動画
+
+「遊び方」の 3 つのセクション（開始・持ち駒・成り）に、操作を見せる動画を付けています。
+動画は `GuideSection.video`（`src/guide/types.ts` の `GuideVideo`）で定義します。
+
+| id                 | セクション | 題名                       |
+| ------------------ | ---------- | -------------------------- |
+| `start-and-move`   | start      | 対局の始め方と駒の動かし方 |
+| `drop-piece`       | drop       | 持ち駒の打ち方             |
+| `promotion-choice` | promotion  | 成るかどうかの選び方       |
+
+```bash
+# 3 本すべて（`npm run guide` にも含まれる。撮影 → 録画 → Markdown の順）
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video"
+# 1 本だけ
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video -- --only <id>"
+```
+
+### 録画の方法
+
+- 画面は `GUIDE_VIEWPORT`（1440×900）で、`recordVideo` が 1280×800（`GUIDE_VIDEO_SIZE`）で書き出します。時刻は固定なので、動画の中の時計は止まったままです。
+- 画面に仮想カーソルを出し（`video-overlay.ts`）、0.6 秒かけて目標へ動かしてから、クリックの波紋（赤い円）を出します。手順の間には待ちを置きます（`GUIDE_VIDEO_STEP_PAUSE`）。
+- 手順ごとにキーフレーム（静止画）を撮ります。録画の最初には画面全体を一瞬緑にする目印を出し、変換のときに、それより前を切り落とします。
+- 録画した WebM は、FFmpeg で H.264（CRF 28、yuv420p、faststart）の MP4 に変換します。Playwright 同梱の FFmpeg は WebM しか作れないため、別に FFmpeg が必要です。
+- 変換後に `ffprobe` で、大きさ（1280×800）、コーデック、長さ（3〜40 秒）、ファイルの大きさを検査します。基準を満たさないとエラーで止まります。
+
+### 撮り直しの判定
+
+動画は録画のたびにバイト列が変わります。そのため、出力を比べても「変わったか」は分かりません。
+代わりに、次の 2 つで判断します。
+
+1. 定義のハッシュ（動画の定義、`RECORDER_VERSION`、待ち時間、画面の大きさ）。前回のマニフェストと違えば、撮り直します。
+2. キーフレームの比較。前回のキーフレーム（`scripts/guide/keyframes/<id>/NN.png`）と比べ、違う画素が 300 個以下（`compare.ts` の `NOISE_PIXELS`）なら同じとみなします。このとき、R・G・B のどれも差が 2 以下の画素は数えません（`video-manifest.ts` の `KEYFRAME_CHANNEL_TOLERANCE`）。ダイアログの背後の半透明の影は、手元と CI で色が 1〜2 段階違って描かれるためです。
+
+どちらも同じなら動画を書き換えず、ログに `同じ <id>` と出ます。撮り直したときは `更新 <id>（理由）` と出ます。
+前回のキーフレームとマニフェスト（`manifest.json`）は `scripts/guide/keyframes/<id>/` に置き、動画と一緒にコミットします。
+
+録画の見た目や変換の設定（カーソルの形、待ち時間以外の FFmpeg の引数など）を変えたときは、
+`video-manifest.ts` の `RECORDER_VERSION` を上げてください。上げないと、変えた設定で撮り直されません。
+
+### 出力先
+
+- 動画: `frontend/public/guide/videos/<id>.mp4`
+- キーフレームとマニフェスト: `frontend/scripts/guide/keyframes/<id>/`
+- アプリの「遊び方」はこの MP4 を再生します。`docs/manual/README.md` ではサムネイル画像から MP4 へリンクします。
 
 ## CI
 
 `.github/workflows/update-guide.yml` は、`frontend/src/` か `frontend/scripts/guide/` を変更した
-プルリクエストで撮影し、差分があれば PR のブランチにコミットします。
+プルリクエストで撮影と録画をし、差分があれば PR のブランチにコミットします
+（画像、動画、キーフレーム、`docs/manual`）。
+
+- FFmpeg は apt で入れます。`.deb` は `actions/cache` に保存し、キーは `guide-ffmpeg-<ImageOS>-<ImageVersion>`（ブラウザの E2E のキャッシュとは別）です。導入にかかった秒数はログに出ます。
+- ジョブには 20 分の `timeout-minutes` があります。
 
 - fork からのプルリクエストでは実行しません。
 - `GITHUB_TOKEN` で push したコミットでも、PR のワークフローの実行が承認待ちとして作られることがあります。
@@ -56,6 +115,8 @@ Playwright のバージョンを上げるときは、`package.json` の `playwri
 - 画像はフォントの描画に影響されるため、手元（Docker）と CI で差分が出ることがあります。
   既存の画像は CI に撮り直しを任せ、手元で撮った版はコミットしません。新しく足した画像だけは、
   PR を作った直後の CI（ガイドの E2E）が通るように、手元で撮った版をコミットします。
+  新しい動画も同じです。ガイドの E2E が動画の読み込みと長さを確かめるため、手元で録画した MP4 とキーフレームをコミットします。
+  既存の動画は、キーフレームが同じなら CI でも書き換わりません。
 
 ## スクロールする欄の中の要素
 

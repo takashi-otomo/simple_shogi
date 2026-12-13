@@ -10,6 +10,7 @@ export type ScenarioName =
   | 'playing'
   | 'select-piece'
   | 'drop'
+  | 'drop-ready'
   | 'check'
   | 'promotion'
   | 'forced-promotion'
@@ -56,10 +57,42 @@ export interface GuideStep {
   shot?: GuideShot
 }
 
+/** 動画で行う操作。撮影前の操作（GuideAction）に「待つだけ」を足したもの */
+export type GuideVideoAction = GuideAction | { type: 'wait'; seconds: number }
+
+export interface GuideVideoStep {
+  action: GuideVideoAction
+  /** この操作のあとに待つ秒数。省略時は GUIDE_VIDEO_STEP_PAUSE */
+  pauseAfter?: number
+}
+
+export interface GuideVideoChapter {
+  title: string
+  steps: GuideVideoStep[]
+}
+
+/**
+ * セクションの先頭に置く操作動画。静止画を補うもので、置き換えない。
+ * frontend/public/guide/videos/<id>.mp4 に書き出す
+ */
+export interface GuideVideo {
+  /** ファイル名（拡張子なし）。shot の id とも重ならないようにする */
+  id: string
+  /** 動画の題名（video 要素のアクセシブル名と、Markdown のリンクの文に使う） */
+  title: string
+  /** 開始の局面 */
+  scenario: ScenarioName
+  /** サムネイルにする静止画の shot.id（既存の画像を使い回す） */
+  poster: string
+  chapters: GuideVideoChapter[]
+}
+
 export interface GuideSection {
   id: string
   title: string
   intro?: string
+  /** セクションの先頭に置く操作動画（任意） */
+  video?: GuideVideo
   steps: GuideStep[]
 }
 
@@ -74,3 +107,12 @@ export const GUIDE_VIEWPORT = { width: 1440, height: 900 } as const
 
 /** アプリから見た画像の URL（vite の public/guide/images） */
 export const GUIDE_IMAGE_URL_BASE = '/guide/images'
+
+/** 動画の出力サイズ（録画は GUIDE_VIEWPORT の画面で行い、この大きさに縮める） */
+export const GUIDE_VIDEO_SIZE = { width: 1280, height: 800 } as const
+
+/** 動画の操作と操作の間の既定の待ち時間（秒） */
+export const GUIDE_VIDEO_STEP_PAUSE = 1.2
+
+/** アプリから見た動画の URL（vite の public/guide/videos） */
+export const GUIDE_VIDEO_URL_BASE = '/guide/videos'

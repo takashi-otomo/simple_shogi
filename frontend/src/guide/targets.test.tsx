@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { App } from '../App'
@@ -41,4 +41,55 @@ describe('ガイドの操作対象と注釈対象', () => {
       }
     }
   )
+})
+
+const videos = GUIDE.sections.flatMap((section) => (section.video ? [section.video] : []))
+
+/** 動画の操作をすべて実行する。各操作の対象がその時点で 1 つに定まることも確かめる */
+async function playVideo(video: (typeof videos)[number]) {
+  const user = userEvent.setup()
+  const { game, history } = SCENARIOS[video.scenario]()
+  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
+  render(<App initialGame={game} />)
+
+  for (const { action } of video.chapters.flatMap((chapter) => chapter.steps)) {
+    if (action.type === 'wait') continue
+    if (action.type === 'press') {
+      await user.keyboard(`{${action.key}}`)
+      continue
+    }
+    const elements = find(action.target)
+    expect(elements, JSON.stringify(action.target)).toHaveLength(1)
+    await user.click(elements[0])
+  }
+}
+
+describe('ガイドの動画の操作対象', () => {
+  it.each(videos.map((video) => [video.id, video] as const))(
+    '%s: どの操作の対象も、その時点で画面上の 1 つの要素に定まる',
+    async (_, video) => {
+      await playVideo(video)
+    }
+  )
+
+  const byId = (id: string) => videos.find((video) => video.id === id)!
+
+  it('start-and-move: 棋譜が ▲７六歩 △３四歩 になる', async () => {
+    await playVideo(byId('start-and-move'))
+    const moves = within(screen.getByRole('list', { name: '棋譜' })).getAllByRole('listitem')
+    expect(moves.map((m) => m.textContent)).toEqual([
+      expect.stringContaining('▲７六歩'),
+      expect.stringContaining('△３四歩')
+    ])
+  })
+
+  it('drop-piece: ５五に先手の角が打たれる', async () => {
+    await playVideo(byId('drop-piece'))
+    expect(screen.getByRole('button', { name: '５五 先手の角' })).toBeInTheDocument()
+  })
+
+  it('promotion-choice: ２二に先手の馬ができる', async () => {
+    await playVideo(byId('promotion-choice'))
+    expect(screen.getByRole('button', { name: '２二 先手の馬' })).toBeInTheDocument()
+  })
 })
