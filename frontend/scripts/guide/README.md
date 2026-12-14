@@ -139,17 +139,18 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 動画を微調整するときは、何を変えたいかで編集する場所と作り直すコマンドが決まります。
 コマンドはすべてリポジトリ直下で実行します（`<id>` は `start-and-move`、`drop-piece`、`promotion-choice`）。
 
-| 変えたいこと                             | 編集する場所                        | 作り直すコマンド                                             |
-| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
-| 字幕と読み上げの文（画面は変えていない） | `content.ts` の `narration`         | `guide:audio`（収まらなければ `guide:video -- --only <id>`） |
-| 画面の文言・配置・操作の変更に合わせる   | `content.ts`                        | `guide:video -- --only <id>`（`guide:audio` は使わない）     |
-| 読み間違い                               | `pronunciation.ts`                  | `guide:audio`                                                |
-| 話す速さ・抑揚・声の高さ・話者           | `content.ts` の `GUIDE.voice`       | `guide:audio`（速さを下げると収まらないことがある）          |
-| 効果音の音量（読み上げとの釣り合い）     | `GUIDE.voice.sfxVolume`             | `guide:audio`                                                |
-| 全体の音量                               | 調整しない（下の注を参照）          | －                                                           |
-| 手順の間                                 | `pauseAfter`                        | `guide:video -- --only <id>`（録画が必要）                   |
-| 操作・手順の追加・削除・シナリオ         | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>`                                 |
-| チャプターの題名                         | `content.ts` の `chapters` の題名   | `guide:audio`                                                |
+| 変えたいこと                             | 編集する場所                        | 作り直すコマンド                                               |
+| ---------------------------------------- | ----------------------------------- | -------------------------------------------------------------- |
+| 字幕と読み上げの文（画面は変えていない） | `content.ts` の `narration`         | `guide:audio`（収まらなければ `guide:video -- --only <id>`）   |
+| 画面の文言・配置・操作の変更に合わせる   | `content.ts`                        | `guide:video -- --only <id>`（`guide:audio` は使わない）       |
+| テロップ（文・位置・長さ）               | `content.ts` の `telop`             | `guide:video -- --only <id>`（`guide:audio` では変えられない） |
+| 読み間違い                               | `pronunciation.ts`                  | `guide:audio`                                                  |
+| 話す速さ・抑揚・声の高さ・話者           | `content.ts` の `GUIDE.voice`       | `guide:audio`（速さを下げると収まらないことがある）            |
+| 効果音の音量（読み上げとの釣り合い）     | `GUIDE.voice.sfxVolume`             | `guide:audio`                                                  |
+| 全体の音量                               | 調整しない（下の注を参照）          | －                                                             |
+| 手順の間                                 | `pauseAfter`                        | `guide:video -- --only <id>`（録画が必要）                     |
+| 操作・手順の追加・削除・シナリオ         | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>`                                   |
+| チャプターの題名                         | `content.ts` の `chapters` の題名   | `guide:audio`                                                  |
 
 ```bash
 # 音声だけ作り直す（録画しない。1 本だけなら -- --only <id>）
@@ -173,6 +174,30 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 - 新しい読み上げが長くて、次の手順の開始までに収まらない。ログに手順ごとに「◯秒足りません」と出ます。
 
 成功すると、マニフェストの定義のハッシュを更新します。そのため、次の通常の録画（CI の `Update Guide` を含む）で画面が同じなら、動画は作り直されません。
+
+### テロップ
+
+手順（`GuideVideoStep`）に `telop` を付けると、強調の文字を**映像に焼き込み**ます（字幕と違い、GitHub で MP4 を直接開いても見えます）。読み上げはしません。
+
+```ts
+telop: { text: '歩は 1 マス前に進めます', position: 'top', steps: 1 }
+```
+
+- `text`: 1 行、空白を含めて 20 文字以内（`GUIDE_TELOP_MAX_CHARS`）。
+- `position`: `'top'`（既定。上から 48px）か `'middle'`（縦の中央）。下側は字幕の場所なので使えません。
+- `steps`: 表示する手順の数（既定 1）。開始はその手順の開始、終わりは `steps` 個あとの手順の開始（なければ動画の終わり）。手順はチャプターをまたいで通しで数えます。
+- 1 本の動画で 3 つまで（`GUIDE_TELOP_MAX_PER_VIDEO`）。フェードイン・フェードアウトは各 0.3 秒。
+
+書き方の決まり:
+
+- 読み上げの言い換えではなく、覚えてほしい要点だけにする。
+- 大事な情報を入れない。読み上げや字幕で分からない情報を、テロップだけで伝えない（音声読み上げの利用者に届かないため）。
+
+仕組み:
+
+- 文字の画像は `telop.ts` が Chromium（録画に使ったブラウザ）で描き、背景が透明な PNG にします。見た目（色・大きさ・角の丸み）は `TELOP_STYLE` の 1 か所で定義しています。FFmpeg の `drawtext` は日本語が崩れるため使いません。描いた文字が定義の `text` と違えばエラーにします。
+- `encode.ts` が、PNG を FFmpeg の `overlay` で記録した時刻どおりに重ねます。長さを測る下書きの変換には付けません。
+- `telop` は構造のハッシュに含まれます。**テロップを変えたら `guide:video` で録画し直します**（`guide:audio` は今の MP4 の映像を使い回すため、焼き込み済みのテロップを変えられず、「操作・間・テロップが変わりました」と止まります）。
 
 ## CI
 

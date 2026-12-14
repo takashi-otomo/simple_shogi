@@ -138,11 +138,11 @@ describe('checkAudioOnly', () => {
     expect(result.ok).toBe(false)
   })
 
-  it('structureHash が違えば操作や間が変わったと報告する', () => {
+  it('structureHash が違えば操作・間・テロップが変わったと報告する', () => {
     const result = check(video, { ...manifest, structureHash: 'x' }, durations(2000, 2000))
     expect(result).toMatchObject({ ok: false })
     if (!result.ok) {
-      expect(result.problems.join()).toContain('操作や間が変わりました')
+      expect(result.problems.join()).toContain('操作・間・テロップが変わりました')
       expect(result.problems.join()).toContain('npm run guide:video -- --only demo')
     }
   })

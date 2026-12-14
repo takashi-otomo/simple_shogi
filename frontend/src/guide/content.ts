@@ -52,7 +52,8 @@ export const GUIDE: Guide = {
             steps: [
               {
                 action: { type: 'click', target: css('[aria-label^="７七 "]') },
-                narration: '先手から指します。動かしたい駒を押すと、動かせるマスに点が付きます。'
+                narration: '先手から指します。動かしたい駒を押すと、動かせるマスに点が付きます。',
+                telop: { text: '歩は 1 マス前に進めます', steps: 2 }
               },
               {
                 action: { type: 'click', target: css('[aria-label="７六"]') },
@@ -162,7 +163,8 @@ export const GUIDE: Guide = {
                   target: css('[aria-label="先手の持ち駒"] [aria-label="角 1枚"]')
                 },
                 narration:
-                  '取った駒は駒台に置かれます。駒台の駒を押すと、打てるマスに点が付きます。'
+                  '取った駒は駒台に置かれます。駒台の駒を押すと、打てるマスに点が付きます。',
+                telop: { text: '取った駒は打って使えます', steps: 2 }
               },
               {
                 action: { type: 'click', target: css('[aria-label="５五"]') },
@@ -209,7 +211,8 @@ export const GUIDE: Guide = {
               },
               {
                 action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
-                narration: '「成る」を押すと、角が馬に成ります。'
+                narration: '「成る」を押すと、角が馬に成ります。',
+                telop: { text: '成ると動ける方向が増えます' }
               }
             ]
           }

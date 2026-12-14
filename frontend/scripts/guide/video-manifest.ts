@@ -38,7 +38,7 @@ export interface TimelineStep {
 export interface Manifest {
   version: number
   definitionHash: string
-  /** 操作や間の構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
+  /** 操作・間・テロップの構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
   structureHash?: string
   keyframes: number
   durationSeconds: number

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
 import { SCENARIOS } from './scenarios'
-import { stepPauseSeconds, type GuideVideoTimeline } from './types'
+import {
+  GUIDE_TELOP_MAX_CHARS,
+  GUIDE_TELOP_MAX_PER_VIDEO,
+  stepPauseSeconds,
+  type GuideVideoTimeline
+} from './types'
 import timelineJson from './videoTimeline.json'
 
 const timeline = timelineJson as Record<string, GuideVideoTimeline>
@@ -113,6 +118,61 @@ describe('GUIDE', () => {
         }
       }
     )
+
+    describe('テロップ', () => {
+      const withTelops = videos.map((v) => {
+        const steps = v.chapters.flatMap((c) => c.steps)
+        return [v.id, steps] as const
+      })
+
+      it('少なくとも 1 本の動画にテロップがある', () => {
+        expect(withTelops.some(([, steps]) => steps.some((s) => s.telop))).toBe(true)
+      })
+
+      it.each(withTelops)(
+        '%s: テロップの文字が空でなく、改行がなく、文字数の上限以内',
+        (_, steps) => {
+          for (const step of steps) {
+            if (!step.telop) continue
+            const { text } = step.telop
+            expect(text.trim()).not.toBe('')
+            expect(text).not.toMatch(/[\r\n]/)
+            expect([...text].length).toBeLessThanOrEqual(GUIDE_TELOP_MAX_CHARS)
+          }
+        }
+      )
+
+      it.each(withTelops)('%s: テロップの数が 1 本あたりの上限以内', (_, steps) => {
+        expect(steps.filter((s) => s.telop).length).toBeLessThanOrEqual(GUIDE_TELOP_MAX_PER_VIDEO)
+      })
+
+      it.each(withTelops)('%s: steps が 1 以上の整数で、最後の手順を越えない', (_, steps) => {
+        steps.forEach((step, i) => {
+          const n = step.telop?.steps
+          if (n === undefined) return
+          expect(Number.isInteger(n)).toBe(true)
+          expect(n).toBeGreaterThanOrEqual(1)
+          expect(i + n).toBeLessThanOrEqual(steps.length)
+        })
+      })
+
+      it.each(withTelops)('%s: テロップの表示区間が重ならない', (_, steps) => {
+        let lastEnd = 0
+        steps.forEach((step, i) => {
+          if (!step.telop) return
+          expect(i).toBeGreaterThanOrEqual(lastEnd)
+          lastEnd = i + (step.telop.steps ?? 1)
+        })
+      })
+
+      it.each(withTelops)('%s: テロップが同じ手順の字幕と同じ文ではない', (_, steps) => {
+        for (const step of steps) {
+          if (!step.telop) continue
+          expect(step.telop.text).not.toBe(step.narration)
+          expect(`${step.telop.text}。`).not.toBe(step.narration)
+        }
+      })
+    })
   })
 
   it('すべての shot の scenario が SCENARIOS にある', () => {

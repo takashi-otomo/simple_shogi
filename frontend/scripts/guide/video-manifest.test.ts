@@ -4,6 +4,7 @@ import { NOISE_PIXELS } from './compare'
 import {
   decideUpdate,
   definitionHash,
+  structureHash,
   RECORDER_VERSION,
   keyframeCount,
   type HashEnvironment,
@@ -132,5 +133,31 @@ describe('keyframeCount', () => {
       ]
     } as GuideVideo
     expect(keyframeCount(twoChapters)).toBe(4)
+  })
+})
+
+describe('structureHash', () => {
+  const step = video.chapters[0].steps[0]
+  const withStep = (patch: object): GuideVideo => ({
+    ...video,
+    chapters: [{ title: 'a', steps: [{ ...step, ...patch }] }]
+  })
+
+  it('テロップのない動画のハッシュは、テロップの対応を入れても変わらない', () => {
+    // フェーズ 5 より前から続く値。変わると、既存の動画の --audio-only が止まる
+    expect(structureHash(video)).toBe(
+      'c8b9f64ab80fde3025a7fae9c8e061976ebe71a8064581eda32d2e67c9031094'
+    )
+  })
+
+  it('字幕の文では変わらず、テロップを付けたり変えたりすると変わる', () => {
+    expect(structureHash(withStep({ narration: 'あ' }))).toBe(structureHash(video))
+    const withTelop = structureHash(withStep({ telop: { text: '要点' } }))
+    expect(withTelop).not.toBe(structureHash(video))
+    expect(structureHash(withStep({ telop: { text: '別の要点' } }))).not.toBe(withTelop)
+    expect(structureHash(withStep({ telop: { text: '要点', position: 'middle' } }))).not.toBe(
+      withTelop
+    )
+    expect(structureHash(withStep({ telop: { text: '要点', steps: 2 } }))).not.toBe(withTelop)
   })
 })

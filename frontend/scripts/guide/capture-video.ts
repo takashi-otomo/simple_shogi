@@ -3,7 +3,7 @@
  *
  * 使い方: npm run guide:video [-- --only <id>]
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
- * --audio-only は、操作や間（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
+ * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
  * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
  * 録画には FFmpeg と VOICEVOX エンジンが要る（docker-compose --profile guide で実行する）。
@@ -46,6 +46,7 @@ import {
   probeVideo
 } from './encode'
 import { checkNarrationOverlap, stepEndMs } from './narration'
+import { renderTelopPng, telopIntervals, telopPlacement } from './telop'
 import { createSfx, SFX_KINDS, type SfxKind } from './sfx'
 import { engineVersion, synthesize, voicevoxUrl, waitForEngine, wavDurationSeconds } from './tts'
 import {
@@ -380,13 +381,27 @@ async function processVideo(
 
     const metadataPath = join(tmp, `${video.id}.ffmetadata`)
     await writeFile(metadataPath, buildFfmetadata(video, timeline, durationSeconds))
+    // テロップは、録画に使ったブラウザで PNG に描いて重ねる（下書きには付けない）
+    const telops = []
+    for (const [n, interval] of telopIntervals(video, timeline.steps, durationSeconds).entries()) {
+      const image = await renderTelopPng(browser, interval.text)
+      const path = join(tmp, `${video.id}-telop-${n}.png`)
+      await writeFile(path, image.png)
+      telops.push({
+        path,
+        ...telopPlacement(interval.position, image),
+        startSeconds: interval.startSeconds,
+        endSeconds: interval.endSeconds
+      })
+    }
     const encoded = join(tmp, `${video.id}.mp4`)
     await encodeVideo({
       input: recording.webm,
       output: encoded,
       startSeconds,
       audio: audioPath,
-      metadata: metadataPath
+      metadata: metadataPath,
+      ...(telops.length > 0 && { telops })
     })
     const probe = await probeVideo(encoded)
     probe.loudnessLufs = await measureLoudness(encoded)
