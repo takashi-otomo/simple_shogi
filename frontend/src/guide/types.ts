@@ -71,7 +71,28 @@ export interface GuideVideoStep {
   pauseAfter?: number
   /** 効果音。省略時は click の操作なら 'click'、それ以外は 'none' */
   sfx?: GuideVideoSfx
+  /** この手順の開始から映像に焼き込む強調の文字（フェーズ 5）。読み上げはしない */
+  telop?: GuideVideoTelop
 }
+
+/** テロップの位置。下側は字幕の場所なので使わない */
+export type GuideVideoTelopPosition = 'top' | 'middle'
+
+export interface GuideVideoTelop {
+  /** 1 行、空白を含めて GUIDE_TELOP_MAX_CHARS 文字以内。読み上げの言い換えではなく、要点を短く言い切る */
+  text: string
+  /** 既定は 'top' */
+  position?: GuideVideoTelopPosition
+  /** 表示する手順の数。既定は 1（この手順の開始から、次の手順の開始まで） */
+  steps?: number
+}
+
+/** テロップ 1 つの最大の文字数（空白を含む） */
+export const GUIDE_TELOP_MAX_CHARS = 20
+/** 動画 1 本あたりのテロップの最大の数 */
+export const GUIDE_TELOP_MAX_PER_VIDEO = 3
+/** テロップのフェードイン・フェードアウトの秒数 */
+export const GUIDE_TELOP_FADE_SECONDS = 0.3
 
 export type GuideVideoSfx = 'click' | 'success' | 'none'
 
