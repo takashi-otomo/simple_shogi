@@ -17,6 +17,7 @@
 | `src/guide/markdown.ts`              | Markdown への変換                                              |
 | `scripts/guide/capture.ts`           | Playwright で撮影する                                          |
 | `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ） |
+| `scripts/guide/annotation-layout.ts` | 赤枠と丸数字の配置を決める（隣の注釈と重ならないように詰める） |
 | `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                             |
 | `scripts/guide/capture-video.ts`     | 操作動画を録画して MP4 にする                                  |
 | `scripts/guide/video-overlay.ts`     | 動画に写す仮想カーソルとクリックの波紋                         |

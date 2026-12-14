@@ -9,6 +9,7 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Locator, Page } from 'playwright'
+import { layoutAnnotations } from './annotation-layout'
 
 export interface Highlight {
   locator: Locator
@@ -76,9 +77,16 @@ export async function captureWithAnnotations(
     items.push({ ...box, label })
   }
 
+  // 隣の注釈と重ならないよう、枠の余白と丸数字の角を決める（置けなければここで例外になり撮影を止める）
+  const viewport = await page.evaluate(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight
+  }))
+  const { frames, badges } = layoutAnnotations(items, viewport)
+
   try {
     await page.evaluate(
-      ({ items, overlayId }) => {
+      ({ frames, badges, overlayId }) => {
         const topLayerOpen = document.querySelector(':modal') !== null
 
         const container = document.createElement('div')
@@ -109,20 +117,17 @@ export async function captureWithAnnotations(
 
         const offsetX = topLayerOpen ? 0 : window.scrollX
         const offsetY = topLayerOpen ? 0 : window.scrollY
-        const pad = 4
-        const badgeSize = 26
 
-        for (const item of items) {
-          const left = item.x + offsetX - pad
-          const top = item.y + offsetY - pad
+        frames.forEach((rect, index) => {
+          const badgeRect = badges[index]
 
           const frame = document.createElement('div')
           Object.assign(frame.style, {
             position: 'absolute',
-            left: `${left}px`,
-            top: `${top}px`,
-            width: `${item.width + pad * 2}px`,
-            height: `${item.height + pad * 2}px`,
+            left: `${rect.left + offsetX}px`,
+            top: `${rect.top + offsetY}px`,
+            width: `${rect.width}px`,
+            height: `${rect.height}px`,
             border: '3px solid #EF4444',
             borderRadius: '6px',
             boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.85)',
@@ -130,14 +135,13 @@ export async function captureWithAnnotations(
           })
 
           const badge = document.createElement('div')
-          badge.textContent = String(item.label)
-          // 画面の端にある要素でも丸数字が切れないように、位置を画面内に収める
+          badge.textContent = String(rect.label)
           Object.assign(badge.style, {
             position: 'absolute',
-            left: `${Math.max(2, left - badgeSize / 2)}px`,
-            top: `${Math.max(2, top - badgeSize / 2)}px`,
-            width: `${badgeSize}px`,
-            height: `${badgeSize}px`,
+            left: `${badgeRect.left + offsetX}px`,
+            top: `${badgeRect.top + offsetY}px`,
+            width: `${badgeRect.size}px`,
+            height: `${badgeRect.size}px`,
             borderRadius: '9999px',
             backgroundColor: '#EF4444',
             color: '#FFFFFF',
@@ -153,12 +157,12 @@ export async function captureWithAnnotations(
           })
 
           container.append(frame, badge)
-        }
+        })
 
         document.body.appendChild(container)
         if (topLayerOpen) container.showPopover()
       },
-      { items, overlayId: OVERLAY_ID }
+      { frames, badges, overlayId: OVERLAY_ID }
     )
 
     await waitForRender(page)
