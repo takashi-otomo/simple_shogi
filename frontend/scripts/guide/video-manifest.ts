@@ -7,7 +7,7 @@ import {
   type GuideVideo,
   type GuideVoiceSettings
 } from '../../src/guide/types'
-import { NOISE_PIXELS } from './compare'
+import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
 export const RECORDER_VERSION = 4
@@ -17,7 +17,7 @@ export const RECORDER_VERSION = 4
  * 成りのダイアログの背後の半透明の影は、手元と CI で色が 1〜2 段階違って描かれ、
  * 1 段階の差も数えると 8,000 画素ほど違うと判定されてしまうため（3 段階以上の差は 36 画素だった）
  */
-export const KEYFRAME_CHANNEL_TOLERANCE = 2
+export const KEYFRAME_CHANNEL_TOLERANCE = CHANNEL_TOLERANCE
 
 /** 効果音の種類（'none' は記録しない） */
 export type RecordedSfx = 'click' | 'success'
