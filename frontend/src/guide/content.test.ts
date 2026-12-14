@@ -2,14 +2,41 @@ import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
 import { SCENARIOS } from './scenarios'
 import {
+  GUIDE_CAMERA_MAX_ZOOM,
   GUIDE_TELOP_MAX_CHARS,
   GUIDE_TELOP_MAX_PER_VIDEO,
   stepPauseSeconds,
+  type GuideVideoStep,
   type GuideVideoTimeline
 } from './types'
 import timelineJson from './videoTimeline.json'
 
 const timeline = timelineJson as Record<string, GuideVideoTimeline>
+
+/** カメラの指定の問題を日本語の文で返す（なければ空）。手順は動画の通し順（チャプターをまたぐ） */
+function checkCameras(steps: GuideVideoStep[]): string[] {
+  const problems: string[] = []
+  let zoomed = false
+  let used = false
+  steps.forEach((step, i) => {
+    const camera = step.camera
+    if (camera === undefined) return
+    const label = `手順 ${i + 1}`
+    if (camera === 'reset') {
+      if (!zoomed) problems.push(`${label}: 全体のまま 'reset' しています`)
+      zoomed = false
+      return
+    }
+    used = true
+    zoomed = true
+    const zoom = camera.zoom
+    if (zoom !== undefined && !(zoom >= 1 && zoom <= GUIDE_CAMERA_MAX_ZOOM)) {
+      problems.push(`${label}: zoom が 1〜${GUIDE_CAMERA_MAX_ZOOM} の範囲外です（${zoom}）`)
+    }
+  })
+  if (used && zoomed) problems.push("最後の camera が 'reset' ではありません")
+  return problems
+}
 
 const steps = GUIDE.sections.flatMap((section) => section.steps)
 const shots = steps.flatMap((step) => (step.shot ? [step.shot] : []))
@@ -172,6 +199,54 @@ describe('GUIDE', () => {
           expect(`${step.telop.text}。`).not.toBe(step.narration)
         }
       })
+    })
+  })
+
+  describe('カメラ', () => {
+    const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))
+    const target = { css: '.board' }
+    const stepOf = (camera?: GuideVideoStep['camera']): GuideVideoStep => ({
+      action: { type: 'wait', seconds: 1 },
+      narration: 'あ。',
+      ...(camera !== undefined && { camera })
+    })
+
+    it.each(videos.map((v) => [v.id, v] as const))(
+      '%s: カメラを使っていれば、倍率が範囲内で、最後が reset で、全体のまま reset しない',
+      (_, video) => {
+        const all = video.chapters.flatMap((c) => c.steps)
+        expect(checkCameras(all)).toEqual([])
+      }
+    )
+
+    it('倍率が 1〜上限の範囲なら問題ない', () => {
+      expect(
+        checkCameras([stepOf({ target, zoom: 1 }), stepOf({ target, zoom: 2 }), stepOf('reset')])
+      ).toEqual([])
+      expect(checkCameras([stepOf({ target }), stepOf('reset')])).toEqual([])
+    })
+
+    it('倍率が 1 未満や上限超えは問題になる', () => {
+      expect(checkCameras([stepOf({ target, zoom: 0.9 }), stepOf('reset')])).toHaveLength(1)
+      expect(
+        checkCameras([stepOf({ target, zoom: GUIDE_CAMERA_MAX_ZOOM + 0.1 }), stepOf('reset')])
+      ).toHaveLength(1)
+    })
+
+    it('target 付きのあと、最後が reset でなければ問題になる', () => {
+      expect(checkCameras([stepOf({ target }), stepOf()])).toHaveLength(1)
+      expect(checkCameras([stepOf({ target }), stepOf('reset'), stepOf({ target })])).toHaveLength(
+        1
+      )
+    })
+
+    it('全体のまま reset すると問題になる', () => {
+      expect(checkCameras([stepOf('reset')])).toHaveLength(1)
+      expect(checkCameras([stepOf({ target }), stepOf('reset'), stepOf('reset')])).toHaveLength(1)
+    })
+
+    it('カメラを使わない動画は問題ない', () => {
+      expect(checkCameras([stepOf(), stepOf()])).toEqual([])
     })
   })
 

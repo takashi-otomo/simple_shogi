@@ -7,6 +7,7 @@ import {
   type GuideVideo,
   type GuideVoiceSettings
 } from '../../src/guide/types'
+import { CAMERA_DESIGN, type TimelineCamera } from './camera'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
 import { TELOP_DESIGN } from './telop'
 
@@ -34,12 +35,16 @@ export interface TimelineStep {
   /** 効果音の種類と、鳴らす時刻 */
   sfx?: RecordedSfx
   sfxMs?: number
+  /** この手順の開始で記録したカメラの動き（startMs はこの手順の startMs） */
+  camera?: TimelineCamera
+  /** クリックの手順で、カーソルが動き出した時刻（カメラがあるときだけ記録する） */
+  cursorMs?: number
 }
 
 export interface Manifest {
   version: number
   definitionHash: string
-  /** 操作・間・テロップの構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
+  /** 操作・間・テロップ・カメラの構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
   structureHash?: string
   keyframes: number
   durationSeconds: number
@@ -55,6 +60,10 @@ export interface Manifest {
 /** テロップを 1 つでも使う動画か */
 const hasTelop = (video: GuideVideo) =>
   video.chapters.some((chapter) => chapter.steps.some((step) => step.telop !== undefined))
+
+/** カメラを 1 つでも使う動画か */
+const hasCamera = (video: GuideVideo) =>
+  video.chapters.some((chapter) => chapter.steps.some((step) => step.camera !== undefined))
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical)
@@ -81,12 +90,14 @@ export interface HashEnvironment {
 export function definitionHash(
   video: GuideVideo,
   environment: HashEnvironment,
-  telopDesign: object = TELOP_DESIGN
+  telopDesign: object = TELOP_DESIGN,
+  cameraDesign: object = CAMERA_DESIGN
 ): string {
   const json = JSON.stringify(
     canonical({
       video,
       telopDesign: hasTelop(video) ? telopDesign : undefined,
+      cameraDesign: hasCamera(video) ? cameraDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,
@@ -105,7 +116,8 @@ export function definitionHash(
  */
 export function structureHash(
   video: GuideVideo,
-  telopDesign: object = TELOP_DESIGN
+  telopDesign: object = TELOP_DESIGN,
+  cameraDesign: object = CAMERA_DESIGN
 ): string {
   const structure = {
     ...video,
@@ -117,6 +129,7 @@ export function structureHash(
     canonical({
       video: structure,
       telopDesign: hasTelop(video) ? telopDesign : undefined,
+      cameraDesign: hasCamera(video) ? cameraDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,

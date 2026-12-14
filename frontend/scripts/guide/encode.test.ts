@@ -9,6 +9,7 @@ import {
   parseLoudnormJson,
   type VideoProbe
 } from './encode'
+import { buildCameraFilter, type TimelineCamera } from './camera'
 
 describe('buildEncodeArgs', () => {
   it('音声もチャプターもなければ、切り出し位置を小数 3 桁にして音声なしの引数を作る', () => {
@@ -179,6 +180,71 @@ describe('buildEncodeArgs', () => {
       expect(args[args.indexOf('-map_metadata') + 1]).toBe('4')
       expect(args[args.indexOf('-map_chapters') + 1]).toBe('4')
       expect(args).not.toContain('-an')
+    })
+  })
+
+  describe('カメラ', () => {
+    const cameras: TimelineCamera[] = [
+      { startMs: 1000, target: { x: 540, y: 250, width: 200, height: 100 }, zoom: 2 },
+      { startMs: 5000, zoom: 1 }
+    ]
+    const filter = buildCameraFilter(cameras)
+    const telops = [{ path: 't0.png', x: 290, y: 48, startSeconds: 3.9, endSeconds: 8.3 }]
+    const base = { input: 'in.webm', output: 'out.mp4', startSeconds: 0.8 }
+    const graphOf = (args: string[]) => args[args.indexOf('-filter_complex') + 1]
+    const mapsOf = (args: string[]) => args.flatMap((a, n) => (a === '-map' ? [args[n + 1]] : []))
+    const inputsOf = (args: string[]) => args.flatMap((a, n) => (a === '-i' ? [args[n + 1]] : []))
+
+    it('カメラが空・省略なら、引数は今と同じ', () => {
+      expect(buildEncodeArgs({ ...base, cameras: [] })).toEqual(buildEncodeArgs(base))
+      expect(buildEncodeArgs({ ...base, cameras: [], telops })).toEqual(
+        buildEncodeArgs({ ...base, telops })
+      )
+    })
+
+    it('カメラだけなら、[0:v] にフィルターをかけて [v] を map する', () => {
+      const args = buildEncodeArgs({ ...base, cameras })
+      expect(graphOf(args)).toBe(`[0:v]${filter}[v]`)
+      expect(mapsOf(args)).toEqual(['[v]'])
+      expect(args).toContain('-an')
+    })
+
+    it('カメラとテロップなら、ズームのあとにテロップを重ねる（入力は [z]）', () => {
+      const args = buildEncodeArgs({ ...base, cameras, telops })
+      expect(graphOf(args)).toBe(
+        `[0:v]${filter}[z];` +
+          '[1:v]format=rgba,fade=in:st=0:d=0.3:alpha=1,fade=out:st=4.100:d=0.3:alpha=1,setpts=PTS+3.900/TB[t0];' +
+          '[z][t0]overlay=x=290:y=48:eof_action=pass[v]'
+      )
+      expect(mapsOf(args)).toEqual(['[v]'])
+    })
+
+    it('カメラ・テロップ 2 つ・音声・metadata なら、入力番号をそろえてずらす', () => {
+      const two = [
+        ...telops,
+        { path: 't1.png', x: 300, y: 362, startSeconds: 10, endSeconds: 12.5 }
+      ]
+      const args = buildEncodeArgs({
+        ...base,
+        cameras,
+        telops: two,
+        audio: 'mix.wav',
+        metadata: 'meta.txt'
+      })
+      expect(inputsOf(args)).toEqual(['in.webm', 't0.png', 't1.png', 'mix.wav', 'meta.txt'])
+      expect(mapsOf(args)).toEqual(['[v]', '3:a'])
+      const graph = graphOf(args)
+      expect(graph.startsWith(`[0:v]${filter}[z];`)).toBe(true)
+      expect(graph).toContain('[z][t0]overlay=x=290:y=48:eof_action=pass[o0]')
+      expect(graph).toContain('[o0][t1]overlay=x=300:y=362:eof_action=pass[v]')
+      expect(graph).not.toContain('[0:v][t0]')
+      expect(args[args.indexOf('-map_metadata') + 1]).toBe('4')
+      expect(args[args.indexOf('-map_chapters') + 1]).toBe('4')
+    })
+
+    it('カメラと音声だけなら、音声の入力は 1 番', () => {
+      const args = buildEncodeArgs({ ...base, cameras, audio: 'mix.wav' })
+      expect(mapsOf(args)).toEqual(['[v]', '1:a'])
     })
   })
 

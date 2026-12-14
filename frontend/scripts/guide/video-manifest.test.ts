@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { GuideVideo } from '../../src/guide/types'
 import { NOISE_PIXELS } from './compare'
+import { CAMERA_DESIGN } from './camera'
 import { TELOP_DESIGN } from './telop'
 import {
   decideUpdate,
@@ -186,5 +187,35 @@ describe('テロップの見た目と配置の決まり（TELOP_DESIGN）', () =
     expect(Object.keys(TELOP_DESIGN).sort()).toEqual(
       ['boardGapPx', 'fadeSeconds', 'shadowPadPx', 'sideMarginPx', 'style', 'subtitleTopPx'].sort()
     )
+  })
+})
+
+describe('カメラの動きの決まり（CAMERA_DESIGN）', () => {
+  const step = video.chapters[0].steps[0]
+  const withCamera = (camera: GuideVideo['chapters'][0]['steps'][0]['camera']): GuideVideo => ({
+    ...video,
+    chapters: [{ title: 'a', steps: [{ ...step, camera }] }]
+  })
+  const cameraVideo = withCamera({ target: { css: '.board' } })
+  const changed = { ...CAMERA_DESIGN, fill: CAMERA_DESIGN.fill + 0.1 }
+
+  it('カメラのある動画は、決まりが変わると両方のハッシュが変わる', () => {
+    expect(structureHash(cameraVideo, undefined, changed)).not.toBe(structureHash(cameraVideo))
+    expect(definitionHash(cameraVideo, env, undefined, changed)).not.toBe(
+      definitionHash(cameraVideo, env)
+    )
+  })
+
+  it('カメラのない動画は、決まりが変わってもハッシュが変わらない', () => {
+    expect(structureHash(video, undefined, changed)).toBe(structureHash(video))
+    expect(definitionHash(video, env, undefined, changed)).toBe(definitionHash(video, env))
+  })
+
+  it('カメラの指定を変えると structureHash が変わる', () => {
+    const base = structureHash(cameraVideo)
+    expect(base).not.toBe(structureHash(video))
+    expect(structureHash(withCamera({ target: { css: '.board' }, zoom: 1.5 }))).not.toBe(base)
+    expect(structureHash(withCamera({ target: { css: '.hand' } }))).not.toBe(base)
+    expect(structureHash(withCamera('reset'))).not.toBe(base)
   })
 })
