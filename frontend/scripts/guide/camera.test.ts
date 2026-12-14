@@ -249,6 +249,9 @@ describe('盤の下端をテロップより上に保つ（boardBottom）', () =>
     { startMs: 5000, zoom: 1 }
   ]
   const settled = 1 + MOVE + 0.5
+  /** 盤の下端を記録していないカメラ */
+  const withoutBoard = (): TimelineCamera[] =>
+    withBoard.map((camera) => ({ startMs: camera.startMs, target: camera.target, zoom: camera.zoom }))
 
   it('寄ったとき、切り抜きの上端を「盤の下端 ×（1 − 1/倍率）」以上にし、拡大した盤の下端が元の位置に来る', () => {
     const { crop, zoom } = cameraStateAt(withBoard, settled)
@@ -265,14 +268,14 @@ describe('盤の下端をテロップより上に保つ（boardBottom）', () =>
   })
 
   it('boardBottom がなければ、これまでどおり対象を中心にする', () => {
-    const plain = withBoard.map(({ boardBottom: _, ...c }) => c)
+    const plain = withoutBoard()
     expect(cameraStateAt(plain, settled).crop.y).toBeCloseTo(456.5 - 200, 6)
   })
 
   it('FFmpeg の式にも同じ下限が入り、boardBottom がなければ入らない', () => {
     expect(buildCameraFilter(withBoard)).toContain('max(')
     expect(buildCameraFilter(withBoard)).toContain(String((593 * 4).toFixed(3)))
-    expect(buildCameraFilter(withBoard.map(({ boardBottom: _, ...c }) => c))).not.toContain('max(')
+    expect(buildCameraFilter(withoutBoard())).not.toContain('max(')
   })
 
   it('検査も同じ切り抜きで行う（対象は画面の中に映り、問題なし）', () => {
