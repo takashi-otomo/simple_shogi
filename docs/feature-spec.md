@@ -182,9 +182,23 @@
 
 - `Piece Base` → `Piece` → `Board Cell` → `Board` → 各画面
 - `Piece` → `Captured Piece` → `Komadai` の持ち駒 → 各画面
-- `Piece` → `Player Plate` の駒印・`App Header` のロゴ・`Promotion Choice`
+- `Piece` → `Player Plate` の駒印・`Promotion Choice`
+- `Logo` → `App Header` のロゴ（下の「ロゴ」の決まりを参照）
 - `Coord Label` → `File Labels`／`Rank Labels` → `Board`
 - `Button Base` → `Button` → `App Header`／`Dialog`／`Record Panel` の中身など
+
+### ロゴ
+
+ロゴの絵は `frontend/public/favicon.svg`（陰影を付けた黄楊の駒に、毛筆の「王」）の 1 つだけを元にする。ほかの場所で絵を描き直したり、文字（「将」など）でロゴを作ったりしない。
+
+| 使う場所 | 使い方 |
+|---|---|
+| ブラウザのタブ（favicon） | `frontend/index.html` が `/favicon.svg` を指定する |
+| アプリのヘッダー | `Logo` 部品（`frontend/src/components/Logo.tsx`）。`favicon.svg` を画像として表示する。大きさは `size` で指定（ヘッダーは 34px） |
+| Pencil のデザイン | 部品 `Logo`（`土台パーツ`）。`design/images/logo.png` を画像の塗りにし、`App Header` の `Brand Logo` が参照する |
+
+- Pencil は SVG を画像として読めないため、`design/images/logo.png` は `favicon.svg` から書き出す。favicon を変えたら、guide サービスで `npm run design:logo` を実行して書き出し直す（`docker-compose --profile guide run --rm guide sh -c "npm run design:logo"`）。
+- ロゴは飾りとして扱い（`alt=""`）、読み上げでは隣のブランド名「シンプル将棋」を読む。
 
 対局履歴の小さいボタン（「統計を隠す」は `quiet`・`sm`、「履歴をすべて削除」は `danger-quiet`・`sm`）もバリアントで表すようにしたので、画面側での文字サイズの上書きはなくなった。
 

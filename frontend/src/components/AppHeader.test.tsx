@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppHeader, type AppHeaderProps } from './AppHeader'
+import { LOGO_SRC } from './Logo'
 
 function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
   const props: AppHeaderProps = {
@@ -26,6 +27,24 @@ describe('AppHeader', () => {
   it('ブランド名を表示する', () => {
     renderHeader()
     expect(screen.getByText('シンプル将棋')).toBeInTheDocument()
+  })
+
+  it('ロゴは共通の Logo（favicon と同じ駒の絵）で描き、文字のロゴは使わない', () => {
+    const { container } = render(
+      <AppHeader
+        status="playing"
+        turn={{ state: 'turn', label: '先手の番です', detail: '1手目' }}
+        elapsedSeconds={0}
+        canUndo={false}
+        onStart={vi.fn()}
+        onUndo={vi.fn()}
+        onResign={vi.fn()}
+        onReset={vi.fn()}
+      />
+    )
+    const brand = container.querySelector('.app-header__brand')
+    expect(brand?.querySelector('img.logo')).toHaveAttribute('src', LOGO_SRC)
+    expect(brand).toHaveTextContent(/^シンプル将棋$/)
   })
 
   it('TurnIndicator に手番を表示する', () => {
