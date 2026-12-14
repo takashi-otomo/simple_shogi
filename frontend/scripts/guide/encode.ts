@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import { GUIDE_VIDEO_SIZE } from '../../src/guide/types'
+import { GUIDE_TELOP_FADE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/types'
 import type { SfxKind } from './sfx'
 import type { TimelineStep } from './video-manifest'
 
@@ -33,34 +33,76 @@ export interface VideoProbe {
   loudnessLufs: number | null
 }
 
+/** 映像に重ねるテロップ 1 つ（PNG と、画面の左上からの位置、表示する区間） */
+export interface EncodeTelop {
+  path: string
+  x: number
+  y: number
+  startSeconds: number
+  endSeconds: number
+}
+
+/** テロップの PNG を、フェードをかけて開始時刻に置き、映像に順に overlay する filter_complex */
+function buildTelopGraph(telops: EncodeTelop[]): string {
+  const fade = GUIDE_TELOP_FADE_SECONDS
+  const chains = telops.map((telop, n) => {
+    const length = telop.endSeconds - telop.startSeconds
+    return (
+      `[${n + 1}:v]format=rgba,fade=in:st=0:d=${fade}:alpha=1,` +
+      `fade=out:st=${(length - fade).toFixed(3)}:d=${fade}:alpha=1,` +
+      `setpts=PTS+${telop.startSeconds.toFixed(3)}/TB[t${n}]`
+    )
+  })
+  const overlays = telops.map((telop, n) => {
+    const from = n === 0 ? '[0:v]' : `[o${n - 1}]`
+    const to = n === telops.length - 1 ? '[v]' : `[o${n}]`
+    return `${from}[t${n}]overlay=x=${telop.x}:y=${telop.y}:eof_action=pass${to}`
+  })
+  return [...chains, ...overlays].join(';')
+}
+
 export function buildEncodeArgs({
   input,
   output,
   startSeconds,
   metadata,
-  audio
+  audio,
+  telops = []
 }: {
   input: string
   output: string
   startSeconds: number
   /** チャプターを書いた FFMETADATA ファイルのパス */
   metadata?: string
-  /** 動画の先頭に合わせて作った音声（WAV）。入力の順は 動画・音声・metadata */
+  /** 動画の先頭に合わせて作った音声（WAV）。入力の順は 動画・テロップの PNG・音声・metadata */
   audio?: string
+  /** 映像に焼き込むテロップ。時刻は切り出し後の動画の先頭が 0 */
+  telops?: EncodeTelop[]
 }): string[] {
-  const audioIndex = 1
-  const metadataIndex = audio ? 2 : 1
+  const audioIndex = 1 + telops.length
+  const metadataIndex = audioIndex + (audio ? 1 : 0)
+  const hasTelops = telops.length > 0
   return [
     '-y',
     '-v',
     'error',
+    // -ss は直後の入力（録画）だけにかかる
     '-ss',
     startSeconds.toFixed(3),
     '-i',
     input,
+    ...telops.flatMap((telop) => [
+      '-loop',
+      '1',
+      '-t',
+      (telop.endSeconds - telop.startSeconds).toFixed(3),
+      '-i',
+      telop.path
+    ]),
     ...(audio ? ['-i', audio] : []),
     ...(metadata ? ['-i', metadata] : []),
-    ...(audio || metadata ? ['-map', '0:v'] : []),
+    ...(hasTelops ? ['-filter_complex', buildTelopGraph(telops)] : []),
+    ...(audio || metadata || hasTelops ? ['-map', hasTelops ? '[v]' : '0:v'] : []),
     ...(audio ? ['-map', `${audioIndex}:a`] : []),
     ...(metadata
       ? ['-map_metadata', String(metadataIndex), '-map_chapters', String(metadataIndex)]

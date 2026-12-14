@@ -8,6 +8,12 @@ import type { Browser } from 'playwright'
 
 /** これ以下の画素数の違いは描画の揺れとみなす（1440×900 の約 0.02%） */
 export const NOISE_PIXELS = 300
+/**
+ * R・G・B の差がこの値以下の画素は、違う画素として数えない。
+ * ダイアログの背後の半透明の影は、実行ごとに色が 1〜2 段階揺れる。影は画面の広い範囲にかかるため、
+ * 揺れだけで NOISE_PIXELS を大きく超える（2026-12-14 の CI で、静止画 6 枚が 3〜4 万画素の差で撮り直された）
+ */
+export const CHANNEL_TOLERANCE = 2
 
 /**
  * 2 枚の PNG で色の違う画素の数を返す。大きさが違えば Number.MAX_SAFE_INTEGER。

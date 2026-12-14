@@ -3,7 +3,7 @@
  *
  * 使い方: npm run guide:video [-- --only <id>]
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
- * --audio-only は、操作や間（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
+ * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
  * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
  * 録画には FFmpeg と VOICEVOX エンジンが要る（docker-compose --profile guide で実行する）。
@@ -46,6 +46,7 @@ import {
   probeVideo
 } from './encode'
 import { checkNarrationOverlap, stepEndMs } from './narration'
+import { type Rect, renderTelopPng, telopIntervals, telopPlacement } from './telop'
 import { createSfx, SFX_KINDS, type SfxKind } from './sfx'
 import { engineVersion, synthesize, voicevoxUrl, waitForEngine, wavDurationSeconds } from './tts'
 import {
@@ -112,6 +113,10 @@ interface Recording {
   keyframes: string[]
   chapters: { title: string; startMs: number }[]
   steps: TimelineStep[]
+  /** 盤の下端（動画の座標）。below-board のテロップがあるときだけ測る */
+  boardBottom?: number
+  /** 盤の左右の列（.app__side）の矩形（動画の座標） */
+  sides?: Rect[]
 }
 
 class StepError extends Error {}
@@ -184,6 +189,29 @@ async function record(
     const initialKeyframe = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
     await page.screenshot({ path: initialKeyframe })
     result.keyframes.push(initialKeyframe)
+
+    // 盤の下に置くテロップがあれば、盤の位置を録画中に測る（ビューポートを動画の大きさに縮める比で直す）
+    const needsBoard = video.chapters.some((c) =>
+      c.steps.some((st) => st.telop && (st.telop.position ?? 'below-board') === 'below-board')
+    )
+    if (needsBoard) {
+      const boardBox = await page.locator('.board').first().boundingBox()
+      if (!boardBox) throw new Error(`動画 ${video.id}: 盤（.board）の位置を測れません`)
+      const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
+      result.boardBottom = (boardBox.y + boardBox.height) * scale
+      const sides: Rect[] = []
+      for (const side of await page.locator('.app__side').all()) {
+        const box = await side.boundingBox()
+        if (!box) throw new Error(`動画 ${video.id}: 盤の左右の列（.app__side）の位置を測れません`)
+        sides.push({
+          x: box.x * scale,
+          y: box.y * scale,
+          width: box.width * scale,
+          height: box.height * scale
+        })
+      }
+      result.sides = sides
+    }
 
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
       result.chapters.push({ title: chapter.title, startMs: Date.now() - t0 })
@@ -380,13 +408,31 @@ async function processVideo(
 
     const metadataPath = join(tmp, `${video.id}.ffmetadata`)
     await writeFile(metadataPath, buildFfmetadata(video, timeline, durationSeconds))
+    // テロップは、録画に使ったブラウザで PNG に描いて重ねる（下書きには付けない）
+    const telops = []
+    for (const [n, interval] of telopIntervals(video, timeline.steps, durationSeconds).entries()) {
+      const image = await renderTelopPng(browser, interval.text)
+      const path = join(tmp, `${video.id}-telop-${n}.png`)
+      await writeFile(path, image.png)
+      telops.push({
+        path,
+        ...telopPlacement(interval.position, image, {
+          boardBottom: recording.boardBottom,
+          sides: recording.sides,
+          text: interval.text
+        }),
+        startSeconds: interval.startSeconds,
+        endSeconds: interval.endSeconds
+      })
+    }
     const encoded = join(tmp, `${video.id}.mp4`)
     await encodeVideo({
       input: recording.webm,
       output: encoded,
       startSeconds,
       audio: audioPath,
-      metadata: metadataPath
+      metadata: metadataPath,
+      ...(telops.length > 0 && { telops })
     })
     const probe = await probeVideo(encoded)
     probe.loudnessLufs = await measureLoudness(encoded)

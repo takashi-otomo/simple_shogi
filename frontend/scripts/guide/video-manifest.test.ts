@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { GuideVideo } from '../../src/guide/types'
 import { NOISE_PIXELS } from './compare'
+import { TELOP_DESIGN } from './telop'
 import {
   decideUpdate,
   definitionHash,
+  structureHash,
   RECORDER_VERSION,
   keyframeCount,
   type HashEnvironment,
@@ -132,5 +134,57 @@ describe('keyframeCount', () => {
       ]
     } as GuideVideo
     expect(keyframeCount(twoChapters)).toBe(4)
+  })
+})
+
+describe('structureHash', () => {
+  const step = video.chapters[0].steps[0]
+  const withStep = (patch: object): GuideVideo => ({
+    ...video,
+    chapters: [{ title: 'a', steps: [{ ...step, ...patch }] }]
+  })
+
+  it('テロップのない動画のハッシュは、テロップの対応を入れても変わらない', () => {
+    // フェーズ 5 より前から続く値。変わると、既存の動画の --audio-only が止まる
+    expect(structureHash(video)).toBe(
+      'c8b9f64ab80fde3025a7fae9c8e061976ebe71a8064581eda32d2e67c9031094'
+    )
+  })
+
+  it('字幕の文では変わらず、テロップを付けたり変えたりすると変わる', () => {
+    expect(structureHash(withStep({ narration: 'あ' }))).toBe(structureHash(video))
+    const withTelop = structureHash(withStep({ telop: { text: '要点' } }))
+    expect(withTelop).not.toBe(structureHash(video))
+    expect(structureHash(withStep({ telop: { text: '別の要点' } }))).not.toBe(withTelop)
+    expect(structureHash(withStep({ telop: { text: '要点', position: 'middle' } }))).not.toBe(
+      withTelop
+    )
+    expect(structureHash(withStep({ telop: { text: '要点', steps: 2 } }))).not.toBe(withTelop)
+  })
+})
+
+describe('テロップの見た目と配置の決まり（TELOP_DESIGN）', () => {
+  const withTelop: GuideVideo = {
+    ...video,
+    chapters: [
+      { title: 'a', steps: [{ ...video.chapters[0].steps[0], telop: { text: '要点' } }] }
+    ]
+  }
+  const changed = { ...TELOP_DESIGN, style: { ...TELOP_DESIGN.style, lemon: '#FFFFFF' } }
+
+  it('テロップのある動画は、見た目や配置の決まりが変わると両方のハッシュが変わる', () => {
+    expect(structureHash(withTelop, changed)).not.toBe(structureHash(withTelop))
+    expect(definitionHash(withTelop, env, changed)).not.toBe(definitionHash(withTelop, env))
+  })
+
+  it('テロップのない動画は、見た目や配置の決まりが変わってもハッシュが変わらない', () => {
+    expect(structureHash(video, changed)).toBe(structureHash(video))
+    expect(definitionHash(video, env, changed)).toBe(definitionHash(video, env))
+  })
+
+  it('決まりには、見た目・盤との間隔・字幕の場所・列との余白・影の余白・フェードの秒数を含む', () => {
+    expect(Object.keys(TELOP_DESIGN).sort()).toEqual(
+      ['boardGapPx', 'fadeSeconds', 'shadowPadPx', 'sideMarginPx', 'style', 'subtitleTopPx'].sort()
+    )
   })
 })

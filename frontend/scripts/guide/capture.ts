@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
-import { countDifferentPixels, NOISE_PIXELS } from './compare'
+import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
 import { captureWithAnnotations, visibleBox } from './highlight'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
@@ -95,7 +95,7 @@ async function captureAndKeepIfSame(
   await capture(browser, shot, fresh)
   const same =
     (await exists(path)) &&
-    (await countDifferentPixels(browser, path, fresh).catch(async (error: unknown) => {
+    (await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(async (error: unknown) => {
       await rm(fresh, { force: true })
       throw error
     })) <= NOISE_PIXELS

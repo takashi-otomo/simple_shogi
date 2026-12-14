@@ -106,6 +106,82 @@ describe('buildEncodeArgs', () => {
     expect(args).not.toContain('-map_metadata')
   })
 
+  describe('テロップ', () => {
+    const telops = [
+      { path: 't0.png', x: 290, y: 48, startSeconds: 3.9, endSeconds: 8.3 },
+      { path: 't1.png', x: 300, y: 362, startSeconds: 10, endSeconds: 12.5 }
+    ]
+
+    it('テロップがなければ（空でも）引数は変わらない', () => {
+      const base = { input: 'in.webm', output: 'out.mp4', startSeconds: 0.8 }
+      expect(buildEncodeArgs({ ...base, telops: [] })).toEqual(buildEncodeArgs(base))
+    })
+
+    it('-ss は録画（入力 0）だけにかかり、PNG は -loop 1 -t 長さ で入力する', () => {
+      const args = buildEncodeArgs({
+        input: 'in.webm',
+        output: 'out.mp4',
+        startSeconds: 0.8,
+        telops
+      })
+      expect(args.slice(3, 18)).toEqual([
+        '-ss',
+        '0.800',
+        '-i',
+        'in.webm',
+        '-loop',
+        '1',
+        '-t',
+        '4.400',
+        '-i',
+        't0.png',
+        '-loop',
+        '1',
+        '-t',
+        '2.500',
+        '-i'
+      ])
+      expect(args.filter((a) => a === '-ss')).toHaveLength(1)
+    })
+
+    it('フェードと setpts をかけ、映像に順に overlay して [v] を map する', () => {
+      const args = buildEncodeArgs({
+        input: 'in.webm',
+        output: 'out.mp4',
+        startSeconds: 0.8,
+        telops
+      })
+      const graph = args[args.indexOf('-filter_complex') + 1]
+      expect(graph).toBe(
+        '[1:v]format=rgba,fade=in:st=0:d=0.3:alpha=1,fade=out:st=4.100:d=0.3:alpha=1,setpts=PTS+3.900/TB[t0];' +
+          '[2:v]format=rgba,fade=in:st=0:d=0.3:alpha=1,fade=out:st=2.200:d=0.3:alpha=1,setpts=PTS+10.000/TB[t1];' +
+          '[0:v][t0]overlay=x=290:y=48:eof_action=pass[o0];' +
+          '[o0][t1]overlay=x=300:y=362:eof_action=pass[v]'
+      )
+      expect(args.slice(args.indexOf('-map'), args.indexOf('-map') + 2)).toEqual(['-map', '[v]'])
+      expect(args).not.toContain('0:v')
+      expect(args).toContain('-an')
+    })
+
+    it('音声と metadata の入力番号・map をテロップの数だけずらす', () => {
+      const args = buildEncodeArgs({
+        input: 'in.webm',
+        output: 'out.mp4',
+        startSeconds: 0.8,
+        audio: 'mix.wav',
+        metadata: 'meta.txt',
+        telops
+      })
+      const inputs = args.flatMap((a, n) => (a === '-i' ? [args[n + 1]] : []))
+      expect(inputs).toEqual(['in.webm', 't0.png', 't1.png', 'mix.wav', 'meta.txt'])
+      const maps = args.flatMap((a, n) => (a === '-map' ? [args[n + 1]] : []))
+      expect(maps).toEqual(['[v]', '3:a'])
+      expect(args[args.indexOf('-map_metadata') + 1]).toBe('4')
+      expect(args[args.indexOf('-map_chapters') + 1]).toBe('4')
+      expect(args).not.toContain('-an')
+    })
+  })
+
   it('小数 3 桁に丸める', () => {
     const args = buildEncodeArgs({ input: 'a', output: 'b', startSeconds: 1.23456 })
     expect(args[args.indexOf('-ss') + 1]).toBe('1.235')
