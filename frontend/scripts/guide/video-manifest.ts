@@ -8,6 +8,7 @@ import {
   type GuideVoiceSettings
 } from '../../src/guide/types'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
+import { TELOP_DESIGN } from './telop'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
 export const RECORDER_VERSION = 4
@@ -51,6 +52,10 @@ export interface Manifest {
   }
 }
 
+/** テロップを 1 つでも使う動画か */
+const hasTelop = (video: GuideVideo) =>
+  video.chapters.some((chapter) => chapter.steps.some((step) => step.telop !== undefined))
+
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical)
   if (value !== null && typeof value === 'object') {
@@ -73,10 +78,15 @@ export interface HashEnvironment {
   engineVersion: string
 }
 
-export function definitionHash(video: GuideVideo, environment: HashEnvironment): string {
+export function definitionHash(
+  video: GuideVideo,
+  environment: HashEnvironment,
+  telopDesign: object = TELOP_DESIGN
+): string {
   const json = JSON.stringify(
     canonical({
       video,
+      telopDesign: hasTelop(video) ? telopDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,
@@ -93,7 +103,10 @@ export function definitionHash(video: GuideVideo, environment: HashEnvironment):
  * 字幕の文（narration）とチャプターの題名を除いた構造のハッシュ。
  * これが同じなら、文や題名だけの変更で、録画し直さずに読み上げと合成だけやり直せる
  */
-export function structureHash(video: GuideVideo): string {
+export function structureHash(
+  video: GuideVideo,
+  telopDesign: object = TELOP_DESIGN
+): string {
   const structure = {
     ...video,
     chapters: video.chapters.map((chapter) => ({
@@ -103,6 +116,7 @@ export function structureHash(video: GuideVideo): string {
   const json = JSON.stringify(
     canonical({
       video: structure,
+      telopDesign: hasTelop(video) ? telopDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,

@@ -75,20 +75,20 @@ export interface GuideVideoStep {
   telop?: GuideVideoTelop
 }
 
-/** テロップの位置。下側は字幕の場所なので使わない */
-export type GuideVideoTelopPosition = 'top' | 'middle'
+/** テロップの位置。'below-board' は盤のすぐ下、'middle' は画面の縦中央。字幕の場所（動画の下側）は使わない */
+export type GuideVideoTelopPosition = 'below-board' | 'middle'
 
 export interface GuideVideoTelop {
   /** 1 行、空白を含めて GUIDE_TELOP_MAX_CHARS 文字以内。読み上げの言い換えではなく、要点を短く言い切る */
   text: string
-  /** 既定は 'top' */
+  /** 既定は 'below-board' */
   position?: GuideVideoTelopPosition
   /** 表示する手順の数。既定は 1（この手順の開始から、次の手順の開始まで） */
   steps?: number
 }
 
 /** テロップ 1 つの最大の文字数（空白を含む） */
-export const GUIDE_TELOP_MAX_CHARS = 20
+export const GUIDE_TELOP_MAX_CHARS = 13
 /** 動画 1 本あたりのテロップの最大の数 */
 export const GUIDE_TELOP_MAX_PER_VIDEO = 3
 /** テロップのフェードイン・フェードアウトの秒数 */
