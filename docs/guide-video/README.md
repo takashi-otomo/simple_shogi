@@ -14,6 +14,7 @@ PDF の前半（1〜33 ページ）は、前回の `AI駆動開発のUI設計比
 | [04-contradictions.md](04-contradictions.md) | PDF の中の矛盾、事実と違う記述、いまの仕組みと合わない点 |
 | [05-phase0-findings.md](05-phase0-findings.md) | フェーズ 0 の下調べの結果と決定事項 |
 | [06-h4-trial.md](06-h4-trial.md) | 完成基準 H4 の試験（画面を変えて Skill でガイドを直させた結果と、見つかった穴の対処） |
+| [07-telop-and-camera.md](07-telop-and-camera.md) | テロップとカメラワーク（試し録画の結果、設計、完成基準。フェーズ 5・6） |
 
 ## 結論
 
