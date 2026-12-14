@@ -1,81 +1,98 @@
 {
   "version": 4,
-  "definitionHash": "dfdc9b37d07dd83c51543fd59e815dec4437f80c6c903785dce4cbc7525acb40",
-  "structureHash": "a96e2be399a0d35f969a4f51874303211c2ee8a18139f0792cab756d639335ba",
+  "definitionHash": "c79118928b7ef771489d6830060faf847e4a35a631980ba5ffa185a2bbaf1c67",
+  "structureHash": "341a071b227417c98369195329aed5bbf5404c9648e02ca64527569fcac1d2b0",
   "keyframes": 6,
-  "durationSeconds": 28.28,
-  "offsetMs": -382,
+  "durationSeconds": 29.92,
+  "offsetMs": -72,
   "timeline": {
     "chapters": [
       {
         "title": "対局を始める",
-        "startMs": 882
+        "startMs": 895
       },
       {
         "title": "駒を動かす",
-        "startMs": 6637
+        "startMs": 6643
       }
     ],
     "steps": [
       {
         "chapter": 0,
         "index": 0,
-        "startMs": 882,
-        "actionMs": 1568,
+        "startMs": 895,
+        "actionMs": 1569,
         "voice": {
-          "startMs": 882,
+          "startMs": 895,
           "durationMs": 5248
         },
         "sfx": "click",
-        "sfxMs": 1568
+        "sfxMs": 1569
       },
       {
         "chapter": 1,
         "index": 0,
-        "startMs": 6637,
-        "actionMs": 7333,
+        "startMs": 6643,
+        "actionMs": 8133,
         "voice": {
-          "startMs": 6637,
+          "startMs": 6643,
           "durationMs": 5664
         },
         "sfx": "click",
-        "sfxMs": 7333
+        "sfxMs": 8133,
+        "camera": {
+          "startMs": 6643,
+          "target": {
+            "x": 518.2222222222222,
+            "y": 429.5,
+            "width": 48,
+            "height": 53.33333333333333
+          },
+          "zoom": 2,
+          "boardBottom": 593.0555555555555
+        },
+        "cursorMs": 7482
       },
       {
         "chapter": 1,
         "index": 1,
-        "startMs": 13080,
-        "actionMs": 13747,
+        "startMs": 13903,
+        "actionMs": 14601,
         "voice": {
-          "startMs": 13080,
+          "startMs": 13903,
           "durationMs": 4011
         },
         "sfx": "click",
-        "sfxMs": 13747
+        "sfxMs": 14601
       },
       {
         "chapter": 1,
         "index": 2,
-        "startMs": 18208,
-        "actionMs": 18879,
+        "startMs": 19032,
+        "actionMs": 20522,
         "voice": {
-          "startMs": 18208,
+          "startMs": 19032,
           "durationMs": 3264
         },
         "sfx": "click",
-        "sfxMs": 18879
+        "sfxMs": 20522,
+        "camera": {
+          "startMs": 19032,
+          "zoom": 1
+        },
+        "cursorMs": 19866
       },
       {
         "chapter": 1,
         "index": 3,
-        "startMs": 22433,
-        "actionMs": 23096,
+        "startMs": 24068,
+        "actionMs": 24747,
         "voice": {
-          "startMs": 22433,
+          "startMs": 24068,
           "durationMs": 3232
         },
         "sfx": "click",
-        "sfxMs": 23096
+        "sfxMs": 24747
       }
     ]
   }

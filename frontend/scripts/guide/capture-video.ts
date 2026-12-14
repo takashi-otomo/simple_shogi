@@ -21,6 +21,7 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import { applyPronunciation, PRONUNCIATION } from '../../src/guide/pronunciation'
 import {
+  GUIDE_CAMERA_MOVE_SECONDS,
   GUIDE_VIDEO_SIZE,
   GUIDE_VIEWPORT,
   type GuideTarget,
@@ -36,6 +37,12 @@ import {
   startSecondsFor
 } from './calibration'
 import { runAudioOnly } from './audio-only'
+import {
+  type CameraTelop,
+  checkCameraFraming,
+  defaultZoom,
+  type TimelineCamera
+} from './camera'
 import { countDifferentPixels } from './compare'
 import {
   buildMixInputs,
@@ -46,7 +53,13 @@ import {
   probeVideo
 } from './encode'
 import { checkNarrationOverlap, stepEndMs } from './narration'
-import { type Rect, renderTelopPng, telopIntervals, telopPlacement } from './telop'
+import {
+  type Rect,
+  renderTelopPng,
+  TELOP_SHADOW_PAD_PX,
+  telopIntervals,
+  telopPlacement
+} from './telop'
 import { createSfx, SFX_KINDS, type SfxKind } from './sfx'
 import { engineVersion, synthesize, voicevoxUrl, waitForEngine, wavDurationSeconds } from './tts'
 import {
@@ -220,6 +233,31 @@ async function record(
         const startMs = Date.now() - t0
         try {
           const { action } = step
+          // カメラの動きを記録する（対象の位置は、スクロールせずに今の画面で測る）
+          let camera: TimelineCamera | undefined
+          if (step.camera === 'reset') {
+            camera = { startMs, zoom: 1 }
+          } else if (step.camera) {
+            const box = await toLocator(page, step.camera.target).boundingBox()
+            if (!box) throw new Error('カメラの対象の位置が分かりません')
+            const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
+            const target = {
+              x: box.x * scale,
+              y: box.y * scale,
+              width: box.width * scale,
+              height: box.height * scale
+            }
+            // 盤の下端も記録する（寄っても、盤のすぐ下のテロップが盤に重ならないようにするため）
+            const board = await page.locator('.board').first().boundingBox()
+            camera = {
+              startMs,
+              target,
+              zoom: step.camera.zoom ?? defaultZoom(target),
+              ...(board && { boardBottom: (board.y + board.height) * scale })
+            }
+          }
+          let cursorMs: number | undefined
+
           const voice = narrations.get(narrationKey(chapterIndex, stepIndex))
           const sfx = stepSfx(step)
           /** 操作の瞬間を記録する（読み上げは手順の開始から、効果音は操作の瞬間に鳴らす） */
@@ -236,9 +274,13 @@ async function record(
               entry.sfx = sfx
               entry.sfxMs = actionMs
             }
+            if (camera) entry.camera = camera
+            if (cursorMs !== undefined) entry.cursorMs = cursorMs
             result.steps.push(entry)
             return actionMs
           }
+          // カメラが動くあいだは、カーソルを動かさずに待つ
+          if (camera) await sleep(GUIDE_CAMERA_MOVE_SECONDS * 1000)
           let actionMs: number
           let actionDurationMs = 0
           if (action.type === 'click') {
@@ -248,6 +290,7 @@ async function record(
             if (!box) throw new Error('対象の位置が分かりません')
             const x = Math.round(box.x + box.width / 2)
             const y = Math.round(box.y + box.height / 2)
+            if (camera) cursorMs = Date.now() - t0
             await page.evaluate(`window.__guideMoveCursor(${x}, ${y})`)
             await sleep(CURSOR_MOVE_MS + CLICK_DELAY_MS)
             actionMs = markAction()
@@ -371,7 +414,9 @@ async function processVideo(
         startMs: s.startMs - readyMs,
         actionMs: s.actionMs - readyMs,
         ...(s.voice && { voice: { ...s.voice, startMs: s.voice.startMs - readyMs } }),
-        ...(s.sfxMs !== undefined && { sfxMs: s.sfxMs - readyMs })
+        ...(s.sfxMs !== undefined && { sfxMs: s.sfxMs - readyMs }),
+        ...(s.camera && { camera: { ...s.camera, startMs: s.camera.startMs - readyMs } }),
+        ...(s.cursorMs !== undefined && { cursorMs: s.cursorMs - readyMs })
       }))
     }
 
@@ -410,20 +455,43 @@ async function processVideo(
     await writeFile(metadataPath, buildFfmetadata(video, timeline, durationSeconds))
     // テロップは、録画に使ったブラウザで PNG に描いて重ねる（下書きには付けない）
     const telops = []
+    const cameraTelops: CameraTelop[] = []
     for (const [n, interval] of telopIntervals(video, timeline.steps, durationSeconds).entries()) {
       const image = await renderTelopPng(browser, interval.text)
       const path = join(tmp, `${video.id}-telop-${n}.png`)
       await writeFile(path, image.png)
+      const placement = telopPlacement(interval.position, image, {
+        boardBottom: recording.boardBottom,
+        sides: recording.sides,
+        text: interval.text
+      })
       telops.push({
         path,
-        ...telopPlacement(interval.position, image, {
-          boardBottom: recording.boardBottom,
-          sides: recording.sides,
-          text: interval.text
-        }),
+        ...placement,
         startSeconds: interval.startSeconds,
         endSeconds: interval.endSeconds
       })
+      // 影の余白を除いた本体の矩形（カメラの検査に使う）
+      cameraTelops.push({
+        rect: {
+          x: placement.x + TELOP_SHADOW_PAD_PX,
+          y: placement.y + TELOP_SHADOW_PAD_PX,
+          width: image.width - TELOP_SHADOW_PAD_PX * 2,
+          height: image.height - TELOP_SHADOW_PAD_PX * 2
+        },
+        startSeconds: interval.startSeconds,
+        endSeconds: interval.endSeconds
+      })
+    }
+    // カメラの動きを時刻順に集め、画面の外に出ないか・テロップと重ならないかを調べる
+    const cameras = timeline.steps
+      .flatMap((s) => (s.camera ? [s.camera] : []))
+      .sort((a, b) => a.startMs - b.startMs)
+    if (cameras.length > 0) {
+      const framing = checkCameraFraming(cameras, { durationSeconds, telops: cameraTelops })
+      if (framing.length > 0) {
+        throw new Error(`動画 ${video.id} のカメラの動きに問題があります: ${framing.join(' / ')}`)
+      }
     }
     const encoded = join(tmp, `${video.id}.mp4`)
     await encodeVideo({
@@ -432,7 +500,8 @@ async function processVideo(
       startSeconds,
       audio: audioPath,
       metadata: metadataPath,
-      ...(telops.length > 0 && { telops })
+      ...(telops.length > 0 && { telops }),
+      ...(cameras.length > 0 && { cameras })
     })
     const probe = await probeVideo(encoded)
     probe.loudnessLufs = await measureLoudness(encoded)

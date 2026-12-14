@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { GUIDE_TELOP_FADE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/types'
+import { buildCameraFilter, type TimelineCamera } from './camera'
 import type { SfxKind } from './sfx'
 import type { TimelineStep } from './video-manifest'
 
@@ -43,7 +44,7 @@ export interface EncodeTelop {
 }
 
 /** テロップの PNG を、フェードをかけて開始時刻に置き、映像に順に overlay する filter_complex */
-function buildTelopGraph(telops: EncodeTelop[]): string {
+function buildTelopGraph(telops: EncodeTelop[], source: string): string {
   const fade = GUIDE_TELOP_FADE_SECONDS
   const chains = telops.map((telop, n) => {
     const length = telop.endSeconds - telop.startSeconds
@@ -54,7 +55,7 @@ function buildTelopGraph(telops: EncodeTelop[]): string {
     )
   })
   const overlays = telops.map((telop, n) => {
-    const from = n === 0 ? '[0:v]' : `[o${n - 1}]`
+    const from = n === 0 ? source : `[o${n - 1}]`
     const to = n === telops.length - 1 ? '[v]' : `[o${n}]`
     return `${from}[t${n}]overlay=x=${telop.x}:y=${telop.y}:eof_action=pass${to}`
   })
@@ -67,7 +68,8 @@ export function buildEncodeArgs({
   startSeconds,
   metadata,
   audio,
-  telops = []
+  telops = [],
+  cameras = []
 }: {
   input: string
   output: string
@@ -78,10 +80,22 @@ export function buildEncodeArgs({
   audio?: string
   /** 映像に焼き込むテロップ。時刻は切り出し後の動画の先頭が 0 */
   telops?: EncodeTelop[]
+  /** 映像を切り抜いて拡大するカメラの動き。ズームのあとにテロップを重ねる。省く・空なら何もしない */
+  cameras?: TimelineCamera[]
 }): string[] {
   const audioIndex = 1 + telops.length
   const metadataIndex = audioIndex + (audio ? 1 : 0)
   const hasTelops = telops.length > 0
+  const hasCameras = cameras.length > 0
+  const graph = hasCameras
+    ? [
+        `[0:v]${buildCameraFilter(cameras)}${hasTelops ? '[z]' : '[v]'}`,
+        ...(hasTelops ? [buildTelopGraph(telops, '[z]')] : [])
+      ].join(';')
+    : hasTelops
+      ? buildTelopGraph(telops, '[0:v]')
+      : ''
+  const hasGraph = graph !== ''
   return [
     '-y',
     '-v',
@@ -101,8 +115,8 @@ export function buildEncodeArgs({
     ]),
     ...(audio ? ['-i', audio] : []),
     ...(metadata ? ['-i', metadata] : []),
-    ...(hasTelops ? ['-filter_complex', buildTelopGraph(telops)] : []),
-    ...(audio || metadata || hasTelops ? ['-map', hasTelops ? '[v]' : '0:v'] : []),
+    ...(hasGraph ? ['-filter_complex', graph] : []),
+    ...(audio || metadata || hasGraph ? ['-map', hasGraph ? '[v]' : '0:v'] : []),
     ...(audio ? ['-map', `${audioIndex}:a`] : []),
     ...(metadata
       ? ['-map_metadata', String(metadataIndex), '-map_chapters', String(metadataIndex)]

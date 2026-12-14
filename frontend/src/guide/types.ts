@@ -73,7 +73,25 @@ export interface GuideVideoStep {
   sfx?: GuideVideoSfx
   /** この手順の開始から映像に焼き込む強調の文字（フェーズ 5）。読み上げはしない */
   telop?: GuideVideoTelop
+  /**
+   * この手順の開始で、カメラをどこに向けるか（フェーズ 6）。録画のあとに映像を切り抜いて拡大する。
+   * カメラが動くあいだ（GUIDE_CAMERA_MOVE_SECONDS）は、カーソルを動かさずに待つ
+   */
+  camera?: GuideVideoCamera
 }
+
+/**
+ * カメラの向き。対象に寄るか、'reset' で全体に戻る。
+ * zoom を省くと、対象が画面の GUIDE_CAMERA_FILL に収まる倍率（1〜GUIDE_CAMERA_MAX_ZOOM）にする
+ */
+export type GuideVideoCamera = { target: GuideTarget; zoom?: number } | 'reset'
+
+/** カメラが寄る・戻るのにかける秒数 */
+export const GUIDE_CAMERA_MOVE_SECONDS = 0.8
+/** カメラの倍率の上限（これより寄ると文字がぼやける） */
+export const GUIDE_CAMERA_MAX_ZOOM = 2
+/** zoom を省いたとき、対象が画面に占める割合（幅と高さの小さいほう） */
+export const GUIDE_CAMERA_FILL = 0.6
 
 /** テロップの位置。'below-board' は盤のすぐ下、'middle' は画面の縦中央。字幕の場所（動画の下側）は使わない */
 export type GuideVideoTelopPosition = 'below-board' | 'middle'

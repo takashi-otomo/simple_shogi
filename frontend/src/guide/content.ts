@@ -53,7 +53,9 @@ export const GUIDE: Guide = {
               {
                 action: { type: 'click', target: css('[aria-label^="７七 "]') },
                 narration: '先手から指します。動かしたい駒を押すと、動かせるマスに点が付きます。',
-                telop: { text: '歩は 1 マス前に進めます', steps: 2 }
+                telop: { text: '歩は 1 マス前に進めます', steps: 2 },
+                // 駒を選んで動かすまで、7七に寄る（7六も画面に入る）
+                camera: { target: css('[aria-label^="７七 "]'), zoom: 2 }
               },
               {
                 action: { type: 'click', target: css('[aria-label="７六"]') },
@@ -61,7 +63,8 @@ export const GUIDE: Guide = {
               },
               {
                 action: { type: 'click', target: css('[aria-label^="３三 "]') },
-                narration: '後手も同じように、動かしたい駒を押します。'
+                narration: '後手も同じように、動かしたい駒を押します。',
+                camera: 'reset'
               },
               {
                 action: { type: 'click', target: css('[aria-label="３四"]') },
