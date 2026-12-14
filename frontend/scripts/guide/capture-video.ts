@@ -51,6 +51,7 @@ import { checkNarrationOverlap, stepEndMs } from './narration'
 import {
   captionIntervals,
   captionPlacement,
+  captionWidth,
   captionTop,
   renderCaptionPng,
   type CaptionBoard
@@ -490,7 +491,7 @@ async function processVideo(
         endSeconds: interval.endSeconds
       })
     }
-    // 字幕は、盤の下に、盤の幅で焼き込む（VTT と同じタイムラインから）
+    // 字幕は、盤の下に、盤より少し広い幅で焼き込む（VTT と同じタイムラインから）
     const captions = []
     const captionIntervalList = captionIntervals(video, timeline, durationSeconds)
     if (captionIntervalList.length > 0 && !recording.board) {
@@ -498,7 +499,7 @@ async function processVideo(
     }
     for (const [n, interval] of captionIntervalList.entries()) {
       const board = recording.board as CaptionBoard
-      const image = await renderCaptionPng(browser, interval.text, board.width)
+      const image = await renderCaptionPng(browser, interval.text, captionWidth(board))
       const path = join(tmp, `${video.id}-caption-${n}.png`)
       await writeFile(path, image.png)
       captions.push({

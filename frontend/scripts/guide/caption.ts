@@ -14,9 +14,10 @@ export const CAPTION_STYLE = {
   background: 'rgba(8, 8, 8, 0.75)',
   color: '#ffffff',
   fontWeight: 500,
-  fontSizePx: 24,
-  lineHeight: 1.5,
-  padding: '2px 8px',
+  fontSizePx: 26,
+  lineHeight: 1.6,
+  // 上下の余白は付けない。付けると上下の行の背景が重なり、そこだけ半透明が二重になって濃くなる
+  padding: '0 8px',
   borderRadiusPx: 2
 } as const
 
@@ -27,16 +28,22 @@ export const CAPTION_GAP_PX = 12
  * 動画の下端はブラウザの操作バーに隠れるため、その手前（800 − 70）に収める
  */
 export const CAPTION_BOTTOM_LIMIT_PX = 730
+/** 字幕の幅は、盤の幅より左右にこの分だけ広げる（長い文を 2 行に収めやすくするため） */
+export const CAPTION_SIDE_EXTEND_PX = 32
+/** 字幕の行数の上限。超えると文の途中の不自然な位置で改行され、読みにくくなる */
+export const CAPTION_MAX_LINES = 2
 
 /**
  * 字幕の見た目と配置の決まり。字幕のある動画では、これが変わると作り直す
  * （video-manifest の definitionHash・structureHash に入る）。計算を変えたら version を上げる
  */
 export const CAPTION_DESIGN = {
-  version: 2,
+  version: 4,
   style: CAPTION_STYLE,
   gapPx: CAPTION_GAP_PX,
-  bottomLimitPx: CAPTION_BOTTOM_LIMIT_PX
+  bottomLimitPx: CAPTION_BOTTOM_LIMIT_PX,
+  sideExtendPx: CAPTION_SIDE_EXTEND_PX,
+  maxLines: CAPTION_MAX_LINES
 }
 
 const escapeHtml = (text: string) =>
@@ -82,6 +89,10 @@ export function buildCaptionHtml(text: string, widthPx: number): string {
 </html>`
 }
 
+/** 字幕の幅（盤の幅 + 左右の広げ幅） */
+export const captionWidth = (board: { width: number }) =>
+  Math.round(board.width + CAPTION_SIDE_EXTEND_PX * 2)
+
 /** 盤の下端から決まる、字幕の上端（動画の座標） */
 export const captionTop = (boardBottom: number) => Math.round(boardBottom + CAPTION_GAP_PX)
 
@@ -101,6 +112,12 @@ export function captionPlacement(
   board: CaptionBoard,
   text: string
 ): { x: number; y: number } {
+  const lines = captionLineCount(size.height)
+  if (lines > CAPTION_MAX_LINES) {
+    throw new Error(
+      `字幕「${text}」が ${lines} 行になります（${CAPTION_MAX_LINES} 行まで）。文を短くするか、2 つの手順に分けてください`
+    )
+  }
   const y = captionTop(board.bottom)
   const bottom = y + size.height
   if (bottom > CAPTION_BOTTOM_LIMIT_PX) {
@@ -115,6 +132,21 @@ export function captionPlacement(
 /** 字幕の高さ（px）から、行数を数える（背景の padding は行の高さの中に収まる） */
 export function captionLineCount(heightPx: number): number {
   return Math.round(heightPx / (CAPTION_STYLE.fontSizePx * CAPTION_STYLE.lineHeight))
+}
+
+/**
+ * 行ごとの背景（#caption-text の行ごとの矩形、上から順）が上下で重なっていないかを確かめる。
+ * 重なると、その部分だけ半透明の背景が二重になって濃く見えるため、重なればエラー
+ */
+export function checkCaptionLineBoxes(lines: { top: number; bottom: number }[], text: string) {
+  for (let i = 1; i < lines.length; i++) {
+    const overlap = lines[i - 1].bottom - lines[i].top
+    if (overlap > 0.5) {
+      throw new Error(
+        `字幕「${text}」の ${i} 行目と ${i + 1} 行目の背景が重なります（${overlap.toFixed(1)}px）。行間（CAPTION_STYLE.lineHeight）を広げてください`
+      )
+    }
+  }
 }
 
 export interface CaptionInterval {
@@ -161,6 +193,12 @@ export async function renderCaptionPng(
     if (rendered !== text) {
       throw new Error(`字幕の文字が定義と違います（定義「${text}」、描画「${rendered}」）`)
     }
+    const lines = await page
+      .locator('#caption-text')
+      .evaluate((element) =>
+        Array.from(element.getClientRects()).map((r) => ({ top: r.top, bottom: r.bottom }))
+      )
+    checkCaptionLineBoxes(lines, text)
     const box = await caption.boundingBox()
     if (!box) throw new Error(`字幕「${text}」の大きさを測れません`)
     const png = await caption.screenshot({ omitBackground: true })
