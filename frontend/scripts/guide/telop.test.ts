@@ -4,11 +4,10 @@ import { GUIDE_TELOP_MAX_CHARS, GUIDE_VIDEO_SIZE, type GuideVideo } from '../../
 import {
   buildTelopHtml,
   renderTelopPng,
-  TELOP_BOARD_GAP_PX,
+  TELOP_INDICATOR_MARGIN_PX,
   TELOP_SHADOW_PAD_PX,
   TELOP_STYLE,
-  TELOP_SIDE_MARGIN_PX,
-  TELOP_SUBTITLE_TOP_PX,
+  TELOP_TOP_LEFT,
   telopIntervals,
   telopPlacement
 } from './telop'
@@ -58,11 +57,11 @@ describe('telopIntervals', () => {
     expect(telopIntervals(plain, timeline, 10)).toEqual([])
   })
 
-  it('開始は手順の startMs、終わりは steps 個あとの手順の startMs。既定は below-board・1 手順', () => {
+  it('開始は手順の startMs、終わりは steps 個あとの手順の startMs。既定は top-left・1 手順', () => {
     const [first] = telopIntervals(video, timeline, 10)
     expect(first).toEqual({
       text: '歩は 1 マス前',
-      position: 'below-board',
+      position: 'top-left',
       startSeconds: 2,
       endSeconds: 5
     })
@@ -106,84 +105,64 @@ describe('telopIntervals', () => {
 describe('telopPlacement', () => {
   // 本体は 640×76（影の余白 24px ×2 を足した PNG の大きさ）
   const size = { width: 688, height: 124 }
-  const body = (y: number) => y + TELOP_SHADOW_PAD_PX
 
-  it('below-board は、本体の上端が「盤の下端 + 12」。横は中央。影の余白の分だけ PNG の y を上にずらす', () => {
-    expect(telopPlacement('below-board', size, { boardBottom: 600 })).toEqual({
-      x: (GUIDE_VIDEO_SIZE.width - 688) / 2,
-      y: 600 + TELOP_BOARD_GAP_PX - TELOP_SHADOW_PAD_PX
+  it('top-left は、本体の左上が動画の (12, 4)。影の余白の分だけ PNG の位置を左上にずらす', () => {
+    expect(TELOP_TOP_LEFT).toEqual({ x: 12, y: 4 })
+    expect(telopPlacement('top-left', size)).toEqual({
+      x: 12 - TELOP_SHADOW_PAD_PX,
+      y: 4 - TELOP_SHADOW_PAD_PX
     })
   })
 
-  it('盤の下端が小数でも、位置は整数の画素に丸める', () => {
-    const { x, y } = telopPlacement(
-      'below-board',
-      { width: 689, height: 125 },
-      { boardBottom: 600.4 }
-    )
-    expect(Number.isInteger(x)).toBe(true)
-    expect(Number.isInteger(y)).toBe(true)
-    expect(body(y)).toBe(612)
+  describe('top-left と手番の表示（.turn-indicator）', () => {
+    // 本体は x 12〜652、y 4〜80。手番の表示とは 8px 以上離す
+    const indicator = { x: 660, y: 20, width: 100, height: 40 }
+
+    it('ちょうど 8px 離れていれば通る', () => {
+      expect(TELOP_INDICATOR_MARGIN_PX).toBe(8)
+      expect(() => telopPlacement('top-left', size, { turnIndicator: indicator })).not.toThrow()
+    })
+
+    it('1px でも近ければ、文と理由が分かるエラー（文を短くするよう促す）', () => {
+      expect(() =>
+        telopPlacement('top-left', size, {
+          turnIndicator: { ...indicator, x: 659 },
+          text: '歩は前へ'
+        })
+      ).toThrow(/歩は前へ.*手番.*文を短くしてください/)
+    })
+
+    it('縦に離れていれば、横が重なっても通る', () => {
+      expect(() =>
+        telopPlacement('top-left', size, { turnIndicator: { ...indicator, x: 300, y: 88 } })
+      ).not.toThrow()
+      expect(() =>
+        telopPlacement('top-left', size, { turnIndicator: { ...indicator, x: 300, y: 87 } })
+      ).toThrow(/手番/)
+    })
+
+    it('手番の表示を測っていなくても置ける（middle は調べない）', () => {
+      expect(() => telopPlacement('top-left', size)).not.toThrow()
+      expect(() =>
+        telopPlacement('middle', size, { turnIndicator: { x: 0, y: 0, width: 1280, height: 800 } })
+      ).not.toThrow()
+    })
   })
 
-  it('below-board で盤の下端がなければ、テロップの文つきのエラー', () => {
-    expect(() => telopPlacement('below-board', size, { text: '歩は前へ' })).toThrow('歩は前へ')
-  })
-
-  it('middle は縦の中央（盤の下端は要らない）', () => {
+  it('middle は横も縦も中央（字幕の上端を渡さなければ字幕とは比べない）', () => {
     expect(telopPlacement('middle', size)).toEqual({
       x: (GUIDE_VIDEO_SIZE.width - 688) / 2,
       y: Math.round((GUIDE_VIDEO_SIZE.height - 124) / 2)
     })
   })
 
-  describe('盤の左右の列との重なり', () => {
-    // 本体は 640 幅（x は 320〜960）。盤の下端 600 なら本体は y 612〜688
-    const wide = { width: 688, height: 124 }
-    // 列とは TELOP_SIDE_MARGIN_PX（8px）以上離す。左の列は x 312 まで、右の列は x 968 からなら通る
-    const left = { x: 100, y: 100, width: 212, height: 590 }
-    const right = { x: 968, y: 100, width: 212, height: 590 }
-
-    it('列との間が TELOP_SIDE_MARGIN_PX ちょうどなら通る', () => {
-      expect(TELOP_SIDE_MARGIN_PX).toBe(8)
-      expect(() =>
-        telopPlacement('below-board', wide, { boardBottom: 600, sides: [right, left] })
-      ).not.toThrow()
-    })
-
-    it('左の列との間が余白より 1px 狭ければ、テロップの文と「左の列」が分かるエラー', () => {
-      const sides = [{ ...left, width: 213 }, right]
-      expect(() =>
-        telopPlacement('below-board', wide, { boardBottom: 600, sides, text: '歩は前へ' })
-      ).toThrow(/歩は前へ.*左の列/)
-    })
-
-    it('右の列に重なれば「右の列」のエラー（渡す順に関係なく x の小さいほうが左）', () => {
-      const sides = [{ ...right, x: 967 }, left]
-      expect(() => telopPlacement('below-board', wide, { boardBottom: 600, sides })).toThrow(
-        /右の列/
-      )
-    })
-
-    it('縦に重ならない列は無視する', () => {
-      const sides = [{ ...left, width: 400, y: 0, height: 600 }]
-      expect(() => telopPlacement('below-board', wide, { boardBottom: 600, sides })).not.toThrow()
-    })
-
-    it('middle は列との重なりを調べない', () => {
-      const sides = [{ x: 0, y: 0, width: 1280, height: 800 }]
-      expect(() => telopPlacement('middle', wide, { sides })).not.toThrow()
-    })
+  it('middle の本体の下端がちょうど字幕の上端なら置ける', () => {
+    // 本体は y 362〜438（PNG は 338〜462）
+    expect(() => telopPlacement('middle', size, { captionTop: 438 })).not.toThrow()
   })
 
-  it('本体の下端がちょうど字幕の場所の上端なら置ける', () => {
-    const boardBottom = TELOP_SUBTITLE_TOP_PX - TELOP_BOARD_GAP_PX - 76
-    expect(() => telopPlacement('below-board', size, { boardBottom })).not.toThrow()
-  })
-
-  it('本体の下端が字幕の場所にかかるなら、文と理由が分かるエラー', () => {
-    const boardBottom = TELOP_SUBTITLE_TOP_PX - TELOP_BOARD_GAP_PX - 75
-    expect(() => telopPlacement('below-board', size, { boardBottom, text: '歩は前へ' })).toThrow(
+  it('middle の本体の下端が字幕の上端を超えるなら、文と理由が分かるエラー', () => {
+    expect(() => telopPlacement('middle', size, { captionTop: 437, text: '歩は前へ' })).toThrow(
       /歩は前へ.*字幕/
     )
   })

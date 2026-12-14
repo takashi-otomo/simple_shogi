@@ -43,13 +43,42 @@ export interface EncodeTelop {
   endSeconds: number
 }
 
+/** 映像に重ねる字幕 1 つ（PNG と、画面の左上からの位置、表示する区間）。フェードなし */
+export interface EncodeCaption {
+  path: string
+  x: number
+  y: number
+  startSeconds: number
+  endSeconds: number
+}
+
+/** 字幕の PNG を、表示する区間だけ（enable）、映像に順に overlay する filter_complex。最後の出力は last */
+function buildCaptionGraph(
+  captions: EncodeCaption[],
+  firstInput: number,
+  source: string,
+  last: string
+): string {
+  const chains = captions.map((_, n) => `[${firstInput + n}:v]format=rgba[c${n}]`)
+  const overlays = captions.map((caption, n) => {
+    const from = n === 0 ? source : `[p${n - 1}]`
+    const to = n === captions.length - 1 ? last : `[p${n}]`
+    return (
+      `${from}[c${n}]overlay=x=${caption.x}:y=${caption.y}` +
+      `:enable='between(t,${caption.startSeconds.toFixed(3)},${caption.endSeconds.toFixed(3)})'` +
+      `:eof_action=pass${to}`
+    )
+  })
+  return [...chains, ...overlays].join(';')
+}
+
 /** テロップの PNG を、フェードをかけて開始時刻に置き、映像に順に overlay する filter_complex */
-function buildTelopGraph(telops: EncodeTelop[], source: string): string {
+function buildTelopGraph(telops: EncodeTelop[], firstInput: number, source: string): string {
   const fade = GUIDE_TELOP_FADE_SECONDS
   const chains = telops.map((telop, n) => {
     const length = telop.endSeconds - telop.startSeconds
     return (
-      `[${n + 1}:v]format=rgba,fade=in:st=0:d=${fade}:alpha=1,` +
+      `[${firstInput + n}:v]format=rgba,fade=in:st=0:d=${fade}:alpha=1,` +
       `fade=out:st=${(length - fade).toFixed(3)}:d=${fade}:alpha=1,` +
       `setpts=PTS+${telop.startSeconds.toFixed(3)}/TB[t${n}]`
     )
@@ -69,32 +98,44 @@ export function buildEncodeArgs({
   metadata,
   audio,
   telops = [],
-  cameras = []
+  cameras = [],
+  captions = []
 }: {
   input: string
   output: string
   startSeconds: number
   /** チャプターを書いた FFMETADATA ファイルのパス */
   metadata?: string
-  /** 動画の先頭に合わせて作った音声（WAV）。入力の順は 動画・テロップの PNG・音声・metadata */
+  /** 動画の先頭に合わせて作った音声（WAV）。入力の順は 動画・字幕の PNG・テロップの PNG・音声・metadata */
   audio?: string
   /** 映像に焼き込むテロップ。時刻は切り出し後の動画の先頭が 0 */
   telops?: EncodeTelop[]
   /** 映像を切り抜いて拡大するカメラの動き。ズームのあとにテロップを重ねる。省く・空なら何もしない */
   cameras?: TimelineCamera[]
+  /** 映像に焼き込む字幕。重ねる順は カメラ → 字幕 → テロップ。時刻は切り出し後の動画の先頭が 0 */
+  captions?: EncodeCaption[]
 }): string[] {
-  const audioIndex = 1 + telops.length
+  const telopIndex = 1 + captions.length
+  const audioIndex = telopIndex + telops.length
   const metadataIndex = audioIndex + (audio ? 1 : 0)
   const hasTelops = telops.length > 0
+  const hasCaptions = captions.length > 0
   const hasCameras = cameras.length > 0
-  const graph = hasCameras
-    ? [
-        `[0:v]${buildCameraFilter(cameras)}${hasTelops ? '[z]' : '[v]'}`,
-        ...(hasTelops ? [buildTelopGraph(telops, '[z]')] : [])
-      ].join(';')
-    : hasTelops
-      ? buildTelopGraph(telops, '[0:v]')
-      : ''
+  // 映像は カメラ → 字幕 → テロップ の順に重ねる。段の出力のラベルは、次の段があれば中間、なければ [v]
+  const parts: string[] = []
+  let source = '[0:v]'
+  if (hasCameras) {
+    const out = hasCaptions || hasTelops ? '[z]' : '[v]'
+    parts.push(`[0:v]${buildCameraFilter(cameras)}${out}`)
+    source = out
+  }
+  if (hasCaptions) {
+    const out = hasTelops ? '[k]' : '[v]'
+    parts.push(buildCaptionGraph(captions, 1, source, out))
+    source = out
+  }
+  if (hasTelops) parts.push(buildTelopGraph(telops, telopIndex, source))
+  const graph = parts.join(';')
   const hasGraph = graph !== ''
   return [
     '-y',
@@ -105,6 +146,14 @@ export function buildEncodeArgs({
     startSeconds.toFixed(3),
     '-i',
     input,
+    ...captions.flatMap((caption) => [
+      '-loop',
+      '1',
+      '-t',
+      caption.endSeconds.toFixed(3),
+      '-i',
+      caption.path
+    ]),
     ...telops.flatMap((telop) => [
       '-loop',
       '1',

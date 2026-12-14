@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest'
+import { layoutAnnotations, type AnnotationFrame } from './annotation-layout'
+
+const viewport = { width: 1440, height: 900 }
+
+/** 枠の外側（白い縁取り 2px を含む）の矩形 */
+function outer(frame: AnnotationFrame) {
+  return {
+    left: frame.left - 2,
+    top: frame.top - 2,
+    right: frame.left + frame.width + 2,
+    bottom: frame.top + frame.height + 2
+  }
+}
+
+describe('layoutAnnotations', () => {
+  it('離れた 2 つは余白 4px・丸数字は左上の角のまま', () => {
+    const { frames, badges } = layoutAnnotations(
+      [
+        { x: 100, y: 100, width: 80, height: 30, label: 1 },
+        { x: 400, y: 300, width: 80, height: 30, label: 2 }
+      ],
+      viewport
+    )
+    expect(frames[0]).toEqual({ label: 1, left: 96, top: 96, width: 88, height: 38 })
+    expect(frames[1]).toEqual({ label: 2, left: 396, top: 296, width: 88, height: 38 })
+    expect(badges[0]).toEqual({ label: 1, left: 83, top: 83, size: 26 })
+    expect(badges[1]).toEqual({ label: 2, left: 383, top: 283, size: 26 })
+  })
+
+  it('隣り合う 2 つ（間 8px）は近い側の余白だけ詰め、枠の外側が 2px 以上離れる', () => {
+    const { frames } = layoutAnnotations(
+      [
+        { x: 100, y: 100, width: 100, height: 30, label: 1 },
+        { x: 208, y: 100, width: 100, height: 30, label: 2 }
+      ],
+      viewport
+    )
+    const a = outer(frames[0])
+    const b = outer(frames[1])
+    expect(b.left - a.right).toBeGreaterThanOrEqual(2)
+    // 遠い側の余白は 4px のまま
+    expect(frames[0].left).toBe(96)
+    expect(frames[1].left + frames[1].width).toBe(312)
+    // 上下の余白も 4px のまま
+    expect(frames[0].top).toBe(96)
+    expect(frames[0].height).toBe(38)
+  })
+
+  it('縦に隣り合う 2 つも、近い側の余白だけ詰める', () => {
+    const { frames } = layoutAnnotations(
+      [
+        { x: 100, y: 100, width: 100, height: 30, label: 1 },
+        { x: 100, y: 138, width: 100, height: 30, label: 2 }
+      ],
+      viewport
+    )
+    expect(outer(frames[1]).top - outer(frames[0]).bottom).toBeGreaterThanOrEqual(2)
+    expect(frames[0].left).toBe(96)
+    expect(frames[0].width).toBe(108)
+  })
+
+  it('①の左上の丸数字が②の枠にかかる配置では、①の丸数字が別の角へ移る（start-dialog の実寸）', () => {
+    const { frames, badges } = layoutAnnotations(
+      [
+        { x: 798, y: 546, width: 118, height: 36, label: 1 },
+        { x: 686, y: 546, width: 104, height: 36, label: 2 }
+      ],
+      viewport
+    )
+    expect(outer(frames[1]).right).toBeLessThanOrEqual(outer(frames[0]).left - 2)
+    const badge = badges[0]
+    // 左上ではなく右上の角（枠の右端に中心がある）
+    expect(badge.left).toBeGreaterThan(frames[0].left + frames[0].width / 2)
+    const second = outer(frames[1])
+    const overlapsSecond =
+      badge.left < second.right &&
+      badge.left + badge.size > second.left &&
+      badge.top < second.bottom &&
+      badge.top + badge.size > second.top
+    expect(overlapsSecond).toBe(false)
+  })
+
+  it('画面の左上の端にある要素でも、丸数字は画面の中（端から 2px）に収まる', () => {
+    const { badges } = layoutAnnotations(
+      [{ x: 0, y: 0, width: 50, height: 20, label: 1 }],
+      viewport
+    )
+    expect(badges[0].left).toBeGreaterThanOrEqual(2)
+    expect(badges[0].top).toBeGreaterThanOrEqual(2)
+  })
+
+  it('間が 3px しかない 2 つは、枠を要素の内側（5px まで）に下げて、枠の外側を 2px 以上離す', () => {
+    const { frames } = layoutAnnotations(
+      [
+        { x: 100, y: 100, width: 100, height: 30, label: 1 },
+        { x: 203, y: 100, width: 100, height: 30, label: 2 }
+      ],
+      viewport
+    )
+    expect(outer(frames[1]).left - outer(frames[0]).right).toBeGreaterThanOrEqual(2)
+    // 内側に下がるのは 5px まで
+    expect(frames[0].left + frames[0].width).toBeGreaterThanOrEqual(200 - 5)
+    expect(frames[1].left).toBeLessThanOrEqual(203 + 5)
+    // 遠い側の余白は既定の 4px のまま
+    expect(frames[0].left).toBe(96)
+    expect(frames[1].left + frames[1].width).toBe(307)
+  })
+
+  it('盤のマスのように斜めに接する 2 つ（間 1px）も、枠どうしが重ならない（move-select の実寸に近い例）', () => {
+    const cells = [
+      { x: 530, y: 545, width: 60, height: 60, label: 1 },
+      { x: 591, y: 484, width: 60, height: 60, label: 2 }
+    ]
+    const { frames, badges } = layoutAnnotations(cells, viewport)
+    const [a, b] = frames.map(outer)
+    const apart =
+      a.right + 2 <= b.left ||
+      b.right + 2 <= a.left ||
+      a.bottom + 2 <= b.top ||
+      b.bottom + 2 <= a.top
+    expect(apart).toBe(true)
+    expect(badges).toHaveLength(2)
+  })
+
+  it('横に 3 つ並んだ真ん中は、4 つの角が両隣の枠にかかるので、丸数字を辺の中央に置く（resign-buttons の実寸に近い例）', () => {
+    const buttons = [
+      { x: 1032, y: 14, width: 74, height: 34, label: 1 },
+      { x: 1116, y: 14, width: 62, height: 34, label: 2 },
+      { x: 1186, y: 14, width: 146, height: 34, label: 3 }
+    ]
+    const { frames, badges } = layoutAnnotations(buttons, viewport)
+    const middle = badges[1]
+    const frame = frames[1]
+    // 丸数字の中心が、真ん中の枠の左右の辺の間にある（角ではない）
+    const center = middle.left + middle.size / 2
+    expect(center).toBeGreaterThan(frame.left)
+    expect(center).toBeLessThan(frame.left + frame.width)
+    // どの丸数字も、自分以外の枠の外側と重ならない
+    badges.forEach((badge, index) => {
+      frames.forEach((other, otherIndex) => {
+        if (otherIndex === index) return
+        const o = outer(other)
+        const hit =
+          badge.left < o.right &&
+          badge.left + badge.size > o.left &&
+          badge.top < o.bottom &&
+          badge.top + badge.size > o.top
+        expect(hit).toBe(false)
+      })
+    })
+  })
+
+  it('要素どうしが重なっている場合もエラーにする', () => {
+    expect(() =>
+      layoutAnnotations(
+        [
+          { x: 100, y: 100, width: 100, height: 30, label: 1 },
+          { x: 150, y: 110, width: 100, height: 30, label: 2 }
+        ],
+        viewport
+      )
+    ).toThrow(/番号 1.*番号 2/)
+  })
+
+  it('丸数字の置き場所がない場合はエラーにする', () => {
+    // 角と辺の中央に置かれた別の要素に囲まれ、丸数字の候補がすべて塞がる
+    expect(() =>
+      layoutAnnotations(
+        [
+          { x: 100, y: 100, width: 40, height: 40, label: 1 },
+          { x: 70, y: 70, width: 20, height: 20, label: 2 },
+          { x: 150, y: 70, width: 20, height: 20, label: 3 },
+          { x: 70, y: 150, width: 20, height: 20, label: 4 },
+          { x: 150, y: 150, width: 20, height: 20, label: 5 },
+          // 辺の中央も塞ぐ
+          { x: 110, y: 70, width: 20, height: 20, label: 6 },
+          { x: 110, y: 150, width: 20, height: 20, label: 7 },
+          { x: 70, y: 110, width: 20, height: 20, label: 8 },
+          { x: 150, y: 110, width: 20, height: 20, label: 9 }
+        ],
+        viewport
+      )
+    ).toThrow(/番号 1.*丸数字/)
+  })
+})

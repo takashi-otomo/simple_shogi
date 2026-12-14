@@ -53,7 +53,7 @@ export function checkAudioOnly(input: {
   if (manifest.structureHash !== input.structureHash) {
     return {
       ok: false,
-      problems: [`操作・間・テロップ・カメラが変わりました。${redoHint(video.id)}`]
+      problems: [`操作・間・テロップ・カメラ・字幕の文が変わりました。${redoHint(video.id)}`]
     }
   }
   const steps = [...manifest.timeline.steps].sort(

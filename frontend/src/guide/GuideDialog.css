@@ -34,6 +34,13 @@
   background: var(--ai-soft);
 }
 
+/* 今見ているセクション。色だけに頼らず、左の線と太さでも示す */
+.guide__toc a[aria-current='location'] {
+  background: var(--ai-soft);
+  box-shadow: inset 3px 0 0 var(--ai);
+  font-weight: 700;
+}
+
 .guide__body {
   overflow-y: auto;
   padding-right: 8px;

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from './content'
@@ -33,6 +33,55 @@ describe('GuideDialog', () => {
       expect(links[i]).toHaveAttribute('href', `#${heading.closest('section')!.id}`)
     }
     expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(steps.length)
+  })
+
+  describe('目次の連動', () => {
+    /** 本文の上端を 100 として、各セクションの上端を並べた位置に見せかける */
+    function placeSections(tops: number[]) {
+      const body = document.querySelector('.guide__body') as HTMLElement
+      body.getBoundingClientRect = () => ({ top: 100, bottom: 700 }) as DOMRect
+      const sections = Array.from(body.querySelectorAll('section'))
+      sections.forEach((section, i) => {
+        section.getBoundingClientRect = () => ({ top: tops[i] }) as DOMRect
+      })
+      return body
+    }
+    const current = () =>
+      within(screen.getByRole('navigation', { name: '目次' }))
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('aria-current') === 'location')
+        .map((link) => link.textContent)
+
+    it('開いた直後は、最初のセクションが目次で選ばれている', () => {
+      render(<GuideDialog open onClose={vi.fn()} />)
+      expect(current()).toEqual([GUIDE.sections[0].title])
+    })
+
+    it('本文をスクロールすると、本文の上端を過ぎた最後のセクションが目次で選ばれる', () => {
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const tops = GUIDE.sections.map((_, i) => 100 + (i - 1) * 500 - 50)
+      // 2 つ目のセクションの上端が本文の上端より少し上にある
+      const body = placeSections(tops)
+      fireEvent.scroll(body)
+      expect(current()).toEqual([GUIDE.sections[1].title])
+    })
+
+    it('本文の一番下までスクロールすると、最後のセクションが選ばれる', () => {
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const body = placeSections(GUIDE.sections.map((_, i) => 100 + i * 2000))
+      Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 5000 })
+      Object.defineProperty(body, 'clientHeight', { configurable: true, value: 600 })
+      body.scrollTop = 4400
+      fireEvent.scroll(body)
+      expect(current()).toEqual([GUIDE.sections[GUIDE.sections.length - 1].title])
+    })
+
+    it('目次の項目を押すと、すぐにその項目が選ばれる', async () => {
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const nav = screen.getByRole('navigation', { name: '目次' })
+      await userEvent.click(within(nav).getByRole('link', { name: GUIDE.sections[2].title }))
+      expect(current()).toEqual([GUIDE.sections[2].title])
+    })
   })
 
   it('本文の末尾に、音声のクレジットを出す', () => {
@@ -78,7 +127,6 @@ describe('GuideDialog', () => {
       expect(subtitles).toHaveAttribute('src', `/guide/videos/${video.id}.ja.vtt`)
       expect(subtitles).toHaveAttribute('srclang', 'ja')
       expect(subtitles).toHaveAttribute('label', '日本語')
-      expect(subtitles).toHaveAttribute('default')
       const chapters = element.querySelector('track[kind="chapters"]')
       expect(chapters).toHaveAttribute('src', `/guide/videos/${video.id}.chapters.vtt`)
       expect(chapters).toHaveAttribute('srclang', 'ja')
@@ -97,18 +145,32 @@ describe('GuideDialog', () => {
     }
   })
 
-  it('チャプターのボタンを押すと、その時刻に移して再生する', async () => {
+  it('チャプターのボタンを押すと、開始時刻の少し先に移して再生する', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     render(<GuideDialog open onClose={vi.fn()} />)
     const video = GUIDE.sections.find((s) => s.id === 'start')!.video!
     const chapter = timeline[video.id].chapters[1]
     const list = screen.getByRole('list', { name: `${video.title}のチャプター` })
     await userEvent.setup().click(within(list).getAllByRole('button')[1])
-    expect((screen.getByLabelText(video.title) as HTMLVideoElement).currentTime).toBe(
-      chapter.startSeconds
+    // 開始時刻ちょうどだと前の字幕の終わりと重なり、2 つの字幕が同時に出るため
+    expect((screen.getByLabelText(video.title) as HTMLVideoElement).currentTime).toBeCloseTo(
+      chapter.startSeconds + 0.01,
+      5
     )
     expect(play).toHaveBeenCalledTimes(1)
     play.mockRestore()
+  })
+
+  it('字幕の track は default ではなく（焼き込んだ字幕と二重に出さない）、動画の下に字幕の帯がない', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    for (const { video } of GUIDE.sections) {
+      if (!video) continue
+      const element = screen.getByLabelText(video.title)
+      const subtitles = element.querySelector('track[kind="subtitles"]')
+      expect(subtitles).toBeInTheDocument()
+      expect(subtitles).not.toHaveAttribute('default')
+      expect(element.closest('figure')!.querySelector('.guide__caption')).toBeNull()
+    }
   })
 
   it('再生が拒否されても、エラーにならない', async () => {
