@@ -15,13 +15,14 @@ import { TELOP_STYLE } from './telop'
 import type { TimelineStep } from './video-manifest'
 
 describe('CAPTION_STYLE と CAPTION_DESIGN', () => {
-  it('見本の値（薄いグレーの半透明の背景、濃い文字、太字 24px、行間 1.45、角丸 8px）', () => {
-    expect(CAPTION_STYLE.background).toBe('rgba(225, 225, 225, 0.55)')
-    expect(CAPTION_STYLE.color).toBe('#1d2333')
+  it('YouTube の字幕に近い見た目（黒い半透明の背景に白い文字、24px、行間 1.5、行ごとの背景）', () => {
+    expect(CAPTION_STYLE.background).toBe('rgba(8, 8, 8, 0.75)')
+    expect(CAPTION_STYLE.color).toBe('#ffffff')
+    expect(CAPTION_STYLE.fontWeight).toBe(500)
     expect(CAPTION_STYLE.fontSizePx).toBe(24)
-    expect(CAPTION_STYLE.lineHeight).toBe(1.45)
-    expect(CAPTION_STYLE.padding).toBe('6px 14px')
-    expect(CAPTION_STYLE.borderRadiusPx).toBe(8)
+    expect(CAPTION_STYLE.lineHeight).toBe(1.5)
+    expect(CAPTION_STYLE.padding).toBe('2px 8px')
+    expect(CAPTION_STYLE.borderRadiusPx).toBe(2)
     expect(CAPTION_STYLE.fontFamily).toBe(TELOP_STYLE.fontFamily)
   })
 
@@ -30,8 +31,8 @@ describe('CAPTION_STYLE と CAPTION_DESIGN', () => {
     expect(CAPTION_BOTTOM_LIMIT_PX).toBe(730)
   })
 
-  it('決まりには版 1 と、見た目・間隔・下端の限界を含む', () => {
-    expect(CAPTION_DESIGN.version).toBe(1)
+  it('決まりには版 2 と、見た目・間隔・下端の限界を含む', () => {
+    expect(CAPTION_DESIGN.version).toBe(2)
     expect(Object.keys(CAPTION_DESIGN).sort()).toEqual(
       ['bottomLimitPx', 'gapPx', 'style', 'version'].sort()
     )
@@ -41,21 +42,23 @@ describe('CAPTION_STYLE と CAPTION_DESIGN', () => {
 describe('buildCaptionHtml', () => {
   const html = buildCaptionHtml('歩は 1 マス前に進めます', 640)
 
-  it('背景は透明で、幅を指定の値にし、文節で改行する', () => {
+  it('背景は透明で、幅を指定の値にし、文節で改行する。背景は行ごとに文字の幅だけ付ける', () => {
+    expect(html).toContain('box-decoration-break: clone')
+    expect(html).toContain('display: inline')
     expect(html).toContain('background: transparent')
     expect(html).toContain('width: 640px')
     expect(html).toContain('word-break: auto-phrase')
     expect(html).toContain('text-align: center')
   })
 
-  it('見た目の値を含み、本文は #caption に入る（HTML はエスケープする）', () => {
-    expect(html).toContain('rgba(225, 225, 225, 0.55)')
-    expect(html).toContain('#1d2333')
+  it('見た目の値を含み、本文は #caption の中の #caption-text に入る（HTML はエスケープする）', () => {
+    expect(html).toContain('rgba(8, 8, 8, 0.75)')
+    expect(html).toContain('#ffffff')
     expect(html).toContain('font-size: 24px')
-    expect(html).toContain('line-height: 1.45')
-    expect(html).toContain('padding: 6px 14px')
-    expect(html).toContain('border-radius: 8px')
-    expect(html).toContain('id="caption">歩は 1 マス前に進めます</div>')
+    expect(html).toContain('line-height: 1.5')
+    expect(html).toContain('padding: 2px 8px')
+    expect(html).toContain('border-radius: 2px')
+    expect(html).toContain('<span id="caption-text">歩は 1 マス前に進めます</span>')
     expect(buildCaptionHtml('<b>&', 640)).toContain('&lt;b&gt;&amp;')
   })
 })
@@ -92,10 +95,10 @@ describe('captionPlacement', () => {
 })
 
 describe('captionLineCount', () => {
-  it('高さ（上下の padding 6px ずつ + 行の高さ 24 × 1.45）から行数を数える', () => {
-    expect(captionLineCount(12 + 34.8)).toBe(1)
-    expect(captionLineCount(12 + 69.6)).toBe(2)
-    expect(captionLineCount(12 + 104.4)).toBe(3)
+  it('高さ（行の高さ 24 × 1.5）から行数を数える', () => {
+    expect(captionLineCount(36)).toBe(1)
+    expect(captionLineCount(72)).toBe(2)
+    expect(captionLineCount(108)).toBe(3)
   })
 })
 

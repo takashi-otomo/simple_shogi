@@ -5,16 +5,19 @@ import { TELOP_STYLE } from './telop'
 import { subtitleCues } from './vtt'
 import type { Manifest } from './video-manifest'
 
-/** 字幕の見た目。ここだけで定義する（薄いグレーの半透明の背景に、濃い文字） */
+/**
+ * 字幕の見た目。ここだけで定義する。YouTube の字幕に近づける:
+ * 黒い半透明の背景に白い文字で、背景は行ごとに文字の幅だけ付ける
+ */
 export const CAPTION_STYLE = {
   fontFamily: TELOP_STYLE.fontFamily,
-  background: 'rgba(225, 225, 225, 0.55)',
-  color: '#1d2333',
-  fontWeight: 700,
+  background: 'rgba(8, 8, 8, 0.75)',
+  color: '#ffffff',
+  fontWeight: 500,
   fontSizePx: 24,
-  lineHeight: 1.45,
-  padding: '6px 14px',
-  borderRadiusPx: 8
+  lineHeight: 1.5,
+  padding: '2px 8px',
+  borderRadiusPx: 2
 } as const
 
 /** 盤の下端（動画の座標）から、字幕の上端までの間隔（px） */
@@ -30,7 +33,7 @@ export const CAPTION_BOTTOM_LIMIT_PX = 730
  * （video-manifest の definitionHash・structureHash に入る）。計算を変えたら version を上げる
  */
 export const CAPTION_DESIGN = {
-  version: 1,
+  version: 2,
   style: CAPTION_STYLE,
   gapPx: CAPTION_GAP_PX,
   bottomLimitPx: CAPTION_BOTTOM_LIMIT_PX
@@ -39,7 +42,10 @@ export const CAPTION_DESIGN = {
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** 字幕 1 つを描く HTML。背景は透明で、幅は widthPx（盤の幅）。本文は #caption。日本語は文節で改行する */
+/**
+ * 字幕 1 つを描く HTML。全体（#caption）は背景が透明で、幅は widthPx（盤の幅）。
+ * 本文（#caption-text）は行内の要素にして、背景を行ごとに文字の幅だけ付ける。日本語は文節で改行する
+ */
 export function buildCaptionHtml(text: string, widthPx: number): string {
   const s = CAPTION_STYLE
   return `<!doctype html>
@@ -53,9 +59,6 @@ export function buildCaptionHtml(text: string, widthPx: number): string {
   #caption {
     box-sizing: border-box;
     width: ${widthPx}px;
-    padding: ${s.padding};
-    border-radius: ${s.borderRadiusPx}px;
-    background: ${s.background};
     color: ${s.color};
     font-family: ${s.fontFamily};
     font-weight: ${s.fontWeight};
@@ -65,9 +68,17 @@ export function buildCaptionHtml(text: string, widthPx: number): string {
     word-break: auto-phrase;
     overflow-wrap: anywhere;
   }
+  #caption-text {
+    display: inline;
+    padding: ${s.padding};
+    border-radius: ${s.borderRadiusPx}px;
+    background: ${s.background};
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
 </style>
 </head>
-<body><div id="caption">${escapeHtml(text)}</div></body>
+<body><div id="caption"><span id="caption-text">${escapeHtml(text)}</span></div></body>
 </html>`
 }
 
@@ -101,12 +112,9 @@ export function captionPlacement(
   return { x, y }
 }
 
-/** 字幕の高さ（px）から、行数を数える */
+/** 字幕の高さ（px）から、行数を数える（背景の padding は行の高さの中に収まる） */
 export function captionLineCount(heightPx: number): number {
-  const [vertical] = CAPTION_STYLE.padding.split(' ').map(parseFloat)
-  return Math.round(
-    (heightPx - vertical * 2) / (CAPTION_STYLE.fontSizePx * CAPTION_STYLE.lineHeight)
-  )
+  return Math.round(heightPx / (CAPTION_STYLE.fontSizePx * CAPTION_STYLE.lineHeight))
 }
 
 export interface CaptionInterval {
