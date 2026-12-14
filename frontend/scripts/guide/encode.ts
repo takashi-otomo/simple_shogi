@@ -80,6 +80,52 @@ export function buildEncodeArgs({
   ]
 }
 
+/** 今の MP4 の映像をコピーし、音声とチャプターだけ作り直す（入力の順は 動画・音声・metadata） */
+export function buildRemuxArgs({
+  video,
+  audio,
+  metadata,
+  output
+}: {
+  video: string
+  audio: string
+  metadata: string
+  output: string
+}): string[] {
+  return [
+    '-y',
+    '-v',
+    'error',
+    '-i',
+    video,
+    '-i',
+    audio,
+    '-i',
+    metadata,
+    '-map',
+    '0:v',
+    '-map',
+    '1:a',
+    '-map_metadata',
+    '2',
+    '-map_chapters',
+    '2',
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '96k',
+    '-ar',
+    '48000',
+    '-ac',
+    '1',
+    '-movflags',
+    '+faststart',
+    output
+  ]
+}
+
 export interface MixInput {
   path: string
   delayMs: number
@@ -226,6 +272,10 @@ async function runFfmpeg(args: string[]): Promise<{ stdout: string; stderr: stri
     if (isMissing(error)) throw new Error(FFMPEG_MISSING, { cause: error })
     throw error
   }
+}
+
+export async function remuxWithAudio(args: Parameters<typeof buildRemuxArgs>[0]): Promise<void> {
+  await runFfmpeg(buildRemuxArgs(args))
 }
 
 export async function encodeVideo(args: Parameters<typeof buildEncodeArgs>[0]): Promise<void> {

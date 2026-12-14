@@ -10,7 +10,7 @@ import {
 import { NOISE_PIXELS } from './compare'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
-export const RECORDER_VERSION = 3
+export const RECORDER_VERSION = 4
 
 /**
  * キーフレームの比較で、色の差がこの値以下の画素は数えない。
@@ -38,6 +38,8 @@ export interface TimelineStep {
 export interface Manifest {
   version: number
   definitionHash: string
+  /** 操作や間の構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
+  structureHash?: string
   keyframes: number
   durationSeconds: number
   /** 録画の開始のずれ（ミリ秒）。切り出しの開始は readyMs + offsetMs */
@@ -87,6 +89,29 @@ export function definitionHash(video: GuideVideo, environment: HashEnvironment):
   return createHash('sha256').update(json).digest('hex')
 }
 
+/**
+ * 字幕の文（narration）とチャプターの題名を除いた構造のハッシュ。
+ * これが同じなら、文や題名だけの変更で、録画し直さずに読み上げと合成だけやり直せる
+ */
+export function structureHash(video: GuideVideo): string {
+  const structure = {
+    ...video,
+    chapters: video.chapters.map((chapter) => ({
+      steps: chapter.steps.map((step) => ({ ...step, narration: undefined }))
+    }))
+  }
+  const json = JSON.stringify(
+    canonical({
+      video: structure,
+      recorderVersion: RECORDER_VERSION,
+      stepPause: GUIDE_VIDEO_STEP_PAUSE,
+      size: GUIDE_VIDEO_SIZE,
+      viewport: GUIDE_VIEWPORT
+    })
+  )
+  return createHash('sha256').update(json).digest('hex')
+}
+
 export function decideUpdate(input: {
   previous: Manifest | null
   nextHash: string
@@ -108,4 +133,12 @@ export function decideUpdate(input: {
     return { action: 'replace', reason: `キーフレーム ${changed + 1} 枚目の画面が変わりました` }
   }
   return { action: 'keep', reason: '変更なし' }
+}
+
+/**
+ * 1 本の動画で撮るキーフレームの枚数。最初の画面（最初の手順の前）の 1 枚と、各手順のあとの 1 枚ずつ。
+ * 最初の画面がないと、開始ダイアログのような、最初の手順で閉じる画面の変化を検出できない
+ */
+export function keyframeCount(video: GuideVideo): number {
+  return 1 + video.chapters.reduce((sum, chapter) => sum + chapter.steps.length, 0)
 }

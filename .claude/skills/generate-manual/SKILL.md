@@ -45,7 +45,7 @@ description: >
      - 画面の文言（ボタン名、メッセージ）と一字一句そろえる。
      - 「モーダル」などの開発用語は使わない。
      - 字幕は読み上げの原稿でもある。声に出して自然な文にする（記号や英字の多用を避ける）。読み間違えた語は `frontend/src/guide/pronunciation.ts` に足す。
-     - 字幕を変えると定義のハッシュが変わり、その動画は撮り直される。字幕があると操作のあとの待ちが延びるため、長さが 40 秒を超えないか確かめる。
+     - 画面（文言・配置・操作）を変えていなくて、字幕だけを直したときは `guide:audio` で作り直せる（収まらなければ録画からやり直す）。**画面を変えたときは、字幕を直すだけで済んでも `guide:video` で録画する**（`guide:audio` は映像を録画し直さないので、動画に古い画面が残る）。字幕があると操作のあとの待ちが延びるため、長さが 40 秒を超えないか確かめる。
    - `frontend/src/guide/videoTimeline.json`、`<id>.ja.vtt`、`<id>.chapters.vtt` は録画が書き出す。手で編集しない。
 3. 撮影したい状態がなければ、`frontend/src/guide/scenarios.ts` にシナリオを追加し、
    `types.ts` の `ScenarioName` にも名前を足す。実際に指せる手順で到達できる局面にする。
@@ -60,6 +60,7 @@ description: >
 
    動画の録画には VOICEVOX のエンジンが必要です。`docker-compose --profile guide run --rm guide ...` なら `voicevox` サービスも一緒に起動します（イメージは約 2GB で、初回は取得に時間がかかります）。
    動画だけなら `npm run guide:video`（1 本だけなら `-- --only <id>`）。
+   画面を変えていないときの字幕・読み上げ・音量だけの微調整なら、録画せずに `npm run guide:audio`（1 本だけなら `-- --only <id>`）で素早く試せます（下の「動画の調整の早見表」）。
    録画の見た目や変換の設定（カーソル、FFmpeg の引数など）を変えたときは、
    `frontend/scripts/guide/video-manifest.ts` の `RECORDER_VERSION` を上げる（上げないと撮り直されない）。
    1 枚だけ撮り直す場合は `npm run guide:capture -- --only <id>`、文章だけ直した場合は
@@ -87,6 +88,36 @@ description: >
    docker-compose exec -T frontend npm run type-check
    ```
 
+## 動画を画面の変更に合わせて直す手順
+
+画面の文言やボタンが変わったときは、次の順に直します。
+
+1. 動画の `target`（`{ role, name }`、`aria-label` など）を、実装の新しい名前に合わせる。
+2. 手順の `narration` を、画面の新しい文言に合わせる。
+3. `npm run guide:video -- --only <id>` で録画する。
+4. 字幕と音声と操作が合っているかを、手順ごとの画面で確かめる。字幕の開始時刻の少しあと（0.5 秒ほど）を `ffmpeg -ss <秒> -i <id>.mp4 -frames:v 1 out.png` で切り出して見る。開始時刻は `<id>.ja.vtt` で分かります。
+5. 画面を変えていないときの微調整は `npm run guide:audio` で素早く試す。やり直せない（終了コード 1）と言われたら、録画からやり直す。
+
+### 動画の調整の早見表
+
+コマンドはリポジトリ直下で実行します（例: `docker-compose --profile guide run --rm guide sh -c "npm run guide:audio -- --only start-and-move"`。`voicevox` も一緒に起動します）。
+
+| 変えたいこと | 編集する場所 | 作り直すコマンド |
+|---|---|---|
+| 字幕と読み上げの文（画面は変えていない） | `content.ts` の `narration` | `guide:audio`（収まらなければ `guide:video -- --only <id>`） |
+| 画面の文言・配置・操作の変更に合わせる | `content.ts` | `guide:video -- --only <id>`（`guide:audio` は使わない） |
+| 読み間違い | `pronunciation.ts` | `guide:audio` |
+| 話す速さ・抑揚・声の高さ・話者 | `GUIDE.voice` | `guide:audio`（速さを下げると収まらないことがある） |
+| 効果音の音量（読み上げとの釣り合い） | `GUIDE.voice.sfxVolume` | `guide:audio` |
+| 全体の音量 | 調整しない | － |
+| 手順の間 | `pauseAfter` | `guide:video -- --only <id>`（録画が必要） |
+| 操作・手順の追加・削除・シナリオ | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>` |
+| チャプターの題名 | `content.ts` | `guide:audio` |
+
+- 全体の音量は、2 パスの loudnorm で -16 LUFS に固定しています。`volumeScale` を変えても最終的な大きさはほぼ変わりません。釣り合いは `sfxVolume` で変えます。
+- `guide:audio` が何も書き換えずに終了コード 1 で終わるのは、操作・間・効果音・シナリオ・手順の数が変わったとき（構造のハッシュが違う）と、新しい読み上げが長くて次の手順までに収まらないとき（手順ごとに「◯秒足りません」と出る）です。
+- `guide:audio` が成功するとマニフェストの定義のハッシュを更新します。次の通常の録画（CI の `Update Guide` を含む）で画面が同じなら、作り直されません。
+
 ## 確認項目
 
 - [ ] 生成した画像を 1 枚ずつ開き、赤枠が意図した要素を囲み、丸数字が重なったり切れたりしていない
@@ -97,10 +128,10 @@ description: >
 - [ ] 動画を再生し（またはキーフレームを開き）、カーソルと波紋が操作の目標に重なっている
 - [ ] 動画の長さが 3〜40 秒、大きさが 1280×800 で、ログに `失敗` が出ていない
 - [ ] アプリの「遊び方」ダイアログで動画が再生できる
-- [ ] 字幕が操作と合っている（カーソルが動き出すときに出て、次の手順の開始まで残る）
-- [ ] 読み上げが操作と合っている（手順の開始から 0.3 秒以内に始まる）
-- [ ] 読み間違いがない（あれば `pronunciation.ts` に足す）
-- [ ] 音量がそろっている（動画ごとに、読み上げが小さすぎたり効果音が大きすぎたりしない）
+- [ ] 字幕と音声と操作が合っている（字幕はカーソルが動き出すときに出て次の手順の開始まで残る。読み上げは手順の開始から 0.3 秒以内に始まる）
+- [ ] 読み間違いがない（あれば `pronunciation.ts` に足して `guide:audio`）
+- [ ] 音量がそろっている（-16 LUFS。読み上げが小さすぎたり効果音が大きすぎたりしない）
+- [ ] `--audio-only`（`guide:audio`）がやり直し不可と言ったら、`guide:video -- --only <id>` で録画した
 - [ ] チャプターの一覧のボタンを押すと、その位置へ移って再生する
 
 仕組みの詳細は `frontend/scripts/guide/README.md` を参照してください。

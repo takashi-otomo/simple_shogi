@@ -115,7 +115,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
   - MP4 へのチャプターの埋め込み（`ffprobe -show_chapters` で確かめられます）
   - `frontend/src/guide/videoTimeline.json`: 動画ごとの長さと、チャプターの開始秒。アプリのチャプターの一覧が使います。手で編集しないでください。
 - 最初のチャプターは 0 秒から始まります。
-- 字幕やチャプターを変えると定義のハッシュが変わるため、その動画は撮り直されます。
+- 字幕やチャプターを変えると定義のハッシュが変わるため、通常の録画ではその動画が撮り直されます。録画せずに直すなら `guide:audio` を使います（下の「調整の早見表」）。
 - 字幕とチャプターを足したため `RECORDER_VERSION` を 2 に上げています。そのため、すべての動画が一度撮り直されます。
 - アプリの「遊び方」では、`<video>` に字幕（`kind="subtitles"`）とチャプター（`kind="chapters"`）の `<track>` を付け、動画の下にチャプターの一覧を出します。押すとその位置へ移って再生します。
 
@@ -133,6 +133,46 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 - **録画開始のずれ**: 録画の最初に画面へ一瞬出す目印（緑）の位置を測り、読み上げと効果音の開始をそのぶん補正します。
 - **`RECORDER_VERSION`**: 読み上げと効果音を足したため 3 に上げています。そのため、すべての動画が一度撮り直されます。
 - **クレジット**: 「音声: VOICEVOX:冥鳴ひまり」を、アプリの「遊び方」の末尾と `docs/manual/README.md` の末尾に出します。
+
+### 調整の早見表
+
+動画を微調整するときは、何を変えたいかで編集する場所と作り直すコマンドが決まります。
+コマンドはすべてリポジトリ直下で実行します（`<id>` は `start-and-move`、`drop-piece`、`promotion-choice`）。
+
+| 変えたいこと                             | 編集する場所                        | 作り直すコマンド                                             |
+| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| 字幕と読み上げの文（画面は変えていない） | `content.ts` の `narration`         | `guide:audio`（収まらなければ `guide:video -- --only <id>`） |
+| 画面の文言・配置・操作の変更に合わせる   | `content.ts`                        | `guide:video -- --only <id>`（`guide:audio` は使わない）     |
+| 読み間違い                               | `pronunciation.ts`                  | `guide:audio`                                                |
+| 話す速さ・抑揚・声の高さ・話者           | `content.ts` の `GUIDE.voice`       | `guide:audio`（速さを下げると収まらないことがある）          |
+| 効果音の音量（読み上げとの釣り合い）     | `GUIDE.voice.sfxVolume`             | `guide:audio`                                                |
+| 全体の音量                               | 調整しない（下の注を参照）          | －                                                           |
+| 手順の間                                 | `pauseAfter`                        | `guide:video -- --only <id>`（録画が必要）                   |
+| 操作・手順の追加・削除・シナリオ         | `content.ts` の `chapters`・`steps` | `guide:video -- --only <id>`                                 |
+| チャプターの題名                         | `content.ts` の `chapters` の題名   | `guide:audio`                                                |
+
+```bash
+# 音声だけ作り直す（録画しない。1 本だけなら -- --only <id>）
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:audio -- --only start-and-move"
+# 録画からやり直す
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:video -- --only start-and-move"
+```
+
+どちらも `voicevox` サービスが一緒に起動します。
+
+- 全体の音量は、2 パスの loudnorm で -16 LUFS に固定しています。`volumeScale` を変えても、最終的な大きさはほぼ変わりません。読み上げと効果音の釣り合いは `sfxVolume` で変えます。
+
+### `guide:audio`（音声だけの作り直し）
+
+`npm run guide:audio`（`capture-video.ts --audio-only`）は、録画しません。そのため、**画面（文言・配置・操作）を変えたときは使いません**。字幕だけ直すと、動画に古い画面が残ります。CI の録画では、最初の画面を含むキーフレームで画面の変化を検出して作り直しますが、手元で確かめるときは `guide:video` で録画してください。いまの MP4 の映像とマニフェストに残した手順の時刻を使い、読み上げを合成し直し、効果音と混ぜ、音量をそろえて MP4 を作り直します。
+字幕とチャプターの文と題名、`videoTimeline.json` も書き直します。3 本で 60 秒以内が目標です。VOICEVOX が必要です。
+
+次の場合は、何も書き換えずに終了コード 1 で終わります。そのときは `npm run guide:video -- --only <id>` で録画からやり直します。
+
+- 操作、間（`pauseAfter`）、効果音、シナリオ、手順の数が変わった（構造のハッシュが違う）。
+- 新しい読み上げが長くて、次の手順の開始までに収まらない。ログに手順ごとに「◯秒足りません」と出ます。
+
+成功すると、マニフェストの定義のハッシュを更新します。そのため、次の通常の録画（CI の `Update Guide` を含む）で画面が同じなら、動画は作り直されません。
 
 ## CI
 

@@ -2,6 +2,9 @@
  * 遊び方ガイドの操作動画を録画して MP4 にする。
  *
  * 使い方: npm run guide:video [-- --only <id>]
+ *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
+ * --audio-only は、操作や間（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
+ * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
  * 録画には FFmpeg と VOICEVOX エンジンが要る（docker-compose --profile guide で実行する）。
  * エンジンの URL は環境変数 VOICEVOX_URL（既定 http://127.0.0.1:50021）。
@@ -32,6 +35,7 @@ import {
   MARKER_VISIBLE_MS,
   startSecondsFor
 } from './calibration'
+import { runAudioOnly } from './audio-only'
 import { countDifferentPixels } from './compare'
 import {
   buildMixInputs,
@@ -59,6 +63,8 @@ import {
   definitionHash,
   KEYFRAME_CHANNEL_TOLERANCE,
   RECORDER_VERSION,
+  keyframeCount,
+  structureHash,
   type HashEnvironment,
   type Manifest,
   type TimelineStep
@@ -174,6 +180,11 @@ async function record(
     result.readyMs = Date.now() - t0
     await sleep(MARGIN_MS)
 
+    // 最初の画面（最初の手順の前）もキーフレームにする。開始ダイアログのように、最初の手順で閉じる画面の変化を検出するため
+    const initialKeyframe = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
+    await page.screenshot({ path: initialKeyframe })
+    result.keyframes.push(initialKeyframe)
+
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
       result.chapters.push({ title: chapter.title, startMs: Date.now() - t0 })
       for (const [stepIndex, step] of chapter.steps.entries()) {
@@ -241,6 +252,11 @@ async function record(
       }
     }
     await sleep(MARGIN_MS)
+    if (result.keyframes.length !== keyframeCount(video)) {
+      throw new Error(
+        `キーフレームの枚数が合いません（${result.keyframes.length} 枚、想定は ${keyframeCount(video)} 枚）`
+      )
+    }
   } finally {
     await context.close()
   }
@@ -297,6 +313,13 @@ async function processVideo(
     if (decision.action === 'keep') {
       console.log(`同じ ${video.id}`)
       if (previous === null) throw new Error(`${video.id} のマニフェストがありません`)
+      if (previous.structureHash === undefined) {
+        // 一度だけの移行: 構造のハッシュを書き足す（中身が同じなら書き換えない）
+        const migrated: Manifest = { ...previous, structureHash: structureHash(video) }
+        await writeFile(manifestPath, `${JSON.stringify(migrated, null, 2)}\n`)
+        console.log(`構造のハッシュを追記 ${video.id}`)
+        return migrated
+      }
       return previous
     }
 
@@ -383,6 +406,7 @@ async function processVideo(
     const manifest: Manifest = {
       version: RECORDER_VERSION,
       definitionHash: nextHash,
+      structureHash: structureHash(video),
       keyframes: recording.keyframes.length,
       durationSeconds: Math.round(probe.durationSeconds * 1000) / 1000,
       offsetMs,
@@ -437,7 +461,18 @@ async function writeTimelineJson(
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { only: { type: 'string' } } })
+  let values: { only?: string; 'audio-only'?: boolean }
+  try {
+    values = parseArgs({
+      options: { only: { type: 'string' }, 'audio-only': { type: 'boolean' } }
+    }).values
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `${message}\n使い方: npm run guide:video [-- --only <id>] / npm run guide:audio [-- --only <id>]（--audio-only は録画せず読み上げと合成だけやり直す）`,
+      { cause: error }
+    )
+  }
 
   const all = GUIDE.sections.flatMap((section) => (section.video ? [section.video] : []))
   const videos = all.filter((video) => values.only === undefined || video.id === values.only)
@@ -458,6 +493,22 @@ async function main(): Promise<void> {
     engineVersion: await engineVersion(voiceUrl)
   }
   console.log(`VOICEVOX エンジン ${environment.engineVersion}（${voiceUrl}）`)
+
+  if (values['audio-only']) {
+    // 録画もブラウザも使わない。やり直せなければ例外（何も書き換えない）
+    const manifests = await runAudioOnly(videos, environment, voiceUrl, {
+      videoDir: VIDEO_DIR,
+      keyframeDir: KEYFRAME_DIR
+    })
+    await writeTimelineJson(all, manifests)
+    console.log(
+      `読み上げを作り直した動画: ${manifests.size}/${videos.length} 本（出力先 ${VIDEO_DIR}）`
+    )
+    console.log(
+      '注意: 映像は録画し直していません。画面（文言・配置・操作）を変えたときは guide:video で録画してください（CI の録画では、画面の変化をキーフレームで検出して作り直します）'
+    )
+    return
+  }
 
   const failed: string[] = []
   const manifests = new Map<string, Manifest>()

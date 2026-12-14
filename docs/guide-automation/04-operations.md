@@ -104,9 +104,25 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 `<id>` は `content.ts` の `video.id`（`start-and-move`、`drop-piece`、`promotion-choice`）です。
 定義のハッシュと、手順ごとのキーフレーム（`frontend/scripts/guide/keyframes/<id>/`）が前回と同じなら、動画は書き換わらず `同じ <id>` と出ます。
 カーソルの見た目や FFmpeg の設定を変えたときは、`video-manifest.ts` の `RECORDER_VERSION` を上げると、全動画が撮り直されます。
-動画を作り直すたびに、字幕（`<id>.ja.vtt`）、チャプター（`<id>.chapters.vtt`）、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` も書き出されます。字幕やチャプターの文を変えると、その動画は撮り直されます。`videoTimeline.json` は手で編集しないでください。
+動画を作り直すたびに、字幕（`<id>.ja.vtt`）、チャプター（`<id>.chapters.vtt`）、MP4 のチャプター、`frontend/src/guide/videoTimeline.json` も書き出されます。字幕やチャプターの文を変えると、通常の録画ではその動画が撮り直されます（録画せずに直すなら、次の「動画の音声と字幕を微調整する」）。`videoTimeline.json` は手で編集しないでください。
 録画には VOICEVOX のエンジンが要ります。`docker-compose --profile guide run --rm guide ...` なら `voicevox` サービスも一緒に起動します（イメージは約 2GB で、初回は取得に時間がかかります）。読み間違いは `frontend/src/guide/pronunciation.ts` に足して撮り直します。
 新しい動画は、画像と同じ理由で、手元で録画した版をコミットします（ガイドの E2E が動画の読み込みを確かめるため）。
+
+### 動画の音声と字幕を微調整する
+
+字幕や読み上げの文、読み間違い、話す速さ、効果音の音量などの微調整は、録画せずに音声だけ作り直せます。
+
+```bash
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:audio -- --only <id>"
+```
+
+1. `content.ts` の `narration`、`pronunciation.ts`、`GUIDE.voice` などを直す。
+2. `guide:audio` で作り直し、動画を再生して確かめる。気に入るまで繰り返す。
+3. 何も書き換わずに終了コード 1 で終わったら、操作や間が変わった、または読み上げが長くて手順に収まらないということです。`guide:video -- --only <id>` で録画からやり直します。
+4. 仕上がった MP4、字幕、`videoTimeline.json`、マニフェストをコミットして PR を作る。
+
+`guide:audio` が成功すると、マニフェストの定義のハッシュも更新されます。そのため、PR の CI（`Update Guide`）の録画では、画面が前回と同じなら動画は作り直されず、手元で調整した音声がそのまま残ります。
+どの変更にどのコマンドを使うかは、`frontend/scripts/guide/README.md` の「調整の早見表」にまとめています。
 
 ### 画像が「同じ」と判定されて更新されないとき
 
