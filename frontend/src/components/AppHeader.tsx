@@ -3,6 +3,7 @@ import { formatClock } from '../domain/format'
 import type { GameStatus } from '../domain/types'
 import { GuideDialog } from '../guide/GuideDialog'
 import { Button } from './Button'
+import { Logo } from './Logo'
 import { TurnIndicator, type TurnIndicatorProps } from './TurnIndicator'
 import './AppHeader.css'
 
@@ -34,9 +35,7 @@ export function AppHeader({
     <>
       <header className="app-header">
         <div className="app-header__brand">
-          <span className="app-header__logo" aria-hidden="true">
-            将
-          </span>
+          <Logo size={34} />
           <span>シンプル将棋</span>
         </div>
         <TurnIndicator {...turn} />
