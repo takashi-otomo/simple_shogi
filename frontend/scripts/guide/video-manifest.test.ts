@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { GuideVideo } from '../../src/guide/types'
 import { NOISE_PIXELS } from './compare'
 import { CAMERA_DESIGN } from './camera'
+import { CAPTION_DESIGN } from './caption'
 import { TELOP_DESIGN } from './telop'
 import {
   decideUpdate,
@@ -152,8 +153,12 @@ describe('structureHash', () => {
     )
   })
 
-  it('字幕の文では変わらず、テロップを付けたり変えたりすると変わる', () => {
-    expect(structureHash(withStep({ narration: 'あ' }))).toBe(structureHash(video))
+  it('字幕の文は動画に焼き込むので、字幕を付けたり変えたりすると変わる。チャプターの題名では変わらない', () => {
+    const withNarration = structureHash(withStep({ narration: 'あ' }))
+    expect(withNarration).not.toBe(structureHash(video))
+    expect(structureHash(withStep({ narration: 'い' }))).not.toBe(withNarration)
+    const retitled = { ...video, chapters: [{ ...video.chapters[0], title: '別の題名' }] }
+    expect(structureHash(retitled)).toBe(structureHash(video))
     const withTelop = structureHash(withStep({ telop: { text: '要点' } }))
     expect(withTelop).not.toBe(structureHash(video))
     expect(structureHash(withStep({ telop: { text: '別の要点' } }))).not.toBe(withTelop)
@@ -167,9 +172,7 @@ describe('structureHash', () => {
 describe('テロップの見た目と配置の決まり（TELOP_DESIGN）', () => {
   const withTelop: GuideVideo = {
     ...video,
-    chapters: [
-      { title: 'a', steps: [{ ...video.chapters[0].steps[0], telop: { text: '要点' } }] }
-    ]
+    chapters: [{ title: 'a', steps: [{ ...video.chapters[0].steps[0], telop: { text: '要点' } }] }]
   }
   const changed = { ...TELOP_DESIGN, style: { ...TELOP_DESIGN.style, lemon: '#FFFFFF' } }
 
@@ -183,9 +186,34 @@ describe('テロップの見た目と配置の決まり（TELOP_DESIGN）', () =
     expect(definitionHash(video, env, changed)).toBe(definitionHash(video, env))
   })
 
-  it('決まりには、見た目・盤との間隔・字幕の場所・列との余白・影の余白・フェードの秒数を含む', () => {
+  it('決まりには、版・見た目・左上の位置・手番の表示との余白・影の余白・フェードの秒数を含む', () => {
     expect(Object.keys(TELOP_DESIGN).sort()).toEqual(
-      ['boardGapPx', 'fadeSeconds', 'shadowPadPx', 'sideMarginPx', 'style', 'subtitleTopPx'].sort()
+      ['fadeSeconds', 'indicatorMarginPx', 'shadowPadPx', 'style', 'topLeft', 'version'].sort()
+    )
+    expect(TELOP_DESIGN.version).toBe(2)
+  })
+})
+
+describe('字幕の見た目と配置の決まり（CAPTION_DESIGN）', () => {
+  const withCaption: GuideVideo = {
+    ...video,
+    chapters: [{ title: 'a', steps: [{ ...video.chapters[0].steps[0], narration: 'あ' }] }]
+  }
+  const changed = { ...CAPTION_DESIGN, gapPx: CAPTION_DESIGN.gapPx + 1 }
+
+  it('字幕のある動画は、決まりが変わると両方のハッシュが変わる', () => {
+    expect(structureHash(withCaption, undefined, undefined, changed)).not.toBe(
+      structureHash(withCaption)
+    )
+    expect(definitionHash(withCaption, env, undefined, undefined, changed)).not.toBe(
+      definitionHash(withCaption, env)
+    )
+  })
+
+  it('字幕もテロップもカメラもない動画は、決まりが変わってもハッシュが変わらない', () => {
+    expect(structureHash(video, undefined, undefined, changed)).toBe(structureHash(video))
+    expect(definitionHash(video, env, undefined, undefined, changed)).toBe(
+      definitionHash(video, env)
     )
   })
 })

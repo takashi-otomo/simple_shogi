@@ -8,6 +8,7 @@ import {
   type GuideVoiceSettings
 } from '../../src/guide/types'
 import { CAMERA_DESIGN, type TimelineCamera } from './camera'
+import { CAPTION_DESIGN } from './caption'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
 import { TELOP_DESIGN } from './telop'
 
@@ -44,7 +45,7 @@ export interface TimelineStep {
 export interface Manifest {
   version: number
   definitionHash: string
-  /** 操作・間・テロップ・カメラの構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
+  /** 操作・間・テロップ・カメラ・字幕の文の構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
   structureHash?: string
   keyframes: number
   durationSeconds: number
@@ -60,6 +61,10 @@ export interface Manifest {
 /** テロップを 1 つでも使う動画か */
 const hasTelop = (video: GuideVideo) =>
   video.chapters.some((chapter) => chapter.steps.some((step) => step.telop !== undefined))
+
+/** 字幕（narration）を 1 つでも使う動画か。字幕は動画に焼き込む */
+const hasCaption = (video: GuideVideo) =>
+  video.chapters.some((chapter) => chapter.steps.some((step) => step.narration !== undefined))
 
 /** カメラを 1 つでも使う動画か */
 const hasCamera = (video: GuideVideo) =>
@@ -91,13 +96,15 @@ export function definitionHash(
   video: GuideVideo,
   environment: HashEnvironment,
   telopDesign: object = TELOP_DESIGN,
-  cameraDesign: object = CAMERA_DESIGN
+  cameraDesign: object = CAMERA_DESIGN,
+  captionDesign: object = CAPTION_DESIGN
 ): string {
   const json = JSON.stringify(
     canonical({
       video,
       telopDesign: hasTelop(video) ? telopDesign : undefined,
       cameraDesign: hasCamera(video) ? cameraDesign : undefined,
+      captionDesign: hasCaption(video) ? captionDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,
@@ -111,25 +118,25 @@ export function definitionHash(
 }
 
 /**
- * 字幕の文（narration）とチャプターの題名を除いた構造のハッシュ。
- * これが同じなら、文や題名だけの変更で、録画し直さずに読み上げと合成だけやり直せる
+ * チャプターの題名を除いた構造のハッシュ。字幕の文（narration）は動画に焼き込むため含む。
+ * これが同じなら、題名だけの変更や、読み上げの設定の変更で、録画し直さずに読み上げと合成だけやり直せる
  */
 export function structureHash(
   video: GuideVideo,
   telopDesign: object = TELOP_DESIGN,
-  cameraDesign: object = CAMERA_DESIGN
+  cameraDesign: object = CAMERA_DESIGN,
+  captionDesign: object = CAPTION_DESIGN
 ): string {
   const structure = {
     ...video,
-    chapters: video.chapters.map((chapter) => ({
-      steps: chapter.steps.map((step) => ({ ...step, narration: undefined }))
-    }))
+    chapters: video.chapters.map((chapter) => ({ steps: chapter.steps }))
   }
   const json = JSON.stringify(
     canonical({
       video: structure,
       telopDesign: hasTelop(video) ? telopDesign : undefined,
       cameraDesign: hasCamera(video) ? cameraDesign : undefined,
+      captionDesign: hasCaption(video) ? captionDesign : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,

@@ -307,6 +307,31 @@ test.describe('操作動画', () => {
     const current = await video.evaluate((el: HTMLVideoElement) => el.currentTime)
     expect(current).toBeLessThanOrEqual(chapter.startSeconds + 0.5)
   })
+
+  test('チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る', async ({ page }) => {
+    const chapter = timeline['start-and-move'].chapters[1]
+    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    await video.scrollIntoViewIfNeeded()
+    await video.evaluate(
+      (el: HTMLVideoElement) =>
+        new Promise<void>((resolve) => {
+          if (el.readyState >= 1) return resolve()
+          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
+          el.load()
+        })
+    )
+    await guide(page)
+      .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
+      .getByRole('button', { name: new RegExp(chapter.title) })
+      .click()
+    await expect
+      .poll(async () => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeGreaterThanOrEqual(chapter.startSeconds + 0.01 - 0.05)
+    const current = await video.evaluate((el: HTMLVideoElement) => el.currentTime)
+    expect(current).toBeLessThanOrEqual(chapter.startSeconds + 0.5)
+    // 字幕は動画に焼き込むので、動画の下に字幕の帯は出さない
+    await expect(guide(page).locator('.guide__caption')).toHaveCount(0)
+  })
 })
 
 /** シナリオごとに、再現されているはずの画面を確かめる */

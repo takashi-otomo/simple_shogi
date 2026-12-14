@@ -153,7 +153,7 @@ describe('buildCameraFilter', () => {
 })
 
 describe('checkCameraFraming', () => {
-  const options = { durationSeconds: 10, telops: [] }
+  const options = { durationSeconds: 10, telops: [], captionTop: 690 }
   const good: TimelineCamera[] = [
     { startMs: 1000, target, zoom: 2 },
     { startMs: 5000, zoom: 1 }
@@ -192,7 +192,7 @@ describe('checkCameraFraming', () => {
   })
 
   it('対象が字幕の場所にかかれば、最初の時刻を 1 回だけ報告する', () => {
-    // 倍率 1 では、y 650〜750 の対象が 690px 以降にかかる
+    // 倍率 1 では、y 650〜750 の対象が字幕の上端 690px より下にかかる
     const low = rect(500, 650, 200, 100)
     const problems = checkCameraFraming(
       [
@@ -204,6 +204,19 @@ describe('checkCameraFraming', () => {
     const hits = problems.filter((p) => p.includes('字幕'))
     expect(hits).toHaveLength(1)
     expect(hits[0]).toContain('1.00')
+  })
+
+  it('字幕の上端は盤の下端から決まる値で判定する（上端より上なら通り、渡さなければ調べない）', () => {
+    // 対象は y 400〜500。倍率 1 のまま映る
+    const mid = rect(500, 400, 200, 100)
+    const cameras: TimelineCamera[] = [
+      { startMs: 1000, target: mid, zoom: 1 },
+      { startMs: 5000, zoom: 1 }
+    ]
+    expect(checkCameraFraming(cameras, { ...options, captionTop: 500 })).toEqual([])
+    const problems = checkCameraFraming(cameras, { ...options, captionTop: 499 })
+    expect(problems.filter((p) => p.includes('字幕の上端（499px）'))).toHaveLength(1)
+    expect(checkCameraFraming(cameras, { durationSeconds: 10, telops: [] })).toEqual([])
   })
 
   it('対象が画面の外にはみ出せば報告する（寄ったとき画面の端に切れる）', () => {
@@ -251,7 +264,11 @@ describe('盤の下端をテロップより上に保つ（boardBottom）', () =>
   const settled = 1 + MOVE + 0.5
   /** 盤の下端を記録していないカメラ */
   const withoutBoard = (): TimelineCamera[] =>
-    withBoard.map((camera) => ({ startMs: camera.startMs, target: camera.target, zoom: camera.zoom }))
+    withBoard.map((camera) => ({
+      startMs: camera.startMs,
+      target: camera.target,
+      zoom: camera.zoom
+    }))
 
   it('寄ったとき、切り抜きの上端を「盤の下端 ×（1 − 1/倍率）」以上にし、拡大した盤の下端が元の位置に来る', () => {
     const { crop, zoom } = cameraStateAt(withBoard, settled)

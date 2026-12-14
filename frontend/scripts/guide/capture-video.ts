@@ -37,12 +37,7 @@ import {
   startSecondsFor
 } from './calibration'
 import { runAudioOnly } from './audio-only'
-import {
-  type CameraTelop,
-  checkCameraFraming,
-  defaultZoom,
-  type TimelineCamera
-} from './camera'
+import { type CameraTelop, checkCameraFraming, defaultZoom, type TimelineCamera } from './camera'
 import { countDifferentPixels } from './compare'
 import {
   buildMixInputs,
@@ -53,6 +48,13 @@ import {
   probeVideo
 } from './encode'
 import { checkNarrationOverlap, stepEndMs } from './narration'
+import {
+  captionIntervals,
+  captionPlacement,
+  captionTop,
+  renderCaptionPng,
+  type CaptionBoard
+} from './caption'
 import {
   type Rect,
   renderTelopPng,
@@ -126,10 +128,10 @@ interface Recording {
   keyframes: string[]
   chapters: { title: string; startMs: number }[]
   steps: TimelineStep[]
-  /** 盤の下端（動画の座標）。below-board のテロップがあるときだけ測る */
-  boardBottom?: number
-  /** 盤の左右の列（.app__side）の矩形（動画の座標） */
-  sides?: Rect[]
+  /** 盤（.board）の矩形のうち、字幕の配置に使う値（動画の座標）。録画の最初の画面で測る */
+  board?: CaptionBoard
+  /** ヘッダー中央の手番の表示（.turn-indicator）の矩形（動画の座標）。top-left のテロップがあるときだけ測る */
+  turnIndicator?: Rect
 }
 
 class StepError extends Error {}
@@ -203,27 +205,32 @@ async function record(
     await page.screenshot({ path: initialKeyframe })
     result.keyframes.push(initialKeyframe)
 
-    // 盤の下に置くテロップがあれば、盤の位置を録画中に測る（ビューポートを動画の大きさに縮める比で直す）
+    // 字幕（盤の下）の位置と、左上のテロップの避ける場所を、録画中に測る（ビューポートを動画の大きさに縮める比で直す）
+    const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
     const needsBoard = video.chapters.some((c) =>
-      c.steps.some((st) => st.telop && (st.telop.position ?? 'below-board') === 'below-board')
+      c.steps.some((st) => st.narration || st.camera || st.telop?.position === 'middle')
     )
     if (needsBoard) {
       const boardBox = await page.locator('.board').first().boundingBox()
       if (!boardBox) throw new Error(`動画 ${video.id}: 盤（.board）の位置を測れません`)
-      const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
-      result.boardBottom = (boardBox.y + boardBox.height) * scale
-      const sides: Rect[] = []
-      for (const side of await page.locator('.app__side').all()) {
-        const box = await side.boundingBox()
-        if (!box) throw new Error(`動画 ${video.id}: 盤の左右の列（.app__side）の位置を測れません`)
-        sides.push({
-          x: box.x * scale,
-          y: box.y * scale,
-          width: box.width * scale,
-          height: box.height * scale
-        })
+      result.board = {
+        x: boardBox.x * scale,
+        width: boardBox.width * scale,
+        bottom: (boardBox.y + boardBox.height) * scale
       }
-      result.sides = sides
+    }
+    const needsIndicator = video.chapters.some((c) =>
+      c.steps.some((st) => st.telop && (st.telop.position ?? 'top-left') === 'top-left')
+    )
+    if (needsIndicator) {
+      const box = await page.locator('.turn-indicator').first().boundingBox()
+      if (!box) throw new Error(`動画 ${video.id}: 手番の表示（.turn-indicator）の位置を測れません`)
+      result.turnIndicator = {
+        x: box.x * scale,
+        y: box.y * scale,
+        width: box.width * scale,
+        height: box.height * scale
+      }
     }
 
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
@@ -461,8 +468,8 @@ async function processVideo(
       const path = join(tmp, `${video.id}-telop-${n}.png`)
       await writeFile(path, image.png)
       const placement = telopPlacement(interval.position, image, {
-        boardBottom: recording.boardBottom,
-        sides: recording.sides,
+        captionTop: recording.board && captionTop(recording.board.bottom),
+        turnIndicator: recording.turnIndicator,
         text: interval.text
       })
       telops.push({
@@ -483,12 +490,34 @@ async function processVideo(
         endSeconds: interval.endSeconds
       })
     }
+    // 字幕は、盤の下に、盤の幅で焼き込む（VTT と同じタイムラインから）
+    const captions = []
+    const captionIntervalList = captionIntervals(video, timeline, durationSeconds)
+    if (captionIntervalList.length > 0 && !recording.board) {
+      throw new Error(`動画 ${video.id}: 盤の位置を測れていないため、字幕を置けません`)
+    }
+    for (const [n, interval] of captionIntervalList.entries()) {
+      const board = recording.board as CaptionBoard
+      const image = await renderCaptionPng(browser, interval.text, board.width)
+      const path = join(tmp, `${video.id}-caption-${n}.png`)
+      await writeFile(path, image.png)
+      captions.push({
+        path,
+        ...captionPlacement(image, board, interval.text),
+        startSeconds: interval.startSeconds,
+        endSeconds: interval.endSeconds
+      })
+    }
     // カメラの動きを時刻順に集め、画面の外に出ないか・テロップと重ならないかを調べる
     const cameras = timeline.steps
       .flatMap((s) => (s.camera ? [s.camera] : []))
       .sort((a, b) => a.startMs - b.startMs)
     if (cameras.length > 0) {
-      const framing = checkCameraFraming(cameras, { durationSeconds, telops: cameraTelops })
+      const framing = checkCameraFraming(cameras, {
+        durationSeconds,
+        telops: cameraTelops,
+        captionTop: recording.board && captionTop(recording.board.bottom)
+      })
       if (framing.length > 0) {
         throw new Error(`動画 ${video.id} のカメラの動きに問題があります: ${framing.join(' / ')}`)
       }
@@ -500,6 +529,7 @@ async function processVideo(
       startSeconds,
       audio: audioPath,
       metadata: metadataPath,
+      ...(captions.length > 0 && { captions }),
       ...(telops.length > 0 && { telops }),
       ...(cameras.length > 0 && { cameras })
     })

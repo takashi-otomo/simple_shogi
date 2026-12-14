@@ -95,10 +95,12 @@ async function captureAndKeepIfSame(
   await capture(browser, shot, fresh)
   const same =
     (await exists(path)) &&
-    (await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(async (error: unknown) => {
-      await rm(fresh, { force: true })
-      throw error
-    })) <= NOISE_PIXELS
+    (await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(
+      async (error: unknown) => {
+        await rm(fresh, { force: true })
+        throw error
+      }
+    )) <= NOISE_PIXELS
   if (same) {
     await rm(fresh)
     return 'unchanged'

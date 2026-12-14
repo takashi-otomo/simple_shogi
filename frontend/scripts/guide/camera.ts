@@ -8,7 +8,6 @@ import {
   GUIDE_CAMERA_MOVE_SECONDS,
   GUIDE_VIDEO_SIZE
 } from '../../src/guide/types'
-import { TELOP_SUBTITLE_TOP_PX } from './telop'
 
 /** 動画の座標（1280×800）での矩形 */
 export interface CameraRect {
@@ -197,14 +196,14 @@ const overlaps = (a: CameraRect, b: CameraRect) =>
 
 /**
  * カメラの動きを検査し、問題を日本語の文の配列で返す（なければ空）。
- * 動画の長さ・テロップを受け取り、寄っている対象が画面と字幕の場所の外に出ないか、テロップと重ならないか、
+ * 動画の長さ・テロップを受け取り、寄っている対象が画面と字幕の上端（captionTop。盤の下端から計算）の外に出ないか、テロップと重ならないか、
  * 動きどうしが重ならないか、最後が全体で終わるかを調べる
  */
 export function checkCameraFraming(
   cameras: TimelineCamera[],
-  options: { durationSeconds: number; telops: CameraTelop[] }
+  options: { durationSeconds: number; telops: CameraTelop[]; captionTop?: number }
 ): string[] {
-  const { durationSeconds, telops } = options
+  const { durationSeconds, telops, captionTop } = options
   const sorted = sortCameras(cameras)
   const problems: string[] = []
   const sec = (value: number) => `${value.toFixed(2)} 秒`
@@ -266,10 +265,10 @@ export function checkCameraFraming(
       shown.y + shown.height > H + EPS
     ) {
       report(`${index}:out`, `${sec(t)}: ${label}が画面からはみ出します`)
-    } else if (shown.y + shown.height > TELOP_SUBTITLE_TOP_PX + EPS) {
+    } else if (captionTop !== undefined && shown.y + shown.height > captionTop + EPS) {
       report(
         `${index}:subtitle`,
-        `${sec(t)}: ${label}が字幕の場所（${TELOP_SUBTITLE_TOP_PX}px より下）にかかります`
+        `${sec(t)}: ${label}が字幕の上端（${captionTop}px）より下にかかります`
       )
     }
     for (const [n, telop] of telops.entries()) {

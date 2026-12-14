@@ -52,15 +52,23 @@ const check = (v: GuideVideo, m: Manifest, d: NewDurations) =>
   checkAudioOnly({ video: v, manifest: m, structureHash: structureHash(v), durations: d })
 
 describe('structureHash', () => {
-  it('字幕の文とチャプターの題名を変えても同じ', () => {
-    const changed: GuideVideo = {
+  it('チャプターの題名を変えても同じ。字幕の文は動画に焼き込むので、変えると違う', () => {
+    const retitled: GuideVideo = {
       ...video,
       chapters: [
-        { title: '別の題', steps: [{ action: press, narration: '違う文' }, { action: press }] },
-        { title: '次の題', steps: [{ action: press, narration: 'う' }] }
+        { title: '別の題', steps: video.chapters[0].steps },
+        { title: '次の題', steps: video.chapters[1].steps }
       ]
     }
-    expect(structureHash(changed)).toBe(structureHash(video))
+    expect(structureHash(retitled)).toBe(structureHash(video))
+    const reworded: GuideVideo = {
+      ...video,
+      chapters: [
+        { title: '最初', steps: [{ action: press, narration: '違う文' }, { action: press }] },
+        video.chapters[1]
+      ]
+    }
+    expect(structureHash(reworded)).not.toBe(structureHash(video))
   })
 
   it.each([
@@ -138,11 +146,11 @@ describe('checkAudioOnly', () => {
     expect(result.ok).toBe(false)
   })
 
-  it('structureHash が違えば操作・間・テロップが変わったと報告する', () => {
+  it('structureHash が違えば操作・間・テロップ・字幕の文が変わったと報告する', () => {
     const result = check(video, { ...manifest, structureHash: 'x' }, durations(2000, 2000))
     expect(result).toMatchObject({ ok: false })
     if (!result.ok) {
-      expect(result.problems.join()).toContain('操作・間・テロップ・カメラが変わりました')
+      expect(result.problems.join()).toContain('操作・間・テロップ・カメラ・字幕の文が変わりました')
       expect(result.problems.join()).toContain('npm run guide:video -- --only demo')
     }
   })

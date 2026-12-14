@@ -93,13 +93,13 @@ export const GUIDE_CAMERA_MAX_ZOOM = 2
 /** zoom を省いたとき、対象が画面に占める割合（幅と高さの小さいほう） */
 export const GUIDE_CAMERA_FILL = 0.6
 
-/** テロップの位置。'below-board' は盤のすぐ下、'middle' は画面の縦中央。字幕の場所（動画の下側）は使わない */
-export type GuideVideoTelopPosition = 'below-board' | 'middle'
+/** テロップの位置。'top-left' は画面の左上、'middle' は画面の縦中央。盤の下は字幕の場所なので使わない */
+export type GuideVideoTelopPosition = 'top-left' | 'middle'
 
 export interface GuideVideoTelop {
   /** 1 行、空白を含めて GUIDE_TELOP_MAX_CHARS 文字以内。読み上げの言い換えではなく、要点を短く言い切る */
   text: string
-  /** 既定は 'below-board' */
+  /** 既定は 'top-left' */
   position?: GuideVideoTelopPosition
   /** 表示する手順の数。既定は 1（この手順の開始から、次の手順の開始まで） */
   steps?: number

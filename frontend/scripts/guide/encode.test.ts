@@ -248,6 +248,101 @@ describe('buildEncodeArgs', () => {
     })
   })
 
+  describe('字幕の焼き込み', () => {
+    const captions = [
+      { path: 'c0.png', x: 340, y: 612, startSeconds: 1, endSeconds: 3.5 },
+      { path: 'c1.png', x: 350, y: 612, startSeconds: 3.5, endSeconds: 9 }
+    ]
+    const telops = [{ path: 't0.png', x: -12, y: -20, startSeconds: 3.9, endSeconds: 8.3 }]
+    const cameras: TimelineCamera[] = [
+      { startMs: 1000, target: { x: 540, y: 250, width: 200, height: 100 }, zoom: 2 },
+      { startMs: 5000, zoom: 1 }
+    ]
+    const base = { input: 'in.webm', output: 'out.mp4', startSeconds: 0.8 }
+    const graphOf = (args: string[]) => args[args.indexOf('-filter_complex') + 1]
+    const mapsOf = (args: string[]) => args.flatMap((a, n) => (a === '-map' ? [args[n + 1]] : []))
+    const inputsOf = (args: string[]) => args.flatMap((a, n) => (a === '-i' ? [args[n + 1]] : []))
+    const telopChain =
+      '[3:v]format=rgba,fade=in:st=0:d=0.3:alpha=1,fade=out:st=4.100:d=0.3:alpha=1,setpts=PTS+3.900/TB[t0]'
+
+    it('字幕が空・省略なら、引数は今と同じ', () => {
+      expect(buildEncodeArgs({ ...base, captions: [] })).toEqual(buildEncodeArgs(base))
+    })
+
+    it('字幕だけなら、-loop 1 -t 終わり で PNG を入れ、enable の時刻で overlay する（フェードなし）', () => {
+      const args = buildEncodeArgs({ ...base, captions })
+      expect(args.slice(3, 18)).toEqual([
+        '-ss',
+        '0.800',
+        '-i',
+        'in.webm',
+        '-loop',
+        '1',
+        '-t',
+        '3.500',
+        '-i',
+        'c0.png',
+        '-loop',
+        '1',
+        '-t',
+        '9.000',
+        '-i'
+      ])
+      expect(graphOf(args)).toBe(
+        '[1:v]format=rgba[c0];[2:v]format=rgba[c1];' +
+          "[0:v][c0]overlay=x=340:y=612:enable='between(t,1.000,3.500)':eof_action=pass[p0];" +
+          "[p0][c1]overlay=x=350:y=612:enable='between(t,3.500,9.000)':eof_action=pass[v]"
+      )
+      expect(graphOf(args)).not.toContain('fade')
+      expect(mapsOf(args)).toEqual(['[v]'])
+    })
+
+    it('字幕とテロップなら、字幕のあとにテロップを重ねる。テロップの入力番号は字幕の数だけずれる', () => {
+      const args = buildEncodeArgs({ ...base, captions, telops })
+      expect(graphOf(args)).toBe(
+        '[1:v]format=rgba[c0];[2:v]format=rgba[c1];' +
+          "[0:v][c0]overlay=x=340:y=612:enable='between(t,1.000,3.500)':eof_action=pass[p0];" +
+          "[p0][c1]overlay=x=350:y=612:enable='between(t,3.500,9.000)':eof_action=pass[k];" +
+          `${telopChain};` +
+          '[k][t0]overlay=x=-12:y=-20:eof_action=pass[v]'
+      )
+    })
+
+    it('カメラ → 字幕 → テロップの順。音声・metadata の入力番号もずれる', () => {
+      const args = buildEncodeArgs({
+        ...base,
+        cameras,
+        captions,
+        telops,
+        audio: 'mix.wav',
+        metadata: 'meta.txt'
+      })
+      const graph = graphOf(args)
+      expect(graph.startsWith(`[0:v]${buildCameraFilter(cameras)}[z];`)).toBe(true)
+      expect(graph.indexOf('[z][c0]overlay')).toBeLessThan(graph.indexOf('[k][t0]overlay'))
+      expect(graph).toContain('[z][c0]overlay=x=340:y=612')
+      expect(graph).not.toContain('[0:v][c0]')
+      expect(inputsOf(args)).toEqual([
+        'in.webm',
+        'c0.png',
+        'c1.png',
+        't0.png',
+        'mix.wav',
+        'meta.txt'
+      ])
+      expect(mapsOf(args)).toEqual(['[v]', '4:a'])
+      expect(args[args.indexOf('-map_metadata') + 1]).toBe('5')
+    })
+
+    it('カメラと字幕だけなら、字幕の出力が [v]', () => {
+      const graph = graphOf(buildEncodeArgs({ ...base, cameras, captions: [captions[0]] }))
+      expect(graph).toBe(
+        `[0:v]${buildCameraFilter(cameras)}[z];[1:v]format=rgba[c0];` +
+          "[z][c0]overlay=x=340:y=612:enable='between(t,1.000,3.500)':eof_action=pass[v]"
+      )
+    })
+  })
+
   it('小数 3 桁に丸める', () => {
     const args = buildEncodeArgs({ input: 'a', output: 'b', startSeconds: 1.23456 })
     expect(args[args.indexOf('-ss') + 1]).toBe('1.235')

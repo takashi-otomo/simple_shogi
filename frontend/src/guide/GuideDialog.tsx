@@ -1,7 +1,7 @@
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
-import { useRef } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
 import {
   GUIDE_IMAGE_URL_BASE,
@@ -39,15 +39,20 @@ function Shot({ shot }: { shot: GuideShot }) {
   )
 }
 
+/**
+ * チャプターの開始時刻ちょうどに移ると、そこは前の字幕の終わりの時刻と同じなので、
+ * ブラウザが前後 2 つの字幕を同時に出し続けてしまう。少し先に移して避ける
+ */
+const CHAPTER_SEEK_OFFSET_SECONDS = 0.01
+
 function Video({ video }: { video: GuideVideo }) {
   const player = useRef<HTMLVideoElement>(null)
   const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
   const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
-
   const seek = (startSeconds: number) => {
     const element = player.current
     if (!element) return
-    element.currentTime = startSeconds
+    element.currentTime = startSeconds + CHAPTER_SEEK_OFFSET_SECONDS
     // 自動再生が拒否されても、コントローラから再生できるので無視する
     element.play()?.catch(() => {})
   }
@@ -64,7 +69,9 @@ function Video({ video }: { video: GuideVideo }) {
         poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
         aria-label={video.title}
       >
-        <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} default />
+        {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
+            スクリーンリーダーや、字幕を自分で選びたい利用者のために track 自体は残す */}
+        <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
         <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
       </video>
       {chapters.length > 0 && (
@@ -83,9 +90,69 @@ function Video({ video }: { video: GuideVideo }) {
   )
 }
 
+/** セクションの上端が、本文の上端からこの距離（px）以内に入ったら「今見ているセクション」とする */
+const ACTIVE_SECTION_OFFSET_PX = 24
+
+/**
+ * 本文のスクロールに合わせて、今見ているセクションの id を返す。
+ * 目次で押したセクションは、利用者が自分でスクロールし直すまで選んだままにする
+ * （本文の最後のほうのセクションは、上端まで来ないことがあるため）
+ */
+function useActiveSection(body: RefObject<HTMLDivElement | null>, ids: string[]) {
+  const [active, setActive] = useState(ids[0])
+  const pinned = useRef<string | null>(null)
+
+  useEffect(() => {
+    const element = body.current
+    if (!element) return
+    const update = () => {
+      if (pinned.current) return
+      const atBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 2
+      if (atBottom && element.scrollHeight > element.clientHeight) {
+        setActive(ids[ids.length - 1])
+        return
+      }
+      const limit = element.getBoundingClientRect().top + ACTIVE_SECTION_OFFSET_PX
+      let next = ids[0]
+      for (const id of ids) {
+        const section = element.querySelector<HTMLElement>(`#${id}`)
+        if (section && section.getBoundingClientRect().top <= limit) next = id
+      }
+      setActive(next)
+    }
+    const unpin = () => {
+      pinned.current = null
+    }
+    element.addEventListener('scroll', update)
+    for (const type of ['wheel', 'touchmove', 'keydown'] as const) {
+      element.addEventListener(type, unpin)
+    }
+    return () => {
+      element.removeEventListener('scroll', update)
+      for (const type of ['wheel', 'touchmove', 'keydown'] as const) {
+        element.removeEventListener(type, unpin)
+      }
+    }
+  }, [body, ids])
+
+  const choose = (id: string) => {
+    pinned.current = id
+    setActive(id)
+  }
+  return [active, choose] as const
+}
+
 /** アプリ内の「遊び方」 */
 export function GuideDialog({ open, onClose }: GuideDialogProps) {
   if (!open) return null
+  return <GuideDialogContent onClose={onClose} />
+}
+
+const SECTION_IDS = GUIDE.sections.map((section) => sectionId(section.id))
+
+function GuideDialogContent({ onClose }: { onClose: () => void }) {
+  const body = useRef<HTMLDivElement>(null)
+  const [active, choose] = useActiveSection(body, SECTION_IDS)
 
   return (
     // 背後の画面も Esc を受け取る（駒の選択解除）ので、ここで止めて閉じるだけにする
@@ -109,13 +176,19 @@ export function GuideDialog({ open, onClose }: GuideDialogProps) {
             <ul>
               {GUIDE.sections.map((section) => (
                 <li key={section.id}>
-                  <a href={`#${sectionId(section.id)}`}>{section.title}</a>
+                  <a
+                    href={`#${sectionId(section.id)}`}
+                    aria-current={active === sectionId(section.id) ? 'location' : undefined}
+                    onClick={() => choose(sectionId(section.id))}
+                  >
+                    {section.title}
+                  </a>
                 </li>
               ))}
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
-          <div className="guide__body" tabIndex={0}>
+          <div className="guide__body" tabIndex={0} ref={body}>
             {GUIDE.sections.map((section) => (
               <section key={section.id} id={sectionId(section.id)} className="guide__section">
                 <h3 className="guide__section-title">{section.title}</h3>

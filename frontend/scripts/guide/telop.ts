@@ -35,7 +35,7 @@ export function telopIntervals(
       const end = sorted[current + (step.telop.steps ?? 1)]
       intervals.push({
         text: step.telop.text,
-        position: step.telop.position ?? 'below-board',
+        position: step.telop.position ?? 'top-left',
         startSeconds: sorted[current].startMs / 1000,
         endSeconds: end ? end.startMs / 1000 : durationSeconds
       })
@@ -65,12 +65,10 @@ export const TELOP_STYLE = {
   }
 } as const
 
-/** 盤の下端（動画の座標）から、テロップ本体の上端までの間隔（px） */
-export const TELOP_BOARD_GAP_PX = 12
-/** 動画の下側は字幕の場所。テロップ本体の下端がこの高さ（動画の座標）を超えてはならない */
-export const TELOP_SUBTITLE_TOP_PX = 690
-/** 'below-board' のテロップ本体と、盤の左右の列との間に最低限あける余白（px） */
-export const TELOP_SIDE_MARGIN_PX = 8
+/** 'top-left' のテロップ本体の左上（動画の座標）。影の余白の分は PNG 側でずらす */
+export const TELOP_TOP_LEFT = { x: 12, y: 4 } as const
+/** 'top-left' のテロップ本体と、ヘッダー中央の手番の表示（.turn-indicator）との間に最低限あける余白（px） */
+export const TELOP_INDICATOR_MARGIN_PX = 8
 /** 影が切れないよう、本体のまわりに取る透明な余白（px）。PNG はこの余白ごと撮る */
 export const TELOP_SHADOW_PAD_PX = 24
 
@@ -80,9 +78,10 @@ export const TELOP_SHADOW_PAD_PX = 24
  */
 export const TELOP_DESIGN = {
   style: TELOP_STYLE,
-  boardGapPx: TELOP_BOARD_GAP_PX,
-  subtitleTopPx: TELOP_SUBTITLE_TOP_PX,
-  sideMarginPx: TELOP_SIDE_MARGIN_PX,
+  /** 配置の決まりを変えたら上げる（1: 盤の下 'below-board'、2: 左上 'top-left' に変更） */
+  version: 2,
+  topLeft: TELOP_TOP_LEFT,
+  indicatorMarginPx: TELOP_INDICATOR_MARGIN_PX,
   shadowPadPx: TELOP_SHADOW_PAD_PX,
   fadeSeconds: GUIDE_TELOP_FADE_SECONDS
 }
@@ -146,57 +145,46 @@ export interface Rect {
 
 /**
  * 動画の画面（1280×800）の中での、テロップの PNG（影の余白を含む）の左上の位置。
- * 横は中央。'below-board' は本体の上端を「盤の下端 + TELOP_BOARD_GAP_PX」に、'middle' は縦の中央にする。
- * 本体の下端が字幕の場所（TELOP_SUBTITLE_TOP_PX 以下）に入るときはエラー。
- * 'below-board' では、本体が盤の左右の列（sides。動画の座標。左のものを先に数えて「左の列」「右の列」）と重なってもエラー。
- * boardBottom は動画の座標での盤の下端（'below-board' に必要）、text はエラーに出すテロップの文
+ * 'top-left' は本体の左上を TELOP_TOP_LEFT に置く。ヘッダー中央の手番の表示（turnIndicator。動画の座標）と
+ * TELOP_INDICATOR_MARGIN_PX より近づくときはエラー。
+ * 'middle' は縦横の中央。本体の下端が字幕の上端（captionTop。動画の座標）を超えるときはエラー。
+ * text はエラーに出すテロップの文
  */
 export function telopPlacement(
   position: GuideVideoTelopPosition,
   size: { width: number; height: number },
-  options: { boardBottom?: number; sides?: Rect[]; text?: string } = {}
+  options: { captionTop?: number; turnIndicator?: Rect; text?: string } = {}
 ): { x: number; y: number } {
   const label = options.text ? `テロップ「${options.text}」` : 'テロップ'
-  let y: number
-  if (position === 'below-board') {
-    if (options.boardBottom === undefined) {
-      throw new Error(`${label}を盤の下に置くには、盤の下端の位置が必要です`)
-    }
-    y = Math.round(options.boardBottom + TELOP_BOARD_GAP_PX) - TELOP_SHADOW_PAD_PX
-  } else {
-    y = Math.round((GUIDE_VIDEO_SIZE.height - size.height) / 2)
+  const body = {
+    width: size.width - 2 * TELOP_SHADOW_PAD_PX,
+    height: size.height - 2 * TELOP_SHADOW_PAD_PX
   }
-  const bodyBottom = y + size.height - TELOP_SHADOW_PAD_PX
-  if (bodyBottom > TELOP_SUBTITLE_TOP_PX) {
-    throw new Error(
-      `${label}の下端（${bodyBottom}px）が字幕の場所（${TELOP_SUBTITLE_TOP_PX}px より下）にかかります。位置を変えてください`
-    )
-  }
-  const x = Math.round((GUIDE_VIDEO_SIZE.width - size.width) / 2)
-  if (position === 'below-board') {
-    const body = {
-      x: x + TELOP_SHADOW_PAD_PX,
-      y: y + TELOP_SHADOW_PAD_PX,
-      width: size.width - 2 * TELOP_SHADOW_PAD_PX,
-      height: size.height - 2 * TELOP_SHADOW_PAD_PX
-    }
-    const sides = [...(options.sides ?? [])].sort((a, b) => a.x - b.x)
-    for (const [n, side] of sides.entries()) {
-      // 横は余白の分だけ列を広げて判定する
-      const overlaps =
-        body.x < side.x + side.width + TELOP_SIDE_MARGIN_PX &&
-        side.x - TELOP_SIDE_MARGIN_PX < body.x + body.width &&
-        body.y < side.y + side.height &&
-        side.y < body.y + body.height
-      if (overlaps) {
-        const name = sides.length === 2 ? (n === 0 ? '左の列' : '右の列') : `${n + 1} 番目の列`
+  if (position === 'top-left') {
+    const indicator = options.turnIndicator
+    if (indicator) {
+      const margin = TELOP_INDICATOR_MARGIN_PX
+      const near =
+        TELOP_TOP_LEFT.x < indicator.x + indicator.width + margin &&
+        indicator.x - margin < TELOP_TOP_LEFT.x + body.width &&
+        TELOP_TOP_LEFT.y < indicator.y + indicator.height + margin &&
+        indicator.y - margin < TELOP_TOP_LEFT.y + body.height
+      if (near) {
         throw new Error(
-          `${label}（幅 ${body.width}px）が盤の${name}（x ${Math.round(side.x)}〜${Math.round(side.x + side.width)}px）と重なるか、${TELOP_SIDE_MARGIN_PX}px より近づきます。文を短くしてください`
+          `${label}（幅 ${body.width}px）が手番の表示（x ${Math.round(indicator.x)}〜${Math.round(indicator.x + indicator.width)}px）と重なるか、${margin}px より近づきます。文を短くしてください`
         )
       }
     }
+    return { x: TELOP_TOP_LEFT.x - TELOP_SHADOW_PAD_PX, y: TELOP_TOP_LEFT.y - TELOP_SHADOW_PAD_PX }
   }
-  return { x, y }
+  const y = Math.round((GUIDE_VIDEO_SIZE.height - size.height) / 2)
+  const bodyBottom = y + size.height - TELOP_SHADOW_PAD_PX
+  if (options.captionTop !== undefined && bodyBottom > options.captionTop) {
+    throw new Error(
+      `${label}の下端（${bodyBottom}px）が字幕の上端（${options.captionTop}px）より下にかかります。位置を変えてください`
+    )
+  }
+  return { x: Math.round((GUIDE_VIDEO_SIZE.width - size.width) / 2), y }
 }
 
 export interface TelopImage {

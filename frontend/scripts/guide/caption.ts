@@ -1,0 +1,163 @@
+/** 字幕（ナレーションの文）を動画に焼き込む: 見た目の定義、PNG の描画、盤の下への配置、表示する区間 */
+import type { Browser } from 'playwright'
+import { GUIDE_VIDEO_SIZE, type GuideVideo } from '../../src/guide/types'
+import { TELOP_STYLE } from './telop'
+import { subtitleCues } from './vtt'
+import type { Manifest } from './video-manifest'
+
+/** 字幕の見た目。ここだけで定義する（薄いグレーの半透明の背景に、濃い文字） */
+export const CAPTION_STYLE = {
+  fontFamily: TELOP_STYLE.fontFamily,
+  background: 'rgba(225, 225, 225, 0.55)',
+  color: '#1d2333',
+  fontWeight: 700,
+  fontSizePx: 24,
+  lineHeight: 1.45,
+  padding: '6px 14px',
+  borderRadiusPx: 8
+} as const
+
+/** 盤の下端（動画の座標）から、字幕の上端までの間隔（px） */
+export const CAPTION_GAP_PX = 12
+/**
+ * 字幕の下端がこの高さ（動画の座標）を超えてはならない。
+ * 動画の下端はブラウザの操作バーに隠れるため、その手前（800 − 70）に収める
+ */
+export const CAPTION_BOTTOM_LIMIT_PX = 730
+
+/**
+ * 字幕の見た目と配置の決まり。字幕のある動画では、これが変わると作り直す
+ * （video-manifest の definitionHash・structureHash に入る）。計算を変えたら version を上げる
+ */
+export const CAPTION_DESIGN = {
+  version: 1,
+  style: CAPTION_STYLE,
+  gapPx: CAPTION_GAP_PX,
+  bottomLimitPx: CAPTION_BOTTOM_LIMIT_PX
+}
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** 字幕 1 つを描く HTML。背景は透明で、幅は widthPx（盤の幅）。本文は #caption。日本語は文節で改行する */
+export function buildCaptionHtml(text: string, widthPx: number): string {
+  const s = CAPTION_STYLE
+  return `<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: transparent; }
+  #caption {
+    box-sizing: border-box;
+    width: ${widthPx}px;
+    padding: ${s.padding};
+    border-radius: ${s.borderRadiusPx}px;
+    background: ${s.background};
+    color: ${s.color};
+    font-family: ${s.fontFamily};
+    font-weight: ${s.fontWeight};
+    font-size: ${s.fontSizePx}px;
+    line-height: ${s.lineHeight};
+    text-align: center;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body><div id="caption">${escapeHtml(text)}</div></body>
+</html>`
+}
+
+/** 盤の下端から決まる、字幕の上端（動画の座標） */
+export const captionTop = (boardBottom: number) => Math.round(boardBottom + CAPTION_GAP_PX)
+
+/** 録画中に測った盤（.board）の矩形のうち、字幕の配置に使う値（動画の座標） */
+export interface CaptionBoard {
+  x: number
+  width: number
+  bottom: number
+}
+
+/**
+ * 字幕の PNG の左上の位置。x は盤の中央にそろえ、上端は「盤の下端 + CAPTION_GAP_PX」。
+ * 下端が CAPTION_BOTTOM_LIMIT_PX を超えるときはエラー。text はエラーに出す字幕の文
+ */
+export function captionPlacement(
+  size: { width: number; height: number },
+  board: CaptionBoard,
+  text: string
+): { x: number; y: number } {
+  const y = captionTop(board.bottom)
+  const bottom = y + size.height
+  if (bottom > CAPTION_BOTTOM_LIMIT_PX) {
+    throw new Error(
+      `字幕「${text}」の下端（${bottom}px）が ${CAPTION_BOTTOM_LIMIT_PX}px を超えます（ブラウザの操作バーに隠れます）。文を短くしてください`
+    )
+  }
+  const x = Math.round(board.x + board.width / 2 - size.width / 2)
+  return { x, y }
+}
+
+/** 字幕の高さ（px）から、行数を数える */
+export function captionLineCount(heightPx: number): number {
+  const [vertical] = CAPTION_STYLE.padding.split(' ').map(parseFloat)
+  return Math.round(
+    (heightPx - vertical * 2) / (CAPTION_STYLE.fontSizePx * CAPTION_STYLE.lineHeight)
+  )
+}
+
+export interface CaptionInterval {
+  text: string
+  startSeconds: number
+  endSeconds: number
+}
+
+/** 字幕ごとの表示区間。VTT（字幕トラック）を作るときと同じタイムラインから取る */
+export function captionIntervals(
+  video: GuideVideo,
+  timeline: Manifest['timeline'],
+  durationSeconds: number
+): CaptionInterval[] {
+  return subtitleCues(video, timeline, durationSeconds).map((cue) => ({
+    text: cue.text,
+    startSeconds: cue.start,
+    endSeconds: cue.end
+  }))
+}
+
+export interface CaptionImage {
+  png: Buffer
+  width: number
+  height: number
+}
+
+/** Chromium で字幕を描き、背景が透明な PNG にする。幅は widthPx。描いた本文が text と違えばエラー */
+export async function renderCaptionPng(
+  browser: Browser,
+  text: string,
+  widthPx: number
+): Promise<CaptionImage> {
+  const width = Math.round(widthPx)
+  const context = await browser.newContext({
+    viewport: { width: GUIDE_VIDEO_SIZE.width, height: GUIDE_VIDEO_SIZE.height }
+  })
+  try {
+    const page = await context.newPage()
+    await page.setContent(buildCaptionHtml(text, width))
+    await page.evaluate(() => document.fonts.ready)
+    const caption = page.locator('#caption')
+    const rendered = await caption.textContent()
+    if (rendered !== text) {
+      throw new Error(`字幕の文字が定義と違います（定義「${text}」、描画「${rendered}」）`)
+    }
+    const box = await caption.boundingBox()
+    if (!box) throw new Error(`字幕「${text}」の大きさを測れません`)
+    const png = await caption.screenshot({ omitBackground: true })
+    return { png, width: Math.round(box.width), height: Math.round(box.height) }
+  } finally {
+    await context.close()
+  }
+}
