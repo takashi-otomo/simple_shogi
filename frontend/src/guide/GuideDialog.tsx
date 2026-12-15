@@ -1,7 +1,7 @@
 import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { GUIDE_TACTICS } from './tactics/content'
 import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
 import {
@@ -21,6 +21,9 @@ export interface GuideDialogProps {
 }
 
 const sectionId = (id: string) => `guide-${id}`
+/** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
+const tacticBlockId = (id: string) => `guide-tactic-${id}`
+const sceneId = (id: string) => `guide-scene-${id}`
 
 function Shot({
   shot
@@ -99,9 +102,19 @@ function Video({ video }: { video: GuideVideo }) {
 
 const TACTICS_SECTION = { id: 'tactics', title: '戦法' } as const
 
-/** 戦法の章。一覧から 1 つ選ぶと、その戦法の場面だけを描く（選んでいない戦法の画像は読み込まない） */
-function Tactics({ tactics }: { tactics: GuideTactic[] }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+/**
+ * 戦法の章。一覧から 1 つ選ぶと、その戦法の場面だけを描く（選んでいない戦法の画像は読み込まない）。
+ * 選んだ戦法は目次のツリーでも開くので、選択の状態はダイアログが持つ
+ */
+function Tactics({
+  tactics,
+  selectedId,
+  onSelect
+}: {
+  tactics: GuideTactic[]
+  selectedId: string | null
+  onSelect: (id: string) => void
+}) {
   const selected = tactics.find((t) => t.id === selectedId)
   return (
     <>
@@ -112,7 +125,7 @@ function Tactics({ tactics }: { tactics: GuideTactic[] }) {
               type="button"
               className="guide__tactic"
               aria-pressed={tactic.id === selectedId}
-              onClick={() => setSelectedId(tactic.id)}
+              onClick={() => onSelect(tactic.id)}
             >
               <strong>{tactic.title}</strong>
               <span>{tactic.summary}</span>
@@ -120,15 +133,19 @@ function Tactics({ tactics }: { tactics: GuideTactic[] }) {
           </li>
         ))}
       </ul>
-      {selected?.scenes.map((scene) => (
-        <div key={scene.id} className="guide__step">
-          <h4>{scene.title}</h4>
-          {scene.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+      {selected && (
+        <div id={tacticBlockId(selected.id)}>
+          {selected.scenes.map((scene) => (
+            <div key={scene.id} id={sceneId(scene.id)} className="guide__step">
+              <h4>{scene.title}</h4>
+              {scene.body.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <Shot shot={scene} />
+            </div>
           ))}
-          <Shot shot={scene} />
         </div>
-      ))}
+      )}
     </>
   )
 }
@@ -195,7 +212,33 @@ const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectio
 
 function GuideDialogContent({ onClose }: { onClose: () => void }) {
   const body = useRef<HTMLDivElement>(null)
-  const [active, choose] = useActiveSection(body, SECTION_IDS)
+  const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
+  const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
+  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面）。今見ている位置の判定に使う
+  const ids = useMemo(
+    () =>
+      selectedTactic
+        ? [
+            ...SECTION_IDS,
+            tacticBlockId(selectedTactic.id),
+            ...selectedTactic.scenes.map((scene) => sceneId(scene.id))
+          ]
+        : SECTION_IDS,
+    [selectedTactic]
+  )
+  const [active, choose] = useActiveSection(body, ids)
+  // 目次で戦法を選んだら、本文に場面が描かれてから、そのまとまりへスクロールする
+  const scrollTarget = useRef<string | null>(null)
+  useEffect(() => {
+    if (!scrollTarget.current) return
+    document.getElementById(scrollTarget.current)?.scrollIntoView?.()
+    scrollTarget.current = null
+  }, [selectedTacticId])
+
+  const selectTactic = (id: string) => {
+    setSelectedTacticId(id)
+    choose(tacticBlockId(id))
+  }
 
   return (
     // 背後の画面も Esc を受け取る（駒の選択解除）ので、ここで止めて閉じるだけにする
@@ -217,7 +260,7 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
             <ul>
-              {[...GUIDE.sections, TACTICS_SECTION].map((section) => (
+              {GUIDE.sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${sectionId(section.id)}`}
@@ -228,6 +271,63 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href={`#${sectionId(TACTICS_SECTION.id)}`}
+                  aria-current={active === sectionId(TACTICS_SECTION.id) ? 'location' : undefined}
+                  onClick={() => choose(sectionId(TACTICS_SECTION.id))}
+                >
+                  {TACTICS_SECTION.title}
+                </a>
+                {/* 2 層目: 戦法。3 層目: 選んだ戦法の場面（開くのは選んだ戦法だけ） */}
+                <ul className="guide__toc-tree" aria-label="戦法の目次">
+                  {GUIDE_TACTICS.map((tactic) => {
+                    const expanded = tactic.id === selectedTacticId
+                    return (
+                      <li key={tactic.id}>
+                        <a
+                          className="guide__toc-branch"
+                          href={`#${tacticBlockId(tactic.id)}`}
+                          aria-expanded={expanded}
+                          aria-current={
+                            active === tacticBlockId(tactic.id) ? 'location' : undefined
+                          }
+                          onClick={(event) => {
+                            // 行き先は選んだ後に描かれるので、描いてからスクロールする
+                            event.preventDefault()
+                            if (expanded) {
+                              // もう描かれているので、すぐにスクロールする
+                              document.getElementById(tacticBlockId(tactic.id))?.scrollIntoView?.()
+                            } else {
+                              scrollTarget.current = tacticBlockId(tactic.id)
+                            }
+                            selectTactic(tactic.id)
+                          }}
+                        >
+                          {tactic.title}
+                        </a>
+                        {expanded && (
+                          <ul className="guide__toc-tree" aria-label={`${tactic.title}の場面`}>
+                            {tactic.scenes.map((scene) => (
+                              <li key={scene.id}>
+                                <a
+                                  href={`#${sceneId(scene.id)}`}
+                                  aria-current={
+                                    active === sceneId(scene.id) ? 'location' : undefined
+                                  }
+                                  onClick={() => choose(sceneId(scene.id))}
+                                >
+                                  {scene.title}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </li>
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
@@ -250,7 +350,11 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
             ))}
             <section id={sectionId(TACTICS_SECTION.id)} className="guide__section">
               <h3 className="guide__section-title">{TACTICS_SECTION.title}</h3>
-              <Tactics tactics={GUIDE_TACTICS} />
+              <Tactics
+                tactics={GUIDE_TACTICS}
+                selectedId={selectedTacticId}
+                onSelect={selectTactic}
+              />
             </section>
             <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
           </div>

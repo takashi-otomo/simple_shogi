@@ -139,7 +139,9 @@ describe('戦法の Markdown', () => {
   const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
 
   it('戦法ごとに、題・説明・各場面の本文と画像と凡例を出す', () => {
-    const scene = bougin.scenes[2]
+    // 注釈が 2 つ以上ある場面（内容が変わっても通るように、位置で決め打ちしない）
+    const scene = bougin.scenes.find((s) => s.highlights.length >= 2)
+    if (!scene) throw new Error('注釈が 2 つ以上ある場面がありません')
     const markdown = renderTacticMarkdown(bougin, '../img')
     expect(markdown.startsWith(`# ${bougin.title}\n\n${bougin.summary}\n\n`)).toBe(true)
     expect(markdown).toContain('[遊び方に戻る](../README.md)')

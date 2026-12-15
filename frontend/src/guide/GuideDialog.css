@@ -34,6 +34,26 @@
   background: var(--ai-soft);
 }
 
+/* 目次のツリー（戦法 → 各戦法 → 場面）。字下げと左の線で階層を示す */
+.guide__toc-tree {
+  margin: 2px 0 4px 12px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+  font-size: 0.92em;
+}
+
+/* 開閉できる項目（戦法）。開いているかを印でも示す */
+.guide__toc-branch::before {
+  content: '▸';
+  display: inline-block;
+  width: 1em;
+  color: var(--ink-3);
+}
+
+.guide__toc-branch[aria-expanded='true']::before {
+  content: '▾';
+}
+
 /* 今見ているセクション。色だけに頼らず、左の線と太さでも示す */
 .guide__toc a[aria-current='location'] {
   background: var(--ai-soft);
@@ -88,6 +108,11 @@
   .guide__toc ul {
     display: flex;
     flex-wrap: wrap;
+  }
+
+  /* 入れ子のツリーは行を改めて並べる */
+  .guide__toc-tree {
+    flex-basis: 100%;
   }
 }
 

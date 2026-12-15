@@ -116,7 +116,8 @@ test.describe('目次と画像', () => {
 
   test('目次に全セクションがそろっている', async ({ page }) => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
-    await expect(toc.getByRole('link')).toHaveText([...SECTION_TITLES, '戦法'])
+    // 上の層だけ（戦法と場面は、その下の層に入れ子で並ぶ）
+    await expect(toc.locator(':scope > ul > li > a')).toHaveText([...SECTION_TITLES, '戦法'])
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
       '戦法'
@@ -185,6 +186,37 @@ test.describe('戦法の章', () => {
     await expect(section.getByRole('heading', { level: 4 })).toHaveText(
       bougin.scenes.map((scene) => scene.title)
     )
+  })
+})
+
+test.describe('目次の戦法のツリー', () => {
+  test('目次で戦法を選ぶと場面が並び、場面を押すとそこへスクロールして目次で選ばれる', async ({
+    page
+  }) => {
+    const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+    const scene = bougin.scenes[4]
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+    const toc = guide(page).getByRole('navigation', { name: '目次' })
+    const tree = toc.getByRole('list', { name: '戦法の目次' })
+    await expect(tree.getByRole('link')).toHaveText(GUIDE_TACTICS.map((t) => t.title))
+
+    await tree.getByRole('link', { name: bougin.title }).click()
+    await expect(tree.getByRole('link', { name: bougin.title })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+    const scenes = toc.getByRole('list', { name: `${bougin.title}の場面` })
+    await expect(scenes.getByRole('link')).toHaveText(bougin.scenes.map((s) => s.title))
+
+    const link = scenes.getByRole('link', { name: scene.title, exact: true })
+    await link.click()
+    const heading = guide(page)
+      .locator('.guide__body')
+      .getByRole('heading', { level: 4, name: scene.title, exact: true })
+    await expect(heading).toBeInViewport()
+    await expect(link).toHaveAttribute('aria-current', 'location')
   })
 })
 
