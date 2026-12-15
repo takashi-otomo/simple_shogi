@@ -4,6 +4,8 @@
  * (3) Playwright による注釈付きスクリーンショットを作る。
  */
 
+import type { TacticId } from './tactics/sequences'
+
 /** 撮影用に画面を再現するシナリオの名前（src/guide/scenarios.ts で定義） */
 export type ScenarioName =
   | 'start'
@@ -18,6 +20,15 @@ export type ScenarioName =
   | 'resign-confirm'
   | 'repetition'
   | 'history'
+
+/**
+ * 戦法の局面のシナリオ名。`tactic:<戦法の id>:<手数>` = 戦法の指し手の列の先頭 <手数> 手を指した局面
+ * （例: 'tactic:bougin:7'）
+ */
+export type TacticScenarioName = `tactic:${TacticId}:${number}`
+
+/** 撮影の 1 枚が再現する画面（共通のシナリオか、戦法の局面） */
+export type GuideScenario = ScenarioName | TacticScenarioName
 
 /** 画面上の要素の指定。Playwright の getByRole か CSS セレクタで解決する */
 export type GuideTarget =
@@ -78,7 +89,7 @@ export type GuideAction = { type: 'click'; target: GuideTarget } | { type: 'pres
 export interface GuideShot {
   /** 画像ファイル名（拡張子なし）。frontend/public/guide/images/<id>.png */
   id: string
-  scenario: ScenarioName
+  scenario: GuideScenario
   actions?: GuideAction[]
   highlights: GuideHighlight[]
   /** 画像の代替テキスト */
@@ -263,4 +274,36 @@ export interface GuideVideoTimeline {
   durationSeconds: number
   /** 各チャプターの開始（秒、小数 3 桁）。content.ts のチャプターと同じ順 */
   chapters: { title: string; startSeconds: number }[]
+}
+
+/** 戦法の解説の 1 場面（画像 1 枚と文章） */
+export interface GuideTacticScene {
+  /** 画像ファイル名（拡張子なし）。遊び方の画像の id とも、ほかの戦法の場面とも重ならない。例: 'bougin-01' */
+  id: string
+  /** 戦法の指し手の列の先頭から何手目まで指した局面か（1 以上、列の長さ以下） */
+  ply: number
+  title: string
+  /** 段落ごとの本文 */
+  body: string[]
+  highlights: GuideHighlight[]
+  /** 画像の代替テキスト */
+  alt: string
+}
+
+export interface GuideTactic {
+  id: TacticId
+  title: string
+  /** 戦法の一覧に出す 1 文の説明 */
+  summary: string
+  scenes: GuideTacticScene[]
+}
+
+/** 戦法の場面を、撮影の 1 枚（GuideShot）にする */
+export function tacticSceneShot(tactic: GuideTactic, scene: GuideTacticScene): GuideShot {
+  return {
+    id: scene.id,
+    scenario: `tactic:${tactic.id}:${scene.ply}`,
+    highlights: scene.highlights,
+    alt: scene.alt
+  }
 }

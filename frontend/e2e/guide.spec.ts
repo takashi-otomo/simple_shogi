@@ -3,6 +3,8 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 import { GUIDE } from '../src/guide/content'
+import { GUIDE_TACTICS } from '../src/guide/tactics/content'
+import { TACTIC_MOVES } from '../src/guide/tactics/sequences'
 import timeline from '../src/guide/videoTimeline.json' with { type: 'json' }
 import type { ScenarioName } from '../src/guide/types'
 import { cell, hand, kifu, openFresh, startGame } from './helpers'
@@ -114,15 +116,18 @@ test.describe('目次と画像', () => {
 
   test('目次に全セクションがそろっている', async ({ page }) => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
-    await expect(toc.getByRole('link')).toHaveText(SECTION_TITLES)
-    await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText(SECTION_TITLES)
+    await expect(toc.getByRole('link')).toHaveText([...SECTION_TITLES, '戦法'])
+    await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
+      ...SECTION_TITLES,
+      '戦法'
+    ])
   })
 
   test('目次を押すと、そのセクションへスクロールする', async ({ page }) => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     const body = guide(page).locator('.guide__body')
     // 下へ順にたどった後、先頭へ戻る
-    for (const title of [...SECTION_TITLES.slice(1), SECTION_TITLES[0]]) {
+    for (const title of [...SECTION_TITLES.slice(1), '戦法', SECTION_TITLES[0]]) {
       await toc.getByRole('link', { name: title, exact: true }).click()
       const heading = body.getByRole('heading', { name: title, exact: true, level: 3 })
       await expect(heading).toBeInViewport()
@@ -156,6 +161,30 @@ test.describe('目次と画像', () => {
         })
         .toBeGreaterThan(0)
     }
+  })
+})
+
+test.describe('戦法の章', () => {
+  test('戦法を選ぶと、その戦法の場面の画像だけが出る', async ({ page }) => {
+    const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+    const section = guide(page).locator('section', {
+      has: page.getByRole('heading', { level: 3, name: '戦法', exact: true })
+    })
+    await expect(section.locator('img')).toHaveCount(0)
+
+    await section.getByRole('button', { name: new RegExp(`^${bougin.title}`) }).click()
+    const images = section.locator('img')
+    await expect(images).toHaveCount(bougin.scenes.length)
+    for (const [i, scene] of bougin.scenes.entries()) {
+      await expect(images.nth(i)).toHaveAttribute('src', `/guide/images/${scene.id}.png`)
+      await expect(images.nth(i)).toHaveAttribute('alt', scene.alt)
+    }
+    await expect(section.getByRole('heading', { level: 4 })).toHaveText(
+      bougin.scenes.map((scene) => scene.title)
+    )
   })
 })
 
@@ -426,7 +455,25 @@ test.describe('撮影用シナリオ', () => {
     })
   }
 
-  for (const name of ['unknown', '', 'toString', '__proto__']) {
+  test('?scenario=tactic:bougin:7 で棒銀の 7 手目までの局面になる', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/?scenario=tactic:bougin:7')
+    await expect(page.locator('.board').getByRole('button')).toHaveCount(81)
+    await expect(cell(page, '２七')).toHaveAccessibleName('２七 先手の銀')
+    await expect(cell(page, '３九')).toHaveAccessibleName('３九')
+    expect(await kifu(page)).toHaveLength(7)
+    expect(errors).toEqual([])
+  })
+
+  for (const name of [
+    'unknown',
+    '',
+    'toString',
+    '__proto__',
+    // 棒銀の指し手の列を超える手数
+    `tactic:bougin:${TACTIC_MOVES.bougin.length + 1}`,
+    'tactic:bougin:0'
+  ]) {
     test(`不明なシナリオ名「${name}」では通常の画面になる`, async ({ page }) => {
       const errors = collectErrors(page)
       await page.goto(`/?scenario=${name}`)
