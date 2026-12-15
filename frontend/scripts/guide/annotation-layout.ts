@@ -4,10 +4,19 @@
  * - 枠: 要素の外側に既定 4px の余白を取る。隣の注釈の枠の外側（白い縁取り 2px を含む）と
  *   2px 以上離すため、近い側の余白だけを詰める。盤のマスのように間がほとんどない場合は、
  *   枠を要素の内側へ下げる（余白は -5px まで）。要素どうしが重なっているときはエラー。
+ * - 手動調整（adjust）: pad は自動で決めた余白を、書いた辺だけ上書きする。badge は丸数字の置き場所を
+ *   名前で固定する。どちらも、ほかの枠と 2px 以上離れ、丸数字がほかの枠と重ならないことを確かめ、
+ *   守れなければエラー（置ける場所の名前を添える）。
  * - 丸数字: 26px の円。枠の角（左上 → 右上 → 左下 → 右下）と辺の中央（上 → 下 → 左 → 右）を
  *   候補にし、画面の中に収まり、ほかの枠・置いた丸数字と重ならない場所から選ぶ。なければエラー。
  *   文字の位置を渡すと、そのうち文字との重なりがいちばん小さい場所（同じならこの順で先の場所）を選ぶ。
  */
+
+import {
+  GUIDE_BADGE_POSITIONS,
+  type GuideAnnotationAdjust,
+  type GuideBadgePosition
+} from '../../src/guide/types'
 
 export interface AnnotationItem {
   x: number
@@ -16,6 +25,8 @@ export interface AnnotationItem {
   height: number
   /** 丸数字に表示する番号 */
   label: number
+  /** 手動調整（内容定義の adjust） */
+  adjust?: GuideAnnotationAdjust
 }
 
 export interface AnnotationFrame {
@@ -122,6 +133,11 @@ export function layoutAnnotations(
     }
   }
 
+  // 手動調整の余白を、書いた辺だけ上書きする
+  items.forEach((item, index) => {
+    Object.assign(pads[index], item.adjust?.pad ?? {})
+  })
+
   const frames: AnnotationFrame[] = items.map((item, index) => ({
     label: item.label,
     left: item.x - pads[index].left,
@@ -136,27 +152,35 @@ export function layoutAnnotations(
     bottom: f.top + f.height + OUTLINE
   }))
 
+  // 手動調整の余白で、枠の外側どうしが MIN_GAP 未満にならないか確かめる
+  items.forEach((item, i) => {
+    if (!item.adjust?.pad) return
+    outers.forEach((other, j) => {
+      if (i === j) return
+      const a = outers[i]
+      const gap = Math.max(
+        other.left - a.right,
+        a.left - other.right,
+        other.top - a.bottom,
+        a.top - other.bottom
+      )
+      if (gap < MIN_GAP) {
+        throw new Error(
+          `番号 ${item.label} の adjust.pad で、番号 ${items[j].label} の枠との間が 2px 未満になります（${Math.round(gap)}px）。余白を小さくしてください`
+        )
+      }
+    })
+  })
+
   const badges: AnnotationBadge[] = []
   const placed: Rect[] = []
   const half = BADGE_SIZE / 2
   frames.forEach((frame, index) => {
-    const right = frame.left + frame.width
-    const bottom = frame.top + frame.height
-    const centerX = frame.left + frame.width / 2
-    const centerY = frame.top + frame.height / 2
-    // 角を先に試し、すべて塞がっていれば辺の中央に置く
-    const candidates = [
-      [frame.left, frame.top],
-      [right, frame.top],
-      [frame.left, bottom],
-      [right, bottom],
-      [centerX, frame.top],
-      [centerX, bottom],
-      [frame.left, centerY],
-      [right, centerY]
-    ]
+    const fixed = items[index].adjust?.badge
+    const all = badgeCandidates(frame)
+    const free: GuideBadgePosition[] = []
     let best: { rect: Rect; cover: number } | null = null
-    for (const [cx, cy] of candidates) {
+    for (const { name, x: cx, y: cy } of all) {
       // 画面の端の要素でも丸数字が切れないように、位置を画面内に収める
       const left = Math.min(
         Math.max(SCREEN_MARGIN, cx - half),
@@ -171,9 +195,16 @@ export function layoutAnnotations(
         outers.some((outer, other) => other !== index && overlaps(rect, outer)) ||
         placed.some((p) => overlaps(rect, p))
       if (blocked) continue
+      free.push(name)
+      if (fixed && name !== fixed) continue
       const cover = texts.reduce((sum, t) => sum + textOverlapArea(rect, t), 0)
       if (best === null || cover < best.cover) best = { rect, cover }
-      if (cover === 0) break
+      if (cover === 0 && !fixed) break
+    }
+    if (fixed && !best) {
+      throw new Error(
+        `番号 ${frame.label} の adjust.badge '${fixed}' はほかの枠か丸数字にかかります。置ける位置: ${free.length > 0 ? free.map((n) => `'${n}'`).join(', ') : 'なし'}`
+      )
     }
     if (best) {
       badges.push({
@@ -191,6 +222,27 @@ export function layoutAnnotations(
   })
 
   return { frames, badges }
+}
+
+/** 丸数字の置き場所の候補（中心の座標）。自動ではこの順に試す */
+export function badgeCandidates(
+  frame: AnnotationFrame
+): { name: GuideBadgePosition; x: number; y: number }[] {
+  const right = frame.left + frame.width
+  const bottom = frame.top + frame.height
+  const centerX = frame.left + frame.width / 2
+  const centerY = frame.top + frame.height / 2
+  const points: Record<GuideBadgePosition, [number, number]> = {
+    'top-left': [frame.left, frame.top],
+    'top-right': [right, frame.top],
+    'bottom-left': [frame.left, bottom],
+    'bottom-right': [right, bottom],
+    top: [centerX, frame.top],
+    bottom: [centerX, bottom],
+    left: [frame.left, centerY],
+    right: [right, centerY]
+  }
+  return GUIDE_BADGE_POSITIONS.map((name) => ({ name, x: points[name][0], y: points[name][1] }))
 }
 
 /**

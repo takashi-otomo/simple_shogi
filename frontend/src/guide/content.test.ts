@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { adjustProblems } from './adjust'
 import { GUIDE } from './content'
 import { SCENARIOS } from './scenarios'
 import {
@@ -255,11 +256,14 @@ describe('GUIDE', () => {
   })
 
   it.each(shots.map((shot) => [shot.id, shot] as const))(
-    '%s: 番号は 1 から連番で、説明と代替テキストが空でない',
+    '%s: 番号は 1 から連番で、説明と代替テキストが空でなく、手動調整の値が正しい',
     (_, shot) => {
       expect(shot.highlights.length).toBeGreaterThan(0)
       expect(shot.highlights.map((h) => h.label)).toEqual(shot.highlights.map((_, i) => i + 1))
       for (const h of shot.highlights) expect(h.caption.trim()).not.toBe('')
+      for (const h of shot.highlights) {
+        if (h.adjust) expect(adjustProblems(h.adjust), `番号 ${h.label}`).toEqual([])
+      }
       expect(shot.alt.trim()).not.toBe('')
     }
   )

@@ -9,13 +9,39 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Locator, Page } from 'playwright'
-import { layoutAnnotations, snapToWholeRows } from './annotation-layout'
+import { adjustUnneeded, reconcileAdjust, type AdjustRecord } from './annotation-adjust'
+import {
+  badgeCandidates,
+  layoutAnnotations,
+  snapToWholeRows,
+  type AnnotationItem
+} from './annotation-layout'
+import type { GuideAnnotationAdjust, GuideBadgePosition } from '../../src/guide/types'
 import { checkAnnotationQuality, type AnnotationWarning, type TextBox } from './annotation-quality'
 
 export interface Highlight {
   locator: Locator
   /** 丸数字に表示する番号 */
   label: number
+  /** 手動調整（内容定義の adjust） */
+  adjust?: GuideAnnotationAdjust
+}
+
+export interface AnnotationOptions {
+  /** 画像の id（知らせの文に使う） */
+  shotId: string
+  /** 前回までの調整の記録（番号 → 記録） */
+  lock: Record<string, AdjustRecord>
+  /** 調整の記録を、今の要素の大きさで記録し直す */
+  accept: boolean
+  /** 丸数字の置き場所の候補を描いた確認用の画像の出力先 */
+  candidatesPath?: string
+}
+
+export interface AnnotationResult {
+  warnings: AnnotationWarning[]
+  /** 調整の記録（調整のある注釈だけ。番号 → 記録） */
+  lock: Record<string, AdjustRecord>
 }
 
 const OVERLAY_ID = '__guide_annotation_overlay__'
@@ -104,20 +130,21 @@ export async function visibleTexts(page: Page): Promise<TextBox[]> {
 export async function captureWithAnnotations(
   page: Page,
   highlights: Highlight[],
-  path: string
-): Promise<AnnotationWarning[]> {
+  path: string,
+  options: AnnotationOptions
+): Promise<AnnotationResult> {
   await mkdir(dirname(path), { recursive: true })
   // フォントの差し替えで要素がずれるため、座標を取る前に読み込みを待つ
   await waitForRender(page)
 
-  const items = []
-  for (const { locator, label } of highlights) {
+  const items: AnnotationItem[] = []
+  for (const { locator, label, adjust } of highlights) {
     await locator.waitFor({ state: 'visible' })
     const box = await visibleBox(locator)
     if (!box) {
       throw new Error(`番号 ${label} の対象要素が画面に見えていません`)
     }
-    items.push({ ...box, label })
+    items.push({ ...box, label, adjust })
   }
 
   // 隣の注釈と重ならないよう、枠の余白と丸数字の角を決める（置けなければここで例外になり撮影を止める）
@@ -130,6 +157,29 @@ export async function captureWithAnnotations(
   const layout = layoutAnnotations(items, viewport, texts)
   const { frames, badges } = layout
   const warnings = checkAnnotationQuality(layout, viewport, texts)
+  // 手動調整の記録と見直しの知らせ（1 回だけ判定する。撮り直しはしない）
+  const lock: Record<string, AdjustRecord> = {}
+  items.forEach((item, index) => {
+    if (!item.adjust) return
+    const key = String(item.label)
+    const where = { shotId: options.shotId, label: item.label }
+    const { record, warning } = reconcileAdjust(
+      options.lock[key],
+      item.adjust,
+      item,
+      where,
+      options.accept
+    )
+    lock[key] = record
+    if (warning) warnings.push({ kind: 'adjust-stale', label: item.label, message: warning })
+    if (adjustUnneeded(items, viewport, texts, index)) {
+      warnings.push({
+        kind: 'adjust-unneeded',
+        label: item.label,
+        message: `番号 ${item.label} の adjust は不要です（自動の配置と同じ結果になります）。消してください`
+      })
+    }
+  })
 
   try {
     await page.evaluate(
@@ -214,8 +264,146 @@ export async function captureWithAnnotations(
 
     await waitForRender(page)
     await page.screenshot({ path, animations: 'disabled' })
-    return warnings
+    if (options.candidatesPath) {
+      await writeCandidates(page, layout, items, viewport, texts, options.candidatesPath)
+    }
+    return { warnings, lock }
   } finally {
     await page.evaluate((overlayId) => document.getElementById(overlayId)?.remove(), OVERLAY_ID)
+  }
+}
+
+const BADGE_CODES: Record<GuideBadgePosition, string> = {
+  'top-left': 'TL',
+  'top-right': 'TR',
+  'bottom-left': 'BL',
+  'bottom-right': 'BR',
+  top: 'T',
+  bottom: 'B',
+  left: 'L',
+  right: 'R'
+}
+
+/**
+ * 確認用: 注釈ごとに、丸数字の 8 つの置き場所（置けない場所は灰色）と今の余白を描き、
+ * その注釈の周りを切り出して `<出力先>-<番号>.png` に書き出す。人はこれを見て adjust の値を選ぶ。
+ * 置けるかどうかは、実際の配置の検査（layoutAnnotations）で判定する
+ */
+async function writeCandidates(
+  page: Page,
+  layout: ReturnType<typeof layoutAnnotations>,
+  items: AnnotationItem[],
+  viewport: { width: number; height: number },
+  texts: TextBox[],
+  basePath: string
+): Promise<void> {
+  await mkdir(dirname(basePath), { recursive: true })
+  for (const [index, frame] of layout.frames.entries()) {
+    const item = items[index]
+    const pads = {
+      top: Math.round(item.y - frame.top),
+      right: Math.round(frame.left + frame.width - (item.x + item.width)),
+      bottom: Math.round(frame.top + frame.height - (item.y + item.height)),
+      left: Math.round(item.x - frame.left)
+    }
+    const candidates = badgeCandidates(frame).map((c) => {
+      const forced = items.map((it, i) =>
+        i === index ? { ...it, adjust: { ...it.adjust, badge: c.name } } : it
+      )
+      let free = true
+      try {
+        layoutAnnotations(forced, viewport, texts)
+      } catch {
+        free = false
+      }
+      return { code: BADGE_CODES[c.name], name: c.name, x: c.x, y: c.y, free }
+    })
+    const freeNames = candidates.filter((c) => c.free).map((c) => `'${c.name}'`)
+    // 今の丸数字に中心がいちばん近い候補（画面の端では位置を寄せるので、いちばん近いもの）
+    const badge = layout.badges[index]
+    const bx = badge.left + badge.size / 2
+    const by = badge.top + badge.size / 2
+    const current = candidates.reduce((a, b) =>
+      Math.hypot(a.x - bx, a.y - by) <= Math.hypot(b.x - bx, b.y - by) ? a : b
+    )
+    const lines = [
+      `番号 ${frame.label}  今の位置: '${current.name}'  置ける位置: ${freeNames.length > 0 ? freeNames.join(', ') : 'なし'}`,
+      `今の余白: 上 ${pads.top}  右 ${pads.right}  下 ${pads.bottom}  左 ${pads.left}（px）`,
+      candidates.map((c) => `${c.code}=${c.name}`).join('  ')
+    ]
+    const legendTop = frame.top + frame.height + 24
+    const legendHeight = 84
+    const legendLeft = Math.max(4, Math.min(frame.left, viewport.width - 424))
+    // ページの中では名前付きの関数を使わない（tsx が足す __name がページにないため）
+    await page.evaluate(
+      ({ candidates, lines, legend, overlayId, size }) => {
+        const container = document.getElementById(overlayId)
+        if (!container) return
+        const fixed = container.style.position === 'fixed'
+        const offsetX = fixed ? 0 : window.scrollX
+        const offsetY = fixed ? 0 : window.scrollY
+        const layer = document.createElement('div')
+        layer.id = `${overlayId}-candidates`
+        for (const c of candidates) {
+          const dot = document.createElement('div')
+          dot.textContent = c.code
+          Object.assign(dot.style, {
+            position: 'absolute',
+            left: `${c.x - size / 2 + offsetX}px`,
+            top: `${c.y - size / 2 + offsetY}px`,
+            width: `${size}px`,
+            height: `${size}px`,
+            borderRadius: '9999px',
+            border: '2px dashed #FFFFFF',
+            boxSizing: 'border-box',
+            background: c.free ? 'rgba(37, 99, 235, 0.9)' : 'rgba(107, 114, 128, 0.75)',
+            color: '#FFFFFF',
+            font: '700 10px/1 sans-serif',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          })
+          layer.append(dot)
+        }
+        const box = document.createElement('div')
+        box.textContent = lines.join('\n')
+        Object.assign(box.style, {
+          position: 'absolute',
+          left: `${legend.left + offsetX}px`,
+          top: `${legend.top + offsetY}px`,
+          width: '420px',
+          padding: '4px 8px',
+          borderRadius: '6px',
+          background: 'rgba(17, 24, 39, 0.9)',
+          color: '#FFFFFF',
+          font: '12px/1.5 sans-serif',
+          whiteSpace: 'pre-wrap',
+          boxSizing: 'border-box'
+        })
+        layer.append(box)
+        container.append(layer)
+      },
+      {
+        candidates,
+        lines,
+        legend: { left: legendLeft, top: legendTop },
+        overlayId: OVERLAY_ID,
+        size: 26
+      }
+    )
+    await waitForRender(page)
+    const left = Math.max(0, Math.min(frame.left, legendLeft) - 40)
+    const top = Math.max(0, frame.top - 40)
+    const right = Math.min(
+      viewport.width,
+      Math.max(frame.left + frame.width, legendLeft + 420) + 40
+    )
+    const bottom = Math.min(viewport.height, legendTop + legendHeight + 16)
+    await page.screenshot({
+      path: basePath.replace(/\.png$/, `-${frame.label}.png`),
+      animations: 'disabled',
+      clip: { x: left, y: top, width: right - left, height: bottom - top }
+    })
+    await page.evaluate((id) => document.getElementById(`${id}-candidates`)?.remove(), OVERLAY_ID)
   }
 }

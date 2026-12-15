@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { layoutAnnotations, snapToWholeRows, type AnnotationFrame } from './annotation-layout'
+import {
+  badgeCandidates,
+  layoutAnnotations,
+  snapToWholeRows,
+  type AnnotationFrame
+} from './annotation-layout'
 
 const viewport = { width: 1440, height: 900 }
 
@@ -250,5 +255,69 @@ describe('snapToWholeRows', () => {
 
   it('最後まで見えている行がなければ、そのまま', () => {
     expect(snapToWholeRows(box, true, [{ top: 400, bottom: 900 }])).toBe(box)
+  })
+})
+
+describe('layoutAnnotations の adjust（手動調整）', () => {
+  it('badge で丸数字の位置を名前で指定できる（自動なら左上の場所）', () => {
+    const { badges, frames } = layoutAnnotations(
+      [{ x: 400, y: 300, width: 120, height: 40, label: 1, adjust: { badge: 'bottom-right' } }],
+      viewport
+    )
+    expect(badges[0].left + badges[0].size / 2).toBe(frames[0].left + frames[0].width)
+    expect(badges[0].top + badges[0].size / 2).toBe(frames[0].top + frames[0].height)
+  })
+
+  it('指定した位置がほかの枠にかかるときは、置ける位置の名前を添えてエラーにする', () => {
+    const items = [
+      { x: 100, y: 100, width: 80, height: 30, label: 1, adjust: { badge: 'top-right' as const } },
+      { x: 188, y: 60, width: 80, height: 30, label: 2 }
+    ]
+    expect(() => layoutAnnotations(items, viewport)).toThrow(
+      /番号 1 の adjust\.badge 'top-right' はほかの枠か丸数字にかかります。置ける位置: 'top-left'/
+    )
+  })
+
+  it('pad で書いた辺だけ余白を上書きし、書かない辺は自動のまま', () => {
+    const { frames } = layoutAnnotations(
+      [
+        {
+          x: 400,
+          y: 300,
+          width: 120,
+          height: 40,
+          label: 1,
+          adjust: { pad: { bottom: -2, left: 10 } }
+        }
+      ],
+      viewport
+    )
+    expect(frames[0]).toEqual({ label: 1, left: 390, top: 296, width: 134, height: 42 })
+  })
+
+  it('pad の上書きで隣の枠と 2px 離せなくなったら、エラーにする', () => {
+    const items = [
+      { x: 100, y: 100, width: 80, height: 30, label: 1, adjust: { pad: { right: 12 } } },
+      { x: 196, y: 100, width: 80, height: 30, label: 2 }
+    ]
+    expect(() => layoutAnnotations(items, viewport)).toThrow(
+      /番号 1 の adjust\.pad で、番号 2 の枠との間が 2px 未満になります/
+    )
+  })
+})
+
+describe('badgeCandidates', () => {
+  it('8 つの置き場所を名前つきで、自動で試す順に返す', () => {
+    const frame = { label: 1, left: 100, top: 200, width: 60, height: 40 }
+    expect(badgeCandidates(frame)).toEqual([
+      { name: 'top-left', x: 100, y: 200 },
+      { name: 'top-right', x: 160, y: 200 },
+      { name: 'bottom-left', x: 100, y: 240 },
+      { name: 'bottom-right', x: 160, y: 240 },
+      { name: 'top', x: 130, y: 200 },
+      { name: 'bottom', x: 130, y: 240 },
+      { name: 'left', x: 100, y: 220 },
+      { name: 'right', x: 160, y: 220 }
+    ])
   })
 })
