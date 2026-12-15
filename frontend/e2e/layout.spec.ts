@@ -44,6 +44,38 @@ async function expectNoOverflow(page: Page): Promise<void> {
   expect(result).toEqual({ scrollOverflow: 0, cells: 81, cellsOutside: [], piecesOutside: [] })
 }
 
+/** 対局者の欄と駒台の、ページ全体の中での位置と大きさ（画面の揺れを調べる。スクロールの影響は除く） */
+async function sideBoxes(page: Page): Promise<number[][]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.player-plate, .komadai')].map((el) => {
+      const r = el.getBoundingClientRect()
+      return [r.x + window.scrollX, r.y + window.scrollY, r.width, r.height].map((v) =>
+        Math.round(v)
+      )
+    })
+  )
+}
+
+test.describe('手番が替わっても画面が揺れない', () => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 }
+  ]) {
+    test(`${viewport.width}×${viewport.height}: 対局者の欄と駒台の位置が変わらない`, async ({
+      page
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/')
+      await startGame(page)
+      const senteTurn = await sideBoxes(page)
+      expect(senteTurn.length).toBe(4)
+      await move(page, '７七', '７六')
+      await expect(page.locator('.player-plate[data-active="true"]')).toContainText('後手')
+      expect(await sideBoxes(page)).toEqual(senteTurn)
+    })
+  }
+})
+
 test.describe('画面幅ごとの表示', () => {
   for (const viewport of VIEWPORTS) {
     test.describe(`${viewport.width}×${viewport.height}`, () => {

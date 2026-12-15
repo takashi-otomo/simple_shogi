@@ -1,0 +1,245 @@
+
+> simple-shogi-frontend@1.0.0 guide:capture
+> tsx scripts/guide/capture.ts
+
+同じ start-dialog
+同じ start-header
+更新 move-done
+更新 move-select
+更新 promotion-dialog
+更新 check-warning
+更新 promotion-forced
+更新 drop-select
+同じ checkmate-result
+同じ checkmate-board
+更新 resign-buttons
+更新 undo-done
+更新 reset-confirm
+更新 resign-confirm
+同じ repetition-result
+更新 history-list
+更新 bougin-01
+更新 history-delete
+更新 bougin-02
+更新 bougin-03
+更新 bougin-04
+更新 bougin-05
+更新 bougin-06
+更新 bougin-07
+更新 bougin-09
+更新 bougin-08
+更新 bougin-10
+更新 bougin-11
+更新 yagura-01
+更新 yagura-02
+更新 yagura-03
+更新 yagura-04
+更新 yagura-05
+更新 yagura-06
+更新 yagura-07
+更新 yagura-08
+更新 yagura-09
+更新 yagura-10
+更新 yagura-11
+更新 yagura-12
+更新 kakugawari-02
+更新 kakugawari-01
+更新 kakugawari-03
+更新 kakugawari-04
+更新 kakugawari-05
+更新 kakugawari-06
+更新 kakugawari-07
+更新 kakugawari-08
+更新 kakugawari-09
+更新 kakugawari-10
+更新 kakugawari-11
+更新 kakugawari-12
+更新 aigakari-01
+更新 aigakari-02
+更新 aigakari-03
+更新 aigakari-04
+更新 aigakari-05
+更新 aigakari-06
+更新 aigakari-07
+更新 aigakari-08
+更新 aigakari-09
+更新 aigakari-10
+更新 aigakari-11
+更新 aigakari-12
+更新 aigakari-13
+更新 yokofudori-01
+更新 yokofudori-02
+更新 yokofudori-03
+更新 yokofudori-04
+更新 yokofudori-05
+更新 yokofudori-06
+更新 yokofudori-07
+更新 yokofudori-08
+更新 yokofudori-09
+更新 yokofudori-10
+更新 yokofudori-11
+更新 yokofudori-12
+更新 yokofudori-13
+撮影: 78/78 枚（同時 4 枚、出力先 /app/frontend/public/guide/images/）
+要確認: 74/78 枚（エラー 0 件・警告 0 件・推奨 80 件）
+  check-warning  優先度 10
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  history-delete  優先度 7
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  reset-confirm  優先度 7
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  resign-buttons  優先度 7
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  resign-confirm  優先度 7
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-12  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-13  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 4.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  drop-select  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  history-list  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-12  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 4.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  move-done  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  move-select  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  promotion-dialog  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  promotion-forced  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  undo-done  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-12  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-12  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 4.2% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-13  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）（changed-without-definition）
+  checkmate-board  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+計測: 78 枚（失敗 0）・撮影 20.7 秒（1 枚あたり 0.3 秒）・画像 7.6 MB（1 枚あたり 98 KB）・要確認 74 枚（エラー 0・警告 0・推奨 80）・手動調整 0 件
+報告: /app/frontend/scripts/guide/annotation-report.json
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
