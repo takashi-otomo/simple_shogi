@@ -9,20 +9,22 @@
 
 ## 仕組み
 
-| ファイル                             | 役割                                                           |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `src/guide/types.ts`                 | 内容の型                                                       |
-| `src/guide/content.ts`               | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象    |
-| `src/guide/scenarios.ts`             | `?scenario=<名前>` で再現する画面の状態                        |
-| `src/guide/markdown.ts`              | Markdown への変換                                              |
-| `scripts/guide/capture.ts`           | Playwright で撮影する                                          |
-| `scripts/guide/highlight.ts`         | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ） |
-| `scripts/guide/annotation-layout.ts` | 赤枠と丸数字の配置を決める（隣の注釈と重ならないように詰める） |
-| `scripts/guide/generate-markdown.ts` | `docs/manual/README.md` を書き出す                             |
-| `scripts/guide/capture-video.ts`     | 操作動画を録画して MP4 にする                                  |
-| `scripts/guide/video-overlay.ts`     | 動画に写す仮想カーソルとクリックの波紋                         |
-| `scripts/guide/video-manifest.ts`    | 撮り直しを判断するマニフェスト（`RECORDER_VERSION` もここ）    |
-| `scripts/guide/encode.ts`            | FFmpeg で MP4 に変換し、ffprobe で長さと大きさを検査する       |
+| ファイル                               | 役割                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `src/guide/types.ts`                   | 内容の型                                                                                                           |
+| `src/guide/content.ts`                 | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象                                                        |
+| `src/guide/scenarios.ts`               | `?scenario=<名前>` で再現する画面の状態                                                                            |
+| `src/guide/markdown.ts`                | Markdown への変換                                                                                                  |
+| `scripts/guide/capture.ts`             | Playwright で撮影する                                                                                              |
+| `scripts/guide/highlight.ts`           | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ）                                                     |
+| `scripts/guide/annotation-layout.ts`   | 赤枠と丸数字の配置を決める（隣の注釈と重ならないように詰める）                                                     |
+| `scripts/guide/annotation-quality.ts`  | 注釈の見た目を検査する（赤枠・丸数字が画面の外にはみ出す、丸数字や赤枠の線が文字にかかる）。撮影は止めず警告にする |
+| `scripts/guide/annotation-report.json` | 撮影が書き出す注釈の品質の報告（警告のある画像だけ）。人が確かめる「要確認」の画像の一覧                           |
+| `scripts/guide/generate-markdown.ts`   | `docs/manual/README.md` を書き出す                                                                                 |
+| `scripts/guide/capture-video.ts`       | 操作動画を録画して MP4 にする                                                                                      |
+| `scripts/guide/video-overlay.ts`       | 動画に写す仮想カーソルとクリックの波紋                                                                             |
+| `scripts/guide/video-manifest.ts`      | 撮り直しを判断するマニフェスト（`RECORDER_VERSION` もここ）                                                        |
+| `scripts/guide/encode.ts`              | FFmpeg で MP4 に変換し、ffprobe で長さと大きさを検査する                                                           |
 
 撮影の条件は固定しています。画面サイズは `GUIDE_VIEWPORT`、時刻は 2026-12-10 21:00（日本時間）、
 ロケールは `ja-JP`、動きは `reducedMotion: 'reduce'` です。
@@ -53,6 +55,21 @@ Vite の dev サーバーが `frontend` というホスト名を受け付ける�
 
 Playwright のバージョンを上げるときは、`package.json` の `playwright` と
 `frontend/Dockerfile.guide` の `FROM` のタグを同じ値にそろえます。
+
+## 注釈の品質の検査
+
+撮影のたびに、注釈（赤枠と丸数字）の見た目を検査します（`annotation-quality.ts`）。
+
+| 検査                                                       | 扱い                                           |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| 赤枠どうしの重なり・2px 未満の間隔、丸数字の置き場所がない | エラー（撮影を止める。`annotation-layout.ts`） |
+| 赤枠・丸数字が画面の外にはみ出す                           | 警告                                           |
+| 丸数字が画面の文字にかかる                                 | 警告                                           |
+| 赤枠の線（白い縁取りを含む）が画面の文字にかかる           | 警告                                           |
+
+- 文字の位置は、撮影のときに画面の文字（行ごとの矩形）を測って使います。ダイアログ（`<dialog>` か `aria-modal="true"`）が開いているときは、背後の文字は影で隠れているので、ダイアログの中の文字だけを対象にします。
+- 丸数字は、枠の四隅と辺の中央のうち、ほかの枠と重ならない場所の中から、文字との重なりがいちばん小さい場所に置きます（同じなら左上 → 右上 → 左下 → 右下 → 上 → 下 → 左 → 右の順で先の場所）。
+- 警告のある画像は `annotation-report.json` に書き出し、撮影の最後に「要確認」として一覧を表示します。`--only` で撮ったときは、その画像の分だけ差し替えます。警告は撮影を止めないので、人が画像を開いて確かめます。
 
 ## 操作動画
 

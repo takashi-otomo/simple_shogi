@@ -151,6 +151,53 @@ describe('layoutAnnotations', () => {
     })
   })
 
+  it('文字の位置を渡すと、丸数字は文字にかからない置き場所を優先する', () => {
+    // 左上の角に文字がある → 右上の角に置く
+    const { badges } = layoutAnnotations(
+      [{ x: 400, y: 300, width: 120, height: 40, label: 1 }],
+      viewport,
+      [{ left: 380, top: 285, right: 420, bottom: 305 }]
+    )
+    expect(badges[0].left + badges[0].size / 2).toBe(524)
+    expect(badges[0].top + badges[0].size / 2).toBe(296)
+  })
+
+  it('どの置き場所も文字にかかるときは、重なりがいちばん小さい場所に置く（resign-buttons の実寸に近い例）', () => {
+    const buttons = [
+      { x: 1032, y: 14, width: 74, height: 34, label: 1 },
+      { x: 1116, y: 14, width: 62, height: 34, label: 2 },
+      { x: 1186, y: 14, width: 146, height: 34, label: 3 }
+    ]
+    // 真ん中のボタンの文字「投了」。上の辺の中央は大きくかかり、下の辺の中央は少しだけかかる
+    const texts = [{ left: 1131, top: 20, right: 1163, bottom: 42 }]
+    const { badges, frames } = layoutAnnotations(buttons, viewport, texts)
+    const middle = badges[1]
+    expect(middle.top + middle.size / 2).toBe(frames[1].top + frames[1].height)
+  })
+
+  it('文字を避けても、ほかの枠とは重ならない（重なりの回避が優先）', () => {
+    // 画面全体が文字でも、丸数字は隣の枠にかからない場所に置く
+    const items = [
+      { x: 100, y: 100, width: 80, height: 30, label: 1 },
+      { x: 188, y: 60, width: 80, height: 30, label: 2 }
+    ]
+    const { badges, frames } = layoutAnnotations(items, viewport, [
+      { left: 0, top: 0, right: 1440, bottom: 900 }
+    ])
+    badges.forEach((badge, index) => {
+      frames.forEach((other, otherIndex) => {
+        if (otherIndex === index) return
+        const o = outer(other)
+        const hit =
+          badge.left < o.right &&
+          badge.left + badge.size > o.left &&
+          badge.top < o.bottom &&
+          badge.top + badge.size > o.top
+        expect(hit).toBe(false)
+      })
+    })
+  })
+
   it('要素どうしが重なっている場合もエラーにする', () => {
     expect(() =>
       layoutAnnotations(

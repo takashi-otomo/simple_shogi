@@ -4,9 +4,9 @@
  * - 枠: 要素の外側に既定 4px の余白を取る。隣の注釈の枠の外側（白い縁取り 2px を含む）と
  *   2px 以上離すため、近い側の余白だけを詰める。盤のマスのように間がほとんどない場合は、
  *   枠を要素の内側へ下げる（余白は -5px まで）。要素どうしが重なっているときはエラー。
- * - 丸数字: 26px の円。枠の角（左上 → 右上 → 左下 → 右下）、塞がっていれば辺の中央
- *   （上 → 下 → 左 → 右）に中心を置き、画面の中に収まり、ほかの枠・置いた丸数字と
- *   重ならない最初の場所を選ぶ。なければエラー。
+ * - 丸数字: 26px の円。枠の角（左上 → 右上 → 左下 → 右下）と辺の中央（上 → 下 → 左 → 右）を
+ *   候補にし、画面の中に収まり、ほかの枠・置いた丸数字と重ならない場所から選ぶ。なければエラー。
+ *   文字の位置を渡すと、そのうち文字との重なりがいちばん小さい場所（同じならこの順で先の場所）を選ぶ。
  */
 
 export interface AnnotationItem {
@@ -41,7 +41,7 @@ export interface AnnotationLayout {
 export const DEFAULT_PAD = 4
 export const BADGE_SIZE = 26
 /** 枠の外側に出る白い縁取りの太さ */
-const OUTLINE = 2
+export const OUTLINE = 2
 /** 枠の外側どうしの最小の間隔 */
 const MIN_GAP = 2
 /** 余白の下限。負の値は、枠を要素の内側へ下げることを表す（枠 3px と縁取り 2px が要素に収まる） */
@@ -56,11 +56,21 @@ interface Pads {
   left: number
 }
 
-interface Rect {
+export interface Rect {
   left: number
   top: number
   right: number
   bottom: number
+}
+
+/** これ未満の重なり（縦か横）は、縁に触れているだけとみなす */
+export const TEXT_OVERLAP_MIN = 2
+
+/** 2 つの矩形が縦横とも TEXT_OVERLAP_MIN 以上重なるときの重なりの面積。それ以外は 0 */
+export function textOverlapArea(a: Rect, b: Rect): number {
+  const x = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+  const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+  return x >= TEXT_OVERLAP_MIN && y >= TEXT_OVERLAP_MIN ? x * y : 0
 }
 
 function overlaps(a: Rect, b: Rect): boolean {
@@ -69,7 +79,9 @@ function overlaps(a: Rect, b: Rect): boolean {
 
 export function layoutAnnotations(
   items: AnnotationItem[],
-  viewport: { width: number; height: number }
+  viewport: { width: number; height: number },
+  /** 画面に見えている文字の矩形。丸数字はなるべくこれにかからない場所に置く */
+  texts: Rect[] = []
 ): AnnotationLayout {
   const pads: Pads[] = items.map(() => ({
     top: DEFAULT_PAD,
@@ -143,6 +155,7 @@ export function layoutAnnotations(
       [frame.left, centerY],
       [right, centerY]
     ]
+    let best: { rect: Rect; cover: number } | null = null
     for (const [cx, cy] of candidates) {
       // 画面の端の要素でも丸数字が切れないように、位置を画面内に収める
       const left = Math.min(
@@ -157,11 +170,20 @@ export function layoutAnnotations(
       const blocked =
         outers.some((outer, other) => other !== index && overlaps(rect, outer)) ||
         placed.some((p) => overlaps(rect, p))
-      if (!blocked) {
-        badges.push({ label: frame.label, left, top, size: BADGE_SIZE })
-        placed.push(rect)
-        return
-      }
+      if (blocked) continue
+      const cover = texts.reduce((sum, t) => sum + textOverlapArea(rect, t), 0)
+      if (best === null || cover < best.cover) best = { rect, cover }
+      if (cover === 0) break
+    }
+    if (best) {
+      badges.push({
+        label: frame.label,
+        left: best.rect.left,
+        top: best.rect.top,
+        size: BADGE_SIZE
+      })
+      placed.push(best.rect)
+      return
     }
     throw new Error(
       `番号 ${frame.label} の丸数字を置ける場所がありません（枠の四隅と辺の中央がすべて、ほかの枠・丸数字と重なります）`
