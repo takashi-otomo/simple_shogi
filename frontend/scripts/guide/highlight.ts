@@ -9,7 +9,8 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Locator, Page } from 'playwright'
-import { layoutAnnotations } from './annotation-layout'
+import { layoutAnnotations, snapToWholeRows } from './annotation-layout'
+import { checkAnnotationQuality, type AnnotationWarning, type TextBox } from './annotation-quality'
 
 export interface Highlight {
   locator: Locator
@@ -32,12 +33,13 @@ export async function waitForRender(page: Page): Promise<void> {
 /**
  * 要素のうち、実際に見えている範囲（スクロールする欄と画面の外に出た部分を除いた矩形）を返す。
  * 欄より大きい要素（長い一覧など）に、欄の外まで赤枠がはみ出さないようにするため。
+ * 欄で下が切れたときは、最後まで見えている行（子要素）の下端にそろえる。
  * 見えている部分がなければ null
  */
 export async function visibleBox(
   locator: Locator
 ): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  return locator.evaluate((element) => {
+  const measured = await locator.evaluate((element) => {
     const rect = element.getBoundingClientRect()
     let left = Math.max(rect.left, 0)
     let top = Math.max(rect.top, 0)
@@ -54,15 +56,56 @@ export async function visibleBox(
       }
     }
     if (right - left < 1 || bottom - top < 1) return null
-    return { x: left, y: top, width: right - left, height: bottom - top }
+    return {
+      box: { x: left, y: top, width: right - left, height: bottom - top },
+      bottomClipped: rect.bottom > bottom + 0.5,
+      rows: Array.from(element.children).map((child) => {
+        const r = child.getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom }
+      })
+    }
+  })
+  return measured && snapToWholeRows(measured.box, measured.bottomClipped, measured.rows)
+}
+
+/**
+ * 画面に見えている文字の矩形（行ごと）を集める。ダイアログが開いているときは、
+ * 背後の文字は影で隠れているため、ダイアログの中の文字だけを対象にする
+ */
+export async function visibleTexts(page: Page): Promise<TextBox[]> {
+  return page.evaluate(() => {
+    // ネイティブの <dialog> と、aria-modal のダイアログ（このアプリの Dialog）の両方を見る
+    const modals = document.querySelectorAll(':modal, [aria-modal="true"]')
+    const root = modals.length > 0 ? modals[modals.length - 1] : document.body
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const boxes: { text: string; left: number; top: number; right: number; bottom: number }[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const value = node.textContent ?? ''
+      const parent = node.parentElement
+      if (!value.trim() || !parent) continue
+      const style = getComputedStyle(parent)
+      if (style.visibility === 'hidden' || Number(style.opacity) === 0) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const r of Array.from(range.getClientRects())) {
+        const left = Math.max(r.left, 0)
+        const top = Math.max(r.top, 0)
+        const right = Math.min(r.right, window.innerWidth)
+        const bottom = Math.min(r.bottom, window.innerHeight)
+        if (right - left < 1 || bottom - top < 1) continue
+        boxes.push({ text: value.trim(), left, top, right, bottom })
+      }
+    }
+    return boxes
   })
 }
 
+/** 注釈を重ねて撮影し、注釈の見た目の警告（撮影は止めない）を返す */
 export async function captureWithAnnotations(
   page: Page,
   highlights: Highlight[],
   path: string
-): Promise<void> {
+): Promise<AnnotationWarning[]> {
   await mkdir(dirname(path), { recursive: true })
   // フォントの差し替えで要素がずれるため、座標を取る前に読み込みを待つ
   await waitForRender(page)
@@ -82,7 +125,11 @@ export async function captureWithAnnotations(
     width: window.innerWidth,
     height: window.innerHeight
   }))
-  const { frames, badges } = layoutAnnotations(items, viewport)
+  // 注釈を描く前に文字の位置を測る（注釈の数字を文字として拾わないため）。丸数字はなるべく文字を避けて置く
+  const texts = await visibleTexts(page)
+  const layout = layoutAnnotations(items, viewport, texts)
+  const { frames, badges } = layout
+  const warnings = checkAnnotationQuality(layout, viewport, texts)
 
   try {
     await page.evaluate(
@@ -167,6 +214,7 @@ export async function captureWithAnnotations(
 
     await waitForRender(page)
     await page.screenshot({ path, animations: 'disabled' })
+    return warnings
   } finally {
     await page.evaluate((overlayId) => document.getElementById(overlayId)?.remove(), OVERLAY_ID)
   }
