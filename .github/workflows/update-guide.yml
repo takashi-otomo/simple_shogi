@@ -124,7 +124,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes docs/manual
+          # 注釈の品質の報告と手動調整の記録も、撮影の結果としてコミットする
+          git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes frontend/scripts/guide/annotation-report.json frontend/scripts/guide/annotation-adjust.lock.json docs/manual
           if git diff --cached --quiet; then
             echo "ガイドに差分はありませんでした。"
           else
@@ -132,3 +133,17 @@ jobs:
             git commit -m "docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
+
+      - name: 要確認の画像をジョブの概要に出す
+        env:
+          # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # PR の向き先の報告と比べて、警告のある画像・内容定義が変わった画像・撮り直した画像を一覧にする。
+          # 読むだけで、撮影やコミットはしない（前の手順でコミットした画像も含めて比べる）
+          git fetch --no-tags --depth=1 origin "${BASE_REF}"
+          git show "FETCH_HEAD:frontend/scripts/guide/annotation-report.json" > /tmp/base-report.json 2>/dev/null \
+            || echo '{}' > /tmp/base-report.json
+          git diff --name-only FETCH_HEAD -- public/guide/images > /tmp/changed-images.txt
+          npm run --silent guide:summary -- --base /tmp/base-report.json --base-name "${BASE_REF}" \
+            --changed /tmp/changed-images.txt >> "$GITHUB_STEP_SUMMARY"

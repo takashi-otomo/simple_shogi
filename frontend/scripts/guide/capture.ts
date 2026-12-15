@@ -18,11 +18,17 @@ import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guid
 import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
 import type { AdjustLock, AdjustRecord } from './annotation-adjust'
 import type { AnnotationWarning } from './annotation-quality'
+import {
+  mergeReport,
+  normalizeReport,
+  shotDefinitionHash,
+  type AnnotationReport
+} from './annotation-report'
 import { captureWithAnnotations, visibleBox } from './highlight'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
 const OUT_DIR = fileURLToPath(new URL('../../public/guide/images/', import.meta.url))
-/** 注釈の品質の報告（画像ごとの警告）。人が確かめる「要確認」の画像の一覧になる */
+/** 注釈の品質の報告（画像ごとの内容定義のハッシュと警告）。人が確かめる「要確認」の画像の一覧になる */
 const REPORT_PATH = fileURLToPath(new URL('./annotation-report.json', import.meta.url))
 /** 手動調整（adjust）を入れたときの要素の大きさの記録。見直しの知らせに使う */
 const LOCK_PATH = fileURLToPath(new URL('./annotation-adjust.lock.json', import.meta.url))
@@ -150,8 +156,6 @@ async function captureAndKeepIfSame(
   return { result: 'updated', warnings, lock }
 }
 
-type Report = Record<string, string[]>
-
 /** リポジトリの整形の決まり（Prettier）に合わせて JSON を書き出す */
 async function writeJson(path: string, value: unknown): Promise<void> {
   const options = (await resolveConfig(path)) ?? {}
@@ -165,13 +169,9 @@ const readJson = <T>(path: string, fallback: T): Promise<T> =>
   )
 
 /** 報告を読み、今回撮った画像の分だけ差し替えて、id の順に書き出す（--only でも他の画像の結果は残す） */
-async function writeReport(results: Report, allIds: string[]): Promise<Report> {
-  const previous = await readJson<Report>(REPORT_PATH, {})
-  const merged: Report = {}
-  for (const id of allIds) {
-    const warnings = results[id] ?? previous[id]
-    if (warnings && warnings.length > 0) merged[id] = warnings
-  }
+async function writeReport(results: AnnotationReport, allIds: string[]): Promise<AnnotationReport> {
+  const previous = normalizeReport(await readJson<unknown>(REPORT_PATH, {}))
+  const merged = mergeReport(previous, results, allIds)
   await writeJson(REPORT_PATH, merged)
   return merged
 }
@@ -202,7 +202,7 @@ async function main(): Promise<void> {
   }
 
   const failed: string[] = []
-  const results: Report = {}
+  const results: AnnotationReport = {}
   const previousLock = await readJson<AdjustLock>(LOCK_PATH, {})
   const nextLock: AdjustLock = {}
   const browser = await chromium.launch()
@@ -214,7 +214,10 @@ async function main(): Promise<void> {
           accept: values.accept,
           candidates: values.candidates
         })
-        results[shot.id] = warnings.map((w) => w.message)
+        results[shot.id] = {
+          definition: shotDefinitionHash(shot),
+          warnings: warnings.map((w) => w.message)
+        }
         if (Object.keys(lock).length > 0) nextLock[shot.id] = lock
         console.log(`${result === 'updated' ? '更新' : '同じ'} ${shot.id}`)
       } catch (error) {
@@ -243,10 +246,10 @@ async function main(): Promise<void> {
   if (values.candidates && failed.length === 0) {
     console.log(`候補の画像: ${CANDIDATES_DIR}${values.only}-<番号>.png`)
   }
-  const review = Object.entries(report)
+  const review = Object.entries(report).filter(([, entry]) => entry.warnings.length > 0)
   console.log(`要確認: ${review.length}/${allShots.length} 枚（${REPORT_PATH}）`)
-  for (const [id, messages] of review) {
-    for (const message of messages) console.log(`  ${id}: ${message}`)
+  for (const [id, entry] of review) {
+    for (const message of entry.warnings) console.log(`  ${id}: ${message}`)
   }
   if (failed.length > 0) {
     throw new Error(`撮影に失敗しました: ${failed.join(', ')}`)
