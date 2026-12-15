@@ -17,10 +17,14 @@ export function PlayerPlate({ owner, active, totalSeconds, thinkSeconds }: Playe
         <span className="player-plate__name">
           {playerMark(owner)} {playerName(owner)}
         </span>
-        {active && <span className="player-plate__badge">指す番</span>}
+        {active && (
+          <span className="player-plate__status">
+            <span className="player-plate__think">この手 {formatClock(thinkSeconds)}</span>
+            <span className="player-plate__badge">指す番</span>
+          </span>
+        )}
       </div>
       <span className="player-plate__total">{formatClock(totalSeconds)}</span>
-      {active && <span className="player-plate__think">この手 {formatClock(thinkSeconds)}</span>}
     </div>
   )
 }

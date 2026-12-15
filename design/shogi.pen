@@ -670,11 +670,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "2:21"
-                        },
                         "M6D7b": {
                           "content": "この手 0:18"
+                        },
+                        "oyXvR": {
+                          "content": "2:21"
                         }
                       }
                     }
@@ -2200,11 +2200,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "3:08"
-                        },
                         "M6D7b": {
                           "content": "この手 0:08"
+                        },
+                        "oyXvR": {
+                          "content": "3:08"
                         }
                       }
                     }
@@ -2951,11 +2951,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "2:21"
-                        },
                         "M6D7b": {
                           "content": "この手 0:27"
+                        },
+                        "oyXvR": {
+                          "content": "2:21"
                         }
                       }
                     }
@@ -3898,11 +3898,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "3:08"
-                        },
                         "M6D7b": {
                           "content": "この手 0:12"
+                        },
+                        "oyXvR": {
+                          "content": "3:08"
                         }
                       }
                     }
@@ -4790,11 +4790,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "3:08"
-                        },
                         "M6D7b": {
                           "content": "この手 0:12"
+                        },
+                        "oyXvR": {
+                          "content": "3:08"
                         }
                       }
                     }
@@ -7100,11 +7100,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "2:21"
-                        },
                         "M6D7b": {
                           "content": "この手 0:18"
+                        },
+                        "oyXvR": {
+                          "content": "2:21"
                         }
                       }
                     }
@@ -7178,11 +7178,11 @@
                         "player": "gote"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "1:24"
-                        },
                         "M6D7b": {
                           "content": "この手 0:02"
+                        },
+                        "oyXvR": {
+                          "content": "1:24"
                         }
                       }
                     },
@@ -8082,11 +8082,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "1:39"
-                        },
                         "M6D7b": {
                           "content": "この手 0:18"
+                        },
+                        "oyXvR": {
+                          "content": "1:39"
                         }
                       }
                     }
@@ -14199,11 +14199,11 @@
                         "player": "sente"
                       },
                       "descendants": {
-                        "oyXvR": {
-                          "content": "2:21"
-                        },
                         "M6D7b": {
                           "content": "この手 0:18"
+                        },
+                        "oyXvR": {
+                          "content": "2:21"
                         }
                       }
                     }
@@ -15757,16 +15757,16 @@
                     "ruk1k": {
                       "fill": "$ink"
                     },
+                    "M6D7b": {
+                      "enabled": false,
+                      "x": 0,
+                      "y": 0
+                    },
                     "e5igo": {
                       "enabled": false
                     },
                     "oyXvR": {
                       "fill": "$ink"
-                    },
-                    "M6D7b": {
-                      "enabled": false,
-                      "x": 0,
-                      "y": 0
                     }
                   }
                 },
@@ -15819,16 +15819,16 @@
                       "fill": "$ink",
                       "content": "後手"
                     },
+                    "M6D7b": {
+                      "enabled": false,
+                      "x": 0,
+                      "y": 0
+                    },
                     "e5igo": {
                       "enabled": false
                     },
                     "oyXvR": {
                       "fill": "$ink"
-                    },
-                    "M6D7b": {
-                      "enabled": false,
-                      "x": 0,
-                      "y": 0
                     }
                   }
                 }
@@ -18559,10 +18559,29 @@
                       ]
                     },
                     {
-                      "id": "e5igo",
-                      "type": "ref",
-                      "ref": "OYEcg",
-                      "name": "Plate Turn"
+                      "type": "frame",
+                      "id": "U7K2Y6",
+                      "name": "Plate Status Group",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M6D7b",
+                          "name": "Plate Think",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "この手 0:18"
+                        },
+                        {
+                          "id": "e5igo",
+                          "type": "ref",
+                          "ref": "OYEcg",
+                          "name": "Plate Turn"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -18583,16 +18602,6 @@
                       "fontWeight": "normal",
                       "letterSpacing": 0.5,
                       "content": "2:21"
-                    },
-                    {
-                      "type": "text",
-                      "id": "M6D7b",
-                      "name": "Plate Think",
-                      "fill": "$ink-2",
-                      "fontFamily": "$font-ui",
-                      "fontSize": 12,
-                      "fontWeight": "normal",
-                      "content": "この手 0:18"
                     }
                   ]
                 }

@@ -41,6 +41,14 @@ describe('PlayerPlate', () => {
     expect(container).not.toHaveTextContent('1:05')
   })
 
+  it('「この手」は名前と同じ行（見出しの行）に出し、欄の高さを変えない', () => {
+    const { container } = renderPlate({ active: true, thinkSeconds: 65 })
+    const head = container.querySelector('.player-plate__head')!
+    expect(head).toHaveTextContent(/この手\s*1:05/)
+    expect(head).toHaveTextContent('指す番')
+    expect(container.querySelector('.player-plate > .player-plate__think')).toBeNull()
+  })
+
   it.each([true, false])('data-active=%s を持つ', (active) => {
     const { container } = renderPlate({ active })
     expect(container.querySelector('[data-active]')).toHaveAttribute('data-active', String(active))
