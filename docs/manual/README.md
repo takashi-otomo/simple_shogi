@@ -243,5 +243,10 @@
 - [角換わり腰掛け銀](tactics/kakugawari.md): 序盤に角を取り合い、お互いが持ち駒に角を持つ居飛車の戦法です。
 - [相掛かり](tactics/aigakari.md): お互いが飛車の前の歩を突き合い、飛車を真正面から向かい合わせる居飛車の戦法です。
 - [横歩取り](tactics/yokofudori.md): 飛車で、相手の３四の歩を横から取る居飛車の戦法です。
+- [四間飛車（美濃囲い）](tactics/shikenbisha.md): 飛車を６筋に動かして戦う、振り飛車の代表的な戦法です。
+- [三間飛車（石田流）](tactics/sangenbisha.md): 飛車を７筋に動かす振り飛車です。
+- [ゴキゲン中飛車](tactics/gokigen-nakabisha.md): 飛車を盤の真ん中、５筋に動かして戦う振り飛車です。
+- [向かい飛車](tactics/mukaibisha.md): 飛車を８筋に動かして、相手の飛車と向かい合わせる振り飛車です。
+- [居飛車穴熊（対振り飛車）](tactics/ibisha-anaguma.md): 居飛車の側が、玉を９九の隅に入れて固める戦法です。
 
 音声: VOICEVOX:冥鳴ひまり
