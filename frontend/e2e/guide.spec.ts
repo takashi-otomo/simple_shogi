@@ -183,6 +183,32 @@ test.describe('操作動画', () => {
     }
   })
 
+  test('映像は上に寄せ、下に操作バーのための帯を空ける（一時停止中の操作バーが焼き込んだ字幕にかからない）', async ({
+    page
+  }) => {
+    const videos = guide(page).locator('video')
+    for (let index = 0; index < VIDEOS.length; index++) {
+      const video = videos.nth(index)
+      await video.scrollIntoViewIfNeeded()
+      const layout = await video.evaluate((el: HTMLVideoElement) => {
+        const style = getComputedStyle(el)
+        const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+        const sides = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
+        const box = el.getBoundingClientRect()
+        // 映像（1280×800）を要素の幅いっぱいに描いたときの高さ
+        const frame = ((box.width - sides) * 800) / 1280
+        return {
+          band: box.height - border - frame,
+          objectPosition: style.objectPosition,
+          objectFit: style.objectFit
+        }
+      })
+      expect(layout.objectFit).toBe('contain')
+      expect(layout.objectPosition).toMatch(/^50% 0(%|px)$/)
+      expect(layout.band).toBeGreaterThanOrEqual(56)
+    }
+  })
+
   for (const { id, title } of VIDEOS) {
     test(`動画「${title}」が読み込め、長さが 3〜40 秒`, async ({ page }) => {
       const video = guide(page).locator(`video[src="/guide/videos/${id}.mp4"]`)
