@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { format, resolveConfig } from 'prettier'
-import { GUIDE } from '../../src/guide/content'
+import { allGuideShots } from '../../src/guide/shots'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
 import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
 import type { AdjustLock, AdjustRecord } from './annotation-adjust'
@@ -188,9 +188,7 @@ async function main(): Promise<void> {
     throw new Error('--candidates と --accept は --only <id> と一緒に指定してください')
   }
 
-  const allShots = GUIDE.sections
-    .flatMap((section) => section.steps)
-    .flatMap((step) => (step.shot ? [step.shot] : []))
+  const allShots = allGuideShots()
   const shots = allShots.filter((shot) => values.only === undefined || shot.id === values.only)
 
   if (shots.length === 0) {

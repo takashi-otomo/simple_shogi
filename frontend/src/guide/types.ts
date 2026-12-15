@@ -65,6 +65,11 @@ export interface GuideHighlight {
   caption: string
   /** 手動調整（任意） */
   adjust?: GuideAnnotationAdjust
+  /**
+   * 対象の名前（アクセシブル名）に含まれるはずの文字（任意）。撮影時の検査で、
+   * 対象が意図した要素かを確かめる（例: マスを指すときの駒の名前 '歩'）
+   */
+  expect?: string
 }
 
 /** 撮影前に行う操作 */
