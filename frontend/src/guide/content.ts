@@ -2,15 +2,21 @@
  * 遊び方ガイドの内容。アプリ内ダイアログ・Markdown・撮影はすべてこの定義を使う。
  * 画面の文言を変えたら、ここも合わせて直す。
  */
-import type { Guide, GuideHighlight, GuideTarget } from './types'
+import type { Guide, GuideAnnotationAdjust, GuideHighlight, GuideTarget } from './types'
 
 const button = (name: string): GuideTarget => ({ role: 'button', name, exact: true })
 const region = (name: string): GuideTarget => ({ role: 'region', name, exact: true })
 const css = (selector: string): GuideTarget => ({ css: selector })
 
 /** 指定順に 1 から番号を振る */
-const marks = (...items: [GuideTarget, string][]): GuideHighlight[] =>
-  items.map(([target, caption], index) => ({ target, label: index + 1, caption }))
+/** 注釈を作る。3 つ目に手動調整（adjust）を書ける。自動の配置で直しきれないときだけ使う */
+const marks = (...items: [GuideTarget, string, GuideAnnotationAdjust?][]): GuideHighlight[] =>
+  items.map(([target, caption, adjust], index) => ({
+    target,
+    label: index + 1,
+    caption,
+    ...(adjust ? { adjust } : {})
+  }))
 
 export const GUIDE: Guide = {
   title: 'シンプル将棋の遊び方',

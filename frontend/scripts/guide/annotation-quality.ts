@@ -22,6 +22,7 @@ export type AnnotationWarning =
   | { kind: 'outside'; label: number; message: string }
   | { kind: 'badge-covers-text'; label: number; text: string; message: string }
   | { kind: 'frame-covers-text'; label: number; text: string; message: string }
+  | { kind: 'adjust-stale' | 'adjust-unneeded'; label: number; message: string }
 
 /** 赤枠の線の太さ（枠の内側に描く） */
 const BORDER = 3

@@ -29,12 +29,42 @@ export type GuideTarget =
   | { css: string }
 
 /** スクリーンショットに付ける赤枠と番号 */
+/** 丸数字の置き場所。枠の四隅と各辺の中央（自動ではこの順に試す） */
+export const GUIDE_BADGE_POSITIONS = [
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+  'top',
+  'bottom',
+  'left',
+  'right'
+] as const
+export type GuideBadgePosition = (typeof GUIDE_BADGE_POSITIONS)[number]
+
+/** 赤枠の余白の下限と上限（px）。負の値は、枠を要素の内側へ下げることを表す */
+export const GUIDE_PAD_MIN = -5
+export const GUIDE_PAD_MAX = 24
+
+/**
+ * 注釈の手動調整。自動の配置で直しきれないときだけ書く。
+ * 座標ではなく、対象の要素からの相対の指定なので、画面の配置が変わっても同じ意味で当てはまる
+ */
+export interface GuideAnnotationAdjust {
+  /** 丸数字の置き場所 */
+  badge?: GuideBadgePosition
+  /** 赤枠の余白（px）。書いた辺だけ上書きし、書かない辺は自動のまま */
+  pad?: Partial<Record<'top' | 'right' | 'bottom' | 'left', number>>
+}
+
 export interface GuideHighlight {
   target: GuideTarget
   /** 丸数字の番号（1 から） */
   label: number
   /** 番号の説明（アプリ内ガイドと Markdown の凡例に出す） */
   caption: string
+  /** 手動調整（任意） */
+  adjust?: GuideAnnotationAdjust
 }
 
 /** 撮影前に行う操作 */
