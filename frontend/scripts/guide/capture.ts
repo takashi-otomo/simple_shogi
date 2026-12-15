@@ -9,6 +9,7 @@
  * アプリは dev サーバーか、VITE_GUIDE_SCENARIOS=true でビルドしたものを使う。
  */
 import { access, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
@@ -16,6 +17,7 @@ import { format, resolveConfig } from 'prettier'
 import { allGuideShots } from '../../src/guide/shots'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
 import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
+import { mapWithConcurrency, resolveConcurrency } from './concurrency'
 import type { AdjustLock, AdjustRecord } from './annotation-adjust'
 import { runChecks, type CheckContext, type Finding } from './checks'
 import {
@@ -203,8 +205,16 @@ async function main(): Promise<void> {
     options: {
       only: { type: 'string' },
       candidates: { type: 'boolean', default: false },
-      accept: { type: 'boolean', default: false }
+      accept: { type: 'boolean', default: false },
+      concurrency: { type: 'string' }
     }
+  })
+  // 同時に撮る枚数。画像は 1 枚ごとに別の閲覧状態で撮るので、並列でも互いに干渉しない
+  const concurrency = resolveConcurrency({
+    cli: values.concurrency,
+    env: process.env.GUIDE_CONCURRENCY,
+    envName: 'GUIDE_CONCURRENCY',
+    fallback: Math.min(4, availableParallelism())
   })
   if ((values.candidates || values.accept) && values.only === undefined) {
     throw new Error('--candidates と --accept は --only <id> と一緒に指定してください')
@@ -230,7 +240,7 @@ async function main(): Promise<void> {
   const startedAt = Date.now()
   const browser = await chromium.launch()
   try {
-    for (const shot of shots) {
+    await mapWithConcurrency(shots, concurrency, async (shot) => {
       try {
         const { result, findings, lock } = await captureAndKeepIfSame(
           browser,
@@ -259,12 +269,17 @@ async function main(): Promise<void> {
         if (previousLock[shot.id]) nextLock[shot.id] = previousLock[shot.id]
         console.error(`失敗 ${shot.id}:`, error instanceof Error ? error.message : error)
       }
-    }
+    })
   } finally {
     await browser.close()
   }
+  // 並列のため終わった順に積まれるので、画像の順に並べ直す
+  const order = new Map(shots.map((shot, index) => [shot.id, index]))
+  failed.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
 
-  console.log(`撮影: ${shots.length - failed.length}/${shots.length} 枚（出力先 ${OUT_DIR}）`)
+  console.log(
+    `撮影: ${shots.length - failed.length}/${shots.length} 枚（同時 ${concurrency} 枚、出力先 ${OUT_DIR}）`
+  )
   const report = await writeReport(
     results,
     allShots.map((shot) => shot.id)
