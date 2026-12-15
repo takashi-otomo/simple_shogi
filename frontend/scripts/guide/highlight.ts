@@ -10,6 +10,7 @@ import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Locator, Page } from 'playwright'
 import { adjustUnneeded, reconcileAdjust, type AdjustRecord } from './annotation-adjust'
+import type { CheckContext, TargetMeasure, TextBox } from './checks'
 import {
   badgeCandidates,
   layoutAnnotations,
@@ -17,7 +18,6 @@ import {
   type AnnotationItem
 } from './annotation-layout'
 import type { GuideAnnotationAdjust, GuideBadgePosition } from '../../src/guide/types'
-import { checkAnnotationQuality, type AnnotationWarning, type TextBox } from './annotation-quality'
 
 export interface Highlight {
   locator: Locator
@@ -25,6 +25,8 @@ export interface Highlight {
   label: number
   /** 手動調整（内容定義の adjust） */
   adjust?: GuideAnnotationAdjust
+  /** 対象の名前に含まれるはずの文字（内容定義の expect）。層 2 の検査に使う */
+  expect?: string
 }
 
 export interface AnnotationOptions {
@@ -39,7 +41,8 @@ export interface AnnotationOptions {
 }
 
 export interface AnnotationResult {
-  warnings: AnnotationWarning[]
+  /** 検査に渡す測定値（層 4 の変化は撮影の後に足す） */
+  context: Omit<CheckContext, 'change'>
   /** 調整の記録（調整のある注釈だけ。番号 → 記録） */
   lock: Record<string, AdjustRecord>
 }
@@ -126,7 +129,74 @@ export async function visibleTexts(page: Page): Promise<TextBox[]> {
   })
 }
 
-/** 注釈を重ねて撮影し、注釈の見た目の警告（撮影は止めない）を返す */
+/**
+ * 注釈の対象を測る（層 2・3 の検査の入力）。注釈を描く前に呼ぶ。
+ * アクセシブル名、見えている範囲の中心にある要素が対象の中か、大きさ、文字色と背景色を返す
+ */
+export async function measureTarget(
+  locator: Locator,
+  item: { x: number; y: number; width: number; height: number; label: number },
+  expectText?: string
+): Promise<TargetMeasure> {
+  // ページの中では名前付きの関数を作らない（tsx が足す __name がページにないため）
+  const measured = await locator.evaluate(
+    (element, center) => {
+      let name = element.getAttribute('aria-label') ?? ''
+      if (!name) {
+        const ids = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+        name = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
+      }
+      if (!name) name = element.getAttribute('alt') ?? ''
+      if (!name) name = element.getAttribute('title') ?? ''
+      if (!name) name = (element as HTMLElement).innerText ?? element.textContent ?? ''
+      name = name.replace(/\s+/g, ' ').trim()
+
+      const hit = document.elementFromPoint(center.x, center.y)
+      const inside = hit !== null && element.contains(hit)
+      let coveredBy = ''
+      if (!inside) {
+        if (hit === null) {
+          coveredBy = '画面の外'
+        } else {
+          const label =
+            hit.getAttribute('aria-label') ?? (hit.textContent ?? '').trim().slice(0, 20)
+          const role = hit.getAttribute('role') ?? hit.tagName.toLowerCase()
+          coveredBy = label ? `${role}「${label}」` : role
+        }
+      }
+
+      let background = 'rgba(0, 0, 0, 0)'
+      for (let node: Element | null = element; node; node = node.parentElement) {
+        const color = getComputedStyle(node).backgroundColor
+        if (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') {
+          background = color
+          break
+        }
+      }
+      return {
+        name,
+        inside,
+        coveredBy,
+        textColor: getComputedStyle(element).color,
+        background
+      }
+    },
+    { x: item.x + item.width / 2, y: item.y + item.height / 2 }
+  )
+  return {
+    label: item.label,
+    name: measured.name,
+    ...(expectText === undefined ? {} : { expect: expectText }),
+    centerInside: measured.inside,
+    ...(measured.inside ? {} : { coveredBy: measured.coveredBy }),
+    width: item.width,
+    height: item.height,
+    textColor: measured.textColor,
+    backgroundColor: measured.background
+  }
+}
+
+/** 注釈を重ねて撮影し、検査に渡す測定値を返す（検査は撮影の後に runChecks で行う） */
 export async function captureWithAnnotations(
   page: Page,
   highlights: Highlight[],
@@ -138,13 +208,16 @@ export async function captureWithAnnotations(
   await waitForRender(page)
 
   const items: AnnotationItem[] = []
-  for (const { locator, label, adjust } of highlights) {
+  const targets: TargetMeasure[] = []
+  for (const { locator, label, adjust, expect } of highlights) {
     await locator.waitFor({ state: 'visible' })
     const box = await visibleBox(locator)
     if (!box) {
       throw new Error(`番号 ${label} の対象要素が画面に見えていません`)
     }
-    items.push({ ...box, label, adjust })
+    const item = { ...box, label, adjust }
+    items.push(item)
+    targets.push(await measureTarget(locator, item, expect))
   }
 
   // 隣の注釈と重ならないよう、枠の余白と丸数字の角を決める（置けなければここで例外になり撮影を止める）
@@ -156,8 +229,8 @@ export async function captureWithAnnotations(
   const texts = await visibleTexts(page)
   const layout = layoutAnnotations(items, viewport, texts)
   const { frames, badges } = layout
-  const warnings = checkAnnotationQuality(layout, viewport, texts)
   // 手動調整の記録と見直しの知らせ（1 回だけ判定する。撮り直しはしない）
+  const adjustResult: CheckContext['adjust'] = { stale: [], unneeded: [] }
   const lock: Record<string, AdjustRecord> = {}
   items.forEach((item, index) => {
     if (!item.adjust) return
@@ -171,14 +244,8 @@ export async function captureWithAnnotations(
       options.accept
     )
     lock[key] = record
-    if (warning) warnings.push({ kind: 'adjust-stale', label: item.label, message: warning })
-    if (adjustUnneeded(items, viewport, texts, index)) {
-      warnings.push({
-        kind: 'adjust-unneeded',
-        label: item.label,
-        message: `番号 ${item.label} の adjust は不要です（自動の配置と同じ結果になります）。消してください`
-      })
-    }
+    if (warning) adjustResult.stale.push({ label: item.label, message: warning })
+    if (adjustUnneeded(items, viewport, texts, index)) adjustResult.unneeded.push(item.label)
   })
 
   try {
@@ -267,7 +334,18 @@ export async function captureWithAnnotations(
     if (options.candidatesPath) {
       await writeCandidates(page, layout, items, viewport, texts, options.candidatesPath)
     }
-    return { warnings, lock }
+    return {
+      context: {
+        shotId: options.shotId,
+        viewport,
+        items,
+        layout,
+        texts,
+        targets,
+        adjust: adjustResult
+      },
+      lock
+    }
   } finally {
     await page.evaluate((overlayId) => document.getElementById(overlayId)?.remove(), OVERLAY_ID)
   }

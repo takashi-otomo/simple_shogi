@@ -5,6 +5,8 @@
  * 使い方: npm run guide:summary -- --base <PR の向き先の報告> --base-name <ブランチ名> --changed <撮り直した画像の一覧>
  *   --base: PR の向き先の annotation-report.json（なければ比べない）
  *   --changed: 撮り直した画像のパスを 1 行に 1 つ書いたファイル（git diff --name-only の出力）
+ *   --image-base: 画像の置き場所の URL（<URL>/<id>.png をサムネイルにする。なければ id だけ）
+ *   --seed: 警告のない画像から抜き出すときの種（同じ種なら同じ画像。ワークフローではコミットの SHA）
  */
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -29,7 +31,9 @@ async function main(): Promise<void> {
     options: {
       base: { type: 'string' },
       'base-name': { type: 'string', default: 'main' },
-      changed: { type: 'string' }
+      changed: { type: 'string' },
+      'image-base': { type: 'string' },
+      seed: { type: 'string', default: '' }
     }
   })
   const report = normalizeReport(parseJson(await readText(REPORT_PATH)))
@@ -39,7 +43,14 @@ async function main(): Promise<void> {
     .map((line) => line.trim())
     .filter(Boolean)
   process.stdout.write(
-    buildSummary({ report, baseReport, baseName: values['base-name'], changedImages })
+    buildSummary({
+      report,
+      baseReport,
+      baseName: values['base-name'],
+      changedImages,
+      imageBase: values['image-base'],
+      seed: values.seed
+    })
   )
 }
 

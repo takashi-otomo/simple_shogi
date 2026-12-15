@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from './content'
+import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
 import { formatTimestamp } from './markdown'
 import type { GuideVideoTimeline } from './types'
@@ -27,7 +28,10 @@ describe('GuideDialog', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const dialog = screen.getByRole('dialog', { name: '遊び方' })
     const links = within(screen.getByRole('navigation', { name: '目次' })).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(GUIDE.sections.map((s) => s.title))
+    expect(links.map((link) => link.textContent)).toEqual([
+      ...GUIDE.sections.map((s) => s.title),
+      '戦法'
+    ])
     for (const [i, section] of GUIDE.sections.entries()) {
       const heading = within(dialog).getByRole('heading', { level: 3, name: section.title })
       expect(links[i]).toHaveAttribute('href', `#${heading.closest('section')!.id}`)
@@ -73,7 +77,7 @@ describe('GuideDialog', () => {
       Object.defineProperty(body, 'clientHeight', { configurable: true, value: 600 })
       body.scrollTop = 4400
       fireEvent.scroll(body)
-      expect(current()).toEqual([GUIDE.sections[GUIDE.sections.length - 1].title])
+      expect(current()).toEqual(['戦法'])
     })
 
     it('目次の項目を押すと、すぐにその項目が選ばれる', async () => {
@@ -197,5 +201,53 @@ describe('GuideDialog', () => {
     await userEvent.setup().keyboard('{Escape}')
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(behind).not.toHaveBeenCalled()
+  })
+
+  describe('戦法の章', () => {
+    const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+
+    it('戦法の一覧が出て、選ぶまでは場面の画像を読み込まない', () => {
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const section = screen.getByRole('heading', { level: 3, name: '戦法' }).closest('section')!
+      expect(
+        within(section).getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+      ).toHaveAttribute('aria-pressed', 'false')
+      expect(section.querySelectorAll('img')).toHaveLength(0)
+    })
+
+    it('戦法を選ぶと、その戦法の場面だけを描く', async () => {
+      const user = userEvent.setup()
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const section = screen.getByRole('heading', { level: 3, name: '戦法' }).closest('section')!
+      await user.click(
+        within(section).getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+      )
+
+      expect(
+        within(section).getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+      ).toHaveAttribute('aria-pressed', 'true')
+      const images = within(section).getAllByRole('img')
+      expect(images.map((img) => img.getAttribute('src'))).toEqual(
+        bougin.scenes.map((scene) => `/guide/images/${scene.id}.png`)
+      )
+      expect(
+        within(section)
+          .getAllByRole('heading', { level: 4 })
+          .map((h) => h.textContent)
+      ).toEqual(bougin.scenes.map((scene) => scene.title))
+      for (const scene of bougin.scenes) {
+        expect(within(section).getByAltText(scene.alt)).toBeInTheDocument()
+      }
+    })
+
+    it('目次の「戦法」を押すと選ばれる', async () => {
+      const user = userEvent.setup()
+      render(<GuideDialog open onClose={vi.fn()} />)
+      const link = within(screen.getByRole('navigation', { name: '目次' })).getByRole('link', {
+        name: '戦法'
+      })
+      await user.click(link)
+      expect(link).toHaveAttribute('aria-current', 'location')
+    })
   })
 })

@@ -1,4 +1,11 @@
-import { voiceCredit, type Guide, GuideStep, GuideVideo, GuideVideoTimeline } from './types'
+import {
+  voiceCredit,
+  type Guide,
+  type GuideStep,
+  type GuideTactic,
+  type GuideVideo,
+  type GuideVideoTimeline
+} from './types'
 import timelineJson from './videoTimeline.json'
 
 /** 録画したときのチャプターの時刻（動画の id ごと） */
@@ -48,6 +55,28 @@ function videoBlocks(
   ]
 }
 
+const TACTICS_ID = 'tactics'
+const TACTICS_TITLE = '戦法'
+
+/** README（docs/manual）から見た、戦法の Markdown の場所 */
+export const tacticFile = (tactic: GuideTactic): string => `tactics/${tactic.id}.md`
+
+/** 戦法 1 つを Markdown にする（docs/manual/tactics/<id>.md）。画像は imageBase/<場面の id>.png */
+export function renderTacticMarkdown(tactic: GuideTactic, imageBase: string): string {
+  const blocks = [
+    `# ${tactic.title}`,
+    tactic.summary,
+    '[遊び方に戻る](../README.md)',
+    ...tactic.scenes.flatMap((scene) => [
+      `### ${scene.title}`,
+      ...scene.body,
+      `![${scene.alt}](${imageBase}/${scene.id}.png)`,
+      scene.highlights.map((h) => `- ${circledNumber(h.label)} ${h.caption}`).join('\n')
+    ])
+  ]
+  return `${blocks.join('\n\n')}\n`
+}
+
 /**
  * ガイドを Markdown にする。画像は imageBase/<shot の id>.png、
  * 動画は videoBase/<動画の id>.mp4 を参照する
@@ -56,13 +85,17 @@ export function renderGuideMarkdown(
   guide: Guide,
   imageBase: string,
   videoBase: string,
-  timeline: Record<string, GuideVideoTimeline> = VIDEO_TIMELINE
+  timeline: Record<string, GuideVideoTimeline> = VIDEO_TIMELINE,
+  tactics: GuideTactic[] = []
 ): string {
   const blocks = [
     `# ${guide.title}`,
     guide.intro,
     '## 目次',
-    guide.sections.map((s) => `- [${s.title}](#${s.id})`).join('\n'),
+    [
+      ...guide.sections.map((s) => `- [${s.title}](#${s.id})`),
+      ...(tactics.length > 0 ? [`- [${TACTICS_TITLE}](#${TACTICS_ID})`] : [])
+    ].join('\n'),
     ...guide.sections.flatMap((section) => [
       // 見出しから作られるアンカーは表示先によって違うため、id を明示する
       `<a id="${section.id}"></a>`,
@@ -71,6 +104,13 @@ export function renderGuideMarkdown(
       ...(section.video ? videoBlocks(section.video, imageBase, videoBase, timeline) : []),
       ...section.steps.flatMap((step) => stepBlocks(step, imageBase))
     ]),
+    ...(tactics.length > 0
+      ? [
+          `<a id="${TACTICS_ID}"></a>`,
+          `## ${TACTICS_TITLE}`,
+          tactics.map((t) => `- [${t.title}](${tacticFile(t)}): ${t.summary}`).join('\n')
+        ]
+      : []),
     `音声: ${voiceCredit(guide.voice)}`
   ]
   return `${blocks.join('\n\n')}\n`

@@ -1,19 +1,94 @@
 {
-  "start-dialog": { "definition": "b62a5e81e0cf", "warnings": [] },
-  "start-header": { "definition": "b79a22d24f36", "warnings": [] },
-  "move-select": { "definition": "b97fa17904ff", "warnings": [] },
-  "move-done": { "definition": "18b9338a8879", "warnings": [] },
-  "drop-select": { "definition": "452770cc802a", "warnings": [] },
-  "promotion-dialog": { "definition": "c2a0537ed467", "warnings": [] },
-  "promotion-forced": { "definition": "7424dc7cd451", "warnings": [] },
-  "check-warning": { "definition": "e9d0d326e196", "warnings": [] },
-  "checkmate-result": { "definition": "749a666cf71a", "warnings": [] },
-  "checkmate-board": { "definition": "0fef83ac8958", "warnings": [] },
-  "undo-done": { "definition": "698f4952c7e0", "warnings": [] },
-  "resign-buttons": { "definition": "5767f7e32b61", "warnings": [] },
-  "resign-confirm": { "definition": "a63e4db2a7b7", "warnings": [] },
-  "reset-confirm": { "definition": "947ee5043475", "warnings": [] },
-  "repetition-result": { "definition": "c9d6b073e4e6", "warnings": [] },
-  "history-list": { "definition": "abaa97d7d460", "warnings": [] },
-  "history-delete": { "definition": "dad7c50b266c", "warnings": [] }
+  "start-dialog": { "definition": "b62a5e81e0cf", "findings": [], "priority": 0 },
+  "start-header": { "definition": "b79a22d24f36", "findings": [], "priority": 0 },
+  "move-select": { "definition": "b97fa17904ff", "findings": [], "priority": 0 },
+  "move-done": { "definition": "18b9338a8879", "findings": [], "priority": 0 },
+  "drop-select": { "definition": "452770cc802a", "findings": [], "priority": 0 },
+  "promotion-dialog": { "definition": "c2a0537ed467", "findings": [], "priority": 0 },
+  "promotion-forced": { "definition": "7424dc7cd451", "findings": [], "priority": 0 },
+  "check-warning": {
+    "definition": "e9d0d326e196",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 1,
+        "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      },
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 2,
+        "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 6
+  },
+  "checkmate-result": { "definition": "749a666cf71a", "findings": [], "priority": 0 },
+  "checkmate-board": {
+    "definition": "0fef83ac8958",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 1,
+        "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 3
+  },
+  "undo-done": { "definition": "698f4952c7e0", "findings": [], "priority": 0 },
+  "resign-buttons": {
+    "definition": "5767f7e32b61",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 2,
+        "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 3
+  },
+  "resign-confirm": {
+    "definition": "a63e4db2a7b7",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 1,
+        "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 3
+  },
+  "reset-confirm": {
+    "definition": "947ee5043475",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 1,
+        "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 3
+  },
+  "repetition-result": { "definition": "c9d6b073e4e6", "findings": [], "priority": 0 },
+  "history-list": { "definition": "abaa97d7d460", "findings": [], "priority": 0 },
+  "history-delete": {
+    "definition": "dad7c50b266c",
+    "findings": [
+      {
+        "check": "low-contrast",
+        "level": "recommend",
+        "label": 2,
+        "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
+      }
+    ],
+    "priority": 3
+  },
+  "bougin-01": { "definition": "bba8821a5460", "findings": [], "priority": 0 },
+  "bougin-02": { "definition": "9090daff9a5e", "findings": [], "priority": 0 },
+  "bougin-03": { "definition": "4c652bdc2b85", "findings": [], "priority": 0 }
 }

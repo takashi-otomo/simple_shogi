@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
-import { formatTimestamp, renderGuideMarkdown } from './markdown'
+import { formatTimestamp, renderGuideMarkdown, renderTacticMarkdown } from './markdown'
+import { GUIDE_TACTICS } from './tactics/content'
 import type { Guide, GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
@@ -131,5 +132,36 @@ describe('formatTimestamp', () => {
     [65, '1:05']
   ])('%s 秒 → %s（秒は切り捨て）', (seconds, expected) => {
     expect(formatTimestamp(seconds)).toBe(expected)
+  })
+})
+
+describe('戦法の Markdown', () => {
+  const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+
+  it('戦法ごとに、題・説明・各場面の本文と画像と凡例を出す', () => {
+    const scene = bougin.scenes[2]
+    const markdown = renderTacticMarkdown(bougin, '../img')
+    expect(markdown.startsWith(`# ${bougin.title}\n\n${bougin.summary}\n\n`)).toBe(true)
+    expect(markdown).toContain('[遊び方に戻る](../README.md)')
+    expect(markdown).toContain(
+      `### ${scene.title}\n\n${scene.body[0]}\n\n![${scene.alt}](../img/${scene.id}.png)`
+    )
+    expect(markdown).toContain(
+      `- ① ${scene.highlights[0].caption}\n- ② ${scene.highlights[1].caption}`
+    )
+    for (const s of bougin.scenes) expect(markdown).toContain(`(../img/${s.id}.png)`)
+    expect(markdown.endsWith('\n')).toBe(true)
+  })
+
+  it('README に戦法の章を足し、各戦法の Markdown へリンクする（クレジットは末尾のまま）', () => {
+    const markdown = renderGuideMarkdown(guide, 'images', 'videos', timeline, GUIDE_TACTICS)
+    expect(markdown).toContain('- [戦法](#tactics)')
+    expect(markdown).toContain('<a id="tactics"></a>\n\n## 戦法')
+    expect(markdown).toContain(`- [${bougin.title}](tactics/bougin.md): ${bougin.summary}`)
+    expect(markdown.endsWith('\n\n音声: VOICEVOX:冥鳴ひまり\n')).toBe(true)
+  })
+
+  it('戦法を渡さなければ、戦法の章は出ない', () => {
+    expect(renderGuideMarkdown(guide, 'images', 'videos', timeline)).not.toContain('tactics')
   })
 })

@@ -2,11 +2,14 @@ import { Button } from '../components/Button'
 import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { GUIDE_TACTICS } from './tactics/content'
 import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
 import {
   GUIDE_IMAGE_URL_BASE,
   GUIDE_VIDEO_URL_BASE,
   type GuideShot,
+  type GuideTactic,
+  type GuideHighlight,
   voiceCredit,
   type GuideVideo
 } from './types'
@@ -19,7 +22,11 @@ export interface GuideDialogProps {
 
 const sectionId = (id: string) => `guide-${id}`
 
-function Shot({ shot }: { shot: GuideShot }) {
+function Shot({
+  shot
+}: {
+  shot: { id: string; alt: string; highlights: GuideHighlight[] } | GuideShot
+}) {
   return (
     <figure className="guide__figure">
       <img
@@ -90,6 +97,42 @@ function Video({ video }: { video: GuideVideo }) {
   )
 }
 
+const TACTICS_SECTION = { id: 'tactics', title: '戦法' } as const
+
+/** 戦法の章。一覧から 1 つ選ぶと、その戦法の場面だけを描く（選んでいない戦法の画像は読み込まない） */
+function Tactics({ tactics }: { tactics: GuideTactic[] }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const selected = tactics.find((t) => t.id === selectedId)
+  return (
+    <>
+      <ul className="guide__tactics" aria-label="戦法の一覧">
+        {tactics.map((tactic) => (
+          <li key={tactic.id}>
+            <button
+              type="button"
+              className="guide__tactic"
+              aria-pressed={tactic.id === selectedId}
+              onClick={() => setSelectedId(tactic.id)}
+            >
+              <strong>{tactic.title}</strong>
+              <span>{tactic.summary}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {selected?.scenes.map((scene) => (
+        <div key={scene.id} className="guide__step">
+          <h4>{scene.title}</h4>
+          {scene.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <Shot shot={scene} />
+        </div>
+      ))}
+    </>
+  )
+}
+
 /** セクションの上端が、本文の上端からこの距離（px）以内に入ったら「今見ているセクション」とする */
 const ACTIVE_SECTION_OFFSET_PX = 24
 
@@ -148,7 +191,7 @@ export function GuideDialog({ open, onClose }: GuideDialogProps) {
   return <GuideDialogContent onClose={onClose} />
 }
 
-const SECTION_IDS = GUIDE.sections.map((section) => sectionId(section.id))
+const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectionId(section.id))
 
 function GuideDialogContent({ onClose }: { onClose: () => void }) {
   const body = useRef<HTMLDivElement>(null)
@@ -174,7 +217,7 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
             <ul>
-              {GUIDE.sections.map((section) => (
+              {[...GUIDE.sections, TACTICS_SECTION].map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${sectionId(section.id)}`}
@@ -205,6 +248,10 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                 ))}
               </section>
             ))}
+            <section id={sectionId(TACTICS_SECTION.id)} className="guide__section">
+              <h3 className="guide__section-title">{TACTICS_SECTION.title}</h3>
+              <Tactics tactics={GUIDE_TACTICS} />
+            </section>
             <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
           </div>
         </div>

@@ -12,7 +12,8 @@ import type {
   Player,
   Square
 } from '../domain/types'
-import type { ScenarioName } from './types'
+import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
+import type { GuideScenario, ScenarioName } from './types'
 
 /** 符号の筋と段（例: '76' = ７六）をマスにする */
 function square(code: string): Square {
@@ -143,4 +144,27 @@ export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: G
   // 同じ手順を 3 回繰り返すと、開始局面が 4 回現れる
   repetition: () => scene(after(...ROOK_SHUFFLE, ...ROOK_SHUFFLE, ...ROOK_SHUFFLE)),
   history: () => ({ game: started(), history: historyRecords() })
+}
+
+/** 戦法の指し手の列の先頭 ply 手を指した局面。手数が範囲外・指せない手があればエラー */
+export function tacticGame(moves: readonly string[], ply: number): GameState {
+  if (!Number.isInteger(ply) || ply < 1 || ply > moves.length) {
+    throw new Error(`手数が範囲外です: ${ply}（1〜${moves.length}）`)
+  }
+  return moves.slice(0, ply).reduce(play, started())
+}
+
+/** 'tactic:<id>:<ply>' を分ける。戦法の名前でなければ null（手数の範囲は見ない） */
+export function parseTacticScenario(name: string): { id: TacticId; ply: number } | null {
+  const match = /^tactic:([a-z-]+):(\d+)$/.exec(name)
+  if (!match || !Object.hasOwn(TACTIC_MOVES, match[1])) return null
+  return { id: match[1] as TacticId, ply: Number(match[2]) }
+}
+
+/** シナリオの名前から、撮影・表示する画面の状態を作る */
+export function buildScenario(name: GuideScenario): { game: GameState; history: GameRecord[] } {
+  const tactic = parseTacticScenario(name)
+  if (tactic) return scene(tacticGame(TACTIC_MOVES[tactic.id], tactic.ply))
+  if (!Object.hasOwn(SCENARIOS, name)) throw new Error(`不明なシナリオです: ${name}`)
+  return SCENARIOS[name as ScenarioName]()
 }

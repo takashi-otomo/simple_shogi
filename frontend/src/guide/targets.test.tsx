@@ -4,12 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { App } from '../App'
 import { HISTORY_STORAGE_KEY } from '../domain/history'
 import { GUIDE } from './content'
-import { SCENARIOS } from './scenarios'
+import { allGuideShots } from './shots'
+import { buildScenario } from './scenarios'
 import type { GuideTarget } from './types'
 
-const shots = GUIDE.sections
-  .flatMap((section) => section.steps)
-  .flatMap((step) => (step.shot ? [step.shot] : []))
+const shots = allGuideShots()
 
 /** 撮影スクリプトと同じ指定で、画面の要素を探す */
 function find(target: GuideTarget): Element[] {
@@ -23,7 +22,7 @@ describe('ガイドの操作対象と注釈対象', () => {
     '%s: どの対象も画面上の 1 つの要素に定まる',
     async (_, shot) => {
       const user = userEvent.setup()
-      const { game, history } = SCENARIOS[shot.scenario]()
+      const { game, history } = buildScenario(shot.scenario)
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
       render(<App initialGame={game} />)
 
@@ -48,7 +47,7 @@ const videos = GUIDE.sections.flatMap((section) => (section.video ? [section.vid
 /** 動画の操作をすべて実行する。各操作の対象がその時点で 1 つに定まることも確かめる */
 async function playVideo(video: (typeof videos)[number]) {
   const user = userEvent.setup()
-  const { game, history } = SCENARIOS[video.scenario]()
+  const { game, history } = buildScenario(video.scenario)
   localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
   render(<App initialGame={game} />)
 

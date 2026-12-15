@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pieceAt } from '../domain/board'
-import { SCENARIOS } from './scenarios'
+import { buildScenario, parseTacticScenario, SCENARIOS, tacticGame } from './scenarios'
+import { TACTIC_MOVES } from './tactics/sequences'
 
 const game = (name: keyof typeof SCENARIOS) => SCENARIOS[name]().game
 const notations = (name: keyof typeof SCENARIOS) => game(name).kifu.map((k) => k.notation)
@@ -95,6 +96,49 @@ describe('SCENARIOS', () => {
   it('history 以外は対局履歴が空', () => {
     for (const [name, create] of Object.entries(SCENARIOS)) {
       if (name !== 'history') expect(create().history).toEqual([])
+    }
+  })
+})
+
+describe('戦法の局面（tactic:<id>:<ply>）', () => {
+  it('棒銀の 7 手目まで指した局面で、２七に先手の銀がいる', () => {
+    const { game, history } = buildScenario('tactic:bougin:7')
+    expect(game.kifu).toHaveLength(7)
+    expect(game).toMatchObject({ status: 'playing', selection: null })
+    expect(pieceAt(game.position.board, { row: 6, col: 7 })).toMatchObject({
+      type: 'silver',
+      owner: 'sente'
+    })
+    expect(history).toEqual([])
+  })
+
+  it('手数が少なければ、そこまでの局面になる（後手番もある）', () => {
+    const { game } = buildScenario('tactic:bougin:3')
+    expect(game.kifu.map((k) => k.notation)).toEqual(['▲２六歩', '△８四歩', '▲２五歩'])
+    expect(game.position.turn).toBe('gote')
+  })
+
+  it('列の長さを超える、0 以下、整数でない手数はエラー', () => {
+    expect(() => buildScenario(`tactic:bougin:${TACTIC_MOVES.bougin.length + 1}`)).toThrow()
+    expect(() => buildScenario('tactic:bougin:0')).toThrow()
+    expect(() => buildScenario('tactic:bougin:1.5')).toThrow()
+    expect(() => buildScenario(`tactic:yagura:${TACTIC_MOVES.yagura.length + 1}`)).toThrow()
+  })
+
+  it('指せない手が列にあればエラー', () => {
+    expect(() => tacticGame(['2726', '2726'], 2)).toThrow('指せない手です')
+  })
+
+  it('parseTacticScenario は戦法の名前だけを受け付ける', () => {
+    expect(parseTacticScenario('tactic:bougin:7')).toEqual({ id: 'bougin', ply: 7 })
+    for (const name of [
+      'tactic:bougin',
+      'tactic:bougin:x',
+      'tactic:nothing:1',
+      'tactic:toString:1',
+      'check'
+    ]) {
+      expect(parseTacticScenario(name)).toBeNull()
     }
   })
 })
