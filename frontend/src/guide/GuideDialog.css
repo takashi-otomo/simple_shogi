@@ -93,13 +93,22 @@
 
 .guide__video {
   margin: 0;
+  /* 動画の要素の高さを、幅（100cqw）から計算するため */
+  container-type: inline-size;
+  /* ブラウザの操作バー（約 60px）を載せる、映像の下の帯の高さ */
+  --guide-video-controls-band: 64px;
 }
 
+/*
+ * 映像（1280×800）は要素の上に寄せ、下に帯を空ける。一時停止中やマウスを乗せている間に出る
+ * 操作バーが帯に乗り、焼き込んだ字幕（盤のすぐ下）にかからない
+ */
 .guide__video-player {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1280 / 800;
+  height: calc((100cqw - 2px) * 800 / 1280 + var(--guide-video-controls-band) + 2px);
+  object-fit: contain;
+  object-position: 50% 0;
   background: #000;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
