@@ -1,61 +1,11 @@
 {
   "start-dialog": { "definition": "b62a5e81e0cf", "findings": [], "priority": 0 },
   "start-header": { "definition": "b79a22d24f36", "findings": [], "priority": 0 },
-  "move-select": {
-    "definition": "b97fa17904ff",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "move-done": {
-    "definition": "18b9338a8879",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "drop-select": {
-    "definition": "452770cc802a",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.8% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "promotion-dialog": {
-    "definition": "c2a0537ed467",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "promotion-forced": {
-    "definition": "7424dc7cd451",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
+  "move-select": { "definition": "b97fa17904ff", "findings": [], "priority": 0 },
+  "move-done": { "definition": "18b9338a8879", "findings": [], "priority": 0 },
+  "drop-select": { "definition": "452770cc802a", "findings": [], "priority": 0 },
+  "promotion-dialog": { "definition": "c2a0537ed467", "findings": [], "priority": 0 },
+  "promotion-forced": { "definition": "7424dc7cd451", "findings": [], "priority": 0 },
   "check-warning": {
     "definition": "e9d0d326e196",
     "findings": [
@@ -70,14 +20,9 @@
         "level": "recommend",
         "label": 2,
         "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
-      },
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）"
       }
     ],
-    "priority": 10
+    "priority": 6
   },
   "checkmate-result": { "definition": "749a666cf71a", "findings": [], "priority": 0 },
   "checkmate-board": {
@@ -92,17 +37,7 @@
     ],
     "priority": 3
   },
-  "undo-done": {
-    "definition": "698f4952c7e0",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
+  "undo-done": { "definition": "698f4952c7e0", "findings": [], "priority": 0 },
   "resign-buttons": {
     "definition": "5767f7e32b61",
     "findings": [
@@ -111,14 +46,9 @@
         "level": "recommend",
         "label": 2,
         "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
-      },
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
       }
     ],
-    "priority": 7
+    "priority": 3
   },
   "resign-confirm": {
     "definition": "a63e4db2a7b7",
@@ -128,14 +58,9 @@
         "level": "recommend",
         "label": 1,
         "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
-      },
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
       }
     ],
-    "priority": 7
+    "priority": 3
   },
   "reset-confirm": {
     "definition": "947ee5043475",
@@ -145,27 +70,12 @@
         "level": "recommend",
         "label": 1,
         "message": "番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
-      },
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
       }
     ],
-    "priority": 7
+    "priority": 3
   },
   "repetition-result": { "definition": "c9d6b073e4e6", "findings": [], "priority": 0 },
-  "history-list": {
-    "definition": "abaa97d7d460",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
+  "history-list": { "definition": "abaa97d7d460", "findings": [], "priority": 0 },
   "history-delete": {
     "definition": "dad7c50b266c",
     "findings": [
@@ -174,684 +84,130 @@
         "level": "recommend",
         "label": 2,
         "message": "番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません"
-      },
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
       }
     ],
-    "priority": 7
+    "priority": 3
   },
-  "bougin-01": {
-    "definition": "4e976ecf2592",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-02": {
-    "definition": "bba8821a5460",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-03": {
-    "definition": "9090daff9a5e",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-04": {
-    "definition": "3fbdd8e4dfa4",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-05": {
-    "definition": "c545d77d7fc3",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-06": {
-    "definition": "1adcaf1ca33b",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-07": {
-    "definition": "252f49a41dd3",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-08": {
-    "definition": "5a2025417a50",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-09": {
-    "definition": "033b9cace928",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-10": {
-    "definition": "a8e9ae8980b1",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.1% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "bougin-11": {
-    "definition": "0c4b5ecd0856",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-01": {
-    "definition": "db9fc610465f",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-02": {
-    "definition": "9aa553286560",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-03": {
-    "definition": "9ca67f5f97b5",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-04": {
-    "definition": "edbcc394e3de",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-05": {
-    "definition": "e7ae6be4c801",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-06": {
-    "definition": "a55974617d0d",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-07": {
-    "definition": "732f3150eb50",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-08": {
-    "definition": "d154ac3d6b1d",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-09": {
-    "definition": "2035498a1cca",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-10": {
-    "definition": "86c2f96b5c62",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-11": {
-    "definition": "9667660ff7bd",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yagura-12": {
-    "definition": "93b1aeea64e6",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-01": {
-    "definition": "21722cbe3270",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-02": {
-    "definition": "a3a91bdeab2f",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-03": {
-    "definition": "5160add935ec",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.8% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-04": {
-    "definition": "ffc3daa06cf6",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-05": {
-    "definition": "54fab54d3036",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-06": {
-    "definition": "900815343900",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-07": {
-    "definition": "e3c50deb47d6",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-08": {
-    "definition": "b6be4465283d",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-09": {
-    "definition": "81e9430611a1",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-10": {
-    "definition": "5ce4db988344",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-11": {
-    "definition": "3f7ff26bf31d",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "kakugawari-12": {
-    "definition": "27ccfb7dae29",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 4.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-01": {
-    "definition": "724be24c0bda",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-02": {
-    "definition": "455bedb972dc",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-03": {
-    "definition": "bcc2c36481b5",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-04": {
-    "definition": "ed63ccd865e1",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-05": {
-    "definition": "d7961c390688",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-06": {
-    "definition": "b22295f7883a",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-07": {
-    "definition": "76bb0b788454",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-08": {
-    "definition": "a488de009493",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-09": {
-    "definition": "1be3d243eaae",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-10": {
-    "definition": "2be11b210d3c",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-11": {
-    "definition": "6cf70284c43e",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-12": {
-    "definition": "accfd3dc190d",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "aigakari-13": {
-    "definition": "de4389459859",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 4.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-01": {
-    "definition": "c9ff97ae877f",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-02": {
-    "definition": "d99a729243d8",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.6% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-03": {
-    "definition": "8e41e7432d90",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-04": {
-    "definition": "2681023baa28",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-05": {
-    "definition": "78fac1b697f0",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-06": {
-    "definition": "0051c5d93d2a",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-07": {
-    "definition": "809cda5e1f5b",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-08": {
-    "definition": "124aea5b319c",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.7% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-09": {
-    "definition": "9d7e04ed1174",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 2.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-10": {
-    "definition": "b116f33e4f64",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.9% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-11": {
-    "definition": "438b5bb23884",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.1% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-12": {
-    "definition": "8449ebc45df9",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 4.2% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  },
-  "yokofudori-13": {
-    "definition": "e08cd8693221",
-    "findings": [
-      {
-        "check": "changed-without-definition",
-        "level": "recommend",
-        "message": "内容定義は前回と同じですが、画像の 3.0% が変わりました（画面の実装の変更なら想定どおりです）"
-      }
-    ],
-    "priority": 4
-  }
+  "bougin-01": { "definition": "4e976ecf2592", "findings": [], "priority": 0 },
+  "bougin-02": { "definition": "bba8821a5460", "findings": [], "priority": 0 },
+  "bougin-03": { "definition": "9090daff9a5e", "findings": [], "priority": 0 },
+  "bougin-04": { "definition": "3fbdd8e4dfa4", "findings": [], "priority": 0 },
+  "bougin-05": { "definition": "c545d77d7fc3", "findings": [], "priority": 0 },
+  "bougin-06": { "definition": "1adcaf1ca33b", "findings": [], "priority": 0 },
+  "bougin-07": { "definition": "252f49a41dd3", "findings": [], "priority": 0 },
+  "bougin-08": { "definition": "5a2025417a50", "findings": [], "priority": 0 },
+  "bougin-09": { "definition": "033b9cace928", "findings": [], "priority": 0 },
+  "bougin-10": { "definition": "a8e9ae8980b1", "findings": [], "priority": 0 },
+  "bougin-11": { "definition": "0c4b5ecd0856", "findings": [], "priority": 0 },
+  "yagura-01": { "definition": "db9fc610465f", "findings": [], "priority": 0 },
+  "yagura-02": { "definition": "9aa553286560", "findings": [], "priority": 0 },
+  "yagura-03": { "definition": "9ca67f5f97b5", "findings": [], "priority": 0 },
+  "yagura-04": { "definition": "edbcc394e3de", "findings": [], "priority": 0 },
+  "yagura-05": { "definition": "e7ae6be4c801", "findings": [], "priority": 0 },
+  "yagura-06": { "definition": "a55974617d0d", "findings": [], "priority": 0 },
+  "yagura-07": { "definition": "732f3150eb50", "findings": [], "priority": 0 },
+  "yagura-08": { "definition": "d154ac3d6b1d", "findings": [], "priority": 0 },
+  "yagura-09": { "definition": "2035498a1cca", "findings": [], "priority": 0 },
+  "yagura-10": { "definition": "86c2f96b5c62", "findings": [], "priority": 0 },
+  "yagura-11": { "definition": "9667660ff7bd", "findings": [], "priority": 0 },
+  "yagura-12": { "definition": "93b1aeea64e6", "findings": [], "priority": 0 },
+  "kakugawari-01": { "definition": "21722cbe3270", "findings": [], "priority": 0 },
+  "kakugawari-02": { "definition": "a3a91bdeab2f", "findings": [], "priority": 0 },
+  "kakugawari-03": { "definition": "5160add935ec", "findings": [], "priority": 0 },
+  "kakugawari-04": { "definition": "ffc3daa06cf6", "findings": [], "priority": 0 },
+  "kakugawari-05": { "definition": "54fab54d3036", "findings": [], "priority": 0 },
+  "kakugawari-06": { "definition": "900815343900", "findings": [], "priority": 0 },
+  "kakugawari-07": { "definition": "e3c50deb47d6", "findings": [], "priority": 0 },
+  "kakugawari-08": { "definition": "b6be4465283d", "findings": [], "priority": 0 },
+  "kakugawari-09": { "definition": "81e9430611a1", "findings": [], "priority": 0 },
+  "kakugawari-10": { "definition": "5ce4db988344", "findings": [], "priority": 0 },
+  "kakugawari-11": { "definition": "3f7ff26bf31d", "findings": [], "priority": 0 },
+  "kakugawari-12": { "definition": "27ccfb7dae29", "findings": [], "priority": 0 },
+  "aigakari-01": { "definition": "724be24c0bda", "findings": [], "priority": 0 },
+  "aigakari-02": { "definition": "455bedb972dc", "findings": [], "priority": 0 },
+  "aigakari-03": { "definition": "bcc2c36481b5", "findings": [], "priority": 0 },
+  "aigakari-04": { "definition": "ed63ccd865e1", "findings": [], "priority": 0 },
+  "aigakari-05": { "definition": "d7961c390688", "findings": [], "priority": 0 },
+  "aigakari-06": { "definition": "b22295f7883a", "findings": [], "priority": 0 },
+  "aigakari-07": { "definition": "76bb0b788454", "findings": [], "priority": 0 },
+  "aigakari-08": { "definition": "a488de009493", "findings": [], "priority": 0 },
+  "aigakari-09": { "definition": "1be3d243eaae", "findings": [], "priority": 0 },
+  "aigakari-10": { "definition": "2be11b210d3c", "findings": [], "priority": 0 },
+  "aigakari-11": { "definition": "6cf70284c43e", "findings": [], "priority": 0 },
+  "aigakari-12": { "definition": "accfd3dc190d", "findings": [], "priority": 0 },
+  "aigakari-13": { "definition": "de4389459859", "findings": [], "priority": 0 },
+  "yokofudori-01": { "definition": "c9ff97ae877f", "findings": [], "priority": 0 },
+  "yokofudori-02": { "definition": "d99a729243d8", "findings": [], "priority": 0 },
+  "yokofudori-03": { "definition": "8e41e7432d90", "findings": [], "priority": 0 },
+  "yokofudori-04": { "definition": "2681023baa28", "findings": [], "priority": 0 },
+  "yokofudori-05": { "definition": "78fac1b697f0", "findings": [], "priority": 0 },
+  "yokofudori-06": { "definition": "0051c5d93d2a", "findings": [], "priority": 0 },
+  "yokofudori-07": { "definition": "809cda5e1f5b", "findings": [], "priority": 0 },
+  "yokofudori-08": { "definition": "124aea5b319c", "findings": [], "priority": 0 },
+  "yokofudori-09": { "definition": "9d7e04ed1174", "findings": [], "priority": 0 },
+  "yokofudori-10": { "definition": "b116f33e4f64", "findings": [], "priority": 0 },
+  "yokofudori-11": { "definition": "438b5bb23884", "findings": [], "priority": 0 },
+  "yokofudori-12": { "definition": "8449ebc45df9", "findings": [], "priority": 0 },
+  "yokofudori-13": { "definition": "e08cd8693221", "findings": [], "priority": 0 },
+  "shikenbisha-01": { "definition": "c1dd8b43acef", "findings": [], "priority": 0 },
+  "shikenbisha-02": { "definition": "81e9c5b06672", "findings": [], "priority": 0 },
+  "shikenbisha-03": { "definition": "14cdb2a7aa4b", "findings": [], "priority": 0 },
+  "shikenbisha-04": { "definition": "8625e8f754ee", "findings": [], "priority": 0 },
+  "shikenbisha-05": { "definition": "a03adaac9399", "findings": [], "priority": 0 },
+  "shikenbisha-06": { "definition": "5edfa4042e51", "findings": [], "priority": 0 },
+  "shikenbisha-07": { "definition": "56d07484e5e3", "findings": [], "priority": 0 },
+  "shikenbisha-08": { "definition": "010200715701", "findings": [], "priority": 0 },
+  "shikenbisha-09": { "definition": "fed7cbf0e739", "findings": [], "priority": 0 },
+  "shikenbisha-10": { "definition": "e0a7560cd73a", "findings": [], "priority": 0 },
+  "shikenbisha-11": { "definition": "b0baedf1e43a", "findings": [], "priority": 0 },
+  "shikenbisha-12": { "definition": "2425cdf541e7", "findings": [], "priority": 0 },
+  "shikenbisha-13": { "definition": "f7cc40c92fb3", "findings": [], "priority": 0 },
+  "sangenbisha-01": { "definition": "8cd6ee5d8e79", "findings": [], "priority": 0 },
+  "sangenbisha-02": { "definition": "c996f2821c57", "findings": [], "priority": 0 },
+  "sangenbisha-03": { "definition": "9c935642d6ba", "findings": [], "priority": 0 },
+  "sangenbisha-04": { "definition": "d5cb1950dfec", "findings": [], "priority": 0 },
+  "sangenbisha-05": { "definition": "6e6879bf4ae8", "findings": [], "priority": 0 },
+  "sangenbisha-06": { "definition": "19955ba0fb29", "findings": [], "priority": 0 },
+  "sangenbisha-07": { "definition": "843cb04a074b", "findings": [], "priority": 0 },
+  "sangenbisha-08": { "definition": "1b3cc7fcc328", "findings": [], "priority": 0 },
+  "sangenbisha-09": { "definition": "9314d442ebc8", "findings": [], "priority": 0 },
+  "sangenbisha-10": { "definition": "e3ed220ccc3b", "findings": [], "priority": 0 },
+  "sangenbisha-11": { "definition": "14289d03b5ab", "findings": [], "priority": 0 },
+  "sangenbisha-12": { "definition": "0e537575ad71", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-01": { "definition": "bae4f81a9349", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-02": { "definition": "7c5f5d15f1dd", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-03": { "definition": "aab807fcdac9", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-04": { "definition": "ea9737a51d8d", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-05": { "definition": "e516ef497eea", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-06": { "definition": "0a218cc1e679", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-07": { "definition": "0484924c06a0", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-08": { "definition": "63fac6a03387", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-09": { "definition": "a904592a23be", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-10": { "definition": "52dac4f01d01", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-11": { "definition": "3eebaf4d8cba", "findings": [], "priority": 0 },
+  "gokigen-nakabisha-12": { "definition": "92e448dc92e2", "findings": [], "priority": 0 },
+  "mukaibisha-01": { "definition": "2fc0ce3928a2", "findings": [], "priority": 0 },
+  "mukaibisha-02": { "definition": "9984c37a406c", "findings": [], "priority": 0 },
+  "mukaibisha-03": { "definition": "66ca1ebc8959", "findings": [], "priority": 0 },
+  "mukaibisha-04": { "definition": "5303c920c68b", "findings": [], "priority": 0 },
+  "mukaibisha-05": { "definition": "90d4b2ed28e8", "findings": [], "priority": 0 },
+  "mukaibisha-06": { "definition": "125de58eb3dc", "findings": [], "priority": 0 },
+  "mukaibisha-07": { "definition": "5e7995bd0635", "findings": [], "priority": 0 },
+  "mukaibisha-08": { "definition": "d549acffe553", "findings": [], "priority": 0 },
+  "mukaibisha-09": { "definition": "5231298e7ce8", "findings": [], "priority": 0 },
+  "mukaibisha-10": { "definition": "b465b6c47bda", "findings": [], "priority": 0 },
+  "mukaibisha-11": { "definition": "859f5b331fa5", "findings": [], "priority": 0 },
+  "mukaibisha-12": { "definition": "44938cd7767a", "findings": [], "priority": 0 },
+  "ibisha-anaguma-01": { "definition": "5bc6e1dc3842", "findings": [], "priority": 0 },
+  "ibisha-anaguma-02": { "definition": "0df809a9b6b1", "findings": [], "priority": 0 },
+  "ibisha-anaguma-03": { "definition": "f618f5f45e0a", "findings": [], "priority": 0 },
+  "ibisha-anaguma-04": { "definition": "1fe18863ba81", "findings": [], "priority": 0 },
+  "ibisha-anaguma-05": { "definition": "4270123d4357", "findings": [], "priority": 0 },
+  "ibisha-anaguma-06": { "definition": "18542bb485fc", "findings": [], "priority": 0 },
+  "ibisha-anaguma-07": { "definition": "6f29637d4e1c", "findings": [], "priority": 0 },
+  "ibisha-anaguma-08": { "definition": "2ef7102a258c", "findings": [], "priority": 0 },
+  "ibisha-anaguma-09": { "definition": "f385d4db3908", "findings": [], "priority": 0 },
+  "ibisha-anaguma-10": { "definition": "7e7fdfef12b6", "findings": [], "priority": 0 },
+  "ibisha-anaguma-11": { "definition": "863af2e77839", "findings": [], "priority": 0 },
+  "ibisha-anaguma-12": { "definition": "871c0bd946fa", "findings": [], "priority": 0 }
 }

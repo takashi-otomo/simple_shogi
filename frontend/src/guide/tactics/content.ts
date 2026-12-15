@@ -648,5 +648,606 @@ export const GUIDE_TACTICS: GuideTactic[] = [
         alt: '飛車を下げるの局面。３六に先手の飛'
       }
     ]
+  },
+  {
+    id: 'shikenbisha',
+    title: '四間飛車（美濃囲い）',
+    summary: '飛車を６筋に動かして戦う、振り飛車の代表的な戦法です。',
+    scenes: [
+      {
+        id: 'shikenbisha-01',
+        ply: 1,
+        title: '角の道を開く',
+        body: ['７六に歩を突いて、角の道を開きます。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の歩'), '７六の先手の歩'],
+          [cell('８八', '先手の角'), '８八の先手の角']
+        ),
+        alt: '角の道を開くの局面。７六に先手の歩、８八に先手の角'
+      },
+      {
+        id: 'shikenbisha-02',
+        ply: 3,
+        title: '６六に歩を突く',
+        body: ['６六に歩を突いて、角の道を止めます。飛車を振る前の準備です。'],
+        highlights: tacticMarks([cell('６六', '先手の歩'), '６六の先手の歩']),
+        alt: '６六に歩を突くの局面。６六に先手の歩'
+      },
+      {
+        id: 'shikenbisha-03',
+        ply: 5,
+        title: '飛車を６八に振る',
+        body: ['飛車を２八から６八へ動かします。これが四間飛車です。'],
+        highlights: tacticMarks([cell('６八', '先手の飛'), '６八の先手の飛']),
+        alt: '飛車を６八に振るの局面。６八に先手の飛'
+      },
+      {
+        id: 'shikenbisha-04',
+        ply: 7,
+        title: '玉を４八へ',
+        body: ['玉を右へ動かし始めます。美濃囲いの最初の一歩です。'],
+        highlights: tacticMarks([cell('４八', '先手の王'), '４八の先手の王']),
+        alt: '玉を４八への局面。４八に先手の王'
+      },
+      {
+        id: 'shikenbisha-05',
+        ply: 9,
+        title: '玉を３八へ',
+        body: ['玉をもう一つ右へ寄せます。'],
+        highlights: tacticMarks([cell('３八', '先手の王'), '３八の先手の王']),
+        alt: '玉を３八への局面。３八に先手の王'
+      },
+      {
+        id: 'shikenbisha-06',
+        ply: 11,
+        title: '玉を２八に入れる',
+        body: ['玉が２八に入りました。端に近く、守りの固い場所です。'],
+        highlights: tacticMarks([cell('２八', '先手の王'), '２八の先手の王']),
+        alt: '玉を２八に入れるの局面。２八に先手の王'
+      },
+      {
+        id: 'shikenbisha-07',
+        ply: 13,
+        title: '銀を３八に上げる',
+        body: ['銀を３八に上げて、玉のすぐ隣で守ります。'],
+        highlights: tacticMarks(
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('２八', '先手の王'), '２八の先手の王']
+        ),
+        alt: '銀を３八に上げるの局面。３八に先手の銀、２八に先手の王'
+      },
+      {
+        id: 'shikenbisha-08',
+        ply: 15,
+        title: '美濃囲いの完成',
+        body: ['金を５八に寄せました。玉・銀・金・金の形が整い、これが美濃囲いです。'],
+        highlights: tacticMarks(
+          [cell('２八', '先手の王'), '２八の先手の王'],
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('５八', '先手の金'), '５八の先手の金']
+        ),
+        alt: '美濃囲いの完成の局面。２八に先手の王、３八に先手の銀、５八に先手の金'
+      },
+      {
+        id: 'shikenbisha-09',
+        ply: 17,
+        title: '４六に歩を突く',
+        body: ['４六に歩を突いて、左側から攻める準備をします。'],
+        highlights: tacticMarks([cell('４六', '先手の歩'), '４六の先手の歩']),
+        alt: '４六に歩を突くの局面。４六に先手の歩'
+      },
+      {
+        id: 'shikenbisha-10',
+        ply: 19,
+        title: '３六に歩を突く',
+        body: ['３六にも歩を突いて、攻めの形を作ります。'],
+        highlights: tacticMarks([cell('３六', '先手の歩'), '３六の先手の歩']),
+        alt: '３六に歩を突くの局面。３六に先手の歩'
+      },
+      {
+        id: 'shikenbisha-11',
+        ply: 21,
+        title: '五筋の歩を突く',
+        body: ['５六に歩を突いて、中央を広げます。'],
+        highlights: tacticMarks([cell('５六', '先手の歩'), '５六の先手の歩']),
+        alt: '五筋の歩を突くの局面。５六に先手の歩'
+      },
+      {
+        id: 'shikenbisha-12',
+        ply: 23,
+        title: '端の歩を突く',
+        body: ['１六に端の歩を突きます。玉の逃げ場所を作る意味もあります。'],
+        highlights: tacticMarks([cell('１六', '先手の歩'), '１六の先手の歩']),
+        alt: '端の歩を突くの局面。１六に先手の歩'
+      },
+      {
+        id: 'shikenbisha-13',
+        ply: 24,
+        title: '後手も攻めの形に',
+        body: ['後手も桂を７三に跳ねて、攻めの準備を進めます。'],
+        highlights: tacticMarks([cell('７三', '後手の桂'), '７三の後手の桂']),
+        alt: '後手も攻めの形にの局面。７三に後手の桂'
+      }
+    ]
+  },
+  {
+    id: 'sangenbisha',
+    title: '三間飛車（石田流）',
+    summary: '飛車を７筋に動かす振り飛車です。',
+    scenes: [
+      {
+        id: 'sangenbisha-01',
+        ply: 1,
+        title: '角の道を開く',
+        body: ['７六に歩を突いて、角の道を開きます。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の歩'), '７六の先手の歩'],
+          [cell('８八', '先手の角'), '８八の先手の角']
+        ),
+        alt: '角の道を開くの局面。７六に先手の歩、８八に先手の角'
+      },
+      {
+        id: 'sangenbisha-02',
+        ply: 3,
+        title: '７五に歩を突く',
+        body: ['７五まで歩を進めます。これが石田流の目印の歩です。'],
+        highlights: tacticMarks([cell('７五', '先手の歩'), '７五の先手の歩']),
+        alt: '７五に歩を突くの局面。７五に先手の歩'
+      },
+      {
+        id: 'sangenbisha-03',
+        ply: 5,
+        title: '６六に歩を突く',
+        body: ['６六に歩を突いて、角の道を止めます。'],
+        highlights: tacticMarks([cell('６六', '先手の歩'), '６六の先手の歩']),
+        alt: '６六に歩を突くの局面。６六に先手の歩'
+      },
+      {
+        id: 'sangenbisha-04',
+        ply: 7,
+        title: '飛車を７八に振る',
+        body: ['飛車を２八から７八へ動かします。これが三間飛車です。'],
+        highlights: tacticMarks([cell('７八', '先手の飛'), '７八の先手の飛']),
+        alt: '飛車を７八に振るの局面。７八に先手の飛'
+      },
+      {
+        id: 'sangenbisha-05',
+        ply: 9,
+        title: '銀を６八に上げる',
+        body: ['銀を６八に上げて、飛車の動きを助けます。'],
+        highlights: tacticMarks([cell('６八', '先手の銀'), '６八の先手の銀']),
+        alt: '銀を６八に上げるの局面。６八に先手の銀'
+      },
+      {
+        id: 'sangenbisha-06',
+        ply: 11,
+        title: '銀を６七へ',
+        body: ['銀を６七に進めます。７六に出る飛車の斜め後ろを支えます。'],
+        highlights: tacticMarks(
+          [cell('６七', '先手の銀'), '６七の先手の銀'],
+          [cell('６六', '先手の歩'), '６六の先手の歩']
+        ),
+        alt: '銀を６七への局面。６七に先手の銀、６六に先手の歩'
+      },
+      {
+        id: 'sangenbisha-07',
+        ply: 13,
+        title: '飛車を７六に出す（石田流）',
+        body: ['飛車を７六に出して、７五の歩の後ろに置きます。歩と飛車が縦に並ぶ石田流の形です。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の飛'), '７六の先手の飛'],
+          [cell('７五', '先手の歩'), '７五の先手の歩']
+        ),
+        alt: '飛車を７六に出す（石田流）の局面。７六に先手の飛、７五に先手の歩'
+      },
+      {
+        id: 'sangenbisha-08',
+        ply: 15,
+        title: '玉を４八へ',
+        body: ['玉を右へ動かして、囲いを作り始めます。'],
+        highlights: tacticMarks([cell('４八', '先手の王'), '４八の先手の王']),
+        alt: '玉を４八への局面。４八に先手の王'
+      },
+      {
+        id: 'sangenbisha-09',
+        ply: 17,
+        title: '玉を３八へ',
+        body: ['玉をもう一つ右へ寄せます。'],
+        highlights: tacticMarks([cell('３八', '先手の王'), '３八の先手の王']),
+        alt: '玉を３八への局面。３八に先手の王'
+      },
+      {
+        id: 'sangenbisha-10',
+        ply: 19,
+        title: '玉を２八に入れる',
+        body: ['玉が２八に入りました。'],
+        highlights: tacticMarks([cell('２八', '先手の王'), '２八の先手の王']),
+        alt: '玉を２八に入れるの局面。２八に先手の王'
+      },
+      {
+        id: 'sangenbisha-11',
+        ply: 21,
+        title: '銀を３八に上げる',
+        body: ['銀を３八に上げて、玉を守ります。'],
+        highlights: tacticMarks(
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('２八', '先手の王'), '２八の先手の王']
+        ),
+        alt: '銀を３八に上げるの局面。３八に先手の銀、２八に先手の王'
+      },
+      {
+        id: 'sangenbisha-12',
+        ply: 23,
+        title: '美濃囲いと石田流の完成',
+        body: ['金を５八に寄せて美濃囲いが整いました。７六の飛車で攻める準備もできています。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の飛'), '７六の先手の飛'],
+          [cell('２八', '先手の王'), '２八の先手の王'],
+          [cell('５八', '先手の金'), '５八の先手の金']
+        ),
+        alt: '美濃囲いと石田流の完成の局面。７六に先手の飛、２八に先手の王、５八に先手の金'
+      }
+    ]
+  },
+  {
+    id: 'gokigen-nakabisha',
+    title: 'ゴキゲン中飛車',
+    summary: '飛車を盤の真ん中、５筋に動かして戦う振り飛車です。',
+    scenes: [
+      {
+        id: 'gokigen-nakabisha-01',
+        ply: 1,
+        title: '角の道を開く',
+        body: ['７六に歩を突いて、角の道を開きます。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の歩'), '７六の先手の歩'],
+          [cell('８八', '先手の角'), '８八の先手の角']
+        ),
+        alt: '角の道を開くの局面。７六に先手の歩、８八に先手の角'
+      },
+      {
+        id: 'gokigen-nakabisha-02',
+        ply: 3,
+        title: '５六に歩を突く',
+        body: ['５六に歩を突いて、中央に進みます。'],
+        highlights: tacticMarks([cell('５六', '先手の歩'), '５六の先手の歩']),
+        alt: '５六に歩を突くの局面。５六に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-03',
+        ply: 5,
+        title: '５五に歩を突く',
+        body: ['さらに５五まで進めます。この歩が中飛車の攻めの先頭になります。'],
+        highlights: tacticMarks([cell('５五', '先手の歩'), '５五の先手の歩']),
+        alt: '５五に歩を突くの局面。５五に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-04',
+        ply: 7,
+        title: '飛車を５八に振る',
+        body: ['飛車を２八から５八へ動かします。これが中飛車です。'],
+        highlights: tacticMarks(
+          [cell('５八', '先手の飛'), '５八の先手の飛'],
+          [cell('５五', '先手の歩'), '５五の先手の歩']
+        ),
+        alt: '飛車を５八に振るの局面。５八に先手の飛、５五に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-05',
+        ply: 9,
+        title: '玉を４八へ',
+        body: ['玉を右へ動かして、囲いを作り始めます。'],
+        highlights: tacticMarks([cell('４八', '先手の王'), '４八の先手の王']),
+        alt: '玉を４八への局面。４八に先手の王'
+      },
+      {
+        id: 'gokigen-nakabisha-06',
+        ply: 11,
+        title: '玉を３八へ',
+        body: ['玉をもう一つ右へ寄せます。'],
+        highlights: tacticMarks([cell('３八', '先手の王'), '３八の先手の王']),
+        alt: '玉を３八への局面。３八に先手の王'
+      },
+      {
+        id: 'gokigen-nakabisha-07',
+        ply: 13,
+        title: '玉を２八に入れる',
+        body: ['玉が２八に入りました。'],
+        highlights: tacticMarks([cell('２八', '先手の王'), '２八の先手の王']),
+        alt: '玉を２八に入れるの局面。２八に先手の王'
+      },
+      {
+        id: 'gokigen-nakabisha-08',
+        ply: 15,
+        title: '銀を３八に上げる',
+        body: ['銀を３八に上げて、玉の隣を守ります。金は４九と６九に残ります。'],
+        highlights: tacticMarks(
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('４九', '先手の金'), '４九の先手の金'],
+          [cell('６九', '先手の金'), '６九の先手の金']
+        ),
+        alt: '銀を３八に上げるの局面。３八に先手の銀、４九に先手の金、６九に先手の金'
+      },
+      {
+        id: 'gokigen-nakabisha-09',
+        ply: 17,
+        title: '４六に歩を突く',
+        body: ['４六に歩を突いて、中央の攻めを助けます。'],
+        highlights: tacticMarks([cell('４六', '先手の歩'), '４六の先手の歩']),
+        alt: '４六に歩を突くの局面。４六に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-10',
+        ply: 19,
+        title: '３六に歩を突く',
+        body: ['３六にも歩を突いて、左側にも攻めの形を作ります。'],
+        highlights: tacticMarks([cell('３六', '先手の歩'), '３六の先手の歩']),
+        alt: '３六に歩を突くの局面。３六に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-11',
+        ply: 21,
+        title: '６六に歩を突く',
+        body: ['６六に歩を突いて、角の道をふさぎます。'],
+        highlights: tacticMarks([cell('６六', '先手の歩'), '６六の先手の歩']),
+        alt: '６六に歩を突くの局面。６六に先手の歩'
+      },
+      {
+        id: 'gokigen-nakabisha-12',
+        ply: 22,
+        title: '後手の動き',
+        body: [
+          '後手も７四に歩を突いて、攻める形を作ります。これで、お互いが仕掛けを狙う局面になります。'
+        ],
+        highlights: tacticMarks([cell('７四', '後手の歩'), '７四の後手の歩']),
+        alt: '後手の動きの局面。７四に後手の歩'
+      }
+    ]
+  },
+  {
+    id: 'mukaibisha',
+    title: '向かい飛車',
+    summary: '飛車を８筋に動かして、相手の飛車と向かい合わせる振り飛車です。',
+    scenes: [
+      {
+        id: 'mukaibisha-01',
+        ply: 1,
+        title: '角の道を開く',
+        body: ['７六に歩を突いて、角の道を開きます。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の歩'), '７六の先手の歩'],
+          [cell('８八', '先手の角'), '８八の先手の角']
+        ),
+        alt: '角の道を開くの局面。７六に先手の歩、８八に先手の角'
+      },
+      {
+        id: 'mukaibisha-02',
+        ply: 3,
+        title: '６六に歩を突く',
+        body: ['６六に歩を突いて、角の道を止めます。次は角を動かす準備です。'],
+        highlights: tacticMarks([cell('６六', '先手の歩'), '６六の先手の歩']),
+        alt: '６六に歩を突くの局面。６六に先手の歩'
+      },
+      {
+        id: 'mukaibisha-03',
+        ply: 5,
+        title: '角を７七に上げる',
+        body: ['角を７七に上げて、８八の場所を空けます。飛車がそこに入るためです。'],
+        highlights: tacticMarks([cell('７七', '先手の角'), '７七の先手の角']),
+        alt: '角を７七に上げるの局面。７七に先手の角'
+      },
+      {
+        id: 'mukaibisha-04',
+        ply: 7,
+        title: '飛車を８八に振る',
+        body: ['飛車を２八から８八へ動かします。これが向かい飛車です。'],
+        highlights: tacticMarks(
+          [cell('８八', '先手の飛'), '８八の先手の飛'],
+          [cell('７七', '先手の角'), '７七の先手の角']
+        ),
+        alt: '飛車を８八に振るの局面。８八に先手の飛、７七に先手の角'
+      },
+      {
+        id: 'mukaibisha-05',
+        ply: 9,
+        title: '玉を４八へ',
+        body: ['玉を右へ動かして、囲いを作り始めます。'],
+        highlights: tacticMarks([cell('４八', '先手の王'), '４八の先手の王']),
+        alt: '玉を４八への局面。４八に先手の王'
+      },
+      {
+        id: 'mukaibisha-06',
+        ply: 11,
+        title: '玉を３八へ',
+        body: ['玉をもう一つ右へ寄せます。'],
+        highlights: tacticMarks([cell('３八', '先手の王'), '３八の先手の王']),
+        alt: '玉を３八への局面。３八に先手の王'
+      },
+      {
+        id: 'mukaibisha-07',
+        ply: 13,
+        title: '玉を２八に入れる',
+        body: ['玉が２八に入りました。'],
+        highlights: tacticMarks([cell('２八', '先手の王'), '２八の先手の王']),
+        alt: '玉を２八に入れるの局面。２八に先手の王'
+      },
+      {
+        id: 'mukaibisha-08',
+        ply: 15,
+        title: '銀を３八に上げる',
+        body: ['銀を３八に上げて、玉の隣を守ります。'],
+        highlights: tacticMarks(
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('２八', '先手の王'), '２八の先手の王']
+        ),
+        alt: '銀を３八に上げるの局面。３八に先手の銀、２八に先手の王'
+      },
+      {
+        id: 'mukaibisha-09',
+        ply: 17,
+        title: '美濃囲いの完成',
+        body: ['金を５八に寄せて、美濃囲いが整いました。玉・銀・金・金がそろっています。'],
+        highlights: tacticMarks(
+          [cell('２八', '先手の王'), '２八の先手の王'],
+          [cell('３八', '先手の銀'), '３八の先手の銀'],
+          [cell('５八', '先手の金'), '５八の先手の金']
+        ),
+        alt: '美濃囲いの完成の局面。２八に先手の王、３八に先手の銀、５八に先手の金'
+      },
+      {
+        id: 'mukaibisha-10',
+        ply: 19,
+        title: '銀を７八に上げる',
+        body: ['銀を７八に上げて、７七の角と８八の飛車を守ります。'],
+        highlights: tacticMarks(
+          [cell('７八', '先手の銀'), '７八の先手の銀'],
+          [cell('７七', '先手の角'), '７七の先手の角'],
+          [cell('８八', '先手の飛'), '８八の先手の飛']
+        ),
+        alt: '銀を７八に上げるの局面。７八に先手の銀、７七に先手の角、８八に先手の飛'
+      },
+      {
+        id: 'mukaibisha-11',
+        ply: 21,
+        title: '４六に歩を突く',
+        body: ['４六に歩を突いて、左側からの攻めを準備します。'],
+        highlights: tacticMarks([cell('４六', '先手の歩'), '４六の先手の歩']),
+        alt: '４六に歩を突くの局面。４六に先手の歩'
+      },
+      {
+        id: 'mukaibisha-12',
+        ply: 23,
+        title: '３六に歩を突く',
+        body: ['３六にも歩を突いて、攻めの形を作ります。'],
+        highlights: tacticMarks([cell('３六', '先手の歩'), '３六の先手の歩']),
+        alt: '３六に歩を突くの局面。３六に先手の歩'
+      }
+    ]
+  },
+  {
+    id: 'ibisha-anaguma',
+    title: '居飛車穴熊（対振り飛車）',
+    summary: '居飛車の側が、玉を９九の隅に入れて固める戦法です。',
+    scenes: [
+      {
+        id: 'ibisha-anaguma-01',
+        ply: 1,
+        title: '角の道を開く',
+        body: ['７六に歩を突いて、角の道を開きます。'],
+        highlights: tacticMarks(
+          [cell('７六', '先手の歩'), '７六の先手の歩'],
+          [cell('８八', '先手の角'), '８八の先手の角']
+        ),
+        alt: '角の道を開くの局面。７六に先手の歩、８八に先手の角'
+      },
+      {
+        id: 'ibisha-anaguma-02',
+        ply: 3,
+        title: '角を７七に上げる',
+        body: ['角を７七に上げます。このあと玉が８八を通れるように、場所を空けます。'],
+        highlights: tacticMarks([cell('７七', '先手の角'), '７七の先手の角']),
+        alt: '角を７七に上げるの局面。７七に先手の角'
+      },
+      {
+        id: 'ibisha-anaguma-03',
+        ply: 4,
+        title: '後手が飛車を振る',
+        body: ['後手は飛車を４二に振りました（四間飛車）。先手は居飛車のまま、穴熊に組みます。'],
+        highlights: tacticMarks([cell('４二', '後手の飛'), '４二の後手の飛']),
+        alt: '後手が飛車を振るの局面。４二に後手の飛'
+      },
+      {
+        id: 'ibisha-anaguma-04',
+        ply: 5,
+        title: '香を９八に上げる',
+        body: ['香を９八に上げます。玉が９九に入るための場所を作ります。'],
+        highlights: tacticMarks([cell('９八', '先手の香'), '９八の先手の香']),
+        alt: '香を９八に上げるの局面。９八に先手の香'
+      },
+      {
+        id: 'ibisha-anaguma-05',
+        ply: 7,
+        title: '玉を６八へ',
+        body: ['玉を左へ動かし始めます。穴熊は、玉が隅まで長い道のりを歩きます。'],
+        highlights: tacticMarks([cell('６八', '先手の王'), '６八の先手の王']),
+        alt: '玉を６八への局面。６八に先手の王'
+      },
+      {
+        id: 'ibisha-anaguma-06',
+        ply: 9,
+        title: '玉を７八へ',
+        body: ['玉をもう一つ左へ進めます。'],
+        highlights: tacticMarks([cell('７八', '先手の王'), '７八の先手の王']),
+        alt: '玉を７八への局面。７八に先手の王'
+      },
+      {
+        id: 'ibisha-anaguma-07',
+        ply: 11,
+        title: '玉を８八へ',
+        body: ['玉が８八に来ました。隅まであと一歩です。'],
+        highlights: tacticMarks([cell('８八', '先手の王'), '８八の先手の王']),
+        alt: '玉を８八への局面。８八に先手の王'
+      },
+      {
+        id: 'ibisha-anaguma-08',
+        ply: 13,
+        title: '玉を９九に入れる',
+        body: ['玉が９九の隅に入りました。香と桂が玉のそばにいます。'],
+        highlights: tacticMarks(
+          [cell('９九', '先手の王'), '９九の先手の王'],
+          [cell('９八', '先手の香'), '９八の先手の香'],
+          [cell('８九', '先手の桂'), '８九の先手の桂']
+        ),
+        alt: '玉を９九に入れるの局面。９九に先手の王、９八に先手の香、８九に先手の桂'
+      },
+      {
+        id: 'ibisha-anaguma-09',
+        ply: 14,
+        title: '後手は美濃囲い',
+        body: ['後手は玉を８二に入れ、銀を７二、金を５二に置いて、美濃囲いを作っています。'],
+        highlights: tacticMarks(
+          [cell('８二', '後手の王'), '８二の後手の王'],
+          [cell('７二', '後手の銀'), '７二の後手の銀'],
+          [cell('５二', '後手の金'), '５二の後手の金']
+        ),
+        alt: '後手は美濃囲いの局面。８二に後手の王、７二に後手の銀、５二に後手の金'
+      },
+      {
+        id: 'ibisha-anaguma-10',
+        ply: 15,
+        title: '銀を８八に上げる',
+        body: ['銀を８八に上げて、玉の前をふさぎます。これで穴熊の形になってきました。'],
+        highlights: tacticMarks(
+          [cell('８八', '先手の銀'), '８八の先手の銀'],
+          [cell('９九', '先手の王'), '９九の先手の王']
+        ),
+        alt: '銀を８八に上げるの局面。８八に先手の銀、９九に先手の王'
+      },
+      {
+        id: 'ibisha-anaguma-11',
+        ply: 17,
+        title: '金を７八に寄せる',
+        body: ['金を７八に寄せて、さらに固めます。'],
+        highlights: tacticMarks(
+          [cell('７八', '先手の金'), '７八の先手の金'],
+          [cell('８八', '先手の銀'), '８八の先手の銀']
+        ),
+        alt: '金を７八に寄せるの局面。７八に先手の金、８八に先手の銀'
+      },
+      {
+        id: 'ibisha-anaguma-12',
+        ply: 19,
+        title: '穴熊の完成',
+        body: [
+          'もう一枚の金を５八に置いて、穴熊が完成しました。玉は９九、銀は８八、金は７八にいます。'
+        ],
+        highlights: tacticMarks(
+          [cell('９九', '先手の王'), '９九の先手の王'],
+          [cell('８八', '先手の銀'), '８八の先手の銀'],
+          [cell('７八', '先手の金'), '７八の先手の金']
+        ),
+        alt: '穴熊の完成の局面。９九に先手の王、８八に先手の銀、７八に先手の金'
+      }
+    ]
   }
 ]
