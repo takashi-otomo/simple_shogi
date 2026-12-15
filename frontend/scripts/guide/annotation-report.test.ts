@@ -163,6 +163,56 @@ const topRows = (summary: string) =>
     .split('\n')
     .filter((l) => l.startsWith('| <img'))
 
+describe('buildSummary: 同じ範囲が変わった画像を束ねる', () => {
+  const changed = (key: string): Finding => ({
+    check: 'changed-without-definition',
+    level: 'recommend',
+    group: `region:${key}`,
+    message: `内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: ${key}）`
+  })
+  const report: AnnotationReport = {
+    p1: buildEntry('p1', [changed('k1')]),
+    p2: buildEntry('p2', [changed('k1')]),
+    p3: buildEntry('p3', [changed('k1')]),
+    p4: buildEntry('p4', [changed('k1'), finding('target-mismatch', 'warning', '名前が違う')]),
+    q1: buildEntry('q1', [changed('k2')]),
+    q2: buildEntry('q2', [changed('k2')])
+  }
+  const base: AnnotationReport = Object.fromEntries(
+    Object.keys(report).map((id) => [id, buildEntry(id, [])])
+  )
+  const summary = buildSummary({
+    report,
+    baseReport: base,
+    baseName: 'main',
+    changedImages: [],
+    imageBase: 'https://github.com/o/r/raw/abc/frontend/public/guide/images',
+    seed: 'abc'
+  })
+
+  it('同じ範囲だけが理由の画像が 3 枚以上なら、代表 1 枚と枚数にまとめる', () => {
+    expect(summary).toContain('### 同じ範囲が変わった画像（代表だけ確かめる）')
+    expect(summary).toMatch(/\| <img src="[^"]+\/p1\.png"[^|]*\| 3 枚 \|/)
+    expect(summary).toContain('<details><summary>残り 2 枚</summary>')
+    expect(summary).toContain('`p2`、`p3`')
+  })
+
+  it('束ねた画像は優先度の表に出さず、要確認の数には束の分を数える', () => {
+    const table = summary.split('### 同じ範囲が変わった画像')[0]
+    expect(table).not.toContain('/p2.png')
+    expect(table).not.toContain('/p3.png')
+    expect(summary).toContain('**要確認: 6/6 枚**')
+    expect(summary).toContain('（うち 3 枚は 1 つの束にまとめました）')
+  })
+
+  it('ほかの理由もある画像と、2 枚以下の束は、これまでどおり 1 枚ずつ並べる', () => {
+    const table = summary.split('### 同じ範囲が変わった画像')[0]
+    expect(table).toContain('/p4.png')
+    expect(table).toContain('/q1.png')
+    expect(table).toContain('/q2.png')
+  })
+})
+
 describe('buildSummary', () => {
   const report: AnnotationReport = {
     a: buildEntry('a1', []),

@@ -50,7 +50,8 @@ export function runChecks(
       check: check.id,
       level: levelOf(check, overrides),
       ...(draft.label === undefined ? {} : { label: draft.label }),
-      message: draft.message
+      message: draft.message,
+      ...(draft.group === undefined ? {} : { group: draft.group })
     }))
   )
 }
