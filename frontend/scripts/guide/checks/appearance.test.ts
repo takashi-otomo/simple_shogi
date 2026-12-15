@@ -59,4 +59,19 @@ describe('層 3: 見た目', () => {
     expect(isRedLike('rgb(37, 99, 235)')).toBe(false)
     expect(isRedLike('rgb(17, 24, 39)')).toBe(false)
   })
+
+  // 第 1 弾（#42）の誤検出: 持ち駒に付けた赤枠が、駒台の茶色を赤系とみなして low-contrast になった
+  it('駒台・盤・駒の茶色や木の色は赤系ではない', () => {
+    expect(isRedLike('rgb(201, 154, 91)')).toBe(false) // --komadai #c99a5b
+    expect(isRedLike('rgb(160, 120, 72)')).toBe(false) // --komadai（ダーク）#a07848
+    expect(isRedLike('rgb(217, 180, 122)')).toBe(false) // --kaya #d9b47a
+    expect(isRedLike('rgb(241, 221, 174)')).toBe(false) // --tsuge #f1ddae
+    expect(isRedLike('rgb(156, 114, 56)')).toBe(false) // --komadai-edge #9c7238
+  })
+
+  it('アプリの朱色は赤系（ベースラインで拾っていたものは拾い続ける）', () => {
+    expect(isRedLike('rgb(184, 53, 42)')).toBe(true) // --shu #b8352a
+    expect(isRedLike('rgb(224, 106, 92)')).toBe(true) // --shu（ダーク）#e06a5c
+    expect(isRedLike('rgba(184, 53, 42, 0.35)')).toBe(true) // --cell-check
+  })
 })

@@ -5,10 +5,15 @@ import type { Check, Draft } from './types'
 export const MIN_BADGE_DISTANCE = 40
 /** 1 枚の注釈がこの数以上だと多すぎる */
 export const MAX_ANNOTATIONS = 6
-/** 赤枠の色（highlight.ts の描画色 #EF4444） */
-const FRAME_RGB = { r: 239, g: 68, b: 68 }
-/** 赤枠の色との RGB の距離がこれ未満なら、赤系で見分けにくい */
-const RED_DISTANCE = 110
+/**
+ * 赤系とみなす色相の範囲（度）。赤枠 #EF4444 は 0°、アプリの朱色は約 5°。
+ * 以前は赤枠との RGB の距離（110 未満）で判定していたが、駒台の茶色（#c99a5b、色相 約 34°）まで
+ * 拾って誤検出になった（第 1 弾 #42）。色相と鮮やかさで判定する
+ */
+const RED_HUE_MAX = 20
+const RED_HUE_MIN = 345
+/** これ未満の鮮やかさ（HSL の彩度）は灰色に近く、赤枠と見分けられる */
+const RED_SATURATION_MIN = 0.4
 
 export interface Rgba {
   r: number
@@ -33,11 +38,31 @@ export function parseColor(value: string): Rgba | null {
   return color.a === 0 ? null : color
 }
 
+/** RGB（0〜255）を HSL の色相（度）と彩度（0〜1）にする */
+export function hueAndSaturation(color: Rgba): { hue: number; saturation: number } {
+  const r = color.r / 255
+  const g = color.g / 255
+  const b = color.b / 255
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const delta = max - min
+  if (delta === 0) return { hue: 0, saturation: 0 }
+  const lightness = (max + min) / 2
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1))
+  const hue =
+    max === r
+      ? 60 * (((g - b) / delta + 6) % 6)
+      : max === g
+        ? 60 * ((b - r) / delta + 2)
+        : 60 * ((r - g) / delta + 4)
+  return { hue, saturation }
+}
+
 export function isRedLike(value: string): boolean {
   const color = parseColor(value)
   if (!color) return false
-  const distance = Math.hypot(color.r - FRAME_RGB.r, color.g - FRAME_RGB.g, color.b - FRAME_RGB.b)
-  return distance < RED_DISTANCE
+  const { hue, saturation } = hueAndSaturation(color)
+  return (hue <= RED_HUE_MAX || hue >= RED_HUE_MIN) && saturation >= RED_SATURATION_MIN
 }
 
 export const badgesTooClose: Check = {
