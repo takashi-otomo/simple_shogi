@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutAnnotations, type AnnotationFrame } from './annotation-layout'
+import { layoutAnnotations, snapToWholeRows, type AnnotationFrame } from './annotation-layout'
 
 const viewport = { width: 1440, height: 900 }
 
@@ -229,5 +229,26 @@ describe('layoutAnnotations', () => {
         viewport
       )
     ).toThrow(/番号 1.*丸数字/)
+  })
+})
+
+describe('snapToWholeRows', () => {
+  const box = { x: 60, y: 400, width: 300, height: 480 }
+
+  it('欄で下が切れた要素は、最後まで見えている行の下端にそろえる', () => {
+    const rows = [
+      { top: 400, bottom: 460 },
+      { top: 460, bottom: 520 },
+      { top: 860, bottom: 920 }
+    ]
+    expect(snapToWholeRows(box, true, rows)).toEqual({ ...box, height: 120 })
+  })
+
+  it('下が切れていなければ、そのまま', () => {
+    expect(snapToWholeRows(box, false, [{ top: 400, bottom: 460 }])).toBe(box)
+  })
+
+  it('最後まで見えている行がなければ、そのまま', () => {
+    expect(snapToWholeRows(box, true, [{ top: 400, bottom: 900 }])).toBe(box)
   })
 })

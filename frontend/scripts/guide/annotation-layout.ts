@@ -192,3 +192,20 @@ export function layoutAnnotations(
 
   return { frames, badges }
 }
+
+/**
+ * スクロールする欄などで下が切れた要素の矩形を、最後まで見えている行（子要素）の下端にそろえる。
+ * 赤枠の下の線が、途中で切れた行の文字を横切らないようにするため。1 回の計算だけで、撮り直しはしない
+ */
+export function snapToWholeRows<T extends { x: number; y: number; width: number; height: number }>(
+  box: T,
+  bottomClipped: boolean,
+  rows: { top: number; bottom: number }[]
+): T {
+  if (!bottomClipped) return box
+  const bottom = box.y + box.height
+  const whole = rows.filter((row) => row.top >= box.y && row.bottom <= bottom)
+  if (whole.length === 0) return box
+  const last = Math.max(...whole.map((row) => row.bottom))
+  return { ...box, height: last - box.y }
+}

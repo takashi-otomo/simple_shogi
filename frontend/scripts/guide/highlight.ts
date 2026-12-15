@@ -9,7 +9,7 @@
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Locator, Page } from 'playwright'
-import { layoutAnnotations } from './annotation-layout'
+import { layoutAnnotations, snapToWholeRows } from './annotation-layout'
 import { checkAnnotationQuality, type AnnotationWarning, type TextBox } from './annotation-quality'
 
 export interface Highlight {
@@ -33,12 +33,13 @@ export async function waitForRender(page: Page): Promise<void> {
 /**
  * 要素のうち、実際に見えている範囲（スクロールする欄と画面の外に出た部分を除いた矩形）を返す。
  * 欄より大きい要素（長い一覧など）に、欄の外まで赤枠がはみ出さないようにするため。
+ * 欄で下が切れたときは、最後まで見えている行（子要素）の下端にそろえる。
  * 見えている部分がなければ null
  */
 export async function visibleBox(
   locator: Locator
 ): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  return locator.evaluate((element) => {
+  const measured = await locator.evaluate((element) => {
     const rect = element.getBoundingClientRect()
     let left = Math.max(rect.left, 0)
     let top = Math.max(rect.top, 0)
@@ -55,8 +56,16 @@ export async function visibleBox(
       }
     }
     if (right - left < 1 || bottom - top < 1) return null
-    return { x: left, y: top, width: right - left, height: bottom - top }
+    return {
+      box: { x: left, y: top, width: right - left, height: bottom - top },
+      bottomClipped: rect.bottom > bottom + 0.5,
+      rows: Array.from(element.children).map((child) => {
+        const r = child.getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom }
+      })
+    }
   })
+  return measured && snapToWholeRows(measured.box, measured.bottomClipped, measured.rows)
 }
 
 /**
