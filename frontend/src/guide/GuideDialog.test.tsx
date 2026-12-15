@@ -11,6 +11,14 @@ import timelineJson from './videoTimeline.json'
 const timeline = timelineJson as Record<string, GuideVideoTimeline>
 
 const steps = GUIDE.sections.flatMap((s) => s.steps)
+
+/** 目次の上の層（章と「戦法」）のリンク。戦法と場面は、その下の層に入れ子で並ぶ */
+const topLinks = () =>
+  Array.from(
+    screen
+      .getByRole('navigation', { name: '目次' })
+      .querySelectorAll<HTMLAnchorElement>(':scope > ul > li > a')
+  )
 const shots = steps.flatMap((s) => (s.shot ? [s.shot] : []))
 
 describe('GuideDialog', () => {
@@ -27,7 +35,7 @@ describe('GuideDialog', () => {
   it('「遊び方」ダイアログに、目次と各セクション・ステップを表示する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const dialog = screen.getByRole('dialog', { name: '遊び方' })
-    const links = within(screen.getByRole('navigation', { name: '目次' })).getAllByRole('link')
+    const links = topLinks()
     expect(links.map((link) => link.textContent)).toEqual([
       ...GUIDE.sections.map((s) => s.title),
       '戦法'
@@ -205,6 +213,99 @@ describe('GuideDialog', () => {
 
   describe('戦法の章', () => {
     const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+    const yagura = GUIDE_TACTICS.find((t) => t.id === 'yagura')!
+    const nav = () => screen.getByRole('navigation', { name: '目次' })
+    const tacticLink = (title: string) =>
+      within(within(nav()).getByRole('list', { name: '戦法の目次' })).getByRole('link', {
+        name: title
+      })
+
+    describe('目次のツリー', () => {
+      it('目次の「戦法」の下に、戦法が並ぶ（2 層目）。最初はどれも閉じている', () => {
+        render(<GuideDialog open onClose={vi.fn()} />)
+        const list = within(nav()).getByRole('list', { name: '戦法の目次' })
+        const links = within(list).getAllByRole('link')
+        expect(links.map((link) => link.textContent)).toEqual(GUIDE_TACTICS.map((t) => t.title))
+        for (const link of links) expect(link).toHaveAttribute('aria-expanded', 'false')
+        expect(within(nav()).queryByRole('list', { name: /の場面$/ })).not.toBeInTheDocument()
+      })
+
+      it('目次で戦法を押すと、その戦法が開いて場面が 3 層目に並び、本文にもその場面が出る', async () => {
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(tacticLink(bougin.title))
+
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-expanded', 'true')
+        const scenes = within(nav()).getByRole('list', { name: `${bougin.title}の場面` })
+        const links = within(scenes).getAllByRole('link')
+        expect(links.map((link) => link.textContent)).toEqual(bougin.scenes.map((s) => s.title))
+        // 場面のリンクの行き先が、本文の場面にある
+        for (const link of links) {
+          const target = document.querySelector(link.getAttribute('href')!)
+          expect(target).not.toBeNull()
+          expect(
+            within(target as HTMLElement).getByRole('heading', { level: 4 })
+          ).toHaveTextContent(link.textContent!)
+        }
+        const section = screen.getByRole('heading', { level: 3, name: '戦法' }).closest('section')!
+        expect(
+          within(section).getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+        ).toHaveAttribute('aria-pressed', 'true')
+        expect(within(section).getAllByRole('img')).toHaveLength(bougin.scenes.length)
+      })
+
+      it('別の戦法を選ぶと、前の戦法は閉じる', async () => {
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(tacticLink(bougin.title))
+        await user.click(tacticLink(yagura.title))
+
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-expanded', 'false')
+        expect(tacticLink(yagura.title)).toHaveAttribute('aria-expanded', 'true')
+        expect(
+          within(nav()).queryByRole('list', { name: `${bougin.title}の場面` })
+        ).not.toBeInTheDocument()
+        expect(
+          within(nav()).getByRole('list', { name: `${yagura.title}の場面` })
+        ).toBeInTheDocument()
+      })
+
+      it('本文の一覧で戦法を選んでも、目次の戦法が開く', async () => {
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        const section = screen.getByRole('heading', { level: 3, name: '戦法' }).closest('section')!
+        await user.click(
+          within(section).getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+        )
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-expanded', 'true')
+        expect(
+          within(nav()).getByRole('list', { name: `${bougin.title}の場面` })
+        ).toBeInTheDocument()
+      })
+
+      it('本文をスクロールすると、今見ている場面が目次で選ばれる', async () => {
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(tacticLink(bougin.title))
+        const body = document.querySelector('.guide__body') as HTMLElement
+        body.getBoundingClientRect = () => ({ top: 100, bottom: 700 }) as DOMRect
+        // 章と戦法のまとまりは上に過ぎ、3 つ目の場面の上端が本文の上端の少し下にある
+        for (const element of body.querySelectorAll<HTMLElement>('[id]')) {
+          element.getBoundingClientRect = () => ({ top: -1000 }) as DOMRect
+        }
+        bougin.scenes.forEach((scene, i) => {
+          const element = document.getElementById(`guide-scene-${scene.id}`)!
+          element.getBoundingClientRect = () => ({ top: 110 + (i - 2) * 600 }) as DOMRect
+        })
+        fireEvent.wheel(body)
+        fireEvent.scroll(body)
+        const current = within(nav())
+          .getAllByRole('link')
+          .filter((link) => link.getAttribute('aria-current') === 'location')
+          .map((link) => link.textContent)
+        expect(current).toEqual([bougin.scenes[2].title])
+      })
+    })
 
     it('戦法の一覧が出て、選ぶまでは場面の画像を読み込まない', () => {
       render(<GuideDialog open onClose={vi.fn()} />)

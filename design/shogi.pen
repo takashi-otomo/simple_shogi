@@ -1,5 +1,5 @@
 {
-  "version": "2.26",
+  "version": "2.28",
   "children": [
     {
       "type": "page",
@@ -15,11 +15,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "rZ7Jk",
@@ -103,12 +103,12 @@
                           "type": "frame",
                           "id": "WWtaA",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -133,10 +133,10 @@
                                       "id": "AVc7u",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "p4bGW",
@@ -323,10 +323,10 @@
                               "type": "frame",
                               "id": "qHmi1",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "kXtRu",
@@ -693,11 +693,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "XvxK5",
@@ -792,12 +792,12 @@
                           "type": "frame",
                           "id": "QNiUr",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -822,10 +822,10 @@
                                       "id": "dftRZ",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "xIDmf",
@@ -1012,10 +1012,10 @@
                               "type": "frame",
                               "id": "MSvFS",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "UiojR",
@@ -1260,10 +1260,10 @@
             {
               "type": "frame",
               "id": "ujUkI",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -1306,23 +1306,23 @@
                               "type": "text",
                               "id": "pJhCc",
                               "name": "Rule Label",
-                              "fill": "$ink",
-                              "textGrowth": "fixed-width",
                               "width": 64,
-                              "content": "▲ 先手",
+                              "fill": "$ink",
                               "fontFamily": "$font-ui",
                               "fontSize": 14,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "▲ 先手",
+                              "textGrowth": "fixed-width"
                             },
                             {
                               "type": "text",
                               "id": "Jh0Qn",
                               "name": "Rule Value",
                               "fill": "$ink-2",
-                              "content": "手前側。最初に指します",
                               "fontFamily": "$font-ui",
                               "fontSize": 13,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "手前側。最初に指します"
                             }
                           ]
                         },
@@ -1338,23 +1338,23 @@
                               "type": "text",
                               "id": "mKl8L",
                               "name": "Rule Label",
-                              "fill": "$ink",
-                              "textGrowth": "fixed-width",
                               "width": 64,
-                              "content": "△ 後手",
+                              "fill": "$ink",
                               "fontFamily": "$font-ui",
                               "fontSize": 14,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "△ 後手",
+                              "textGrowth": "fixed-width"
                             },
                             {
                               "type": "text",
                               "id": "Q3BkS",
                               "name": "Rule Value",
                               "fill": "$ink-2",
-                              "content": "奥側",
                               "fontFamily": "$font-ui",
                               "fontSize": 13,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "奥側"
                             }
                           ]
                         },
@@ -1370,23 +1370,23 @@
                               "type": "text",
                               "id": "A5Z9s",
                               "name": "Rule Label",
-                              "fill": "$ink",
-                              "textGrowth": "fixed-width",
                               "width": 64,
-                              "content": "時間",
+                              "fill": "$ink",
                               "fontFamily": "$font-ui",
                               "fontSize": 14,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "時間",
+                              "textGrowth": "fixed-width"
                             },
                             {
                               "type": "text",
                               "id": "BCur1",
                               "name": "Rule Value",
                               "fill": "$ink-2",
-                              "content": "持ち時間はなく、使った時間を記録します",
                               "fontFamily": "$font-ui",
                               "fontSize": 13,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "持ち時間はなく、使った時間を記録します"
                             }
                           ]
                         }
@@ -1413,11 +1413,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "s8tIot",
@@ -1506,12 +1506,12 @@
                           "type": "frame",
                           "id": "B9ndlp",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -1536,10 +1536,10 @@
                                       "id": "nIQTq",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "J6rh0",
@@ -1726,10 +1726,10 @@
                               "type": "frame",
                               "id": "u5s0q",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "MyhIN",
@@ -2223,11 +2223,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "FYOW3",
@@ -2314,12 +2314,12 @@
                           "type": "frame",
                           "id": "iA2bP",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -2344,10 +2344,10 @@
                                       "id": "RllZu",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "DBAUv",
@@ -2534,10 +2534,10 @@
                               "type": "frame",
                               "id": "nk621",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "hVAI0",
@@ -2920,22 +2920,22 @@
                           "type": "frame",
                           "id": "w8JqeJ",
                           "name": "Stand Pieces",
-                          "slot": [
-                            "lqvkT"
-                          ],
                           "width": "fill_container",
                           "height": "fill_container",
                           "gap": 8,
+                          "slot": [
+                            "lqvkT"
+                          ],
                           "children": [
                             {
                               "type": "text",
                               "id": "buFSv",
                               "name": "Stand Empty",
                               "fill": "#3E2A15B3",
-                              "content": "持ち駒はありません",
                               "fontFamily": "$font-ui",
                               "fontSize": 12,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "content": "持ち駒はありません"
                             }
                           ]
                         }
@@ -2966,10 +2966,10 @@
             {
               "type": "frame",
               "id": "UfSgp",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -3022,8 +3022,8 @@
                           "enabled": false,
                           "width": 18,
                           "height": 18,
-                          "icon": "arrow-right",
                           "library": "lucide",
+                          "icon": "arrow-right",
                           "fill": "$ink-3"
                         },
                         {
@@ -3070,11 +3070,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "mLc5F",
@@ -3166,12 +3166,12 @@
                           "type": "frame",
                           "id": "kRftd",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -3196,10 +3196,10 @@
                                       "id": "EiS4n",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "qnmsX",
@@ -3386,10 +3386,10 @@
                               "type": "frame",
                               "id": "sC0vG",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "Tu0yx",
@@ -3913,10 +3913,10 @@
             {
               "type": "frame",
               "id": "TqEjj",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -3962,11 +3962,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "dRnvz",
@@ -4058,12 +4058,12 @@
                           "type": "frame",
                           "id": "uMa2h",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -4088,10 +4088,10 @@
                                       "id": "j3TZ73",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "Ugxuq",
@@ -4278,10 +4278,10 @@
                               "type": "frame",
                               "id": "RYFjm",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "lWa3Y",
@@ -4805,10 +4805,10 @@
             {
               "type": "frame",
               "id": "DKlBO",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -4849,11 +4849,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "nYSmz",
@@ -4952,12 +4952,12 @@
                           "type": "frame",
                           "id": "q6Xtnf",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -4982,10 +4982,10 @@
                                       "id": "zTekS",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "RFqL7",
@@ -5172,10 +5172,10 @@
                               "type": "frame",
                               "id": "LP4W2",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "K5bwM",
@@ -5691,10 +5691,10 @@
             {
               "type": "frame",
               "id": "Bmwk2",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -5833,11 +5833,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "gRZEF",
@@ -5932,12 +5932,12 @@
                           "type": "frame",
                           "id": "OFXH9",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -5962,10 +5962,10 @@
                                       "id": "X7sai",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "o3Omg",
@@ -6192,10 +6192,10 @@
                               "type": "frame",
                               "id": "MqlzW",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "q23nG2",
@@ -6445,11 +6445,11 @@
           "theme": {
             "mode": "dark"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "K6jOS",
@@ -6533,12 +6533,12 @@
                           "type": "frame",
                           "id": "a1gEWB",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -6563,10 +6563,10 @@
                                       "id": "xlRHo",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "TsSNN",
@@ -6753,10 +6753,10 @@
                               "type": "frame",
                               "id": "y7fwaG",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "oAcQg",
@@ -7123,11 +7123,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "N3f8l",
@@ -7217,12 +7217,12 @@
                           "type": "frame",
                           "id": "z58I0j",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -7247,10 +7247,10 @@
                                       "id": "ks92l",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "ktRb7",
@@ -7437,10 +7437,10 @@
                               "type": "frame",
                               "id": "PoBN8",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "bEhpF",
@@ -7795,13 +7795,13 @@
                           "type": "frame",
                           "id": "x0lbq",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "padding": 8,
                           "justifyContent": "end",
+                          "clip": true,
                           "children": [
                             {
                               "id": "dKH9b",
@@ -8119,11 +8119,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "iltEt",
@@ -8299,12 +8299,12 @@
                           "type": "frame",
                           "id": "OAoUb",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -8329,10 +8329,10 @@
                                       "id": "kMLDA",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "Eytsq",
@@ -8519,10 +8519,10 @@
                               "type": "frame",
                               "id": "JUaPL",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "f853C",
@@ -9184,10 +9184,10 @@
             {
               "type": "frame",
               "id": "Ygz1e",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -9326,11 +9326,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "E5QCo5",
@@ -9512,12 +9512,12 @@
                           "type": "frame",
                           "id": "P8N6C",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -9542,10 +9542,10 @@
                                       "id": "YJQGz",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "qOVBB",
@@ -9732,10 +9732,10 @@
                               "type": "frame",
                               "id": "P7OyY",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "fLpl1",
@@ -10405,11 +10405,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "sbKaw",
@@ -10504,12 +10504,12 @@
                           "type": "frame",
                           "id": "F4TAvf",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -10534,10 +10534,10 @@
                                       "id": "gKhQh",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "t679O",
@@ -10724,10 +10724,10 @@
                               "type": "frame",
                               "id": "o8eRLW",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "JmgJY",
@@ -10980,11 +10980,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "lnAza",
@@ -11079,12 +11079,12 @@
                           "type": "frame",
                           "id": "dZa6H",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -11109,10 +11109,10 @@
                                       "id": "bRVA5",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "loei5",
@@ -11299,10 +11299,10 @@
                               "type": "frame",
                               "id": "G8VCaK",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "ovKPo",
@@ -11544,10 +11544,10 @@
             {
               "type": "frame",
               "id": "sNAaE",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -11593,11 +11593,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "D7Hv7U",
@@ -11692,12 +11692,12 @@
                           "type": "frame",
                           "id": "XcuEk",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -11722,10 +11722,10 @@
                                       "id": "MVPyn",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "HuFM4",
@@ -11912,10 +11912,10 @@
                               "type": "frame",
                               "id": "Ymmqf",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "qS7wi",
@@ -12157,10 +12157,10 @@
             {
               "type": "frame",
               "id": "TyOxM",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -12206,11 +12206,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "yHX1x",
@@ -12305,13 +12305,13 @@
                           "type": "frame",
                           "id": "H2Mm7",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
                           "alignItems": "center",
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -12330,27 +12330,27 @@
                                   "type": "text",
                                   "id": "Qf4iJ",
                                   "name": "Kifu Empty Title",
-                                  "fill": "$ink-2",
-                                  "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "まだ対局の記録がありません",
-                                  "textAlign": "center",
+                                  "fill": "$ink-2",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 14,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "textAlign": "center",
+                                  "content": "まだ対局の記録がありません",
+                                  "textGrowth": "fixed-width"
                                 },
                                 {
                                   "type": "text",
                                   "id": "oqVFL",
                                   "name": "Kifu Empty Hint",
-                                  "fill": "$ink-3",
-                                  "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "対局が終わると、結果と統計がここに表示されます",
-                                  "textAlign": "center",
+                                  "fill": "$ink-3",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 12,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "textAlign": "center",
+                                  "content": "対局が終わると、結果と統計がここに表示されます",
+                                  "textGrowth": "fixed-width"
                                 }
                               ]
                             }
@@ -12466,11 +12466,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "CBMaG",
@@ -12571,12 +12571,12 @@
                           "type": "frame",
                           "id": "ZQ4q7",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -12601,10 +12601,10 @@
                                       "id": "i9Mix",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "Q9MiQC",
@@ -12791,10 +12791,10 @@
                               "type": "frame",
                               "id": "EJyR5",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "Y5XP3",
@@ -13006,12 +13006,12 @@
                           "type": "frame",
                           "id": "skVKx",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 2,
                           "padding": 8,
+                          "clip": true,
                           "children": [
                             {
                               "id": "rAiBg",
@@ -13268,10 +13268,10 @@
             {
               "type": "frame",
               "id": "tdQxE",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -13544,11 +13544,11 @@
           "theme": {
             "mode": "light"
           },
-          "clip": true,
           "width": 1440,
           "height": 900,
           "fill": "$bg",
           "layout": "vertical",
+          "clip": true,
           "children": [
             {
               "id": "F6gKw",
@@ -13632,12 +13632,12 @@
                           "type": "frame",
                           "id": "H4Zvz",
                           "name": "Panel Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
                           "gap": 12,
                           "padding": 12,
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -13662,10 +13662,10 @@
                                       "id": "tRHWM",
                                       "name": "History Stats Title",
                                       "fill": "$ink",
-                                      "content": "これまでの12局",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 14,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
                                     },
                                     {
                                       "id": "AsRb0",
@@ -13852,10 +13852,10 @@
                               "type": "frame",
                               "id": "fz3cs",
                               "name": "Record List",
-                              "clip": true,
                               "width": "fill_container",
                               "height": "fill_container",
                               "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "id": "pipv5",
@@ -14214,10 +14214,10 @@
             {
               "type": "frame",
               "id": "MtOlj",
-              "layoutPosition": "absolute",
               "x": 0,
               "y": 0,
               "name": "Scrim",
+              "layoutPosition": "absolute",
               "width": 1440,
               "height": 900,
               "fill": "$scrim",
@@ -14228,11 +14228,8 @@
                   "type": "frame",
                   "id": "OzST3",
                   "name": "Guide Dialog",
-                  "clip": true,
                   "width": 1040,
                   "height": 760,
-                  "fill": "$surface",
-                  "cornerRadius": 12,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -14243,7 +14240,10 @@
                     },
                     "blur": 48
                   },
+                  "fill": "$surface",
+                  "cornerRadius": 12,
                   "layout": "vertical",
+                  "clip": true,
                   "children": [
                     {
                       "type": "frame",
@@ -14266,10 +14266,10 @@
                           "id": "UbVNx",
                           "name": "Guide Title",
                           "fill": "$ink",
-                          "content": "遊び方",
                           "fontFamily": "$font-piece",
                           "fontSize": 24,
-                          "fontWeight": "800"
+                          "fontWeight": "800",
+                          "content": "遊び方"
                         },
                         {
                           "id": "g51jl",
@@ -14301,17 +14301,18 @@
                           "name": "Guide Toc",
                           "width": 220,
                           "height": "fill_container",
-                          "fill": "$surface-2",
                           "stroke": "$line",
                           "strokeWidth": {
                             "right": 1
                           },
+                          "fill": "$surface-2",
                           "layout": "vertical",
                           "gap": 2,
                           "padding": [
                             16,
                             12
                           ],
+                          "clip": true,
                           "children": [
                             {
                               "type": "frame",
@@ -14330,10 +14331,10 @@
                                   "id": "E0YwLv",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "1. 対局を始める",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "1. 対局を始める"
                                 }
                               ]
                             },
@@ -14354,10 +14355,10 @@
                                   "id": "G2lk0",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "2. 駒を動かす",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "2. 駒を動かす"
                                 }
                               ]
                             },
@@ -14366,10 +14367,10 @@
                               "id": "Uo1Nc",
                               "name": "Toc Item",
                               "width": "fill_container",
-                              "fill": "$surface",
-                              "cornerRadius": 6,
-                              "stroke": "$line",
+                              "stroke": "#00000000",
                               "strokeWidth": 1,
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
                               "padding": [
                                 8,
                                 12
@@ -14379,11 +14380,11 @@
                                   "type": "text",
                                   "id": "x8BMVD",
                                   "name": "Toc Label",
-                                  "fill": "$ai",
-                                  "content": "3. 持ち駒を打つ",
+                                  "fill": "$ink-2",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "700"
+                                  "fontWeight": "normal",
+                                  "content": "3. 持ち駒を打つ"
                                 }
                               ]
                             },
@@ -14404,10 +14405,10 @@
                                   "id": "wgurM",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "4. 成る",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "4. 成る"
                                 }
                               ]
                             },
@@ -14428,10 +14429,10 @@
                                   "id": "tYe0v",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "5. 王手と詰み",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "5. 王手と詰み"
                                 }
                               ]
                             },
@@ -14452,10 +14453,10 @@
                                   "id": "b6expC",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "6. 待った・投了・やり直し",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "6. 待った・投了・やり直し"
                                 }
                               ]
                             },
@@ -14476,10 +14477,10 @@
                                   "id": "w3aBb",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "7. 千日手",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "7. 千日手"
                                 }
                               ]
                             },
@@ -14500,10 +14501,490 @@
                                   "id": "MsrlZ",
                                   "name": "Toc Label",
                                   "fill": "$ink-2",
-                                  "content": "8. 棋譜と対局履歴",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal"
+                                  "fontWeight": "normal",
+                                  "content": "8. 棋譜と対局履歴"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "YbF3H",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "K52OB",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "9. 戦法"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ygQYG",
+                              "name": "Toc Tree Wrap",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "pdo53",
+                                  "name": "Toc Tactics Tree",
+                                  "width": "fill_container",
+                                  "stroke": "$line",
+                                  "strokeWidth": {
+                                    "left": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "l9GtR6",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "O8QtJ",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾ 棒銀"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vvyEI",
+                                      "name": "Toc Scenes Wrap",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        0,
+                                        0,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "R0lLo",
+                                          "name": "Toc Scenes Tree",
+                                          "width": "fill_container",
+                                          "stroke": "$line",
+                                          "strokeWidth": {
+                                            "left": 1
+                                          },
+                                          "layout": "vertical",
+                                          "gap": 2,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            0,
+                                            8
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "cVpQp",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "ilsO3",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "飛車先の歩を突く"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jP7MQ",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "W0A3tH",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "歩をもう一つ進める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "CV2nc",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "hfWf4",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀を３八に上げる"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "tFnti",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "F3kzFZ",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀を２七へ進める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "sXlBt",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "$line",
+                                              "strokeWidth": 1,
+                                              "fill": "$surface",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "e6UU0",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ai",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "content": "銀が２六に出る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Ofb55",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "WTj6V",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "金を７八に寄せる"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "CihFT",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "AV6LT",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "歩を突いて戦いを始める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Z9wO8A",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "M9vpSD",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀が前に進む"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "g7fmK5",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "XGrqi",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀で歩を取る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "I0n9N",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "yNuGa",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "飛車で金を取る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "lgyMP",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "Y2RFR",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "飛車を戻して形を整える"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ZpZ7g",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "GmB2i",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 矢倉"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "fVXCr",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "V4dKHH",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 角換わり腰掛け銀"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "z55GG",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "JILZJ",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 相掛かり"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "HvRrK",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Pqgys",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 横歩取り"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -14513,7 +14994,6 @@
                           "type": "frame",
                           "id": "PuBw6",
                           "name": "Guide Content",
-                          "clip": true,
                           "width": "fill_container",
                           "height": "fill_container",
                           "layout": "vertical",
@@ -14522,47 +15002,49 @@
                             20,
                             28
                           ],
+                          "clip": true,
                           "children": [
                             {
                               "type": "text",
                               "id": "yqSEM",
                               "name": "Section Title",
                               "fill": "$ink",
-                              "content": "3. 持ち駒を打つ",
                               "fontFamily": "$font-piece",
                               "fontSize": 22,
-                              "fontWeight": "800"
+                              "fontWeight": "800",
+                              "content": "3. 持ち駒を打つ"
                             },
                             {
                               "type": "text",
                               "id": "zdUpk",
                               "name": "Step Title",
                               "fill": "$ink",
-                              "content": "駒台の駒を選んで打つ",
                               "fontFamily": "$font-ui",
                               "fontSize": 16,
-                              "fontWeight": "700"
+                              "fontWeight": "700",
+                              "content": "駒台の駒を選んで打つ"
                             },
                             {
                               "type": "text",
                               "id": "hEaic",
                               "name": "Step Body",
-                              "fill": "$ink-2",
-                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "取った駒は自分の駒台に並びます。手番のときに駒台の駒を押すと打てるマスに点が表示されるので、そのマスを押して打ちます。\n同じ筋に自分の歩がある場所への歩（二歩）、打ち歩詰め、行き所のない段への打ち込みはできません。打てないマスには点が表示されません。",
-                              "lineHeight": 1.7,
+                              "fill": "$ink-2",
                               "fontFamily": "$font-ui",
                               "fontSize": 14,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "lineHeight": 1.7,
+                              "content": "取った駒は自分の駒台に並びます。手番のときに駒台の駒を押すと打てるマスに点が表示されるので、そのマスを押して打ちます。\n同じ筋に自分の歩がある場所への歩（二歩）、打ち歩詰め、行き所のない段への打ち込みはできません。打てないマスには点が表示されません。",
+                              "textGrowth": "fixed-width"
                             },
                             {
                               "type": "frame",
                               "id": "Z64Nn",
                               "name": "Step Shot",
-                              "clip": true,
                               "width": 560,
                               "height": 350,
+                              "stroke": "$line",
+                              "strokeWidth": 1,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -14570,9 +15052,8 @@
                                 "mode": "contain"
                               },
                               "cornerRadius": 8,
-                              "stroke": "$line",
-                              "strokeWidth": 1,
                               "layout": "none",
+                              "clip": true,
                               "children": [
                                 {
                                   "type": "frame",
@@ -14583,9 +15064,9 @@
                                   "enabled": false,
                                   "width": 140,
                                   "height": 58.333333333333336,
-                                  "cornerRadius": 4,
                                   "stroke": "#E5484D",
-                                  "strokeWidth": 2.5
+                                  "strokeWidth": 2.5,
+                                  "cornerRadius": 4
                                 },
                                 {
                                   "type": "frame",
@@ -14606,10 +15087,10 @@
                                       "id": "ydn7i",
                                       "name": "Badge Number",
                                       "fill": "#FFFFFF",
-                                      "content": "1",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 11,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "1"
                                     }
                                   ]
                                 },
@@ -14622,9 +15103,9 @@
                                   "enabled": false,
                                   "width": 206.88888888888889,
                                   "height": 226.72222222222223,
-                                  "cornerRadius": 4,
                                   "stroke": "#E5484D",
-                                  "strokeWidth": 2.5
+                                  "strokeWidth": 2.5,
+                                  "cornerRadius": 4
                                 },
                                 {
                                   "type": "frame",
@@ -14645,10 +15126,10 @@
                                       "id": "lw3LU",
                                       "name": "Badge Number",
                                       "fill": "#FFFFFF",
-                                      "content": "2",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 11,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "2"
                                     }
                                   ]
                                 },
@@ -14661,9 +15142,9 @@
                                   "enabled": false,
                                   "width": 140,
                                   "height": 130.66666666666666,
-                                  "cornerRadius": 4,
                                   "stroke": "#E5484D",
-                                  "strokeWidth": 2.5
+                                  "strokeWidth": 2.5,
+                                  "cornerRadius": 4
                                 },
                                 {
                                   "type": "frame",
@@ -14684,10 +15165,10 @@
                                       "id": "qFxNM",
                                       "name": "Badge Number",
                                       "fill": "#FFFFFF",
-                                      "content": "3",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 11,
-                                      "fontWeight": "700"
+                                      "fontWeight": "700",
+                                      "content": "3"
                                     }
                                   ]
                                 }
@@ -14724,10 +15205,10 @@
                                           "id": "xFMZY",
                                           "name": "Legend Number",
                                           "fill": "#FFFFFF",
-                                          "content": "1",
                                           "fontFamily": "$font-ui",
                                           "fontSize": 11,
-                                          "fontWeight": "700"
+                                          "fontWeight": "700",
+                                          "content": "1"
                                         }
                                       ]
                                     },
@@ -14736,10 +15217,10 @@
                                       "id": "K9RaD",
                                       "name": "Legend Text",
                                       "fill": "$ink",
-                                      "content": "打つ持ち駒を選びます",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 13,
-                                      "fontWeight": "normal"
+                                      "fontWeight": "normal",
+                                      "content": "打つ持ち駒を選びます"
                                     }
                                   ]
                                 },
@@ -14766,10 +15247,10 @@
                                           "id": "chYEb",
                                           "name": "Legend Number",
                                           "fill": "#FFFFFF",
-                                          "content": "2",
                                           "fontFamily": "$font-ui",
                                           "fontSize": 11,
-                                          "fontWeight": "700"
+                                          "fontWeight": "700",
+                                          "content": "2"
                                         }
                                       ]
                                     },
@@ -14778,10 +15259,10 @@
                                       "id": "HinI6",
                                       "name": "Legend Text",
                                       "fill": "$ink",
-                                      "content": "点のあるマスに打てます",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 13,
-                                      "fontWeight": "normal"
+                                      "fontWeight": "normal",
+                                      "content": "点のあるマスに打てます"
                                     }
                                   ]
                                 },
@@ -14811,10 +15292,10 @@
                                           "id": "zWyCZ",
                                           "name": "Legend Number",
                                           "fill": "#FFFFFF",
-                                          "content": "3",
                                           "fontFamily": "$font-ui",
                                           "fontSize": 11,
-                                          "fontWeight": "700"
+                                          "fontWeight": "700",
+                                          "content": "3"
                                         }
                                       ]
                                     },
@@ -14823,10 +15304,10 @@
                                       "id": "ewDdX",
                                       "name": "Legend Text",
                                       "fill": "$ink",
-                                      "content": "打った手は棋譜に「打」と記録される",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 13,
-                                      "fontWeight": "normal"
+                                      "fontWeight": "normal",
+                                      "content": "打った手は棋譜に「打」と記録される"
                                     }
                                   ]
                                 }
@@ -14867,15 +15348,16 @@
               "id": "HJ09L",
               "name": "盤まわりの部品 Title",
               "fill": "$ink",
-              "content": "盤まわりの部品",
               "fontFamily": "$font-ui",
               "fontSize": 20,
-              "fontWeight": "700"
+              "fontWeight": "700",
+              "content": "盤まわりの部品"
             },
             {
               "type": "variants",
               "id": "gYCBf",
               "name": "Piece",
+              "gap": 16,
               "reusable": {
                 "player": [
                   "sente",
@@ -14886,7 +15368,6 @@
                   "yes"
                 ]
               },
-              "gap": 16,
               "children": [
                 {
                   "id": "HX3PN",
@@ -14966,13 +15447,13 @@
               "type": "frame",
               "id": "asCic",
               "name": "Count Badge",
-              "reusable": true,
               "width": 18,
               "height": 18,
-              "fill": "$ink",
-              "cornerRadius": 9,
               "stroke": "$komadai",
               "strokeAlignment": "outer",
+              "fill": "$ink",
+              "cornerRadius": 9,
+              "reusable": true,
               "justifyContent": "center",
               "alignItems": "center",
               "children": [
@@ -14981,10 +15462,10 @@
                   "id": "RKwsN",
                   "name": "Count Label",
                   "fill": "$surface",
-                  "content": "2",
                   "fontFamily": "$font-ui",
                   "fontSize": 11,
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "content": "2"
                 }
               ]
             },
@@ -14992,6 +15473,9 @@
               "type": "variants",
               "id": "O8wla",
               "name": "Board Cell",
+              "fill": "$kaya",
+              "gap": 8,
+              "padding": 8,
               "reusable": {
                 "state": [
                   "empty",
@@ -15002,9 +15486,6 @@
                   "check"
                 ]
               },
-              "fill": "$kaya",
-              "gap": 8,
-              "padding": 8,
               "children": [
                 {
                   "id": "U96y7",
@@ -15094,6 +15575,9 @@
               "type": "variants",
               "id": "lqvkT",
               "name": "Captured Piece",
+              "fill": "$komadai",
+              "gap": 12,
+              "padding": 8,
               "reusable": {
                 "state": [
                   "normal",
@@ -15104,9 +15588,6 @@
                   "gote"
                 ]
               },
-              "fill": "$komadai",
-              "gap": 12,
-              "padding": 8,
               "children": [
                 {
                   "id": "OgGKQ",
@@ -15192,13 +15673,13 @@
               "type": "frame",
               "id": "SF6b8",
               "name": "Komadai",
-              "reusable": true,
               "width": 200,
               "height": 168,
-              "fill": "$komadai",
-              "cornerRadius": "$r-stand",
               "stroke": "$komadai-edge",
               "strokeWidth": 3,
+              "fill": "$komadai",
+              "cornerRadius": "$r-stand",
+              "reusable": true,
               "layout": "vertical",
               "gap": 8,
               "padding": 10,
@@ -15207,25 +15688,25 @@
                   "type": "frame",
                   "id": "lrHzV",
                   "name": "Stand Pieces",
-                  "slot": [
-                    "lqvkT"
-                  ],
                   "width": "fill_container",
                   "height": "fill_container",
                   "gap": 8,
+                  "slot": [
+                    "lqvkT"
+                  ],
                   "children": [
                     {
                       "type": "text",
                       "id": "kG4Kd",
                       "name": "Stand Empty",
-                      "fill": "$piece-ink",
-                      "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "持ち駒はありません",
-                      "textAlign": "center",
+                      "fill": "$piece-ink",
                       "fontFamily": "$font-ui",
                       "fontSize": 12,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "textAlign": "center",
+                      "content": "持ち駒はありません",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 }
@@ -15235,6 +15716,9 @@
               "type": "variants",
               "id": "yCHJD",
               "name": "Player Plate",
+              "width": "fit_content(200)",
+              "layout": "vertical",
+              "gap": 16,
               "reusable": {
                 "state": [
                   "active",
@@ -15245,9 +15729,6 @@
                   "gote"
                 ]
               },
-              "width": "fit_content(200)",
-              "layout": "vertical",
-              "gap": 16,
               "children": [
                 {
                   "id": "Gb2jd",
@@ -15566,8 +16047,6 @@
                       "type": "frame",
                       "id": "fNlP2",
                       "name": "Board Wood",
-                      "fill": "$kaya",
-                      "cornerRadius": "$r-board",
                       "effect": {
                         "type": "shadow",
                         "shadowType": "outer",
@@ -15578,6 +16057,8 @@
                         },
                         "blur": 18
                       },
+                      "fill": "$kaya",
+                      "cornerRadius": "$r-board",
                       "layout": "vertical",
                       "children": [
                         {
@@ -16708,15 +17189,17 @@
               "id": "eHmxD",
               "name": "操作部品 Title",
               "fill": "$ink",
-              "content": "操作部品",
               "fontFamily": "$font-ui",
               "fontSize": 20,
-              "fontWeight": "700"
+              "fontWeight": "700",
+              "content": "操作部品"
             },
             {
               "type": "variants",
               "id": "cTdfk",
               "name": "Button",
+              "layout": "vertical",
+              "gap": 8,
               "reusable": {
                 "kind": [
                   "primary",
@@ -16731,8 +17214,6 @@
                   "sm"
                 ]
               },
-              "layout": "vertical",
-              "gap": 8,
               "children": [
                 {
                   "id": "rBSax",
@@ -16972,6 +17453,7 @@
               "type": "variants",
               "id": "syIFk",
               "name": "Turn Indicator",
+              "gap": 12,
               "reusable": {
                 "state": [
                   "turn",
@@ -16980,7 +17462,6 @@
                   "finished"
                 ]
               },
-              "gap": 12,
               "children": [
                 {
                   "id": "OIqOE",
@@ -17061,15 +17542,15 @@
               "type": "variants",
               "id": "XD5CB",
               "name": "Move Row",
+              "width": 320,
+              "layout": "vertical",
+              "gap": 4,
               "reusable": {
                 "current": [
                   "no",
                   "yes"
                 ]
               },
-              "width": 320,
-              "layout": "vertical",
-              "gap": 4,
               "children": [
                 {
                   "id": "t7HnK",
@@ -17117,23 +17598,23 @@
               "id": "dyCrk",
               "name": "画面の構成部品 Title",
               "fill": "$ink",
-              "content": "画面の構成部品",
               "fontFamily": "$font-ui",
               "fontSize": 20,
-              "fontWeight": "700"
+              "fontWeight": "700",
+              "content": "画面の構成部品"
             },
             {
               "type": "frame",
               "id": "rbFcd",
               "name": "App Header",
-              "reusable": true,
               "width": 1440,
               "height": 64,
-              "fill": "$surface",
               "stroke": "$line",
               "strokeWidth": {
                 "bottom": 1
               },
+              "fill": "$surface",
+              "reusable": true,
               "padding": [
                 0,
                 24
@@ -17160,10 +17641,10 @@
                       "id": "l7fWVG",
                       "name": "App Title",
                       "fill": "$ink",
-                      "content": "シンプル将棋",
                       "fontFamily": "$font-ui",
                       "fontSize": 16,
-                      "fontWeight": "700"
+                      "fontWeight": "700",
+                      "content": "シンプル将棋"
                     }
                   ]
                 },
@@ -17201,8 +17682,8 @@
                           "name": "Elapsed Icon",
                           "width": 15,
                           "height": 15,
-                          "icon": "hourglass",
                           "library": "lucide",
+                          "icon": "hourglass",
                           "fill": "$ink-3"
                         },
                         {
@@ -17210,10 +17691,10 @@
                           "id": "s1SYOu",
                           "name": "Elapsed Time",
                           "fill": "$ink-2",
-                          "content": "4:32",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "4:32"
                         }
                       ]
                     },
@@ -17304,13 +17785,13 @@
                   "type": "frame",
                   "id": "I9M6d6",
                   "name": "Record Panel",
-                  "reusable": true,
                   "width": 368,
                   "height": 520,
-                  "fill": "$surface",
-                  "cornerRadius": "$r-control",
                   "stroke": "$line",
                   "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "reusable": true,
                   "layout": "vertical",
                   "children": [
                     {
@@ -17334,20 +17815,20 @@
                           "id": "B4xF0",
                           "name": "Panel Title",
                           "fill": "$ink",
-                          "content": "棋譜",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "700"
+                          "fontWeight": "700",
+                          "content": "棋譜"
                         },
                         {
                           "type": "text",
                           "id": "YXXlR",
                           "name": "Panel Meta",
                           "fill": "$ink-3",
-                          "content": "0手",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "0手"
                         }
                       ]
                     },
@@ -17355,14 +17836,14 @@
                       "type": "frame",
                       "id": "ltsUT",
                       "name": "Panel Content",
-                      "slot": [
-                        "XD5CB"
-                      ],
                       "width": "fill_container",
                       "height": "fill_container",
                       "layout": "vertical",
                       "gap": 2,
                       "padding": 12,
+                      "slot": [
+                        "XD5CB"
+                      ],
                       "children": [
                         {
                           "type": "frame",
@@ -17381,27 +17862,27 @@
                               "type": "text",
                               "id": "xCOH3",
                               "name": "Kifu Empty Title",
-                              "fill": "$ink-2",
-                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "まだ一手も指していません",
-                              "textAlign": "center",
+                              "fill": "$ink-2",
                               "fontFamily": "$font-ui",
                               "fontSize": 14,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "textAlign": "center",
+                              "content": "まだ一手も指していません",
+                              "textGrowth": "fixed-width"
                             },
                             {
                               "type": "text",
                               "id": "faICc",
                               "name": "Kifu Empty Hint",
-                              "fill": "$ink-3",
-                              "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "先手の駒を選ぶと、動かせるマスが表示されます",
-                              "textAlign": "center",
+                              "fill": "$ink-3",
                               "fontFamily": "$font-ui",
                               "fontSize": 12,
-                              "fontWeight": "normal"
+                              "fontWeight": "normal",
+                              "textAlign": "center",
+                              "content": "先手の駒を選ぶと、動かせるマスが表示されます",
+                              "textGrowth": "fixed-width"
                             }
                           ]
                         }
@@ -17413,10 +17894,7 @@
                   "type": "frame",
                   "id": "A1mREL",
                   "name": "Dialog",
-                  "reusable": true,
                   "width": 440,
-                  "fill": "$surface",
-                  "cornerRadius": "$r-dialog",
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -17427,6 +17905,9 @@
                     },
                     "blur": 40
                   },
+                  "fill": "$surface",
+                  "cornerRadius": "$r-dialog",
+                  "reusable": true,
                   "layout": "vertical",
                   "gap": 16,
                   "padding": 24,
@@ -17444,23 +17925,23 @@
                           "id": "VnrBL",
                           "name": "Dialog Title",
                           "fill": "$ink",
-                          "content": "局面をリセットしますか？",
                           "fontFamily": "$font-ui",
                           "fontSize": 18,
-                          "fontWeight": "700"
+                          "fontWeight": "700",
+                          "content": "局面をリセットしますか？"
                         },
                         {
                           "type": "text",
                           "id": "f8ECKi",
                           "name": "Dialog Message",
-                          "fill": "$ink-2",
-                          "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。",
-                          "lineHeight": 1.7,
+                          "fill": "$ink-2",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "lineHeight": 1.7,
+                          "content": "いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。",
+                          "textGrowth": "fixed-width"
                         }
                       ]
                     },
@@ -17471,22 +17952,22 @@
                       "y": 0,
                       "name": "Dialog Body",
                       "enabled": false,
+                      "width": "fill_container(0)",
+                      "layout": "vertical",
+                      "gap": 12,
                       "slot": [
                         "J0k0J",
                         "ObFDh"
                       ],
-                      "width": "fill_container(0)",
-                      "layout": "vertical",
-                      "gap": 12,
                       "children": [
                         {
                           "type": "rectangle",
-                          "cornerRadius": 6,
                           "id": "DJTLX",
                           "name": "Body Placeholder",
-                          "fill": "$surface-2",
                           "width": "fill_container",
-                          "height": 40
+                          "height": 40,
+                          "fill": "$surface-2",
+                          "cornerRadius": 6
                         }
                       ]
                     },
@@ -17494,12 +17975,12 @@
                       "type": "frame",
                       "id": "g0aqO",
                       "name": "Dialog Actions",
-                      "slot": [
-                        "cTdfk"
-                      ],
                       "width": "fill_container",
                       "gap": 10,
                       "justifyContent": "end",
+                      "slot": [
+                        "cTdfk"
+                      ],
                       "children": [
                         {
                           "id": "A8oCc",
@@ -17545,12 +18026,12 @@
                   "type": "frame",
                   "id": "J0k0J",
                   "name": "Promotion Choice",
-                  "reusable": true,
                   "width": "fill_container",
-                  "fill": "$surface",
-                  "cornerRadius": "$r-control",
                   "stroke": "$line",
                   "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "reusable": true,
                   "layout": "vertical",
                   "gap": 8,
                   "padding": 16,
@@ -17571,10 +18052,10 @@
                       "id": "KeZ62",
                       "name": "Choice Label",
                       "fill": "$ink",
-                      "content": "銀のまま",
                       "fontFamily": "$font-ui",
                       "fontSize": 14,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "銀のまま"
                     }
                   ]
                 },
@@ -17582,8 +18063,8 @@
                   "type": "frame",
                   "id": "ObFDh",
                   "name": "Stat Item",
-                  "reusable": true,
                   "width": 110,
+                  "reusable": true,
                   "layout": "vertical",
                   "gap": 2,
                   "alignItems": "center",
@@ -17593,20 +18074,20 @@
                       "id": "ISJx8",
                       "name": "Stat Value",
                       "fill": "$ink",
-                      "content": "74手",
                       "fontFamily": "$font-ui",
                       "fontSize": 20,
-                      "fontWeight": "700"
+                      "fontWeight": "700",
+                      "content": "74手"
                     },
                     {
                       "type": "text",
                       "id": "Qqp0m",
                       "name": "Stat Label",
                       "fill": "$ink-3",
-                      "content": "平均手数",
                       "fontFamily": "$font-ui",
                       "fontSize": 12,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "平均手数"
                     }
                   ]
                 },
@@ -17614,6 +18095,9 @@
                   "type": "variants",
                   "id": "qvyow",
                   "name": "Game Record Row",
+                  "width": 340,
+                  "layout": "vertical",
+                  "gap": 8,
                   "reusable": {
                     "winner": [
                       "sente",
@@ -17621,9 +18105,6 @@
                       "draw"
                     ]
                   },
-                  "width": 340,
-                  "layout": "vertical",
-                  "gap": 8,
                   "children": [
                     {
                       "id": "y94AF",
@@ -17686,10 +18167,10 @@
                       "id": "a0gGw",
                       "name": "Prev Page Button",
                       "opacity": 0.5,
-                      "fill": "$surface",
-                      "cornerRadius": "$r-control",
                       "stroke": "$line",
                       "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
                       "padding": [
                         4,
                         12
@@ -17700,10 +18181,10 @@
                           "id": "Txxw6",
                           "name": "Prev Page Button Label",
                           "fill": "$ink-3",
-                          "content": "前へ",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "前へ"
                         }
                       ]
                     },
@@ -17725,10 +18206,10 @@
                       "id": "MaUiM",
                       "name": "Page Info",
                       "fill": "$ink-2",
-                      "content": "1 / 3 ページ",
                       "fontFamily": "$font-ui",
                       "fontSize": 12,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "1 / 3 ページ"
                     },
                     {
                       "id": "lQzdA",
@@ -17741,10 +18222,10 @@
                       "type": "frame",
                       "id": "kjKg6",
                       "name": "Next Page Button",
-                      "fill": "$surface",
-                      "cornerRadius": "$r-control",
                       "stroke": "$line",
                       "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
                       "padding": [
                         4,
                         12
@@ -17755,10 +18236,10 @@
                           "id": "uDFro",
                           "name": "Next Page Button Label",
                           "fill": "$ink",
-                          "content": "次へ",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "次へ"
                         }
                       ]
                     }
@@ -17768,12 +18249,7 @@
                   "type": "frame",
                   "id": "brN7L",
                   "name": "Notice Toast",
-                  "reusable": true,
                   "width": 520,
-                  "fill": "$surface",
-                  "cornerRadius": "$r-control",
-                  "stroke": "$line",
-                  "strokeWidth": 1,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -17784,6 +18260,11 @@
                     },
                     "blur": 18
                   },
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "reusable": true,
                   "gap": 12,
                   "padding": [
                     12,
@@ -17813,22 +18294,22 @@
                           "id": "GKZxU",
                           "name": "Notice Title",
                           "fill": "$ink",
-                          "content": "自動で成りました",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "700"
+                          "fontWeight": "700",
+                          "content": "自動で成りました"
                         },
                         {
                           "type": "text",
                           "id": "qSVUV",
                           "name": "Notice Body",
-                          "fill": "$ink-2",
-                          "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "歩は一段目では動けないため、成りを選ばずに「と」になります。",
+                          "fill": "$ink-2",
                           "fontFamily": "$font-ui",
                           "fontSize": 13,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "歩は一段目では動けないため、成りを選ばずに「と」になります。",
+                          "textGrowth": "fixed-width"
                         }
                       ]
                     }
@@ -17856,18 +18337,18 @@
               "id": "VoF0y",
               "name": "土台パーツ Title",
               "fill": "$ink",
-              "content": "土台パーツ（各バリアントはここを参照）",
               "fontFamily": "$font-ui",
               "fontSize": 20,
-              "fontWeight": "700"
+              "fontWeight": "700",
+              "content": "土台パーツ（各バリアントはここを参照）"
             },
             {
               "type": "frame",
               "id": "A2jloZ",
               "name": "Piece Base",
-              "reusable": true,
               "width": 44,
               "height": 50,
+              "reusable": true,
               "layout": "none",
               "children": [
                 {
@@ -17876,19 +18357,8 @@
                   "x": 0,
                   "y": 0,
                   "name": "Piece Shape",
-                  "geometry": "M22 0.75l15.8 8.75 4.9 39.75-41.4 0 4.9-39.75z",
-                  "viewBox": [
-                    0,
-                    0,
-                    44,
-                    50
-                  ],
-                  "fill": "$tsuge",
                   "width": 44,
                   "height": 50,
-                  "stroke": "$tsuge-edge",
-                  "strokeWidth": 1.25,
-                  "strokeLinejoin": "round",
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -17898,7 +18368,18 @@
                       "y": 1.5
                     },
                     "blur": 2
-                  }
+                  },
+                  "stroke": "$tsuge-edge",
+                  "strokeWidth": 1.25,
+                  "strokeLinejoin": "round",
+                  "fill": "$tsuge",
+                  "geometry": "M22 0.75l15.8 8.75 4.9 39.75-41.4 0 4.9-39.75z",
+                  "viewBox": [
+                    0,
+                    0,
+                    44,
+                    50
+                  ]
                 },
                 {
                   "type": "text",
@@ -17906,14 +18387,14 @@
                   "x": 0,
                   "y": 13,
                   "name": "Piece Char",
-                  "fill": "$piece-ink",
-                  "textGrowth": "fixed-width",
                   "width": 44,
-                  "content": "歩",
-                  "textAlign": "center",
+                  "fill": "$piece-ink",
                   "fontFamily": "$font-piece",
                   "fontSize": 22,
-                  "fontWeight": "800"
+                  "fontWeight": "800",
+                  "textAlign": "center",
+                  "content": "歩",
+                  "textGrowth": "fixed-width"
                 }
               ]
             },
@@ -17921,7 +18402,6 @@
               "type": "frame",
               "id": "TKRSF",
               "name": "Logo",
-              "reusable": true,
               "width": 34,
               "height": 34,
               "fill": {
@@ -17929,18 +18409,19 @@
                 "enabled": true,
                 "url": "images/logo.png",
                 "mode": "contain"
-              }
+              },
+              "reusable": true
             },
             {
               "type": "frame",
               "id": "jJ6w0",
               "name": "Board Cell Base",
-              "reusable": true,
               "width": 54,
               "height": 60,
-              "fill": "#00000000",
               "stroke": "$kaya-line",
               "strokeWidth": 1,
+              "fill": "#00000000",
+              "reusable": true,
               "layout": "none",
               "children": [
                 {
@@ -17963,9 +18444,9 @@
                   "y": 23,
                   "name": "Move Dot",
                   "enabled": false,
-                  "fill": "$cell-hint",
                   "width": 14,
-                  "height": 14
+                  "height": 14,
+                  "fill": "$cell-hint"
                 }
               ]
             },
@@ -17973,11 +18454,11 @@
               "type": "frame",
               "id": "B2Qp4",
               "name": "Captured Piece Base",
-              "reusable": true,
               "width": 44,
               "height": 50,
               "fill": "#00000000",
               "cornerRadius": "$r-control",
+              "reusable": true,
               "layout": "none",
               "children": [
                 {
@@ -18018,12 +18499,12 @@
               "type": "frame",
               "id": "JUKHv",
               "name": "Player Plate Base",
-              "reusable": true,
               "width": "fill_container",
-              "fill": "$surface",
-              "cornerRadius": "$r-control",
               "stroke": "$line",
               "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": "$r-control",
+              "reusable": true,
               "layout": "vertical",
               "gap": 4,
               "padding": 12,
@@ -18060,20 +18541,20 @@
                           "id": "T1oV2o",
                           "name": "Plate Symbol",
                           "fill": "$ink",
-                          "content": "▲",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "700"
+                          "fontWeight": "700",
+                          "content": "▲"
                         },
                         {
                           "type": "text",
                           "id": "ruk1k",
                           "name": "Plate Name",
                           "fill": "$ink",
-                          "content": "先手",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
-                          "fontWeight": "700"
+                          "fontWeight": "700",
+                          "content": "先手"
                         }
                       ]
                     },
@@ -18097,21 +18578,21 @@
                       "id": "oyXvR",
                       "name": "Plate Total",
                       "fill": "$ink",
-                      "content": "2:21",
                       "fontFamily": "$font-ui",
                       "fontSize": 32,
                       "fontWeight": "normal",
-                      "letterSpacing": 0.5
+                      "letterSpacing": 0.5,
+                      "content": "2:21"
                     },
                     {
                       "type": "text",
                       "id": "M6D7b",
                       "name": "Plate Think",
                       "fill": "$ink-2",
-                      "content": "この手 0:18",
                       "fontFamily": "$font-ui",
                       "fontSize": 12,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "この手 0:18"
                     }
                   ]
                 }
@@ -18121,9 +18602,9 @@
               "type": "frame",
               "id": "NZRYC",
               "name": "Button Base",
-              "reusable": true,
               "fill": "$ai",
               "cornerRadius": "$r-control",
+              "reusable": true,
               "gap": 6,
               "padding": [
                 9,
@@ -18137,10 +18618,10 @@
                   "id": "c5f6g",
                   "name": "Button Label",
                   "fill": "$on-ai",
-                  "content": "対局を始める",
                   "fontFamily": "$font-ui",
                   "fontSize": 14,
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "content": "対局を始める"
                 }
               ]
             },
@@ -18148,11 +18629,11 @@
               "type": "frame",
               "id": "SCFWc",
               "name": "Turn Indicator Base",
-              "reusable": true,
-              "fill": "$surface",
-              "cornerRadius": 999,
               "stroke": "$line",
               "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": 999,
+              "reusable": true,
               "gap": 8,
               "padding": [
                 4,
@@ -18164,29 +18645,29 @@
                   "type": "ellipse",
                   "id": "z5MSOt",
                   "name": "Turn Dot",
-                  "fill": "$ai",
                   "width": 8,
-                  "height": 8
+                  "height": 8,
+                  "fill": "$ai"
                 },
                 {
                   "type": "text",
                   "id": "MBZve",
                   "name": "Turn Label",
                   "fill": "$ink",
-                  "content": "先手の番です",
                   "fontFamily": "$font-ui",
                   "fontSize": 14,
-                  "fontWeight": "700"
+                  "fontWeight": "700",
+                  "content": "先手の番です"
                 },
                 {
                   "type": "text",
                   "id": "n4TPGY",
                   "name": "Turn Detail",
                   "fill": "$ink-2",
-                  "content": "3手目",
                   "fontFamily": "$font-ui",
                   "fontSize": 12,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "content": "3手目"
                 }
               ]
             },
@@ -18194,10 +18675,10 @@
               "type": "frame",
               "id": "HVeqt",
               "name": "Move Row Base",
-              "reusable": true,
               "width": "fill_container",
               "fill": "#00000000",
               "cornerRadius": "$r-control",
+              "reusable": true,
               "gap": 12,
               "padding": [
                 4,
@@ -18209,24 +18690,24 @@
                   "type": "text",
                   "id": "pecGY",
                   "name": "Move Number",
-                  "fill": "$ink-3",
-                  "textGrowth": "fixed-width",
                   "width": 24,
-                  "content": "12",
-                  "textAlign": "right",
+                  "fill": "$ink-3",
                   "fontFamily": "$font-ui",
                   "fontSize": 14,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "textAlign": "right",
+                  "content": "12",
+                  "textGrowth": "fixed-width"
                 },
                 {
                   "type": "text",
                   "id": "oEtWZ",
                   "name": "Move Notation",
                   "fill": "$ink",
-                  "content": "▲７六歩",
                   "fontFamily": "$font-ui",
                   "fontSize": 14,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "content": "▲７六歩"
                 }
               ]
             },
@@ -18234,12 +18715,12 @@
               "type": "frame",
               "id": "n7yEE",
               "name": "Game Record Row Base",
-              "reusable": true,
               "width": "fill_container",
               "stroke": "$line",
               "strokeWidth": {
                 "bottom": 1
               },
+              "reusable": true,
               "gap": 8,
               "padding": [
                 8,
@@ -18269,10 +18750,10 @@
                       "id": "Qosjr",
                       "name": "Record Result",
                       "fill": "$ink",
-                      "content": "先手の勝ち（詰み）",
                       "fontFamily": "$font-ui",
                       "fontSize": 14,
-                      "fontWeight": "700"
+                      "fontWeight": "700",
+                      "content": "先手の勝ち（詰み）"
                     },
                     {
                       "type": "frame",
@@ -18285,30 +18766,30 @@
                           "id": "Nve4n",
                           "name": "Record Date",
                           "fill": "$ink-3",
-                          "content": "12月10日 21:48",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "12月10日 21:48"
                         },
                         {
                           "type": "text",
                           "id": "ExBoC",
                           "name": "Record Moves",
                           "fill": "$ink-3",
-                          "content": "92手",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "92手"
                         },
                         {
                           "type": "text",
                           "id": "Rx4uS",
                           "name": "Record Time",
                           "fill": "$ink-3",
-                          "content": "24分10秒",
                           "fontFamily": "$font-ui",
                           "fontSize": 12,
-                          "fontWeight": "normal"
+                          "fontWeight": "normal",
+                          "content": "24分10秒"
                         }
                       ]
                     }
@@ -18344,10 +18825,10 @@
                       "id": "BIRJc",
                       "name": "Delete Glyph",
                       "fill": "$ink-3",
-                      "content": "×",
                       "fontFamily": "$font-ui",
                       "fontSize": 14,
-                      "fontWeight": "normal"
+                      "fontWeight": "normal",
+                      "content": "×"
                     }
                   ]
                 }
@@ -18358,21 +18839,21 @@
               "id": "T3Ul6",
               "name": "Coord Label",
               "reusable": true,
-              "fill": "$ink-2",
-              "textGrowth": "fixed-width",
               "width": 54,
-              "content": "9",
-              "textAlign": "center",
+              "fill": "$ink-2",
               "fontFamily": "$font-ui",
               "fontSize": 12,
-              "fontWeight": "normal"
+              "fontWeight": "normal",
+              "textAlign": "center",
+              "content": "9",
+              "textGrowth": "fixed-width"
             },
             {
               "type": "frame",
               "id": "lKHaq",
               "name": "Icon Button",
-              "reusable": true,
               "cornerRadius": 4,
+              "reusable": true,
               "padding": 6,
               "children": [
                 {
@@ -18381,8 +18862,8 @@
                   "name": "Icon Glyph",
                   "width": 16,
                   "height": 16,
-                  "icon": "chevron-right",
                   "library": "lucide",
+                  "icon": "chevron-right",
                   "fill": "$ink"
                 }
               ]
@@ -18391,9 +18872,9 @@
               "type": "frame",
               "id": "OYEcg",
               "name": "Turn Badge",
-              "reusable": true,
               "fill": "$ai",
               "cornerRadius": "$r-control",
+              "reusable": true,
               "padding": [
                 0,
                 6
@@ -18404,10 +18885,10 @@
                   "id": "uT3Jk",
                   "name": "Turn Badge Label",
                   "fill": "$on-ai",
-                  "content": "指す番",
                   "fontFamily": "$font-ui",
                   "fontSize": 11,
-                  "fontWeight": "normal"
+                  "fontWeight": "normal",
+                  "content": "指す番"
                 }
               ]
             }
