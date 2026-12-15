@@ -1,7 +1,7 @@
 /**
  * 遊び方ガイドの操作動画を録画して MP4 にする。
  *
- * 使い方: npm run guide:video [-- --only <id>]
+ * 使い方: npm run guide:video [-- --only <id>] [-- --concurrency <本数>]
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
  * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
  * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
@@ -39,6 +39,7 @@ import {
 import { runAudioOnly } from './audio-only'
 import { type CameraTelop, checkCameraFraming, defaultZoom, type TimelineCamera } from './camera'
 import { countDifferentPixels } from './compare'
+import { mapWithConcurrency, resolveConcurrency } from './concurrency'
 import {
   buildMixInputs,
   checkVideoSpec,
@@ -607,10 +608,14 @@ async function writeTimelineJson(
 }
 
 async function main(): Promise<void> {
-  let values: { only?: string; 'audio-only'?: boolean }
+  let values: { only?: string; 'audio-only'?: boolean; concurrency?: string }
   try {
     values = parseArgs({
-      options: { only: { type: 'string' }, 'audio-only': { type: 'boolean' } }
+      options: {
+        only: { type: 'string' },
+        'audio-only': { type: 'boolean' },
+        concurrency: { type: 'string' }
+      }
     }).values
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
@@ -656,15 +661,28 @@ async function main(): Promise<void> {
     return
   }
 
+  // 同時に録画する本数。録画は実時間で進むので、CPU が混むとこま落ちや長さの揺れが出る。
+  // そのため既定は 1 本ずつにし、負荷を測ったうえで引数か環境変数で増やす
+  const concurrency = resolveConcurrency({
+    cli: values.concurrency,
+    env: process.env.GUIDE_VIDEO_CONCURRENCY,
+    envName: 'GUIDE_VIDEO_CONCURRENCY',
+    fallback: 1
+  })
   const failed: string[] = []
   const manifests = new Map<string, Manifest>()
   const browser = await chromium.launch()
   try {
-    for (const video of videos) {
-      try {
-        manifests.set(video.id, await processVideo(browser, video, environment, voiceUrl))
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
+    const settled = await mapWithConcurrency(videos, concurrency, (video) =>
+      processVideo(browser, video, environment, voiceUrl)
+    )
+    for (const [i, outcome] of settled.entries()) {
+      const video = videos[i]
+      if (outcome.ok) {
+        manifests.set(video.id, outcome.value)
+      } else {
+        const message =
+          outcome.error instanceof Error ? outcome.error.message : String(outcome.error)
         failed.push(`${video.id}: ${message}`)
         console.error(`失敗 ${video.id}: ${message}`)
       }
@@ -676,7 +694,9 @@ async function main(): Promise<void> {
   // 全動画の長さとチャプターの時刻を、アプリが読む JSON に書き出す（--only のときは他の動画も既存のマニフェストから）
   if (failed.length === 0) await writeTimelineJson(all, manifests)
 
-  console.log(`動画: ${videos.length - failed.length}/${videos.length} 本（出力先 ${VIDEO_DIR}）`)
+  console.log(
+    `動画: ${videos.length - failed.length}/${videos.length} 本（同時 ${concurrency} 本、出力先 ${VIDEO_DIR}）`
+  )
   if (failed.length > 0) {
     console.error(`録画に失敗した動画:\n${failed.map((f) => `  - ${f}`).join('\n')}`)
     process.exitCode = 1

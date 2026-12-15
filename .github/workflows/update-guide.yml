@@ -100,6 +100,10 @@ jobs:
         env:
           BASE_URL: http://localhost:8080
           VOICEVOX_URL: http://127.0.0.1:50021
+          # 静止画は CPU の数（最大 4）だけ同時に撮る。動画は実時間で録画するので控えめに 2 本ずつ
+          # （同時に録っても前回と「同じ」と判定されることを確かめた。README の「並列の撮影と録画」）
+          GUIDE_CONCURRENCY: '4'
+          GUIDE_VIDEO_CONCURRENCY: '2'
         run: |
           npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
           PREVIEW_PID=$!
