@@ -8,7 +8,7 @@
  * 接続先は環境変数 BASE_URL（既定 http://localhost:8080）。
  * アプリは dev サーバーか、VITE_GUIDE_SCENARIOS=true でビルドしたものを使う。
  */
-import { access, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { access, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
@@ -17,14 +17,17 @@ import { allGuideShots } from '../../src/guide/shots'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
 import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
 import type { AdjustLock, AdjustRecord } from './annotation-adjust'
-import type { AnnotationWarning } from './annotation-quality'
+import { runChecks, type CheckContext, type Finding } from './checks'
 import {
+  buildEntry,
+  formatConsoleReport,
   mergeReport,
   normalizeReport,
   shotDefinitionHash,
   type AnnotationReport
 } from './annotation-report'
 import { captureWithAnnotations, visibleBox } from './highlight'
+import { formatMetrics, summarizeMetrics } from './metrics'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
 const OUT_DIR = fileURLToPath(new URL('../../public/guide/images/', import.meta.url))
@@ -42,7 +45,8 @@ interface CaptureOptions {
 }
 
 interface CaptureResult {
-  warnings: AnnotationWarning[]
+  /** 検査に渡す測定値（層 4 の変化は撮影の後に足す） */
+  context: Omit<CheckContext, 'change'>
   lock: Record<string, AdjustRecord>
 }
 /** 撮影ごとの差分を防ぐための固定時刻 */
@@ -91,10 +95,11 @@ async function capture(
     // クリックした位置のホバー表示が写らないように、ポインターを画面の隅へ移す
     await page.mouse.move(0, 0)
 
-    const highlights = shot.highlights.map(({ target, label, adjust }) => ({
+    const highlights = shot.highlights.map(({ target, label, adjust, expect }) => ({
       locator: toLocator(page, target),
       label,
-      adjust
+      adjust,
+      expect
     }))
     // スクロールする欄の中で隠れている要素（対局履歴の削除ボタンなど）だけを画面に出す。
     // 一部でも見えている要素ではスクロールしない。長い一覧を出そうとしてスクロールすると、
@@ -124,36 +129,53 @@ const exists = (path: string) =>
 
 /**
  * 撮影して、前の画像との違いが描画の揺れ程度なら前の画像を残す。
- * 違いが大きいとき（画面が変わったとき）だけ置き換える
+ * 違いが大きいとき（画面が変わったとき）だけ置き換える。
+ * 前の画像との比較と、前回の内容定義のハッシュを使って、全層の検査を動かす
  */
 async function captureAndKeepIfSame(
   browser: Browser,
   shot: GuideShot,
+  previousDefinition: string | undefined,
   options: CaptureOptions
-): Promise<CaptureResult & { result: 'updated' | 'unchanged' }> {
+): Promise<{
+  result: 'updated' | 'unchanged'
+  findings: Finding[]
+  lock: Record<string, AdjustRecord>
+}> {
   const path = `${OUT_DIR}${shot.id}.png`
   const fresh = `${OUT_DIR}${shot.id}.new.png`
-  const { warnings, lock } = await capture(browser, shot, fresh, options).catch(
+  const { context, lock } = await capture(browser, shot, fresh, options).catch(
     async (error: unknown) => {
       // 失敗したときに一時ファイルを残さない
       await rm(fresh, { force: true })
       throw error
     }
   )
-  const same =
-    (await exists(path)) &&
-    (await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(
-      async (error: unknown) => {
-        await rm(fresh, { force: true })
-        throw error
-      }
-    )) <= NOISE_PIXELS
-  if (same) {
-    await rm(fresh)
-    return { result: 'unchanged', warnings, lock }
-  }
-  await rename(fresh, path)
-  return { result: 'updated', warnings, lock }
+  const hasPrevious = await exists(path)
+  const different = hasPrevious
+    ? await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(
+        async (error: unknown) => {
+          await rm(fresh, { force: true })
+          throw error
+        }
+      )
+    : null
+  const same = different !== null && different <= NOISE_PIXELS
+  if (same) await rm(fresh)
+  else await rename(fresh, path)
+  const findings = runChecks({
+    ...context,
+    change: {
+      definition: shotDefinitionHash(shot),
+      previousDefinition,
+      changedRatio:
+        different === null
+          ? null
+          : Math.min(1, different / (GUIDE_VIEWPORT.width * GUIDE_VIEWPORT.height)),
+      unchanged: same
+    }
+  })
+  return { result: same ? 'unchanged' : 'updated', findings, lock }
 }
 
 /** リポジトリの整形の決まり（Prettier）に合わせて JSON を書き出す */
@@ -202,22 +224,35 @@ async function main(): Promise<void> {
   const failed: string[] = []
   const results: AnnotationReport = {}
   const previousLock = await readJson<AdjustLock>(LOCK_PATH, {})
+  // 前回の報告（層 4 の「内容定義と画像の変化の食い違い」の検査に使う）
+  const previousReport = normalizeReport(await readJson<unknown>(REPORT_PATH, {}))
   const nextLock: AdjustLock = {}
+  const startedAt = Date.now()
   const browser = await chromium.launch()
   try {
     for (const shot of shots) {
       try {
-        const { result, warnings, lock } = await captureAndKeepIfSame(browser, shot, {
-          lock: previousLock[shot.id] ?? {},
-          accept: values.accept,
-          candidates: values.candidates
-        })
-        results[shot.id] = {
-          definition: shotDefinitionHash(shot),
-          warnings: warnings.map((w) => w.message)
-        }
+        const { result, findings, lock } = await captureAndKeepIfSame(
+          browser,
+          shot,
+          previousReport[shot.id]?.definition,
+          {
+            lock: previousLock[shot.id] ?? {},
+            accept: values.accept,
+            candidates: values.candidates
+          }
+        )
+        results[shot.id] = buildEntry(shotDefinitionHash(shot), findings)
         if (Object.keys(lock).length > 0) nextLock[shot.id] = lock
         console.log(`${result === 'updated' ? '更新' : '同じ'} ${shot.id}`)
+        // エラー段階の指摘は撮影を止める（画像と報告は残し、最後に失敗として終わる）
+        if (findings.some((f) => f.level === 'error')) {
+          failed.push(shot.id)
+          console.error(`エラー ${shot.id}:`)
+          for (const f of findings.filter((f) => f.level === 'error')) {
+            console.error(`  ${f.message}（${f.check}）`)
+          }
+        }
       } catch (error) {
         failed.push(shot.id)
         // 失敗した画像の記録は前回のまま残す
@@ -244,11 +279,29 @@ async function main(): Promise<void> {
   if (values.candidates && failed.length === 0) {
     console.log(`候補の画像: ${CANDIDATES_DIR}${values.only}-<番号>.png`)
   }
-  const review = Object.entries(report).filter(([, entry]) => entry.warnings.length > 0)
-  console.log(`要確認: ${review.length}/${allShots.length} 枚（${REPORT_PATH}）`)
-  for (const [id, entry] of review) {
-    for (const message of entry.warnings) console.log(`  ${id}: ${message}`)
-  }
+  for (const line of formatConsoleReport(report, allShots.length)) console.log(line)
+  // 計測の要約（#40）。今回撮った画像の分だけを数える
+  const imageBytes = await Promise.all(
+    shots.map((shot) =>
+      stat(`${OUT_DIR}${shot.id}.png`).then(
+        (s) => s.size,
+        () => 0
+      )
+    )
+  )
+  console.log(
+    formatMetrics(
+      summarizeMetrics({
+        shots: shots.length,
+        failed: failed.length,
+        elapsedMs: Date.now() - startedAt,
+        imageBytes,
+        findings: shots.map((shot) => report[shot.id]?.findings ?? []),
+        adjustCount: shots.flatMap((shot) => shot.highlights.filter((h) => h.adjust)).length
+      })
+    )
+  )
+  console.log(`報告: ${REPORT_PATH}`)
   if (failed.length > 0) {
     throw new Error(`撮影に失敗しました: ${failed.join(', ')}`)
   }
