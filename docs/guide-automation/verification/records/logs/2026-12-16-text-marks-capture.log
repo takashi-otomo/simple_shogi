@@ -1,0 +1,50 @@
+
+> simple-shogi-frontend@1.0.0 guide:capture
+> tsx scripts/guide/capture.ts --only ibisha-anaguma-12
+
+更新 ibisha-anaguma-12
+撮影: 1/1 枚（同時 4 枚、出力先 /app/frontend/public/guide/images/）
+要確認: 6/139 枚（エラー 0 件・警告 0 件・推奨 7 件）
+  check-warning  優先度 6
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  checkmate-board  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  history-delete  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  reset-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-buttons  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+計測: 1 枚（失敗 0）・撮影 1.0 秒（1 枚あたり 1.0 秒）・画像 0.1 MB（1 枚あたり 107 KB）・要確認 0 枚（エラー 0・警告 0・推奨 0）・手動調整 0 件
+報告: /app/frontend/scripts/guide/annotation-report.json
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> simple-shogi-frontend@1.0.0 guide:capture
+> tsx scripts/guide/capture.ts --only shikenbisha-08
+
+更新 shikenbisha-08
+撮影: 1/1 枚（同時 4 枚、出力先 /app/frontend/public/guide/images/）
+要確認: 6/139 枚（エラー 0 件・警告 0 件・推奨 7 件）
+  check-warning  優先度 6
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  checkmate-board  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  history-delete  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  reset-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-buttons  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+計測: 1 枚（失敗 0）・撮影 0.9 秒（1 枚あたり 0.9 秒）・画像 0.1 MB（1 枚あたり 110 KB）・要確認 0 枚（エラー 0・警告 0・推奨 0）・手動調整 0 件
+報告: /app/frontend/scripts/guide/annotation-report.json
+生成: /app/docs/manual/README.md
