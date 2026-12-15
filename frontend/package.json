@@ -20,6 +20,7 @@
     "guide:video": "tsx scripts/guide/capture-video.ts",
     "guide:audio": "tsx scripts/guide/capture-video.ts --audio-only",
     "guide:markdown": "tsx scripts/guide/generate-markdown.ts",
+    "guide:summary": "tsx scripts/guide/summary.ts",
     "design:logo": "tsx scripts/design/render-logo.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "test:e2e": "playwright test"
