@@ -136,14 +136,20 @@ jobs:
 
       - name: 要確認の画像をジョブの概要に出す
         env:
-          # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
+          # ブランチ名とリポジトリ名は信頼できない入力として、run: へ直接埋め込まず環境変数で渡す
           BASE_REF: ${{ github.base_ref }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          # PR の向き先の報告と比べて、警告のある画像・内容定義が変わった画像・撮り直した画像を一覧にする。
-          # 読むだけで、撮影やコミットはしない（前の手順でコミットした画像も含めて比べる）
+          # 優先度の高い順の画像（サムネイルと理由）、警告のない画像から抜き出した画像、撮り直した画像を一覧にする。
+          # 読むだけで、撮影やコミットはしない（前の手順でコミットした画像も含めて比べる）。
+          # 画像は PR ブランチの最新コミット（bot が push したコミットを含む）のものを指す。
+          # 抜き出しの種にも同じコミットの SHA を使うので、同じコミットなら同じ画像が選ばれる
+          COMMIT="$(git rev-parse HEAD)"
+          IMAGE_BASE="https://github.com/${REPOSITORY}/raw/${COMMIT}/frontend/public/guide/images"
           git fetch --no-tags --depth=1 origin "${BASE_REF}"
           git show "FETCH_HEAD:frontend/scripts/guide/annotation-report.json" > /tmp/base-report.json 2>/dev/null \
             || echo '{}' > /tmp/base-report.json
           git diff --name-only FETCH_HEAD -- public/guide/images > /tmp/changed-images.txt
           npm run --silent guide:summary -- --base /tmp/base-report.json --base-name "${BASE_REF}" \
-            --changed /tmp/changed-images.txt >> "$GITHUB_STEP_SUMMARY"
+            --changed /tmp/changed-images.txt --image-base "${IMAGE_BASE}" --seed "${COMMIT}" \
+            >> "$GITHUB_STEP_SUMMARY"
