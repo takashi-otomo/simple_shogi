@@ -25,6 +25,8 @@ export type AnnotationReport = Record<string, ReportEntry>
 
 /** ジョブの概要に表で出す画像の数（残りは件数だけ） */
 export const SUMMARY_TOP = 20
+/** 同じ印だけを理由に持つ画像がこの枚数以上なら、概要で 1 つの束にまとめる */
+export const GROUP_MIN = 3
 /** 内容定義が変わった画像の重さ（推奨として数える） */
 const DEFINITION_CHANGE_WEIGHT = 3
 
@@ -200,6 +202,25 @@ export function buildSummary(input: {
     (a, b) => (priorities.get(b) ?? 0) - (priorities.get(a) ?? 0) || a.localeCompare(b)
   )
 
+  // 同じ印（変わった範囲など）だけを理由に持つ画像を束ねる。ほかの理由もある画像は 1 枚ずつ見る
+  const byGroup = new Map<string, string[]>()
+  for (const id of ranked) {
+    const findings = report[id].findings
+    const group = findings[0]?.group
+    if (
+      group &&
+      findings.every((f) => f.group === group) &&
+      (reasons.get(id)?.length ?? 0) === findings.length
+    ) {
+      byGroup.set(group, [...(byGroup.get(group) ?? []), id])
+    }
+  }
+  const bundles = [...byGroup.values()]
+    .filter((members) => members.length >= GROUP_MIN)
+    .map((members) => [...members].sort((a, b) => a.localeCompare(b)))
+  const bundled = new Set(bundles.flat())
+  const individual = ranked.filter((id) => !bundled.has(id))
+
   const counts = countFindings(report)
   for (const list of reasons.values()) {
     counts.recommend += list.filter((r) => r.text.startsWith('内容定義が')).length
@@ -218,11 +239,11 @@ export function buildSummary(input: {
   const lines = [
     '## 遊び方ガイドの静止画',
     '',
-    `**要確認: ${ranked.length}/${ids.length} 枚**（エラー ${counts.error} 件・警告 ${counts.warning} 件・推奨 ${counts.recommend} 件。画像を開いて、赤枠と丸数字が意図どおりか確かめてください）`,
+    `**要確認: ${ranked.length}/${ids.length} 枚**${bundled.size > 0 ? `（うち ${bundled.size} 枚は ${bundles.length} つの束にまとめました）` : ''}（エラー ${counts.error} 件・警告 ${counts.warning} 件・推奨 ${counts.recommend} 件。画像を開いて、赤枠と丸数字が意図どおりか確かめてください）`,
     ''
   ]
-  if (ranked.length > 0) {
-    const top = ranked.slice(0, topLimit)
+  if (individual.length > 0) {
+    const top = individual.slice(0, topLimit)
     lines.push(
       `### 優先度の高い順（上位 ${top.length} 枚）`,
       '',
@@ -236,12 +257,32 @@ export function buildSummary(input: {
       lines.push(`| ${thumb(id)} | ${LEVEL_LABEL[level]} | ${text} | ${priorities.get(id)} |`)
     }
     lines.push('')
-    if (ranked.length > top.length) {
+    if (individual.length > top.length) {
       lines.push(
-        `ほか ${ranked.length - top.length} 枚は優先度が低いため表に出していません（全件は \`annotation-report.json\`）。`,
+        `ほか ${individual.length - top.length} 枚は優先度が低いため表に出していません（全件は \`annotation-report.json\`）。`,
         ''
       )
     }
+  }
+
+  if (bundles.length > 0) {
+    lines.push(
+      '### 同じ範囲が変わった画像（代表だけ確かめる）',
+      '',
+      '内容定義は同じなのに、画像の同じ範囲だけが変わった画像です。画面の実装を変えたときに出ます。代表の 1 枚で、変わった範囲が意図どおりかを確かめてください。',
+      '',
+      '| 代表 | 枚数 | 変わった範囲 | 残り |',
+      '| --- | --- | --- | --- |'
+    )
+    for (const members of bundles) {
+      const [first, ...rest] = members
+      const where = /変わった範囲: ([^。）]+)/.exec(report[first].findings[0].message)?.[1] ?? ''
+      const others = rest.map((id) => `\`${id}\``).join('、')
+      lines.push(
+        `| ${thumb(first)} | ${members.length} 枚 | ${escape(where)} | <details><summary>残り ${rest.length} 枚</summary>${others}</details> |`
+      )
+    }
+    lines.push('')
   }
 
   // 層 6: 警告（エラー・警告）のない画像から、種で決まる無作為な一部を抜き出す

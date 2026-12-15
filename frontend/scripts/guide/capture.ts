@@ -16,7 +16,8 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { format, resolveConfig } from 'prettier'
 import { allGuideShots } from '../../src/guide/shots'
 import { GUIDE_VIEWPORT, type GuideShot, type GuideTarget } from '../../src/guide/types'
-import { CHANNEL_TOLERANCE, countDifferentPixels, NOISE_PIXELS } from './compare'
+import { CHANNEL_TOLERANCE, compareImages, NOISE_PIXELS } from './compare'
+import { regionFromCellCounts } from './region'
 import { mapWithConcurrency, resolveConcurrency } from './concurrency'
 import type { AdjustLock, AdjustRecord } from './annotation-adjust'
 import { runChecks, type CheckContext, type Finding } from './checks'
@@ -154,14 +155,13 @@ async function captureAndKeepIfSame(
     }
   )
   const hasPrevious = await exists(path)
-  const different = hasPrevious
-    ? await countDifferentPixels(browser, path, fresh, CHANNEL_TOLERANCE).catch(
-        async (error: unknown) => {
-          await rm(fresh, { force: true })
-          throw error
-        }
-      )
+  const comparison = hasPrevious
+    ? await compareImages(browser, path, fresh, CHANNEL_TOLERANCE).catch(async (error: unknown) => {
+        await rm(fresh, { force: true })
+        throw error
+      })
     : null
+  const different = comparison?.different ?? null
   const same = different !== null && different <= NOISE_PIXELS
   if (same) await rm(fresh)
   else await rename(fresh, path)
@@ -174,7 +174,10 @@ async function captureAndKeepIfSame(
         different === null
           ? null
           : Math.min(1, different / (GUIDE_VIEWPORT.width * GUIDE_VIEWPORT.height)),
-      unchanged: same
+      unchanged: same,
+      changedRegion: comparison?.cells
+        ? regionFromCellCounts(comparison.cells, GUIDE_VIEWPORT)
+        : null
     }
   })
   return { result: same ? 'unchanged' : 'updated', findings, lock }

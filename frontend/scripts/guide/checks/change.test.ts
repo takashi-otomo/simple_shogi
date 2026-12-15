@@ -29,6 +29,25 @@ describe('層 4: 変化', () => {
     ])
   })
 
+  it('changed-without-definition: 変わった範囲があれば、束ねるための印と範囲の説明を付ける', () => {
+    const findings = run(
+      {
+        definition: 'a',
+        previousDefinition: 'a',
+        changedRatio: CHANGED_RATIO + 0.01,
+        unchanged: false,
+        changedRegion: { key: 'f00', text: 'x 0〜240・y 0〜225' }
+      },
+      'changed-without-definition'
+    )
+    expect(findings).toEqual([
+      expect.objectContaining({
+        group: 'region:f00',
+        message: expect.stringContaining('x 0〜240・y 0〜225')
+      })
+    ])
+  })
+
   it('changed-without-definition: しきい値以下・定義が違う・前の画像なしなら指摘しない', () => {
     const base = { definition: 'a', previousDefinition: 'a', unchanged: false }
     expect(run({ ...base, changedRatio: CHANGED_RATIO }, 'changed-without-definition')).toEqual([])

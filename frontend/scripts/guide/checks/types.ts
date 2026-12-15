@@ -26,6 +26,8 @@ export interface Finding {
   /** 注釈の番号（画像全体の指摘なら無し） */
   label?: number
   message: string
+  /** 束ねるための印。同じ印だけを理由に持つ画像は、概要で代表 1 枚にまとめる */
+  group?: string
 }
 
 /** 撮影のとき、注釈の対象ごとに測った値（層 2・3 の入力） */
@@ -58,6 +60,8 @@ export interface ChangeMeasure {
   changedRatio: number | null
   /** 描画の揺れ程度の違いで、前の画像を残したか */
   unchanged: boolean
+  /** 変わった範囲（升目）。前の画像が無いか、変わっていなければ無し */
+  changedRegion?: { key: string; text: string } | null
 }
 
 export interface CheckContext {
@@ -74,7 +78,7 @@ export interface CheckContext {
 }
 
 /** run が返す指摘。check と level は runChecks が登録の値で埋める */
-export type Draft = Pick<Finding, 'label' | 'message'>
+export type Draft = Pick<Finding, 'label' | 'message' | 'group'>
 
 export interface Check {
   id: string

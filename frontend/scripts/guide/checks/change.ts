@@ -20,9 +20,12 @@ export const changedWithoutDefinition: Check = {
     ) {
       return []
     }
+    const region = change.changedRegion
+    const where = region ? `変わった範囲: ${region.text}。` : ''
     return [
       {
-        message: `内容定義は前回と同じですが、画像の ${(change.changedRatio * 100).toFixed(1)}% が変わりました（画面の実装の変更なら想定どおりです）`
+        message: `内容定義は前回と同じですが、画像の ${(change.changedRatio * 100).toFixed(1)}% が変わりました（${where}画面の実装の変更なら想定どおりです）`,
+        ...(region ? { group: `region:${region.key}` } : {})
       }
     ]
   }
