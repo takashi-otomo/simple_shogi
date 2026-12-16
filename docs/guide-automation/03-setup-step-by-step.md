@@ -936,6 +936,10 @@ on:
     paths:
       - 'frontend/src/**'
       - 'frontend/scripts/guide/**'
+      - '!frontend/src/**/*.test.ts'
+      - '!frontend/src/**/*.test.tsx'
+      - '!frontend/src/test/**'
+      - '!frontend/scripts/guide/**/*.test.ts'
     types: [opened, synchronize, reopened]
 
 concurrency:
