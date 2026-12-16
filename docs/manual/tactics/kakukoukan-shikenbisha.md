@@ -48,33 +48,33 @@
 
 ![金を７八に上げるの局面。７八に先手の金、７九に先手の銀](../../../frontend/public/guide/images/kakukoukan-shikenbisha-05.png)
 
-### 玉を４八へ
+### 王を４八へ
 
-玉を右へ動かして、囲いを作り始めます。
+王を右へ動かして、囲いを作り始めます。
 
 - ① ４八の先手の王：囲いへ向かう、右への第一歩です。
 
-![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-06.png)
+![王を４八への局面。４八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-06.png)
 
-### 玉を３八へ
+### 王を３八へ
 
-玉をもう一つ右へ寄せます。
+王をもう一つ右へ寄せます。
 
 - ① ３八の先手の王：囲いの位置へ近づく途中の王です。
 
-![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-07.png)
+![王を３八への局面。３八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-07.png)
 
-### 玉を２八に入れる
+### 王を２八に入れる
 
-玉が２八に入りました。飛車を振ったので、玉は端に近い場所で守られます。
+王が２八に入りました。飛車を振ったので、王は端に近い場所で守られます。
 
 - ① ２八の先手の王：囲いの中での、落ち着いた王の位置です。
 
-![玉を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-08.png)
+![王を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/kakukoukan-shikenbisha-08.png)
 
 ### 銀を３八に上げる
 
-銀を３八に上げて、玉のすぐ隣を固めます。相手が角を打ってきても、すぐに崩れにくい形です。
+銀を３八に上げて、王のすぐ隣を固めます。相手が角を打ってきても、すぐに崩れにくい形です。
 
 - ① ３八の先手の銀：王の隣で横から守る銀です。
 - ② ２八の先手の王：銀に守られ、角を打たれても崩れにくい王です。
