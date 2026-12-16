@@ -1,7 +1,8 @@
 /**
  * 遊び方ガイドの操作動画を録画して MP4 にする。
  *
- * 使い方: npm run guide:video [-- --only <id>] [-- --concurrency <本数>]
+ * 使い方: npm run guide:video [-- --only <id> | --all] [-- --concurrency <本数>]
+ *   既定では、入力の指紋（画面の指紋 ＋ 動画の定義）が前回と同じで動画もあれば録画しない。--all で全部録画する
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
  * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
  * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
@@ -40,6 +41,7 @@ import { runAudioOnly } from './audio-only'
 import { type CameraTelop, checkCameraFraming, defaultZoom, type TimelineCamera } from './camera'
 import { countDifferentPixels } from './compare'
 import { mapWithConcurrency, resolveConcurrency } from './concurrency'
+import { appFingerprint } from './fingerprint'
 import {
   buildMixInputs,
   checkVideoSpec,
@@ -77,8 +79,10 @@ import {
 } from './vtt'
 import { CURSOR_MOVE_MS, OVERLAY_SCRIPT } from './video-overlay'
 import {
+  canSkipRecording,
   decideUpdate,
   definitionHash,
+  videoInputFingerprint,
   KEYFRAME_CHANNEL_TOLERANCE,
   RECORDER_VERSION,
   keyframeCount,
@@ -359,7 +363,8 @@ async function processVideo(
   browser: Browser,
   video: GuideVideo,
   environment: HashEnvironment,
-  voiceUrl: string
+  voiceUrl: string,
+  appHash: string
 ): Promise<Manifest> {
   const tmp = await mkdtemp(join(tmpdir(), `guide-video-${video.id}-`))
   try {
@@ -371,6 +376,7 @@ async function processVideo(
     const mp4Path = join(VIDEO_DIR, `${video.id}.mp4`)
     const previous = await readManifest(manifestPath)
     const nextHash = definitionHash(video, environment)
+    const inputFingerprint = videoInputFingerprint(appHash, nextHash)
 
     let keyframeDiffs: number[] | null = null
     if (previous !== null && previous.keyframes === recording.keyframes.length) {
@@ -393,11 +399,15 @@ async function processVideo(
     if (decision.action === 'keep') {
       console.log(`同じ ${video.id}`)
       if (previous === null) throw new Error(`${video.id} のマニフェストがありません`)
-      if (previous.structureHash === undefined) {
-        // 一度だけの移行: 構造のハッシュを書き足す（中身が同じなら書き換えない）
-        const migrated: Manifest = { ...previous, structureHash: structureHash(video) }
+      if (previous.structureHash === undefined || previous.inputFingerprint !== inputFingerprint) {
+        // 構造のハッシュ（一度だけの移行）と入力の指紋を書き足す（中身が同じなら書き換えない）
+        const migrated: Manifest = {
+          ...previous,
+          structureHash: previous.structureHash ?? structureHash(video),
+          inputFingerprint
+        }
         await writeFile(manifestPath, `${JSON.stringify(migrated, null, 2)}\n`)
-        console.log(`構造のハッシュを追記 ${video.id}`)
+        console.log(`入力の指紋を記録 ${video.id}`)
         return migrated
       }
       return previous
@@ -554,6 +564,7 @@ async function processVideo(
       version: RECORDER_VERSION,
       definitionHash: nextHash,
       structureHash: structureHash(video),
+      inputFingerprint,
       keyframes: recording.keyframes.length,
       durationSeconds: Math.round(probe.durationSeconds * 1000) / 1000,
       offsetMs,
@@ -608,11 +619,12 @@ async function writeTimelineJson(
 }
 
 async function main(): Promise<void> {
-  let values: { only?: string; 'audio-only'?: boolean; concurrency?: string }
+  let values: { only?: string; all?: boolean; 'audio-only'?: boolean; concurrency?: string }
   try {
     values = parseArgs({
       options: {
         only: { type: 'string' },
+        all: { type: 'boolean' },
         'audio-only': { type: 'boolean' },
         concurrency: { type: 'string' }
       }
@@ -671,13 +683,33 @@ async function main(): Promise<void> {
   })
   const failed: string[] = []
   const manifests = new Map<string, Manifest>()
-  const browser = await chromium.launch()
+  // 入力の指紋が前回と同じで動画もあるものは、録画せずに前回のまま残す（--only と --all は必ず録画する）
+  const appHash = appFingerprint(fileURLToPath(new URL('../../', import.meta.url)), 'video')
+  const toRecord: GuideVideo[] = []
+  for (const video of videos) {
+    const previous = await readManifest(join(KEYFRAME_DIR, video.id, 'manifest.json'))
+    const skip = canSkipRecording({
+      previous,
+      nextInput: videoInputFingerprint(appHash, definitionHash(video, environment)),
+      videoExists: await exists(join(VIDEO_DIR, `${video.id}.mp4`)),
+      all: values.all === true || values.only !== undefined
+    })
+    if (skip && previous) {
+      manifests.set(video.id, previous)
+      console.log(`同じ ${video.id}（入力が同じなので録画しません）`)
+    } else {
+      toRecord.push(video)
+    }
+  }
+  const browser = toRecord.length > 0 ? await chromium.launch() : null
   try {
-    const settled = await mapWithConcurrency(videos, concurrency, (video) =>
-      processVideo(browser, video, environment, voiceUrl)
-    )
+    const settled = browser
+      ? await mapWithConcurrency(toRecord, concurrency, (video) =>
+          processVideo(browser, video, environment, voiceUrl, appHash)
+        )
+      : []
     for (const [i, outcome] of settled.entries()) {
-      const video = videos[i]
+      const video = toRecord[i]
       if (outcome.ok) {
         manifests.set(video.id, outcome.value)
       } else {
@@ -688,14 +720,14 @@ async function main(): Promise<void> {
       }
     }
   } finally {
-    await browser.close()
+    await browser?.close()
   }
 
   // 全動画の長さとチャプターの時刻を、アプリが読む JSON に書き出す（--only のときは他の動画も既存のマニフェストから）
   if (failed.length === 0) await writeTimelineJson(all, manifests)
 
   console.log(
-    `動画: ${videos.length - failed.length}/${videos.length} 本（同時 ${concurrency} 本、出力先 ${VIDEO_DIR}）`
+    `動画: ${toRecord.length - failed.length}/${toRecord.length} 本を録画、全体 ${videos.length} 本（入力が同じ ${videos.length - toRecord.length} 本は前回のまま。同時 ${concurrency} 本、出力先 ${VIDEO_DIR}）`
   )
   if (failed.length > 0) {
     console.error(`録画に失敗した動画:\n${failed.map((f) => `  - ${f}`).join('\n')}`)

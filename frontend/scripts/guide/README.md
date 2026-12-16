@@ -57,6 +57,36 @@ Vite の dev サーバーが `frontend` というホスト名を受け付ける�
 Playwright のバージョンを上げるときは、`package.json` の `playwright` と
 `frontend/Dockerfile.guide` の `FROM` のタグを同じ値にそろえます。
 
+## 入力が変わった画像・動画だけを撮る（指紋、#66）
+
+`guide:capture` は、画像ごとに「入力の指紋」を計算し、`annotation-report.json` の画像ごとの記録（`inputFingerprint`）に残します。
+前回と同じ指紋で、画像（`public/guide/images/<id>.png`）もあるものは撮らず、前回の記録（検査の結果を含む）と調整の記録をそのまま残します。
+撮る画像が 0 枚のときは、ブラウザも起動しません。
+
+指紋の中身（sha256）は、次の 3 つから作ります（`fingerprint.ts`）。
+
+- 画面の指紋（全画像に効く）: `src/**`（`*.test.ts(x)`・`src/test/**`・`src/guide/**` を除く。ただし `src/guide/scenarios.ts` と `src/guide/scenarioFromUrl.ts` は含む）、
+  `index.html`、`package-lock.json`、`vite.config.ts`、`public/**`（`public/guide/**` を除く）、
+  撮影の処理のうち、入口（画像は `capture.ts`、動画は `capture-video.ts`）から `scripts/guide` の中の import をたどったファイル（`fingerprint.ts` を除く）のパスと中身。
+  そのため、動画・計画・Markdown・概要の処理を直しても、画像の指紋は変わりません（逆も同じ）。
+  `candidates/`・`*.json`・`README.md`・ガイドの文章（`src/guide/content.ts` など）は含みません
+- 画像に写る定義のハッシュ（`shotDefinitionHash`。説明文は含まない）
+- シナリオから作った局面（`buildScenario` の GameState）のハッシュ
+
+撮る条件: 指紋が前回と違う、前回の記録に指紋がない、画像がない、`--all`、`--only <id>` の指定。
+どれでもなければ撮りません。
+
+```bash
+# 全数を撮る（指紋に関わらず）
+docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:capture -- --all"
+```
+
+**動画**も同じ考え方です。`guide:video` は、動画の入力の指紋（画面の指紋（動画用）＋ 動画の定義のハッシュ `definitionHash`。読み上げのエンジンの版を含む）をマニフェスト（`keyframes/<id>/manifest.json` の `inputFingerprint`）に残し、前回と同じで動画もあれば録画しません。録画する動画が 0 本ならブラウザも起動しません。`--all` で全部録画します。録画して前回と同じだったときも、指紋だけは書き足します。
+
+**計画**: `npm run guide:plan` は、撮影も録画もせずに、撮る画像と録画する動画の数を出します（読み上げのエンジンが要ります）。CI の `Update Guide` はこの結果を見て、どちらも 0 ならブラウザ・FFmpeg の導入、ビルド、撮影を省き、Markdown だけを作り直します。
+
+**指紋に入らないもの**: 撮影の環境（OS のフォント、ブラウザの描画の細かな差）は指紋に入りません。手元（Docker）と CI で画像が同じになることは確かめていますが、ずれた場合に備えて、全数撮影を安全網にします（#66 の手順 3）。
+
 ## 並列の撮影と録画
 
 | 対象                      | 既定の同時数              | 変え方                                                      | CI  |
