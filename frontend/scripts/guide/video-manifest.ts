@@ -7,6 +7,7 @@ import {
   type GuideVideo,
   type GuideVoiceSettings
 } from '../../src/guide/types'
+import { ACCENT_FIRST_HEADS } from '../../src/guide/pronunciation'
 import { CAMERA_DESIGN, type TimelineCamera } from './camera'
 import { CAPTION_DESIGN } from './caption'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
@@ -113,6 +114,7 @@ export function definitionHash(
       viewport: GUIDE_VIEWPORT,
       voice: environment.voice,
       pronunciation: environment.pronunciation,
+      accentFirstHeads: ACCENT_FIRST_HEADS,
       engineVersion: environment.engineVersion
     })
   )

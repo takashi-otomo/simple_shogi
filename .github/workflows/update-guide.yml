@@ -60,6 +60,12 @@ jobs:
       - name: 依存関係を導入
         run: npm ci
 
+      # 駒とマスの読みを、読み上げエンジンに読ませて確かめる（#70。数秒）。読み違いがあれば録画の前に止める
+      - name: 駒とマスの読みを確かめる
+        env:
+          VOICEVOX_URL: http://127.0.0.1:50021
+        run: npm run --silent guide:readings
+
       # 入力の指紋（#66）で、撮る画像と録画する動画を数える。どちらも 0 なら、撮影の準備（ブラウザ・FFmpeg・ビルド）を省く
       - name: 撮る計画を立てる
         id: plan

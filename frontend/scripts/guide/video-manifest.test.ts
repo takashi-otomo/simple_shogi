@@ -83,8 +83,9 @@ describe('definitionHash', () => {
   it('RECORDER_VERSION が 4 で、固定した定義のハッシュが決まっている', () => {
     // 4: 最初の画面のキーフレームを追加（2026-12-13 の H4 の試験で、開始ダイアログの変化を検出できないと分かった）
     expect(RECORDER_VERSION).toBe(4)
+    // 2026-12-16: マスの読みのアクセントの決まり（ACCENT_FIRST_HEADS）をハッシュに足した（#70）
     expect(definitionHash(video, env)).toBe(
-      'e71e536e42c434cedd32c4d2d0c33c2e0036039e070d48ab8fb9abcdbab9f7d5'
+      '4110ce3aacf7f6ab2f7cf583c9f2146e4971f7dcfeb696fe7a8585190beb0798'
     )
   })
 

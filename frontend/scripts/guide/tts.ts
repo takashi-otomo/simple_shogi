@@ -1,5 +1,6 @@
 /** VOICEVOX エンジンで読み上げを合成する（fetch は Node 標準のものを使う） */
 import type { GuideVoiceSettings } from '../../src/guide/types'
+import { accentOf } from '../../src/guide/pronunciation'
 
 export const DEFAULT_VOICEVOX_URL = 'http://127.0.0.1:50021'
 
@@ -60,7 +61,13 @@ export async function synthesize(
       `読み上げの準備（audio_query）に失敗しました（HTTP ${queryResponse.status}）: ${text}`
     )
   }
-  const query = (await queryResponse.json()) as Record<string, unknown>
+  const query = (await queryResponse.json()) as Record<string, unknown> & {
+    accent_phrases?: { moras: { text: string }[]; accent: number }[]
+  }
+  // マスの読みなどは、アクセントを決まりで直す（pronunciation.ts の ACCENT_FIRST_HEADS）
+  for (const phrase of query.accent_phrases ?? []) {
+    phrase.accent = accentOf(phrase.moras.map((m) => m.text).join(''), phrase.accent)
+  }
   query.speedScale = voice.speedScale
   query.intonationScale = voice.intonationScale
   query.pitchScale = voice.pitchScale

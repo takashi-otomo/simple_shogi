@@ -22,6 +22,7 @@
     "guide:markdown": "tsx scripts/guide/generate-markdown.ts",
     "guide:summary": "tsx scripts/guide/summary.ts",
     "guide:plan": "tsx scripts/guide/plan.ts",
+    "guide:readings": "tsx scripts/guide/check-readings.ts",
     "design:logo": "tsx scripts/design/render-logo.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "test:e2e": "playwright test"
