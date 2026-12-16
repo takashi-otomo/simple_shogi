@@ -14,6 +14,8 @@ import { sampleCount, sampleForReview } from './checks/sampling'
 export interface ReportEntry {
   /** 画像に効く内容定義のハッシュ（前の形の報告にはない） */
   definition?: string
+  /** 入力の指紋（画面・定義・局面）。同じで画像もあれば撮り直さない（前の形の報告にはない） */
+  inputFingerprint?: string
   /** 検査の指摘（段階つき） */
   findings: Finding[]
   /** 優先度。検査の重さ × 段階の係数の合計 */
@@ -33,9 +35,14 @@ const DEFINITION_CHANGE_WEIGHT = 3
 const LEVEL_LABEL: Record<Level, string> = { error: 'エラー', warning: '警告', recommend: '推奨' }
 const LEVEL_ORDER: Level[] = ['error', 'warning', 'recommend']
 
-export function buildEntry(definition: string | undefined, findings: Finding[]): ReportEntry {
+export function buildEntry(
+  definition: string | undefined,
+  findings: Finding[],
+  inputFingerprint?: string
+): ReportEntry {
   return {
     ...(definition === undefined ? {} : { definition }),
+    ...(inputFingerprint === undefined ? {} : { inputFingerprint }),
     findings,
     priority: priorityOf(findings)
   }
@@ -77,10 +84,13 @@ export function normalizeReport(raw: unknown): AnnotationReport {
     } else if (value && typeof value === 'object') {
       const entry = value as Record<string, unknown>
       const definition = typeof entry.definition === 'string' ? entry.definition : undefined
+      const inputFingerprint =
+        typeof entry.inputFingerprint === 'string' ? entry.inputFingerprint : undefined
       if (Array.isArray(entry.findings)) {
         const findings = entry.findings as Finding[]
         report[id] = {
           ...(definition === undefined ? {} : { definition }),
+          ...(inputFingerprint === undefined ? {} : { inputFingerprint }),
           findings,
           priority: typeof entry.priority === 'number' ? entry.priority : priorityOf(findings)
         }

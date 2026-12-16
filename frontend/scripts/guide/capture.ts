@@ -1,7 +1,9 @@
 /**
  * 遊び方ガイドのスクリーンショットを撮影する。
  *
- * 使い方: npm run guide:capture [-- --only <id> [--candidates] [--accept]]
+ * 使い方: npm run guide:capture [-- --all | --only <id> [--candidates] [--accept]]
+ *   既定では、入力の指紋が前回と同じで画像もある画像は撮らない（fingerprint.ts）
+ *   --all: 指紋に関わらず全数を撮る
  *   --candidates: 注釈ごとに、丸数字の 8 つの置き場所と今の余白を描いた確認用の画像を
  *     candidates/<id>-<番号>.png に書き出す
  *   --accept: 手動調整（adjust）の記録を、今の要素の大きさで記録し直す
@@ -30,6 +32,7 @@ import {
   type AnnotationReport
 } from './annotation-report'
 import { captureWithAnnotations, visibleBox } from './highlight'
+import { appFingerprint, planCapture, shotInputFingerprint } from './fingerprint'
 import { formatMetrics, summarizeMetrics } from './metrics'
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080'
@@ -207,6 +210,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       only: { type: 'string' },
+      all: { type: 'boolean', default: false },
       candidates: { type: 'boolean', default: false },
       accept: { type: 'boolean', default: false },
       concurrency: { type: 'string' }
@@ -224,9 +228,9 @@ async function main(): Promise<void> {
   }
 
   const allShots = allGuideShots()
-  const shots = allShots.filter((shot) => values.only === undefined || shot.id === values.only)
+  const selected = allShots.filter((shot) => values.only === undefined || shot.id === values.only)
 
-  if (shots.length === 0) {
+  if (selected.length === 0) {
     throw new Error(
       values.only === undefined
         ? '撮影対象がありません'
@@ -237,60 +241,79 @@ async function main(): Promise<void> {
   const failed: string[] = []
   const results: AnnotationReport = {}
   const previousLock = await readJson<AdjustLock>(LOCK_PATH, {})
-  // 前回の報告（層 4 の「内容定義と画像の変化の食い違い」の検査に使う）
+  // 前回の報告（層 4 の「内容定義と画像の変化の食い違い」の検査と、撮る画像の判断に使う）
   const previousReport = normalizeReport(await readJson<unknown>(REPORT_PATH, {}))
+  // 入力の指紋を計算し、撮る画像を決める。--only の画像と --all は必ず撮る
+  const appHash = appFingerprint(fileURLToPath(new URL('../../', import.meta.url)))
+  const fingerprints = Object.fromEntries(
+    selected.map((shot) => [shot.id, shotInputFingerprint(shot, appHash)])
+  )
+  const existingImages = new Set<string>()
+  for (const shot of selected) {
+    if (await exists(`${OUT_DIR}${shot.id}.png`)) existingImages.add(shot.id)
+  }
+  const plan = planCapture(
+    selected,
+    fingerprints,
+    previousReport,
+    existingImages,
+    values.all || values.only !== undefined
+  )
+  const shots = plan.capture
   const nextLock: AdjustLock = {}
   const startedAt = Date.now()
-  const browser = await chromium.launch()
+  const browser = shots.length > 0 ? await chromium.launch() : null
   try {
-    await mapWithConcurrency(shots, concurrency, async (shot) => {
-      try {
-        const { result, findings, lock } = await captureAndKeepIfSame(
-          browser,
-          shot,
-          previousReport[shot.id]?.definition,
-          {
-            lock: previousLock[shot.id] ?? {},
-            accept: values.accept,
-            candidates: values.candidates
+    if (browser)
+      await mapWithConcurrency(shots, concurrency, async (shot) => {
+        try {
+          const { result, findings, lock } = await captureAndKeepIfSame(
+            browser,
+            shot,
+            previousReport[shot.id]?.definition,
+            {
+              lock: previousLock[shot.id] ?? {},
+              accept: values.accept,
+              candidates: values.candidates
+            }
+          )
+          results[shot.id] = buildEntry(shotDefinitionHash(shot), findings, fingerprints[shot.id])
+          if (Object.keys(lock).length > 0) nextLock[shot.id] = lock
+          console.log(`${result === 'updated' ? '更新' : '同じ'} ${shot.id}`)
+          // エラー段階の指摘は撮影を止める（画像と報告は残し、最後に失敗として終わる）
+          if (findings.some((f) => f.level === 'error')) {
+            failed.push(shot.id)
+            console.error(`エラー ${shot.id}:`)
+            for (const f of findings.filter((f) => f.level === 'error')) {
+              console.error(`  ${f.message}（${f.check}）`)
+            }
           }
-        )
-        results[shot.id] = buildEntry(shotDefinitionHash(shot), findings)
-        if (Object.keys(lock).length > 0) nextLock[shot.id] = lock
-        console.log(`${result === 'updated' ? '更新' : '同じ'} ${shot.id}`)
-        // エラー段階の指摘は撮影を止める（画像と報告は残し、最後に失敗として終わる）
-        if (findings.some((f) => f.level === 'error')) {
+        } catch (error) {
           failed.push(shot.id)
-          console.error(`エラー ${shot.id}:`)
-          for (const f of findings.filter((f) => f.level === 'error')) {
-            console.error(`  ${f.message}（${f.check}）`)
-          }
+          // 失敗した画像の記録は前回のまま残す
+          if (previousLock[shot.id]) nextLock[shot.id] = previousLock[shot.id]
+          console.error(`失敗 ${shot.id}:`, error instanceof Error ? error.message : error)
         }
-      } catch (error) {
-        failed.push(shot.id)
-        // 失敗した画像の記録は前回のまま残す
-        if (previousLock[shot.id]) nextLock[shot.id] = previousLock[shot.id]
-        console.error(`失敗 ${shot.id}:`, error instanceof Error ? error.message : error)
-      }
-    })
+      })
   } finally {
-    await browser.close()
+    await browser?.close()
   }
   // 並列のため終わった順に積まれるので、画像の順に並べ直す
   const order = new Map(shots.map((shot, index) => [shot.id, index]))
   failed.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
 
   console.log(
-    `撮影: ${shots.length - failed.length}/${shots.length} 枚（同時 ${concurrency} 枚、出力先 ${OUT_DIR}）`
+    `撮影: ${shots.length - failed.length}/${shots.length} 枚を撮影、全体 ${allShots.length} 枚（入力が同じ ${plan.skip.length} 枚は前回のまま。同時 ${concurrency} 枚、出力先 ${OUT_DIR}）`
   )
   const report = await writeReport(
     results,
     allShots.map((shot) => shot.id)
   )
+  const shotIds = new Set(shots.map((s) => s.id))
   // 調整の記録: 今回撮った画像は差し替え、撮っていない画像（--only のとき）は前回のまま残す
   const lockOut: AdjustLock = {}
   for (const { id } of allShots) {
-    const entry = shots.some((s) => s.id === id) ? nextLock[id] : previousLock[id]
+    const entry = shotIds.has(id) ? nextLock[id] : previousLock[id]
     if (entry) lockOut[id] = entry
   }
   await writeJson(LOCK_PATH, lockOut)

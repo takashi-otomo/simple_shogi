@@ -47,6 +47,8 @@ export interface Manifest {
   definitionHash: string
   /** 操作・間・テロップ・カメラ・字幕の文の構造のハッシュ（--audio-only でやり直せるかの判定に使う）。古いマニフェストにはない */
   structureHash?: string
+  /** 入力の指紋（画面の指紋 ＋ 動画の定義のハッシュ）。同じなら録画しない（fingerprint.ts）。古いマニフェストにはない */
+  inputFingerprint?: string
   keyframes: number
   durationSeconds: number
   /** 録画の開始のずれ（ミリ秒）。切り出しの開始は readyMs + offsetMs */
@@ -144,6 +146,29 @@ export function structureHash(
     })
   )
   return createHash('sha256').update(json).digest('hex')
+}
+
+/** 動画の入力の指紋。画面（appFingerprint）か動画の定義（definitionHash）が変われば変わる */
+export function videoInputFingerprint(appHash: string, definition: string): string {
+  return createHash('sha256')
+    .update(JSON.stringify({ app: appHash, definition }))
+    .digest('hex')
+}
+
+/** 録画せずに前回の動画を残せるか。指紋が同じで動画もあるときだけ（all なら必ず録画する） */
+export function canSkipRecording(input: {
+  previous: Manifest | null
+  nextInput: string
+  videoExists: boolean
+  all: boolean
+}): boolean {
+  const { previous, nextInput, videoExists, all } = input
+  return (
+    !all &&
+    videoExists &&
+    previous?.inputFingerprint !== undefined &&
+    previous.inputFingerprint === nextInput
+  )
 }
 
 export function decideUpdate(input: {

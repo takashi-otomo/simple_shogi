@@ -57,7 +57,18 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: 依存関係を導入
+        run: npm ci
+
+      # 入力の指紋（#66）で、撮る画像と録画する動画を数える。どちらも 0 なら、撮影の準備（ブラウザ・FFmpeg・ビルド）を省く
+      - name: 撮る計画を立てる
+        id: plan
+        env:
+          VOICEVOX_URL: http://127.0.0.1:50021
+        run: npm run --silent guide:plan -- --github-output "$GITHUB_OUTPUT"
+
       - name: apt のキャッシュを設定
+        if: steps.plan.outputs.needed == 'true'
         id: cache-key
         run: |
           # ImageOS・ImageVersion はランナーの環境変数で、env コンテキストからは読めないため、出力に渡す
@@ -69,6 +80,7 @@ jobs:
             | sudo tee /etc/apt/apt.conf.d/99-keep-archives > /dev/null
 
       - name: ブラウザと FFmpeg のキャッシュ
+        if: steps.plan.outputs.needed == 'true'
         uses: actions/cache@v6
         with:
           path: |
@@ -79,14 +91,15 @@ jobs:
           restore-keys: |
             guide-ffmpeg-${{ steps.cache-key.outputs.os }}-
 
-      - name: 依存関係と Chromium を導入
+      - name: Chromium を導入
+        if: steps.plan.outputs.needed == 'true'
         run: |
-          npm ci
           npx playwright install --with-deps chromium
           # キャッシュ保存時に読めるようにする（apt は root で書き込む）
           sudo chmod -R a+r "$HOME/apt-archives"
 
       - name: FFmpeg を導入
+        if: steps.plan.outputs.needed == 'true'
         run: |
           # 動画への変換に使う。ubuntu-latest には入っていない。導入にかかった時間を記録する（完成基準の測定用）
           START=$(date +%s)
@@ -97,11 +110,13 @@ jobs:
           ffprobe -version | head -1
 
       - name: 撮影用にビルド
+        if: steps.plan.outputs.needed == 'true'
         env:
           VITE_GUIDE_SCENARIOS: 'true'
         run: npm run build
 
       - name: プレビューサーバーを起動して撮影・録画
+        if: steps.plan.outputs.needed == 'true'
         env:
           BASE_URL: http://localhost:8080
           VOICEVOX_URL: http://127.0.0.1:50021
@@ -127,6 +142,11 @@ jobs:
           done
 
           npm run guide
+
+      # 撮らないときも、説明文だけの変更に追従するため Markdown は作り直す
+      - name: Markdown だけを作り直す
+        if: steps.plan.outputs.needed != 'true'
+        run: npm run guide:markdown
 
       - name: 差分があればコミットして push
         working-directory: .
