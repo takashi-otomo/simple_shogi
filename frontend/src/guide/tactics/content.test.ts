@@ -77,3 +77,17 @@ describe('指し手と場面の対応（#72）', () => {
     }
   )
 })
+
+describe('注釈のポイント（#72）', () => {
+  it.each(GUIDE_TACTICS.map((t) => [t.id, t] as const))(
+    '%s: すべての注釈に、45 字以内のポイントがある',
+    (_id, tactic) => {
+      for (const scene of tactic.scenes) {
+        for (const h of scene.highlights) {
+          expect(h.point, `${scene.id} ${h.caption}`).toBeTruthy()
+          expect(h.point!.length, `${scene.id} ${h.caption}`).toBeLessThanOrEqual(45)
+        }
+      }
+    }
+  )
+})
