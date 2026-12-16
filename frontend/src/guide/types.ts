@@ -74,6 +74,8 @@ export interface GuideHighlight {
   label: number
   /** 番号の説明（アプリ内ガイドと Markdown の凡例に出す） */
   caption: string
+  /** その番号が何のポイントなのかの説明（戦法の場面で使う。凡例で caption の後ろに続ける。#72） */
+  point?: string
   /** 手動調整（任意） */
   adjust?: GuideAnnotationAdjust
   /**

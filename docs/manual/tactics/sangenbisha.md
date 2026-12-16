@@ -8,100 +8,100 @@
 
 ７六に歩を突いて、角の道を開きます。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/sangenbisha-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/sangenbisha-01.png)
 
 ### ７五に歩を突く
 
 ７五まで歩を進めます。これが石田流の目印の歩です。
 
-![７五に歩を突くの局面。７五に先手の歩](../../../frontend/public/guide/images/sangenbisha-02.png)
-
 - ① ７五の先手の歩
+
+![７五に歩を突くの局面。７五に先手の歩](../../../frontend/public/guide/images/sangenbisha-02.png)
 
 ### ６六に歩を突く
 
 ６六に歩を突いて、角の道を止めます。
 
-![６六に歩を突くの局面。６六に先手の歩](../../../frontend/public/guide/images/sangenbisha-03.png)
-
 - ① ６六の先手の歩
+
+![６六に歩を突くの局面。６六に先手の歩](../../../frontend/public/guide/images/sangenbisha-03.png)
 
 ### 飛車を７八に振る
 
 飛車を２八から７八へ動かします。これが三間飛車です。
 
-![飛車を７八に振るの局面。７八に先手の飛](../../../frontend/public/guide/images/sangenbisha-04.png)
-
 - ① ７八の先手の飛
+
+![飛車を７八に振るの局面。７八に先手の飛](../../../frontend/public/guide/images/sangenbisha-04.png)
 
 ### 銀を６八に上げる
 
 銀を６八に上げて、飛車の動きを助けます。
 
-![銀を６八に上げるの局面。６八に先手の銀](../../../frontend/public/guide/images/sangenbisha-05.png)
-
 - ① ６八の先手の銀
+
+![銀を６八に上げるの局面。６八に先手の銀](../../../frontend/public/guide/images/sangenbisha-05.png)
 
 ### 銀を６七へ
 
 銀を６七に進めます。７六に出る飛車の斜め後ろを支えます。
 
-![銀を６七への局面。６七に先手の銀、６六に先手の歩](../../../frontend/public/guide/images/sangenbisha-06.png)
-
 - ① ６七の先手の銀
 - ② ６六の先手の歩
+
+![銀を６七への局面。６七に先手の銀、６六に先手の歩](../../../frontend/public/guide/images/sangenbisha-06.png)
 
 ### 飛車を７六に出す（石田流）
 
 飛車を７六に出して、７五の歩の後ろに置きます。歩と飛車が縦に並ぶ石田流の形です。
 
-![飛車を７六に出す（石田流）の局面。７六に先手の飛、７五に先手の歩](../../../frontend/public/guide/images/sangenbisha-07.png)
-
 - ① ７六の先手の飛
 - ② ７五の先手の歩
+
+![飛車を７六に出す（石田流）の局面。７六に先手の飛、７五に先手の歩](../../../frontend/public/guide/images/sangenbisha-07.png)
 
 ### 玉を４八へ
 
 玉を右へ動かして、囲いを作り始めます。
 
-![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/sangenbisha-08.png)
-
 - ① ４八の先手の王
+
+![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/sangenbisha-08.png)
 
 ### 玉を３八へ
 
 玉をもう一つ右へ寄せます。
 
-![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/sangenbisha-09.png)
-
 - ① ３八の先手の王
+
+![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/sangenbisha-09.png)
 
 ### 玉を２八に入れる
 
 玉が２八に入りました。
 
-![玉を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/sangenbisha-10.png)
-
 - ① ２八の先手の王
+
+![玉を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/sangenbisha-10.png)
 
 ### 銀を３八に上げる
 
 銀を３八に上げて、玉を守ります。
 
-![銀を３八に上げるの局面。３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/sangenbisha-11.png)
-
 - ① ３八の先手の銀
 - ② ２八の先手の王
+
+![銀を３八に上げるの局面。３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/sangenbisha-11.png)
 
 ### 美濃囲いと石田流の完成
 
 金を５八に寄せて美濃囲いが整いました。７六の飛車で攻める準備もできています。
 
-![美濃囲いと石田流の完成の局面。７六に先手の飛、２八に先手の王、５八に先手の金](../../../frontend/public/guide/images/sangenbisha-12.png)
-
 - ① ７六の先手の飛
 - ② ２八の先手の王
 - ③ ５八の先手の金
+
+![美濃囲いと石田流の完成の局面。７六に先手の飛、２八に先手の王、５八に先手の金](../../../frontend/public/guide/images/sangenbisha-12.png)

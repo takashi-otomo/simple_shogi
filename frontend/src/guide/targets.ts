@@ -27,16 +27,17 @@ export function hand(owner: '先手' | '後手', piece?: string): GuideRef {
   return { target: { css: `[aria-label="${name}"] [aria-label^="${piece} "]` }, expect: piece }
 }
 
-/** 注釈を作る。指定順に 1 から番号を振る。content.ts の marks と同じ形で、cell・hand が使える */
+/** 注釈を作る。指定順に 1 から番号を振る。content.ts の marks と同じ形で、cell・hand が使える。3 番目はポイントの説明 */
 export const tacticMarks = (
-  ...items: [GuideRef | GuideTarget, string, GuideAnnotationAdjust?][]
+  ...items: [GuideRef | GuideTarget, string, string?, GuideAnnotationAdjust?][]
 ): GuideHighlight[] =>
-  items.map(([ref, caption, adjust], index) => {
+  items.map(([ref, caption, point, adjust], index) => {
     const { target, expect } = 'target' in ref ? ref : { target: ref, expect: undefined }
     return {
       target,
       label: index + 1,
       caption,
+      ...(point ? { point } : {}),
       ...(expect !== undefined ? { expect } : {}),
       ...(adjust ? { adjust } : {})
     }

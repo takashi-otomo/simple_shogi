@@ -8,93 +8,93 @@
 
 ７六に歩を突いて、角の通り道を開きます。居飛車のよくある出だしです。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/hayakurigin-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/hayakurigin-01.png)
 
 ### 金を７八に寄せる
 
 金を７八に動かして、玉のそばを固めます。攻める前に少しだけ守りを作ります。
 
-![金を７八に寄せるの局面。７八に先手の金](../../../frontend/public/guide/images/hayakurigin-02.png)
-
 - ① ７八の先手の金
+
+![金を７八に寄せるの局面。７八に先手の金](../../../frontend/public/guide/images/hayakurigin-02.png)
 
 ### ３六に歩を突く
 
 ３六に歩を進めます。この歩が動くと、右の銀が前に出る道ができます。
 
-![３六に歩を突くの局面。３六に先手の歩](../../../frontend/public/guide/images/hayakurigin-03.png)
-
 - ① ３六の先手の歩
+
+![３六に歩を突くの局面。３六に先手の歩](../../../frontend/public/guide/images/hayakurigin-03.png)
 
 ### 銀を３八に上げる
 
 右の銀を３八に動かします。ここから銀を素早く前へ繰り出していきます。
 
-![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/hayakurigin-04.png)
-
 - ① ３八の先手の銀
+
+![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/hayakurigin-04.png)
 
 ### 銀を３七に進める
 
 銀が３七に来ました。歩の後ろに入って、次の一手で前に出る準備ができています。
 
-![銀を３七に進めるの局面。３七に先手の銀、３六に先手の歩](../../../frontend/public/guide/images/hayakurigin-05.png)
-
 - ① ３七の先手の銀
 - ② ３六の先手の歩
+
+![銀を３七に進めるの局面。３七に先手の銀、３六に先手の歩](../../../frontend/public/guide/images/hayakurigin-05.png)
 
 ### 銀が４六に出る
 
 銀を斜めに進めて４六に出しました。この速さが「早繰り」の名前の由来です。
 
-![銀が４六に出るの局面。４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-06.png)
-
 - ① ４六の先手の銀
+
+![銀が４六に出るの局面。４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-06.png)
 
 ### 棒銀との違い
 
 棒銀は銀を２筋にまっすぐ進めます。早繰り銀は銀を３七から４六へ斜めに出し、３筋から攻めます。
 
-![棒銀との違いの局面。４六に先手の銀、２八に先手の飛](../../../frontend/public/guide/images/hayakurigin-07.png)
-
 - ① ４六の先手の銀
 - ② ２八の先手の飛
+
+![棒銀との違いの局面。４六に先手の銀、２八に先手の飛](../../../frontend/public/guide/images/hayakurigin-07.png)
 
 ### 歩を３五に進める
 
 ３六の歩を３五に進めて、相手の歩に当てます。銀がすぐ後ろで支えています。
 
-![歩を３五に進めるの局面。３五に先手の歩、４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-08.png)
-
 - ① ３五の先手の歩
 - ② ４六の先手の銀
+
+![歩を３五に進めるの局面。３五に先手の歩、４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-08.png)
 
 ### 歩を取られる
 
 相手が歩を取りました。でも、取った歩のすぐ近くに４六の銀が控えています。
 
-![歩を取られるの局面。３五に後手の歩、４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-09.png)
-
 - ① ３五の後手の歩
 - ② ４六の先手の銀
+
+![歩を取られるの局面。３五に後手の歩、４六に先手の銀](../../../frontend/public/guide/images/hayakurigin-09.png)
 
 ### 銀で歩を取り返す
 
 銀が斜めに進んで３五の歩を取りました。取った歩は持ち駒になります。
 
-![銀で歩を取り返すの局面。３五に先手の銀、先手の持ち駒に歩](../../../frontend/public/guide/images/hayakurigin-10.png)
-
 - ① ３五の先手の銀
 - ② 先手の持ち駒の歩
+
+![銀で歩を取り返すの局面。３五に先手の銀、先手の持ち駒に歩](../../../frontend/public/guide/images/hayakurigin-10.png)
 
 ### 銀が相手の陣に近づく
 
 銀が３五まで進み、相手の陣のすぐ近くに迫りました。持ち駒の歩も攻めに使えます。
 
-![銀が相手の陣に近づくの局面。３五に先手の銀、先手の持ち駒に歩](../../../frontend/public/guide/images/hayakurigin-11.png)
-
 - ① ３五の先手の銀
 - ② 先手の持ち駒の歩
+
+![銀が相手の陣に近づくの局面。３五に先手の銀、先手の持ち駒に歩](../../../frontend/public/guide/images/hayakurigin-11.png)

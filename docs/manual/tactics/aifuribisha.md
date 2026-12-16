@@ -8,104 +8,104 @@
 
 ７六に歩を突いて、角の道を開きます。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/aifuribisha-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/aifuribisha-01.png)
 
 ### 飛車を７八に振る
 
 飛車を２八から７八へ動かします。これが三間飛車です。
 
-![飛車を７八に振るの局面。７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-02.png)
-
 - ① ７八の先手の飛
+
+![飛車を７八に振るの局面。７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-02.png)
 
 ### 後手も飛車を振る
 
 後手も飛車を４二へ振りました。双方が飛車を振る形を相振り飛車と呼びます。
 
-![後手も飛車を振るの局面。４二に後手の飛](../../../frontend/public/guide/images/aifuribisha-03.png)
-
 - ① ４二の後手の飛
+
+![後手も飛車を振るの局面。４二に後手の飛](../../../frontend/public/guide/images/aifuribisha-03.png)
 
 ### 玉を４八へ
 
 玉を右側へ動かし始めます。飛車の反対側に囲うのが基本です。
 
-![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/aifuribisha-04.png)
-
 - ① ４八の先手の王
+
+![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/aifuribisha-04.png)
 
 ### 玉を３八へ
 
 玉をもう一つ右へ寄せます。
 
-![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/aifuribisha-05.png)
-
 - ① ３八の先手の王
+
+![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/aifuribisha-05.png)
 
 ### 玉を２八に入れる
 
 玉が２八に入りました。飛車から遠く、攻められにくい場所です。
 
-![玉を２八に入れるの局面。２八に先手の王、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-06.png)
-
 - ① ２八の先手の王
 - ② ７八の先手の飛
+
+![玉を２八に入れるの局面。２八に先手の王、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-06.png)
 
 ### 後手の玉は反対側
 
 後手の玉は８二に入りました。先手の飛車がいる７筋に近い側です。
 
-![後手の玉は反対側の局面。８二に後手の王、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-07.png)
-
 - ① ８二の後手の王
 - ② ７八の先手の飛
+
+![後手の玉は反対側の局面。８二に後手の王、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-07.png)
 
 ### 銀を３八に上げる
 
 銀を３八に上げて、玉のすぐ隣で守ります。
 
-![銀を３八に上げるの局面。３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/aifuribisha-08.png)
-
 - ① ３八の先手の銀
 - ② ２八の先手の王
+
+![銀を３八に上げるの局面。３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/aifuribisha-08.png)
 
 ### 金を４八に寄せる
 
 金を４八に寄せて、玉の囲いを固めます。
 
-![金を４八に寄せるの局面。４八に先手の金、３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/aifuribisha-09.png)
-
 - ① ４八の先手の金
 - ② ３八の先手の銀
 - ③ ２八の先手の王
+
+![金を４八に寄せるの局面。４八に先手の金、３八に先手の銀、２八に先手の王](../../../frontend/public/guide/images/aifuribisha-09.png)
 
 ### 飛車の前の歩を進める
 
 ７五に歩を進めて、７筋から攻める準備をします。
 
-![飛車の前の歩を進めるの局面。７五に先手の歩、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-10.png)
-
 - ① ７五の先手の歩
 - ② ７八の先手の飛
+
+![飛車の前の歩を進めるの局面。７五に先手の歩、７八に先手の飛](../../../frontend/public/guide/images/aifuribisha-10.png)
 
 ### 相手の玉の側を攻める
 
 ７四に歩を突きました。後手の玉に近い７筋から、攻めを始めます。
 
-![相手の玉の側を攻めるの局面。７四に先手の歩、７三に後手の歩、８二に後手の王](../../../frontend/public/guide/images/aifuribisha-11.png)
-
 - ① ７四の先手の歩
 - ② ７三の後手の歩
 - ③ ８二の後手の王
+
+![相手の玉の側を攻めるの局面。７四に先手の歩、７三に後手の歩、８二に後手の王](../../../frontend/public/guide/images/aifuribisha-11.png)
 
 ### 飛車で歩を取る
 
 後手が歩で取ってきたので、飛車で取り返し、７四に出ます。
 
-![飛車で歩を取るの局面。７四に先手の飛、８二に後手の王](../../../frontend/public/guide/images/aifuribisha-12.png)
-
 - ① ７四の先手の飛
 - ② ８二の後手の王
+
+![飛車で歩を取るの局面。７四に先手の飛、８二に後手の王](../../../frontend/public/guide/images/aifuribisha-12.png)

@@ -78,8 +78,10 @@ export function renderTacticMarkdown(
     ...tactic.scenes.flatMap((scene) => [
       `### ${scene.title}`,
       ...scene.body,
-      `![${scene.alt}](${imageBase}/${scene.id}.png)`,
-      scene.highlights.map((h) => `- ${circledNumber(h.label)} ${h.caption}`).join('\n')
+      scene.highlights
+        .map((h) => `- ${circledNumber(h.label)} ${h.caption}${h.point ? `：${h.point}` : ''}`)
+        .join('\n'),
+      `![${scene.alt}](${imageBase}/${scene.id}.png)`
     ])
   ]
   return `${blocks.join('\n\n')}\n`

@@ -8,95 +8,95 @@
 
 ７六に歩を突いて、角の道を開きます。まずは普通の居飛車と同じ出だしです。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/migishikenbisha-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/migishikenbisha-01.png)
 
 ### 飛車を４八に回す
 
 飛車を２八から４八へ動かします。これが右四間飛車の目印です。
 
-![飛車を４八に回すの局面。４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-02.png)
-
 - ① ４八の先手の飛
+
+![飛車を４八に回すの局面。４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-02.png)
 
 ### 後手は四間飛車
 
 後手は飛車を６二に振りました。右四間飛車は、こうした振り飛車に対して使います。
 
-![後手は四間飛車の局面。６二に後手の飛](../../../frontend/public/guide/images/migishikenbisha-03.png)
-
 - ① ６二の後手の飛
+
+![後手は四間飛車の局面。６二に後手の飛](../../../frontend/public/guide/images/migishikenbisha-03.png)
 
 ### ４六に歩を突く
 
 ４六に歩を突いて、飛車の通り道を前に広げます。
 
-![４六に歩を突くの局面。４六に先手の歩、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-04.png)
-
 - ① ４六の先手の歩
 - ② ４八の先手の飛
+
+![４六に歩を突くの局面。４六に先手の歩、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-04.png)
 
 ### 銀を３八に上げる
 
 銀を３八に上げます。ここから４筋へ向かう準備です。
 
-![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/migishikenbisha-05.png)
-
 - ① ３八の先手の銀
+
+![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/migishikenbisha-05.png)
 
 ### 銀を４七に進める
 
 銀を４七に進めて、飛車の前で支える形にします。
 
-![銀を４七に進めるの局面。４七に先手の銀、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-06.png)
-
 - ① ４七の先手の銀
 - ② ４八の先手の飛
+
+![銀を４七に進めるの局面。４七に先手の銀、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-06.png)
 
 ### ４五に歩を突く
 
 歩を４五まで進め、相手の陣へ迫ります。
 
-![４五に歩を突くの局面。４五に先手の歩](../../../frontend/public/guide/images/migishikenbisha-07.png)
-
 - ① ４五の先手の歩
+
+![４五に歩を突くの局面。４五に先手の歩](../../../frontend/public/guide/images/migishikenbisha-07.png)
 
 ### 銀を４六に出す
 
 銀を４六に出しました。歩・銀・飛車が４筋に縦に並び、攻めの形です。
 
-![銀を４六に出すの局面。４六に先手の銀、４五に先手の歩、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-08.png)
-
 - ① ４六の先手の銀
 - ② ４五の先手の歩
 - ③ ４八の先手の飛
+
+![銀を４六に出すの局面。４六に先手の銀、４五に先手の歩、４八に先手の飛](../../../frontend/public/guide/images/migishikenbisha-08.png)
 
 ### ３六に歩を突く
 
 ３六に歩を突いて、桂が跳ねるための場所を空けます。
 
-![３六に歩を突くの局面。３六に先手の歩](../../../frontend/public/guide/images/migishikenbisha-09.png)
-
 - ① ３六の先手の歩
+
+![３六に歩を突くの局面。３六に先手の歩](../../../frontend/public/guide/images/migishikenbisha-09.png)
 
 ### 桂を３七に跳ねる
 
 桂を３七に跳ねて、攻めに加えます。これで銀と桂が４筋を狙います。
 
-![桂を３七に跳ねるの局面。３七に先手の桂、４六に先手の銀](../../../frontend/public/guide/images/migishikenbisha-10.png)
-
 - ① ３七の先手の桂
 - ② ４六の先手の銀
+
+![桂を３七に跳ねるの局面。３七に先手の桂、４六に先手の銀](../../../frontend/public/guide/images/migishikenbisha-10.png)
 
 ### ４筋攻めの形
 
 飛車・銀・歩・桂がそろい、４筋への攻めの形ができました。
 
-![４筋攻めの形の局面。４八に先手の飛、４六に先手の銀、４五に先手の歩、３七に先手の桂](../../../frontend/public/guide/images/migishikenbisha-11.png)
-
 - ① ４八の先手の飛
 - ② ４六の先手の銀
 - ③ ４五の先手の歩
 - ④ ３七の先手の桂
+
+![４筋攻めの形の局面。４八に先手の飛、４六に先手の銀、４五に先手の歩、３七に先手の桂](../../../frontend/public/guide/images/migishikenbisha-11.png)

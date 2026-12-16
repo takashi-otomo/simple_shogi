@@ -8,113 +8,113 @@
 
 ７六に歩を突いて、角の道を開きます。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/fujii-system-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/fujii-system-01.png)
 
 ### ６六に歩を突く
 
 ６六に歩を突いて、飛車を振る準備をします。
 
-![６六に歩を突くの局面。６六に先手の歩](../../../frontend/public/guide/images/fujii-system-02.png)
-
 - ① ６六の先手の歩
+
+![６六に歩を突くの局面。６六に先手の歩](../../../frontend/public/guide/images/fujii-system-02.png)
 
 ### 後手が角を動かす
 
 後手は角を３三に上がりました。玉を隅に入れる道を作っています。
 
-![後手が角を動かすの局面。３三に後手の角](../../../frontend/public/guide/images/fujii-system-03.png)
-
 - ① ３三の後手の角
+
+![後手が角を動かすの局面。３三に後手の角](../../../frontend/public/guide/images/fujii-system-03.png)
 
 ### 飛車を６八に振る
 
 飛車を６八に振りました。四間飛車ですが、玉は囲わずそのままにします。
 
-![飛車を６八に振るの局面。６八に先手の飛、５九に先手の王](../../../frontend/public/guide/images/fujii-system-04.png)
-
 - ① ６八の先手の飛
 - ② ５九の先手の王
+
+![飛車を６八に振るの局面。６八に先手の飛、５九に先手の王](../../../frontend/public/guide/images/fujii-system-04.png)
 
 ### 後手は穴熊を目指す
 
 後手は香を１二に上げました。１一の隅に玉を入れる準備です。
 
-![後手は穴熊を目指すの局面。１二に後手の香](../../../frontend/public/guide/images/fujii-system-05.png)
-
 - ① １二の後手の香
+
+![後手は穴熊を目指すの局面。１二に後手の香](../../../frontend/public/guide/images/fujii-system-05.png)
 
 ### 端の歩を突く
 
 玉を囲う前に、１六に端の歩を突きます。早めに端から仕掛ける作戦です。
 
-![端の歩を突くの局面。１六に先手の歩、５九に先手の王](../../../frontend/public/guide/images/fujii-system-06.png)
-
 - ① １六の先手の歩
 - ② ５九の先手の王
+
+![端の歩を突くの局面。１六に先手の歩、５九に先手の王](../../../frontend/public/guide/images/fujii-system-06.png)
 
 ### さらに端の歩を進める
 
 歩を１五まで進めます。後手の王が入ろうとしている隅に、にらみを利かせます。
 
-![さらに端の歩を進めるの局面。１五に先手の歩、４二に後手の王](../../../frontend/public/guide/images/fujii-system-07.png)
-
 - ① １五の先手の歩
 - ② ４二の後手の王
+
+![さらに端の歩を進めるの局面。１五に先手の歩、４二に後手の王](../../../frontend/public/guide/images/fujii-system-07.png)
 
 ### ３六に歩を突く
 
 ３六に歩を突いて、桂が跳ねる場所を空けます。
 
-![３六に歩を突くの局面。３六に先手の歩、３二に後手の王](../../../frontend/public/guide/images/fujii-system-08.png)
-
 - ① ３六の先手の歩
 - ② ３二の後手の王
+
+![３六に歩を突くの局面。３六に先手の歩、３二に後手の王](../../../frontend/public/guide/images/fujii-system-08.png)
 
 ### 桂を３七に跳ねる
 
 桂を３七に跳ねて、攻めの駒を前に出します。玉はまだ５九に残したままです。
 
-![桂を３七に跳ねるの局面。３七に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-09.png)
-
 - ① ３七の先手の桂
 - ② ５九の先手の王
+
+![桂を３七に跳ねるの局面。３七に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-09.png)
 
 ### 後手の王が隅へ
 
 後手は玉を１一の隅に入れました。穴熊に近づいていますが、まだ金や銀が足りません。
 
-![後手の王が隅への局面。１一に後手の王、１二に後手の香](../../../frontend/public/guide/images/fujii-system-10.png)
-
 - ① １一の後手の王
 - ② １二の後手の香
+
+![後手の王が隅への局面。１一に後手の王、１二に後手の香](../../../frontend/public/guide/images/fujii-system-10.png)
 
 ### 銀を４八に上げる
 
 銀を４八に上げて、桂を支えます。
 
-![銀を４八に上げるの局面。４八に先手の銀、３七に先手の桂](../../../frontend/public/guide/images/fujii-system-11.png)
-
 - ① ４八の先手の銀
 - ② ３七の先手の桂
+
+![銀を４八に上げるの局面。４八に先手の銀、３七に先手の桂](../../../frontend/public/guide/images/fujii-system-11.png)
 
 ### 桂を２五に跳ねる
 
 桂をもう一度２五に跳ねて、後手の陣地に近づけます。囲いが完成する前に攻めるのがねらいです。
 
-![桂を２五に跳ねるの局面。２五に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-12.png)
-
 - ① ２五の先手の桂
 - ② ５九の先手の王
+
+![桂を２五に跳ねるの局面。２五に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-12.png)
 
 ### １四に歩を突く
 
 １四に歩を突いて、後手の隅を直接攻めます。居玉のまま攻め続けるのが、この戦法の特徴です。
 
-![１四に歩を突くの局面。１四に先手の歩、２五に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-13.png)
-
 - ① １四の先手の歩
 - ② ２五の先手の桂
 - ③ ５九の先手の王
+
+![１四に歩を突くの局面。１四に先手の歩、２五に先手の桂、５九に先手の王](../../../frontend/public/guide/images/fujii-system-13.png)

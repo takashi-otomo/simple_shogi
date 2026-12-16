@@ -8,110 +8,110 @@
 
 ２六に歩を突きます。相掛かりは、角ではなく飛車の筋から始めるのが特徴です。
 
-![飛車先の歩を突くの局面。２六に先手の歩、２八に先手の飛](../../../frontend/public/guide/images/aigakari-01.png)
-
 - ① ２六の先手の歩
 - ② ２八の先手の飛
+
+![飛車先の歩を突くの局面。２六に先手の歩、２八に先手の飛](../../../frontend/public/guide/images/aigakari-01.png)
 
 ### 後手も飛車先を突く
 
 後手も８四に歩を突きます。お互いが飛車の前を進める形です。
 
-![後手も飛車先を突くの局面。８四に後手の歩、８二に後手の飛](../../../frontend/public/guide/images/aigakari-02.png)
-
 - ① ８四の後手の歩
 - ② ８二の後手の飛
+
+![後手も飛車先を突くの局面。８四に後手の歩、８二に後手の飛](../../../frontend/public/guide/images/aigakari-02.png)
 
 ### 歩をもう一つ進める
 
 ２五まで歩を進めます。相手の歩に近づいて、取り合いに向かいます。
 
-![歩をもう一つ進めるの局面。２五に先手の歩](../../../frontend/public/guide/images/aigakari-03.png)
-
 - ① ２五の先手の歩
+
+![歩をもう一つ進めるの局面。２五に先手の歩](../../../frontend/public/guide/images/aigakari-03.png)
 
 ### 後手も歩を進める
 
 後手も８五まで進めます。お互いの歩が同じように伸びました。
 
-![後手も歩を進めるの局面。８五に後手の歩](../../../frontend/public/guide/images/aigakari-04.png)
-
 - ① ８五の後手の歩
+
+![後手も歩を進めるの局面。８五に後手の歩](../../../frontend/public/guide/images/aigakari-04.png)
 
 ### 金を７八に寄せる
 
 金を７八に寄せて、飛車の動きに備えます。
 
-![金を７八に寄せるの局面。７八に先手の金](../../../frontend/public/guide/images/aigakari-05.png)
-
 - ① ７八の先手の金
+
+![金を７八に寄せるの局面。７八に先手の金](../../../frontend/public/guide/images/aigakari-05.png)
 
 ### 歩を突き出す
 
 ２四に歩を突き出して、歩の交換を仕掛けます。
 
-![歩を突き出すの局面。２四に先手の歩、２三に後手の歩](../../../frontend/public/guide/images/aigakari-06.png)
-
 - ① ２四の先手の歩
 - ② ２三の後手の歩
+
+![歩を突き出すの局面。２四に先手の歩、２三に後手の歩](../../../frontend/public/guide/images/aigakari-06.png)
 
 ### 歩を取られる
 
 後手は歩で取ります。後手の持ち駒に歩が一枚加わりました。
 
-![歩を取られるの局面。２四に後手の歩、後手の持ち駒に歩](../../../frontend/public/guide/images/aigakari-07.png)
-
 - ① ２四の後手の歩
 - ② 後手の持ち駒の歩
+
+![歩を取られるの局面。２四に後手の歩、後手の持ち駒に歩](../../../frontend/public/guide/images/aigakari-07.png)
 
 ### 飛車で取り返す
 
 飛車で２四の歩を取り返します。飛車が前に出てきました。
 
-![飛車で取り返すの局面。２四に先手の飛、先手の持ち駒に歩](../../../frontend/public/guide/images/aigakari-08.png)
-
 - ① ２四の先手の飛
 - ② 先手の持ち駒の歩
+
+![飛車で取り返すの局面。２四に先手の飛、先手の持ち駒に歩](../../../frontend/public/guide/images/aigakari-08.png)
 
 ### 歩を打たれる
 
 後手は２三に歩を打って、飛車を追います。持ち駒は、こうして相手を動かすのにも使えます。
 
-![歩を打たれるの局面。２三に後手の歩、２四に先手の飛](../../../frontend/public/guide/images/aigakari-09.png)
-
 - ① ２三の後手の歩
 - ② ２四の先手の飛
+
+![歩を打たれるの局面。２三に後手の歩、２四に先手の飛](../../../frontend/public/guide/images/aigakari-09.png)
 
 ### 飛車を引く
 
 飛車を２八に引いて、安全な場所に戻します。
 
-![飛車を引くの局面。２八に先手の飛](../../../frontend/public/guide/images/aigakari-10.png)
-
 - ① ２八の先手の飛
+
+![飛車を引くの局面。２八に先手の飛](../../../frontend/public/guide/images/aigakari-10.png)
 
 ### 後手の飛車が出る
 
 後手は飛車を８六に出して歩を取りました。８八の角を狙っています。
 
-![後手の飛車が出るの局面。８六に後手の飛、８八に先手の角](../../../frontend/public/guide/images/aigakari-11.png)
-
 - ① ８六の後手の飛
 - ② ８八の先手の角
+
+![後手の飛車が出るの局面。８六に後手の飛、８八に先手の角](../../../frontend/public/guide/images/aigakari-11.png)
 
 ### 歩を打って受ける
 
 ８七に歩を打って、飛車の攻めを受け止めます。
 
-![歩を打って受けるの局面。８七に先手の歩、８六に後手の飛](../../../frontend/public/guide/images/aigakari-12.png)
-
 - ① ８七の先手の歩
 - ② ８六の後手の飛
+
+![歩を打って受けるの局面。８七に先手の歩、８六に後手の飛](../../../frontend/public/guide/images/aigakari-12.png)
 
 ### 飛車を引く
 
 後手も飛車を８四に引きます。ここから、お互いが駒組みを進めます。
 
-![飛車を引くの局面。８四に後手の飛](../../../frontend/public/guide/images/aigakari-13.png)
-
 - ① ８四の後手の飛
+
+![飛車を引くの局面。８四に後手の飛](../../../frontend/public/guide/images/aigakari-13.png)

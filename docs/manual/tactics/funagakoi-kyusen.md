@@ -8,98 +8,98 @@
 
 ７六に歩を突いて、角の道を開きます。
 
-![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/funagakoi-kyusen-01.png)
-
 - ① ７六の先手の歩
 - ② ８八の先手の角
+
+![角の道を開くの局面。７六に先手の歩、８八に先手の角](../../../frontend/public/guide/images/funagakoi-kyusen-01.png)
 
 ### 玉を６八に上げる
 
 玉を５九から６八へ動かします。舟囲いは、玉を左へ寄せるところから始まります。
 
-![玉を６八に上げるの局面。６八に先手の王](../../../frontend/public/guide/images/funagakoi-kyusen-02.png)
-
 - ① ６八の先手の王
+
+![玉を６八に上げるの局面。６八に先手の王](../../../frontend/public/guide/images/funagakoi-kyusen-02.png)
 
 ### 後手は四間飛車
 
 後手は飛車を６二に振りました。この相手に急いで攻めるのが狙いです。
 
-![後手は四間飛車の局面。６二に後手の飛](../../../frontend/public/guide/images/funagakoi-kyusen-03.png)
-
 - ① ６二の後手の飛
+
+![後手は四間飛車の局面。６二に後手の飛](../../../frontend/public/guide/images/funagakoi-kyusen-03.png)
 
 ### 玉を７八へ
 
 玉をもう一つ左の７八へ進めます。６九の金と７九の銀が、玉のすぐそばにいます。
 
-![玉を７八への局面。７八に先手の王、６九に先手の金、７九に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-04.png)
-
 - ① ７八の先手の王
 - ② ６九の先手の金
 - ③ ７九の先手の銀
 
+![玉を７八への局面。７八に先手の王、６九に先手の金、７九に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-04.png)
+
 ### 舟囲いの完成
 
 右の金を５八に寄せて、舟囲いができました。手数が少なく、すぐに攻めに移れます。
-
-![舟囲いの完成の局面。７八に先手の王、６九に先手の金、５八に先手の金、７九に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-05.png)
 
 - ① ７八の先手の王
 - ② ６九の先手の金
 - ③ ５八の先手の金
 - ④ ７九の先手の銀
 
+![舟囲いの完成の局面。７八に先手の王、６九に先手の金、５八に先手の金、７九に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-05.png)
+
 ### ２六に歩を突く
 
 ２六に歩を突いて、銀が通る道を作ります。
 
-![２六に歩を突くの局面。２六に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-06.png)
-
 - ① ２六の先手の歩
+
+![２六に歩を突くの局面。２六に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-06.png)
 
 ### 銀を３八に上げる
 
 銀を３八に上げます。ここから斜めに進んでいきます。
 
-![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-07.png)
-
 - ① ３八の先手の銀
+
+![銀を３八に上げるの局面。３八に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-07.png)
 
 ### 銀を２七に進める
 
 銀を斜めに２七へ進めます。次はもう一度斜めに出ます。
 
-![銀を２七に進めるの局面。２七に先手の銀、２六に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-08.png)
-
 - ① ２七の先手の銀
 - ② ２六の先手の歩
+
+![銀を２七に進めるの局面。２七に先手の銀、２六に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-08.png)
 
 ### 銀を３六に出す
 
 銀が３六に出ました。斜めに繰り出して、相手の陣へ近づく攻めです。
 
-![銀を３六に出すの局面。３六に先手の銀、３七に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-09.png)
-
 - ① ３六の先手の銀
 - ② ３七の先手の歩
+
+![銀を３六に出すの局面。３六に先手の銀、３七に先手の歩](../../../frontend/public/guide/images/funagakoi-kyusen-09.png)
 
 ### ４六に歩を突く
 
 ４六に歩を突いて、銀の動きを助けます。
 
-![４六に歩を突くの局面。４六に先手の歩、３六に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-10.png)
-
 - ① ４六の先手の歩
 - ② ３六の先手の銀
+
+![４六に歩を突くの局面。４六に先手の歩、３六に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-10.png)
 
 ### 囲いと攻めの形
 
 舟囲いで玉を守りつつ、銀が前に出ました。守りが薄くなりすぎる前に、早めに攻めるのがこの戦法の持ち味です。
 
-![囲いと攻めの形の局面。７八に先手の王、６九に先手の金、５八に先手の金、３六に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-11.png)
-
 - ① ７八の先手の王
 - ② ６九の先手の金
 - ③ ５八の先手の金
 - ④ ３六の先手の銀
+
+![囲いと攻めの形の局面。７八に先手の王、６九に先手の金、５八に先手の金、３六に先手の銀](../../../frontend/public/guide/images/funagakoi-kyusen-11.png)

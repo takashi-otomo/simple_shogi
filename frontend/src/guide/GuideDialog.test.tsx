@@ -269,6 +269,22 @@ describe('GuideDialog', () => {
         expect(tacticLink(yagura.title)).not.toHaveAttribute('aria-current')
       })
 
+      it('場面は、説明 → ①②とポイント → 画像 の順に並ぶ（#72）', async () => {
+        scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        const scene = bougin.scenes.find((s) => s.highlights.some((h) => h.point))!
+        const el = document.getElementById(`guide-scene-${scene.id}`)!
+        const legend = within(el).getByRole('list')
+        const img = within(el).getByRole('img')
+        const body = within(el).getByText(scene.body[0])
+        expect(body.compareDocumentPosition(legend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(legend.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        const h = scene.highlights.find((x) => x.point)!
+        expect(within(legend).getByText(new RegExp(h.point!))).toBeInTheDocument()
+      })
+
       it('動画のある戦法（棒銀）は、見出しの下・最初の場面の前に動画とチャプターの一覧を置く', async () => {
         scrolled()
         const user = userEvent.setup()
