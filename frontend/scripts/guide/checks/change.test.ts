@@ -91,4 +91,35 @@ describe('層 4: 変化', () => {
   it('change が無ければ何も出さない', () => {
     expect(runChecks(makeContext(items)).filter((f) => f.check.includes('change'))).toEqual([])
   })
+
+  it('small-change-discarded: 違いを揺れとみなして前の画像を残したら、違った範囲つきで推奨に出す', () => {
+    const findings = run(
+      {
+        definition: 'a',
+        previousDefinition: 'a',
+        changedRatio: 188 / (1440 * 900),
+        unchanged: true,
+        changedRegion: { key: 'f17', text: 'x 600〜840・y 112〜225' }
+      },
+      'small-change-discarded'
+    )
+    expect(findings).toEqual([
+      expect.objectContaining({
+        check: 'small-change-discarded',
+        level: 'recommend',
+        group: 'region:f17'
+      })
+    ])
+    expect(findings[0].message).toContain('188 画素')
+    expect(findings[0].message).toContain('x 600〜840・y 112〜225')
+  })
+
+  it('small-change-discarded: 違う画素が 0 なら出さない', () => {
+    expect(
+      run(
+        { definition: 'a', previousDefinition: 'a', changedRatio: 0, unchanged: true },
+        'small-change-discarded'
+      )
+    ).toEqual([])
+  })
 })
