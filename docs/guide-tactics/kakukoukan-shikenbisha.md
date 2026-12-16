@@ -1,6 +1,6 @@
 # 角交換四間飛車（kakukoukan-shikenbisha）
 
-角道を止めずに角を交換してから飛車を６筋に振り、持ち駒の角を使って攻める四間飛車の戦法です。指し手の列は `TACTIC_MOVES['kakukoukan-shikenbisha']`（22 手）です。
+角道を止めずに角を交換してから飛車を６筋に振り、持ち駒の角を使って攻める四間飛車の戦法です。指し手の列は `TACTIC_MOVES['kakukoukan-shikenbisha']`（21 手）です。
 
 | 場面の id | 手数 | 見出し | 説明文 | 注釈 |
 | --- | --- | --- | --- | --- |
@@ -23,3 +23,12 @@
 - ８八に隙を作らない工夫として金を７八に置く形は、一般的な配置かどうか資料で確かめられていません。
 - 後手の応じ手は、先手の戦法を説明するための自然な手を選んだものです。
 - （Opus）12 番の誤字を直した
+- （#72）末尾の △７四歩 を削り、列を 21 手にした
+
+## 指し手の出典（#72、2026-12-16 に確認）
+
+| 出典 | 確認した内容 |
+| --- | --- |
+| [Wikipedia (en)「Bishop Exchange Fourth File Rook」](https://en.wikipedia.org/wiki/Bishop_Exchange_Fourth_File_Rook) | 角交換四間飛車と美濃囲いの形 |
+| [Wikipedia「四間飛車」](https://ja.wikipedia.org/wiki/四間飛車) | 角交換四間飛車と美濃囲いの形 |
+| [Wikipedia (en)「Mino castle」](https://en.wikipedia.org/wiki/Mino_castle) | 角交換四間飛車と美濃囲いの形 |

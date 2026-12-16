@@ -1,4 +1,4 @@
-# 戦法ガイド（20 戦法・場面 238 枚）
+# 戦法ガイド（20 戦法・場面 236 枚）
 
 「遊び方」ガイドに載せる、将棋の代表的な戦法の解説の構成案です。内容（戦法・場面・指し手）だけを定め、画像の撮影や表示の仕組みは別の担当が作っています。
 
@@ -14,27 +14,27 @@
 
 | 戦法 | id | 場面数 | 最後の場面の手数 | 指し手の列の長さ |
 | --- | --- | --- | --- | --- |
-| [棒銀](bougin.md) | bougin | 11 | 21 | 22 |
+| [棒銀](bougin.md) | bougin | 11 | 21 | 21 |
 | [矢倉](yagura.md) | yagura | 12 | 26 | 26 |
-| [角換わり腰掛け銀](kakugawari.md) | kakugawari | 12 | 18 | 20 |
-| [相掛かり](aigakari.md) | aigakari | 13 | 16 | 18 |
-| [横歩取り](yokofudori.md) | yokofudori | 13 | 17 | 20 |
+| [角換わり腰掛け銀](kakugawari.md) | kakugawari | 14 | 20 | 20 |
+| [相掛かり](aigakari.md) | aigakari | 13 | 16 | 16 |
+| [横歩取り](yokofudori.md) | yokofudori | 14 | 20 | 20 |
 | [四間飛車（美濃囲い）](shikenbisha.md) | shikenbisha | 13 | 24 | 24 |
-| [三間飛車（石田流）](sangenbisha.md) | sangenbisha | 12 | 23 | 24 |
+| [三間飛車（石田流）](sangenbisha.md) | sangenbisha | 12 | 23 | 23 |
 | [ゴキゲン中飛車](gokigen-nakabisha.md) | gokigen-nakabisha | 12 | 22 | 22 |
-| [向かい飛車](mukaibisha.md) | mukaibisha | 12 | 23 | 24 |
-| [居飛車穴熊（対振り飛車）](ibisha-anaguma.md) | ibisha-anaguma | 12 | 19 | 24 |
-| [雁木](gangi.md) | gangi | 12 | 23 | 24 |
+| [向かい飛車](mukaibisha.md) | mukaibisha | 12 | 23 | 23 |
+| [居飛車穴熊（対振り飛車）](ibisha-anaguma.md) | ibisha-anaguma | 12 | 19 | 19 |
+| [雁木](gangi.md) | gangi | 12 | 23 | 23 |
 | [早繰り銀](hayakurigin.md) | hayakurigin | 11 | 16 | 16 |
 | [右四間飛車](migishikenbisha.md) | migishikenbisha | 11 | 18 | 18 |
-| [舟囲い急戦](funagakoi-kyusen.md) | funagakoi-kyusen | 11 | 18 | 18 |
-| [左美濃](hidari-mino.md) | hidari-mino | 12 | 19 | 19 |
+| [舟囲い急戦](funagakoi-kyusen.md) | funagakoi-kyusen | 9 | 21 | 21 |
+| [左美濃](hidari-mino.md) | hidari-mino | 12 | 25 | 25 |
 | [藤井システム](fujii-system.md) | fujii-system | 13 | 19 | 19 |
-| [角交換四間飛車](kakukoukan-shikenbisha.md) | kakukoukan-shikenbisha | 12 | 21 | 22 |
-| [四間飛車穴熊](shikenbisha-anaguma.md) | shikenbisha-anaguma | 12 | 23 | 24 |
-| [相振り飛車](aifuribisha.md) | aifuribisha | 12 | 19 | 20 |
-| [鬼殺し](onigoroshi.md) | onigoroshi | 10 | 10 | 10 |
-| 合計 | | 238 | | |
+| [角交換四間飛車](kakukoukan-shikenbisha.md) | kakukoukan-shikenbisha | 12 | 21 | 21 |
+| [四間飛車穴熊](shikenbisha-anaguma.md) | shikenbisha-anaguma | 12 | 23 | 23 |
+| [相振り飛車](aifuribisha.md) | aifuribisha | 12 | 19 | 19 |
+| [鬼殺し](onigoroshi.md) | onigoroshi | 7 | 12 | 12 |
+| 合計 | | 236 | | |
 
 - 指し手の列は `frontend/src/guide/tactics/sequences.ts` にあります。場面は「列の何手目まで指した局面か」で表します。
 - 戦法ごとの md の表は、場面の id、手数、見出し、説明文、注釈の 5 列です。注釈（赤枠の対象）は `／` で区切り、盤のマスは `７六 先手の歩`、持ち駒は `先手の持ち駒 角` の形です。

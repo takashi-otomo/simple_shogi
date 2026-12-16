@@ -68,3 +68,12 @@ describe('GUIDE_TACTICS', () => {
     }
   )
 })
+
+describe('指し手と場面の対応（#72）', () => {
+  it.each(GUIDE_TACTICS.map((t) => [t.id, t] as const))(
+    '%s: 最後の場面の手数が指し手の数と同じ（場面に使われない余分な手を残さない）',
+    (id, tactic) => {
+      expect(tactic.scenes.at(-1)!.ply).toBe(TACTIC_MOVES[id as keyof typeof TACTIC_MOVES].length)
+    }
+  )
+})

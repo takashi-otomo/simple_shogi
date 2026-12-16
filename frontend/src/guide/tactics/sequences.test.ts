@@ -39,9 +39,9 @@ function replay(codes: readonly string[]): GameState {
 const LAST_SCENE_PLY: Record<TacticId, number> = {
   bougin: 21,
   yagura: 26,
-  kakugawari: 18,
+  kakugawari: 20,
   aigakari: 16,
-  yokofudori: 17,
+  yokofudori: 20,
   shikenbisha: 24,
   sangenbisha: 23,
   'gokigen-nakabisha': 22,
@@ -50,13 +50,13 @@ const LAST_SCENE_PLY: Record<TacticId, number> = {
   gangi: 23,
   hayakurigin: 16,
   migishikenbisha: 18,
-  'funagakoi-kyusen': 18,
-  'hidari-mino': 19,
+  'funagakoi-kyusen': 21,
+  'hidari-mino': 25,
   'fujii-system': 19,
   'kakukoukan-shikenbisha': 21,
   'shikenbisha-anaguma': 23,
   aifuribisha: 19,
-  onigoroshi: 10
+  onigoroshi: 12
 }
 
 describe('TACTIC_MOVES', () => {
