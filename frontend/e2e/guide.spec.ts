@@ -189,6 +189,55 @@ test.describe('戦法の章', () => {
   })
 })
 
+test.describe('戦法を選んだときの移動と、一覧へ戻る導線', () => {
+  test('一覧で戦法を押すと最初の場面へ移り、見出しが貼り付き、「戦法一覧へ戻る」で一覧に戻る', async ({
+    page
+  }) => {
+    const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+    const body = guide(page).locator('.guide__body')
+    const toc = guide(page).getByRole('navigation', { name: '目次' })
+    const section = guide(page).locator('section', {
+      has: page.getByRole('heading', { level: 3, name: '戦法', exact: true })
+    })
+    const card = section.getByRole('button', { name: new RegExp(`^${bougin.title}`) })
+    await card.click()
+
+    // 最初の場面が見え、目次では棒銀と最初の場面が選ばれる
+    const first = body.getByRole('heading', { level: 4, name: bougin.scenes[0].title, exact: true })
+    await expect(first).toBeInViewport()
+    await expect(
+      toc.getByRole('list', { name: '戦法の目次' }).getByRole('link', { name: bougin.title })
+    ).toHaveAttribute('aria-current', 'true')
+    await expect(
+      toc.getByRole('link', { name: bougin.scenes[0].title, exact: true })
+    ).toHaveAttribute('aria-current', 'location')
+
+    // 最後の場面までスクロールしても、見出しと戻るボタンは見えている
+    const last = body.getByRole('heading', {
+      level: 4,
+      name: bougin.scenes.at(-1)!.title,
+      exact: true
+    })
+    await last.scrollIntoViewIfNeeded()
+    const back = body.getByRole('button', { name: '戦法一覧へ戻る' })
+    await expect(back).toBeInViewport()
+    await expect(
+      toc.getByRole('list', { name: '戦法の目次' }).getByRole('link', { name: bougin.title })
+    ).toHaveAttribute('aria-current', 'true')
+
+    // 一覧に戻る
+    await back.click()
+    await expect(card).toBeInViewport()
+    await expect(toc.getByRole('link', { name: '戦法', exact: true })).toHaveAttribute(
+      'aria-current',
+      'location'
+    )
+  })
+})
+
 test.describe('目次の戦法のツリー', () => {
   test('目次で戦法を選ぶと場面が並び、場面を押すとそこへスクロールして目次で選ばれる', async ({
     page

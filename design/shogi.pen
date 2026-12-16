@@ -15322,6 +15322,1700 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Jy2vA",
+          "x": 0,
+          "y": 5600,
+          "name": "20 遊び方ガイド：戦法を選んだとき",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "EXohv",
+              "type": "ref",
+              "ref": "rbFcd",
+              "name": "App Header",
+              "descendants": {
+                "QxzCU/n4TPGY": {
+                  "content": "3手目"
+                },
+                "s1SYOu": {
+                  "content": "4:32"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "iVbdw",
+              "name": "Game Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 28,
+              "padding": [
+                28,
+                32
+              ],
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "R5493",
+                  "name": "Gote Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "N8uOzs",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Gote Plate",
+                      "variant": {
+                        "state": "waiting",
+                        "player": "gote"
+                      },
+                      "descendants": {
+                        "oyXvR": {
+                          "content": "1:52"
+                        }
+                      }
+                    },
+                    {
+                      "id": "Z69zw",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Gote Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "HAJIr",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "History Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "B4xF0": {
+                          "content": "対局履歴"
+                        },
+                        "YXXlR": {
+                          "content": "12局"
+                        },
+                        "ltsUT": {
+                          "type": "frame",
+                          "id": "R69t1P",
+                          "name": "Panel Content",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 12,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "V48W3",
+                              "name": "History Stats",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "RPmNc",
+                                  "name": "History Stats Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "C3GQ71",
+                                      "name": "History Stats Title",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
+                                    },
+                                    {
+                                      "id": "IMth9",
+                                      "type": "ref",
+                                      "ref": "cTdfk",
+                                      "name": "Stats Hide",
+                                      "variant": {
+                                        "kind": "quiet",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "c5f6g": {
+                                          "content": "統計を表示"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Jz8Cf",
+                                  "x": 16,
+                                  "y": 57,
+                                  "name": "Stats Row",
+                                  "enabled": false,
+                                  "width": "fill_container(296)",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "tO4wN",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 先手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "58%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "先手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "ILfCp",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 後手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "42%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "後手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "uiv6H",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 詰み",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "7局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "詰み"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d4UhI",
+                                  "x": 16,
+                                  "y": 119,
+                                  "name": "Stats Row",
+                                  "enabled": false,
+                                  "width": "fill_container(296)",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "SsJPv",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均手数",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "75手"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均手数"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "HSJLu",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均対局時間",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "18分"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均対局時間"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "XLJmv",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 投了",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "5局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "投了"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NpUjm",
+                              "name": "Record List",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "id": "Tktjp",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 21:48"
+                                    },
+                                    "ExBoC": {
+                                      "content": "92手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "24分10秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "dVwol",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "gote"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "後手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 20:55"
+                                    },
+                                    "ExBoC": {
+                                      "content": "61手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "15分32秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "C68vH",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月9日 22:14"
+                                    },
+                                    "ExBoC": {
+                                      "content": "104手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "31分05秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "lIPHp",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月8日 19:30"
+                                    },
+                                    "ExBoC": {
+                                      "content": "48手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "9分47秒"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dAckm",
+                              "name": "History Footer",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "L0xIs",
+                                  "type": "ref",
+                                  "ref": "X9Jfo5",
+                                  "name": "Pagination",
+                                  "descendants": {
+                                    "MaUiM": {
+                                      "content": "1 / 2 ページ"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "m0Zut6",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Clear History",
+                                  "variant": {
+                                    "kind": "danger-quiet",
+                                    "size": "sm"
+                                  },
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "履歴をすべて削除"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "nkpQu",
+                  "type": "ref",
+                  "ref": "pnhd7",
+                  "name": "Board",
+                  "descendants": {
+                    "yhbSN/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "dqcl8/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "gJS4K/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "K2w8n/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "FZckO/s05uov/FFjO2": {
+                      "content": "王"
+                    },
+                    "a30rb/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "I9UaTC/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "MeKIu/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "hOKQW/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "Y88Wq/s05uov/FFjO2": {
+                      "content": "飛"
+                    },
+                    "NuYOc": {
+                      "variant": {
+                        "state": "capture"
+                      }
+                    },
+                    "NuYOc/s05uov": {
+                      "variant": {
+                        "player": "gote",
+                        "promoted": "no"
+                      }
+                    },
+                    "NuYOc/s05uov/FFjO2": {
+                      "content": "角"
+                    },
+                    "uoThb": {
+                      "variant": {
+                        "state": "hint"
+                      }
+                    },
+                    "T7chI": {
+                      "variant": {
+                        "state": "hint"
+                      }
+                    },
+                    "y5XvB": {
+                      "variant": {
+                        "state": "piece"
+                      }
+                    },
+                    "y5XvB/s05uov": {
+                      "variant": {
+                        "player": "gote",
+                        "promoted": "no"
+                      }
+                    },
+                    "VyVUI": {
+                      "variant": {
+                        "state": "hint"
+                      }
+                    },
+                    "j83RY": {
+                      "variant": {
+                        "state": "piece"
+                      }
+                    },
+                    "j83RY/s05uov/FFjO2": {
+                      "content": "歩"
+                    },
+                    "mYbcm": {
+                      "variant": {
+                        "state": "hint"
+                      }
+                    },
+                    "bx0cZ": {
+                      "variant": {
+                        "state": "hint"
+                      }
+                    },
+                    "XVDbj": {
+                      "variant": {
+                        "state": "selected"
+                      }
+                    },
+                    "XVDbj/s05uov/FFjO2": {
+                      "content": "角"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "U8xgP",
+                  "name": "Sente Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "JUftH",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "Kifu Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "B4xF0": {
+                          "content": "棋譜"
+                        },
+                        "YXXlR": {
+                          "content": "2手"
+                        },
+                        "ltsUT": {
+                          "type": "frame",
+                          "id": "PvIRF",
+                          "name": "Panel Content",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": 8,
+                          "children": [
+                            {
+                              "id": "MYr6E",
+                              "type": "ref",
+                              "ref": "XD5CB",
+                              "name": "Move 1",
+                              "width": "fill_container",
+                              "variant": {
+                                "current": "no"
+                              },
+                              "descendants": {
+                                "pecGY": {
+                                  "content": "1"
+                                },
+                                "oEtWZ": {
+                                  "content": "▲７六歩"
+                                }
+                              }
+                            },
+                            {
+                              "id": "VYSTr",
+                              "type": "ref",
+                              "ref": "XD5CB",
+                              "name": "Move 2",
+                              "width": "fill_container",
+                              "variant": {
+                                "current": "yes"
+                              },
+                              "descendants": {
+                                "pecGY": {
+                                  "content": "2"
+                                },
+                                "oEtWZ": {
+                                  "content": "△３四歩"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "id": "q7lCZ",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Sente Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "f1cFU6",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Sente Plate",
+                      "variant": {
+                        "state": "active",
+                        "player": "sente"
+                      },
+                      "descendants": {
+                        "M6D7b": {
+                          "content": "この手 0:18"
+                        },
+                        "oyXvR": {
+                          "content": "2:21"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "w4WG0X",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "layoutPosition": "absolute",
+              "width": 1440,
+              "height": 900,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "CmCbs",
+                  "name": "Guide Dialog",
+                  "width": 1040,
+                  "height": 760,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#00000040",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 48
+                  },
+                  "fill": "$surface",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "okngQ",
+                      "name": "Guide Head",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        18,
+                        24
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N3m89v",
+                          "name": "Guide Title",
+                          "fill": "$ink",
+                          "fontFamily": "$font-piece",
+                          "fontSize": 24,
+                          "fontWeight": "800",
+                          "content": "遊び方"
+                        },
+                        {
+                          "id": "fOSaF",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Guide Close",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "閉じる"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Spqp0",
+                      "name": "Guide Body",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "zQTvh",
+                          "name": "Guide Toc",
+                          "width": 220,
+                          "height": "fill_container",
+                          "stroke": "$line",
+                          "strokeWidth": {
+                            "right": 1
+                          },
+                          "fill": "$surface-2",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "padding": [
+                            16,
+                            12
+                          ],
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "sDmKs",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "N3mpMp",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "1. 対局を始める"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZSXqR",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "y0leZM",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "2. 駒を動かす"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Icnug",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "stroke": "#00000000",
+                              "strokeWidth": 1,
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "W2hsD",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "3. 持ち駒を打つ"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "QelW9",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ewt2j",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "4. 成る"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "X36uC6",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "N2DG80",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "5. 王手と詰み"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "avtCn",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "eCZpQ",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "6. 待った・投了・やり直し"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wwLp9",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "o2vxT",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "7. 千日手"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fYJk0",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ctFNc",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "8. 棋譜と対局履歴"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yeozo",
+                              "name": "Toc Item",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 6,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "UaEID",
+                                  "name": "Toc Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "9. 戦法"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PEUcU",
+                              "name": "Toc Tree Wrap",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "padding": [
+                                0,
+                                0,
+                                0,
+                                12
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "cJB1t",
+                                  "name": "Toc Tactics Tree",
+                                  "width": "fill_container",
+                                  "stroke": "$line",
+                                  "strokeWidth": {
+                                    "left": 1
+                                  },
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    8
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Hfuv5",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "$surface",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "s68aEI",
+                                          "name": "Toc Label",
+                                          "fill": "$ai",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "700",
+                                          "content": "▾ 棒銀"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "lH00H",
+                                      "name": "Toc Scenes Wrap",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "padding": [
+                                        0,
+                                        0,
+                                        0,
+                                        12
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "ICII3",
+                                          "name": "Toc Scenes Tree",
+                                          "width": "fill_container",
+                                          "stroke": "$line",
+                                          "strokeWidth": {
+                                            "left": 1
+                                          },
+                                          "layout": "vertical",
+                                          "gap": 2,
+                                          "padding": [
+                                            0,
+                                            0,
+                                            0,
+                                            8
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "cHrHF",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "$line",
+                                              "strokeWidth": 1,
+                                              "fill": "$surface",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "aNy5N",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ai",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700",
+                                                  "content": "飛車先の歩を突く"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "v5HG8",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "SFq7a",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "歩をもう一つ進める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "nXmFG",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "A9Q6oE",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀を３八に上げる"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "xlmmM",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "Sunub",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀を２七へ進める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "oglkS",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "strokeWidth": 1,
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "B3iqD",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀が２六に出る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jPewx",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "GV4z1",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "金を７八に寄せる"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "tMHRf",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "s3v7PZ",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "歩を突いて戦いを始める"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "UYefQ",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "x9SUd",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀が前に進む"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "nC040",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "q3mPnJ",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "銀で歩を取る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "BAT8g",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "BJMBO",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "飛車で金を取る"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "fv1a3",
+                                              "name": "Toc Item",
+                                              "width": "fill_container",
+                                              "stroke": "#00000000",
+                                              "fill": "#00000000",
+                                              "cornerRadius": 6,
+                                              "padding": [
+                                                5,
+                                                10
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "HPkS0",
+                                                  "name": "Toc Label",
+                                                  "fill": "$ink-2",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "飛車を戻して形を整える"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "yZoDH",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Q0wxz",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 矢倉"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "irGaD",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "H5akO",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 角換わり腰掛け銀"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "vJGQe",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "xY54O",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 相掛かり"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "yPO9r",
+                                      "name": "Toc Item",
+                                      "width": "fill_container",
+                                      "fill": "#00000000",
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        6,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "uDPvZ",
+                                          "name": "Toc Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▸ 横歩取り"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "F8Z26F",
+                          "name": "Guide Content",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": [
+                            20,
+                            28
+                          ],
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "YhbNk",
+                              "name": "Tactic Header",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": [
+                                8,
+                                0,
+                                0,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "FFIVt",
+                                  "name": "Tactic Header Row",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vizoz",
+                                      "name": "Tactic Title",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 15,
+                                      "fontWeight": "700",
+                                      "content": "棒銀"
+                                    },
+                                    {
+                                      "id": "BbXEG",
+                                      "type": "ref",
+                                      "ref": "cTdfk",
+                                      "name": "Back To Tactics",
+                                      "variant": {
+                                        "kind": "secondary",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "c5f6g": {
+                                          "content": "戦法一覧へ戻る"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "MaTjJ",
+                                  "name": "Tactic Summary",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "飛車先の歩を伸ばし、銀を２筋にまっすぐ繰り出して、棒のように攻める居飛車の戦法です。"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NH01G",
+                                  "name": "Tactic Header Rule",
+                                  "width": "fill_container",
+                                  "height": 1,
+                                  "fill": "$line"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "d0yld",
+                              "name": "Step Title",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 16,
+                              "fontWeight": "700",
+                              "content": "飛車先の歩を突く"
+                            },
+                            {
+                              "type": "text",
+                              "id": "SYYJH",
+                              "name": "Step Body",
+                              "width": "fill_container",
+                              "fill": "$ink-2",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "lineHeight": 1.7,
+                              "content": "棒銀は、飛車の前の歩を突くところから始まります。この歩が攻めの通り道になります。",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TNbMh",
+                              "name": "Step Shot",
+                              "width": 560,
+                              "height": 350,
+                              "stroke": "$line",
+                              "strokeWidth": 1,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "../frontend/public/guide/images/bougin-01.png",
+                                "mode": "contain"
+                              },
+                              "cornerRadius": 8,
+                              "layout": "none",
+                              "clip": true
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EtMel",
+                              "name": "Step Legend",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "JCi8o",
+                                  "name": "Legend Item",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "PlaFO",
+                                      "name": "Legend Badge",
+                                      "width": 20,
+                                      "height": 20,
+                                      "fill": "#E5484D",
+                                      "cornerRadius": 10,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "aTecs",
+                                          "name": "Legend Number",
+                                          "fill": "#FFFFFF",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "content": "1"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "eUNRy",
+                                      "name": "Legend Text",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "２六の先手の歩"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "uqPtG",
+                                  "name": "Legend Item",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "zUuN2",
+                                      "name": "Legend Badge",
+                                      "width": 20,
+                                      "height": 20,
+                                      "fill": "#E5484D",
+                                      "cornerRadius": 10,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IJz6D",
+                                          "name": "Legend Number",
+                                          "fill": "#FFFFFF",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "700",
+                                          "content": "2"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "e8XEEU",
+                                      "name": "Legend Text",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "２八の先手の飛"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

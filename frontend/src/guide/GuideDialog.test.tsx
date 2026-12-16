@@ -220,6 +220,83 @@ describe('GuideDialog', () => {
         name: title
       })
 
+    describe('戦法を選んだときの移動と、一覧へ戻る導線', () => {
+      const tacticsSection = () =>
+        screen.getByRole('heading', { level: 3, name: '戦法' }).closest('section')!
+      const card = (title: string) =>
+        within(tacticsSection()).getByRole('button', { name: new RegExp(`^${title}`) })
+      const scrolled = () => {
+        const calls: Element[] = []
+        Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+          calls.push(this)
+        })
+        return calls
+      }
+
+      it('一覧で戦法を押すと、その戦法の最初の場面へ移り、目次で戦法と最初の場面が選ばれる', async () => {
+        const calls = scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        // 戦法のまとまり（貼り付く見出し＋最初の場面）へスクロールする
+        expect(calls.at(-1)?.id).toBe(`guide-tactic-${bougin.id}`)
+        const first = within(nav()).getByRole('link', { name: bougin.scenes[0].title })
+        expect(first).toHaveAttribute('aria-current', 'location')
+        // 戦法も、今いる場所の親として選ばれる
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-current', 'true')
+      })
+
+      it('目次で戦法を押しても、最初の場面へ移り、戦法と最初の場面が選ばれる', async () => {
+        const calls = scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(tacticLink(bougin.title))
+        expect(calls.at(-1)?.id).toBe(`guide-tactic-${bougin.id}`)
+        expect(within(nav()).getByRole('link', { name: bougin.scenes[0].title })).toHaveAttribute(
+          'aria-current',
+          'location'
+        )
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-current', 'true')
+      })
+
+      it('場面を押しても、目次の戦法は選ばれたまま', async () => {
+        scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        await user.click(within(nav()).getByRole('link', { name: bougin.scenes[3].title }))
+        expect(tacticLink(bougin.title)).toHaveAttribute('aria-current', 'true')
+        expect(tacticLink(yagura.title)).not.toHaveAttribute('aria-current')
+      })
+
+      it('選んだ戦法の見出しに、戦法名・説明・「戦法一覧へ戻る」がある', async () => {
+        scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        const header = document.querySelector(`#guide-tactic-${bougin.id} .guide__tactic-header`)
+        expect(header).not.toBeNull()
+        expect(header).toHaveTextContent(bougin.title)
+        expect(header).toHaveTextContent(bougin.summary)
+        expect(
+          within(header as HTMLElement).getByRole('button', { name: '戦法一覧へ戻る' })
+        ).toBeInTheDocument()
+      })
+
+      it('「戦法一覧へ戻る」を押すと、戦法の章の一覧へ移り、目次で「戦法」が選ばれる', async () => {
+        const calls = scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        await user.click(screen.getByRole('button', { name: '戦法一覧へ戻る' }))
+        expect(calls.at(-1)?.id).toBe('guide-tactics')
+        expect(within(nav()).getByRole('link', { name: '戦法' })).toHaveAttribute(
+          'aria-current',
+          'location'
+        )
+      })
+    })
+
     describe('目次のツリー', () => {
       it('目次の「戦法」の下に、戦法が並ぶ（2 層目）。最初はどれも閉じている', () => {
         render(<GuideDialog open onClose={vi.fn()} />)
