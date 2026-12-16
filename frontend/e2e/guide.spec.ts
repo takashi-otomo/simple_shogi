@@ -502,7 +502,7 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   },
   checkmate: async (page) => {
     await expect(page.getByRole('dialog', { name: '先手の勝ち' })).toContainText(
-      '後手の王が詰みました'
+      '後手の玉が詰みました'
     )
   },
   'resign-confirm': async (page) => {

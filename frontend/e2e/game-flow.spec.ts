@@ -41,7 +41,7 @@ async function openBishopLines(page: Page): Promise<void> {
   await move(page, '３三', '３四')
 }
 
-/** ▲６二角不成 まで進める（後手の王に王手がかかる） */
+/** ▲６二角不成 まで進める（後手の玉に王手がかかる） */
 async function playUntilCheck(page: Page): Promise<void> {
   await move(page, '７七', '７六')
   await move(page, '７一', '６二')
@@ -378,7 +378,7 @@ test.describe('詰み', () => {
 
   test('詰むと結果ダイアログに「先手の勝ち」が出る', async ({ page }) => {
     const dialog = dialogOf(page, '先手の勝ち')
-    await expect(dialog).toContainText('後手の王が詰みました。結果を対局履歴に保存しました。')
+    await expect(dialog).toContainText('後手の玉が詰みました。結果を対局履歴に保存しました。')
     await expect(dialog.getByRole('listitem').filter({ hasText: '手数' })).toContainText('7手')
     await expect(dialogButton(dialog, '新しい対局を始める')).toBeFocused()
     expect(await kifu(page)).toEqual([
@@ -387,7 +387,7 @@ test.describe('詰み', () => {
       '▲４四角',
       '△５四歩',
       '▲６二角不成',
-      '△５二王',
+      '△５二玉',
       '▲５三銀打'
     ])
   })

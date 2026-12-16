@@ -49,7 +49,7 @@
 frontend/src/
 ├── domain/                 # UI に依存しない純粋関数（イミュータブル）
 │   ├── types.ts            # 共有の型（設計上の契約）
-│   ├── pieces.ts           # 駒の字・名前
+│   ├── pieces.ts           # 駒の字・名前（王将は先手が「王」、後手が「玉」）
 │   ├── board.ts            # 初期配置・座標
 │   ├── movement.ts         # 駒の利き
 │   ├── promotion.ts        # 成りの判定

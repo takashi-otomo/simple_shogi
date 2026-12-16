@@ -91,3 +91,17 @@ describe('注釈のポイント（#72）', () => {
     }
   )
 })
+
+describe('王将の字の書き分け（先手は王、後手は玉）', () => {
+  it('戦法ガイドの文に「後手の王」「先手の玉」が出てこない', () => {
+    const text = JSON.stringify(GUIDE_TACTICS)
+    expect(text).not.toMatch(/後手の王(?!手)/)
+    expect(text).not.toMatch(/先手の玉/)
+  })
+
+  it('遊び方ガイドの文に「後手の王」「先手の玉」が出てこない', () => {
+    const text = JSON.stringify(GUIDE)
+    expect(text).not.toMatch(/後手の王(?!手)/)
+    expect(text).not.toMatch(/先手の玉/)
+  })
+})

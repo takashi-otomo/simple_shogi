@@ -100,8 +100,8 @@ describe('formatMove: 駒名', () => {
     expect(formatMove(boardMove(type, '56', '55'), null)).toBe(`▲５五${name}`)
   })
 
-  it('後手の王も「王」', () => {
-    expect(formatMove(boardMove('king', '51', '52', { player: 'gote' }), null)).toBe('△５二王')
+  it('後手の王将は「玉」', () => {
+    expect(formatMove(boardMove('king', '51', '52', { player: 'gote' }), null)).toBe('△５二玉')
   })
 
   it.each<[PieceType, string]>([

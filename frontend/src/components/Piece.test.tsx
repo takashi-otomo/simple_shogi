@@ -30,9 +30,9 @@ describe('Piece', () => {
     expect(img.textContent).toBe(char)
   })
 
-  it('後手の王も「王」と表示し、アクセシブル名は「後手の王」', () => {
+  it('後手の王将は「玉」と表示し、アクセシブル名は「後手の玉」', () => {
     render(<Piece piece={make('king', 'gote')} />)
-    expect(screen.getByRole('img', { name: '後手の王' }).textContent).toBe('王')
+    expect(screen.getByRole('img', { name: '後手の玉' }).textContent).toBe('玉')
   })
 
   it('後手の成り駒のアクセシブル名は「後手の馬」', () => {

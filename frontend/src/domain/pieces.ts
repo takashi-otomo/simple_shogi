@@ -23,6 +23,9 @@ const BASE_CHARS: Record<PieceType, string> = {
   pawn: '歩'
 }
 
+/** 王将の字。先手は「王」、後手は「玉」 */
+const KING_CHARS: Record<Player, string> = { sente: '王', gote: '玉' }
+
 const PROMOTED_CHARS: Record<PromotableType, string> = {
   rook: '龍',
   bishop: '馬',
@@ -50,6 +53,7 @@ export function canPieceTypePromote(type: PieceType): type is PromotableType {
 
 /** 盤上の 1 文字 */
 export function pieceChar(piece: Piece): string {
+  if (piece.type === 'king') return KING_CHARS[piece.owner]
   if (piece.promoted && canPieceTypePromote(piece.type)) return PROMOTED_CHARS[piece.type]
   return BASE_CHARS[piece.type]
 }
@@ -60,6 +64,7 @@ export function handPieceChar(type: HandPieceType): string {
 
 /** 棋譜用の駒名 */
 export function kifuPieceName(piece: Piece): string {
+  if (piece.type === 'king') return KING_CHARS[piece.owner]
   if (piece.promoted && canPieceTypePromote(piece.type)) return PROMOTED_NAMES[piece.type]
   return BASE_CHARS[piece.type]
 }
@@ -74,6 +79,11 @@ export function playerName(player: Player): string {
 
 export function playerMark(player: Player): string {
   return PLAYER_MARKS[player]
+}
+
+/** 王将の字（先手は「王」、後手は「玉」） */
+export function kingChar(player: Player): string {
+  return KING_CHARS[player]
 }
 
 export function opponent(player: Player): Player {
