@@ -1,0 +1,21 @@
+ Container shogi-frontend Running 
+ Container simple_shogi-voicevox-1 Starting 
+ Container simple_shogi-voicevox-1 Started 
+ Container simple_shogi-guide-run-2080479f28b5 Creating 
+ Container simple_shogi-guide-run-2080479f28b5 Created 
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts --only tactic-bougin
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+録画開始のずれ tactic-bougin: -260ms
+失敗 tactic-bougin: 動画 tactic-bougin のカメラの動きに問題があります: 74.08 秒: カメラ 13（73.49 秒 開始）の対象が画面からはみ出します / 135.44 秒: 動画の最後でカメラが全体に戻っていません（倍率 1.48）。最後は 'reset' で全体に戻してください
+録画に失敗した動画:
+  - tactic-bougin: 動画 tactic-bougin のカメラの動きに問題があります: 74.08 秒: カメラ 13（73.49 秒 開始）の対象が画面からはみ出します / 135.44 秒: 動画の最後でカメラが全体に戻っていません（倍率 1.48）。最後は 'reset' で全体に戻してください
+動画: 0/1 本を録画、全体 1 本（入力が同じ 0 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+

@@ -49,8 +49,11 @@ export const CAMERA_FPS = 25
 
 /** カメラの動きの決まり。カメラのある動画では、これが変わると作り直す（video-manifest のハッシュに入る） */
 export const CAMERA_DESIGN = {
-  /** 位置と倍率の計算方法の版。計算を変えたら上げる（2: 盤の下端をテロップより上に保つ下限を足した） */
-  version: 2,
+  /**
+   * 位置と倍率の計算方法の版。計算を変えたら上げる（2: 盤の下端をテロップより上に保つ下限を足した。
+   * 3: 倍率を省いたとき、対象の上端が盤の下端の下限で切れない倍率に抑える）
+   */
+  version: 3,
   moveSeconds: GUIDE_CAMERA_MOVE_SECONDS,
   maxZoom: GUIDE_CAMERA_MAX_ZOOM,
   fill: GUIDE_CAMERA_FILL,
@@ -64,13 +67,25 @@ const H = GUIDE_VIDEO_SIZE.height
 const clip = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 const EPS = 0.01
 
-/** zoom を省いたとき: 対象が画面の GUIDE_CAMERA_FILL に収まる倍率を、1〜GUIDE_CAMERA_MAX_ZOOM に収める */
-export function defaultZoom(target: CameraRect): number {
+/** 盤の下端の下限で寄るとき、対象の上端の上に残す余白（画面の高さに対する割合） */
+const TOP_MARGIN = 0.05
+
+/**
+ * zoom を省いたとき: 対象が画面の GUIDE_CAMERA_FILL に収まる倍率を、1〜GUIDE_CAMERA_MAX_ZOOM に収める。
+ * 盤の下端（boardBottom）があれば、切り抜きの上端の下限「盤の下端 ×（1 − 1/倍率）」でも
+ * 対象の上端（と余白）が映る倍率「盤の下端 ÷（盤の下端 − 対象の上端）」以下にする（#70）
+ */
+export function defaultZoom(target: CameraRect, boardBottom?: number): number {
   const fit = Math.min(
     (W * GUIDE_CAMERA_FILL) / target.width,
     (H * GUIDE_CAMERA_FILL) / target.height
   )
-  return clip(fit, 1, GUIDE_CAMERA_MAX_ZOOM)
+  const top = target.y - H * TOP_MARGIN
+  const floorLimit =
+    boardBottom !== undefined && top < boardBottom
+      ? boardBottom / (boardBottom - Math.max(top, 0))
+      : Infinity
+  return clip(Math.min(fit, floorLimit), 1, GUIDE_CAMERA_MAX_ZOOM)
 }
 
 /** 開始の順に並べたカメラ */

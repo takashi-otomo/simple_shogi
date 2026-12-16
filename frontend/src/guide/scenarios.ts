@@ -148,8 +148,9 @@ export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: G
 
 /** 戦法の指し手の列の先頭 ply 手を指した局面。手数が範囲外・指せない手があればエラー */
 export function tacticGame(moves: readonly string[], ply: number): GameState {
-  if (!Number.isInteger(ply) || ply < 1 || ply > moves.length) {
-    throw new Error(`手数が範囲外です: ${ply}（1〜${moves.length}）`)
+  // 0 手目は初期配置（戦法の動画の開始の局面）
+  if (!Number.isInteger(ply) || ply < 0 || ply > moves.length) {
+    throw new Error(`手数が範囲外です: ${ply}（0〜${moves.length}）`)
   }
   return moves.slice(0, ply).reduce(play, started())
 }

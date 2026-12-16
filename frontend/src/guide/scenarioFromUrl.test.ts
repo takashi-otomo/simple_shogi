@@ -29,12 +29,15 @@ describe('readScenario: 戦法の局面', () => {
     expect(readScenario('?scenario=tactic%3Abougin%3A3', true)).toBe('tactic:bougin:3')
   })
 
+  it('0 手目（初期配置。戦法の動画の開始の局面）も読む', () => {
+    expect(readScenario('?scenario=tactic:bougin:0', true)).toBe('tactic:bougin:0')
+  })
+
   it.each([
-    '?scenario=tactic:bougin:0',
+    '?scenario=tactic:bougin:-1',
     `?scenario=tactic:bougin:${beyond}`,
     '?scenario=tactic:bougin:abc',
-    '?scenario=tactic:unknown:1',
-    '?scenario=tactic:bougin:0'
+    '?scenario=tactic:unknown:1'
   ])('不正な戦法の局面（%s）は null', (search) => {
     expect(readScenario(search, true)).toBeNull()
   })

@@ -1,0 +1,72 @@
+ Container shogi-frontend Running 
+ Container simple_shogi-voicevox-1 Starting 
+ Container simple_shogi-voicevox-1 Started 
+ Container simple_shogi-guide-run-5704dc3e5337 Creating 
+ Container simple_shogi-guide-run-5704dc3e5337 Created 
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts --only tactic-bougin
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+失敗 tactic-bougin: チャプター 1「飛車先の歩を突く」の手順 1で失敗しました: locator.click: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('.board [aria-label^="２七"]')
+    - locator resolved to <button type="button" class="board-cell" data-state="piece" aria-label="２七 先手の歩">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    28 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+動画: 0/1 本を録画、全体 1 本（入力が同じ 0 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+録画に失敗した動画:
+  - tactic-bougin: チャプター 1「飛車先の歩を突く」の手順 1で失敗しました: locator.click: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('.board [aria-label^="２七"]')
+    - locator resolved to <button type="button" class="board-cell" data-state="piece" aria-label="２七 先手の歩">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    28 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <dd>持ち時間はなく、使った時間を記録します</dd> from <div class="dialog-scrim">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+

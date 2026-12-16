@@ -1,0 +1,31 @@
+ Container shogi-frontend Running 
+ Container simple_shogi-voicevox-1 Starting 
+ Container simple_shogi-voicevox-1 Started 
+ Container simple_shogi-guide-run-4f964da42bf7 Creating 
+ Container simple_shogi-guide-run-4f964da42bf7 Created 
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+同じ start-and-move
+入力の指紋を記録 start-and-move
+同じ drop-piece
+入力の指紋を記録 drop-piece
+同じ promotion-choice
+入力の指紋を記録 promotion-choice
+録画開始のずれ tactic-bougin: -438ms
+更新 tactic-bougin（キーフレームの枚数が変わりました）
+更新 /app/frontend/src/guide/videoTimeline.json
+動画: 4/4 本を録画、全体 4 本（入力が同じ 0 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> simple-shogi-frontend@1.0.0 guide:markdown
+> tsx scripts/guide/generate-markdown.ts
+
+生成: /app/docs/manual/README.md
+計画: 画像 0/255 枚・動画 0/4 本を撮る（撮影の準備を省く）

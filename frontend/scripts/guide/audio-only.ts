@@ -8,6 +8,7 @@ import { NARRATION_GAP_SECONDS, type GuideVideo } from '../../src/guide/types'
 import {
   buildMixInputs,
   checkVideoSpec,
+  videoKindOf,
   measureLoudness,
   mixAndNormalize,
   probeVideo,
@@ -224,7 +225,10 @@ export async function runAudioOnly(
       await remuxWithAudio({ video: mp4Path, audio, metadata, output: encoded })
       const probe = await probeVideo(encoded)
       probe.loudnessLufs = await measureLoudness(encoded)
-      const spec = checkVideoSpec(probe, { chapters: video.chapters.length })
+      const spec = checkVideoSpec(probe, {
+        chapters: video.chapters.length,
+        kind: videoKindOf(video.id)
+      })
       if (spec.length > 0) {
         problems.push(`${video.id}: 動画が基準を満たしません: ${spec.join(' / ')}`)
         continue
