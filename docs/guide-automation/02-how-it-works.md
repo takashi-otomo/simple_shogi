@@ -408,15 +408,22 @@ permissions:
 ### ステップ
 
 1. PR のブランチを checkout する（`ref: ${{ env.TARGET_BRANCH }}`）
-2. Node.js 26.15.0 を用意する
-3. apt のキャッシュを設定し、`actions/cache`（キー `guide-ffmpeg-<ImageOS>-<ImageVersion>`）でブラウザと `.deb` を復元する
-4. `npm ci` と `npx playwright install --with-deps chromium`
-5. FFmpeg を apt で導入する（かかった秒数をログに出す）
-6. `VITE_GUIDE_SCENARIOS: 'true'` で `npm run build`
-7. `vite preview` を起動し、応答を最大 60 回（1 秒間隔）確かめてから `npm run guide`（撮影 → 録画 → Markdown）
-8. 差分があればコミットして push する
+2. Node.js 26.15.0 を用意し、`npm ci`
+3. `npm run guide:plan` で、入力の指紋が変わった画像と動画の数を数える（#66）。どちらも 0 なら、手順 4〜8 を省いて Markdown だけを作り直す
+4. apt のキャッシュを設定し、`actions/cache`（キー `guide-ffmpeg-<ImageOS>-<ImageVersion>`）でブラウザと `.deb` を復元する
+5. `npx playwright install --with-deps chromium`
+6. FFmpeg を apt で導入する（かかった秒数をログに出す）
+7. `VITE_GUIDE_SCENARIOS: 'true'` で `npm run build`
+8. `vite preview` を起動し、応答を最大 60 回（1 秒間隔）確かめてから `npm run guide`（撮影 → 録画 → Markdown。指紋が同じ画像・動画は撮らない）
+9. 差分があればコミットして push する
 
-ジョブには `timeout-minutes: 20` があります。撮影や録画が 1 件でも失敗すると手順 7 が失敗し、コミットはされません。
+ジョブには `timeout-minutes: 20` があります。撮影や録画が 1 件でも失敗すると手順 8 が失敗し、コミットはされません。
+
+撮るものが 0 のときは、ジョブ全体が約 50 秒で終わります（全数を撮ると 255 枚で約 3 分半）。指紋の中身は `scripts/guide/README.md` の「入力が変わった画像・動画だけを撮る」にあります。
+
+### 安全網: 週 1 回の全数撮影（`guide-full-capture.yml`）
+
+指紋に入らない変化（撮影の環境、ブラウザの描画、指紋の作り方の漏れ）に備え、毎週月曜 3:00（日本時間）に main で全数を撮り直します（手動でも実行できる）。差分が無ければ概要に「指紋の漏れなし」と出して終わります。差分があれば撮り直した画像をブランチに push し、Issue を作ります。Actions から PR を作る設定はリポジトリで無効のため、PR ではなく Issue で知らせます。
 
 ```bash
 git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes docs/manual
