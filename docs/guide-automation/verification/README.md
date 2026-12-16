@@ -88,4 +88,4 @@
 
 ## まとめ
 
-検証の結果は [summary.md](summary.md) にまとめています（筆者の確認の後に完成させる下書き）。
+検証の結果は [summary.md](summary.md) にまとめています。
