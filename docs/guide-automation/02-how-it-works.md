@@ -376,6 +376,10 @@ on:
     paths:
       - 'frontend/src/**'
       - 'frontend/scripts/guide/**'
+      - '!frontend/src/**/*.test.ts'
+      - '!frontend/src/**/*.test.tsx'
+      - '!frontend/src/test/**'
+      - '!frontend/scripts/guide/**/*.test.ts'
     types: [opened, synchronize, reopened]
 
 concurrency:
@@ -386,7 +390,7 @@ permissions:
   contents: write
 ```
 
-同じブランチに新しい push があれば、実行中の撮影は中止します。`package.json` や `index.html`、`public/` だけを変えた PR では起動しません。
+同じブランチに新しい push があれば、実行中の撮影は中止します。`package.json` や `index.html`、`public/` だけを変えた PR では起動しません。テストのファイル（`*.test.ts`・`*.test.tsx`）とテスト用の補助（`src/test/`）だけを変えた PR でも起動しません。画像に効かないためです（#66）。`!` で外す行は、含める行より後に書きます（GitHub は上から順に判定し、最後に当てはまった行が勝つ）。
 
 ### fork と bot の除外
 

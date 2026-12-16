@@ -4,9 +4,14 @@ name: Update Guide
 
 on:
   pull_request:
+    # テストだけの変更では画像は変わらないので動かさない（! の行は前の行より後に書く）
     paths:
       - 'frontend/src/**'
       - 'frontend/scripts/guide/**'
+      - '!frontend/src/**/*.test.ts'
+      - '!frontend/src/**/*.test.tsx'
+      - '!frontend/src/test/**'
+      - '!frontend/scripts/guide/**/*.test.ts'
     types: [opened, synchronize, reopened]
 
 concurrency:
