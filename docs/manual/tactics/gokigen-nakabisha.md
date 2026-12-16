@@ -38,33 +38,33 @@
 
 ![飛車を５八に振るの局面。５八に先手の飛、５五に先手の歩](../../../frontend/public/guide/images/gokigen-nakabisha-04.png)
 
-### 玉を４八へ
+### 王を４八へ
 
-玉を右へ動かして、囲いを作り始めます。
+王を右へ動かして、囲いを作り始めます。
 
 - ① ４八の先手の王：５八の飛車の下から出て、囲いへ向かいます。
 
-![玉を４八への局面。４八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-05.png)
+![王を４八への局面。４八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-05.png)
 
-### 玉を３八へ
+### 王を３八へ
 
-玉をもう一つ右へ寄せます。
+王をもう一つ右へ寄せます。
 
 - ① ３八の先手の王：囲いへ向かう途中の位置です。次は２八に入ります。
 
-![玉を３八への局面。３八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-06.png)
+![王を３八への局面。３八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-06.png)
 
-### 玉を２八に入れる
+### 王を２八に入れる
 
-玉が２八に入りました。
+王が２八に入りました。
 
 - ① ２八の先手の王：ここが王の定位置です。銀と金で周りを固めます。
 
-![玉を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-07.png)
+![王を２八に入れるの局面。２八に先手の王](../../../frontend/public/guide/images/gokigen-nakabisha-07.png)
 
 ### 銀を３八に上げる
 
-銀を３八に上げて、玉の隣を守ります。金は４九と６九に残ります。
+銀を３八に上げて、王の隣を守ります。金は４九と６九に残ります。
 
 - ① ３八の先手の銀：２七と２九に利いて、王の周りを固めます。
 - ② ４九の先手の金：３八の銀を斜め後ろから支えます。

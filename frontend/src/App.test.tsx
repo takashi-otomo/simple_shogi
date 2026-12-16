@@ -326,11 +326,11 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(cell('５二'))
 
       const result = dialog('先手の勝ち')
-      expect(result).toHaveTextContent('後手の王が詰みました。結果を対局履歴に保存しました。')
+      expect(result).toHaveTextContent('後手の玉が詰みました。結果を対局履歴に保存しました。')
       await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
 
       expect(queryDialog()).not.toBeInTheDocument()
-      expect(cell('５一 後手の王')).toHaveAttribute('data-state', 'check')
+      expect(cell('５一 後手の玉')).toHaveAttribute('data-state', 'check')
       expect(turnStatus()).toHaveTextContent('先手の勝ちで終わりました')
       const records = storedHistory()
       expect(records).toHaveLength(1)

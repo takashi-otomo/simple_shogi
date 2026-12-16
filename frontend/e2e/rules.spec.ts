@@ -71,7 +71,7 @@ const BISHOP_EXCHANGE = '７七-７六 ３三-３四 ８八-２二+ ３一-２�
 const BISHOP_CHECK = `${BISHOP_EXCHANGE} ３九-４八 *角９五`
 
 /**
- * 後手の王を１一に追い込み、１三の成香で１二を支える（次は先手番）。
+ * 後手の玉を１一に追い込み、１三の成香で１二を支える（次は先手番）。
  * １二は空きで、ここに打つと王手になり、後手は王で取れず逃げ場もない。
  * 先手の持ち駒は歩・香・角。
  */
@@ -186,7 +186,7 @@ test.describe('打ち歩詰め', () => {
     await cell(page, '１二').click()
 
     const dialog = page.getByRole('dialog', { name: '先手の勝ち' })
-    await expect(dialog).toContainText('後手の王が詰みました。')
+    await expect(dialog).toContainText('後手の玉が詰みました。')
   })
 })
 

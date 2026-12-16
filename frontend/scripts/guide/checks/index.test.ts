@@ -13,7 +13,7 @@ describe('検査の登録', () => {
     }
   })
 
-  it('登録した検査は、層 1〜4 の 13 個', () => {
+  it('登録した検査は、層 1〜4 の 14 個', () => {
     expect(CHECKS.map((c) => c.id)).toEqual([
       'outside',
       'badge-covers-text',
@@ -27,7 +27,8 @@ describe('検査の登録', () => {
       'too-many-annotations',
       'low-contrast',
       'changed-without-definition',
-      'definition-without-change'
+      'definition-without-change',
+      'small-change-discarded'
     ])
   })
 

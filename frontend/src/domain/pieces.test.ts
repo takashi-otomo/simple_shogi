@@ -15,7 +15,6 @@ import type { HandPieceType, PieceType, Player } from './types'
 
 // [駒種, 成り, 盤上の 1 文字, 棋譜の駒名]
 const PIECE_TABLE: [PieceType, boolean, string, string][] = [
-  ['king', false, '王', '王'],
   ['rook', false, '飛', '飛'],
   ['rook', true, '龍', '龍'],
   ['bishop', false, '角', '角'],
@@ -42,6 +41,18 @@ describe.each(PLAYERS)('pieceChar / kifuPieceName（%s）', (owner) => {
   it.each(PIECE_TABLE)('%s promoted=%s → %s / %s', (type, promoted, char, name) => {
     expect(pieceChar({ type, owner, promoted })).toBe(char)
     expect(kifuPieceName({ type, owner, promoted })).toBe(name)
+  })
+})
+
+describe('王将の字（先手は王、後手は玉）', () => {
+  it.each<[Player, string]>([
+    ['sente', '王'],
+    ['gote', '玉']
+  ])('%s の王将は「%s」（盤の字・棋譜の駒名・アクセシブル名）', (owner, char) => {
+    const king = { type: 'king' as const, owner, promoted: false }
+    expect(pieceChar(king)).toBe(char)
+    expect(kifuPieceName(king)).toBe(char)
+    expect(pieceLabel(king)).toBe(`${playerName(owner)}の${char}`)
   })
 })
 

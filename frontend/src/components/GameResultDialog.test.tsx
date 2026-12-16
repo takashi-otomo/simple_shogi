@@ -29,7 +29,7 @@ describe('GameResultDialog', () => {
   })
 
   it.each([
-    ['sente', 'checkmate', '先手の勝ち', '後手の王が詰みました。'],
+    ['sente', 'checkmate', '先手の勝ち', '後手の玉が詰みました。'],
     ['gote', 'checkmate', '後手の勝ち', '先手の王が詰みました。'],
     ['sente', 'resign', '先手の勝ち', '後手が投了しました。'],
     ['gote', 'resign', '後手の勝ち', '先手が投了しました。']

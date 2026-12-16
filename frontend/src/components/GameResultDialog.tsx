@@ -1,5 +1,5 @@
 import { formatClock, formatDuration } from '../domain/format'
-import { opponent, playerName } from '../domain/pieces'
+import { kingChar, opponent, playerName } from '../domain/pieces'
 import type { EndReason, Player } from '../domain/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -26,7 +26,7 @@ function causeText(winner: Player | null, endReason: EndReason): string {
   if (endReason === 'perpetualCheck') {
     return `${loser}が連続王手の千日手を指したため、反則負けになりました。`
   }
-  return `${loser}の王が詰みました。`
+  return `${loser}の${kingChar(opponent(winner))}が詰みました。`
 }
 
 export function GameResultDialog({

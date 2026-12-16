@@ -7,8 +7,12 @@ import { readFile } from 'node:fs/promises'
 import type { Browser } from 'playwright'
 import { REGION_COLS, REGION_ROWS } from './region'
 
-/** これ以下の画素数の違いは描画の揺れとみなす（1440×900 の約 0.02%） */
-export const NOISE_PIXELS = 300
+/**
+ * これ以下の画素数の違いは描画の揺れとみなす（1440×900 の約 0.008%）。
+ * 記録にある最大の揺れは「馬」の字の周りの 50 画素。初めは 300 にしていたが、
+ * 後手の王将の字を「王」から「玉」に変えたとき（188 画素）を揺れとして捨てたため下げた（2026-12-17）
+ */
+export const NOISE_PIXELS = 100
 /**
  * R・G・B の差がこの値以下の画素は、違う画素として数えない。
  * ダイアログの背後の半透明の影は、実行ごとに色が 1〜2 段階揺れる。影は画面の広い範囲にかかるため、

@@ -1,4 +1,5 @@
 /** 層 4: 変化。前回の画像と内容定義の変化が食い違っていないか */
+import { GUIDE_VIEWPORT } from '../../../src/guide/types'
 import type { Check } from './types'
 
 /** 内容定義が同じなのに、変わった画素がこの割合を超えたら食い違い（画面全体の 2%） */
@@ -53,4 +54,32 @@ export const definitionWithoutChange: Check = {
   }
 }
 
-export const changeChecks: Check[] = [changedWithoutDefinition, definitionWithoutChange]
+/**
+ * 違いを描画の揺れとみなして前の画像を残したのに、違う画素があった。
+ * 小さな見た目の変更（字の点 1 つなど）を捨てていないか、人が確かめられるようにする
+ */
+export const smallChangeDiscarded: Check = {
+  id: 'small-change-discarded',
+  layer: 4,
+  level: 'recommend',
+  weight: 3,
+  description: '違いを描画の揺れとみなして、前の画像を残した',
+  run({ change }) {
+    if (!change || !change.unchanged || !change.changedRatio) return []
+    const pixels = Math.round(change.changedRatio * GUIDE_VIEWPORT.width * GUIDE_VIEWPORT.height)
+    const region = change.changedRegion
+    const where = region ? `（違った範囲: ${region.text}）` : ''
+    return [
+      {
+        message: `前の画像と ${pixels} 画素違いましたが、描画の揺れとみなして前の画像を残しました${where}。小さな見た目の変更なら、画像を消して撮り直してください`,
+        ...(region ? { group: `region:${region.key}` } : {})
+      }
+    ]
+  }
+}
+
+export const changeChecks: Check[] = [
+  changedWithoutDefinition,
+  definitionWithoutChange,
+  smallChangeDiscarded
+]
