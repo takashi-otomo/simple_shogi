@@ -46,7 +46,17 @@ const LAST_SCENE_PLY: Record<TacticId, number> = {
   sangenbisha: 23,
   'gokigen-nakabisha': 22,
   mukaibisha: 23,
-  'ibisha-anaguma': 19
+  'ibisha-anaguma': 19,
+  gangi: 23,
+  hayakurigin: 16,
+  migishikenbisha: 18,
+  'funagakoi-kyusen': 18,
+  'hidari-mino': 19,
+  'fujii-system': 19,
+  'kakukoukan-shikenbisha': 21,
+  'shikenbisha-anaguma': 23,
+  aifuribisha: 19,
+  onigoroshi: 10
 }
 
 describe('TACTIC_MOVES', () => {
