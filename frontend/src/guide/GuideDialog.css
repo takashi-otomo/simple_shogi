@@ -209,3 +209,36 @@
   color: var(--ink-2);
   font-size: 13px;
 }
+
+/* 選んだ戦法の見出し。場面を読んでいる間も上に貼り付き、一覧へ戻れる */
+.guide__tactic-block {
+  margin-top: 24px;
+}
+
+.guide__tactic-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.guide__tactic-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide__tactic-header p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: 0.92em;
+}
+
+/* 今いる場所の親（選んだ戦法）。場面ほど強くはせず、背景と太さで示す */
+.guide__toc a[aria-current='true'] {
+  background: var(--ai-soft);
+  font-weight: 700;
+}

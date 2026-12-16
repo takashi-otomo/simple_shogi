@@ -109,11 +109,13 @@ const TACTICS_SECTION = { id: 'tactics', title: '戦法' } as const
 function Tactics({
   tactics,
   selectedId,
-  onSelect
+  onSelect,
+  onBack
 }: {
   tactics: GuideTactic[]
   selectedId: string | null
   onSelect: (id: string) => void
+  onBack: () => void
 }) {
   const selected = tactics.find((t) => t.id === selectedId)
   return (
@@ -134,7 +136,17 @@ function Tactics({
         ))}
       </ul>
       {selected && (
-        <div id={tacticBlockId(selected.id)}>
+        <div id={tacticBlockId(selected.id)} className="guide__tactic-block">
+          {/* 場面を読んでいる間も、戦法名と一覧へ戻る導線が見えるように上に貼り付ける */}
+          <div className="guide__tactic-header">
+            <div className="guide__tactic-header-row">
+              <strong>{selected.title}</strong>
+              <Button size="sm" onClick={onBack}>
+                戦法一覧へ戻る
+              </Button>
+            </div>
+            <p>{selected.summary}</p>
+          </div>
           {selected.scenes.map((scene) => (
             <div key={scene.id} id={sceneId(scene.id)} className="guide__step">
               <h4>{scene.title}</h4>
@@ -172,7 +184,11 @@ function useActiveSection(body: RefObject<HTMLDivElement | null>, ids: string[])
         setActive(ids[ids.length - 1])
         return
       }
-      const limit = element.getBoundingClientRect().top + ACTIVE_SECTION_OFFSET_PX
+      const header = element.querySelector<HTMLElement>('.guide__tactic-header')
+      const limit =
+        element.getBoundingClientRect().top +
+        ACTIVE_SECTION_OFFSET_PX +
+        (header?.getBoundingClientRect().height ?? 0)
       let next = ids[0]
       for (const id of ids) {
         const section = element.querySelector<HTMLElement>(`#${id}`)
@@ -235,10 +251,31 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
     scrollTarget.current = null
   }, [selectedTacticId])
 
+  /** 戦法を選ぶ。描いたあと戦法のまとまり（貼り付く見出し＋最初の場面）へ移り、最初の場面を選ぶ */
   const selectTactic = (id: string) => {
+    const tactic = GUIDE_TACTICS.find((t) => t.id === id)
+    if (!tactic) return
+    if (id === selectedTacticId) {
+      // もう描かれているので、すぐにスクロールする
+      document.getElementById(tacticBlockId(id))?.scrollIntoView?.()
+    } else {
+      scrollTarget.current = tacticBlockId(id)
+    }
     setSelectedTacticId(id)
-    choose(tacticBlockId(id))
+    choose(sceneId(tactic.scenes[0].id))
   }
+
+  /** 戦法の章の一覧へ戻る（選んだ戦法は開いたまま） */
+  const backToTactics = () => {
+    document.getElementById(sectionId(TACTICS_SECTION.id))?.scrollIntoView?.()
+    choose(sectionId(TACTICS_SECTION.id))
+  }
+
+  /** 目次の戦法が、今いる場所（戦法のまとまりか、その場面）の親か */
+  const isInTactic = (tactic: GuideTactic) =>
+    tactic.id === selectedTacticId &&
+    (active === tacticBlockId(tactic.id) ||
+      tactic.scenes.some((scene) => active === sceneId(scene.id)))
 
   return (
     // 背後の画面も Esc を受け取る（駒の選択解除）ので、ここで止めて閉じるだけにする
@@ -289,18 +326,10 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                           className="guide__toc-branch"
                           href={`#${tacticBlockId(tactic.id)}`}
                           aria-expanded={expanded}
-                          aria-current={
-                            active === tacticBlockId(tactic.id) ? 'location' : undefined
-                          }
+                          aria-current={isInTactic(tactic) ? 'true' : undefined}
                           onClick={(event) => {
                             // 行き先は選んだ後に描かれるので、描いてからスクロールする
                             event.preventDefault()
-                            if (expanded) {
-                              // もう描かれているので、すぐにスクロールする
-                              document.getElementById(tacticBlockId(tactic.id))?.scrollIntoView?.()
-                            } else {
-                              scrollTarget.current = tacticBlockId(tactic.id)
-                            }
                             selectTactic(tactic.id)
                           }}
                         >
@@ -354,6 +383,7 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                 tactics={GUIDE_TACTICS}
                 selectedId={selectedTacticId}
                 onSelect={selectTactic}
+                onBack={backToTactics}
               />
             </section>
             <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
