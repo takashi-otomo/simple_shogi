@@ -68,3 +68,26 @@ describe('GUIDE_TACTICS', () => {
     }
   )
 })
+
+describe('指し手と場面の対応（#72）', () => {
+  it.each(GUIDE_TACTICS.map((t) => [t.id, t] as const))(
+    '%s: 最後の場面の手数が指し手の数と同じ（場面に使われない余分な手を残さない）',
+    (id, tactic) => {
+      expect(tactic.scenes.at(-1)!.ply).toBe(TACTIC_MOVES[id as keyof typeof TACTIC_MOVES].length)
+    }
+  )
+})
+
+describe('注釈のポイント（#72）', () => {
+  it.each(GUIDE_TACTICS.map((t) => [t.id, t] as const))(
+    '%s: すべての注釈に、45 字以内のポイントがある',
+    (_id, tactic) => {
+      for (const scene of tactic.scenes) {
+        for (const h of scene.highlights) {
+          expect(h.point, `${scene.id} ${h.caption}`).toBeTruthy()
+          expect(h.point!.length, `${scene.id} ${h.caption}`).toBeLessThanOrEqual(45)
+        }
+      }
+    }
+  )
+})

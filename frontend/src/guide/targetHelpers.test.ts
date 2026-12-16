@@ -34,10 +34,19 @@ describe('hand', () => {
 })
 
 describe('tacticMarks', () => {
+  it('3 番目の要素はポイントの説明（#72）。なければ付けない', () => {
+    const marks = tacticMarks(
+      [cell('２七', '銀'), '２七の先手の銀', '銀が飛車の前に入ります。'],
+      [cell('２八', '飛'), '２八の先手の飛']
+    )
+    expect(marks[0].point).toBe('銀が飛車の前に入ります。')
+    expect(marks[1]).not.toHaveProperty('point')
+  })
+
   it('番号を 1 から振り、expect と adjust を引き継ぐ', () => {
     const marks = tacticMarks(
       [cell('２七', '銀'), '銀が進む'],
-      [hand('先手', '角'), '持ち駒', { badge: 'top' }]
+      [hand('先手', '角'), '持ち駒', undefined, { badge: 'top' }]
     )
     expect(marks).toEqual([
       {

@@ -26,6 +26,36 @@ const sectionId = (id: string) => `guide-${id}`
 const tacticBlockId = (id: string) => `guide-tactic-${id}`
 const sceneId = (id: string) => `guide-scene-${id}`
 
+/** 凡例の 1 行。ポイントの説明があれば「① 対象：ポイント」 */
+function legendText(h: GuideHighlight): string {
+  return `${circledNumber(h.label)} ${h.caption}${h.point ? `：${h.point}` : ''}`
+}
+
+/** 戦法の場面: ①②とポイントを画像の前に置く（#72） */
+function TacticShot({
+  scene
+}: {
+  scene: { id: string; alt: string; highlights: GuideHighlight[] }
+}) {
+  return (
+    <>
+      <ul className="guide__legend guide__legend--points">
+        {scene.highlights.map((h) => (
+          <li key={h.label}>{legendText(h)}</li>
+        ))}
+      </ul>
+      <figure className="guide__figure">
+        <img
+          className="guide__image"
+          src={`${GUIDE_IMAGE_URL_BASE}/${scene.id}.png`}
+          alt={scene.alt}
+          loading="lazy"
+        />
+      </figure>
+    </>
+  )
+}
+
 function Shot({
   shot
 }: {
@@ -157,7 +187,7 @@ function Tactics({
               {scene.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
-              <Shot shot={scene} />
+              <TacticShot scene={scene} />
             </div>
           ))}
         </div>

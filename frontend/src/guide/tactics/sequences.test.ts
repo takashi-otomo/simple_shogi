@@ -39,9 +39,9 @@ function replay(codes: readonly string[]): GameState {
 const LAST_SCENE_PLY: Record<TacticId, number> = {
   bougin: 21,
   yagura: 26,
-  kakugawari: 18,
+  kakugawari: 20,
   aigakari: 16,
-  yokofudori: 17,
+  yokofudori: 20,
   shikenbisha: 24,
   sangenbisha: 23,
   'gokigen-nakabisha': 22,
@@ -50,13 +50,13 @@ const LAST_SCENE_PLY: Record<TacticId, number> = {
   gangi: 23,
   hayakurigin: 16,
   migishikenbisha: 18,
-  'funagakoi-kyusen': 18,
-  'hidari-mino': 19,
+  'funagakoi-kyusen': 21,
+  'hidari-mino': 25,
   'fujii-system': 19,
   'kakukoukan-shikenbisha': 21,
   'shikenbisha-anaguma': 23,
   aifuribisha: 19,
-  onigoroshi: 10
+  onigoroshi: 12
 }
 
 describe('TACTIC_MOVES', () => {
@@ -71,6 +71,25 @@ describe('TACTIC_MOVES', () => {
       '3938',
       '4132',
       '3827'
+    ])
+  })
+
+  it('棒銀は出典の共通の形（#72）: ▲１五銀から▲２四歩、△同歩▲同銀△同銀▲同飛で銀交換し、△２三歩▲２八飛で終わる', () => {
+    expect(TACTIC_MOVES.bougin.slice(7)).toEqual([
+      '3334', // △３四歩
+      '2726', // ▲２六銀
+      '3142', // △４二銀
+      '6978', // ▲７八金（角の頭を守る）
+      '4233', // △３三銀（２筋を守る）
+      '2615', // ▲１五銀
+      '1314', // △１四歩
+      '2524', // ▲２四歩（仕掛け）
+      '2324', // △同歩
+      '1524', // ▲同銀
+      '3324', // △同銀
+      '2824', // ▲同飛（銀交換）
+      'pawn*23', // △２三歩
+      '2428' // ▲２八飛
     ])
   })
 

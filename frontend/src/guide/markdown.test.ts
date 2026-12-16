@@ -146,11 +146,13 @@ describe('戦法の Markdown', () => {
     const markdown = renderTacticMarkdown(bougin, '../img')
     expect(markdown.startsWith(`# ${bougin.title}\n\n${bougin.summary}\n\n`)).toBe(true)
     expect(markdown).toContain('[遊び方に戻る](../README.md)')
+    // 説明 → ①②（ポイント付き）→ 画像 の順（#72）
+    const legend = (i: number) => {
+      const h = scene.highlights[i]
+      return `- ${['①', '②'][i]} ${h.caption}${h.point ? `：${h.point}` : ''}`
+    }
     expect(markdown).toContain(
-      `### ${scene.title}\n\n${scene.body[0]}\n\n![${scene.alt}](../img/${scene.id}.png)`
-    )
-    expect(markdown).toContain(
-      `- ① ${scene.highlights[0].caption}\n- ② ${scene.highlights[1].caption}`
+      `### ${scene.title}\n\n${scene.body[0]}\n\n${legend(0)}\n${legend(1)}\n\n![${scene.alt}](../img/${scene.id}.png)`
     )
     for (const s of bougin.scenes) expect(markdown).toContain(`(../img/${s.id}.png)`)
     expect(markdown.endsWith('\n')).toBe(true)

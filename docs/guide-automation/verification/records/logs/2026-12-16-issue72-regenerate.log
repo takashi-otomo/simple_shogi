@@ -1,0 +1,103 @@
+ Container simple_shogi-voicevox-1 Running 
+ Container shogi-frontend Running 
+ Container simple_shogi-guide-run-5b4d710492b3 Creating 
+ Container simple_shogi-guide-run-5b4d710492b3 Created 
+読み: 160/160 件が期待どおり
+
+> simple-shogi-frontend@1.0.0 guide
+> npm run guide:capture && npm run guide:video && npm run guide:markdown
+
+
+> simple-shogi-frontend@1.0.0 guide:capture
+> tsx scripts/guide/capture.ts
+
+更新 kakugawari-13
+更新 kakugawari-14
+更新 yagura-11
+更新 yagura-12
+更新 aigakari-05
+更新 yokofudori-08
+更新 yokofudori-10
+更新 yokofudori-09
+更新 yokofudori-14
+更新 yokofudori-12
+更新 yokofudori-13
+更新 yokofudori-11
+更新 gokigen-nakabisha-12
+更新 gokigen-nakabisha-11
+更新 mukaibisha-11
+更新 mukaibisha-10
+更新 mukaibisha-12
+更新 migishikenbisha-03
+更新 migishikenbisha-04
+更新 migishikenbisha-05
+更新 migishikenbisha-06
+更新 migishikenbisha-07
+更新 migishikenbisha-08
+更新 migishikenbisha-09
+更新 migishikenbisha-10
+更新 migishikenbisha-11
+更新 funagakoi-kyusen-03
+更新 funagakoi-kyusen-02
+更新 funagakoi-kyusen-05
+更新 funagakoi-kyusen-04
+更新 funagakoi-kyusen-06
+更新 funagakoi-kyusen-07
+更新 funagakoi-kyusen-08
+更新 funagakoi-kyusen-09
+更新 hidari-mino-02
+更新 hidari-mino-03
+更新 hidari-mino-04
+更新 hidari-mino-05
+更新 hidari-mino-06
+更新 hidari-mino-07
+更新 hidari-mino-08
+更新 hidari-mino-09
+更新 hidari-mino-10
+更新 hidari-mino-11
+更新 hidari-mino-12
+更新 fujii-system-12
+更新 fujii-system-13
+更新 aifuribisha-09
+更新 aifuribisha-10
+更新 aifuribisha-11
+更新 aifuribisha-12
+更新 onigoroshi-02
+更新 onigoroshi-03
+更新 onigoroshi-04
+更新 onigoroshi-05
+更新 onigoroshi-06
+更新 onigoroshi-07
+撮影: 57/57 枚を撮影、全体 253 枚（入力が同じ 196 枚は前回のまま。同時 4 枚、出力先 /app/frontend/public/guide/images/）
+要確認: 6/253 枚（エラー 0 件・警告 0 件・推奨 7 件）
+  check-warning  優先度 6
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  checkmate-board  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  history-delete  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  reset-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-buttons  優先度 3
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+  resign-confirm  優先度 3
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+計測: 57 枚（失敗 0）・撮影 12.1 秒（1 枚あたり 0.2 秒）・画像 5.8 MB（1 枚あたり 101 KB）・要確認 0 枚（エラー 0・警告 0・推奨 0）・手動調整 0 件
+報告: /app/frontend/scripts/guide/annotation-report.json
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+同じ start-and-move（入力が同じなので録画しません）
+同じ drop-piece（入力が同じなので録画しません）
+同じ promotion-choice（入力が同じなので録画しません）
+同じ tactic-bougin（入力が同じなので録画しません）
+動画: 0/0 本を録画、全体 4 本（入力が同じ 4 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+
+> simple-shogi-frontend@1.0.0 guide:markdown
+> tsx scripts/guide/generate-markdown.ts
+
+生成: /app/docs/manual/README.md
+exit=0 所要=18秒
