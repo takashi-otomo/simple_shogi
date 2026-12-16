@@ -1,0 +1,21 @@
+ Container shogi-frontend Running 
+ Container simple_shogi-voicevox-1 Starting 
+ Container simple_shogi-voicevox-1 Started 
+ Container simple_shogi-guide-run-c51ea76cbf66 Creating 
+ Container simple_shogi-guide-run-c51ea76cbf66 Created 
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts --only tactic-bougin
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+録画開始のずれ tactic-bougin: -286ms
+失敗 tactic-bougin: 字幕「棒銀は、飛車の前の歩を突くところから始まります。この歩が攻めの通り道になります。」が 3 行になります（2 行まで）。文を短くするか、2 つの手順に分けてください
+動画: 0/1 本を録画、全体 1 本（入力が同じ 0 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+録画に失敗した動画:
+  - tactic-bougin: 字幕「棒銀は、飛車の前の歩を突くところから始まります。この歩が攻めの通り道になります。」が 3 行になります（2 行まで）。文を短くするか、2 つの手順に分けてください
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+

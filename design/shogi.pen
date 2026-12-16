@@ -16873,6 +16873,219 @@
                               ]
                             },
                             {
+                              "type": "frame",
+                              "id": "tu23L",
+                              "name": "Tactic Video",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "HrKVK",
+                                  "name": "Video Player",
+                                  "width": 560,
+                                  "height": 390,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "#111111",
+                                  "cornerRadius": 8,
+                                  "layout": "vertical",
+                                  "clip": true,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "SqimV",
+                                      "name": "Video Poster",
+                                      "width": "fill_container",
+                                      "height": 350,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "../frontend/public/guide/images/bougin-01.png",
+                                        "mode": "contain"
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "PxePi",
+                                      "name": "Video Controls",
+                                      "width": "fill_container",
+                                      "height": 40,
+                                      "fill": "#111111",
+                                      "gap": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "EXLwy",
+                                          "name": "Play",
+                                          "fill": "#ffffff",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "content": "▶"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "WeJd3",
+                                          "name": "Time",
+                                          "fill": "#ffffff",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "0:00 / 2:17"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PZLmq",
+                                  "name": "Video Chapters",
+                                  "width": "fill_container",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "CdLF7",
+                                      "name": "Chapter",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "tYVNx",
+                                          "name": "Chapter Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "0:00 飛車先の歩を突く"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "P059x",
+                                      "name": "Chapter",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "U1hbb6",
+                                          "name": "Chapter Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "0:11 歩をもう一つ進める"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ELgEr",
+                                      "name": "Chapter",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pNJCG",
+                                          "name": "Chapter Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "0:22 銀を３八に上げる"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "cxmvG",
+                                      "name": "Chapter",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ucwjn",
+                                          "name": "Chapter Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "0:33 銀を２七へ進める"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "LZP4o",
+                                      "name": "Chapter",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 6,
+                                      "padding": [
+                                        4,
+                                        10
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "okYHT",
+                                          "name": "Chapter Label",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "…"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "WdNQG",
+                                  "name": "Video Caption",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "▶ 動画: 棒銀の流れ"
+                                }
+                              ]
+                            },
+                            {
                               "type": "text",
                               "id": "d0yld",
                               "name": "Step Title",

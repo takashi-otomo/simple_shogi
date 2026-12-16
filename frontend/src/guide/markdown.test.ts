@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
 import { formatTimestamp, renderGuideMarkdown, renderTacticMarkdown } from './markdown'
+import { tacticVideoFor } from './tactics/video'
 import { GUIDE_TACTICS } from './tactics/content'
 import type { Guide, GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
@@ -153,6 +154,32 @@ describe('戦法の Markdown', () => {
     )
     for (const s of bougin.scenes) expect(markdown).toContain(`(../img/${s.id}.png)`)
     expect(markdown.endsWith('\n')).toBe(true)
+  })
+
+  it('動画を渡すと、説明の後・最初の場面の前に、サムネイルから MP4 へのリンクとチャプターを置く（#70）', () => {
+    const video = tacticVideoFor('bougin')!
+    const markdown = renderTacticMarkdown(bougin, '../img', {
+      video,
+      videoBase: '../vid',
+      timeline: {
+        [video.id]: {
+          durationSeconds: 70,
+          chapters: [
+            { title: '飛車先の歩を突く', startSeconds: 0 },
+            { title: '歩をもう一つ進める', startSeconds: 65 }
+          ]
+        }
+      }
+    })
+    const link = `[![▶ 動画で見る: 棒銀の流れ](../img/${bougin.scenes[0].id}.png)](../vid/tactic-bougin.mp4)`
+    expect(markdown).toContain(link)
+    expect(markdown).toContain('チャプター: 0:00 飛車先の歩を突く ／ 1:05 歩をもう一つ進める')
+    expect(markdown.indexOf(link)).toBeGreaterThan(markdown.indexOf(bougin.summary))
+    expect(markdown.indexOf(link)).toBeLessThan(markdown.indexOf(`### ${bougin.scenes[0].title}`))
+  })
+
+  it('動画を渡さなければ、今までどおり動画のリンクは無い', () => {
+    expect(renderTacticMarkdown(bougin, '../img')).not.toContain('動画で見る')
   })
 
   it('README に戦法の章を足し、各戦法の Markdown へリンクする（クレジットは末尾のまま）', () => {

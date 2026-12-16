@@ -179,8 +179,8 @@ export interface GuideVideo {
   id: string
   /** 動画の題名（video 要素のアクセシブル名と、Markdown のリンクの文に使う） */
   title: string
-  /** 開始の局面 */
-  scenario: ScenarioName
+  /** 開始の局面（戦法の動画は 'tactic:<id>:0'） */
+  scenario: GuideScenario
   /** サムネイルにする静止画の shot.id（既存の画像を使い回す） */
   poster: string
   chapters: GuideVideoChapter[]

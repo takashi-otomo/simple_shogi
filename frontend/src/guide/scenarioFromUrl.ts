@@ -11,7 +11,8 @@ export function readScenario(search: string, enabled: boolean): GuideScenario | 
   if (name === null) return null
   if (isScenarioName(name)) return name
   const tactic = parseTacticScenario(name)
-  if (tactic && tactic.ply >= 1 && tactic.ply <= TACTIC_MOVES[tactic.id].length) {
+  // 0 手目は初期配置（戦法の動画の開始の局面）
+  if (tactic && tactic.ply >= 0 && tactic.ply <= TACTIC_MOVES[tactic.id].length) {
     return name as GuideScenario
   }
   return null

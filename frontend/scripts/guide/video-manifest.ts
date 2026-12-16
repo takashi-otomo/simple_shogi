@@ -198,6 +198,26 @@ export function decideUpdate(input: {
  * 1 本の動画で撮るキーフレームの枚数。最初の画面（最初の手順の前）の 1 枚と、各手順のあとの 1 枚ずつ。
  * 最初の画面がないと、開始ダイアログのような、最初の手順で閉じる画面の変化を検出できない
  */
+/**
+ * その手順のあとでキーフレームを撮るか。遊び方の動画は全部の手順。
+ * 戦法の動画（id が tactic-）はクリックが多いので、各チャプターの最後の手順（場面の局面）だけにする（#70。
+ * 途中の局面は、場面の局面と指し手が同じなら同じになる）
+ */
+export function isKeyframeStep(
+  video: GuideVideo,
+  chapterIndex: number,
+  stepIndex: number
+): boolean {
+  if (!video.id.startsWith('tactic-')) return true
+  return stepIndex === video.chapters[chapterIndex].steps.length - 1
+}
+
 export function keyframeCount(video: GuideVideo): number {
-  return 1 + video.chapters.reduce((sum, chapter) => sum + chapter.steps.length, 0)
+  return (
+    1 +
+    video.chapters.reduce(
+      (sum, chapter, c) => sum + chapter.steps.filter((_, s) => isKeyframeStep(video, c, s)).length,
+      0
+    )
+  )
 }

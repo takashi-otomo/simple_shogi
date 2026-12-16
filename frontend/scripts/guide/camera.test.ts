@@ -20,6 +20,22 @@ const rect = (x: number, y: number, width: number, height: number): CameraRect =
 /** 中心 (640, 300) の 200×100 の対象 */
 const target = rect(540, 250, 200, 100)
 
+describe('defaultZoom: 盤の下端があるとき（#70）', () => {
+  it('対象の上端と盤の下端の両方が映る倍率に抑える（盤の上の方に寄っても、上へはみ出さない）', () => {
+    // 盤の下端 700、対象は上の方（y=200〜260）。上限なしなら 2 倍だが、2 倍だと切り抜きの上端は 350 になり対象が切れる
+    const target = rect(900, 200, 60, 60)
+    const zoom = defaultZoom(target, 700)
+    expect(zoom).toBeLessThan(GUIDE_CAMERA_MAX_ZOOM)
+    const top = 700 * (1 - 1 / zoom)
+    expect(top).toBeLessThanOrEqual(200)
+  })
+
+  it('対象が盤の下の方なら、上限に掛からず今までと同じ', () => {
+    const target = rect(900, 600, 60, 60)
+    expect(defaultZoom(target, 700)).toBe(defaultZoom(target))
+  })
+})
+
 describe('defaultZoom', () => {
   it('小さい対象は上限（2 倍）にする', () => {
     expect(defaultZoom(rect(0, 0, 100, 50))).toBe(GUIDE_CAMERA_MAX_ZOOM)
@@ -302,6 +318,6 @@ describe('盤の下端をテロップより上に保つ（boardBottom）', () =>
 
 describe('CAMERA_DESIGN', () => {
   it('計算方法の版を持つ（計算を変えたら上げ、カメラのある動画を作り直す）', () => {
-    expect(CAMERA_DESIGN.version).toBe(2)
+    expect(CAMERA_DESIGN.version).toBe(3)
   })
 })

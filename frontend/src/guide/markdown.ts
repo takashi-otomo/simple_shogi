@@ -61,12 +61,20 @@ const TACTICS_TITLE = '戦法'
 /** README（docs/manual）から見た、戦法の Markdown の場所 */
 export const tacticFile = (tactic: GuideTactic): string => `tactics/${tactic.id}.md`
 
-/** 戦法 1 つを Markdown にする（docs/manual/tactics/<id>.md）。画像は imageBase/<場面の id>.png */
-export function renderTacticMarkdown(tactic: GuideTactic, imageBase: string): string {
+/**
+ * 戦法 1 つを Markdown にする（docs/manual/tactics/<id>.md）。画像は imageBase/<場面の id>.png。
+ * 説明動画（#70）を渡すと、説明の後・最初の場面の前にサムネイルのリンクとチャプターを置く
+ */
+export function renderTacticMarkdown(
+  tactic: GuideTactic,
+  imageBase: string,
+  video?: { video: GuideVideo; videoBase: string; timeline: Record<string, GuideVideoTimeline> }
+): string {
   const blocks = [
     `# ${tactic.title}`,
     tactic.summary,
     '[遊び方に戻る](../README.md)',
+    ...(video ? videoBlocks(video.video, imageBase, video.videoBase, video.timeline) : []),
     ...tactic.scenes.flatMap((scene) => [
       `### ${scene.title}`,
       ...scene.body,

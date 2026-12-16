@@ -3,6 +3,7 @@ import { Dialog } from '../components/Dialog'
 import { GUIDE } from './content'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { GUIDE_TACTICS } from './tactics/content'
+import { tacticVideoFor } from './tactics/video'
 import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
 import {
   GUIDE_IMAGE_URL_BASE,
@@ -118,6 +119,8 @@ function Tactics({
   onBack: () => void
 }) {
   const selected = tactics.find((t) => t.id === selectedId)
+  // 説明動画のある戦法なら、見出しの下・場面の前に置く（#70）
+  const selectedVideo = selected ? tacticVideoFor(selected.id) : undefined
   return (
     <>
       <ul className="guide__tactics" aria-label="戦法の一覧">
@@ -147,6 +150,7 @@ function Tactics({
             </div>
             <p>{selected.summary}</p>
           </div>
+          {selectedVideo && <Video video={selectedVideo} />}
           {selected.scenes.map((scene) => (
             <div key={scene.id} id={sceneId(scene.id)} className="guide__step">
               <h4>{scene.title}</h4>

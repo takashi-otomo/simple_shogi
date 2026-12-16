@@ -269,6 +269,34 @@ describe('GuideDialog', () => {
         expect(tacticLink(yagura.title)).not.toHaveAttribute('aria-current')
       })
 
+      it('動画のある戦法（棒銀）は、見出しの下・最初の場面の前に動画とチャプターの一覧を置く', async () => {
+        scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(bougin.title))
+        const block = document.querySelector(`#guide-tactic-${bougin.id}`) as HTMLElement
+        const video = within(block).getByLabelText('棒銀の流れ', { selector: 'video' })
+        expect(video).toHaveAttribute('src', expect.stringContaining('tactic-bougin.mp4'))
+        expect(video).toHaveAttribute(
+          'poster',
+          expect.stringContaining(`${bougin.scenes[0].id}.png`)
+        )
+        const firstScene = document.getElementById(`guide-scene-${bougin.scenes[0].id}`)!
+        // 動画は最初の場面より前にある
+        expect(
+          video.compareDocumentPosition(firstScene) & Node.DOCUMENT_POSITION_FOLLOWING
+        ).toBeTruthy()
+      })
+
+      it('動画のない戦法（矢倉）には動画を置かない', async () => {
+        scrolled()
+        const user = userEvent.setup()
+        render(<GuideDialog open onClose={vi.fn()} />)
+        await user.click(card(yagura.title))
+        const block = document.querySelector(`#guide-tactic-${yagura.id}`) as HTMLElement
+        expect(block.querySelector('video')).toBeNull()
+      })
+
       it('選んだ戦法の見出しに、戦法名・説明・「戦法一覧へ戻る」がある', async () => {
         scrolled()
         const user = userEvent.setup()

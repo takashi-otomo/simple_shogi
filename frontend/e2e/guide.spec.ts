@@ -206,8 +206,9 @@ test.describe('戦法を選んだときの移動と、一覧へ戻る導線', ()
     await card.click()
 
     // 最初の場面が見え、目次では棒銀と最初の場面が選ばれる
-    const first = body.getByRole('heading', { level: 4, name: bougin.scenes[0].title, exact: true })
-    await expect(first).toBeInViewport()
+    // 動画のある戦法（棒銀）は、冒頭の説明動画が見える（#70。最初の場面は動画のすぐ下）。
+    // 画面が低いと最初の場面は押し出されるので、場面が見えることは動画のない戦法で確かめる
+    await expect(guide(page).getByLabel(`${bougin.title}の流れ`, { exact: true })).toBeInViewport()
     await expect(
       toc.getByRole('list', { name: '戦法の目次' }).getByRole('link', { name: bougin.title })
     ).toHaveAttribute('aria-current', 'true')
@@ -553,7 +554,7 @@ test.describe('撮影用シナリオ', () => {
     '__proto__',
     // 棒銀の指し手の列を超える手数
     `tactic:bougin:${TACTIC_MOVES.bougin.length + 1}`,
-    'tactic:bougin:0'
+    'tactic:bougin:-1'
   ]) {
     test(`不明なシナリオ名「${name}」では通常の画面になる`, async ({ page }) => {
       const errors = collectErrors(page)
@@ -564,4 +565,22 @@ test.describe('撮影用シナリオ', () => {
       expect(errors).toEqual([])
     })
   }
+})
+
+test.describe('動画のない戦法を選んだとき', () => {
+  test('一覧で戦法（矢倉）を押すと、最初の場面が見える', async ({ page }) => {
+    const yagura = GUIDE_TACTICS.find((t) => t.id === 'yagura')!
+    await openFresh(page)
+    await startGame(page)
+    await openGuide(page)
+    const section = guide(page).locator('section', {
+      has: page.getByRole('heading', { level: 3, name: '戦法', exact: true })
+    })
+    await section.getByRole('button', { name: new RegExp(`^${yagura.title}`) }).click()
+    const body = guide(page).locator('.guide__body')
+    await expect(
+      body.getByRole('heading', { level: 4, name: yagura.scenes[0].title, exact: true })
+    ).toBeInViewport()
+    await expect(body.locator(`#guide-tactic-${yagura.id} video`)).toHaveCount(0)
+  })
 })

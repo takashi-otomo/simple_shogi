@@ -9,6 +9,7 @@ import {
   definitionHash,
   structureHash,
   RECORDER_VERSION,
+  isKeyframeStep,
   keyframeCount,
   type HashEnvironment,
   type Manifest
@@ -136,6 +137,29 @@ describe('keyframeCount', () => {
       ]
     } as GuideVideo
     expect(keyframeCount(twoChapters)).toBe(4)
+  })
+
+  it('戦法の動画（id が tactic-）は、最初の画面と各チャプターの最後の手順のあとだけ（#70。クリックごとには撮らない）', () => {
+    const tactic = {
+      ...video,
+      id: 'tactic-x',
+      chapters: [
+        {
+          title: 'A',
+          steps: [
+            { action: { type: 'press', key: 'a' } },
+            { action: { type: 'press', key: 'b' } },
+            { action: { type: 'wait', seconds: 1 } }
+          ]
+        },
+        { title: 'B', steps: [{ action: { type: 'wait', seconds: 1 } }] }
+      ]
+    } as GuideVideo
+    expect(keyframeCount(tactic)).toBe(3)
+    expect(isKeyframeStep(tactic, 0, 0)).toBe(false)
+    expect(isKeyframeStep(tactic, 0, 2)).toBe(true)
+    expect(isKeyframeStep(tactic, 1, 0)).toBe(true)
+    expect(isKeyframeStep(video, 0, 0)).toBe(true)
   })
 })
 

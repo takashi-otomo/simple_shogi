@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
+import { allGuideVideos } from '../../src/guide/videos'
 import { applyPronunciation, PRONUNCIATION } from '../../src/guide/pronunciation'
 import {
   GUIDE_CAMERA_MOVE_SECONDS,
@@ -45,6 +46,7 @@ import { appFingerprint } from './fingerprint'
 import {
   buildMixInputs,
   checkVideoSpec,
+  videoKindOf,
   encodeVideo,
   measureLoudness,
   mixAndNormalize,
@@ -85,6 +87,7 @@ import {
   videoInputFingerprint,
   KEYFRAME_CHANNEL_TOLERANCE,
   RECORDER_VERSION,
+  isKeyframeStep,
   keyframeCount,
   structureHash,
   type HashEnvironment,
@@ -111,6 +114,27 @@ const exists = (path: string) =>
   )
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * 対象に当てはまるすべての要素を囲む範囲（画面の座標）。1 つも無ければ null。
+ * 戦法の動画は、場面の赤枠の対象（複数）をまとめて 1 つのカメラの対象にする（#70）
+ */
+async function unionBox(
+  locator: Locator
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  const rects = await locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const r = element.getBoundingClientRect()
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+    })
+  )
+  if (rects.length === 0) return null
+  const left = Math.min(...rects.map((r) => r.left))
+  const top = Math.min(...rects.map((r) => r.top))
+  const right = Math.max(...rects.map((r) => r.right))
+  const bottom = Math.max(...rects.map((r) => r.bottom))
+  return { x: left, y: top, width: right - left, height: bottom - top }
+}
 
 function toLocator(page: Page, target: GuideTarget): Locator {
   return 'css' in target
@@ -251,7 +275,7 @@ async function record(
           if (step.camera === 'reset') {
             camera = { startMs, zoom: 1 }
           } else if (step.camera) {
-            const box = await toLocator(page, step.camera.target).boundingBox()
+            const box = await unionBox(toLocator(page, step.camera.target))
             if (!box) throw new Error('カメラの対象の位置が分かりません')
             const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
             const target = {
@@ -262,11 +286,12 @@ async function record(
             }
             // 盤の下端も記録する（寄っても、盤のすぐ下のテロップが盤に重ならないようにするため）
             const board = await page.locator('.board').first().boundingBox()
+            const boardBottom = board ? (board.y + board.height) * scale : undefined
             camera = {
               startMs,
               target,
-              zoom: step.camera.zoom ?? defaultZoom(target),
-              ...(board && { boardBottom: (board.y + board.height) * scale })
+              zoom: step.camera.zoom ?? defaultZoom(target, boardBottom),
+              ...(boardBottom !== undefined && { boardBottom })
             }
           }
           let cursorMs: number | undefined
@@ -326,9 +351,11 @@ async function record(
             voiceDurationMs: voice?.durationMs
           })
           await sleep(endMs - (Date.now() - t0))
-          const path = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
-          await page.screenshot({ path })
-          result.keyframes.push(path)
+          if (isKeyframeStep(video, chapterIndex, stepIndex)) {
+            const path = join(tmp, `keyframe-${keyframeName(result.keyframes.length)}`)
+            await page.screenshot({ path })
+            result.keyframes.push(path)
+          }
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error)
           throw new StepError(`${where}で失敗しました: ${message}`)
@@ -547,7 +574,10 @@ async function processVideo(
     })
     const probe = await probeVideo(encoded)
     probe.loudnessLufs = await measureLoudness(encoded)
-    const problems = checkVideoSpec(probe, { chapters: video.chapters.length })
+    const problems = checkVideoSpec(probe, {
+      chapters: video.chapters.length,
+      kind: videoKindOf(video.id)
+    })
     if (problems.length > 0) {
       throw new Error(`動画 ${video.id} が基準を満たしません: ${problems.join(' / ')}`)
     }
@@ -637,7 +667,7 @@ async function main(): Promise<void> {
     )
   }
 
-  const all = GUIDE.sections.flatMap((section) => (section.video ? [section.video] : []))
+  const all = allGuideVideos()
   const videos = all.filter((video) => values.only === undefined || video.id === values.only)
   if (videos.length === 0) {
     throw new Error(

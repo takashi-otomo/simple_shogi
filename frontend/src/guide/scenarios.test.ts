@@ -118,9 +118,10 @@ describe('戦法の局面（tactic:<id>:<ply>）', () => {
     expect(game.position.turn).toBe('gote')
   })
 
-  it('列の長さを超える、0 以下、整数でない手数はエラー', () => {
+  it('列の長さを超える、負、整数でない手数はエラー（0 手目は初期配置）', () => {
     expect(() => buildScenario(`tactic:bougin:${TACTIC_MOVES.bougin.length + 1}`)).toThrow()
-    expect(() => buildScenario('tactic:bougin:0')).toThrow()
+    expect(() => tacticGame(TACTIC_MOVES.bougin, -1)).toThrow()
+    expect(() => buildScenario('tactic:bougin:0')).not.toThrow()
     expect(() => buildScenario('tactic:bougin:1.5')).toThrow()
     expect(() => buildScenario(`tactic:yagura:${TACTIC_MOVES.yagura.length + 1}`)).toThrow()
   })

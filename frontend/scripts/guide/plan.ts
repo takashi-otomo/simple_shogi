@@ -10,6 +10,7 @@ import { access, appendFile, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { GUIDE } from '../../src/guide/content'
+import { allGuideVideos } from '../../src/guide/videos'
 import { PRONUNCIATION } from '../../src/guide/pronunciation'
 import { allGuideShots } from '../../src/guide/shots'
 import { normalizeReport } from './annotation-report'
@@ -68,7 +69,7 @@ async function main(): Promise<void> {
   const imagePlan = planCapture(shots, fingerprints, previousReport, images, false)
 
   // 動画
-  const videos = GUIDE.sections.flatMap((section) => (section.video ? [section.video] : []))
+  const videos = allGuideVideos()
   const url = voicevoxUrl()
   await waitForEngine(url)
   const environment = {

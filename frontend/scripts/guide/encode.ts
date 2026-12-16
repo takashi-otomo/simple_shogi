@@ -15,6 +15,14 @@ const FFMPEG_MISSING =
 export const MIN_SECONDS = 3
 export const MAX_SECONDS = 40
 export const MAX_BYTES = 2_000_000
+/** 戦法の動画（場面の本文を読み上げるので長い）の基準（#70。画質は保ち、長さと容量を広げる） */
+export const TACTIC_MAX_SECONDS = 180
+export const TACTIC_MAX_BYTES = 5_000_000
+
+/** 動画の種類。戦法の動画は id が tactic- で始まる */
+export type VideoKind = 'operation' | 'tactic'
+export const videoKindOf = (id: string): VideoKind =>
+  id.startsWith('tactic-') ? 'tactic' : 'operation'
 /** 目標のラウドネス（LUFS）と、許す幅 */
 export const TARGET_LUFS = -16
 export const LUFS_TOLERANCE = 1.5
@@ -457,8 +465,14 @@ export async function probeVideo(path: string): Promise<VideoProbe> {
 }
 
 /** 基準を外れた点を日本語の文で返す。空なら合格 */
-export function checkVideoSpec(probe: VideoProbe, expected?: { chapters: number }): string[] {
+export function checkVideoSpec(
+  probe: VideoProbe,
+  expected?: { chapters?: number; kind?: VideoKind }
+): string[] {
   const problems: string[] = []
+  const tactic = expected?.kind === 'tactic'
+  const maxSeconds = tactic ? TACTIC_MAX_SECONDS : MAX_SECONDS
+  const maxBytes = tactic ? TACTIC_MAX_BYTES : MAX_BYTES
   if (probe.codec !== 'h264') problems.push(`コーデックが h264 ではありません（${probe.codec}）`)
   if (probe.pixFmt !== 'yuv420p')
     problems.push(`pix_fmt が yuv420p ではありません（${probe.pixFmt}）`)
@@ -467,13 +481,13 @@ export function checkVideoSpec(probe: VideoProbe, expected?: { chapters: number 
       `大きさが ${GUIDE_VIDEO_SIZE.width}×${GUIDE_VIDEO_SIZE.height} ではありません（${probe.width}×${probe.height}）`
     )
   }
-  if (probe.durationSeconds < MIN_SECONDS || probe.durationSeconds > MAX_SECONDS) {
+  if (probe.durationSeconds < MIN_SECONDS || probe.durationSeconds > maxSeconds) {
     problems.push(
-      `長さが ${MIN_SECONDS}〜${MAX_SECONDS} 秒の範囲外です（${probe.durationSeconds.toFixed(1)} 秒）`
+      `長さが ${MIN_SECONDS}〜${maxSeconds} 秒の範囲外です（${probe.durationSeconds.toFixed(1)} 秒）`
     )
   }
-  if (probe.sizeBytes > MAX_BYTES) {
-    problems.push(`ファイルが ${MAX_BYTES} バイトを超えています（${probe.sizeBytes} バイト）`)
+  if (probe.sizeBytes > maxBytes) {
+    problems.push(`ファイルが ${maxBytes} バイトを超えています（${probe.sizeBytes} バイト）`)
   }
   if (probe.audioCodec !== 'aac') {
     problems.push(`音声が AAC ではありません（${probe.audioCodec || '音声なし'}）`)
@@ -485,7 +499,7 @@ export function checkVideoSpec(probe: VideoProbe, expected?: { chapters: number 
       `ラウドネスが ${TARGET_LUFS}±${LUFS_TOLERANCE} LUFS の範囲外です（${probe.loudnessLufs.toFixed(1)} LUFS）`
     )
   }
-  if (expected && probe.chapters !== expected.chapters) {
+  if (expected?.chapters !== undefined && probe.chapters !== expected.chapters) {
     problems.push(`チャプターの数が ${expected.chapters} ではありません（${probe.chapters}）`)
   }
   return problems
