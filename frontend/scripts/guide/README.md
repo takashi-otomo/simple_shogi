@@ -287,7 +287,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:vid
 代わりに、次の 2 つで判断します。
 
 1. 定義のハッシュ（動画の定義、`RECORDER_VERSION`、待ち時間、画面の大きさ）。前回のマニフェストと違えば、撮り直します。
-2. キーフレームの比較。前回のキーフレーム（`scripts/guide/keyframes/<id>/NN.png`）と比べ、違う画素が 300 個以下（`compare.ts` の `NOISE_PIXELS`）なら同じとみなします。このとき、R・G・B のどれも差が 2 以下の画素は数えません（`video-manifest.ts` の `KEYFRAME_CHANNEL_TOLERANCE`）。ダイアログの背後の半透明の影は、手元と CI で色が 1〜2 段階違って描かれるためです。
+2. キーフレームの比較。前回のキーフレーム（`scripts/guide/keyframes/<id>/NN.png`）と比べ、違う画素が 100 個以下（`compare.ts` の `NOISE_PIXELS`）なら同じとみなします。このとき、R・G・B のどれも差が 2 以下の画素は数えません（`video-manifest.ts` の `KEYFRAME_CHANNEL_TOLERANCE`）。ダイアログの背後の半透明の影は、手元と CI で色が 1〜2 段階違って描かれるためです。
 
 どちらも同じなら動画を書き換えず、ログに `同じ <id>` と出ます。撮り直したときは `更新 <id>（理由）` と出ます。
 前回のキーフレームとマニフェスト（`manifest.json`）は `scripts/guide/keyframes/<id>/` に置き、動画と一緒にコミットします。
