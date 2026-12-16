@@ -1,0 +1,141 @@
+# 遊び方ガイドの全数撮影（安全網、#66 の手順 3）。
+# 普段の Update Guide は入力の指紋が変わった画像・動画だけを撮る。指紋に入らない変化（撮影の環境、ブラウザの描画、
+# 指紋の作り方の漏れ）で画像がずれていないかを、週 1 回、全数を撮り直して確かめる。
+# 差分が出たら「指紋の漏れ」として、撮り直した画像をブランチに push し、Issue を作る（main には直接 push しない）。
+# Actions から PR を作る設定はリポジトリで無効のため、PR は Issue を見た人が作る。
+name: Guide Full Capture
+
+on:
+  schedule:
+    # 毎週月曜 3:00（日本時間）= 日曜 18:00（UTC）
+    - cron: '0 18 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: guide-full-capture
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  full-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-0.26.2
+        ports:
+          - '50021:50021'
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: main を取得
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Node.js を用意
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.0'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: apt のキャッシュを設定
+        id: cache-key
+        run: |
+          echo "image=${ImageOS}-${ImageVersion}" >> "$GITHUB_OUTPUT"
+          echo "os=${ImageOS}" >> "$GITHUB_OUTPUT"
+          mkdir -p "$HOME/apt-archives/partial"
+          printf 'Dir::Cache::Archives "%s/apt-archives";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME" \
+            | sudo tee /etc/apt/apt.conf.d/99-keep-archives > /dev/null
+
+      - name: ブラウザと FFmpeg のキャッシュ
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/apt-archives/*.deb
+          # Update Guide と同じキーを使う（同じブラウザと FFmpeg）
+          key: guide-ffmpeg-${{ steps.cache-key.outputs.image }}
+          restore-keys: |
+            guide-ffmpeg-${{ steps.cache-key.outputs.os }}-
+
+      - name: 依存関係・Chromium・FFmpeg を導入
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo chmod -R a+r "$HOME/apt-archives"
+
+      - name: 撮る前の計画（指紋の上では撮るものがいくつあるか）
+        id: plan
+        env:
+          VOICEVOX_URL: http://127.0.0.1:50021
+        run: npm run --silent guide:plan -- --github-output "$GITHUB_OUTPUT"
+
+      - name: 撮影用にビルド
+        env:
+          VITE_GUIDE_SCENARIOS: 'true'
+        run: npm run build
+
+      - name: 全数を撮影・録画
+        env:
+          BASE_URL: http://localhost:8080
+          VOICEVOX_URL: http://127.0.0.1:50021
+          GUIDE_CONCURRENCY: '4'
+          GUIDE_VIDEO_CONCURRENCY: '2'
+        run: |
+          npx vite preview --port 8080 --strictPort > /tmp/preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "${PREVIEW_PID}" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS "${BASE_URL}" > /dev/null 2>&1; then break; fi
+            if [ "$i" -eq 60 ]; then echo "プレビューサーバーが起動しませんでした。"; cat /tmp/preview.log; exit 1; fi
+            sleep 1
+          done
+          npm run guide:capture -- --all
+          npm run guide:video -- --all
+          npm run guide:markdown
+
+      - name: 差分を調べ、あればブランチを push して Issue を作る
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLANNED_IMAGES: ${{ steps.plan.outputs.images }}
+          PLANNED_VIDEOS: ${{ steps.plan.outputs.videos }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # 画像・動画そのものの差分だけを「ずれ」とみなす（報告やマニフェストの書き足しは含めない）
+          CHANGED="$(git status --porcelain -- frontend/public/guide/images frontend/public/guide/videos | sed 's/^...//')"
+          {
+            echo "## 全数撮影（安全網）"
+            echo ""
+            echo "- 撮る前の計画（指紋の上で撮るもの）: 画像 ${PLANNED_IMAGES} 枚・動画 ${PLANNED_VIDEOS} 本"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "${CHANGED}" ]; then
+            echo "- 全数を撮り直して、画像・動画の差分はありませんでした（指紋の漏れなし）" >> "$GITHUB_STEP_SUMMARY"
+            echo "差分はありませんでした。"
+            exit 0
+          fi
+          COUNT="$(printf '%s\n' "${CHANGED}" | wc -l | tr -d ' ')"
+          {
+            echo "- **差分が ${COUNT} 件ありました**。計画で撮る予定でなかったものは、指紋の漏れです"
+            echo ""
+            printf '%s\n' "${CHANGED}" | sed 's/^/  - /'
+          } >> "$GITHUB_STEP_SUMMARY"
+          BRANCH="guide/full-capture-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes frontend/scripts/guide/annotation-report.json frontend/scripts/guide/annotation-adjust.lock.json docs/manual
+          git commit -m "docs: 全数撮影で見つかった遊び方ガイドの差分を反映"
+          git push origin "${BRANCH}"
+          BODY="$(printf '週 1 回の全数撮影（Guide Full Capture）で、画像・動画に %s 件の差分が出ました。\n\n撮る前の計画（指紋の上で撮るもの）: 画像 %s 枚・動画 %s 本。計画で撮る予定でなかったものは、入力の指紋の漏れです。原因（撮影の環境、ブラウザ、指紋に入っていないファイルなど）を調べ、指紋に取り込んでから、ブランチから PR を作るか、ブランチを消してください（#66）。\n\n差分:\n%s\n\n実行: %s\n' "${COUNT}" "${PLANNED_IMAGES}" "${PLANNED_VIDEOS}" "$(printf '%s\n' "${CHANGED}" | sed 's/^/- /')" "${RUN_URL}")"
+          COMPARE="${{ github.server_url }}/${{ github.repository }}/compare/main...${BRANCH}"
+          gh issue create --title "全数撮影で遊び方ガイドに差分（指紋の漏れの確認）" --body "${BODY}
+          撮り直した画像のブランチ: \`${BRANCH}\`（比較: ${COMPARE}）"

@@ -87,6 +87,15 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 
 **指紋に入らないもの**: 撮影の環境（OS のフォント、ブラウザの描画の細かな差）は指紋に入りません。手元（Docker）と CI で画像が同じになることは確かめていますが、ずれた場合に備えて、全数撮影を安全網にします（#66 の手順 3）。
 
+**安全網（週 1 回の全数撮影）**: `.github/workflows/guide-full-capture.yml`（Guide Full Capture）が、毎週月曜 3:00（日本時間）に main で全数を撮り直します（Actions の画面から手動でも実行できます）。
+
+1. 撮る前に `guide:plan` で、指紋の上で撮るものの数を記録する
+2. `guide:capture -- --all` と `guide:video -- --all` で全数を撮る
+3. 画像・動画に差分が無ければ、ジョブの概要に「指紋の漏れなし」と出して終わる
+4. 差分があれば、撮り直した画像を `guide/full-capture-<日時>` ブランチに push し、Issue を作る。計画で撮る予定でなかった差分は指紋の漏れなので、原因を指紋に取り込んでから、ブランチから PR を作るか、ブランチを消す
+
+main には直接 push しません。Actions から PR を作る設定はリポジトリで無効のため、PR ではなく Issue で知らせます。
+
 ## 並列の撮影と録画
 
 | 対象                      | 既定の同時数              | 変え方                                                      | CI  |
