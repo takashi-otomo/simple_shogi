@@ -156,13 +156,13 @@ describe('telopPlacement', () => {
     })
   })
 
-  it('middle の本体の下端がちょうど字幕の上端なら置ける', () => {
+  it('middle の本体の上端がちょうど字幕の下端なら置ける（字幕は盤の上に重ねる）', () => {
     // 本体は y 362〜438（PNG は 338〜462）
-    expect(() => telopPlacement('middle', size, { captionTop: 438 })).not.toThrow()
+    expect(() => telopPlacement('middle', size, { captionBottom: 362 })).not.toThrow()
   })
 
-  it('middle の本体の下端が字幕の上端を超えるなら、文と理由が分かるエラー', () => {
-    expect(() => telopPlacement('middle', size, { captionTop: 437, text: '歩は前へ' })).toThrow(
+  it('middle の本体の上端が字幕の下端より上にかかるなら、文と理由が分かるエラー', () => {
+    expect(() => telopPlacement('middle', size, { captionBottom: 363, text: '歩は前へ' })).toThrow(
       /歩は前へ.*字幕/
     )
   })

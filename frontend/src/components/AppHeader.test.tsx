@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppHeader, type AppHeaderProps } from './AppHeader'
@@ -7,7 +7,6 @@ import { LOGO_SRC } from './Logo'
 function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
   const props: AppHeaderProps = {
     status: 'playing',
-    turn: { state: 'turn', label: '先手の番です', detail: '3手目' },
     elapsedSeconds: 272,
     canUndo: true,
     soundEnabled: true,
@@ -35,7 +34,6 @@ describe('AppHeader', () => {
     const { container } = render(
       <AppHeader
         status="playing"
-        turn={{ state: 'turn', label: '先手の番です', detail: '1手目' }}
         elapsedSeconds={0}
         canUndo={false}
         soundEnabled
@@ -49,14 +47,6 @@ describe('AppHeader', () => {
     const brand = container.querySelector('.app-header__brand')
     expect(brand?.querySelector('img.logo')).toHaveAttribute('src', LOGO_SRC)
     expect(brand).toHaveTextContent(/^シンプル将棋$/)
-  })
-
-  it('TurnIndicator に手番を表示する', () => {
-    renderHeader({ turn: { state: 'check', label: '王手されています', detail: '12手目' } })
-    const status = screen.getByRole('status')
-    expect(status).toHaveTextContent('王手されています')
-    expect(status).toHaveTextContent('12手目')
-    expect(status).toHaveAttribute('data-state', 'check')
   })
 
   it.each([
@@ -193,4 +183,37 @@ describe('AppHeader', () => {
       expect(props.onReset).not.toHaveBeenCalled()
     }
   )
+
+  describe('操作のまとまり（リデザイン #99、デザイン CX-007）', () => {
+    it('待った・投了・初めからやり直すを「対局の操作」にまとめる', () => {
+      renderHeader({ status: 'playing' })
+      const game = screen.getByRole('group', { name: '対局の操作' })
+      for (const name of ['待った', '投了', '初めからやり直す']) {
+        expect(within(game).getByRole('button', { name })).toBeInTheDocument()
+      }
+    })
+
+    it('開始前は「対局を始める」を対局の操作の先頭に置く', () => {
+      renderHeader({ status: 'idle' })
+      const game = screen.getByRole('group', { name: '対局の操作' })
+      expect(within(game).getAllByRole('button')[0]).toHaveAccessibleName('対局を始める')
+    })
+
+    it('音・遊び方は「補助の操作」として分ける', () => {
+      renderHeader()
+      const aux = screen.getByRole('group', { name: '補助の操作' })
+      expect(within(aux).getByRole('button', { name: '音' })).toBeInTheDocument()
+      expect(within(aux).getByRole('button', { name: '遊び方' })).toBeInTheDocument()
+    })
+
+    it('砂時計の横の数字に「対局経過」のラベルを付ける', () => {
+      renderHeader({ elapsedSeconds: 272 })
+      expect(screen.getByText('対局経過')).toBeInTheDocument()
+    })
+
+    it('手番の表示はヘッダーに置かない（盤のすぐ上の状態の行へ移した）', () => {
+      renderHeader()
+      expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    })
+  })
 })

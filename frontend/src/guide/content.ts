@@ -62,7 +62,7 @@ export const GUIDE: Guide = {
                 narration: '先手から指します。動かしたい駒を押すと、動かせるマスに点が付きます。',
                 telop: { text: '歩は 1 マス前に進めます', steps: 2 },
                 // 駒を選んで動かすまで、7七に寄る（7六も画面に入る）
-                camera: { target: css('[aria-label^="７七 "]'), zoom: 2 }
+                camera: { target: css('[aria-label^="７七 "]') }
               },
               {
                 action: { type: 'click', target: css('[aria-label="７六"]') },
@@ -134,7 +134,7 @@ export const GUIDE: Guide = {
         {
           title: '持ち時間を見る',
           body: [
-            '持ち時間がある対局では、対局者の欄の大きな数字が残り時間になります。秒読みに入ると、秒読みの残りを表示します。指す番で残りが 10 秒以下になると、数字が赤くなります。',
+            '盤の上下の帯に、対局者の名前・時計・持ち駒をまとめて表示します。時計の大きな数字には意味を添えます。持ち時間がない対局では「消費時間」（使った時間の合計）、持ち時間がある対局では「残り時間」、秒読みに入ると「秒読み残り」です。指す番で残りが 10 秒以下になると、数字が赤くなり「残り10秒以下」と表示します。',
             '時間を使い切ると、その側の負けで終局します（次の「時間切れで終局する」）。'
           ],
           shot: {
@@ -142,8 +142,8 @@ export const GUIDE: Guide = {
             scenario: 'timed',
             alt: '持ち時間のある対局。対局者の欄に名前と残り時間、秒読みの秒数が表示されている',
             highlights: marks(
-              [css('.app__side--sente .player-plate'), '名前と残り時間（秒読み 30 秒）'],
-              [css('.app__side--gote .player-plate'), '相手の残り時間']
+              [css('.player-band--sente .player-plate'), '名前と残り時間（秒読み 30 秒）'],
+              [css('.player-band--gote .player-plate'), '相手の残り時間']
             )
           }
         },
@@ -474,13 +474,14 @@ export const GUIDE: Guide = {
         {
           title: '棋譜と対局履歴を見る',
           body: [
-            '右の「棋譜」にはいまの対局の手が、左の「対局履歴」には終わった対局の結果と統計が表示されます（画面の幅が狭い場合は盤の下に並びます）。',
+            '右の列の「棋譜」にはいまの対局の手が、その下の「対局履歴」には終わった対局の結果と統計が表示されます（画面の幅が狭い場合は盤の下に並びます）。対局中は対局履歴を閉じているので、見出しの「開く」で開きます。対局前と終局後は開いています。',
             '対局履歴はこのブラウザに新しい順で 100 件まで保存され、10 件ずつページを切り替えて見られます。「統計を隠す」で統計を畳めます。',
             '棋譜は「▲７六歩」のように、先手（▲）・後手（△）、動かした先のマス、駒の名前の順に書きます。同じ種類の駒が 2 枚以上同じマスへ動けるときは、日本将棋連盟の決まりに従って「右」「左」「直」「上」「寄」「引」を付けて、どの駒かを区別します。'
           ],
           shot: {
             id: 'history-list',
             scenario: 'history',
+            actions: [{ type: 'click', target: button('対局履歴を開く') }],
             alt: '12 局の対局履歴と統計が表示された画面',
             highlights: marks(
               [region('棋譜'), 'いまの対局の棋譜'],
@@ -514,7 +515,10 @@ export const GUIDE: Guide = {
           shot: {
             id: 'replay-dialog',
             scenario: 'history',
-            actions: [{ type: 'click', target: css('.history-panel__replay') }],
+            actions: [
+              { type: 'click', target: button('対局履歴を開く') },
+              { type: 'click', target: css('.history-panel__replay') }
+            ],
             alt: '終わった対局を再生している画面。盤、操作のボタン、棋譜の一覧がある',
             highlights: marks(
               [css('.replay-dialog__controls'), '1 手ずつ進める・戻す'],
@@ -531,6 +535,7 @@ export const GUIDE: Guide = {
           shot: {
             id: 'history-delete',
             scenario: 'history',
+            actions: [{ type: 'click', target: button('対局履歴を開く') }],
             alt: '対局履歴の削除ボタン',
             highlights: marks(
               [css('.history-panel__row:last-child .history-panel__delete'), 'この 1 件を削除'],

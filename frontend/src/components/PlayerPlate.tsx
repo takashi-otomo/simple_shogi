@@ -28,12 +28,16 @@ export function PlayerPlate({
   const label = name || playerName(owner)
   // 大きく出す数字（持ち時間があれば残り、なければ使った合計）と、添える小さな文字
   let big = formatClock(totalSeconds)
+  // 大きい数字の意味（リデザイン #99、デザイン CX-007 の時計のラベル）
+  let meaning = '消費時間'
   let sub: string | null = null
   let warning = false
   if (limit) {
+    meaning = '残り時間'
     if (limit.inByoyomi) {
       big = String(limit.byoyomiLeft ?? 0)
-      sub = '秒読み'
+      meaning = '秒読み残り'
+      sub = '秒'
       warning = (limit.byoyomiLeft ?? 0) <= WARNING_SECONDS
     } else {
       big = formatClock(limit.mainLeft)
@@ -62,8 +66,10 @@ export function PlayerPlate({
         )}
       </div>
       <span className="player-plate__main">
+        <span className="player-plate__meaning">{meaning}</span>
         <span className="player-plate__total">{big}</span>
         {sub && <span className="player-plate__sub">{sub}</span>}
+        {limit && active && warning && <span className="player-plate__warning">残り10秒以下</span>}
       </span>
     </div>
   )

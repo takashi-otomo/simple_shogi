@@ -20,19 +20,19 @@ const rect = (x: number, y: number, width: number, height: number): CameraRect =
 /** 中心 (640, 300) の 200×100 の対象 */
 const target = rect(540, 250, 200, 100)
 
-describe('defaultZoom: 盤の下端があるとき（#70）', () => {
-  it('対象の上端と盤の下端の両方が映る倍率に抑える（盤の上の方に寄っても、上へはみ出さない）', () => {
-    // 盤の下端 700、対象は上の方（y=200〜260）。上限なしなら 2 倍だが、2 倍だと切り抜きの上端は 350 になり対象が切れる
-    const target = rect(900, 200, 60, 60)
-    const zoom = defaultZoom(target, 700)
+describe('defaultZoom: 盤の上端があるとき（字幕を盤の上に重ねる。#99）', () => {
+  it('盤の下の方に寄るときは、対象の下端（と余白）が画面に映る倍率に抑える', () => {
+    // 盤の上端 160、対象は下の方（y=640〜700）。上限なしなら 2 倍だが、盤の上端を保つと下にはみ出す
+    const target = rect(900, 640, 60, 60)
+    const zoom = defaultZoom(target, 160)
     expect(zoom).toBeLessThan(GUIDE_CAMERA_MAX_ZOOM)
-    const top = 700 * (1 - 1 / zoom)
-    expect(top).toBeLessThanOrEqual(200)
+    const shownBottom = (700 + 800 * 0.05 - 160 * (1 - 1 / zoom)) * zoom
+    expect(shownBottom).toBeLessThanOrEqual(800 + 1e-6)
   })
 
-  it('対象が盤の下の方なら、上限に掛からず今までと同じ', () => {
-    const target = rect(900, 600, 60, 60)
-    expect(defaultZoom(target, 700)).toBe(defaultZoom(target))
+  it('対象が盤の上の方なら、上限に掛からず今までと同じ', () => {
+    const target = rect(900, 200, 60, 60)
+    expect(defaultZoom(target, 160)).toBe(defaultZoom(target))
   })
 })
 
@@ -169,7 +169,8 @@ describe('buildCameraFilter', () => {
 })
 
 describe('checkCameraFraming', () => {
-  const options = { durationSeconds: 10, telops: [], captionTop: 690 }
+  // 字幕は盤の上に重ねるので、字幕の下端（captionBottom）より上に対象がかかると報告する
+  const options = { durationSeconds: 10, telops: [], captionBottom: 110 }
   const good: TimelineCamera[] = [
     { startMs: 1000, target, zoom: 2 },
     { startMs: 5000, zoom: 1 }
@@ -208,11 +209,11 @@ describe('checkCameraFraming', () => {
   })
 
   it('対象が字幕の場所にかかれば、最初の時刻を 1 回だけ報告する', () => {
-    // 倍率 1 では、y 650〜750 の対象が字幕の上端 690px より下にかかる
-    const low = rect(500, 650, 200, 100)
+    // 倍率 1 では、y 50〜150 の対象が字幕の下端 110px より上にかかる
+    const high = rect(500, 50, 200, 100)
     const problems = checkCameraFraming(
       [
-        { startMs: 1000, target: low, zoom: 1 },
+        { startMs: 1000, target: high, zoom: 1 },
         { startMs: 5000, zoom: 1 }
       ],
       options
@@ -222,16 +223,16 @@ describe('checkCameraFraming', () => {
     expect(hits[0]).toContain('1.00')
   })
 
-  it('字幕の上端は盤の下端から決まる値で判定する（上端より上なら通り、渡さなければ調べない）', () => {
+  it('字幕の下端は盤の上端から決まる値で判定する（下端より下なら通り、渡さなければ調べない）', () => {
     // 対象は y 400〜500。倍率 1 のまま映る
     const mid = rect(500, 400, 200, 100)
     const cameras: TimelineCamera[] = [
       { startMs: 1000, target: mid, zoom: 1 },
       { startMs: 5000, zoom: 1 }
     ]
-    expect(checkCameraFraming(cameras, { ...options, captionTop: 500 })).toEqual([])
-    const problems = checkCameraFraming(cameras, { ...options, captionTop: 499 })
-    expect(problems.filter((p) => p.includes('字幕の上端（499px）'))).toHaveLength(1)
+    expect(checkCameraFraming(cameras, { ...options, captionBottom: 400 })).toEqual([])
+    const problems = checkCameraFraming(cameras, { ...options, captionBottom: 401 })
+    expect(problems.filter((p) => p.includes('字幕の下端（401px）'))).toHaveLength(1)
     expect(checkCameraFraming(cameras, { durationSeconds: 10, telops: [] })).toEqual([])
   })
 
@@ -270,15 +271,15 @@ describe('checkCameraFraming', () => {
   })
 })
 
-describe('盤の下端をテロップより上に保つ（boardBottom）', () => {
-  // 盤の下端 593、7七の歩（中心 542, 456）に 2 倍で寄る。テロップは盤の下端のすぐ下に置かれる
+describe('盤の上端を字幕より下に保つ（boardTop。字幕を盤の上に重ねる。#99）', () => {
+  // 盤の上端 164、7七の歩（中心 542, 456.5）に 1.5 倍で寄る。字幕は盤の上端のすぐ上に置かれる
   const pawn = rect(518, 430, 48, 53)
   const withBoard: TimelineCamera[] = [
-    { startMs: 1000, target: pawn, zoom: 2, boardBottom: 593 },
+    { startMs: 1000, target: pawn, zoom: 1.5, boardTop: 164 },
     { startMs: 5000, zoom: 1 }
   ]
   const settled = 1 + MOVE + 0.5
-  /** 盤の下端を記録していないカメラ */
+  /** 盤の上端を記録していないカメラ */
   const withoutBoard = (): TimelineCamera[] =>
     withBoard.map((camera) => ({
       startMs: camera.startMs,
@@ -286,38 +287,40 @@ describe('盤の下端をテロップより上に保つ（boardBottom）', () =>
       zoom: camera.zoom
     }))
 
-  it('寄ったとき、切り抜きの上端を「盤の下端 ×（1 − 1/倍率）」以上にし、拡大した盤の下端が元の位置に来る', () => {
+  it('寄ったとき、切り抜きの上端を「盤の上端 ×（1 − 1/倍率）」以下にし、拡大した盤の上端が元の位置に来る', () => {
     const { crop, zoom } = cameraStateAt(withBoard, settled)
-    expect(zoom).toBeCloseTo(2, 6)
-    expect(crop.y).toBeCloseTo(593 * (1 - 1 / 2), 6)
-    expect((593 - crop.y) * (1280 / crop.width)).toBeCloseTo(593, 6)
+    expect(zoom).toBeCloseTo(1.5, 6)
+    expect(crop.y).toBeCloseTo(164 * (1 - 1 / 1.5), 6)
+    expect((164 - crop.y) * (1280 / crop.width)).toBeCloseTo(164, 6)
   })
 
-  it('動いている途中も、拡大した盤の下端が元の位置より下に出ない', () => {
+  it('動いている途中も、拡大した盤の上端が元の位置より上に出ない', () => {
     for (let t = 1; t <= 1 + MOVE; t += 0.04) {
       const { crop } = cameraStateAt(withBoard, t)
-      expect((593 - crop.y) * (1280 / crop.width)).toBeLessThanOrEqual(593 + 1e-6)
+      expect((164 - crop.y) * (1280 / crop.width)).toBeGreaterThanOrEqual(164 - 1e-6)
     }
   })
 
-  it('boardBottom がなければ、これまでどおり対象を中心にする', () => {
+  it('boardTop がなければ、これまでどおり対象を中心にする', () => {
     const plain = withoutBoard()
-    expect(cameraStateAt(plain, settled).crop.y).toBeCloseTo(456.5 - 200, 6)
+    expect(cameraStateAt(plain, settled).crop.y).toBeCloseTo(456.5 - 800 / 1.5 / 2, 6)
   })
 
-  it('FFmpeg の式にも同じ下限が入り、boardBottom がなければ入らない', () => {
-    expect(buildCameraFilter(withBoard)).toContain('max(')
-    expect(buildCameraFilter(withBoard)).toContain(String((593 * 4).toFixed(3)))
-    expect(buildCameraFilter(withoutBoard())).not.toContain('max(')
+  it('FFmpeg の式にも同じ上限が入り、boardTop がなければ入らない', () => {
+    expect(buildCameraFilter(withBoard)).toContain('min(')
+    expect(buildCameraFilter(withBoard)).toContain(String((164 * 4).toFixed(3)))
+    expect(buildCameraFilter(withoutBoard())).not.toContain('min(')
   })
 
-  it('検査も同じ切り抜きで行う（対象は画面の中に映り、問題なし）', () => {
-    expect(checkCameraFraming(withBoard, { durationSeconds: 8, telops: [] })).toEqual([])
+  it('検査も同じ切り抜きで行う（対象は画面の中に映り、字幕にもかからない）', () => {
+    expect(
+      checkCameraFraming(withBoard, { durationSeconds: 8, telops: [], captionBottom: 156 })
+    ).toEqual([])
   })
 })
 
 describe('CAMERA_DESIGN', () => {
   it('計算方法の版を持つ（計算を変えたら上げ、カメラのある動画を作り直す）', () => {
-    expect(CAMERA_DESIGN.version).toBe(3)
+    expect(CAMERA_DESIGN.version).toBe(4)
   })
 })

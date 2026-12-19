@@ -1,6 +1,6 @@
 .app-header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 16px;
   height: 64px;
@@ -22,7 +22,18 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  /* 対局の操作と補助の操作の間は 24px 空ける（デザイン CX-007） */
+  gap: 24px;
+}
+
+.app-header__group {
+  display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.app-header__time-label {
+  font-size: 12px;
 }
 
 .app-header__time {
@@ -40,7 +51,7 @@
   .app-header {
     grid-template-columns: auto 1fr;
     grid-template-areas:
-      'brand turn'
+      'brand brand'
       'actions actions';
     height: auto;
     row-gap: 8px;
@@ -58,9 +69,9 @@
     gap: 6px;
   }
 
-  .app-header > :nth-child(2) {
-    grid-area: turn;
-    justify-self: end;
+  .app-header__group {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   .app-header__time {

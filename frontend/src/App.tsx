@@ -13,6 +13,7 @@ import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
+import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/board'
 import { formatRecordDate } from './domain/format'
 import { canUndo, createInitialGameState, gameReducer, turnIndicator } from './domain/game'
@@ -23,7 +24,14 @@ import { encodeMove, replayMoveCodes } from './domain/moveCode'
 import { displayName, loadSettings, saveSettings } from './domain/settings'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
-import type { GameRecord, GameSettings, GameState, Player, Square } from './domain/types'
+import type {
+  GameRecord,
+  GameSettings,
+  GameState,
+  GameStatus,
+  Player,
+  Square
+} from './domain/types'
 import { useGameClock } from './hooks/useGameClock'
 import { useGameHistory } from './hooks/useGameHistory'
 import { useSound } from './hooks/useSound'
@@ -60,6 +68,13 @@ export function App({ initialGame }: AppProps) {
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
+  // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
+  // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
+  const [historyChoice, setHistoryChoice] = useState<{ status: GameStatus; open: boolean } | null>(
+    null
+  )
+  const historyOpen = historyChoice?.status === status ? historyChoice.open : status !== 'playing'
+  const setHistoryOverride = (open: boolean) => setHistoryChoice({ status, open })
 
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => new Date().toISOString())
@@ -190,7 +205,6 @@ export function App({ initialGame }: AppProps) {
     <div className="app">
       <AppHeader
         status={status}
-        turn={turnIndicator(state)}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(state)}
         onStart={status === 'finished' ? newGame : () => startGame()}
@@ -202,28 +216,30 @@ export function App({ initialGame }: AppProps) {
       />
 
       <main className="app__main">
-        <div className="app__side app__side--gote">
-          {plate('gote')}
-          {komadai('gote')}
-          <RecordPanel title="対局履歴" meta={`${history.records.length}局`}>
-            <HistoryPanel
-              records={history.records}
-              onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-              onReplay={setReplayRecord}
-              onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+        {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
+        <div className="app__game">
+          <div className="player-band player-band--gote">
+            {plate('gote')}
+            {komadai('gote')}
+          </div>
+          <div className="app__status">
+            <TurnIndicator {...turnIndicator(state)} />
+          </div>
+          <div className="app__board">
+            <Board
+              board={position.board}
+              selected={selection?.kind === 'square' ? selection.square : null}
+              targets={state.legalTargets}
+              checkSquare={showCheck ? findKing(position.board, position.turn) : null}
+              onSquareClick={selectSquare}
             />
-          </RecordPanel>
+          </div>
+          <div className="player-band player-band--sente">
+            {plate('sente')}
+            {komadai('sente')}
+          </div>
         </div>
-        <div className="app__board">
-          <Board
-            board={position.board}
-            selected={selection?.kind === 'square' ? selection.square : null}
-            targets={state.legalTargets}
-            checkSquare={showCheck ? findKing(position.board, position.turn) : null}
-            onSquareClick={selectSquare}
-          />
-        </div>
-        <div className="app__side app__side--sente">
+        <div className="app__records">
           <RecordPanel
             title="棋譜"
             meta={`${kifu.length}手`}
@@ -244,8 +260,18 @@ export function App({ initialGame }: AppProps) {
           >
             <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
           </RecordPanel>
-          {komadai('sente')}
-          {plate('sente')}
+          <RecordPanel
+            title="対局履歴"
+            meta={`${history.records.length}局`}
+            collapsible={{ open: historyOpen, onToggle: () => setHistoryOverride(!historyOpen) }}
+          >
+            <HistoryPanel
+              records={history.records}
+              onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+              onReplay={setReplayRecord}
+              onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+            />
+          </RecordPanel>
         </div>
       </main>
 

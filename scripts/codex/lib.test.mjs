@@ -9,6 +9,7 @@ import {
   diffHashes,
   checkRequest,
   planSnapshot,
+  snapshotStep,
 } from './lib.mjs'
 
 const line = (o) => JSON.stringify(o)
@@ -162,4 +163,22 @@ test('本番を直す前のスナップショット: 直前と中身が同じな
 test('スナップショットの名前がもうあれば上書きせずに止める', () => {
   const existing = [{ path: 'design/snapshots/shogi-2026-12-19-CX-006-before.pen', hash: 'aaa' }]
   assert.throws(() => planSnapshot({ existing, currentHash: 'zzz', id: 'CX-006', date: '2026-12-19' }), /上書き/)
+})
+
+test('--snapshot-only なら、スナップショットを作ったところで止まり、コミットを促す', () => {
+  const r = snapshotStep({ snapshotOnly: true, path: 'design/snapshots/a.pen', committed: false })
+  assert.equal(r.action, 'stop')
+  assert.match(r.message, /git add design\/snapshots\/a\.pen/)
+})
+
+test('本番を直す実行で、スナップショットが未コミットなら Codex を呼ばずに止める', () => {
+  const r = snapshotStep({ snapshotOnly: false, path: 'design/snapshots/a.pen', committed: false })
+  assert.equal(r.action, 'refuse')
+  assert.match(r.message, /--snapshot-only/)
+})
+
+test('スナップショットがコミット済みなら、そのまま実行する', () => {
+  assert.deepEqual(snapshotStep({ snapshotOnly: false, path: 'design/snapshots/a.pen', committed: true }), {
+    action: 'run'
+  })
 })

@@ -115,3 +115,23 @@ export function planSnapshot({ existing, currentHash, id, date }) {
   if (existing.some((e) => e.path === path)) throw new Error(`スナップショットがもうある（上書きしない）: ${path}`)
   return { action: 'copy', path }
 }
+
+/**
+ * 本番を直す前のスナップショットの段取りを決める。
+ * 決まりは「変更前のスナップショットをコミットしてから本番を直す」。Codex は git を操作しないので、
+ * 未コミットのまま呼ぶと Codex が編集前に止まる（CX-007 の 1 回目）。先に Claude がコミットする。
+ * - snapshotOnly: スナップショットを作ったら止まり、コミットを促す
+ * - 未コミット: Codex を呼ばずに止める
+ * - コミット済み: そのまま実行する
+ */
+export function snapshotStep({ snapshotOnly, path, committed }) {
+  const commit = `git add ${path} && git commit（そのあと --snapshot-only を外して実行する）`
+  if (snapshotOnly) return { action: 'stop', message: `スナップショットを作った: ${path}。次に ${commit}` }
+  if (!committed) {
+    return {
+      action: 'refuse',
+      message: `スナップショット ${path} が未コミットなので止めた。先に --snapshot-only で作り、${commit}`
+    }
+  }
+  return { action: 'run' }
+}

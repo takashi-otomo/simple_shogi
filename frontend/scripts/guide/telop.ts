@@ -147,13 +147,13 @@ export interface Rect {
  * 動画の画面（1280×800）の中での、テロップの PNG（影の余白を含む）の左上の位置。
  * 'top-left' は本体の左上を TELOP_TOP_LEFT に置く。ヘッダー中央の手番の表示（turnIndicator。動画の座標）と
  * TELOP_INDICATOR_MARGIN_PX より近づくときはエラー。
- * 'middle' は縦横の中央。本体の下端が字幕の上端（captionTop。動画の座標）を超えるときはエラー。
+ * 'middle' は縦横の中央。本体の上端が、盤の上に重ねる字幕の下端（captionBottom。動画の座標）より上にかかるときはエラー。
  * text はエラーに出すテロップの文
  */
 export function telopPlacement(
   position: GuideVideoTelopPosition,
   size: { width: number; height: number },
-  options: { captionTop?: number; turnIndicator?: Rect; text?: string } = {}
+  options: { captionBottom?: number; turnIndicator?: Rect; text?: string } = {}
 ): { x: number; y: number } {
   const label = options.text ? `テロップ「${options.text}」` : 'テロップ'
   const body = {
@@ -178,10 +178,10 @@ export function telopPlacement(
     return { x: TELOP_TOP_LEFT.x - TELOP_SHADOW_PAD_PX, y: TELOP_TOP_LEFT.y - TELOP_SHADOW_PAD_PX }
   }
   const y = Math.round((GUIDE_VIDEO_SIZE.height - size.height) / 2)
-  const bodyBottom = y + size.height - TELOP_SHADOW_PAD_PX
-  if (options.captionTop !== undefined && bodyBottom > options.captionTop) {
+  const bodyTop = y + TELOP_SHADOW_PAD_PX
+  if (options.captionBottom !== undefined && bodyTop < options.captionBottom) {
     throw new Error(
-      `${label}の下端（${bodyBottom}px）が字幕の上端（${options.captionTop}px）より下にかかります。位置を変えてください`
+      `${label}の上端（${bodyTop}px）が字幕の下端（${options.captionBottom}px）より上にかかります。位置を変えてください`
     )
   }
   return { x: Math.round((GUIDE_VIDEO_SIZE.width - size.width) / 2), y }

@@ -96,6 +96,8 @@ test.describe('画面幅ごとの表示', () => {
       test('持ち駒と履歴があってもはみ出しがない', async ({ page }) => {
         await page.goto('/?scenario=history')
         await page.goto('/?scenario=drop')
+        // 対局中は対局履歴を閉じているので、開いてから確かめる（リデザイン #99）
+        await page.getByRole('button', { name: '対局履歴を開く' }).click()
         await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
         await expectNoOverflow(page)
       })
@@ -131,13 +133,16 @@ test.describe('画面幅ごとの表示', () => {
 
 test.describe('盤の配置', () => {
   for (const width of [1440, 1920]) {
-    test(`幅 ${width} で盤の中心が画面の中心にある`, async ({ page }) => {
+    test(`幅 ${width} で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await startGame(page)
-      const offset = await page.locator('.board__grid').evaluate((el) => {
-        const rect = el.getBoundingClientRect()
-        return rect.left + rect.width / 2 - document.documentElement.clientWidth / 2
+      const offset = await page.evaluate(() => {
+        const game = document.querySelector('.app__game')!.getBoundingClientRect()
+        const records = document.querySelector('.app__records')!.getBoundingClientRect()
+        return (game.left + records.right) / 2 - document.documentElement.clientWidth / 2
       })
       expect(Math.abs(offset)).toBeLessThanOrEqual(2)
     })
@@ -146,11 +151,12 @@ test.describe('盤の配置', () => {
   /** 画面の上から順に並ぶはずの部品の位置 */
   async function boxes(page: Page) {
     const parts = [
-      page.locator('.app__side--gote .player-plate'),
+      page.locator('.player-band--gote .player-plate'),
       page.getByRole('region', { name: '後手の持ち駒' }),
       page.locator('.board'),
+      // 帯の中は、先手も「名前・時計」の下に「持ち駒」（1 列のとき。リデザイン #99）
+      page.locator('.player-band--sente .player-plate'),
       page.getByRole('region', { name: '先手の持ち駒' }),
-      page.locator('.app__side--sente .player-plate'),
       page.getByRole('region', { name: '棋譜' }),
       page.getByRole('region', { name: '対局履歴' })
     ]
@@ -169,17 +175,26 @@ test.describe('盤の配置', () => {
   })
 
   for (const width of [1100, 1280, 1440]) {
-    test(`幅 ${width} では 3 列が重ならずに並ぶ`, async ({ page }) => {
+    test(`幅 ${width} では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ`, async ({
+      page
+    }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       await startGame(page)
-      const [gotePlate, , board, , sentePlate, record, history] = await boxes(page)
-      for (const left of [gotePlate, history]) {
-        expect(left.x + left.width).toBeLessThanOrEqual(board.x)
+      const [gotePlate, goteHand, board, sentePlate, senteHand, record, history] = await boxes(page)
+      // 帯は盤の上と下
+      expect(gotePlate.y + gotePlate.height).toBeLessThanOrEqual(board.y)
+      expect(goteHand.y + goteHand.height).toBeLessThanOrEqual(board.y)
+      expect(senteHand.y).toBeGreaterThanOrEqual(board.y + board.height)
+      expect(sentePlate.y).toBeGreaterThanOrEqual(board.y + board.height)
+      // 記録の列は、対局の列の右
+      const gameRight = Math.max(
+        ...[gotePlate, goteHand, board, senteHand, sentePlate].map((b) => b.x + b.width)
+      )
+      for (const right of [record, history]) {
+        expect(right.x).toBeGreaterThanOrEqual(gameRight)
       }
-      for (const right of [sentePlate, record]) {
-        expect(right.x).toBeGreaterThanOrEqual(board.x + board.width)
-      }
+      expect(history.y).toBeGreaterThanOrEqual(record.y + record.height)
       await expectNoOverflow(page)
     })
   }
@@ -338,12 +353,49 @@ test.describe('アクセシビリティ', () => {
   for (const [title, path, button] of dialogs) {
     test(`${title}ダイアログは role=dialog で名前を持つ`, async ({ page }) => {
       await page.goto(path)
+      // 対局中は対局履歴を閉じているので、履歴の操作の前に開く（リデザイン #99）
+      if (path.includes('history'))
+        await page.getByRole('button', { name: '対局履歴を開く' }).click()
       if (button) await page.getByRole('button', { name: button, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await expect(dialog).toHaveCount(1)
       await expect(dialog).toHaveAttribute('aria-modal', 'true')
       await expect(dialog).toHaveAccessibleName(/\S/)
       expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    })
+  }
+})
+
+test.describe('最小の画面サイズ 1280×720（リデザイン #99、#102 の決定）', () => {
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 }
+  ]) {
+    test(`${viewport.width}×${viewport.height} では、対局中もページ全体が縦にも横にもスクロールしない`, async ({
+      page
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/')
+      await startGame(page)
+      await move(page, '７七', '７六')
+      const size = await page.evaluate(() => {
+        const root = document.documentElement
+        return {
+          x: Math.max(0, root.scrollWidth - root.clientWidth),
+          y: Math.max(0, root.scrollHeight - root.clientHeight)
+        }
+      })
+      expect(size).toEqual({ x: 0, y: 0 })
+      // 盤の全マスと、両者の帯・棋譜の欄が画面に収まる
+      for (const locator of [
+        page.locator('.board__grid'),
+        page.locator('.player-band--gote'),
+        page.locator('.player-band--sente'),
+        page.getByRole('region', { name: '棋譜' })
+      ]) {
+        const box = (await locator.boundingBox())!
+        expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+      }
     })
   }
 })
