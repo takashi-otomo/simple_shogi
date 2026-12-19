@@ -4,11 +4,11 @@
 // 手順: docs/codex-design-integration/procedure.md
 import { spawn, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildCodexArgs, summarizeExecLog, extractModels, diffHashes, checkRequest } from './lib.mjs'
+import { buildCodexArgs, summarizeExecLog, extractModels, diffHashes, checkRequest, planSnapshot } from './lib.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DEFAULT_MODEL = 'gpt-6.2-sol'
@@ -38,6 +38,22 @@ function penHashes() {
     out[`design/${f}`] = createHash('sha256').update(readFileSync(join(dir, f))).digest('hex')
   }
   return out
+}
+
+const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex')
+
+/** 本番の shogi.pen を直す前に、design/snapshots/ に複製を残す（記事の素材。直前と同じなら使い回す）。 */
+function takeSnapshot(id) {
+  const dir = join(ROOT, 'design/snapshots')
+  mkdirSync(dir, { recursive: true })
+  const existing = readdirSync(dir)
+    .filter((f) => /^shogi-\d{4}-\d{2}-\d{2}-.+-before\.pen$/.test(f))
+    .sort()
+    .map((f) => ({ path: `design/snapshots/${f}`, hash: sha256(join(dir, f)) }))
+  const currentHash = sha256(join(ROOT, 'design/shogi.pen'))
+  const plan = planSnapshot({ existing, currentHash, id, date: today() })
+  if (plan.action === 'copy') copyFileSync(join(ROOT, 'design/shogi.pen'), join(ROOT, plan.path))
+  return { ...plan, hash: currentHash }
 }
 
 function findSessionFile(threadId) {
@@ -94,6 +110,8 @@ async function main() {
   mkdirSync(LOG_DIR, { recursive: true })
   mkdirSync(dirname(resultPath), { recursive: true })
   const stem = join(LOG_DIR, `${today()}-${opt.id.toLowerCase()}`)
+  const snapshot = opt.mode === 'edit' && opt.allowProduction ? takeSnapshot(opt.id) : undefined
+  if (snapshot) console.log(`スナップショット: ${snapshot.path}（${snapshot.action === 'copy' ? '新しく作った' : '直前と同じなので使い回した'}）`)
   const before = penHashes()
   const started = Date.now()
   const code = await run('codex', args, `${stem}-exec.jsonl`, `${stem}-stderr.log`)
@@ -119,6 +137,7 @@ async function main() {
     `- thread_id: ${s.threadId ?? '不明'}`,
     `- ログ: ${stem.replace(ROOT + '/', '')}-exec.jsonl / -stderr.log`,
     `- 結果報告: docs/design-handoffs/${opt.id}-result.md（${existsSync(resultPath) ? 'あり' : 'なし'}）`,
+    `- 変更前のスナップショット: ${snapshot ? `${snapshot.path}（SHA-256 ${snapshot.hash}、${snapshot.action === 'copy' ? '新しく作った' : '直前と同じなので使い回した'}）` : 'なし（本番を直す依頼ではない）'}`,
     '',
     '## Pencil の呼び出し',
     '',

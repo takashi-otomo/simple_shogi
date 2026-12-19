@@ -43,6 +43,8 @@
 - 機能追加にともなうデザイン変更は、原則として Codex 経由で `design/shogi.pen` を直す（2026-12-19 決定）
 - 手順: `docs/codex-design-integration/procedure.md`、ルール: `docs/claude-codex-design-workflow.md`
 - 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ
+- リデザインの Issue は、原則として Codex から案をもらって作る（種別「案出し」の読み取りの依頼。手順書の 5）
+- 本番の shogi.pen を直す前の状態は `design/snapshots/` に .pen の複製で残してコミットする（道具の `--allow-production` が自動で作る）
 
 ## テスト戦略
 

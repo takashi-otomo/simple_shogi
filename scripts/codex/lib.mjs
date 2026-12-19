@@ -103,3 +103,15 @@ export function checkRequest(text, { id, mode, model, allowProduction = false })
   }
   return problems
 }
+
+/**
+ * 本番の .pen を直す前のスナップショットの決め方。
+ * existing は古い順（名前の日付順）。直前のスナップショットと中身が同じなら使い回し、違えば新しく作る。
+ */
+export function planSnapshot({ existing, currentHash, id, date }) {
+  const path = `design/snapshots/shogi-${date}-${id}-before.pen`
+  const last = existing.at(-1)
+  if (last && last.hash === currentHash) return { action: 'reuse', path: last.path }
+  if (existing.some((e) => e.path === path)) throw new Error(`スナップショットがもうある（上書きしない）: ${path}`)
+  return { action: 'copy', path }
+}

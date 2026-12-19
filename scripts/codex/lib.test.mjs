@@ -8,6 +8,7 @@ import {
   extractModels,
   diffHashes,
   checkRequest,
+  planSnapshot,
 } from './lib.mjs'
 
 const line = (o) => JSON.stringify(o)
@@ -136,4 +137,29 @@ test('依頼書の必須項目と、編集の依頼の対象を確かめる', ()
     checkRequest(prod, { id: 'CX-9', mode: 'edit', model: 'gpt-6.2-sol', allowProduction: true }),
     [],
   )
+})
+
+test('本番を直す前のスナップショット: 直前と中身が同じなら作らずに使い回す', () => {
+  const existing = [
+    { path: 'design/snapshots/shogi-2026-12-19-CX-006-before.pen', hash: 'aaa' },
+    { path: 'design/snapshots/shogi-2026-12-20-CX-007-before.pen', hash: 'bbb' },
+  ]
+  assert.deepEqual(planSnapshot({ existing, currentHash: 'bbb', id: 'CX-008', date: '2026-12-21' }), {
+    action: 'reuse',
+    path: 'design/snapshots/shogi-2026-12-20-CX-007-before.pen',
+  })
+  // 古いものと同じでも、直前と違えば新しく作る（戻した変更も記録に残す）
+  assert.deepEqual(planSnapshot({ existing, currentHash: 'aaa', id: 'CX-008', date: '2026-12-21' }), {
+    action: 'copy',
+    path: 'design/snapshots/shogi-2026-12-21-CX-008-before.pen',
+  })
+  assert.deepEqual(planSnapshot({ existing: [], currentHash: 'ccc', id: 'CX-006', date: '2026-12-19' }), {
+    action: 'copy',
+    path: 'design/snapshots/shogi-2026-12-19-CX-006-before.pen',
+  })
+})
+
+test('スナップショットの名前がもうあれば上書きせずに止める', () => {
+  const existing = [{ path: 'design/snapshots/shogi-2026-12-19-CX-006-before.pen', hash: 'aaa' }]
+  assert.throws(() => planSnapshot({ existing, currentHash: 'zzz', id: 'CX-006', date: '2026-12-19' }), /上書き/)
 })
