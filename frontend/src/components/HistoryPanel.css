@@ -1,7 +1,29 @@
 .history-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+}
+
+/*
+ * 右の列の中では、統計と下段は固定し、記録の一覧だけを欄の中でスクロールする（リデザイン #100）。
+ * 欄の本文（.record-panel__body）の高さいっぱいに広げる
+ */
+.app__records .record-panel__body:has(> .history-panel) {
+  display: flex;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.app__records .history-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.app__records .history-panel__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .history-panel__empty {
@@ -28,33 +50,69 @@
 }
 
 .history-panel__clear {
-  align-self: center;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
+/* 右の列（幅 286）では、下段を 1 行に収めるため、ボタンの左右の余白を詰める */
+.app__records .history-panel__clear {
+  padding-inline: 4px;
+}
+
+.app__records .history-panel__footer {
+  gap: 4px;
+}
+
+.app__records .history-panel__pager {
+  gap: 4px;
+}
+
+.app__records .history-panel__page-button {
+  padding: 2px 4px;
+}
+
+/* 統計: 見出し付きの 3 つのまとまりを横に並べ、各項目はラベルと値を 1 行にする（デザイン 08） */
 .history-panel__stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+
+.history-panel__stat-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.history-panel__stat-title {
+  margin-bottom: 1px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .history-panel__stat {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 6px 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
 }
 
 .history-panel__stat-value {
-  font-size: 16px;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .history-panel__stat-label {
-  font-size: 11px;
-  color: var(--ink-3);
+  font-size: 10.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .history-panel__list {
@@ -65,7 +123,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 4px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -91,13 +149,23 @@
 }
 
 .history-panel__result {
+  display: block;
+  overflow: hidden;
   font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.history-panel__actions {
+  display: flex;
+  gap: 4px;
 }
 
 .history-panel__meta {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 12px;
+  overflow: hidden;
+  column-gap: 8px;
+  white-space: nowrap;
   font-size: 12px;
   color: var(--ink-3);
 }
@@ -116,12 +184,12 @@
 }
 
 .history-panel__delete {
-  width: 28px;
-  height: 28px;
-  background: none;
-  border: none;
+  padding: 4px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r-control);
-  color: var(--ink-3);
+  font-size: 12px;
+  color: var(--shu);
 }
 
 .history-panel__delete:hover {
@@ -129,17 +197,25 @@
   color: var(--shu);
 }
 
+.history-panel__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .history-panel__pager {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 6px;
   font-size: 12px;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 
 .history-panel__page-button {
-  padding: 4px 12px;
+  padding: 2px 8px;
+  white-space: nowrap;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-control);

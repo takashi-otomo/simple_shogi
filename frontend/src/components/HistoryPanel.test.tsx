@@ -111,6 +111,24 @@ describe('HistoryPanel: 見出しと統計', () => {
     expect(labels.map((el) => el.textContent)).toEqual(STAT_LABELS)
   })
 
+  it('統計は「勝敗」「終局の理由」「平均」の見出し付きの 3 つのまとまりに分ける（リデザイン #100）', () => {
+    renderPanel(statsRecords())
+
+    const groups = screen.getAllByRole('group')
+    expect(groups.map((group) => group.getAttribute('aria-labelledby') && group)).toHaveLength(3)
+    expect(groups.map((group) => within(group).getByRole('heading').textContent)).toEqual([
+      '勝敗',
+      '終局の理由',
+      '平均'
+    ])
+    expect(groups[0]).toHaveAccessibleName('勝敗')
+    const labelsOf = (group: HTMLElement) =>
+      Array.from(group.querySelectorAll('.history-panel__stat-label')).map((el) => el.textContent)
+    expect(labelsOf(groups[0])).toEqual(['先手の勝率', '後手の勝率', '引き分け'])
+    expect(labelsOf(groups[1])).toEqual(['詰み', '投了', '連続王手', '時間切れ'])
+    expect(labelsOf(groups[2])).toEqual(['平均手数', '平均対局時間'])
+  })
+
   it('引き分けと連続王手の局数を表示する', () => {
     renderPanel([
       makeRecord(0, { winner: null, endReason: 'repetition' }),
@@ -206,6 +224,20 @@ describe('HistoryPanel: 一覧と削除', () => {
     const lost = rowOf('12月10日 21:47 の対局を削除')
     expect(within(lost).getByText('後手の勝ち（連続王手の千日手）')).toBeInTheDocument()
     expect(lost.querySelector('.history-panel__mark')).toHaveAttribute('data-winner', 'gote')
+  })
+
+  it('削除の操作は「×」ではなく「削除」の文字で示す（リデザイン #100）', () => {
+    renderPanel([makeRecord(0)])
+
+    const button = screen.getByRole('button', { name: /の対局を削除$/ })
+    expect(button).toHaveTextContent(/^削除$/)
+  })
+
+  it('結果の文が欄に収まらず切れても読めるよう、全文を title に持つ', () => {
+    renderPanel([makeRecord(0, { winner: 'gote', endReason: 'perpetualCheck' })])
+
+    const result = document.querySelector('.history-panel__result') as HTMLElement
+    expect(result.title).toBe(result.textContent)
   })
 
   it('records の順に並べる', () => {
