@@ -25,7 +25,9 @@
 ```bash
 node scripts/codex/run-design-request.mjs CX-NNN --mode read   # 読み取りだけ
 node scripts/codex/run-design-request.mjs CX-NNN --mode edit   # 編集・保存（検証用の複製など）
-node scripts/codex/run-design-request.mjs CX-NNN --mode edit --allow-production   # 本番の shogi.pen を直すとき
+node scripts/codex/run-design-request.mjs CX-NNN --mode edit --allow-production --snapshot-only   # 本番を直す前に、スナップショットだけ作る
+git add design/snapshots/<作られたファイル> docs/design-requests/CX-NNN.md && git commit   # スナップショットと依頼書をコミット
+node scripts/codex/run-design-request.mjs CX-NNN --mode edit --allow-production   # 本番の shogi.pen を直す
 node scripts/codex/run-design-request.mjs CX-NNN --mode edit --dry-run   # コマンドを表示するだけ
 ```
 
@@ -36,7 +38,7 @@ node scripts/codex/run-design-request.mjs CX-NNN --mode edit --dry-run   # コ�
 - 全権限やサンドボックスを外すオプション（`--dangerously-bypass-approvals-and-sandbox` など）は付けない。
 - 実行の前後で `design/*.pen` の SHA-256 を比べる。
 - ログ（`records/logs/<日付>-cx-nnn-exec.jsonl`・`-stderr.log`）と要約（`-summary.md`）を書く。要約には、Pencil の呼び出し（ツール・状態・URI）、使用量、**実際に使われたモデル ID**（`~/.codex/sessions` のセッションの記録から、`thread_id` で特定してモデルの項目だけ取り出す）、.pen の変化が入る。
-- `--allow-production` のときは、実行の直前に本番の shogi.pen を `design/snapshots/shogi-<日付>-<依頼ID>-before.pen` に複製する（変更前のスナップショット。記事の素材）。直前のスナップショットと中身が同じなら作らずに使い回す。同じ名前があれば上書きせずに止める。スナップショットはコミットする。
+- `--allow-production` のときは、実行の直前に本番の shogi.pen を `design/snapshots/shogi-<日付>-<依頼ID>-before.pen` に複製する（変更前のスナップショット。記事の素材）。直前のスナップショットと中身が同じなら作らずに使い回す。同じ名前があれば上書きせずに止める。スナップショットが未コミットなら、Codex を呼ばずに止める（終了コード 2）。決まりは「コミットしてから本番を直す」で、Codex は git を操作しないため、未コミットのまま呼ぶと Codex が編集前に止まる（CX-007 の 1 回目、[結果](../design-handoffs/CX-007-run1-result.md)）。そこで、`--snapshot-only` で作ってコミットしてから実行する。
 - 終了コード: 0 成功、2 依頼書や引数の問題、3 本番の shogi.pen が許可なく変わった、それ以外は Codex の失敗。
 
 道具のテスト: `node --test scripts/codex/lib.test.mjs`

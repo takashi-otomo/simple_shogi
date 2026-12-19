@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Codex にデザイン依頼を 1 件渡し、ログと要約を残す。
-// 使い方: node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit [--model <ID>] [--allow-production] [--dry-run]
+// 使い方: node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit [--model <ID>] [--allow-production [--snapshot-only]] [--dry-run]
 // 手順: docs/codex-design-integration/procedure.md
 import { spawn, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -8,25 +8,27 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSy
 import { homedir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildCodexArgs, summarizeExecLog, extractModels, diffHashes, checkRequest, planSnapshot } from './lib.mjs'
+import { buildCodexArgs, summarizeExecLog, extractModels, diffHashes, checkRequest, planSnapshot, snapshotStep } from './lib.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DEFAULT_MODEL = 'gpt-6.2-sol'
 const LOG_DIR = join(ROOT, 'docs/codex-design-integration/records/logs')
 
 function parseArgs(argv) {
-  const o = { id: undefined, mode: undefined, model: DEFAULT_MODEL, allowProduction: false, dryRun: false }
+  const o = { id: undefined, mode: undefined, model: DEFAULT_MODEL, allowProduction: false, snapshotOnly: false, dryRun: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--mode') o.mode = argv[++i]
     else if (a === '--model') o.model = argv[++i]
     else if (a === '--allow-production') o.allowProduction = true
     else if (a === '--dry-run') o.dryRun = true
+    else if (a === '--snapshot-only') o.snapshotOnly = true
     else if (!o.id) o.id = a
     else throw new Error(`知らない引数: ${a}`)
   }
   if (!o.id || !/^[A-Z]+-\d+(-r\d+)?$/.test(o.id)) throw new Error('依頼ID（例: CX-003、修正は CX-003-r2）を渡す')
   if (!o.mode) throw new Error('--mode read か --mode edit を渡す')
+  if (o.snapshotOnly && !(o.mode === 'edit' && o.allowProduction)) throw new Error('--snapshot-only は --mode edit --allow-production と一緒に使う')
   return o
 }
 
@@ -54,6 +56,16 @@ function takeSnapshot(id) {
   const plan = planSnapshot({ existing, currentHash, id, date: today() })
   if (plan.action === 'copy') copyFileSync(join(ROOT, 'design/shogi.pen'), join(ROOT, plan.path))
   return { ...plan, hash: currentHash }
+}
+
+/** ファイルがコミット済みで、作業ツリーとの差もないか（git は読むだけ） */
+function isCommitted(path) {
+  try {
+    execFileSync('git', ['ls-files', '--error-unmatch', path], { cwd: ROOT, stdio: 'ignore' })
+    return execFileSync('git', ['status', '--porcelain', '--', path], { cwd: ROOT, encoding: 'utf8' }).trim() === ''
+  } catch {
+    return false
+  }
 }
 
 function findSessionFile(threadId) {
@@ -111,7 +123,16 @@ async function main() {
   mkdirSync(dirname(resultPath), { recursive: true })
   const stem = join(LOG_DIR, `${today()}-${opt.id.toLowerCase()}`)
   const snapshot = opt.mode === 'edit' && opt.allowProduction ? takeSnapshot(opt.id) : undefined
-  if (snapshot) console.log(`スナップショット: ${snapshot.path}（${snapshot.action === 'copy' ? '新しく作った' : '直前と同じなので使い回した'}）`)
+  if (snapshot) {
+    console.log(`スナップショット: ${snapshot.path}（${snapshot.action === 'copy' ? '新しく作った' : '直前と同じなので使い回した'}）`)
+    const step = snapshotStep({ snapshotOnly: opt.snapshotOnly, path: snapshot.path, committed: isCommitted(snapshot.path) })
+    if (step.action === 'stop') return console.log(step.message)
+    if (step.action === 'refuse') {
+      console.error(step.message)
+      process.exitCode = 2
+      return
+    }
+  }
   const before = penHashes()
   const started = Date.now()
   const code = await run('codex', args, `${stem}-exec.jsonl`, `${stem}-stderr.log`)
