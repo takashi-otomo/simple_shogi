@@ -12,7 +12,7 @@ Claude が `codex exec` で Codex を呼び、Codex が Pencil の**検証用の
 
 | 段階 | Issue | 内容 | 完成基準 | 状態 |
 | --- | --- | --- | --- | --- |
-| A 前提と起動 | #86 | Codex CLI・認証・Pencil の接続先を確かめ、Claude 側と揃える。`codex exec` で廉価モデルを明示して起動し、ルールと依頼書を読ませる | 起動ログ・使用モデル・所要時間・費用（取れれば）が記録にある。Pencil の接続先が Claude と同じアプリを向いている | 進行中 |
+| A 前提と起動 | #86 | Codex CLI・認証・Pencil の接続先を確かめ、Claude 側と揃える。`codex exec` で廉価モデルを明示して起動し、ルールと依頼書を読ませる | 起動ログ・使用モデル・所要時間・費用（取れれば）が記録にある。Pencil の接続先が Claude と同じアプリを向いている | 完了（2026-12-19） |
 | B 読取・観察・報告 | #87 | Codex が shogi.pen を URI で認識し、画面の構造と画像を取り、結果を `docs/design-handoffs/` に書く。編集はしない | Codex の報告に、照合した URI・フレーム名・構造が書かれ、Claude 側の読み取りと一致する | 未着手 |
 | C 編集・保存 | #88 | 検証用の複製ファイルで小さな変更を 1 つ行い、保存し、Claude が再取得して確かめる | 変更が保存され、Claude 側の Pencil で同じ変更が見える。本番の shogi.pen は変わっていない | 未着手 |
 | D 運用の型 | #89 | 依頼書テンプレート・呼び出しの手順（モデルの選び方・出力先・失敗時の扱い）・同時編集の排他を、繰り返せる形にする | テンプレートと手順書があり、それに沿って依頼をもう 1 回通せた。CLAUDE.md かスキルから参照できる | 未着手 |
@@ -32,3 +32,4 @@ Claude が `codex exec` で Codex を呼び、Codex が Pencil の**検証用の
 | 日付 | 段階 | 記録 | 要点 |
 | --- | --- | --- | --- |
 | 2026-12-19 | A | [records/2026-12-19-a-environment.md](records/2026-12-19-a-environment.md) | Codex の Pencil 接続は VS Code 版、Claude はデスクトップ版を向いていて、食い違っていた |
+| 2026-12-19 | A | [records/2026-12-19-a-launch.md](records/2026-12-19-a-launch.md) | 接続先を Pen.app デスクトップ版に揃え、CX-000 で起動。PATH の古い CLI（0.154.0）ではモデルが使えず、ChatGPT アプリの Codex（0.179.0）と `gpt-6.2-sol` で成功。Codex と Claude の文書一覧が一致した |
