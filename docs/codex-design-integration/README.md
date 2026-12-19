@@ -14,7 +14,7 @@ Claude が `codex exec` で Codex を呼び、Codex が Pencil の**検証用の
 | --- | --- | --- | --- | --- |
 | A 前提と起動 | #86 | Codex CLI・認証・Pencil の接続先を確かめ、Claude 側と揃える。`codex exec` で廉価モデルを明示して起動し、ルールと依頼書を読ませる | 起動ログ・使用モデル・所要時間・費用（取れれば）が記録にある。Pencil の接続先が Claude と同じアプリを向いている | 完了（2026-12-19） |
 | B 読取・観察・報告 | #87 | Codex が shogi.pen を URI で認識し、画面の構造と画像を取り、結果を `docs/design-handoffs/` に書く。編集はしない | Codex の報告に、照合した URI・フレーム名・構造が書かれ、Claude 側の読み取りと一致する | 完了（2026-12-19） |
-| C 編集・保存 | #88 | 検証用の複製ファイルで小さな変更を 1 つ行い、保存し、Claude が再取得して確かめる | 変更が保存され、Claude 側の Pencil で同じ変更が見える。本番の shogi.pen は変わっていない | 未着手 |
+| C 編集・保存 | #88 | 検証用の複製ファイルで小さな変更を 1 つ行い、保存し、Claude が再取得して確かめる | 変更が保存され、Claude 側の Pencil で同じ変更が見える。本番の shogi.pen は変わっていない | 完了（2026-12-19） |
 | D 運用の型 | #89 | 依頼書テンプレート・呼び出しの手順（モデルの選び方・出力先・失敗時の扱い）・同時編集の排他を、繰り返せる形にする | テンプレートと手順書があり、それに沿って依頼をもう 1 回通せた。CLAUDE.md かスキルから参照できる | 未着手 |
 
 全体の Issue は #90。各段階が終わるたびに、この表の「状態」と、下の「記録」を更新します。
@@ -35,3 +35,4 @@ Claude が `codex exec` で Codex を呼び、Codex が Pencil の**検証用の
 | 2026-12-19 | A | [records/2026-12-19-a-launch.md](records/2026-12-19-a-launch.md) | 接続先を Pen.app デスクトップ版に揃え、CX-000 で起動。PATH の古い CLI（0.154.0）ではモデルが使えず、ChatGPT アプリの Codex（0.179.0）と `gpt-6.2-sol` で成功。Codex と Claude の文書一覧が一致した |
 | 2026-12-19 | B | [records/2026-12-19-b-read-blocked.md](records/2026-12-19-b-read-blocked.md) | npm の CLI を 0.179.0 に上げた。CX-001 は `execute` が「exec モードでは承認できない」で取り消され blocked（文書の照合までは成功） |
 | 2026-12-19 | B | [records/2026-12-19-b-read-done.md](records/2026-12-19-b-read-done.md) | その実行だけ `execute` を承認なしにして（`-c`）再実行。32 要素・見出し・`ga14j` の構造が Claude 側と全一致。モデル ID はセッションの記録で `gpt-6.2-sol` と確認 |
+| 2026-12-19 | C | [records/2026-12-19-c-edit-save.md](records/2026-12-19-c-edit-save.md) | 複製 `codex-trial.pen` で、その実行だけ `execute`・`save` を承認なしにして CX-002 を実行。見出しの文言の変更が保存され、Claude 側で確認。本番の shogi.pen はファイルも Pen.app の中の状態も変わらず |
