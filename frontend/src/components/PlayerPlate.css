@@ -29,6 +29,42 @@
 }
 
 .player-plate__name {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.player-plate__mark {
+  flex: none;
+}
+
+/* 長い名前は省略記号で切る */
+.player-plate__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-plate__main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.player-plate__sub {
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 手番で残りが 10 秒以下 */
+.player-plate[data-low-time='true'] {
+  border-color: var(--shu);
+}
+
+.player-plate[data-low-time='true'] .player-plate__total {
+  color: var(--shu);
   font-weight: 700;
 }
 

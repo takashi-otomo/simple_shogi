@@ -119,12 +119,50 @@ describe('引き分けと連続王手の千日手の記録', () => {
     expect(load(record('a', { winner: 'sente', endReason: 'repetition' }))).toEqual([])
   })
 
-  it.each(['checkmate', 'resign', 'perpetualCheck'] as const)(
+  it.each(['checkmate', 'resign', 'perpetualCheck', 'timeout'] as const)(
     '勝者がないのに %s の記録は捨てる',
     (endReason) => {
       expect(load(record('a', { winner: null, endReason }))).toEqual([])
     }
   )
+})
+
+describe('時間切れ・対局者名・持ち時間の記録', () => {
+  const load = (value: unknown) => {
+    const storage = memoryStorage()
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([value]))
+    return loadHistory(storage)
+  }
+
+  it('時間切れ（勝者あり）を読み込む', () => {
+    const r = record('a', { winner: 'sente', endReason: 'timeout' })
+    expect(load(r)).toEqual([r])
+  })
+
+  it('players と timeControl があれば読み込む。無くてもよい', () => {
+    const r = record('a', {
+      players: { sente: 'あ', gote: 'い' },
+      timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+    })
+    expect(load(r)).toEqual([r])
+    expect(load(record('b'))).toEqual([record('b')])
+  })
+
+  it.each([
+    { players: { sente: 'あ' } },
+    { players: 'x' },
+    { timeControl: { mainSeconds: -1, byoyomiSeconds: 0 } },
+    { timeControl: { mainSeconds: 60 } },
+    { timeControl: { mainSeconds: '60', byoyomiSeconds: 0 } }
+  ])('型の合わない設定の記録は捨てる %j', (bad) => {
+    expect(load({ ...record('a'), ...bad })).toEqual([])
+  })
+
+  it('calculateStats は時間切れを数え、結果は「時間切れ」と表示する', () => {
+    const r = record('a', { winner: 'gote', endReason: 'timeout' })
+    expect(calculateStats([r]).timeouts).toBe(1)
+    expect(resultLabel(r)).toBe('後手の勝ち（時間切れ）')
+  })
 })
 
 describe('旧 Vue 版の履歴の引き継ぎ', () => {
@@ -329,6 +367,7 @@ describe('calculateStats', () => {
       checkmates: 0,
       resigns: 0,
       perpetualChecks: 0,
+      timeouts: 0,
       averageMoves: 0,
       averageSeconds: 0
     })
@@ -350,6 +389,7 @@ describe('calculateStats', () => {
       checkmates: 1,
       resigns: 2,
       perpetualChecks: 0,
+      timeouts: 0,
       averageMoves: 11, // 10.67
       averageSeconds: 101 // 100.67
     })

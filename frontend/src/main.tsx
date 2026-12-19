@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { HISTORY_STORAGE_KEY } from './domain/history'
+import { saveSettings } from './domain/settings'
 import type { GameState } from './domain/types'
 import { readScenario } from './guide/scenarioFromUrl'
 import { buildScenario } from './guide/scenarios'
@@ -12,11 +13,13 @@ function scenarioGame(): GameState | undefined {
   const enabled = import.meta.env.DEV || import.meta.env.VITE_GUIDE_SCENARIOS === 'true'
   const name = readScenario(window.location.search, enabled)
   if (name === null) return undefined
-  const { game, history } = buildScenario(name)
+  const { game, history, settings } = buildScenario(name)
   // 履歴を持たないシナリオでは、手元の記録を消さないように書き込まない
   if (history.length > 0) {
     window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
   }
+  // 設定を持つシナリオだけ、対局の設定を書き込む（App が読み込む前に）
+  if (settings) saveSettings(settings)
   return game
 }
 

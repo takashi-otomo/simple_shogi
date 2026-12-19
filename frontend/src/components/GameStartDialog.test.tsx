@@ -1,13 +1,21 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import type { GameSettings } from '../domain/types'
 import { GameStartDialog } from './GameStartDialog'
 
-function renderDialog(open = true) {
+const SETTINGS: GameSettings = {
+  players: { sente: '', gote: '' },
+  timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
+}
+
+function renderDialog(open = true, settings: GameSettings = SETTINGS) {
   const onStart = vi.fn()
   const onCancel = vi.fn()
-  render(<GameStartDialog open={open} onStart={onStart} onCancel={onCancel} />)
-  return { onStart, onCancel }
+  const view = render(
+    <GameStartDialog open={open} settings={settings} onStart={onStart} onCancel={onCancel} />
+  )
+  return { onStart, onCancel, view }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -49,6 +57,7 @@ describe('GameStartDialog', () => {
     const { onStart, onCancel } = renderDialog()
     await user.click(button('対局を始める'))
     expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onStart).toHaveBeenCalledWith(SETTINGS)
     expect(onCancel).not.toHaveBeenCalled()
   })
 
@@ -92,5 +101,86 @@ describe('GameStartDialog', () => {
     await user.keyboard('{Escape}')
     expect(onCancel).toHaveBeenCalledTimes(1)
     expect(onStart).not.toHaveBeenCalled()
+  })
+
+  describe('設定の入力', () => {
+    it('名前・持ち時間・秒読みの欄を、props の設定で初期表示する', () => {
+      renderDialog(true, {
+        players: { sente: '山田', gote: '佐藤' },
+        timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+      })
+      expect(screen.getByLabelText('先手の名前')).toHaveValue('山田')
+      expect(screen.getByLabelText('後手の名前')).toHaveValue('佐藤')
+      expect(screen.getByLabelText('持ち時間')).toHaveValue('600')
+      expect(screen.getByLabelText('秒読み')).toHaveValue('30')
+    })
+
+    it('名前の欄の placeholder は「先手」「後手」', () => {
+      renderDialog()
+      expect(screen.getByLabelText('先手の名前')).toHaveAttribute('placeholder', '先手')
+      expect(screen.getByLabelText('後手の名前')).toHaveAttribute('placeholder', '後手')
+    })
+
+    it('入力した設定を onStart に渡す（名前は前後の空白を除く）', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.type(screen.getByLabelText('先手の名前'), ' 山田 ')
+      await user.type(screen.getByLabelText('後手の名前'), '佐藤')
+      await user.selectOptions(screen.getByLabelText('持ち時間'), '10分')
+      await user.selectOptions(screen.getByLabelText('秒読み'), '30秒')
+      await user.click(button('対局を始める'))
+      expect(onStart).toHaveBeenCalledWith({
+        players: { sente: '山田', gote: '佐藤' },
+        timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+      })
+    })
+
+    it('名前の入力中の Enter でも開始する', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.type(screen.getByLabelText('先手の名前'), '山田{Enter}')
+      expect(onStart).toHaveBeenCalledTimes(1)
+      expect(onStart.mock.calls[0][0].players.sente).toBe('山田')
+    })
+
+    it('select 上の Enter では開始しない', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      screen.getByLabelText('持ち時間').focus()
+      await user.keyboard('{Enter}')
+      expect(onStart).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      [0, 0, '持ち時間はなく、使った時間を記録します'],
+      [600, 0, '持ち時間 10分。使い切ると負けです（切れ負け）'],
+      [600, 30, '持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）'],
+      [0, 30, '持ち時間なし。1 手 30 秒以内に指します（秒読み）']
+    ])('持ち時間 %i 秒・秒読み %i 秒の説明', (mainSeconds, byoyomiSeconds, text) => {
+      renderDialog(true, { ...SETTINGS, timeControl: { mainSeconds, byoyomiSeconds } })
+      expect(screen.getByRole('dialog')).toHaveTextContent(text)
+    })
+
+    it('選び直すと「時間」の説明が変わる', async () => {
+      const user = userEvent.setup()
+      renderDialog()
+      await user.selectOptions(screen.getByLabelText('持ち時間'), '5分')
+      expect(screen.getByRole('dialog')).toHaveTextContent(
+        '持ち時間 5分。使い切ると負けです（切れ負け）'
+      )
+    })
+
+    it('開き直すと props の設定から始める', async () => {
+      const user = userEvent.setup()
+      const { view } = renderDialog()
+      await user.type(screen.getByLabelText('先手の名前'), '山田')
+      view.rerender(
+        <GameStartDialog open={false} settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
+      )
+      view.rerender(
+        <GameStartDialog open settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
+      )
+      expect(screen.getByLabelText('先手の名前')).toHaveValue('')
+    })
   })
 })

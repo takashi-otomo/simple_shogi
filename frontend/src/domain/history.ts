@@ -12,7 +12,24 @@ function isResult(winner: unknown, endReason: unknown): boolean {
   if (endReason === 'repetition') return winner === null
   return (
     (winner === 'sente' || winner === 'gote') &&
-    (endReason === 'checkmate' || endReason === 'resign' || endReason === 'perpetualCheck')
+    (endReason === 'checkmate' ||
+      endReason === 'resign' ||
+      endReason === 'perpetualCheck' ||
+      endReason === 'timeout')
+  )
+}
+
+function isPlayerNames(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const p = value as Record<string, unknown>
+  return typeof p.sente === 'string' && typeof p.gote === 'string'
+}
+
+function isTimeControl(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const t = value as Record<string, unknown>
+  return [t.mainSeconds, t.byoyomiSeconds].every(
+    (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
   )
 }
 
@@ -27,7 +44,9 @@ function isGameRecord(value: unknown): value is GameRecord {
       Number.isFinite(v)
     ) &&
     (r.moves === undefined ||
-      (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string')))
+      (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string'))) &&
+    (r.players === undefined || isPlayerNames(r.players)) &&
+    (r.timeControl === undefined || isTimeControl(r.timeControl))
   )
 }
 
@@ -115,6 +134,7 @@ export function calculateStats(records: GameRecord[]): HistoryStats {
     checkmates: countBy('checkmate'),
     resigns: countBy('resign'),
     perpetualChecks: countBy('perpetualCheck'),
+    timeouts: countBy('timeout'),
     averageMoves: perGame(records.reduce((sum, r) => sum + r.totalMoves, 0)),
     averageSeconds: perGame(records.reduce((sum, r) => sum + r.elapsedSeconds, 0))
   }
@@ -135,7 +155,8 @@ const REASON_LABELS: Record<EndReason, string> = {
   checkmate: '詰み',
   resign: '投了',
   repetition: '千日手',
-  perpetualCheck: '連続王手の千日手'
+  perpetualCheck: '連続王手の千日手',
+  timeout: '時間切れ'
 }
 
 /** 対局結果を「勝敗」と「終局理由」の文言に分ける */

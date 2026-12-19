@@ -1,6 +1,6 @@
 import { formatClock, formatDuration } from '../domain/format'
 import { kingChar, opponent, playerName } from '../domain/pieces'
-import type { EndReason, Player } from '../domain/types'
+import type { EndReason, Player, PlayerNames } from '../domain/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import './GameResultDialog.css'
@@ -14,14 +14,27 @@ export interface GameResultDialogProps {
   elapsedSeconds: number
   senteSeconds: number
   goteSeconds: number
+  /** 対局者名。名前のある側は「先手（山田）」と表示する */
+  players?: PlayerNames
   onViewBoard: () => void
   onNewGame: () => void
 }
 
+/** 「先手」、名前があれば「先手（山田）」 */
+function labelWith(players: PlayerNames | undefined, player: Player): string {
+  const name = players?.[player].trim()
+  return name ? `${playerName(player)}（${name}）` : playerName(player)
+}
+
 /** 終局の理由を説明する文 */
-function causeText(winner: Player | null, endReason: EndReason): string {
+function causeText(
+  winner: Player | null,
+  endReason: EndReason,
+  label: (player: Player) => string
+): string {
   if (winner === null) return '同じ局面が4回現れたため、千日手で引き分けになりました。'
-  const loser = playerName(opponent(winner))
+  const loser = label(opponent(winner))
+  if (endReason === 'timeout') return `${loser}の持ち時間が切れました。`
   if (endReason === 'resign') return `${loser}が投了しました。`
   if (endReason === 'perpetualCheck') {
     return `${loser}が連続王手の千日手を指したため、反則負けになりました。`
@@ -37,11 +50,13 @@ export function GameResultDialog({
   elapsedSeconds,
   senteSeconds,
   goteSeconds,
+  players,
   onViewBoard,
   onNewGame
 }: GameResultDialogProps) {
-  const title = winner === null ? '引き分け' : `${playerName(winner)}の勝ち`
-  const cause = causeText(winner, endReason)
+  const label = (player: Player) => labelWith(players, player)
+  const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
+  const cause = causeText(winner, endReason, label)
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],

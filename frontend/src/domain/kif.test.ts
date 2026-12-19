@@ -79,6 +79,12 @@ describe('toKif', () => {
       const kif = toKif({ moves: base, result: { winner: 'gote', endReason: 'checkmate' } })
       expect(tail(kif, 2)).toEqual(['   3 詰み', 'まで2手で後手の勝ち'])
     })
+    it('時間切れ: 手番の側の切れ負け', () => {
+      const kif = toKif({ moves: [], result: { winner: 'gote', endReason: 'timeout' } })
+      expect(kif).toContain('   1 切れ負け')
+      expect(kif).toContain('まで0手で後手の勝ち')
+    })
+
     it('千日手', () => {
       const kif = toKif({ moves: base, result: { winner: null, endReason: 'repetition' } })
       expect(tail(kif, 2)).toEqual(['   3 千日手', 'まで2手で千日手'])

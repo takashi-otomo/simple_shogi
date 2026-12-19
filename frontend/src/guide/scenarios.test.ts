@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pieceAt } from '../domain/board'
-import { buildScenario, parseTacticScenario, SCENARIOS, tacticGame } from './scenarios'
+import {
+  buildScenario,
+  parseTacticScenario,
+  SCENARIOS,
+  tacticGame,
+  TIMED_SETTINGS
+} from './scenarios'
 import { TACTIC_MOVES } from './tactics/sequences'
 
 const game = (name: keyof typeof SCENARIOS) => SCENARIOS[name]().game
@@ -141,5 +147,22 @@ describe('戦法の局面（tactic:<id>:<ply>）', () => {
     ]) {
       expect(parseTacticScenario(name)).toBeNull()
     }
+  })
+})
+
+describe('設定を持つシナリオ', () => {
+  it('start-settings は対局前で、名前・持ち時間・秒読みのある設定を持つ', () => {
+    const { game, settings } = SCENARIOS['start-settings']()
+    expect(game.status).toBe('idle')
+    expect(settings).toEqual(TIMED_SETTINGS)
+  })
+
+  it('timed は対局中で、同じ設定を持つ。ほかのシナリオは設定を持たない', () => {
+    expect(SCENARIOS.timed().game.status).toBe('playing')
+    expect(SCENARIOS.timed().settings?.timeControl).toEqual({
+      mainSeconds: 600,
+      byoyomiSeconds: 30
+    })
+    expect(SCENARIOS.playing().settings).toBeUndefined()
   })
 })

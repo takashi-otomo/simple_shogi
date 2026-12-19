@@ -1,7 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { ClockState, GameStatus, Player } from '../domain/types'
+import { clockLimit, isUnlimited } from '../domain/timeControl'
+import type { ClockState, GameStatus, Player, TimeControl } from '../domain/types'
 
-const ZERO: ClockState = { elapsed: 0, sente: 0, gote: 0, currentThink: 0 }
+const ZERO: ClockState = {
+  elapsed: 0,
+  sente: 0,
+  gote: 0,
+  currentThink: 0,
+  limits: null,
+  timedOut: null
+}
 
 const toSeconds = (ms: number): number => Math.floor(ms / 1000)
 
@@ -18,17 +26,43 @@ function createClockStore() {
   let startedAt = 0
   let turnStartedAt = 0
   let usedMs: Record<Player, number> = { sente: 0, gote: 0 }
+  let timeControl: TimeControl | null = null
   let snapshot = ZERO
   const listeners = new Set<() => void>()
 
-  const read = (now: number): ClockState => ({
-    elapsed: toSeconds(now - startedAt),
-    sente: toSeconds(usedMs.sente),
-    gote: toSeconds(usedMs.gote),
-    currentThink: status === 'playing' ? toSeconds(now - turnStartedAt) : 0
-  })
+  const read = (now: number): ClockState => {
+    const think = status === 'playing' ? now - turnStartedAt : 0
+    const base = {
+      elapsed: toSeconds(now - startedAt),
+      sente: toSeconds(usedMs.sente),
+      gote: toSeconds(usedMs.gote),
+      currentThink: toSeconds(think)
+    }
+    if (timeControl === null) return { ...base, limits: null, timedOut: null }
+
+    const limitOf = (player: Player) =>
+      clockLimit(timeControl!, usedMs[player], player === turn ? think : 0)
+    const { timedOut: senteOut, ...sente } = limitOf('sente')
+    const { timedOut: goteOut, ...gote } = limitOf('gote')
+    const timedOut: Player | null =
+      status !== 'playing'
+        ? null
+        : turn === 'sente'
+          ? senteOut
+            ? 'sente'
+            : null
+          : goteOut
+            ? 'gote'
+            : null
+    return { ...base, limits: { sente, gote }, timedOut }
+  }
 
   return {
+    /** 持ち時間の設定は対局の開始時に決まる。制限なしは null で持つ */
+    setTimeControl(next: TimeControl | undefined): void {
+      const limited = next !== undefined && !isUnlimited(next)
+      timeControl = limited ? next : null
+    },
     sync(nextStatus: GameStatus, nextTurn: Player): void {
       if (nextStatus === status && nextTurn === turn) return
       const now = Date.now()
@@ -63,15 +97,23 @@ function createClockStore() {
   }
 }
 
-export function useGameClock(status: GameStatus, turn: Player): ClockState {
+export function useGameClock(
+  status: GameStatus,
+  turn: Player,
+  timeControl?: TimeControl
+): ClockState {
   const [store] = useState(createClockStore)
+  // sync より先に設定する（最初の描画から limits を返すため）
+  store.setTimeControl(timeControl)
   store.sync(status, turn)
+  const limited = timeControl !== undefined && !isUnlimited(timeControl)
 
   useEffect(() => {
     if (status !== 'playing') return
-    const timer = setInterval(store.tick, 1000)
+    // 時間制限があるときは、時間切れをすぐ反映するため短い間隔で更新する
+    const timer = setInterval(store.tick, limited ? 200 : 1000)
     return () => clearInterval(timer)
-  }, [status, store])
+  }, [status, limited, store])
 
   return useSyncExternalStore(store.subscribe, store.getSnapshot)
 }

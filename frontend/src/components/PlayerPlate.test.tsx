@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import type { PlayerClockLimit } from '../domain/types'
 import { PlayerPlate, type PlayerPlateProps } from './PlayerPlate'
 
 const renderPlate = (props: Partial<PlayerPlateProps> = {}) =>
@@ -52,5 +53,87 @@ describe('PlayerPlate', () => {
   it.each([true, false])('data-active=%s を持つ', (active) => {
     const { container } = renderPlate({ active })
     expect(container.querySelector('[data-active]')).toHaveAttribute('data-active', String(active))
+  })
+
+  describe('名前', () => {
+    it('name を表示する（先手・後手の文字は出さない）', () => {
+      const { container } = renderPlate({ name: '山田' })
+      expect(container).toHaveTextContent(/▲\s*山田/)
+      expect(container).not.toHaveTextContent('先手')
+    })
+
+    it('長い名前は省略記号で切る設定にし、全文を title に持つ', () => {
+      const name = 'あ'.repeat(20)
+      const { container } = renderPlate({ name })
+      expect(container.querySelector('.player-plate__name')).toHaveAttribute('title', name)
+      expect(container.querySelector('.player-plate__label')).toHaveTextContent(name)
+    })
+  })
+
+  describe('持ち時間あり', () => {
+    const limit = (overrides: Partial<PlayerClockLimit> = {}): PlayerClockLimit => ({
+      mainLeft: 272,
+      byoyomiLeft: null,
+      inByoyomi: false,
+      ...overrides
+    })
+    const total = (container: HTMLElement) => container.querySelector('.player-plate__total')
+
+    it('大きい数字は残り時間で、使った合計は出さない', () => {
+      const { container } = renderPlate({ totalSeconds: 100, limit: limit() })
+      expect(total(container)).toHaveTextContent('4:32')
+      expect(container).not.toHaveTextContent('1:40')
+    })
+
+    it('秒読みのある設定では、秒読みに入る前も「秒読み 30秒」を添える', () => {
+      const { container } = renderPlate({ limit: limit({ byoyomiLeft: 30 }) })
+      expect(total(container)).toHaveTextContent('4:32')
+      expect(container).toHaveTextContent('秒読み 30秒')
+    })
+
+    it('秒読みに入ったら秒読みの残りを大きく出す', () => {
+      const { container } = renderPlate({
+        limit: limit({ mainLeft: 0, byoyomiLeft: 28, inByoyomi: true })
+      })
+      expect(total(container)).toHaveTextContent('28')
+      expect(container).toHaveTextContent('秒読み')
+      expect(container).not.toHaveTextContent('0:00')
+    })
+
+    it('手番で残り 10 秒以下なら警告する', () => {
+      const { container } = renderPlate({ active: true, limit: limit({ mainLeft: 10 }) })
+      expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'true')
+    })
+
+    it('秒読み中も 10 秒以下で警告する', () => {
+      const { container } = renderPlate({
+        active: true,
+        limit: limit({ mainLeft: 0, byoyomiLeft: 9, inByoyomi: true })
+      })
+      expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'true')
+    })
+
+    it('残りが 11 秒以上なら警告しない', () => {
+      const { container } = renderPlate({ active: true, limit: limit({ mainLeft: 11 }) })
+      expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'false')
+    })
+
+    it('手番でなければ残りが少なくても警告しない', () => {
+      const { container } = renderPlate({ active: false, limit: limit({ mainLeft: 3 }) })
+      expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'false')
+    })
+
+    it('秒読みがある設定で持ち時間が少なくても、秒読みに入るまでは警告しない', () => {
+      const { container } = renderPlate({
+        active: true,
+        limit: limit({ mainLeft: 5, byoyomiLeft: 30 })
+      })
+      expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'false')
+    })
+
+    it('limit が無いときは data-low-time を持たない', () => {
+      const { container } = renderPlate({ active: true })
+      expect(container.querySelector('.player-plate')).not.toHaveAttribute('data-low-time')
+    })
   })
 })

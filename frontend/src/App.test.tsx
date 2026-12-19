@@ -611,4 +611,67 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(storedHistory()).toHaveLength(0)
     })
   })
+
+  describe('対局の設定・時間切れ・音（フェーズ 2）', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    async function startWithSettings(user: UserEvent, opts: { sente?: string; main?: string }) {
+      const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
+      if (opts.sente) await user.type(within(dialog).getByLabelText('先手の名前'), opts.sente)
+      if (opts.main) await user.selectOptions(within(dialog).getByLabelText('持ち時間'), opts.main)
+      await user.click(within(dialog).getByRole('button', { name: '対局を始める' }))
+    }
+
+    it('選んだ設定はブラウザに保存され、次に開いたときの初期値になる', async () => {
+      const user = userEvent.setup()
+      const { unmount } = render(<App />)
+      await startWithSettings(user, { sente: '山田', main: '600' })
+      expect(JSON.parse(localStorage.getItem('shogi_game_settings_v1') ?? '{}')).toMatchObject({
+        players: { sente: '山田', gote: '' },
+        timeControl: { mainSeconds: 600, byoyomiSeconds: 0 }
+      })
+      // 対局者の欄に名前、大きい数字は残り時間
+      const plate = document.querySelector('.app__side--sente .player-plate')
+      expect(plate).toHaveTextContent('山田')
+      expect(plate).toHaveTextContent('10:00')
+      unmount()
+
+      render(<App />)
+      const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
+      expect(within(dialog).getByLabelText('先手の名前')).toHaveValue('山田')
+      expect(within(dialog).getByLabelText('持ち時間')).toHaveValue('600')
+    })
+
+    it('切れ負けで持ち時間を使い切ると終局し、時間切れとして記録される', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      render(<App />)
+      await startWithSettings(user, { sente: '山田', main: '300' })
+
+      act(() => {
+        vi.advanceTimersByTime(301_000)
+      })
+
+      const result = await screen.findByRole('dialog', { name: '後手の勝ち' })
+      expect(result).toHaveTextContent('先手（山田）の持ち時間が切れました。')
+      expect(storedHistory()).toHaveLength(1)
+      expect(storedHistory()[0]).toMatchObject({
+        winner: 'gote',
+        endReason: 'timeout',
+        players: { sente: '山田', gote: '' },
+        timeControl: { mainSeconds: 300, byoyomiSeconds: 0 }
+      })
+    })
+
+    it('ヘッダーの「音」で音のあり・なしを切り替え、設定を保存する', async () => {
+      const user = await startGame()
+      const toggle = screen.getByRole('button', { name: '音' })
+      expect(toggle).toHaveAttribute('aria-pressed', 'true')
+      await user.click(toggle)
+      expect(toggle).toHaveAttribute('aria-pressed', 'false')
+      expect(localStorage.getItem('shogi_sound_v1')).toBe('false')
+    })
+  })
 })
