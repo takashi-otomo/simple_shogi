@@ -907,3 +907,25 @@ describe('待った（UNDO）', () => {
     expect(canUndo(run(afterOpening(), select('27')))).toBe(true)
   })
 })
+
+describe('TIMEOUT（時間切れ）', () => {
+  const playing = () => gameReducer(createInitialGameState(), { type: 'START' })
+
+  it('対局中なら、時間を使い切った側の負けで終局する', () => {
+    const state = gameReducer(playing(), { type: 'TIMEOUT', loser: 'sente' })
+    expect(state).toMatchObject({ status: 'finished', winner: 'gote', endReason: 'timeout' })
+    expect(turnIndicator(state).label).toBe('後手の勝ちで終わりました')
+  })
+
+  it('成りの確認中でも終局し、確認を閉じる', () => {
+    const state = gameReducer(playing(), { type: 'TIMEOUT', loser: 'gote' })
+    expect(state.pendingPromotion).toBeNull()
+    expect(state.winner).toBe('sente')
+  })
+
+  it.each(['idle', 'finished'] as const)('対局中でなければ何もしない（%s）', (status) => {
+    const base =
+      status === 'idle' ? createInitialGameState() : gameReducer(playing(), { type: 'RESIGN' })
+    expect(gameReducer(base, { type: 'TIMEOUT', loser: 'sente' })).toBe(base)
+  })
+})
