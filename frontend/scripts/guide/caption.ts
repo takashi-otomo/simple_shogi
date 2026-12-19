@@ -1,4 +1,4 @@
-/** 字幕（ナレーションの文）を動画に焼き込む: 見た目の定義、PNG の描画、盤の下への配置、表示する区間 */
+/** 字幕（ナレーションの文）を動画に焼き込む: 見た目の定義、PNG の描画、盤の上への配置、表示する区間 */
 import type { Browser } from 'playwright'
 import { GUIDE_VIDEO_SIZE, type GuideVideo } from '../../src/guide/types'
 import { TELOP_STYLE } from './telop'
@@ -21,13 +21,14 @@ export const CAPTION_STYLE = {
   borderRadiusPx: 2
 } as const
 
-/** 盤の下端（動画の座標）から、字幕の上端までの間隔（px） */
-export const CAPTION_GAP_PX = 12
 /**
- * 字幕の下端がこの高さ（動画の座標）を超えてはならない。
- * 動画の下端はブラウザの操作バーに隠れるため、その手前（800 − 70）に収める
+ * 字幕の下端から、盤の上端（動画の座標）までの間隔（px）。
+ * 盤まわりのリデザイン（#99）で盤が大きくなり盤の下に場所がなくなったため、字幕は盤の上
+ * （後手の帯と状態の行の上）に重ねる。動画の下端はブラウザの操作バーに隠れるため、下には置かない
  */
-export const CAPTION_BOTTOM_LIMIT_PX = 730
+export const CAPTION_GAP_PX = 8
+/** 字幕の上端がこの高さ（動画の座標）より上に出てはならない。ヘッダーの下端 64px（1440 幅）を 1280 幅に直した値 */
+export const CAPTION_TOP_LIMIT_PX = 57
 /** 字幕の幅は、盤の幅より左右にこの分だけ広げる（長い文を 2 行に収めやすくするため） */
 export const CAPTION_SIDE_EXTEND_PX = 32
 /** 字幕の行数の上限。超えると文の途中の不自然な位置で改行され、読みにくくなる */
@@ -38,10 +39,10 @@ export const CAPTION_MAX_LINES = 2
  * （video-manifest の definitionHash・structureHash に入る）。計算を変えたら version を上げる
  */
 export const CAPTION_DESIGN = {
-  version: 4,
+  version: 5,
   style: CAPTION_STYLE,
   gapPx: CAPTION_GAP_PX,
-  bottomLimitPx: CAPTION_BOTTOM_LIMIT_PX,
+  topLimitPx: CAPTION_TOP_LIMIT_PX,
   sideExtendPx: CAPTION_SIDE_EXTEND_PX,
   maxLines: CAPTION_MAX_LINES
 }
@@ -93,19 +94,19 @@ export function buildCaptionHtml(text: string, widthPx: number): string {
 export const captionWidth = (board: { width: number }) =>
   Math.round(board.width + CAPTION_SIDE_EXTEND_PX * 2)
 
-/** 盤の下端から決まる、字幕の上端（動画の座標） */
-export const captionTop = (boardBottom: number) => Math.round(boardBottom + CAPTION_GAP_PX)
+/** 盤の上端から決まる、字幕の下端（動画の座標） */
+export const captionBottom = (boardTop: number) => Math.round(boardTop - CAPTION_GAP_PX)
 
 /** 録画中に測った盤（.board）の矩形のうち、字幕の配置に使う値（動画の座標） */
 export interface CaptionBoard {
   x: number
   width: number
-  bottom: number
+  top: number
 }
 
 /**
- * 字幕の PNG の左上の位置。x は盤の中央にそろえ、上端は「盤の下端 + CAPTION_GAP_PX」。
- * 下端が CAPTION_BOTTOM_LIMIT_PX を超えるときはエラー。text はエラーに出す字幕の文
+ * 字幕の PNG の左上の位置。x は盤の中央にそろえ、下端は「盤の上端 − CAPTION_GAP_PX」。
+ * 上端が CAPTION_TOP_LIMIT_PX より上に出る（ヘッダーにかかる）ときはエラー。text はエラーに出す字幕の文
  */
 export function captionPlacement(
   size: { width: number; height: number },
@@ -118,11 +119,10 @@ export function captionPlacement(
       `字幕「${text}」が ${lines} 行になります（${CAPTION_MAX_LINES} 行まで）。文を短くするか、2 つの手順に分けてください`
     )
   }
-  const y = captionTop(board.bottom)
-  const bottom = y + size.height
-  if (bottom > CAPTION_BOTTOM_LIMIT_PX) {
+  const y = Math.round(captionBottom(board.top) - size.height)
+  if (y < CAPTION_TOP_LIMIT_PX) {
     throw new Error(
-      `字幕「${text}」の下端（${bottom}px）が ${CAPTION_BOTTOM_LIMIT_PX}px を超えます（ブラウザの操作バーに隠れます）。文を短くしてください`
+      `字幕「${text}」の上端（${y}px）が ${CAPTION_TOP_LIMIT_PX}px より上に出ます（ヘッダーにかかります）。文を短くしてください`
     )
   }
   const x = Math.round(board.x + board.width / 2 - size.width / 2)

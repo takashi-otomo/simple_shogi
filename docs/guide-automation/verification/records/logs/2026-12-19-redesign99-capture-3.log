@@ -1,0 +1,703 @@
+ Container shogi-frontend Running 
+ Container simple_shogi-voicevox-1 Starting 
+ Container simple_shogi-voicevox-1 Started 
+ Container simple_shogi-guide-run-36ec2a0b9506 Creating 
+ Container simple_shogi-guide-run-36ec2a0b9506 Created 
+
+> simple-shogi-frontend@1.0.0 guide
+> npm run guide:capture && npm run guide:video && npm run guide:markdown
+
+
+> simple-shogi-frontend@1.0.0 guide:capture
+> tsx scripts/guide/capture.ts
+
+更新 time-control
+更新 start-dialog
+更新 start-header
+更新 start-settings
+更新 timeout-result
+更新 sound-toggle
+更新 move-done
+更新 move-select
+更新 drop-select
+更新 promotion-dialog
+更新 promotion-forced
+更新 check-warning
+更新 checkmate-result
+更新 undo-done
+更新 checkmate-board
+更新 resign-buttons
+更新 resign-confirm
+更新 reset-confirm
+更新 repetition-result
+更新 kifu-export
+更新 replay-dialog
+更新 history-delete
+更新 bougin-01
+更新 bougin-02
+更新 bougin-03
+更新 bougin-05
+更新 bougin-04
+更新 bougin-06
+更新 bougin-07
+更新 bougin-08
+更新 bougin-09
+更新 bougin-10
+更新 bougin-11
+更新 yagura-01
+更新 yagura-02
+更新 yagura-03
+更新 yagura-04
+更新 yagura-05
+更新 yagura-06
+更新 yagura-07
+更新 yagura-08
+更新 yagura-09
+更新 yagura-10
+更新 yagura-11
+更新 yagura-12
+更新 kakugawari-01
+更新 kakugawari-02
+更新 kakugawari-03
+更新 kakugawari-04
+更新 kakugawari-05
+更新 kakugawari-06
+更新 kakugawari-08
+更新 kakugawari-07
+更新 kakugawari-09
+更新 kakugawari-10
+更新 kakugawari-11
+更新 kakugawari-12
+更新 kakugawari-13
+更新 kakugawari-14
+更新 aigakari-01
+更新 aigakari-02
+更新 aigakari-03
+更新 aigakari-04
+更新 aigakari-05
+更新 aigakari-06
+更新 aigakari-07
+更新 aigakari-08
+更新 aigakari-09
+更新 aigakari-10
+更新 aigakari-11
+更新 aigakari-13
+更新 aigakari-12
+更新 yokofudori-01
+更新 yokofudori-02
+更新 yokofudori-03
+更新 yokofudori-04
+更新 yokofudori-05
+更新 yokofudori-06
+更新 yokofudori-07
+更新 yokofudori-08
+更新 yokofudori-09
+更新 yokofudori-10
+更新 yokofudori-11
+更新 yokofudori-12
+更新 yokofudori-13
+更新 yokofudori-14
+更新 shikenbisha-01
+更新 shikenbisha-02
+更新 shikenbisha-03
+更新 shikenbisha-04
+更新 shikenbisha-05
+更新 shikenbisha-06
+更新 shikenbisha-07
+更新 shikenbisha-08
+更新 shikenbisha-10
+更新 shikenbisha-09
+更新 shikenbisha-11
+更新 shikenbisha-12
+更新 sangenbisha-01
+更新 shikenbisha-13
+更新 sangenbisha-02
+更新 sangenbisha-03
+更新 sangenbisha-04
+更新 sangenbisha-05
+更新 sangenbisha-06
+更新 sangenbisha-07
+更新 sangenbisha-08
+更新 sangenbisha-09
+更新 sangenbisha-10
+更新 sangenbisha-11
+更新 sangenbisha-12
+更新 gokigen-nakabisha-01
+更新 gokigen-nakabisha-02
+更新 gokigen-nakabisha-03
+更新 gokigen-nakabisha-04
+更新 gokigen-nakabisha-05
+更新 gokigen-nakabisha-07
+更新 gokigen-nakabisha-06
+更新 gokigen-nakabisha-08
+更新 gokigen-nakabisha-09
+更新 gokigen-nakabisha-11
+更新 gokigen-nakabisha-10
+更新 gokigen-nakabisha-12
+更新 mukaibisha-01
+更新 mukaibisha-02
+更新 mukaibisha-03
+更新 mukaibisha-04
+更新 mukaibisha-05
+更新 mukaibisha-06
+更新 mukaibisha-07
+更新 mukaibisha-08
+更新 mukaibisha-09
+更新 mukaibisha-10
+更新 mukaibisha-12
+更新 mukaibisha-11
+更新 ibisha-anaguma-01
+更新 ibisha-anaguma-02
+更新 ibisha-anaguma-04
+更新 ibisha-anaguma-03
+更新 ibisha-anaguma-05
+更新 ibisha-anaguma-06
+更新 ibisha-anaguma-07
+更新 ibisha-anaguma-08
+更新 ibisha-anaguma-09
+更新 ibisha-anaguma-10
+更新 ibisha-anaguma-11
+更新 ibisha-anaguma-12
+更新 gangi-01
+更新 gangi-02
+更新 gangi-03
+更新 gangi-04
+更新 gangi-05
+更新 gangi-06
+更新 gangi-07
+更新 gangi-08
+更新 gangi-09
+更新 gangi-10
+更新 gangi-11
+更新 hayakurigin-01
+更新 gangi-12
+更新 hayakurigin-02
+更新 hayakurigin-03
+更新 hayakurigin-04
+更新 hayakurigin-05
+更新 hayakurigin-06
+更新 hayakurigin-07
+更新 hayakurigin-08
+更新 hayakurigin-09
+更新 hayakurigin-10
+更新 hayakurigin-11
+更新 migishikenbisha-01
+更新 migishikenbisha-02
+更新 migishikenbisha-03
+更新 migishikenbisha-04
+更新 migishikenbisha-05
+更新 migishikenbisha-06
+更新 migishikenbisha-07
+更新 migishikenbisha-08
+更新 migishikenbisha-09
+更新 migishikenbisha-11
+更新 migishikenbisha-10
+更新 funagakoi-kyusen-01
+更新 funagakoi-kyusen-02
+更新 funagakoi-kyusen-03
+更新 funagakoi-kyusen-04
+更新 funagakoi-kyusen-05
+更新 funagakoi-kyusen-06
+更新 funagakoi-kyusen-07
+更新 funagakoi-kyusen-08
+更新 funagakoi-kyusen-09
+更新 hidari-mino-01
+更新 hidari-mino-02
+更新 hidari-mino-03
+更新 hidari-mino-04
+更新 hidari-mino-05
+更新 hidari-mino-06
+更新 hidari-mino-07
+更新 hidari-mino-08
+更新 hidari-mino-09
+更新 hidari-mino-10
+更新 hidari-mino-11
+更新 hidari-mino-12
+更新 fujii-system-01
+更新 fujii-system-02
+更新 fujii-system-03
+更新 fujii-system-04
+更新 fujii-system-05
+更新 fujii-system-06
+更新 fujii-system-07
+更新 fujii-system-08
+更新 fujii-system-09
+更新 fujii-system-10
+更新 fujii-system-11
+更新 fujii-system-12
+更新 fujii-system-13
+更新 kakukoukan-shikenbisha-01
+更新 kakukoukan-shikenbisha-03
+更新 kakukoukan-shikenbisha-02
+更新 kakukoukan-shikenbisha-04
+更新 kakukoukan-shikenbisha-05
+更新 kakukoukan-shikenbisha-06
+更新 kakukoukan-shikenbisha-07
+更新 kakukoukan-shikenbisha-08
+更新 kakukoukan-shikenbisha-09
+更新 kakukoukan-shikenbisha-10
+更新 kakukoukan-shikenbisha-11
+更新 kakukoukan-shikenbisha-12
+更新 shikenbisha-anaguma-01
+更新 shikenbisha-anaguma-03
+更新 shikenbisha-anaguma-02
+更新 shikenbisha-anaguma-04
+更新 shikenbisha-anaguma-05
+更新 shikenbisha-anaguma-07
+更新 shikenbisha-anaguma-06
+更新 shikenbisha-anaguma-08
+更新 shikenbisha-anaguma-09
+更新 shikenbisha-anaguma-10
+更新 shikenbisha-anaguma-11
+更新 shikenbisha-anaguma-12
+更新 aifuribisha-01
+更新 aifuribisha-02
+更新 aifuribisha-03
+更新 aifuribisha-04
+更新 aifuribisha-05
+更新 aifuribisha-06
+更新 aifuribisha-07
+更新 aifuribisha-08
+更新 aifuribisha-09
+更新 aifuribisha-11
+更新 aifuribisha-10
+更新 aifuribisha-12
+更新 onigoroshi-01
+更新 onigoroshi-03
+更新 onigoroshi-02
+更新 onigoroshi-04
+更新 onigoroshi-05
+更新 onigoroshi-06
+更新 onigoroshi-07
+撮影: 258/258 枚を撮影、全体 259 枚（入力が同じ 1 枚は前回のまま。同時 4 枚、出力先 /app/frontend/public/guide/images/）
+要確認: 199/259 枚（エラー 0 件・警告 0 件・推奨 206 件）
+  check-warning  優先度 10
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  checkmate-board  優先度 7
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 5.5% が変わりました（変わった範囲: x 840〜1320・y 0〜788。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  history-delete  優先度 7
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 3.9% が変わりました（変わった範囲: x 840〜1320・y 0〜788。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  reset-confirm  優先度 7
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  resign-buttons  優先度 7
+    推奨: 番号 2 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  resign-confirm  優先度 7
+    推奨: 番号 1 の対象は背景色か文字色が赤系で、赤枠が見分けにくいかもしれません（low-contrast）
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aifuribisha-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-12  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  aigakari-13  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  bougin-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  checkmate-result  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 5.4% が変わりました（変わった範囲: x 840〜1320・y 0〜788。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  drop-select  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  fujii-system-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  funagakoi-kyusen-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gangi-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  gokigen-nakabisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hayakurigin-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  hidari-mino-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  history-list  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 5.1% が変わりました（変わった範囲: x 840〜1320・y 225〜900。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  ibisha-anaguma-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakugawari-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kakukoukan-shikenbisha-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  kifu-export  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  migishikenbisha-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  move-done  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  move-select  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  mukaibisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  onigoroshi-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  promotion-dialog  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  promotion-forced  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  repetition-result  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 5.4% が変わりました（変わった範囲: x 840〜1320・y 0〜788。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sangenbisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  shikenbisha-anaguma-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  sound-toggle  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  start-dialog  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  start-header  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  start-settings  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  time-control  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  timeout-result  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 5.3% が変わりました（変わった範囲: x 840〜1320・y 0〜788。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  undo-done  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yagura-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-01  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.6% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-02  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.8% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-03  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 2.9% が変わりました（変わった範囲: x 840〜1320・y 0〜338。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-04  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.0% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-05  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.1% が変わりました（変わった範囲: x 840〜1320・y 0〜450。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-06  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.2% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-07  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜563。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-08  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.4% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-09  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.6% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-10  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.5% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+  yokofudori-11  優先度 4
+    推奨: 内容定義は前回と同じですが、画像の 3.3% が変わりました（変わった範囲: x 840〜1320・y 0〜675。画面の実装の変更なら想定どおりです）（changed-without-definition）
+計測: 258 枚（失敗 0）・撮影 61.9 秒（1 枚あたり 0.2 秒）・画像 27.7 MB（1 枚あたり 107 KB）・要確認 198 枚（エラー 0・警告 0・推奨 205）・手動調整 0 件
+報告: /app/frontend/scripts/guide/annotation-report.json
+
+> simple-shogi-frontend@1.0.0 guide:video
+> tsx scripts/guide/capture-video.ts
+
+VOICEVOX エンジン 0.26.2（http://voicevox:50021）
+録画開始のずれ start-and-move: -251ms
+更新 start-and-move（動画の定義が変わりました）
+録画開始のずれ drop-piece: -235ms
+更新 drop-piece（動画の定義が変わりました）
+録画開始のずれ promotion-choice: -228ms
+更新 promotion-choice（動画の定義が変わりました）
+録画開始のずれ tactic-bougin: -326ms
+失敗 tactic-bougin: 動画 tactic-bougin のカメラの動きに問題があります: 16.28 秒: カメラ 3（15.63 秒 開始）の対象が字幕の下端（156px）より上にかかります / 50.76 秒: カメラ 9（50.08 秒 開始）の対象が字幕の下端（156px）より上にかかります / 73.12 秒: カメラ 13（72.63 秒 開始）の対象が字幕の下端（156px）より上にかかります / 86.48 秒: カメラ 15（85.95 秒 開始）の対象が字幕の下端（156px）より上にかかります / 99.68 秒: カメラ 17（99.10 秒 開始）の対象が字幕の下端（156px）より上にかかります / 125.52 秒: カメラ 21（124.91 秒 開始）の対象が字幕の下端（156px）より上にかかります
+動画: 3/4 本を録画、全体 4 本（入力が同じ 0 本は前回のまま。同時 1 本、出力先 /app/frontend/public/guide/videos/）
+録画に失敗した動画:
+  - tactic-bougin: 動画 tactic-bougin のカメラの動きに問題があります: 16.28 秒: カメラ 3（15.63 秒 開始）の対象が字幕の下端（156px）より上にかかります / 50.76 秒: カメラ 9（50.08 秒 開始）の対象が字幕の下端（156px）より上にかかります / 73.12 秒: カメラ 13（72.63 秒 開始）の対象が字幕の下端（156px）より上にかかります / 86.48 秒: カメラ 15（85.95 秒 開始）の対象が字幕の下端（156px）より上にかかります / 99.68 秒: カメラ 17（99.10 秒 開始）の対象が字幕の下端（156px）より上にかかります / 125.52 秒: カメラ 21（124.91 秒 開始）の対象が字幕の下端（156px）より上にかかります
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+exit=1 所要=323秒

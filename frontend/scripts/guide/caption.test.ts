@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { GuideVideo } from '../../src/guide/types'
 import {
   buildCaptionHtml,
-  CAPTION_BOTTOM_LIMIT_PX,
+  CAPTION_TOP_LIMIT_PX,
   CAPTION_DESIGN,
   CAPTION_GAP_PX,
   CAPTION_STYLE,
@@ -13,7 +13,7 @@ import {
   CAPTION_SIDE_EXTEND_PX,
   checkCaptionLineBoxes,
   captionPlacement,
-  captionTop
+  captionBottom
 } from './caption'
 import { TELOP_STYLE } from './telop'
 import type { TimelineStep } from './video-manifest'
@@ -31,15 +31,15 @@ describe('CAPTION_STYLE と CAPTION_DESIGN', () => {
     expect(CAPTION_STYLE.fontFamily).toBe(TELOP_STYLE.fontFamily)
   })
 
-  it('盤との間隔は 12px、下端の限界は 730px', () => {
-    expect(CAPTION_GAP_PX).toBe(12)
-    expect(CAPTION_BOTTOM_LIMIT_PX).toBe(730)
+  it('盤との間隔は 8px、上端の限界は 57px（ヘッダーの下端 64px を動画の座標に直した値）', () => {
+    expect(CAPTION_GAP_PX).toBe(8)
+    expect(CAPTION_TOP_LIMIT_PX).toBe(57)
   })
 
-  it('決まりには版 4 と、見た目・間隔・下端の限界・左右の広げ幅・行数の上限を含む', () => {
-    expect(CAPTION_DESIGN.version).toBe(4)
+  it('決まりには版 5 と、見た目・間隔・上端の限界・左右の広げ幅・行数の上限を含む', () => {
+    expect(CAPTION_DESIGN.version).toBe(5)
     expect(Object.keys(CAPTION_DESIGN).sort()).toEqual(
-      ['bottomLimitPx', 'gapPx', 'maxLines', 'sideExtendPx', 'style', 'version'].sort()
+      ['topLimitPx', 'gapPx', 'maxLines', 'sideExtendPx', 'style', 'version'].sort()
     )
     expect(CAPTION_SIDE_EXTEND_PX).toBe(32)
     expect(CAPTION_MAX_LINES).toBe(2)
@@ -77,43 +77,41 @@ describe('captionWidth', () => {
 })
 
 describe('captionPlacement', () => {
-  // 盤は x 340〜940（幅 600、中央 640）、下端 600
-  const board = { x: 340, width: 600, bottom: 600 }
+  // 盤は x 340〜940（幅 600、中央 640）、上端 300。字幕は盤の上（後手の帯と状態の行の上）に重ねる
+  const board = { x: 340, width: 600, top: 300 }
 
   it('3 行以上になる字幕は、文の分かるエラーにする', () => {
-    expect(() =>
-      captionPlacement({ width: 600, height: 26 * 1.6 * 3 }, { ...board, bottom: 400 }, '長い文')
-    ).toThrow(/字幕「長い文」が 3 行になります/)
-    expect(() =>
-      captionPlacement({ width: 600, height: 26 * 1.6 * 2 }, { ...board, bottom: 400 }, '文')
-    ).not.toThrow()
+    expect(() => captionPlacement({ width: 600, height: 26 * 1.6 * 3 }, board, '長い文')).toThrow(
+      /字幕「長い文」が 3 行になります/
+    )
+    expect(() => captionPlacement({ width: 600, height: 26 * 1.6 * 2 }, board, '文')).not.toThrow()
   })
 
-  it('上端は盤の下端 + 12、x は盤の中央にそろえる', () => {
-    expect(captionTop(600)).toBe(612)
-    expect(captionPlacement({ width: 600, height: 80 }, board, '文')).toEqual({ x: 340, y: 612 })
+  it('下端は盤の上端 − 8、x は盤の中央にそろえる', () => {
+    expect(captionBottom(300)).toBe(292)
+    expect(captionPlacement({ width: 600, height: 80 }, board, '文')).toEqual({ x: 340, y: 212 })
     expect(captionPlacement({ width: 500, height: 80 }, { ...board, x: 100 }, '文')).toEqual({
       x: 150,
-      y: 612
+      y: 212
     })
   })
 
   it('小数の盤でも位置は整数の画素に丸める', () => {
     const { x, y } = captionPlacement(
       { width: 601, height: 80 },
-      { x: 340.2, width: 600.4, bottom: 600.4 },
+      { x: 340.2, width: 600.4, top: 300.4 },
       '文'
     )
     expect(Number.isInteger(x)).toBe(true)
     expect(Number.isInteger(y)).toBe(true)
   })
 
-  it('下端がちょうど 730px なら置ける。超えれば文と理由が分かるエラー', () => {
-    // 盤の下端 635 → 上端 647。2 行（高さ 83）なら下端は 730
-    const low = { ...board, bottom: 635 }
-    expect(() => captionPlacement({ width: 600, height: 83 }, low, '文')).not.toThrow()
-    expect(() => captionPlacement({ width: 600, height: 84 }, low, '歩は前へ')).toThrow(
-      /歩は前へ.*731.*730/
+  it('上端がちょうど 57px なら置ける。ヘッダーにかかれば文と理由が分かるエラー', () => {
+    // 盤の上端 148 → 下端 140。2 行（高さ 83）なら上端は 57
+    const high = { ...board, top: 148 }
+    expect(() => captionPlacement({ width: 600, height: 83 }, high, '文')).not.toThrow()
+    expect(() => captionPlacement({ width: 600, height: 84 }, high, '歩は前へ')).toThrow(
+      /歩は前へ.*56.*57/
     )
   })
 })

@@ -57,7 +57,7 @@ import {
   captionIntervals,
   captionPlacement,
   captionWidth,
-  captionTop,
+  captionBottom,
   renderCaptionPng,
   type CaptionBoard
 } from './caption'
@@ -235,7 +235,7 @@ async function record(
     await page.screenshot({ path: initialKeyframe })
     result.keyframes.push(initialKeyframe)
 
-    // 字幕（盤の下）の位置と、左上のテロップの避ける場所を、録画中に測る（ビューポートを動画の大きさに縮める比で直す）
+    // 字幕（盤の上に重ねる）の位置と、左上のテロップの避ける場所を、録画中に測る（ビューポートを動画の大きさに縮める比で直す）
     const scale = GUIDE_VIDEO_SIZE.width / GUIDE_VIEWPORT.width
     const needsBoard = video.chapters.some((c) =>
       c.steps.some((st) => st.narration || st.camera || st.telop?.position === 'middle')
@@ -246,7 +246,7 @@ async function record(
       result.board = {
         x: boardBox.x * scale,
         width: boardBox.width * scale,
-        bottom: (boardBox.y + boardBox.height) * scale
+        top: boardBox.y * scale
       }
     }
     const needsIndicator = video.chapters.some((c) =>
@@ -284,14 +284,14 @@ async function record(
               width: box.width * scale,
               height: box.height * scale
             }
-            // 盤の下端も記録する（寄っても、盤のすぐ下のテロップが盤に重ならないようにするため）
+            // 盤の上端も記録する（寄っても、盤のすぐ上に重ねる字幕に盤がかからないようにするため）
             const board = await page.locator('.board').first().boundingBox()
-            const boardBottom = board ? (board.y + board.height) * scale : undefined
+            const boardTop = board ? board.y * scale : undefined
             camera = {
               startMs,
               target,
-              zoom: step.camera.zoom ?? defaultZoom(target, boardBottom),
-              ...(boardBottom !== undefined && { boardBottom })
+              zoom: step.camera.zoom ?? defaultZoom(target, boardTop),
+              ...(boardTop !== undefined && { boardTop })
             }
           }
           let cursorMs: number | undefined
@@ -507,7 +507,7 @@ async function processVideo(
       const path = join(tmp, `${video.id}-telop-${n}.png`)
       await writeFile(path, image.png)
       const placement = telopPlacement(interval.position, image, {
-        captionTop: recording.board && captionTop(recording.board.bottom),
+        captionBottom: recording.board && captionBottom(recording.board.top),
         turnIndicator: recording.turnIndicator,
         text: interval.text
       })
@@ -529,7 +529,7 @@ async function processVideo(
         endSeconds: interval.endSeconds
       })
     }
-    // 字幕は、盤の下に、盤より少し広い幅で焼き込む（VTT と同じタイムラインから）
+    // 字幕は、盤の上（後手の帯と状態の行の上）に、盤より少し広い幅で焼き込む（VTT と同じタイムラインから）
     const captions = []
     const captionIntervalList = captionIntervals(video, timeline, durationSeconds)
     if (captionIntervalList.length > 0 && !recording.board) {
@@ -540,9 +540,32 @@ async function processVideo(
       const image = await renderCaptionPng(browser, interval.text, captionWidth(board))
       const path = join(tmp, `${video.id}-caption-${n}.png`)
       await writeFile(path, image.png)
+      const placement = captionPlacement(image, board, interval.text)
+      // 左上のテロップと同じ時間に出るなら、矩形が重ならないことを確かめる
+      const captionRect = {
+        x: placement.x,
+        y: placement.y,
+        width: image.width,
+        height: image.height
+      }
+      for (const telop of cameraTelops) {
+        const sameTime =
+          telop.startSeconds < interval.endSeconds && interval.startSeconds < telop.endSeconds
+        const r = telop.rect
+        const overlap =
+          r.x < captionRect.x + captionRect.width &&
+          captionRect.x < r.x + r.width &&
+          r.y < captionRect.y + captionRect.height &&
+          captionRect.y < r.y + r.height
+        if (sameTime && overlap) {
+          throw new Error(
+            `動画 ${video.id}: 字幕「${interval.text}」が、同じ時間に出るテロップと重なります。文を短くしてください`
+          )
+        }
+      }
       captions.push({
         path,
-        ...captionPlacement(image, board, interval.text),
+        ...placement,
         startSeconds: interval.startSeconds,
         endSeconds: interval.endSeconds
       })
@@ -555,7 +578,7 @@ async function processVideo(
       const framing = checkCameraFraming(cameras, {
         durationSeconds,
         telops: cameraTelops,
-        captionTop: recording.board && captionTop(recording.board.bottom)
+        captionBottom: recording.board && captionBottom(recording.board.top)
       })
       if (framing.length > 0) {
         throw new Error(`動画 ${video.id} のカメラの動きに問題があります: ${framing.join(' / ')}`)

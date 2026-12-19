@@ -28,10 +28,10 @@ export interface TimelineCamera {
   /** 動き終わったときの倍率（1〜GUIDE_CAMERA_MAX_ZOOM）。'reset' では 1 */
   zoom: number
   /**
-   * 盤の下端（動画の座標）。あれば、寄っても拡大した盤の下端が元の位置より下に出ないよう、
-   * 切り抜きの上端を「盤の下端 ×（1 − 1/倍率）」以上にする。盤のすぐ下のテロップが盤に重ならないため
+   * 盤の上端（動画の座標）。あれば、寄っても拡大した盤の上端が元の位置より上に出ないよう、
+   * 切り抜きの上端を「盤の上端 ×（1 − 1/倍率）」以下にする。盤のすぐ上に重ねる字幕に盤がかからないため（#99）
    */
-  boardBottom?: number
+  boardTop?: number
 }
 
 /** ある時刻のカメラ。crop は元の映像（1280×800）のうち、画面に映す範囲 */
@@ -51,9 +51,10 @@ export const CAMERA_FPS = 25
 export const CAMERA_DESIGN = {
   /**
    * 位置と倍率の計算方法の版。計算を変えたら上げる（2: 盤の下端をテロップより上に保つ下限を足した。
-   * 3: 倍率を省いたとき、対象の上端が盤の下端の下限で切れない倍率に抑える）
+   * 3: 倍率を省いたとき、対象の上端が盤の下端の下限で切れない倍率に抑える。
+   * 4: 字幕を盤の上に移したので、盤の下端の下限をやめ、盤の上端の上限にした。倍率は対象の下端が切れない値に抑える）
    */
-  version: 3,
+  version: 4,
   moveSeconds: GUIDE_CAMERA_MOVE_SECONDS,
   maxZoom: GUIDE_CAMERA_MAX_ZOOM,
   fill: GUIDE_CAMERA_FILL,
@@ -67,25 +68,23 @@ const H = GUIDE_VIDEO_SIZE.height
 const clip = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
 const EPS = 0.01
 
-/** 盤の下端の下限で寄るとき、対象の上端の上に残す余白（画面の高さに対する割合） */
-const TOP_MARGIN = 0.05
+/** 盤の上端の上限で寄るとき、対象の下端の下に残す余白（画面の高さに対する割合） */
+const BOTTOM_MARGIN = 0.05
 
 /**
  * zoom を省いたとき: 対象が画面の GUIDE_CAMERA_FILL に収まる倍率を、1〜GUIDE_CAMERA_MAX_ZOOM に収める。
- * 盤の下端（boardBottom）があれば、切り抜きの上端の下限「盤の下端 ×（1 − 1/倍率）」でも
- * 対象の上端（と余白）が映る倍率「盤の下端 ÷（盤の下端 − 対象の上端）」以下にする（#70）
+ * 盤の上端（boardTop）があれば、切り抜きの上端の上限「盤の上端 ×（1 − 1/倍率）」でも
+ * 対象の下端（と余白）が映る倍率「（画面の高さ − 盤の上端）÷（対象の下端 − 盤の上端）」以下にする（#99）
  */
-export function defaultZoom(target: CameraRect, boardBottom?: number): number {
+export function defaultZoom(target: CameraRect, boardTop?: number): number {
   const fit = Math.min(
     (W * GUIDE_CAMERA_FILL) / target.width,
     (H * GUIDE_CAMERA_FILL) / target.height
   )
-  const top = target.y - H * TOP_MARGIN
-  const floorLimit =
-    boardBottom !== undefined && top < boardBottom
-      ? boardBottom / (boardBottom - Math.max(top, 0))
-      : Infinity
-  return clip(Math.min(fit, floorLimit), 1, GUIDE_CAMERA_MAX_ZOOM)
+  const bottom = Math.min(target.y + target.height + H * BOTTOM_MARGIN, H)
+  const ceilingLimit =
+    boardTop !== undefined && bottom > boardTop ? (H - boardTop) / (bottom - boardTop) : Infinity
+  return clip(Math.min(fit, ceilingLimit), 1, GUIDE_CAMERA_MAX_ZOOM)
 }
 
 /** 開始の順に並べたカメラ */
@@ -138,21 +137,21 @@ export function cameraStateAt(cameras: TimelineCamera[], seconds: number): Camer
     centerY,
     crop: {
       x: clip(centerX - width / 2, 0, W - width),
-      y: clip(Math.max(centerY - height / 2, floorY(cameras, zoom)), 0, H - height),
+      y: clip(Math.min(centerY - height / 2, ceilingY(cameras, zoom)), 0, H - height),
       width,
       height
     }
   }
 }
 
-/** 盤の下端（カメラのどれかに記録されていれば、その値） */
-const boardBottomOf = (cameras: TimelineCamera[]) =>
-  cameras.find((camera) => camera.boardBottom !== undefined)?.boardBottom
+/** 盤の上端（カメラのどれかに記録されていれば、その値） */
+const boardTopOf = (cameras: TimelineCamera[]) =>
+  cameras.find((camera) => camera.boardTop !== undefined)?.boardTop
 
-/** 切り抜きの上端の下限（盤の下端がなければ 0） */
-function floorY(cameras: TimelineCamera[], zoom: number): number {
-  const bottom = boardBottomOf(cameras)
-  return bottom === undefined ? 0 : bottom * (1 - 1 / zoom)
+/** 切り抜きの上端の上限（盤の上端がなければ上限なし） */
+function ceilingY(cameras: TimelineCamera[], zoom: number): number {
+  const top = boardTopOf(cameras)
+  return top === undefined ? Infinity : top * (1 - 1 / zoom)
 }
 
 const num = (value: number) => value.toFixed(3)
@@ -182,13 +181,13 @@ export function buildCameraFilter(cameras: TimelineCamera[]): string {
   const zoom = `(${easedSum(1, deltas, (d) => d.zoom)})`
   const centerX = `(${easedSum(W / 2, deltas, (d) => d.x)})`
   const centerY = `(${easedSum(H / 2, deltas, (d) => d.y)})`
-  const bottom = boardBottomOf(cameras)
+  const top = boardTopOf(cameras)
   const position = (center: string, size: 'iw' | 'ih') => {
     const start = `${center}*${CAMERA_UPSCALE}-${size}/${zoom}/2`
-    // 縦は、盤の下端が元の位置より下に出ないよう下限を付ける（cameraStateAt と同じ計算）
+    // 縦は、盤の上端が元の位置より上に出ないよう上限を付ける（cameraStateAt と同じ計算）
     const bounded =
-      size === 'ih' && bottom !== undefined
-        ? `max(${start},${num(bottom * CAMERA_UPSCALE)}*(1-1/${zoom}))`
+      size === 'ih' && top !== undefined
+        ? `min(${start},${num(top * CAMERA_UPSCALE)}*(1-1/${zoom}))`
         : start
     return `clip(${bounded},0,${size}-${size}/${zoom})`
   }
@@ -211,14 +210,14 @@ const overlaps = (a: CameraRect, b: CameraRect) =>
 
 /**
  * カメラの動きを検査し、問題を日本語の文の配列で返す（なければ空）。
- * 動画の長さ・テロップを受け取り、寄っている対象が画面と字幕の上端（captionTop。盤の下端から計算）の外に出ないか、テロップと重ならないか、
+ * 動画の長さ・テロップを受け取り、寄っている対象が画面の外に出ないか、盤の上に重ねる字幕（captionBottom。盤の上端から計算）にかからないか、テロップと重ならないか、
  * 動きどうしが重ならないか、最後が全体で終わるかを調べる
  */
 export function checkCameraFraming(
   cameras: TimelineCamera[],
-  options: { durationSeconds: number; telops: CameraTelop[]; captionTop?: number }
+  options: { durationSeconds: number; telops: CameraTelop[]; captionBottom?: number }
 ): string[] {
-  const { durationSeconds, telops, captionTop } = options
+  const { durationSeconds, telops, captionBottom } = options
   const sorted = sortCameras(cameras)
   const problems: string[] = []
   const sec = (value: number) => `${value.toFixed(2)} 秒`
@@ -280,10 +279,10 @@ export function checkCameraFraming(
       shown.y + shown.height > H + EPS
     ) {
       report(`${index}:out`, `${sec(t)}: ${label}が画面からはみ出します`)
-    } else if (captionTop !== undefined && shown.y + shown.height > captionTop + EPS) {
+    } else if (captionBottom !== undefined && shown.y < captionBottom - EPS) {
       report(
         `${index}:subtitle`,
-        `${sec(t)}: ${label}が字幕の上端（${captionTop}px）より下にかかります`
+        `${sec(t)}: ${label}が字幕の下端（${captionBottom}px）より上にかかります`
       )
     }
     for (const [n, telop] of telops.entries()) {
