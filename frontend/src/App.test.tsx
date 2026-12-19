@@ -211,6 +211,49 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 
+  describe('棋譜の書き出しと対局の再生', () => {
+    it('指す前は棋譜の書き出しを押せず、1手指すと押せる', async () => {
+      const user = await startGame()
+      expect(button('棋譜をコピー')).toBeDisabled()
+      expect(button('棋譜を保存')).toBeDisabled()
+      await play(user, '７七 先手の歩', '７六')
+      expect(button('棋譜をコピー')).toBeEnabled()
+    })
+
+    it('棋譜をコピーすると、KIF の文字列がクリップボードに入る', async () => {
+      const user = await startGame()
+      const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+      await playOpening(user)
+      await user.click(button('棋譜をコピー'))
+      expect(writeText).toHaveBeenCalledTimes(1)
+      const kif = writeText.mock.calls[0][0]
+      expect(kif).toContain('手合割：平手')
+      expect(kif).toContain('   1 ７六歩(77)')
+      expect(kif).toContain('   2 ３四歩(33)')
+      expect(await screen.findByText('コピーしました')).toBeInTheDocument()
+    })
+
+    it('終局した対局を対局履歴から再生し、1手ずつ戻せる', async () => {
+      const user = await startGame()
+      await playOpening(user)
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      await user.click(within(dialog('後手の勝ち')).getByRole('button', { name: '盤面を見る' }))
+
+      await user.click(within(historyRegion()).getByRole('button', { name: /の対局を再生$/ }))
+      const replay = dialog('対局の再生')
+      expect(replay).toHaveTextContent('2手目 △３四歩')
+      await user.click(within(replay).getByRole('button', { name: '1手戻る' }))
+      expect(replay).toHaveTextContent('1手目 ▲７六歩')
+      expect(within(replay).getByRole('button', { name: '棋譜をコピー' })).toBeEnabled()
+
+      await user.click(within(replay).getByRole('button', { name: '閉じる' }))
+      expect(queryDialog('対局の再生')).not.toBeInTheDocument()
+      // 再生は対局の局面を変えない
+      expect(cell('７六 先手の歩')).toBeInTheDocument()
+    })
+  })
+
   describe('投了', () => {
     it('確認して投了すると結果ダイアログが出て、対局履歴に1件保存される', async () => {
       const user = await startGame()
@@ -236,6 +279,8 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const records = storedHistory()
       expect(records).toHaveLength(1)
       expect(records[0]).toMatchObject({ winner: 'gote', endReason: 'resign', totalMoves: 2 })
+      // 再生と棋譜の書き出しのために、指し手の列も保存する
+      expect(records[0].moves).toEqual(['7776', '3334'])
     })
 
     it('StrictModeでも、終局した対局は1件だけ保存される', async () => {

@@ -313,4 +313,31 @@ describe('HistoryPanel: 小さいボタン', () => {
     expect(clear).toHaveAttribute('data-kind', 'danger-quiet')
     expect(clear).toHaveAttribute('data-size', 'sm')
   })
+
+  describe('再生ボタン', () => {
+    const withMoves = makeRecord(0, { moves: ['7776', '3334'] })
+    const withoutMoves = makeRecord(1)
+
+    it('moves のある行だけに出て、押すとその記録が渡される', async () => {
+      const onReplay = vi.fn()
+      render(
+        <HistoryPanel
+          records={[withMoves, withoutMoves]}
+          onRequestDelete={vi.fn()}
+          onRequestClearAll={vi.fn()}
+          onReplay={onReplay}
+        />
+      )
+      const buttons = screen.getAllByRole('button', { name: /の対局を再生$/ })
+      expect(buttons).toHaveLength(1)
+      expect(deleteButtons()).toHaveLength(2)
+      await userEvent.click(buttons[0])
+      expect(onReplay).toHaveBeenCalledWith(withMoves)
+    })
+
+    it('onReplay が無ければ出ない', () => {
+      renderPanel([withMoves])
+      expect(screen.queryByRole('button', { name: /の対局を再生$/ })).toBeNull()
+    })
+  })
 })

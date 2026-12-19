@@ -9,9 +9,16 @@ export interface HistoryPanelProps {
   records: GameRecord[]
   onRequestDelete: (record: GameRecord) => void
   onRequestClearAll: () => void
+  /** 渡すと、moves のある記録に「再生」ボタンが出る */
+  onReplay?: (record: GameRecord) => void
 }
 
-export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: HistoryPanelProps) {
+export function HistoryPanel({
+  records,
+  onRequestDelete,
+  onRequestClearAll,
+  onReplay
+}: HistoryPanelProps) {
   const [showStats, setShowStats] = useState(true)
   const [requestedPage, setRequestedPage] = useState(1)
 
@@ -75,6 +82,16 @@ export function HistoryPanel({ records, onRequestDelete, onRequestClearAll }: Hi
                   <span>{formatDuration(record.elapsedSeconds)}</span>
                 </div>
               </div>
+              {onReplay && record.moves && (
+                <button
+                  type="button"
+                  className="history-panel__replay"
+                  aria-label={`${date} の対局を再生`}
+                  onClick={() => onReplay(record)}
+                >
+                  再生
+                </button>
+              )}
               <button
                 type="button"
                 className="history-panel__delete"

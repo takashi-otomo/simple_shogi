@@ -23,7 +23,11 @@ function isGameRecord(value: unknown): value is GameRecord {
   return (
     [r.id, r.startedAt, r.endedAt].every((v) => typeof v === 'string') &&
     isResult(r.winner, r.endReason) &&
-    [r.totalMoves, r.elapsedSeconds, r.senteSeconds, r.goteSeconds].every((v) => Number.isFinite(v))
+    [r.totalMoves, r.elapsedSeconds, r.senteSeconds, r.goteSeconds].every((v) =>
+      Number.isFinite(v)
+    ) &&
+    (r.moves === undefined ||
+      (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string')))
   )
 }
 

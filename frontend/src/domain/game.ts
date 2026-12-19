@@ -71,7 +71,8 @@ function commitMove(
   move: Move,
   forcedType: ForcedPromotionNotice['pieceType'] | null = null
 ): GameState {
-  const notation = formatMove(move, state.kifu.at(-1)?.move ?? null)
+  // 表記（右・左など）は指す前の局面で決まる
+  const notation = formatMove(move, state.kifu.at(-1)?.move ?? null, state.position)
   const check = isInCheck(position.board, position.turn)
   const kifu = [...state.kifu, { move, notation, forcedPromotion: forcedType !== null, check }]
   const positionHistory = [...state.positionHistory, positionKey(position)]

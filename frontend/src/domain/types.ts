@@ -151,6 +151,11 @@ export interface GameRecord {
   elapsedSeconds: number
   senteSeconds: number
   goteSeconds: number
+  /**
+   * 指し手の列（moveCode.ts の形式。例: '7776'・'8822+'・'2423='・'bishop*95'）。
+   * 対局の再生と棋譜の書き出しに使う。棋譜を保存する前の記録には無い
+   */
+  moves?: string[]
 }
 
 export interface HistoryStats {
