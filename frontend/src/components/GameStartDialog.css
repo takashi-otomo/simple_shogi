@@ -22,10 +22,32 @@
 }
 
 .game-start-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* 設定を「対局者」「持ち時間」の 2 組にまとめる（リデザイン #98、デザイン CX-006） */
+.game-start-settings__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.game-start-settings__group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.game-start-settings__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 12px;
-  margin-bottom: 12px;
+  gap: 12px;
 }
 
 .game-start-settings__field {
@@ -33,17 +55,25 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--ink-2);
 }
 
 .game-start-settings__field input,
 .game-start-settings__field select {
   min-width: 0;
+  height: 34px;
   padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+}
+
+/* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
+.game-start-time-rule {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-2);
 }

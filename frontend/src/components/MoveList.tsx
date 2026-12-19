@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
+import type { GameStatus } from '../domain/types'
 import './MoveList.css'
 
 export interface MoveListProps {
   entries: string[]
+  /** 対局の状態。0 手のときの案内を切り替える（対局前に駒を選ぶよう案内しない） */
+  status: GameStatus
 }
 
-export function MoveList({ entries }: MoveListProps) {
+export function MoveList({ entries, status }: MoveListProps) {
   const lastRef = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -13,10 +16,20 @@ export function MoveList({ entries }: MoveListProps) {
   }, [entries])
 
   if (entries.length === 0) {
+    if (status === 'idle') {
+      return (
+        <div className="move-list__empty">
+          <p>対局はまだ始まっていません</p>
+          <p className="move-list__hint">「対局を始める」を押すと、先手から指せます</p>
+        </div>
+      )
+    }
     return (
       <div className="move-list__empty">
         <p>まだ一手も指していません</p>
-        <p className="move-list__hint">先手の駒を選ぶと、動かせるマスが表示されます</p>
+        {status === 'playing' && (
+          <p className="move-list__hint">先手の駒を選ぶと、動かせるマスが表示されます</p>
+        )}
       </div>
     )
   }

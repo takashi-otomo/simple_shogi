@@ -66,8 +66,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
 
   const guide = [
     ['▲ 先手', '手前側。最初に指します'],
-    ['△ 後手', '奥側'],
-    ['時間', timeGuide(draft.timeControl)]
+    ['△ 後手', '奥側']
   ]
 
   return (
@@ -86,56 +85,66 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       }
     >
       <div className="game-start-settings">
-        <label className="game-start-settings__field" htmlFor={`${id}-sente`}>
-          <span>先手の名前</span>
-          <input
-            id={`${id}-sente`}
-            type="text"
-            maxLength={MAX_NAME_LENGTH}
-            placeholder="先手"
-            value={draft.players.sente}
-            onChange={(e) => setName('sente', e.target.value)}
-          />
-        </label>
-        <label className="game-start-settings__field" htmlFor={`${id}-gote`}>
-          <span>後手の名前</span>
-          <input
-            id={`${id}-gote`}
-            type="text"
-            maxLength={MAX_NAME_LENGTH}
-            placeholder="後手"
-            value={draft.players.gote}
-            onChange={(e) => setName('gote', e.target.value)}
-          />
-        </label>
-        <label className="game-start-settings__field" htmlFor={`${id}-main`}>
-          <span>持ち時間</span>
-          <select
-            id={`${id}-main`}
-            value={draft.timeControl.mainSeconds}
-            onChange={(e) => setTime('mainSeconds', Number(e.target.value))}
-          >
-            {MAIN_TIME_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {formatMainTime(s)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="game-start-settings__field" htmlFor={`${id}-byoyomi`}>
-          <span>秒読み</span>
-          <select
-            id={`${id}-byoyomi`}
-            value={draft.timeControl.byoyomiSeconds}
-            onChange={(e) => setTime('byoyomiSeconds', Number(e.target.value))}
-          >
-            {BYOYOMI_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {formatByoyomi(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <fieldset className="game-start-settings__group">
+          <legend>対局者</legend>
+          <div className="game-start-settings__row">
+            <label className="game-start-settings__field" htmlFor={`${id}-sente`}>
+              <span>先手の名前</span>
+              <input
+                id={`${id}-sente`}
+                type="text"
+                maxLength={MAX_NAME_LENGTH}
+                placeholder="先手"
+                value={draft.players.sente}
+                onChange={(e) => setName('sente', e.target.value)}
+              />
+            </label>
+            <label className="game-start-settings__field" htmlFor={`${id}-gote`}>
+              <span>後手の名前</span>
+              <input
+                id={`${id}-gote`}
+                type="text"
+                maxLength={MAX_NAME_LENGTH}
+                placeholder="後手"
+                value={draft.players.gote}
+                onChange={(e) => setName('gote', e.target.value)}
+              />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset className="game-start-settings__group">
+          <legend>持ち時間</legend>
+          <div className="game-start-settings__row">
+            <label className="game-start-settings__field" htmlFor={`${id}-main`}>
+              <span>持ち時間</span>
+              <select
+                id={`${id}-main`}
+                value={draft.timeControl.mainSeconds}
+                onChange={(e) => setTime('mainSeconds', Number(e.target.value))}
+              >
+                {MAIN_TIME_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {formatMainTime(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="game-start-settings__field" htmlFor={`${id}-byoyomi`}>
+              <span>秒読み</span>
+              <select
+                id={`${id}-byoyomi`}
+                value={draft.timeControl.byoyomiSeconds}
+                onChange={(e) => setTime('byoyomiSeconds', Number(e.target.value))}
+              >
+                {BYOYOMI_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {formatByoyomi(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </fieldset>
       </div>
       <dl className="game-start-guide">
         {guide.map(([term, description]) => (
@@ -145,6 +154,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
           </div>
         ))}
       </dl>
+      <p className="game-start-time-rule">{timeGuide(draft.timeControl)}</p>
     </Dialog>
   )
 }

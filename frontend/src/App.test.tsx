@@ -502,7 +502,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(queryDialog('初めからやり直しますか？')).not.toBeInTheDocument()
       expectInitialPosition()
       expect(screen.queryByRole('list', { name: '棋譜' })).not.toBeInTheDocument()
-      expect(screen.getByText('まだ一手も指していません')).toBeInTheDocument()
+      expect(screen.getByText('対局はまだ始まっていません')).toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('対局前です')
       expect(storedHistory()).toHaveLength(0)
     })

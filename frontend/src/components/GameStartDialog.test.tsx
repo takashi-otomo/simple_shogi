@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/types'
@@ -39,11 +39,32 @@ describe('GameStartDialog', () => {
     '手前側。最初に指します',
     '△ 後手',
     '奥側',
-    '時間',
     '持ち時間はなく、使った時間を記録します'
   ])('説明の「%s」を表示する', (text) => {
     renderDialog()
     expect(screen.getByRole('dialog')).toHaveTextContent(text)
+  })
+
+  it('設定を「対局者」と「持ち時間」の 2 組にまとめる（リデザイン #98）', () => {
+    renderDialog()
+    const players = screen.getByRole('group', { name: '対局者' })
+    expect(within(players).getByLabelText('先手の名前')).toBeInTheDocument()
+    expect(within(players).getByLabelText('後手の名前')).toBeInTheDocument()
+    const time = screen.getByRole('group', { name: '持ち時間' })
+    expect(within(time).getByRole('combobox', { name: '持ち時間' })).toBeInTheDocument()
+    expect(within(time).getByRole('combobox', { name: '秒読み' })).toBeInTheDocument()
+  })
+
+  it('選んだ時間のルールは、先手・後手の説明のあと（ボタンのすぐ上）に 1 行で出す', () => {
+    renderDialog()
+    const dialog = screen.getByRole('dialog')
+    const rule = within(dialog).getByText('持ち時間はなく、使った時間を記録します')
+    const sides = within(dialog).getByText('奥側')
+    // 説明の欄（dl）には入れない
+    expect(rule.closest('dl')).toBeNull()
+    expect(sides.compareDocumentPosition(rule) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const start = within(dialog).getByRole('button', { name: '対局を始める' })
+    expect(rule.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('キャンセルと対局を始めるボタンがあり、対局を始めるにフォーカスする', () => {
