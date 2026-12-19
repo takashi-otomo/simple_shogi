@@ -133,7 +133,7 @@ export const GUIDE: Guide = {
           title: '持ち時間を見る',
           body: [
             '持ち時間がある対局では、対局者の欄の大きな数字が残り時間になります。秒読みに入ると、秒読みの残りを表示します。指す番で残りが 10 秒以下になると、数字が赤くなります。',
-            '時間を使い切ると、その側の負けで終局し、「持ち時間が切れました」と表示されます。'
+            '時間を使い切ると、その側の負けで終局します（次の「時間切れで終局する」）。'
           ],
           shot: {
             id: 'time-control',
@@ -142,6 +142,21 @@ export const GUIDE: Guide = {
             highlights: marks(
               [css('.app__side--sente .player-plate'), '名前と残り時間（秒読み 30 秒）'],
               [css('.app__side--gote .player-plate'), '相手の残り時間']
+            )
+          }
+        },
+        {
+          title: '時間切れで終局する',
+          body: [
+            '持ち時間（秒読みがあれば秒読みも）を使い切ると、その側の負けで終局し、「〇〇の持ち時間が切れました。」と表示されます。対局履歴の理由と統計では「時間切れ」になります。'
+          ],
+          shot: {
+            id: 'timeout-result',
+            scenario: 'timeout',
+            alt: '「後手（佐藤）の勝ち」のダイアログ。先手（山田）の持ち時間が切れたと表示されている',
+            highlights: marks(
+              [css('.dialog__title'), '勝った側'],
+              [css('.dialog__message'), '時間切れの理由']
             )
           }
         },

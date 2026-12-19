@@ -22,6 +22,7 @@ export type ScenarioName =
   | 'history'
   | 'start-settings'
   | 'timed'
+  | 'timeout'
 
 /**
  * 戦法の局面のシナリオ名。`tactic:<戦法の id>:<手数>` = 戦法の指し手の列の先頭 <手数> 手を指した局面

@@ -12,8 +12,11 @@ const headerButton = (page: Page, name: string): Locator =>
 const dialogOf = (page: Page, name: string): Locator => page.getByRole('dialog', { name })
 const dialogButton = (dialog: Locator, name: string): Locator =>
   dialog.getByRole('button', { name, exact: true })
+/** 対局者の欄。記号と名前は別の要素なので、盤の左右の欄で探す */
 const plate = (page: Page, mark: '▲ 先手' | '△ 後手'): Locator =>
-  page.locator('.player-plate').filter({ hasText: mark })
+  page.locator(
+    mark === '▲ 先手' ? '.app__side--sente .player-plate' : '.app__side--gote .player-plate'
+  )
 
 const startDialog = (page: Page): Locator => dialogOf(page, '対局を始めますか？')
 const promotionDialog = (page: Page): Locator => dialogOf(page, '成りますか？')
@@ -682,7 +685,25 @@ test.describe('ダイアログのフォーカス', () => {
 
   test('開始ダイアログ', async ({ page }) => {
     await openFresh(page)
-    await expectTrappedIn(page, startDialog(page), ['キャンセル', '対局を始める'])
+    // 対局の設定の欄（名前 2 つ・持ち時間・秒読み）と 2 つのボタンを、Tab で順に巡る
+    const dialog = startDialog(page)
+    const order = [
+      dialog.getByLabel('先手の名前'),
+      dialog.getByLabel('後手の名前'),
+      dialog.getByLabel('持ち時間'),
+      dialog.getByLabel('秒読み'),
+      dialogButton(dialog, 'キャンセル'),
+      dialogButton(dialog, '対局を始める')
+    ]
+    await order[0].focus()
+    for (let i = 1; i <= order.length; i++) {
+      await page.keyboard.press('Tab')
+      await expect(order[i % order.length]).toBeFocused()
+    }
+    for (let i = order.length - 1; i >= 0; i--) {
+      await page.keyboard.press('Shift+Tab')
+      await expect(order[i]).toBeFocused()
+    }
   })
 
   test('投了と「初めからやり直す」の確認ダイアログ', async ({ page }) => {

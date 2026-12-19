@@ -524,6 +524,11 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     const sente = page.locator('.app__side--sente .player-plate')
     await expect(sente).toContainText('山田')
     await expect(sente).toContainText('秒読み')
+  },
+  timeout: async (page) => {
+    await expect(page.getByRole('dialog', { name: '後手（佐藤）の勝ち' })).toContainText(
+      '先手（山田）の持ち時間が切れました。'
+    )
   }
 }
 

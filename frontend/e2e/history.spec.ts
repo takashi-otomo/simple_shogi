@@ -165,13 +165,13 @@ test.describe('統計', () => {
     })
   ]
 
-  test('8 項目の値が保存された記録と一致し、勝率の分母に引き分けを含む', async ({ page }) => {
+  test('9 項目の値が保存された記録と一致し、勝率の分母に引き分けを含む', async ({ page }) => {
     await openWithRecords(page, known)
     await expect(panel(page).getByRole('heading', { name: 'これまでの7局' })).toBeVisible()
     await expect(panel(page)).toContainText('7局')
 
     const stats = panel(page).locator('.history-panel__stat')
-    await expect(stats).toHaveCount(8)
+    await expect(stats).toHaveCount(9)
     const expected = [
       ['43%', '先手の勝率'],
       ['29%', '後手の勝率'],
@@ -179,6 +179,7 @@ test.describe('統計', () => {
       ['2局', '詰み'],
       ['2局', '投了'],
       ['1局', '連続王手'],
+      ['0局', '時間切れ'],
       ['40手', '平均手数'],
       ['10分', '平均対局時間']
     ]

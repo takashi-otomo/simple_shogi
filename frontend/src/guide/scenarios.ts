@@ -166,7 +166,12 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   // 開始のダイアログに、保存した設定（名前・持ち時間・秒読み）が入っている
   'start-settings': () => ({ ...scene(createInitialGameState()), settings: TIMED_SETTINGS }),
   // 持ち時間と秒読みのある対局の途中
-  timed: () => ({ ...scene(opening()), settings: TIMED_SETTINGS })
+  timed: () => ({ ...scene(opening()), settings: TIMED_SETTINGS }),
+  // 先手（山田）が持ち時間を使い切って終局した
+  timeout: () => ({
+    ...scene(gameReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
+    settings: TIMED_SETTINGS
+  })
 }
 
 /** 戦法の指し手の列の先頭 ply 手を指した局面。手数が範囲外・指せない手があればエラー */
