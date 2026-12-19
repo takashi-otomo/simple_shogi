@@ -21,7 +21,7 @@
 [![▶ 動画で見る: 対局の始め方と駒の動かし方](../../frontend/public/guide/images/start-dialog.png)](../../frontend/public/guide/videos/start-and-move.mp4)
 ▶ [動画で見る: 対局の始め方と駒の動かし方（MP4）](../../frontend/public/guide/videos/start-and-move.mp4)
 
-チャプター: 0:00 対局を始める ／ 0:06 駒を動かす
+チャプター: 0:00 対局を始める ／ 0:07 駒を動かす
 
 ### 開始ダイアログから始める
 
