@@ -1,0 +1,96 @@
+/**
+ * 棋譜を KIF 形式（UTF-8）の文字列にする。
+ * 盤の座標は types.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
+ */
+import { squareName } from './board'
+import { handPieceChar, kifuPieceName, playerName } from './pieces'
+import { canPromote } from './promotion'
+import type { EndReason, Move, Player } from './types'
+
+export interface KifInput {
+  /** 指した順 */
+  moves: Move[]
+  /** ISO 8601 */
+  startedAt?: string
+  endedAt?: string
+  /** 省略時は「先手」「後手」 */
+  players?: { sente: string; gote: string }
+  /** 対局中なら省略 */
+  result?: { winner: Player | null; endReason: EndReason }
+}
+
+const pad = (n: number, width = 2): string => String(n).padStart(width, '0')
+
+/** ISO 8601 をローカル時刻の「2026/12/19 10:00:00」にする。読めなければ null */
+function formatDateTime(iso: string): string | null {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const date = `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}`
+  return `${date} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+/** 駒の名前。KIF では王将は先手・後手とも「玉」 */
+function pieceName(move: Extract<Move, { kind: 'move' }>): string {
+  return move.piece.type === 'king' ? '玉' : kifuPieceName(move.piece)
+}
+
+function moveText(move: Move, prev: Move | null): string {
+  const same = prev && prev.to.row === move.to.row && prev.to.col === move.to.col
+  const dest = same ? '同　' : squareName(move.to)
+  if (move.kind === 'drop') return `${dest}${handPieceChar(move.pieceType)}打`
+  const suffix = move.promote ? '成' : canPromote(move.piece, move.from, move.to) ? '不成' : ''
+  const from = `(${9 - move.from.col}${move.from.row + 1})`
+  return `${dest}${pieceName(move)}${suffix}${from}`
+}
+
+const line = (n: number, text: string): string => `${String(n).padStart(4, ' ')} ${text}`
+
+export function toKif(input: KifInput): string {
+  const { moves, startedAt, endedAt, players, result } = input
+  const lines = ['# ---- シンプル将棋 棋譜ファイル ----']
+  const start = startedAt ? formatDateTime(startedAt) : null
+  const end = endedAt ? formatDateTime(endedAt) : null
+  if (start) lines.push(`開始日時：${start}`)
+  if (end) lines.push(`終了日時：${end}`)
+  lines.push('手合割：平手')
+  lines.push(`先手：${players?.sente ?? '先手'}`)
+  lines.push(`後手：${players?.gote ?? '後手'}`)
+  lines.push('手数----指手---------消費時間--')
+
+  moves.forEach((move, i) => lines.push(line(i + 1, moveText(move, moves[i - 1] ?? null))))
+
+  if (result) {
+    const next = moves.length + 1
+    // 次に指す側（平手なので先手から交互）
+    const mover: Player = moves.length % 2 === 0 ? 'sente' : 'gote'
+    switch (result.endReason) {
+      case 'resign':
+        lines.push(line(next, '投了'))
+        break
+      case 'checkmate':
+        lines.push(line(next, '詰み'))
+        break
+      case 'repetition':
+        lines.push(line(next, '千日手'))
+        break
+      case 'perpetualCheck':
+        // 王手をかけ続けた側が負け。その行を指す側から見て、負けなら反則負け、勝ちなら反則勝ち
+        lines.push(line(next, result.winner === mover ? '反則勝ち' : '反則負け'))
+        break
+    }
+    lines.push(
+      result.winner
+        ? `まで${moves.length}手で${playerName(result.winner)}の勝ち`
+        : `まで${moves.length}手で千日手`
+    )
+  }
+  return lines.join('\n')
+}
+
+/** 書き出すファイルの名前。開始日時（ローカル時刻）から作る。例: shogi_20261219_1000.kifu */
+export function kifFileName(startedAt: string): string {
+  const d = new Date(startedAt)
+  const p = (n: number) => String(n).padStart(2, '0')
+  const date = Number.isNaN(d.getTime()) ? new Date() : d
+  return `shogi_${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}_${p(date.getHours())}${p(date.getMinutes())}.kifu`
+}

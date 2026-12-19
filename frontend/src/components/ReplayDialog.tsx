@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { formatRecordDate } from '../domain/format'
+import { resultLabel } from '../domain/history'
+import { replayMoveCodes } from '../domain/moveCode'
+import type { GameRecord } from '../domain/types'
+import { Board } from './Board'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
+import { Komadai } from './Komadai'
+import './ReplayDialog.css'
+
+export interface ReplayDialogProps {
+  open: boolean
+  /** moves があるもの */
+  record: GameRecord
+  onClose: () => void
+  /** 棋譜の書き出しボタンなどを差し込む場所 */
+  extraActions?: ReactNode
+}
+
+const noop = () => {}
+
+export function ReplayDialog({ open, record, onClose, extraActions }: ReplayDialogProps) {
+  if (!open) return null
+  // 別の対局を開いたときは最後の局面から始め直す
+  return (
+    <ReplayBody key={record.id} record={record} onClose={onClose} extraActions={extraActions} />
+  )
+}
+
+/** 保存データが壊れていて指し直せないときは null */
+function safeReplay(moves: readonly string[]): ReturnType<typeof replayMoveCodes> | null {
+  try {
+    return replayMoveCodes(moves)
+  } catch {
+    return null
+  }
+}
+
+function ReplayBody({ record, onClose, extraActions }: Omit<ReplayDialogProps, 'open'>) {
+  const replay = useMemo(() => safeReplay(record.moves ?? []), [record])
+  if (!replay) {
+    return (
+      <Dialog
+        open
+        title="対局の再生"
+        message="この対局の記録は読み込めないため、再生できません。"
+        onClose={onClose}
+        actions={
+          <Button kind="primary" onClick={onClose}>
+            閉じる
+          </Button>
+        }
+      />
+    )
+  }
+  return (
+    <ReplayView replay={replay} record={record} onClose={onClose} extraActions={extraActions} />
+  )
+}
+
+function ReplayView({
+  replay: { positions, entries },
+  record,
+  onClose,
+  extraActions
+}: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
+  const last = entries.length
+  const [step, setStep] = useState(last)
+  const currentRef = useRef<HTMLButtonElement>(null)
+
+  const go = (next: number) => setStep(Math.min(last, Math.max(0, next)))
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      event.preventDefault()
+      setStep((s) => Math.min(last, Math.max(0, s + (event.key === 'ArrowLeft' ? -1 : 1))))
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [last])
+
+  useEffect(() => {
+    currentRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [step])
+
+  const position = positions[step]
+  const entry = step > 0 ? entries[step - 1] : null
+  const label = entry ? `${step}手目 ${entry.notation}` : '開始局面'
+
+  return (
+    <Dialog
+      open
+      title="対局の再生"
+      className="replay-dialog"
+      onClose={onClose}
+      initialFocus="last"
+      actions={
+        <>
+          {extraActions}
+          <Button kind="primary" onClick={onClose}>
+            閉じる
+          </Button>
+        </>
+      }
+    >
+      <p className="replay-dialog__summary">
+        <span>{formatRecordDate(record.startedAt)}</span>
+        <span>{resultLabel(record)}</span>
+      </p>
+      <div className="replay-dialog__body">
+        <div className="replay-dialog__main">
+          <div className="replay-dialog__table">
+            <Board
+              board={position.board}
+              selected={entry ? entry.move.to : null}
+              targets={[]}
+              checkSquare={null}
+              onSquareClick={noop}
+            />
+            <div className="replay-dialog__stands">
+              <Komadai
+                owner="gote"
+                hand={position.hands.gote}
+                selectedType={null}
+                selectable={false}
+                onSelect={noop}
+              />
+              <Komadai
+                owner="sente"
+                hand={position.hands.sente}
+                selectedType={null}
+                selectable={false}
+                onSelect={noop}
+              />
+            </div>
+          </div>
+          <p className="replay-dialog__label" aria-live="polite">
+            {label}
+          </p>
+          <div className="replay-dialog__controls">
+            <Button size="sm" disabled={step === 0} onClick={() => go(0)}>
+              最初へ
+            </Button>
+            <Button size="sm" disabled={step === 0} onClick={() => go(step - 1)}>
+              1手戻る
+            </Button>
+            <input
+              type="range"
+              className="replay-dialog__slider"
+              aria-label="手数"
+              min={0}
+              max={last}
+              value={step}
+              onChange={(event) => go(Number(event.target.value))}
+            />
+            <Button size="sm" disabled={step === last} onClick={() => go(step + 1)}>
+              1手進む
+            </Button>
+            <Button size="sm" disabled={step === last} onClick={() => go(last)}>
+              最後へ
+            </Button>
+          </div>
+        </div>
+        <ol className="replay-dialog__kifu" aria-label="棋譜">
+          {entries.map((item, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                ref={i + 1 === step ? currentRef : undefined}
+                className="replay-dialog__kifu-row"
+                aria-current={i + 1 === step ? 'step' : undefined}
+                onClick={() => go(i + 1)}
+              >
+                <span className="replay-dialog__kifu-num">{i + 1}</span>
+                {item.notation}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Dialog>
+  )
+}

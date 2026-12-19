@@ -73,6 +73,9 @@ const scene = (game: GameState): { game: GameState; history: GameRecord[] } => (
   history: []
 })
 
+/** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
+const CHECKMATE_MOVES: MoveCode[] = ['7776', '7162', '8844', '5354', '4462=', '5152', 'silver*53']
+
 /** 飛車を往復して初期局面に戻る 4 手 */
 const ROOK_SHUFFLE: MoveCode[] = ['2848', '8262', '4828', '6282']
 
@@ -80,7 +83,8 @@ type RecordRow = [day: number, Player | null, EndReason, moves: number, sente: n
 
 /** 新しい順 */
 const HISTORY_ROWS: RecordRow[] = [
-  [12, 'sente', 'checkmate', 87, 402, 355],
+  // 最新の 1 局だけ指し手を持つ（再生と棋譜の書き出しの撮影に使う）。checkmate のシナリオと同じ手順
+  [12, 'sente', 'checkmate', 7, 45, 38],
   [11, 'gote', 'resign', 64, 280, 311],
   [10, null, 'repetition', 96, 512, 498],
   [9, 'sente', 'resign', 53, 221, 246],
@@ -107,7 +111,8 @@ function historyRecords(): GameRecord[] {
       totalMoves,
       elapsedSeconds,
       senteSeconds,
-      goteSeconds
+      goteSeconds,
+      ...(day === 12 ? { moves: [...CHECKMATE_MOVES] } : {})
     }
   })
 }
@@ -139,7 +144,7 @@ export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: G
       )
     ),
   // ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み
-  checkmate: () => scene(after('7776', '7162', '8844', '5354', '4462=', '5152', 'silver*53')),
+  checkmate: () => scene(after(...CHECKMATE_MOVES)),
   'resign-confirm': () => scene(opening()),
   // 同じ手順を 3 回繰り返すと、開始局面が 4 回現れる
   repetition: () => scene(after(...ROOK_SHUFFLE, ...ROOK_SHUFFLE, ...ROOK_SHUFFLE)),

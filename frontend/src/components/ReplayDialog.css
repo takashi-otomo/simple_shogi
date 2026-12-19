@@ -1,0 +1,97 @@
+.replay-dialog {
+  /* 盤の 1 マスを 44px にそろえる（画面の幅に左右されない） */
+  --cell-w: 44px;
+  --cell-h: calc(var(--cell-w) * 60 / 54);
+  width: 940px;
+  gap: 12px;
+}
+
+.replay-dialog__summary {
+  display: flex;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.replay-dialog__body {
+  display: flex;
+  gap: 16px;
+  min-height: 0;
+}
+
+.replay-dialog__main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.replay-dialog__table {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.replay-dialog__stands {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 12px;
+}
+
+.replay-dialog__stands .komadai {
+  min-height: 120px;
+}
+
+.replay-dialog__label {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-dialog__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.replay-dialog__slider {
+  flex: 1;
+  min-width: 80px;
+}
+
+.replay-dialog__kifu {
+  list-style: none;
+  width: 180px;
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.replay-dialog__kifu-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-dialog__kifu-row:hover {
+  background: var(--line);
+}
+
+.replay-dialog__kifu-row[aria-current='step'] {
+  background: var(--cell-selected);
+  font-weight: 700;
+}
+
+.replay-dialog__kifu-num {
+  min-width: 2.2em;
+  color: var(--ink-3);
+  text-align: right;
+}

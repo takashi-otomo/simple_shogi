@@ -5,6 +5,8 @@ import { ConfirmDialog } from './components/ConfirmDialog'
 import { GameResultDialog } from './components/GameResultDialog'
 import { GameStartDialog } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
+import { KifuExport } from './components/KifuExport'
+import { ReplayDialog } from './components/ReplayDialog'
 import { RecordPanel } from './components/RecordPanel'
 import { Komadai } from './components/Komadai'
 import { MoveList } from './components/MoveList'
@@ -16,6 +18,8 @@ import { formatRecordDate } from './domain/format'
 import { canUndo, createInitialGameState, gameReducer, turnIndicator } from './domain/game'
 import { createRecordId, resultParts } from './domain/history'
 import { forcedPromotionMessage } from './domain/kifu'
+import { kifFileName, toKif } from './domain/kif'
+import { encodeMove, replayMoveCodes } from './domain/moveCode'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
 import type { GameRecord, GameState, Player, Square } from './domain/types'
@@ -48,6 +52,7 @@ export function App({ initialGame }: AppProps) {
   const [startOpen, setStartOpen] = useState(status === 'idle')
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
 
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => new Date().toISOString())
@@ -55,7 +60,12 @@ export function App({ initialGame }: AppProps) {
   const savedRef = useRef(false)
 
   const resultOpen = status === 'finished' && !resultClosed
-  const dialogOpen = startOpen || resultOpen || confirmation !== null || pendingPromotion !== null
+  const dialogOpen =
+    startOpen ||
+    resultOpen ||
+    confirmation !== null ||
+    pendingPromotion !== null ||
+    replayRecord !== null
 
   // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
   const addRecord = history.add
@@ -76,9 +86,10 @@ export function App({ initialGame }: AppProps) {
       totalMoves: kifu.length,
       elapsedSeconds: clock.elapsed,
       senteSeconds: clock.sente,
-      goteSeconds: clock.gote
+      goteSeconds: clock.gote,
+      moves: kifu.map((entry) => encodeMove(entry.move))
     })
-  }, [status, winner, endReason, kifu.length, clock, addRecord])
+  }, [status, winner, endReason, kifu, clock, addRecord])
 
   useEffect(() => {
     if (dialogOpen) return
@@ -161,6 +172,7 @@ export function App({ initialGame }: AppProps) {
             <HistoryPanel
               records={history.records}
               onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+              onReplay={setReplayRecord}
               onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
             />
           </RecordPanel>
@@ -175,7 +187,23 @@ export function App({ initialGame }: AppProps) {
           />
         </div>
         <div className="app__side app__side--sente">
-          <RecordPanel title="棋譜" meta={`${kifu.length}手`}>
+          <RecordPanel
+            title="棋譜"
+            meta={`${kifu.length}手`}
+            footer={
+              <KifuExport
+                disabled={kifu.length === 0}
+                fileName={() => kifFileName(startedAtRef.current)}
+                getKif={() =>
+                  toKif({
+                    moves: kifu.map((entry) => entry.move),
+                    startedAt: startedAtRef.current,
+                    result: status === 'finished' && endReason ? { winner, endReason } : undefined
+                  })
+                }
+              />
+            }
+          >
             <MoveList entries={kifu.map((entry) => entry.notation)} />
           </RecordPanel>
           {komadai('sente')}
@@ -211,6 +239,20 @@ export function App({ initialGame }: AppProps) {
           goteSeconds={clock.gote}
           onViewBoard={() => setResultClosed(true)}
           onNewGame={newGame}
+        />
+      )}
+
+      {replayRecord && (
+        <ReplayDialog
+          open
+          record={replayRecord}
+          onClose={() => setReplayRecord(null)}
+          extraActions={
+            <KifuExport
+              fileName={kifFileName(replayRecord.startedAt)}
+              getKif={() => recordKif(replayRecord)}
+            />
+          }
         />
       )}
 
@@ -263,4 +305,15 @@ function confirmationText(
       // ダイアログは閉じているので表示されない
       return { title: '', message: '', confirmLabel: '' }
   }
+}
+
+/** 対局履歴の 1 件を KIF にする（再生のダイアログから書き出す） */
+function recordKif(record: GameRecord): string {
+  const { entries } = replayMoveCodes(record.moves ?? [])
+  return toKif({
+    moves: entries.map((entry) => entry.move),
+    startedAt: record.startedAt,
+    endedAt: record.endedAt,
+    result: { winner: record.winner, endReason: record.endReason }
+  })
 }

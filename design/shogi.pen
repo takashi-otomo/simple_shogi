@@ -644,6 +644,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -1222,6 +1225,9 @@
                         },
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -2140,6 +2146,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -2906,6 +2915,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -3838,6 +3850,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -4730,6 +4745,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -5619,6 +5637,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -6399,6 +6420,9 @@
                       "descendants": {
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -7074,6 +7098,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -8002,6 +8029,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -9072,6 +9102,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -10285,6 +10318,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -10934,6 +10970,9 @@
                         },
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -11506,6 +11545,9 @@
                       "descendants": {
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -12119,6 +12161,9 @@
                       "descendants": {
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -12420,6 +12465,9 @@
                       "descendants": {
                         "YXXlR": {
                           "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -13230,6 +13278,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -14173,6 +14224,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -15961,6 +16015,9 @@
                               }
                             }
                           ]
+                        },
+                        "glmBw": {
+                          "enabled": true
                         }
                       }
                     },
@@ -17223,6 +17280,3753 @@
                           ]
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ga14j",
+          "x": 15540,
+          "y": 0,
+          "name": "21 対局の再生",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "WMEG9",
+              "type": "ref",
+              "ref": "rbFcd",
+              "name": "App Header",
+              "descendants": {
+                "QxzCU": {
+                  "variant": {
+                    "state": "idle"
+                  }
+                },
+                "s1SYOu": {
+                  "content": "0:00"
+                },
+                "SKMig": {
+                  "enabled": true
+                },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
+                "AMdau": {
+                  "opacity": 0.4
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "Dq0xG",
+              "name": "Game Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 28,
+              "padding": [
+                28,
+                32
+              ],
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "J1mjAq",
+                  "name": "Gote Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "YD3Tf",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Gote Plate",
+                      "variant": {
+                        "state": "waiting",
+                        "player": "gote"
+                      },
+                      "descendants": {
+                        "oyXvR": {
+                          "content": "0:00"
+                        }
+                      }
+                    },
+                    {
+                      "id": "yr2p7",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Gote Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "j8FBQe",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "History Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "B4xF0": {
+                          "content": "対局履歴"
+                        },
+                        "YXXlR": {
+                          "content": "12局"
+                        },
+                        "ltsUT": {
+                          "type": "frame",
+                          "id": "IAo6t",
+                          "name": "Panel Content",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 12,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FIVDi",
+                              "name": "History Stats",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "wqLMw",
+                                  "name": "History Stats Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZKySj",
+                                      "name": "History Stats Title",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
+                                    },
+                                    {
+                                      "id": "LnKIV",
+                                      "type": "ref",
+                                      "ref": "cTdfk",
+                                      "name": "Stats Hide",
+                                      "variant": {
+                                        "kind": "quiet",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "c5f6g": {
+                                          "content": "統計を隠す"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Y9KtE",
+                                  "name": "Stats Row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "har2g",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 先手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "50%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "先手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "G7Lp0q",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 後手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "42%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "後手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "W4CV0",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 引き分け",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "1局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "引き分け"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "PC67W",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 詰み",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "6局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "詰み"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TzKYB",
+                                  "name": "Stats Row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "PEIvz",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 投了",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "4局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "投了"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "eiiYG",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 連続王手",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "1局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "連続王手"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "g6OVv",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均手数",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "75手"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均手数"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "d7R3nu",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均対局時間",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "18分"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均対局時間"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dbCps",
+                              "name": "Record List",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "id": "b6Igro",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 21:48"
+                                    },
+                                    "ExBoC": {
+                                      "content": "92手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "24分10秒"
+                                    },
+                                    "uiATq": {
+                                      "enabled": true
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "V8A2pH",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "gote"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "後手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 20:55"
+                                    },
+                                    "ExBoC": {
+                                      "content": "61手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "15分32秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "TVBMT",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月9日 22:14"
+                                    },
+                                    "ExBoC": {
+                                      "content": "104手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "31分05秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "inV9T",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月8日 19:30"
+                                    },
+                                    "ExBoC": {
+                                      "content": "48手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "9分47秒"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aSBwd",
+                              "name": "History Footer",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "fZyWY",
+                                  "type": "ref",
+                                  "ref": "X9Jfo5",
+                                  "name": "Pagination",
+                                  "descendants": {
+                                    "MaUiM": {
+                                      "content": "1 / 2 ページ"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "ZcMZI",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Clear History",
+                                  "variant": {
+                                    "kind": "danger-quiet",
+                                    "size": "sm"
+                                  },
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "履歴をすべて削除"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "OLiNU",
+                  "type": "ref",
+                  "ref": "pnhd7",
+                  "name": "Board",
+                  "descendants": {
+                    "yhbSN/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "dqcl8/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "gJS4K/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "K2w8n/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "FZckO/s05uov/FFjO2": {
+                      "content": "玉"
+                    },
+                    "a30rb/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "I9UaTC/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "MeKIu/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "hOKQW/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "Y88Wq/s05uov/FFjO2": {
+                      "content": "飛"
+                    },
+                    "NuYOc/s05uov/FFjO2": {
+                      "content": "角"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "B78LE",
+                  "name": "Sente Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "zLqhk",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "Kifu Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "YXXlR": {
+                          "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "id": "C0NHSN",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Sente Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "X9HDX",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Sente Plate",
+                      "variant": {
+                        "state": "waiting",
+                        "player": "sente"
+                      },
+                      "descendants": {
+                        "oyXvR": {
+                          "content": "0:00"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "eK51h",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "layoutPosition": "absolute",
+              "width": 1440,
+              "height": 900,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hCeIu",
+                  "name": "Replay Dialog",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "#0000003D",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "fill": "$surface",
+                  "cornerRadius": "$r-dialog",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XZqam",
+                      "name": "Replay Title",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "対局の再生"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eC3kz",
+                      "name": "Replay Summary",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "VQwXY",
+                          "name": "Replay Date",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "12月12日 20:00"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SlI8e",
+                          "name": "Replay Result",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "先手の勝ち（詰み）"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AnJSQ",
+                      "name": "Replay Body",
+                      "gap": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mfmFA",
+                          "name": "Replay Main",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "G51ub",
+                              "name": "Replay Table",
+                              "gap": 16,
+                              "children": [
+                                {
+                                  "id": "I36sO4",
+                                  "type": "ref",
+                                  "ref": "pnhd7",
+                                  "name": "Replay Board"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "dSIJ9",
+                                  "name": "Replay Stands",
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "justifyContent": "space_between",
+                                  "children": [
+                                    {
+                                      "id": "L5m5P7",
+                                      "type": "ref",
+                                      "ref": "SF6b8",
+                                      "name": "Replay Gote Komadai",
+                                      "width": 180,
+                                      "height": 130
+                                    },
+                                    {
+                                      "id": "e71Iwx",
+                                      "type": "ref",
+                                      "ref": "SF6b8",
+                                      "name": "Replay Sente Komadai",
+                                      "width": 180,
+                                      "height": 130
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "B0WKHX",
+                              "name": "Replay Label",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "content": "開始局面"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "R5r74",
+                              "name": "Replay Controls",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "vhlln",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "First",
+                                  "variant": {
+                                    "kind": "secondary",
+                                    "size": "sm"
+                                  },
+                                  "opacity": 0.45,
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "最初へ"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "FJuah",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Prev",
+                                  "variant": {
+                                    "kind": "secondary",
+                                    "size": "sm"
+                                  },
+                                  "opacity": 0.45,
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "1手戻る"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ig3Fu",
+                                  "name": "Replay Slider",
+                                  "width": "fill_container",
+                                  "height": 16,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "yRsza",
+                                      "name": "Slider Track",
+                                      "width": "fill_container",
+                                      "height": 4,
+                                      "fill": "$line",
+                                      "cornerRadius": 2
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "WH8y5",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "Slider Thumb",
+                                      "layoutPosition": "absolute",
+                                      "width": 16,
+                                      "height": 16,
+                                      "fill": "$ai"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "bJW16",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Next",
+                                  "variant": {
+                                    "kind": "secondary",
+                                    "size": "sm"
+                                  },
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "1手進む"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "Ufh2x",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Last",
+                                  "variant": {
+                                    "kind": "secondary",
+                                    "size": "sm"
+                                  },
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "最後へ"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ealoi",
+                          "name": "Replay Kifu",
+                          "width": 200,
+                          "height": "fill_container",
+                          "stroke": "$line",
+                          "strokeWidth": 1,
+                          "cornerRadius": "$r-control",
+                          "layout": "vertical",
+                          "padding": 4,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Y4s3kW",
+                              "name": "Kifu Row 1",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "O47Sl",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "1"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fygCv",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "▲７六歩"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "C2q3Bu",
+                              "name": "Kifu Row 2",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "CTShi",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "2"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "VzXVs",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "△６二銀"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TDZuO",
+                              "name": "Kifu Row 3",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "V2pUBf",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "3"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "BQXGn",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "▲４四角"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "U2fas7",
+                              "name": "Kifu Row 4",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "gLJk5",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "4"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "qqPGa",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "△５四歩"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "nEdXt",
+                              "name": "Kifu Row 5",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Qilmn",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "5"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "gIwih",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "▲６二角不成"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ibPEn",
+                              "name": "Kifu Row 6",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ni4VG",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "6"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "TrWWo",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "△５二玉"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yfXmu",
+                              "name": "Kifu Row 7",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "padding": [
+                                6,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "zCxWj",
+                                  "name": "Kifu Num",
+                                  "fill": "$ink-3",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "7"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "k4Fmj",
+                                  "name": "Kifu Move",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "▲５三銀打"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ASm1Z",
+                      "name": "Replay Actions",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "id": "oILUw",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Replay Copy",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "XFFXl",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Replay Save",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        },
+                        {
+                          "id": "x1EJ3",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Replay Close",
+                          "variant": {
+                            "kind": "primary",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "閉じる"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "F3MNQ",
+          "x": 17080,
+          "y": 0,
+          "name": "21b 対局の再生：操作の状態と動き",
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "gap": 24,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "df9FD",
+              "name": "State Title",
+              "fill": "$ink",
+              "fontFamily": "$font-ui",
+              "fontSize": 24,
+              "fontWeight": "700",
+              "content": "対局の再生：操作の状態と動き"
+            },
+            {
+              "type": "frame",
+              "id": "rxAX1",
+              "name": "States",
+              "width": "fill_container",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OyAt0",
+                  "name": "State 開いた直後（最後の手）",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Hcpm9",
+                      "name": "State Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "content": "開いた直後（最後の手）"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gyEGL",
+                      "name": "State Label",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "7手目 ▲５三銀打"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MKGbm",
+                      "name": "State Controls",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "d3ejv",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "First",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最初へ"
+                            }
+                          }
+                        },
+                        {
+                          "id": "D0zZA",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Prev",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手戻る"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t69HJ",
+                          "name": "Slider",
+                          "width": "fill_container",
+                          "height": 16,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "HAsgh",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "Tr9fQ",
+                              "x": 116,
+                              "y": 0,
+                              "name": "Thumb",
+                              "layoutPosition": "absolute",
+                              "width": 16,
+                              "height": 16,
+                              "fill": "$ai"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "uxISO",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Next",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手進む"
+                            }
+                          }
+                        },
+                        {
+                          "id": "RLPx8",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Last",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最後へ"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pDcbr",
+                      "name": "State Kifu",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "cornerRadius": "$r-control",
+                      "layout": "vertical",
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "I1X4hf",
+                          "name": "Row 1",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aXD65",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "1"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wyyjb",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲７六歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l9MwnB",
+                          "name": "Row 2",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Qr4y5",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "T5rPy6",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△６二銀"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BF3bo",
+                          "name": "Row 3",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vswNo",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "3"
+                            },
+                            {
+                              "type": "text",
+                              "id": "pkuST",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲４四角"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "x0MX4",
+                          "name": "Row 4",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SmqGe",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "4"
+                            },
+                            {
+                              "type": "text",
+                              "id": "oXDRg",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５四歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "X4TLdo",
+                          "name": "Row 5",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ESDxn",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "5"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ru8SN",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲６二角不成"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "icnpN",
+                          "name": "Row 6",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "K9qzy",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "6"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jkzIZ",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５二玉"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tve1B",
+                          "name": "Row 7",
+                          "width": "fill_container",
+                          "fill": "$ai-soft",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Kz7on",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "7"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HJxQL",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "content": "▲５三銀打"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Yha3b",
+                      "name": "State Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "1手進む・最後へ は押せない。棋譜の最後の行を強調",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L4ptV",
+                  "name": "State 途中の手",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BkLAv",
+                      "name": "State Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "content": "途中の手"
+                    },
+                    {
+                      "type": "text",
+                      "id": "stRok",
+                      "name": "State Label",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "3手目 ▲４四角"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZpFPD",
+                      "name": "State Controls",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "Nf3G2",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "First",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最初へ"
+                            }
+                          }
+                        },
+                        {
+                          "id": "J5V6t",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Prev",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手戻る"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yoKKQ",
+                          "name": "Slider",
+                          "width": "fill_container",
+                          "height": 16,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "fglFF",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "x2nto",
+                              "x": 50,
+                              "y": 0,
+                              "name": "Thumb",
+                              "layoutPosition": "absolute",
+                              "width": 16,
+                              "height": 16,
+                              "fill": "$ai"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "kVmax",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Next",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手進む"
+                            }
+                          }
+                        },
+                        {
+                          "id": "XoLmt",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Last",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最後へ"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V5Ydmc",
+                      "name": "State Kifu",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "cornerRadius": "$r-control",
+                      "layout": "vertical",
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "g1lV65",
+                          "name": "Row 1",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Sp096",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "1"
+                            },
+                            {
+                              "type": "text",
+                              "id": "LySDE",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲７六歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hDmsN",
+                          "name": "Row 2",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B30AL",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "J88na",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△６二銀"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MrR0b",
+                          "name": "Row 3",
+                          "width": "fill_container",
+                          "fill": "$ai-soft",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "A9FBe",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "3"
+                            },
+                            {
+                              "type": "text",
+                              "id": "LD8hc",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "700",
+                              "content": "▲４四角"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V2v1j",
+                          "name": "Row 4",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "SaJpT",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "4"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ixwyA",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５四歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "j14IF",
+                          "name": "Row 5",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FtYj4",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "5"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ywYpt",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲６二角不成"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l85mgM",
+                          "name": "Row 6",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vEjdC",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "6"
+                            },
+                            {
+                              "type": "text",
+                              "id": "GzIDu",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５二玉"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O98KYv",
+                          "name": "Row 7",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "z2DlWW",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "7"
+                            },
+                            {
+                              "type": "text",
+                              "id": "P07tIZ",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲５三銀打"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "FdfuE",
+                      "name": "State Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "4 つのボタンすべて押せる。棋譜の 3 行目を強調",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ORJl8",
+                  "name": "State 開始局面",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NtoXu",
+                      "name": "State Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "content": "開始局面"
+                    },
+                    {
+                      "type": "text",
+                      "id": "q5KRfO",
+                      "name": "State Label",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "開始局面"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S1YqQ",
+                      "name": "State Controls",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "Yi6pO",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "First",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最初へ"
+                            }
+                          }
+                        },
+                        {
+                          "id": "sEbiJ",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Prev",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手戻る"
+                            }
+                          }
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QM3f6",
+                          "name": "Slider",
+                          "width": "fill_container",
+                          "height": 16,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "WqMah",
+                              "name": "Track",
+                              "width": "fill_container",
+                              "height": 4,
+                              "fill": "$line",
+                              "cornerRadius": 2
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "nOJJG",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Thumb",
+                              "layoutPosition": "absolute",
+                              "width": 16,
+                              "height": 16,
+                              "fill": "$ai"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "hPEfS",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Next",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "1手進む"
+                            }
+                          }
+                        },
+                        {
+                          "id": "I0Qdv",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Last",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "最後へ"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FHcbE",
+                      "name": "State Kifu",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "cornerRadius": "$r-control",
+                      "layout": "vertical",
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "m0mdV",
+                          "name": "Row 1",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "HzSMu",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "1"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kXujj",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲７六歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tU2fF",
+                          "name": "Row 2",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "y5XKnD",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "2"
+                            },
+                            {
+                              "type": "text",
+                              "id": "FPmpF",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△６二銀"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iit8q",
+                          "name": "Row 3",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xAMES",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "3"
+                            },
+                            {
+                              "type": "text",
+                              "id": "snhEK",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲４四角"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f160R",
+                          "name": "Row 4",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "D2FBg",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "4"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zOxJS",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５四歩"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y6e4vZ",
+                          "name": "Row 5",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LalPO",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "5"
+                            },
+                            {
+                              "type": "text",
+                              "id": "i263p7",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲６二角不成"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dHLd7",
+                          "name": "Row 6",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mDpi1",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "6"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ae4oe",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "△５二玉"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ymSsK",
+                          "name": "Row 7",
+                          "width": "fill_container",
+                          "fill": "#00000000",
+                          "gap": 8,
+                          "padding": [
+                            5,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Mi84m",
+                              "name": "Num",
+                              "fill": "$ink-3",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "7"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ehnsW",
+                              "name": "Move",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "▲５三銀打"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "dOZ2E",
+                      "name": "State Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "最初へ・1手戻る は押せない。棋譜はどの行も強調しない",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "AnFOX",
+              "name": "Behavior Notes",
+              "width": "fill_container",
+              "stroke": "$line",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": "$r-control",
+              "layout": "vertical",
+              "gap": 6,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "GiFeb",
+                  "name": "Notes Title",
+                  "fill": "$ink",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "動き"
+                },
+                {
+                  "type": "text",
+                  "id": "Ezgas",
+                  "name": "Note 1",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・対局履歴の「再生」で開く。「再生」は指し手を保存した記録（2026-12-19 以降）にだけ出る",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "Daz4o",
+                  "name": "Note 2",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・開いたときは最後の手を表示する。動いた駒の移動先のマスを選択の色で示す",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "L8vQp5",
+                  "name": "Note 3",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・1手進む・1手戻る・← → キーで 1 手ずつ、最初へ・最後へで端へ。スライダーと棋譜の行を押すと、その手へ飛ぶ",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "yavGe",
+                  "name": "Note 4",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・いまの手の表示は「N手目 ▲７六歩」。0 手目は「開始局面」",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "m6BiE",
+                  "name": "Note 5",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・再生しても、いまの対局の盤面・時計・棋譜は変わらない。「棋譜をコピー」「棋譜を保存」は再生中の対局を書き出す",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "wGalV",
+                  "name": "Note 6",
+                  "width": "fill_container",
+                  "fill": "$ink-2",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "・記録の指し手が壊れていて指し直せないときは、再生の画面の代わりに「再生できません」を出す（21c）",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Muzvz",
+          "x": 18620,
+          "y": 0,
+          "name": "21c 再生できない記録",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "p9EaRp",
+              "type": "ref",
+              "ref": "rbFcd",
+              "name": "App Header",
+              "descendants": {
+                "QxzCU": {
+                  "variant": {
+                    "state": "idle"
+                  }
+                },
+                "s1SYOu": {
+                  "content": "0:00"
+                },
+                "SKMig": {
+                  "enabled": true
+                },
+                "wAHwx": {
+                  "opacity": 0.4
+                },
+                "AMdau": {
+                  "opacity": 0.4
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "SMwV5",
+              "name": "Game Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 28,
+              "padding": [
+                28,
+                32
+              ],
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x7dTZa",
+                  "name": "Gote Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "cNubI",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Gote Plate",
+                      "variant": {
+                        "state": "waiting",
+                        "player": "gote"
+                      },
+                      "descendants": {
+                        "oyXvR": {
+                          "content": "0:00"
+                        }
+                      }
+                    },
+                    {
+                      "id": "SGUCU",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Gote Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "N2Uhr8",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "History Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "B4xF0": {
+                          "content": "対局履歴"
+                        },
+                        "YXXlR": {
+                          "content": "12局"
+                        },
+                        "ltsUT": {
+                          "type": "frame",
+                          "id": "O9vwD",
+                          "name": "Panel Content",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 12,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "xXlVp",
+                              "name": "History Stats",
+                              "width": "fill_container",
+                              "fill": "#00000000",
+                              "cornerRadius": 8,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "fUstu",
+                                  "name": "History Stats Head",
+                                  "width": "fill_container",
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FWvEp",
+                                      "name": "History Stats Title",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "content": "これまでの12局"
+                                    },
+                                    {
+                                      "id": "HXsNb",
+                                      "type": "ref",
+                                      "ref": "cTdfk",
+                                      "name": "Stats Hide",
+                                      "variant": {
+                                        "kind": "quiet",
+                                        "size": "sm"
+                                      },
+                                      "descendants": {
+                                        "c5f6g": {
+                                          "content": "統計を隠す"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "e1SoU",
+                                  "name": "Stats Row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "tCQQU",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 先手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "50%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "先手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "K3GII",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 後手の勝率",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "42%"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "後手の勝率"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "XUDHK",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 引き分け",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "1局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "引き分け"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "O4abr",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 詰み",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "6局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "詰み"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BMok9",
+                                  "name": "Stats Row",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "children": [
+                                    {
+                                      "id": "aZ9AN",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 投了",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "4局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "投了"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Naz5x",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 連続王手",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "1局"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "連続王手"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "E99C3C",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均手数",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "75手"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均手数"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "kRP3U",
+                                      "type": "ref",
+                                      "ref": "ObFDh",
+                                      "name": "Stat 平均対局時間",
+                                      "width": "fill_container",
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        6,
+                                        2
+                                      ],
+                                      "alignItems": "center",
+                                      "descendants": {
+                                        "ISJx8": {
+                                          "content": "18分"
+                                        },
+                                        "Qqp0m": {
+                                          "content": "平均対局時間"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Wuan3",
+                              "name": "Record List",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "clip": true,
+                              "children": [
+                                {
+                                  "id": "EPjSj",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 21:48"
+                                    },
+                                    "ExBoC": {
+                                      "content": "92手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "24分10秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "HZ3Z4",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "gote"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "後手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月10日 20:55"
+                                    },
+                                    "ExBoC": {
+                                      "content": "61手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "15分32秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "DJikm",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（詰み）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月9日 22:14"
+                                    },
+                                    "ExBoC": {
+                                      "content": "104手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "31分05秒"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "kLa1G",
+                                  "type": "ref",
+                                  "ref": "qvyow",
+                                  "name": "Record",
+                                  "width": "fill_container",
+                                  "variant": {
+                                    "winner": "sente"
+                                  },
+                                  "descendants": {
+                                    "Qosjr": {
+                                      "content": "先手の勝ち（投了）"
+                                    },
+                                    "Nve4n": {
+                                      "content": "12月8日 19:30"
+                                    },
+                                    "ExBoC": {
+                                      "content": "48手"
+                                    },
+                                    "Rx4uS": {
+                                      "content": "9分47秒"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BzwDI",
+                              "name": "History Footer",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 12,
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "id": "p5ZCO",
+                                  "type": "ref",
+                                  "ref": "X9Jfo5",
+                                  "name": "Pagination",
+                                  "descendants": {
+                                    "MaUiM": {
+                                      "content": "1 / 2 ページ"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "yESBh",
+                                  "type": "ref",
+                                  "ref": "cTdfk",
+                                  "name": "Clear History",
+                                  "variant": {
+                                    "kind": "danger-quiet",
+                                    "size": "sm"
+                                  },
+                                  "descendants": {
+                                    "c5f6g": {
+                                      "content": "履歴をすべて削除"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "a3eez",
+                  "type": "ref",
+                  "ref": "pnhd7",
+                  "name": "Board",
+                  "descendants": {
+                    "yhbSN/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "dqcl8/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "gJS4K/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "K2w8n/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "FZckO/s05uov/FFjO2": {
+                      "content": "玉"
+                    },
+                    "a30rb/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "I9UaTC/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "MeKIu/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "hOKQW/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "Y88Wq/s05uov/FFjO2": {
+                      "content": "飛"
+                    },
+                    "NuYOc/s05uov/FFjO2": {
+                      "content": "角"
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "t3dNPs",
+                  "name": "Sente Side",
+                  "width": 360,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "id": "WlCWu",
+                      "type": "ref",
+                      "ref": "I9M6d6",
+                      "name": "Kifu Panel",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "descendants": {
+                        "YXXlR": {
+                          "content": "0手"
+                        },
+                        "glmBw": {
+                          "enabled": true
+                        }
+                      }
+                    },
+                    {
+                      "id": "z5bw5J",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "Sente Komadai",
+                      "width": "fill_container",
+                      "descendants": {
+                        "lrHzV": {
+                          "layout": "horizontal",
+                          "gap": 8
+                        }
+                      }
+                    },
+                    {
+                      "id": "kZiGo",
+                      "type": "ref",
+                      "ref": "yCHJD",
+                      "name": "Sente Plate",
+                      "variant": {
+                        "state": "waiting",
+                        "player": "sente"
+                      },
+                      "descendants": {
+                        "oyXvR": {
+                          "content": "0:00"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "SNTww",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "layoutPosition": "absolute",
+              "width": 1440,
+              "height": 900,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "xYhZW",
+                  "type": "ref",
+                  "ref": "A1mREL",
+                  "name": "Dialog",
+                  "width": 440,
+                  "descendants": {
+                    "VnrBL": {
+                      "content": "対局の再生"
+                    },
+                    "f8ECKi": {
+                      "content": "この対局の記録は読み込めないため、再生できません。"
+                    },
+                    "HKmfy": {
+                      "enabled": false
+                    },
+                    "A8oCc": {
+                      "enabled": false
+                    },
+                    "AZ0tm": {
+                      "variant": {
+                        "kind": "primary",
+                        "size": "md"
+                      }
+                    },
+                    "AZ0tm/c5f6g": {
+                      "content": "閉じる"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "n6kG00",
+          "x": 20160,
+          "y": 0,
+          "name": "22 棋譜の書き出し：状態と表記",
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "gap": 24,
+          "padding": 48,
+          "children": [
+            {
+              "type": "text",
+              "id": "tCtkJ",
+              "name": "Export Title",
+              "fill": "$ink",
+              "fontFamily": "$font-ui",
+              "fontSize": 24,
+              "fontWeight": "700",
+              "content": "棋譜の書き出し：ボタンの状態と、同じ駒の区別の表記"
+            },
+            {
+              "type": "frame",
+              "id": "aZORE",
+              "name": "Export States",
+              "width": "fill_container",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kIGbV",
+                  "name": "Export 指す前（0手）",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "srNzk",
+                      "name": "Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "指す前（0手）"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aUqYT",
+                      "name": "Footer",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "B3MKOX",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜をコピー",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "GbRDA",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜を保存",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "opacity": 0.45,
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "T2Qap",
+                      "name": "Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "押せない（棋譜が無い）",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o8IEPg",
+                  "name": "Export 指したあと",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bUa56",
+                      "name": "Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "指したあと"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wg7hQ",
+                      "name": "Footer",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "I4YZbm",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜をコピー",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "TwPZS",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜を保存",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "x9Il30",
+                      "name": "Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "押せる。KIF を作るのは押したとき",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jwmJp",
+                  "name": "Export コピーした直後",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "P5Uf0",
+                      "name": "Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "コピーした直後"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iAxVO",
+                      "name": "Footer",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "BqPwc",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜をコピー",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "ebL3T",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜を保存",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "uMzN8",
+                          "name": "Message",
+                          "fill": "$ink-3",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "コピーしました"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "UcqrS",
+                      "name": "Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "3 秒で消える。画面の読み上げにも伝える（aria-live）",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "S8kQG",
+                  "name": "Export コピーできなかった",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vp2az",
+                      "name": "Name",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "コピーできなかった"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mtPPW",
+                      "name": "Footer",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "n2EYMu",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜をコピー",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "W4WzRU",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "棋譜を保存",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "q6MJd",
+                          "name": "Message",
+                          "fill": "$ink-3",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "コピーできませんでした"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "jU8fP",
+                      "name": "Note",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "ブラウザがクリップボードを許さないとき",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wCxmo",
+              "name": "Disambiguation",
+              "width": "fill_container",
+              "stroke": "$line",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "cornerRadius": "$r-control",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "SYdBR",
+                  "name": "Dis Title",
+                  "fill": "$ink",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 15,
+                  "fontWeight": "700",
+                  "content": "同じ種類の駒が 2 枚以上同じマスへ動けるときの棋譜の表記（日本将棋連盟の表記方法に従う）"
+                },
+                {
+                  "type": "frame",
+                  "id": "Fc7kj",
+                  "name": "Dis Row 1",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JYeCJ",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "▲８二金上 / ▲８二金寄",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Fjc8c",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "動作（上・寄・引）が 1 枚だけなら動作で区別",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X9Ai9u",
+                  "name": "Dis Row 2",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yyNMP",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "▲８一金左 / ▲８一金右",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VYK1f",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "動作が同じ 2 枚は左・右",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vg7I5",
+                  "name": "Dis Row 3",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XfZ4F",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "▲７八金左 / ▲７八金直",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c77w7",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "金・銀（と金などの成駒も）が真っ直ぐ上がるときは直",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e43qc",
+                  "name": "Dis Row 4",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SXHOM",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "▲８八と右 / ▲８八と直 / ▲８八と左上 / ▲８八と寄 / ▲８八と引",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "iV5yz",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3 枚以上は左・直・右。1 枚に絞れないときだけ動作も付ける",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ugdj6",
+                  "name": "Dis Row 5",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Jgm7S",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "▲８二龍引 / ▲８二龍上、▲３五龍左 / ▲３五龍右",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I2UADu",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "竜・馬は動作を優先し、直は使わない",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "E8VUjv",
+                  "name": "Dis Row 6",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fgT6g",
+                      "name": "Example",
+                      "width": 520,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "700",
+                      "content": "KIF の書き出し",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cQxTY",
+                      "name": "Rule",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "右・左などは書かず、移動元の (77) で区別する",
+                      "textGrowth": "fixed-width"
                     }
                   ]
                 }
@@ -19794,6 +23598,70 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "glmBw",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Panel Footer",
+                      "enabled": false,
+                      "width": "fill_container(0)",
+                      "stroke": "$line",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 8,
+                      "padding": [
+                        8,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "id": "N1mmX",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Copy Kifu",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜をコピー"
+                            }
+                          }
+                        },
+                        {
+                          "id": "lSYwR",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Save Kifu",
+                          "variant": {
+                            "kind": "quiet",
+                            "size": "sm"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "棋譜を保存"
+                            }
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "id": "s8NhZz",
+                          "x": 0,
+                          "y": 0,
+                          "name": "Copy Message",
+                          "enabled": false,
+                          "fill": "$ink-3",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "コピーしました"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -20710,6 +24578,22 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "id": "uiATq",
+                  "type": "ref",
+                  "ref": "cTdfk",
+                  "name": "Record Replay",
+                  "enabled": false,
+                  "variant": {
+                    "kind": "quiet",
+                    "size": "sm"
+                  },
+                  "descendants": {
+                    "c5f6g": {
+                      "content": "再生"
+                    }
+                  }
                 },
                 {
                   "id": "RNr8K",

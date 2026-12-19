@@ -1,0 +1,156 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { squareName } from '../domain/board'
+import { pieceLabel } from '../domain/pieces'
+import { replayMoveCodes } from '../domain/moveCode'
+import type { GameRecord } from '../domain/types'
+import { ReplayDialog } from './ReplayDialog'
+
+const MOVES = ['7776', '3334', '8822+', '3122']
+
+function makeRecord(moves: string[] = MOVES, id = 'game_1'): GameRecord {
+  return {
+    id,
+    startedAt: new Date(2026, 11, 10, 21, 48).toISOString(),
+    endedAt: new Date(2026, 11, 10, 21, 55).toISOString(),
+    winner: 'sente',
+    endReason: 'resign',
+    totalMoves: moves.length,
+    elapsedSeconds: 382,
+    senteSeconds: 200,
+    goteSeconds: 182,
+    moves
+  }
+}
+
+function setup(record = makeRecord()) {
+  const onClose = vi.fn()
+  const view = render(
+    <ReplayDialog open record={record} onClose={onClose} extraActions={<button>書き出し</button>} />
+  )
+  return { onClose, view, user: userEvent.setup() }
+}
+
+const { positions, entries } = replayMoveCodes(MOVES)
+const slider = () => screen.getByRole('slider', { name: '手数' }) as HTMLInputElement
+const btn = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement
+
+describe('ReplayDialog', () => {
+  it('開いたら最後の局面と最後の手が出る', () => {
+    setup()
+    expect(screen.getByRole('dialog', { name: '対局の再生' })).toBeInTheDocument()
+    expect(slider().value).toBe(String(MOVES.length))
+    expect(screen.getByText(`${MOVES.length}手目 ${entries[3].notation}`)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: new RegExp(entries[3].notation) })).toHaveAttribute(
+      'aria-current',
+      'step'
+    )
+    expect(screen.getByText(/先手の勝ち/)).toBeInTheDocument()
+    expect(screen.getByText(/12月10日 21:48/)).toBeInTheDocument()
+  })
+
+  it('open が false なら何も出ない', () => {
+    render(<ReplayDialog open={false} record={makeRecord()} onClose={() => {}} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('各ボタンで手数が変わり、端では押せない', async () => {
+    const { user } = setup()
+    expect(btn('1手進む')).toBeDisabled()
+    expect(btn('最後へ')).toBeDisabled()
+    await user.click(btn('1手戻る'))
+    expect(slider().value).toBe('3')
+    await user.click(btn('最初へ'))
+    expect(slider().value).toBe('0')
+    expect(screen.getByText('開始局面')).toBeInTheDocument()
+    expect(btn('最初へ')).toBeDisabled()
+    expect(btn('1手戻る')).toBeDisabled()
+    await user.click(btn('1手進む'))
+    expect(slider().value).toBe('1')
+    expect(screen.getByText(`1手目 ${entries[0].notation}`)).toBeInTheDocument()
+    await user.click(btn('最後へ'))
+    expect(slider().value).toBe('4')
+  })
+
+  it('スライダー・キー・棋譜の行で手数が変わる', async () => {
+    const { user } = setup()
+    const input = slider()
+    fireEvent.change(input, { target: { value: '2' } })
+    expect(slider().value).toBe('2')
+    await user.keyboard('{ArrowLeft}')
+    expect(slider().value).toBe('1')
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(slider().value).toBe('3')
+    await user.keyboard('{ArrowRight}{ArrowRight}')
+    expect(slider().value).toBe('4')
+    await user.click(screen.getByRole('button', { name: new RegExp(entries[1].notation) }))
+    expect(slider().value).toBe('2')
+  })
+
+  it('全手で局面が replayMoveCodes と一致する', async () => {
+    const { user } = setup()
+    await user.click(btn('最初へ'))
+    for (let n = 0; n <= MOVES.length; n++) {
+      expect(slider().value).toBe(String(n))
+      const expected = positions[n]
+      const cells = within(screen.getByRole('grid', { name: '将棋盤' })).getAllByRole('button')
+      expect(cells).toHaveLength(81)
+      expected.board.forEach((cols, row) =>
+        cols.forEach((piece, col) => {
+          const name = squareName({ row, col })
+          const label = cells[row * 9 + col].getAttribute('aria-label')
+          expect(label).toBe(piece ? `${name} ${pieceLabel(piece)}` : name)
+        })
+      )
+      // 持ち駒の台の表示
+      const senteHand = Object.values(expected.hands.sente).reduce((a, b) => a + b, 0)
+      const stand = screen.getByRole('region', { name: '先手の持ち駒' })
+      expect(within(stand).queryAllByRole('button').length > 0).toBe(senteHand > 0)
+      if (n < MOVES.length) await user.click(btn('1手進む'))
+    }
+  })
+
+  it('別の対局を渡すと最後の手から始まり、閉じるボタンで onClose が呼ばれる', async () => {
+    const { user, onClose, view } = setup()
+    await user.click(btn('最初へ'))
+    view.rerender(
+      <ReplayDialog open record={makeRecord(['7776', '3334'], 'game_2')} onClose={onClose} />
+    )
+    expect(slider().value).toBe('2')
+    await user.click(btn('閉じる'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('extraActions が出る', () => {
+    setup()
+    expect(btn('書き出し')).toBeInTheDocument()
+  })
+
+  it('記録の指し手が壊れていて指し直せないときは、再生できないことを伝える', () => {
+    render(
+      <ReplayDialog
+        open
+        record={{ ...baseRecordForBrokenTest(), moves: ['7776', '7775'] }}
+        onClose={() => {}}
+      />
+    )
+    expect(screen.getByRole('dialog', { name: '対局の再生' })).toHaveTextContent(
+      'この対局の記録は読み込めないため、再生できません。'
+    )
+  })
+})
+
+function baseRecordForBrokenTest() {
+  return {
+    id: 'broken',
+    startedAt: '2026-12-19T01:00:00.000Z',
+    endedAt: '2026-12-19T01:10:00.000Z',
+    winner: 'sente' as const,
+    endReason: 'resign' as const,
+    totalMoves: 2,
+    elapsedSeconds: 600,
+    senteSeconds: 300,
+    goteSeconds: 300
+  }
+}
