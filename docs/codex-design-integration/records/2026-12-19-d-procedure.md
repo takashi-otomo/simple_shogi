@@ -30,7 +30,7 @@ CX-003 の誤りを受けて、道具が渡す指示に「起動元は Claude �
 
 修正が効くかを、読み取りの依頼 [CX-004](../../design-requests/CX-004.md) で 1 回だけ確かめた（22 秒、実モデル `gpt-6.2-sol`、.pen の変化なし）。結果報告の最初の行は `review_complete` で、起動元やモデル ID についての誤った記述はなかった。要約: [logs/2026-12-19-cx-004-summary.md](logs/2026-12-19-cx-004-summary.md)
 
-## ルール（docs/claude-codex-design-workflow.md）との食い違い（直す案。利用者の判断待ち）
+## ルール（docs/claude-codex-design-workflow.md）との食い違い（2026-12-19 に利用者の承認を得て、案のとおり直した）
 
 | 節 | ルールの記述 | 検証で分かったこと | 直す案 |
 | --- | --- | --- | --- |
