@@ -1,2 +1,8 @@
 # Codex 連携の検証用の複製（docs/codex-design-integration）。コミットしない
 design/codex-trial.pen
+
+# 依存パッケージ（どの階層の node_modules も対象）
+node_modules/
+
+# macOS が作るファイル（どの階層も対象）
+.DS_Store
