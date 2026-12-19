@@ -33,16 +33,35 @@ export function HistoryPanel({
 
   const { items, page, totalPages } = paginate(records, requestedPage)
   const stats = calculateStats(records)
-  const statItems = [
-    { label: '先手の勝率', value: `${stats.senteWinRate}%` },
-    { label: '後手の勝率', value: `${stats.goteWinRate}%` },
-    { label: '引き分け', value: `${stats.draws}局` },
-    { label: '詰み', value: `${stats.checkmates}局` },
-    { label: '投了', value: `${stats.resigns}局` },
-    { label: '連続王手', value: `${stats.perpetualChecks}局` },
-    { label: '時間切れ', value: `${stats.timeouts}局` },
-    { label: '平均手数', value: `${stats.averageMoves}手` },
-    { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) }
+  // 統計は 9 項目を、見出し付きの 3 つのまとまりに分ける（リデザイン #100、デザイン 08）
+  const statGroups = [
+    {
+      id: 'result',
+      title: '勝敗',
+      items: [
+        { label: '先手の勝率', value: `${stats.senteWinRate}%` },
+        { label: '後手の勝率', value: `${stats.goteWinRate}%` },
+        { label: '引き分け', value: `${stats.draws}局` }
+      ]
+    },
+    {
+      id: 'reason',
+      title: '終局の理由',
+      items: [
+        { label: '詰み', value: `${stats.checkmates}局` },
+        { label: '投了', value: `${stats.resigns}局` },
+        { label: '連続王手', value: `${stats.perpetualChecks}局` },
+        { label: '時間切れ', value: `${stats.timeouts}局` }
+      ]
+    },
+    {
+      id: 'average',
+      title: '平均',
+      items: [
+        { label: '平均手数', value: `${stats.averageMoves}手` },
+        { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) }
+      ]
+    }
   ]
 
   return (
@@ -56,10 +75,22 @@ export function HistoryPanel({
 
       {showStats && (
         <div className="history-panel__stats">
-          {statItems.map(({ label, value }) => (
-            <div key={label} className="history-panel__stat">
-              <span className="history-panel__stat-value">{value}</span>
-              <span className="history-panel__stat-label">{label}</span>
+          {statGroups.map((group) => (
+            <div
+              key={group.id}
+              role="group"
+              aria-labelledby={`history-stats-${group.id}`}
+              className="history-panel__stat-group"
+            >
+              <h3 id={`history-stats-${group.id}`} className="history-panel__stat-title">
+                {group.title}
+              </h3>
+              {group.items.map(({ label, value }) => (
+                <div key={label} className="history-panel__stat">
+                  <span className="history-panel__stat-label">{label}</span>
+                  <span className="history-panel__stat-value">{value}</span>
+                </div>
+              ))}
             </div>
           ))}
         </div>
@@ -68,6 +99,7 @@ export function HistoryPanel({
       <ul className="history-panel__list">
         {items.map((record) => {
           const date = formatRecordDate(record.startedAt)
+          const result = resultLabel(record)
           return (
             <li key={record.id} className="history-panel__row">
               <span
@@ -76,68 +108,74 @@ export function HistoryPanel({
                 aria-hidden="true"
               />
               <div className="history-panel__info">
-                <span className="history-panel__result">{resultLabel(record)}</span>
+                <span className="history-panel__result" title={result}>
+                  {result}
+                </span>
                 <div className="history-panel__meta">
                   <span>{date}</span>
                   <span>{record.totalMoves}手</span>
                   <span>{formatDuration(record.elapsedSeconds)}</span>
                 </div>
               </div>
-              {onReplay && record.moves && (
+              <div className="history-panel__actions">
+                {onReplay && record.moves && (
+                  <button
+                    type="button"
+                    className="history-panel__replay"
+                    aria-label={`${date} の対局を再生`}
+                    onClick={() => onReplay(record)}
+                  >
+                    再生
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="history-panel__replay"
-                  aria-label={`${date} の対局を再生`}
-                  onClick={() => onReplay(record)}
+                  className="history-panel__delete"
+                  aria-label={`${date} の対局を削除`}
+                  onClick={() => onRequestDelete(record)}
                 >
-                  再生
+                  削除
                 </button>
-              )}
-              <button
-                type="button"
-                className="history-panel__delete"
-                aria-label={`${date} の対局を削除`}
-                onClick={() => onRequestDelete(record)}
-              >
-                ×
-              </button>
+              </div>
             </li>
           )
         })}
       </ul>
 
-      {totalPages > 1 && (
-        <div className="history-panel__pager">
-          <button
-            type="button"
-            className="history-panel__page-button"
-            disabled={page === 1}
-            onClick={() => setRequestedPage(page - 1)}
-          >
-            前へ
-          </button>
-          <span>
-            {page} / {totalPages} ページ
-          </span>
-          <button
-            type="button"
-            className="history-panel__page-button"
-            disabled={page === totalPages}
-            onClick={() => setRequestedPage(page + 1)}
-          >
-            次へ
-          </button>
-        </div>
-      )}
+      <div className="history-panel__footer">
+        {totalPages > 1 && (
+          <div className="history-panel__pager">
+            <button
+              type="button"
+              className="history-panel__page-button"
+              disabled={page === 1}
+              onClick={() => setRequestedPage(page - 1)}
+            >
+              前へ
+            </button>
+            <span>
+              {page} / {totalPages} ページ
+            </span>
+            <button
+              type="button"
+              className="history-panel__page-button"
+              disabled={page === totalPages}
+              onClick={() => setRequestedPage(page + 1)}
+            >
+              次へ
+            </button>
+          </div>
+        )}
 
-      <Button
-        kind="danger-quiet"
-        size="sm"
-        className="history-panel__clear"
-        onClick={onRequestClearAll}
-      >
-        履歴をすべて削除
-      </Button>
+        <Button
+          kind="danger-quiet"
+          size="sm"
+          className="history-panel__clear"
+          onClick={onRequestClearAll}
+        >
+          履歴をすべて削除
+        </Button>
+      </div>
     </div>
   )
 }

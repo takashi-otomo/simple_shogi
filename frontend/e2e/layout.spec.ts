@@ -399,3 +399,37 @@ test.describe('最小の画面サイズ 1280×720（リデザイン #99、#102 �
     })
   }
 })
+
+test.describe('対局履歴を開いたとき（リデザイン #100）', () => {
+  for (const [viewport, minRows] of [
+    [{ width: 1440, height: 900 }, 3],
+    [{ width: 1280, height: 720 }, 2]
+  ] as const) {
+    test(`${viewport.width}×${viewport.height} では、開け閉めしても盤が動かず、統計を出したまま記録が ${minRows} 行以上見える`, async ({
+      page
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/?scenario=history')
+      const board = () => page.locator('.board__grid').boundingBox()
+      const before = await board()
+      await page.getByRole('button', { name: '対局履歴を開く' }).click()
+      await expect(page.getByRole('group', { name: '勝敗' })).toBeVisible()
+      expect(await board()).toEqual(before)
+      const visibleRows = await page.evaluate(() => {
+        const list = document.querySelector('.history-panel__list')!.getBoundingClientRect()
+        return [...document.querySelectorAll('.history-panel__row')].filter((row) => {
+          const r = row.getBoundingClientRect()
+          return r.top >= list.top - 1 && r.bottom <= list.bottom + 1
+        }).length
+      })
+      expect(visibleRows).toBeGreaterThanOrEqual(minRows)
+      const overflowX = await page
+        .locator('.history-panel')
+        .evaluate((el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth)
+      expect(overflowX).toBeLessThanOrEqual(0)
+      await expectNoOverflow(page)
+      await page.getByRole('button', { name: '対局履歴を閉じる' }).click()
+      expect(await board()).toEqual(before)
+    })
+  }
+})

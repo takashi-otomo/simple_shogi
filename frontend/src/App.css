@@ -131,6 +131,13 @@
   flex: 1.6;
 }
 
+/* 高さの低い画面（1280×720 など）では、棋譜をさらに低くして、履歴の一覧が見えるようにする */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .app__records > .record-panel[data-open='true'] + .record-panel[data-open='true'] {
+    flex: 2.6;
+  }
+}
+
 .app__records > .record-panel[data-open='false'] {
   flex: none;
 }
