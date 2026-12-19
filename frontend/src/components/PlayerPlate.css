@@ -87,3 +87,18 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* 大きい数字の意味（消費時間・残り時間・秒読み残り）。リデザイン #99 */
+.player-plate__meaning {
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 手番で残り 10 秒以下を、色だけでなく文字でも示す */
+.player-plate__warning {
+  color: var(--shu);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}

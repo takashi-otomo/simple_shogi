@@ -136,4 +136,39 @@ describe('PlayerPlate', () => {
       expect(container.querySelector('.player-plate')).not.toHaveAttribute('data-low-time')
     })
   })
+
+  describe('時計のラベル（リデザイン #99、デザイン CX-007）', () => {
+    const lim = (o: Partial<PlayerClockLimit> = {}): PlayerClockLimit => ({
+      mainLeft: 300,
+      byoyomiLeft: null,
+      inByoyomi: false,
+      ...o
+    })
+
+    it('持ち時間がなければ、大きい数字に「消費時間」を添える', () => {
+      renderPlate({ totalSeconds: 100 })
+      expect(screen.getByText('消費時間')).toBeInTheDocument()
+    })
+
+    it('持ち時間があれば「残り時間」を添える', () => {
+      renderPlate({ limit: lim() })
+      expect(screen.getByText('残り時間')).toBeInTheDocument()
+      expect(screen.queryByText('消費時間')).not.toBeInTheDocument()
+    })
+
+    it('秒読みに入ったら「秒読み残り」を添える', () => {
+      renderPlate({ limit: lim({ mainLeft: 0, byoyomiLeft: 28, inByoyomi: true }) })
+      expect(screen.getByText('秒読み残り')).toBeInTheDocument()
+    })
+
+    it('手番で残り 10 秒以下なら、色だけでなく「残り10秒以下」の文字でも示す', () => {
+      renderPlate({ active: true, limit: lim({ mainLeft: 8 }) })
+      expect(screen.getByText('残り10秒以下')).toBeInTheDocument()
+    })
+
+    it('相手の番なら、残りが少なくても「残り10秒以下」は出さない', () => {
+      renderPlate({ active: false, limit: lim({ mainLeft: 8 }) })
+      expect(screen.queryByText('残り10秒以下')).not.toBeInTheDocument()
+    })
+  })
 })

@@ -513,6 +513,8 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     await expect(page.getByRole('dialog', { name: '引き分け' })).toContainText('千日手')
   },
   history: async (page) => {
+    // 対局中なので対局履歴は閉じている。ガイドの撮影と同じく、開いてから確かめる（リデザイン #99）
+    await page.getByRole('button', { name: '対局履歴を開く' }).click()
     await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
   },
   'start-settings': async (page) => {
@@ -521,7 +523,7 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     await expect(dialog.getByLabel('持ち時間')).toHaveValue('600')
   },
   timed: async (page) => {
-    const sente = page.locator('.app__side--sente .player-plate')
+    const sente = page.locator('.player-band--sente .player-plate')
     await expect(sente).toContainText('山田')
     await expect(sente).toContainText('秒読み')
   },

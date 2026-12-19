@@ -20,6 +20,27 @@
   font-weight: 700;
 }
 
+.record-panel__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.record-panel[data-open='false'] .record-panel__header {
+  border-bottom: 0;
+}
+
+.record-panel__toggle {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .record-panel__meta {
   color: var(--ink-3);
   font-size: 12px;

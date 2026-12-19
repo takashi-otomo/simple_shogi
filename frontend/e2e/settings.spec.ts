@@ -8,7 +8,7 @@ import { openFresh } from './helpers'
 const startDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: '対局を始めますか？' })
 const plate = (page: Page, side: 'sente' | 'gote'): Locator =>
-  page.locator(`.app__side--${side} .player-plate`)
+  page.locator(`.player-band--${side} .player-plate`)
 
 test('名前と持ち時間を選んで始めると表示に出て、再読み込みしても設定が残る', async ({ page }) => {
   await openFresh(page)

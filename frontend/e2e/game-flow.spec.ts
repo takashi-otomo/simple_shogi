@@ -6,7 +6,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { cell, drop, hand, hintedSquares, kifu, move, openFresh, startGame } from './helpers'
 
 const header = (page: Page): Locator => page.getByRole('banner')
-const turnStatus = (page: Page): Locator => header(page).getByRole('status')
+// 手番の表示は盤のすぐ上の状態の行にある（リデザイン #99）
+const turnStatus = (page: Page): Locator => page.locator('.app__status').getByRole('status')
 const headerButton = (page: Page, name: string): Locator =>
   header(page).getByRole('button', { name, exact: true })
 const dialogOf = (page: Page, name: string): Locator => page.getByRole('dialog', { name })
@@ -15,7 +16,7 @@ const dialogButton = (dialog: Locator, name: string): Locator =>
 /** 対局者の欄。記号と名前は別の要素なので、盤の左右の欄で探す */
 const plate = (page: Page, mark: '▲ 先手' | '△ 後手'): Locator =>
   page.locator(
-    mark === '▲ 先手' ? '.app__side--sente .player-plate' : '.app__side--gote .player-plate'
+    mark === '▲ 先手' ? '.player-band--sente .player-plate' : '.player-band--gote .player-plate'
   )
 
 const startDialog = (page: Page): Locator => dialogOf(page, '対局を始めますか？')
@@ -588,7 +589,7 @@ test.describe('初めからやり直す', () => {
 })
 
 test.describe('対局時計', () => {
-  const headerTime = (page: Page): Locator => page.locator('.app-header__time')
+  const headerTime = (page: Page): Locator => page.locator('.app-header__time-value')
 
   test.beforeEach(async ({ page }) => {
     await openWithPausedClock(page)

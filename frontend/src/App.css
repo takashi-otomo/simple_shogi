@@ -1,10 +1,12 @@
 /*
- * 盤を画面の中央に置く（design/shogi.pen 画面 17）。
- * 左の列: 後手のプレート・駒台・対局履歴 / 中央: 盤 / 右の列: 棋譜・先手の駒台・プレート。
- * 左右の列を同じ幅にして、盤の中心を画面の中心にそろえる。
+ * 盤まわりの配置（リデザイン #99、design/shogi.pen 画面 01・01c、デザイン CX-007・CX-008）。
+ * 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（棋譜・対局履歴）を置き、
+ * 2 つの列をまとめて画面の中央にそろえる。
+ * 盤の大きさは画面の高さから決め、1280×720 以上ではページ全体を縦にスクロールさせない（#102 の決定）。
  */
 .app {
-  --side-width: 360px;
+  --game-width: 720px;
+  --records-width: 286px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -13,110 +15,157 @@
 
 .app__main {
   display: grid;
-  /* 盤の列は盤の幅を必ず確保し、残りを左右の列で分ける（狭いと盤が左右に重なるため） */
-  grid-template-columns: minmax(0, var(--side-width)) max-content minmax(0, var(--side-width));
+  grid-template-columns: var(--game-width) var(--records-width);
   justify-content: center;
-  align-items: stretch;
-  gap: 28px;
-  padding: 28px 32px;
+  align-items: start;
+  gap: 24px;
+  padding: 12px 32px 16px;
   flex: 1;
 }
 
 /*
- * 3 列で並べるときは、左右の列に最低 260px を残せるようにマスの大きさを決める。
- * 100vw - 余白 64px - 列の間 56px - 左右の列 520px - 座標の文字 40px を 9 マスで割る
+ * マスの高さは、画面の高さからヘッダー・帯 2 本・状態の行・座標・余白（合わせて約 340px）を引いて 9 で割る。
+ * 900px の高さで 1 マス 60×66（デザインの値）になり、720px でも盤と帯が画面に収まる。
  */
 @media (min-width: 1100px) {
   .app {
-    --cell-w: clamp(28px, calc((100vw - 680px) / 9), 54px);
-    --cell-h: calc(var(--cell-w) * 60 / 54);
+    --cell-h: clamp(36px, calc((100vh - 340px) / 9), 66px);
+    --cell-w: calc(var(--cell-h) * 60 / 66);
   }
+}
+
+.app__game {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 盤のすぐ上の状態の行。手番・王手・終局を文字で示す */
+.app__status {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
 }
 
 .app__board {
   display: flex;
-  align-self: start;
   justify-content: center;
   min-width: 0;
 }
 
-/*
- * 列の高さは「盤の高さ」と「画面の残りの高さ」の大きいほうに合わせる
- * （中身の量で行の高さを変えない）。縦に余裕がある画面では、対局履歴と棋譜が下まで伸びる
- */
-.app__side {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  contain: size;
+/* 対局者の帯：側・名前・時計（左）と持ち駒（右）を 1 本にまとめる */
+.player-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
 }
 
-.app__side > .record-panel {
+.player-band:has(.player-plate[data-active='true']) {
+  border-color: var(--ai);
+}
+
+.player-band .player-plate {
+  width: auto;
+  gap: 2px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+}
+
+/* 帯の中の時計は 24px（デザイン CX-008 は 1440 幅で 23px）にして、帯を 64px に収める */
+.player-band .player-plate__total {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+/* 持ち駒の欄は固定の大きさにし、枚数が変わっても盤の位置を動かさない */
+.player-band .komadai {
+  width: 400px;
+  height: 48px;
+  min-height: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+
+.player-band .komadai__piece {
+  width: 44px;
+  height: 40px;
+}
+
+.player-band .komadai__empty {
+  color: var(--ink-2);
+}
+
+.app__records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  /*
+   * 後手の帯の上端から盤の下端までの高さにそろえ、中身の量で高さを変えない。
+   * 右の列の下は空けておき、強制成りの通知をそこに出す（デザイン 11、CX-009）
+   */
+  height: calc(var(--cell-h) * 9 + 122px);
+}
+
+.app__records > .record-panel {
   flex: 1;
 }
 
-.app__side--gote > .player-plate,
-.app__side--gote > .komadai,
-.app__side--sente > .player-plate,
-.app__side--sente > .komadai {
-  width: auto;
+/* 対局履歴を開いたときは、統計と一覧が見えるよう、履歴に多めの高さを渡す */
+.app__records > .record-panel[data-open='true'] + .record-panel[data-open='true'] {
+  flex: 1.6;
+}
+
+.app__records > .record-panel[data-open='false'] {
+  flex: none;
 }
 
 /*
- * 3 列が並ばない幅では 1 列にする。
- * 後手のプレート・駒台 → 盤 → 先手の駒台・プレート → 棋譜 → 対局履歴 の順。
+ * 2 列が並ばない幅では 1 列にする。
+ * 後手の帯 → 状態の行 → 盤 → 先手の帯 → 棋譜 → 対局履歴 の順。
  */
 @media (max-width: 1099px) {
   .app__main {
     grid-template-columns: minmax(0, calc(var(--cell-w) * 9 + 56px));
-    grid-template-areas:
-      'gote-plate'
-      'gote-stand'
-      'board'
-      'sente-stand'
-      'sente-plate'
-      'kifu'
-      'history';
     gap: 12px;
     padding: 16px 12px;
-    /* 画面が縦に長くても行を引き伸ばさない */
     align-content: start;
   }
 
-  .app__side {
-    display: contents;
+  .player-band {
+    grid-template-columns: 1fr;
+    height: auto;
   }
 
-  .app__side--gote > .player-plate {
-    grid-area: gote-plate;
+  .player-band .komadai {
+    width: 100%;
   }
 
-  .app__side--gote > .komadai {
-    grid-area: gote-stand;
-    min-height: 0;
+  .app__records {
+    height: auto;
   }
 
-  .app__side--gote > .record-panel {
-    grid-area: history;
-    height: 360px;
+  .app__records > .record-panel {
+    flex: none;
+    height: 320px;
   }
 
-  .app__board {
-    grid-area: board;
-  }
-
-  .app__side--sente > .record-panel {
-    grid-area: kifu;
-    height: 280px;
-  }
-
-  .app__side--sente > .komadai {
-    grid-area: sente-stand;
-    min-height: 0;
-  }
-
-  .app__side--sente > .player-plate {
-    grid-area: sente-plate;
+  .app__records > .record-panel[data-open='false'] {
+    height: auto;
   }
 }

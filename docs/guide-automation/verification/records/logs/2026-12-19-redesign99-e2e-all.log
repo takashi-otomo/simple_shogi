@@ -1,0 +1,606 @@
+
+Running 597 tests using 1 worker
+
+[1/597] [chromium] › e2e/game-flow.spec.ts:89:3 › 開始ダイアログ › 起動直後に開始ダイアログが出て、対局前の状態になっている
+[2/597] [chromium] › e2e/game-flow.spec.ts:103:3 › 開始ダイアログ › 「対局を始める」で対局が始まる
+[3/597] [chromium] › e2e/game-flow.spec.ts:111:3 › 開始ダイアログ › Enter キーで対局が始まる
+[4/597] [chromium] › e2e/game-flow.spec.ts:118:3 › 開始ダイアログ › 「キャンセル」にフォーカスして Enter を押すと、対局は始まらずに閉じる
+[5/597] [chromium] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › キャンセル で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[6/597] [chromium] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › Esc で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[7/597] [chromium] › e2e/game-flow.spec.ts:145:3 › 開始ダイアログ › 開始前は盤を押しても何も起きない
+[8/597] [chromium] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲７七歩は ７六 のみ
+[9/597] [chromium] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８八角は動けない
+[10/597] [chromium] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲２八飛は横の６マス
+[11/597] [chromium] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲５九王は前の３マス
+[12/597] [chromium] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８九桂は動けない
+[13/597] [chromium] › e2e/game-flow.spec.ts:184:3 › 駒の選択と移動 › 角道が開くと、移動先と取れる駒が表示される
+[14/597] [chromium] › e2e/game-flow.spec.ts:194:3 › 駒の選択と移動 › 同じ駒をもう一度押すと選択が解除される
+[15/597] [chromium] › e2e/game-flow.spec.ts:201:3 › 駒の選択と移動 › Esc で選択が解除される
+[16/597] [chromium] › e2e/game-flow.spec.ts:209:3 › 駒の選択と移動 › 別の自分の駒を押すと持ち替える
+[17/597] [chromium] › e2e/game-flow.spec.ts:217:3 › 駒の選択と移動 › 相手の駒や空きマスを押しても選択されない
+[18/597] [chromium] › e2e/game-flow.spec.ts:225:3 › 駒の選択と移動 › 動けないマスを押しても指されず、選択が解除される
+[19/597] [chromium] › e2e/game-flow.spec.ts:241:3 › 手番交代・棋譜・駒を取る › 指すたびに手番と手数が替わる
+[20/597] [chromium] › e2e/game-flow.spec.ts:250:3 › 手番交代・棋譜・駒を取る › 角交換の棋譜が「成」「同」で表記される
+[21/597] [chromium] › e2e/game-flow.spec.ts:259:3 › 手番交代・棋譜・駒を取る › 取った駒は駒台に入り、成り駒は元の駒に戻る
+[22/597] [chromium] › e2e/game-flow.spec.ts:282:3 › 成り › 敵陣に入ると成りの確認が出る
+[23/597] [chromium] › e2e/game-flow.spec.ts:290:3 › 成り › 「成る」を選ぶと馬になり、棋譜に「成」が付く
+[24/597] [chromium] › e2e/game-flow.spec.ts:297:3 › 成り › 「成らない」を選ぶと角のままで、棋譜に「不成」が付く
+[25/597] [chromium] › e2e/game-flow.spec.ts:304:3 › 成り › Esc や背景のクリックでは閉じず、指し手は確定しない
+[26/597] [chromium] › e2e/game-flow.spec.ts:316:3 › 強制成り › 行き所のない段へ進むと自動で成り、通知は5秒で消える
+[27/597] [chromium] › e2e/game-flow.spec.ts:335:3 › 強制成り › 次の手を指すと通知は消える
+[28/597] [chromium] › e2e/game-flow.spec.ts:352:3 › 王手 › 手番表示が「王手されています」になり、王のマスが示される
+[29/597] [chromium] › e2e/game-flow.spec.ts:358:3 › 王手 › 王手を防がない手は指せない
+[30/597] [chromium] › e2e/game-flow.spec.ts:367:3 › 王手 › 王手している駒を取る手は指せ、王手の表示が消える
+[31/597] [chromium] › e2e/game-flow.spec.ts:383:3 › 詰み › 詰むと結果ダイアログに「先手の勝ち」が出る
+[32/597] [chromium] › e2e/game-flow.spec.ts:400:5 › 詰み › 盤面を見る で閉じると終局の盤面が確認できる
+[33/597] [chromium] › e2e/game-flow.spec.ts:400:5 › 詰み › Esc で閉じると終局の盤面が確認できる
+[34/597] [chromium] › e2e/game-flow.spec.ts:417:3 › 詰み › ヘッダーの「新しい対局を始める」で初期局面の開始ダイアログに戻る
+[35/597] [chromium] › e2e/game-flow.spec.ts:426:3 › 詰み › 結果ダイアログの「新しい対局を始める」から次の対局を指せる
+[36/597] [chromium] › e2e/game-flow.spec.ts:440:3 › 投了 › 確認ダイアログで「対局を続ける」を選ぶと対局が続く
+[37/597] [chromium] › e2e/game-flow.spec.ts:453:3 › 投了 › 確認ダイアログは Esc でも取り消せる
+[38/597] [chromium] › e2e/game-flow.spec.ts:466:5 › 投了 › 先手が投了すると後手の勝ちになる
+[39/597] [chromium] › e2e/game-flow.spec.ts:466:5 › 投了 › 後手が投了すると先手の勝ちになる
+[40/597] [chromium] › e2e/game-flow.spec.ts:483:3 › 待った › 対局前と、1 手も指していないときは無効
+[41/597] [chromium] › e2e/game-flow.spec.ts:491:3 › 待った › 1 手戻すと、確認なしで指す前の局面と手番に戻る
+[42/597] [chromium] › e2e/game-flow.spec.ts:504:3 › 待った › 駒を取った手を戻すと、駒台の駒が消えて取られた駒が盤に戻る
+[43/597] [chromium] › e2e/game-flow.spec.ts:518:3 › 待った › 続けて 2 回押すと 2 手戻る
+[44/597] [chromium] › e2e/game-flow.spec.ts:531:3 › 待った › 成った手を戻すと、駒は成る前に戻る
+[45/597] [chromium] › e2e/game-flow.spec.ts:547:3 › 待った › 終局後は無効
+[46/597] [chromium] › e2e/game-flow.spec.ts:565:3 › 初めからやり直す › 確認ダイアログでキャンセルすると局面が残る
+[47/597] [chromium] › e2e/game-flow.spec.ts:578:3 › 初めからやり直す › 実行すると初期局面・棋譜なし・開始ダイアログになる
+[48/597] [chromium] › e2e/game-flow.spec.ts:598:3 › 対局時計 › 手番側の「この手」だけが進み、指すと消費時間に加わる
+[49/597] [chromium] › e2e/game-flow.spec.ts:625:3 › 対局時計 › 待ったすると手番が戻り、「この手」は 0 から数え直す
+[50/597] [chromium] › e2e/game-flow.spec.ts:639:3 › 対局時計 › 終局すると時計が止まり、結果に使用時間が出る
+[51/597] [chromium] › e2e/game-flow.spec.ts:657:3 › 対局時計 › やり直すと時計が 0 に戻って止まる
+[52/597] [chromium] › e2e/game-flow.spec.ts:687:3 › ダイアログのフォーカス › 開始ダイアログ
+[53/597] [chromium] › e2e/game-flow.spec.ts:710:3 › ダイアログのフォーカス › 投了と「初めからやり直す」の確認ダイアログ
+[54/597] [chromium] › e2e/game-flow.spec.ts:723:3 › ダイアログのフォーカス › 成りの確認ダイアログ
+[55/597] [chromium] › e2e/game-flow.spec.ts:731:3 › ダイアログのフォーカス › 結果ダイアログ
+[56/597] [chromium] › e2e/game-flow.spec.ts:738:3 › ダイアログのフォーカス › 確認ダイアログを閉じると、開く前のボタンにフォーカスが戻る
+[57/597] [chromium] › e2e/guide.spec.ts:49:3 › 開閉 › 「閉じる」で閉じても駒の選択が残る
+[58/597] [chromium] › e2e/guide.spec.ts:56:3 › 開閉 › Esc で閉じても駒の選択が残る
+[59/597] [chromium] › e2e/guide.spec.ts:64:3 › 開閉 › 本文を押した後に Esc で閉じても駒の選択が残る
+[60/597] [chromium] › e2e/guide.spec.ts:72:3 › 開閉 › 見出し「遊び方」を押した後に Esc で閉じても駒の選択が残る
+[61/597] [chromium] › e2e/guide.spec.ts:80:3 › 開閉 › 対局前でも開閉でき、閉じた後に対局を始められる
+[62/597] [chromium] › e2e/guide.spec.ts:93:3 › 開閉 › 開き直すと先頭から表示する
+[63/597] [chromium] › e2e/guide.spec.ts:117:3 › 目次と画像 › 目次に全セクションがそろっている
+[64/597] [chromium] › e2e/guide.spec.ts:127:3 › 目次と画像 › 目次を押すと、そのセクションへスクロールする
+[65/597] [chromium] › e2e/guide.spec.ts:149:3 › 目次と画像 › すべての画像が読み込まれ、代替テキストがある
+[66/597] [chromium] › e2e/guide.spec.ts:169:3 › 戦法の章 › 戦法を選ぶと、その戦法の場面の画像だけが出る
+[67/597] [chromium] › e2e/guide.spec.ts:193:3 › 戦法を選んだときの移動と、一覧へ戻る導線 › 一覧で戦法を押すと最初の場面へ移り、見出しが貼り付き、「戦法一覧へ戻る」で一覧に戻る
+[68/597] [chromium] › e2e/guide.spec.ts:243:3 › 目次の戦法のツリー › 目次で戦法を選ぶと場面が並び、場面を押すとそこへスクロールして目次で選ばれる
+[69/597] [chromium] › e2e/guide.spec.ts:286:3 › 操作動画 › 動画が 3 つあり、名前・動画ファイル・サムネイルが決まっている
+[70/597] [chromium] › e2e/guide.spec.ts:297:3 › 操作動画 › 映像は上に寄せ、下に操作バーのための帯を空ける（一時停止中の操作バーが焼き込んだ字幕にかからない）
+[71/597] [chromium] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」が読み込め、長さが 3〜40 秒
+[72/597] [chromium] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「持ち駒の打ち方」が読み込め、長さが 3〜40 秒
+[73/597] [chromium] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「成るかどうかの選び方」が読み込め、長さが 3〜40 秒
+[74/597] [chromium] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の字幕が読み込め、最初の字幕の文が空でない
+[75/597] [chromium] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[76/597] [chromium] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の MP4 に AAC の音声が入っている
+[77/597] [chromium] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「持ち駒の打ち方」の字幕が読み込め、最初の字幕の文が空でない
+[78/597] [chromium] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「持ち駒の打ち方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[79/597] [chromium] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「持ち駒の打ち方」の MP4 に AAC の音声が入っている
+[80/597] [chromium] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「成るかどうかの選び方」の字幕が読み込め、最初の字幕の文が空でない
+[81/597] [chromium] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「成るかどうかの選び方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[82/597] [chromium] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「成るかどうかの選び方」の MP4 に AAC の音声が入っている
+[83/597] [chromium] › e2e/guide.spec.ts:417:3 › 操作動画 › 「遊び方」の末尾に、音声のクレジット「音声: VOICEVOX:冥鳴ひまり」が見える
+[84/597] [chromium] › e2e/guide.spec.ts:425:3 › 操作動画 › 2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る
+[85/597] [chromium] › e2e/guide.spec.ts:448:3 › 操作動画 › チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る
+[86/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start がエラーなく開く
+[87/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=playing がエラーなく開く
+[88/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=select-piece がエラーなく開く
+[89/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop-ready がエラーなく開く
+[90/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop がエラーなく開く
+[91/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=check がエラーなく開く
+[92/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=promotion がエラーなく開く
+[93/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=forced-promotion がエラーなく開く
+[94/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=checkmate がエラーなく開く
+[95/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=resign-confirm がエラーなく開く
+[96/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=repetition がエラーなく開く
+[97/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=history がエラーなく開く
+[98/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start-settings がエラーなく開く
+[99/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timed がエラーなく開く
+[100/597] [chromium] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timeout がエラーなく開く
+[101/597] [chromium] › e2e/guide.spec.ts:557:3 › 撮影用シナリオ › ?scenario=tactic:bougin:7 で棒銀の 7 手目までの局面になる
+[102/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「unknown」では通常の画面になる
+[103/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「」では通常の画面になる
+[104/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「toString」では通常の画面になる
+[105/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「__proto__」では通常の画面になる
+[106/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:22」では通常の画面になる
+[107/597] [chromium] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:-1」では通常の画面になる
+[108/597] [chromium] › e2e/guide.spec.ts:588:3 › 動画のない戦法を選んだとき › 一覧で戦法（矢倉）を押すと、最初の場面が見える
+[109/597] [chromium] › e2e/history.spec.ts:73:3 › 対局結果の保存 › 投了で終えた対局が 1 件保存され、再読み込みしても残る
+[110/597] [chromium] › e2e/history.spec.ts:95:3 › 対局結果の保存 › 続けて 2 局指すと、新しい順に 2 件並ぶ
+[111/597] [chromium] › e2e/history.spec.ts:109:3 › 対局結果の保存 › 初めからやり直した対局は履歴に残らない
+[112/597] [chromium] › e2e/history.spec.ts:168:3 › 統計 › 9 項目の値が保存された記録と一致し、勝率の分母に引き分けを含む
+[113/597] [chromium] › e2e/history.spec.ts:192:3 › 統計 › 「統計を隠す」で畳み、「統計を表示」で戻せる
+[114/597] [chromium] › e2e/history.spec.ts:205:3 › 統計 › 行の印と文言が先手・後手・引き分けで分かれる
+[115/597] [chromium] › e2e/history.spec.ts:233:3 › 削除 › 1 件の削除はキャンセルすると残り、「削除する」で消える
+[116/597] [chromium] › e2e/history.spec.ts:258:3 › 削除 › すべて削除は件数を示して確認し、実行すると空の表示になる
+[117/597] [chromium] › e2e/history.spec.ts:284:3 › ページ送り › 12 件は 2 ページに分かれ、端ではボタンが無効になる
+[118/597] [chromium] › e2e/history.spec.ts:306:3 › ページ送り › 10 件ちょうどではページ送りを出さない
+[119/597] [chromium] › e2e/history.spec.ts:312:3 › ページ送り › 2 ページ目が空になる削除をすると 1 ページ目に戻る
+[120/597] [chromium] › e2e/history.spec.ts:336:3 › 旧 Vue 版の履歴の引き継ぎ › 旧キーだけがあれば新しい形に変換して表示し、旧キーも残す
+[121/597] [chromium] › e2e/history.spec.ts:368:3 › 旧 Vue 版の履歴の引き継ぎ › 新しいキーがあれば引き継がない
+[122/597] [chromium] › e2e/history.spec.ts:389:5 › 壊れた保存データ › JSON として読めない文字列でも画面が壊れず、次の対局を保存できる
+[123/597] [chromium] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 配列でない JSONでも画面が壊れず、次の対局を保存できる
+[124/597] [chromium] › e2e/history.spec.ts:389:5 › 壊れた保存データ › nullでも画面が壊れず、次の対局を保存できる
+[125/597] [chromium] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 壊れた旧キーでも画面が壊れず、次の対局を保存できる
+[126/597] [chromium] › e2e/history.spec.ts:403:3 › 壊れた保存データ › 壊れた要素が混じっていても、正しい記録だけを表示する
+[127/597] [chromium] › e2e/kifu.spec.ts:33:1 › 指す前は書き出せず、指すと KIF をファイルに保存できる
+[128/597] [chromium] › e2e/kifu.spec.ts:50:1 › 終局した対局を対局履歴から再生し、局面を行き来できる
+[129/597] [chromium] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 390×844: 対局者の欄と駒台の位置が変わらない
+[130/597] [chromium] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 1440×900: 対局者の欄と駒台の位置が変わらない
+[131/597] [chromium] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 390×844 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[132/597] [chromium] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 390×844 › 対局開始直後にはみ出しがない
+[133/597] [chromium] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 390×844 › 持ち駒と履歴があってもはみ出しがない
+[134/597] [chromium] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 390×844 › 終局後の盤面でもはみ出しがない
+[135/597] [chromium] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 390×844 › ダイアログと遊び方が画面内に収まる
+[136/597] [chromium] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 768×1024 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[137/597] [chromium] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 768×1024 › 対局開始直後にはみ出しがない
+[138/597] [chromium] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 768×1024 › 持ち駒と履歴があってもはみ出しがない
+[139/597] [chromium] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 768×1024 › 終局後の盤面でもはみ出しがない
+[140/597] [chromium] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 768×1024 › ダイアログと遊び方が画面内に収まる
+[141/597] [chromium] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1024×768 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[142/597] [chromium] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1024×768 › 対局開始直後にはみ出しがない
+[143/597] [chromium] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1024×768 › 持ち駒と履歴があってもはみ出しがない
+[144/597] [chromium] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1024×768 › 終局後の盤面でもはみ出しがない
+[145/597] [chromium] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1024×768 › ダイアログと遊び方が画面内に収まる
+[146/597] [chromium] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1440×900 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[147/597] [chromium] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1440×900 › 対局開始直後にはみ出しがない
+[148/597] [chromium] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1440×900 › 持ち駒と履歴があってもはみ出しがない
+[149/597] [chromium] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1440×900 › 終局後の盤面でもはみ出しがない
+[150/597] [chromium] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1440×900 › ダイアログと遊び方が画面内に収まる
+[151/597] [chromium] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1920×1080 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[152/597] [chromium] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1920×1080 › 対局開始直後にはみ出しがない
+[153/597] [chromium] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1920×1080 › 持ち駒と履歴があってもはみ出しがない
+[154/597] [chromium] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1920×1080 › 終局後の盤面でもはみ出しがない
+[155/597] [chromium] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1920×1080 › ダイアログと遊び方が画面内に収まる
+[156/597] [chromium] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1440 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[157/597] [chromium] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1920 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[158/597] [chromium] › e2e/layout.spec.ts:166:3 › 盤の配置 › 1100px 未満では 1 列に並ぶ
+[159/597] [chromium] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1100 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[160/597] [chromium] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1280 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[161/597] [chromium] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1440 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[162/597] [chromium] › e2e/layout.spec.ts:204:3 › テーマ › ダークモードでは背景が暗くなり、文字は明るくなる
+[163/597] [chromium] › e2e/layout.spec.ts:228:3 › エラーと通信 › ひと通り操作してもエラーと失敗したリクエストがない
+[164/597] [chromium] › e2e/layout.spec.ts:295:3 › キーボード操作 › Tab と Enter / Space だけで対局を始めて 1 手指せる
+[165/597] [chromium] › e2e/layout.spec.ts:312:3 › キーボード操作 › ダイアログ内で Tab を押してもフォーカスが外へ出ない
+[166/597] [chromium] › e2e/layout.spec.ts:324:3 › アクセシビリティ › 盤の 81 マスはボタンで、重複しない名前を持つ
+[167/597] [chromium] › e2e/layout.spec.ts:338:3 › アクセシビリティ › 持ち駒は名前を持つボタンになる
+[168/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 開始ダイアログは role=dialog で名前を持つ
+[169/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 成りダイアログは role=dialog で名前を持つ
+[170/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 結果ダイアログは role=dialog で名前を持つ
+[171/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 投了の確認ダイアログは role=dialog で名前を持つ
+[172/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › やり直しの確認ダイアログは role=dialog で名前を持つ
+[173/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 遊び方ダイアログは role=dialog で名前を持つ
+[174/597] [chromium] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 全削除の確認ダイアログは role=dialog で名前を持つ
+[175/597] [chromium] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1280×720 では、対局中もページ全体が縦にも横にもスクロールしない
+[176/597] [chromium] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1440×900 では、対局中もページ全体が縦にも横にもスクロールしない
+[177/597] [chromium] › e2e/rules.spec.ts:89:3 › 駒打ち › 持ち駒を選ぶと打てるマス（すべての空きマス）が示され、そこに打てる
+[178/597] [chromium] › e2e/rules.spec.ts:103:3 › 駒打ち › 駒のあるマスには打てない
+[179/597] [chromium] › e2e/rules.spec.ts:122:3 › 二歩 › 自分の歩がある筋は、すべてのマスが打ち先の候補にならない
+[180/597] [chromium] › e2e/rules.spec.ts:141:3 › 行き所のない駒になる段 › 歩と香は一段目に打てない
+[181/597] [chromium] › e2e/rules.spec.ts:155:3 › 行き所のない駒になる段 › 桂は一段目と二段目に打てない
+[182/597] [chromium] › e2e/rules.spec.ts:169:3 › 打ち歩詰め › 歩を打って詰ませるマスは、打ち先の候補にならない
+[183/597] [chromium] › e2e/rules.spec.ts:181:3 › 打ち歩詰め › 同じマスでも、歩でなければ打って詰ませられる
+[184/597] [chromium] › e2e/rules.spec.ts:194:3 › 王手されているとき › 持ち駒は王手を防げるマスにだけ打てる
+[185/597] [chromium] › e2e/rules.spec.ts:206:3 › 王手されているとき › 王手を解除しない手は、どの駒の移動先にも出ない
+[186/597] [chromium] › e2e/rules.spec.ts:227:3 › ピン（王との間にいる駒） › 王手になる方向へは動かせず、利きの線上にだけ動かせる
+[187/597] [chromium] › e2e/rules.spec.ts:240:3 › ピン（王との間にいる駒） › 利きの線上に動けない駒は、まったく動かせない
+[188/597] [chromium] › e2e/rules.spec.ts:250:3 › 手番でない側の操作 › 後手番では、先手の駒と持ち駒を操作できない
+[189/597] [chromium] › e2e/rules.spec.ts:264:3 › 手番でない側の操作 › 先手番では、後手の駒と持ち駒を操作できない
+[190/597] [chromium] › e2e/rules.spec.ts:275:3 › 千日手 › 同じ局面が4回現れたら引き分けになる（12手目まで終局しない）
+[191/597] [chromium] › e2e/rules.spec.ts:291:3 › 千日手 › 連続王手の千日手は、王手をかけ続けた側の反則負けになる
+[192/597] [chromium] › e2e/rules.spec.ts:317:3 › 成り › 敵陣に出入りしない移動では、成りの確認が出ない
+[193/597] [chromium] › e2e/rules.spec.ts:323:3 › 成り › 敵陣に打っただけでは、成りの確認が出ない
+[194/597] [chromium] › e2e/rules.spec.ts:329:3 › 成り › 敵陣から出る移動では成りの確認が出て、「成る」を選ぶと馬になる
+[195/597] [chromium] › e2e/rules.spec.ts:339:3 › 成り › 敵陣から出る移動で「成らない」を選ぶと角のまま
+[196/597] [chromium] › e2e/rules.spec.ts:347:3 › 成り › 敵陣から出るときの確認の文言は、移動先に「敵陣に入る」と書かない
+[197/597] [chromium] › e2e/settings.spec.ts:13:1 › 名前と持ち時間を選んで始めると表示に出て、再読み込みしても設定が残る
+[198/597] [chromium] › e2e/settings.spec.ts:31:1 › 切れ負けで持ち時間を使い切ると、時間切れで終局して履歴に残る
+[199/597] [chromium] › e2e/settings.spec.ts:48:1 › ヘッダーの「音」で切り替えると、再読み込みしても残る
+[200/597] [firefox] › e2e/game-flow.spec.ts:89:3 › 開始ダイアログ › 起動直後に開始ダイアログが出て、対局前の状態になっている
+[201/597] [firefox] › e2e/game-flow.spec.ts:103:3 › 開始ダイアログ › 「対局を始める」で対局が始まる
+[202/597] [firefox] › e2e/game-flow.spec.ts:111:3 › 開始ダイアログ › Enter キーで対局が始まる
+[203/597] [firefox] › e2e/game-flow.spec.ts:118:3 › 開始ダイアログ › 「キャンセル」にフォーカスして Enter を押すと、対局は始まらずに閉じる
+[204/597] [firefox] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › キャンセル で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[205/597] [firefox] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › Esc で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[206/597] [firefox] › e2e/game-flow.spec.ts:145:3 › 開始ダイアログ › 開始前は盤を押しても何も起きない
+[207/597] [firefox] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲７七歩は ７六 のみ
+[208/597] [firefox] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８八角は動けない
+[209/597] [firefox] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲２八飛は横の６マス
+[210/597] [firefox] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲５九王は前の３マス
+[211/597] [firefox] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８九桂は動けない
+[212/597] [firefox] › e2e/game-flow.spec.ts:184:3 › 駒の選択と移動 › 角道が開くと、移動先と取れる駒が表示される
+[213/597] [firefox] › e2e/game-flow.spec.ts:194:3 › 駒の選択と移動 › 同じ駒をもう一度押すと選択が解除される
+[214/597] [firefox] › e2e/game-flow.spec.ts:201:3 › 駒の選択と移動 › Esc で選択が解除される
+[215/597] [firefox] › e2e/game-flow.spec.ts:209:3 › 駒の選択と移動 › 別の自分の駒を押すと持ち替える
+[216/597] [firefox] › e2e/game-flow.spec.ts:217:3 › 駒の選択と移動 › 相手の駒や空きマスを押しても選択されない
+[217/597] [firefox] › e2e/game-flow.spec.ts:225:3 › 駒の選択と移動 › 動けないマスを押しても指されず、選択が解除される
+[218/597] [firefox] › e2e/game-flow.spec.ts:241:3 › 手番交代・棋譜・駒を取る › 指すたびに手番と手数が替わる
+[219/597] [firefox] › e2e/game-flow.spec.ts:250:3 › 手番交代・棋譜・駒を取る › 角交換の棋譜が「成」「同」で表記される
+[220/597] [firefox] › e2e/game-flow.spec.ts:259:3 › 手番交代・棋譜・駒を取る › 取った駒は駒台に入り、成り駒は元の駒に戻る
+[221/597] [firefox] › e2e/game-flow.spec.ts:282:3 › 成り › 敵陣に入ると成りの確認が出る
+[222/597] [firefox] › e2e/game-flow.spec.ts:290:3 › 成り › 「成る」を選ぶと馬になり、棋譜に「成」が付く
+[223/597] [firefox] › e2e/game-flow.spec.ts:297:3 › 成り › 「成らない」を選ぶと角のままで、棋譜に「不成」が付く
+[224/597] [firefox] › e2e/game-flow.spec.ts:304:3 › 成り › Esc や背景のクリックでは閉じず、指し手は確定しない
+[225/597] [firefox] › e2e/game-flow.spec.ts:316:3 › 強制成り › 行き所のない段へ進むと自動で成り、通知は5秒で消える
+[226/597] [firefox] › e2e/game-flow.spec.ts:335:3 › 強制成り › 次の手を指すと通知は消える
+[227/597] [firefox] › e2e/game-flow.spec.ts:352:3 › 王手 › 手番表示が「王手されています」になり、王のマスが示される
+[228/597] [firefox] › e2e/game-flow.spec.ts:358:3 › 王手 › 王手を防がない手は指せない
+[229/597] [firefox] › e2e/game-flow.spec.ts:367:3 › 王手 › 王手している駒を取る手は指せ、王手の表示が消える
+[230/597] [firefox] › e2e/game-flow.spec.ts:383:3 › 詰み › 詰むと結果ダイアログに「先手の勝ち」が出る
+[231/597] [firefox] › e2e/game-flow.spec.ts:400:5 › 詰み › 盤面を見る で閉じると終局の盤面が確認できる
+[232/597] [firefox] › e2e/game-flow.spec.ts:400:5 › 詰み › Esc で閉じると終局の盤面が確認できる
+[233/597] [firefox] › e2e/game-flow.spec.ts:417:3 › 詰み › ヘッダーの「新しい対局を始める」で初期局面の開始ダイアログに戻る
+[234/597] [firefox] › e2e/game-flow.spec.ts:426:3 › 詰み › 結果ダイアログの「新しい対局を始める」から次の対局を指せる
+[235/597] [firefox] › e2e/game-flow.spec.ts:440:3 › 投了 › 確認ダイアログで「対局を続ける」を選ぶと対局が続く
+[236/597] [firefox] › e2e/game-flow.spec.ts:453:3 › 投了 › 確認ダイアログは Esc でも取り消せる
+[237/597] [firefox] › e2e/game-flow.spec.ts:466:5 › 投了 › 先手が投了すると後手の勝ちになる
+[238/597] [firefox] › e2e/game-flow.spec.ts:466:5 › 投了 › 後手が投了すると先手の勝ちになる
+[239/597] [firefox] › e2e/game-flow.spec.ts:483:3 › 待った › 対局前と、1 手も指していないときは無効
+[240/597] [firefox] › e2e/game-flow.spec.ts:491:3 › 待った › 1 手戻すと、確認なしで指す前の局面と手番に戻る
+[241/597] [firefox] › e2e/game-flow.spec.ts:504:3 › 待った › 駒を取った手を戻すと、駒台の駒が消えて取られた駒が盤に戻る
+[242/597] [firefox] › e2e/game-flow.spec.ts:518:3 › 待った › 続けて 2 回押すと 2 手戻る
+[243/597] [firefox] › e2e/game-flow.spec.ts:531:3 › 待った › 成った手を戻すと、駒は成る前に戻る
+[244/597] [firefox] › e2e/game-flow.spec.ts:547:3 › 待った › 終局後は無効
+[245/597] [firefox] › e2e/game-flow.spec.ts:565:3 › 初めからやり直す › 確認ダイアログでキャンセルすると局面が残る
+[246/597] [firefox] › e2e/game-flow.spec.ts:578:3 › 初めからやり直す › 実行すると初期局面・棋譜なし・開始ダイアログになる
+[247/597] [firefox] › e2e/game-flow.spec.ts:598:3 › 対局時計 › 手番側の「この手」だけが進み、指すと消費時間に加わる
+[248/597] [firefox] › e2e/game-flow.spec.ts:625:3 › 対局時計 › 待ったすると手番が戻り、「この手」は 0 から数え直す
+[249/597] [firefox] › e2e/game-flow.spec.ts:639:3 › 対局時計 › 終局すると時計が止まり、結果に使用時間が出る
+[250/597] [firefox] › e2e/game-flow.spec.ts:657:3 › 対局時計 › やり直すと時計が 0 に戻って止まる
+[251/597] [firefox] › e2e/game-flow.spec.ts:687:3 › ダイアログのフォーカス › 開始ダイアログ
+[252/597] [firefox] › e2e/game-flow.spec.ts:710:3 › ダイアログのフォーカス › 投了と「初めからやり直す」の確認ダイアログ
+[253/597] [firefox] › e2e/game-flow.spec.ts:723:3 › ダイアログのフォーカス › 成りの確認ダイアログ
+[254/597] [firefox] › e2e/game-flow.spec.ts:731:3 › ダイアログのフォーカス › 結果ダイアログ
+[255/597] [firefox] › e2e/game-flow.spec.ts:738:3 › ダイアログのフォーカス › 確認ダイアログを閉じると、開く前のボタンにフォーカスが戻る
+[256/597] [firefox] › e2e/guide.spec.ts:49:3 › 開閉 › 「閉じる」で閉じても駒の選択が残る
+[257/597] [firefox] › e2e/guide.spec.ts:56:3 › 開閉 › Esc で閉じても駒の選択が残る
+[258/597] [firefox] › e2e/guide.spec.ts:64:3 › 開閉 › 本文を押した後に Esc で閉じても駒の選択が残る
+[259/597] [firefox] › e2e/guide.spec.ts:72:3 › 開閉 › 見出し「遊び方」を押した後に Esc で閉じても駒の選択が残る
+[260/597] [firefox] › e2e/guide.spec.ts:80:3 › 開閉 › 対局前でも開閉でき、閉じた後に対局を始められる
+[261/597] [firefox] › e2e/guide.spec.ts:93:3 › 開閉 › 開き直すと先頭から表示する
+[262/597] [firefox] › e2e/guide.spec.ts:117:3 › 目次と画像 › 目次に全セクションがそろっている
+[263/597] [firefox] › e2e/guide.spec.ts:127:3 › 目次と画像 › 目次を押すと、そのセクションへスクロールする
+[264/597] [firefox] › e2e/guide.spec.ts:149:3 › 目次と画像 › すべての画像が読み込まれ、代替テキストがある
+[265/597] [firefox] › e2e/guide.spec.ts:169:3 › 戦法の章 › 戦法を選ぶと、その戦法の場面の画像だけが出る
+[266/597] [firefox] › e2e/guide.spec.ts:193:3 › 戦法を選んだときの移動と、一覧へ戻る導線 › 一覧で戦法を押すと最初の場面へ移り、見出しが貼り付き、「戦法一覧へ戻る」で一覧に戻る
+[267/597] [firefox] › e2e/guide.spec.ts:243:3 › 目次の戦法のツリー › 目次で戦法を選ぶと場面が並び、場面を押すとそこへスクロールして目次で選ばれる
+[268/597] [firefox] › e2e/guide.spec.ts:286:3 › 操作動画 › 動画が 3 つあり、名前・動画ファイル・サムネイルが決まっている
+[269/597] [firefox] › e2e/guide.spec.ts:297:3 › 操作動画 › 映像は上に寄せ、下に操作バーのための帯を空ける（一時停止中の操作バーが焼き込んだ字幕にかからない）
+[270/597] [firefox] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」が読み込め、長さが 3〜40 秒
+[271/597] [firefox] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「持ち駒の打ち方」が読み込め、長さが 3〜40 秒
+[272/597] [firefox] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「成るかどうかの選び方」が読み込め、長さが 3〜40 秒
+[273/597] [firefox] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の字幕が読み込め、最初の字幕の文が空でない
+[274/597] [firefox] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[275/597] [firefox] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の MP4 に AAC の音声が入っている
+[276/597] [firefox] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「持ち駒の打ち方」の字幕が読み込め、最初の字幕の文が空でない
+[277/597] [firefox] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「持ち駒の打ち方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[278/597] [firefox] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「持ち駒の打ち方」の MP4 に AAC の音声が入っている
+[279/597] [firefox] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「成るかどうかの選び方」の字幕が読み込め、最初の字幕の文が空でない
+[280/597] [firefox] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「成るかどうかの選び方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[281/597] [firefox] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「成るかどうかの選び方」の MP4 に AAC の音声が入っている
+[282/597] [firefox] › e2e/guide.spec.ts:417:3 › 操作動画 › 「遊び方」の末尾に、音声のクレジット「音声: VOICEVOX:冥鳴ひまり」が見える
+[283/597] [firefox] › e2e/guide.spec.ts:425:3 › 操作動画 › 2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る
+[284/597] [firefox] › e2e/guide.spec.ts:448:3 › 操作動画 › チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る
+[285/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start がエラーなく開く
+[286/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=playing がエラーなく開く
+[287/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=select-piece がエラーなく開く
+[288/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop-ready がエラーなく開く
+[289/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop がエラーなく開く
+[290/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=check がエラーなく開く
+[291/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=promotion がエラーなく開く
+[292/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=forced-promotion がエラーなく開く
+[293/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=checkmate がエラーなく開く
+[294/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=resign-confirm がエラーなく開く
+[295/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=repetition がエラーなく開く
+[296/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=history がエラーなく開く
+[297/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start-settings がエラーなく開く
+[298/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timed がエラーなく開く
+[299/597] [firefox] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timeout がエラーなく開く
+[300/597] [firefox] › e2e/guide.spec.ts:557:3 › 撮影用シナリオ › ?scenario=tactic:bougin:7 で棒銀の 7 手目までの局面になる
+[301/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「unknown」では通常の画面になる
+[302/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「」では通常の画面になる
+[303/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「toString」では通常の画面になる
+[304/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「__proto__」では通常の画面になる
+[305/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:22」では通常の画面になる
+[306/597] [firefox] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:-1」では通常の画面になる
+[307/597] [firefox] › e2e/guide.spec.ts:588:3 › 動画のない戦法を選んだとき › 一覧で戦法（矢倉）を押すと、最初の場面が見える
+[308/597] [firefox] › e2e/history.spec.ts:73:3 › 対局結果の保存 › 投了で終えた対局が 1 件保存され、再読み込みしても残る
+[309/597] [firefox] › e2e/history.spec.ts:95:3 › 対局結果の保存 › 続けて 2 局指すと、新しい順に 2 件並ぶ
+[310/597] [firefox] › e2e/history.spec.ts:109:3 › 対局結果の保存 › 初めからやり直した対局は履歴に残らない
+[311/597] [firefox] › e2e/history.spec.ts:168:3 › 統計 › 9 項目の値が保存された記録と一致し、勝率の分母に引き分けを含む
+[312/597] [firefox] › e2e/history.spec.ts:192:3 › 統計 › 「統計を隠す」で畳み、「統計を表示」で戻せる
+[313/597] [firefox] › e2e/history.spec.ts:205:3 › 統計 › 行の印と文言が先手・後手・引き分けで分かれる
+[314/597] [firefox] › e2e/history.spec.ts:233:3 › 削除 › 1 件の削除はキャンセルすると残り、「削除する」で消える
+[315/597] [firefox] › e2e/history.spec.ts:258:3 › 削除 › すべて削除は件数を示して確認し、実行すると空の表示になる
+[316/597] [firefox] › e2e/history.spec.ts:284:3 › ページ送り › 12 件は 2 ページに分かれ、端ではボタンが無効になる
+[317/597] [firefox] › e2e/history.spec.ts:306:3 › ページ送り › 10 件ちょうどではページ送りを出さない
+[318/597] [firefox] › e2e/history.spec.ts:312:3 › ページ送り › 2 ページ目が空になる削除をすると 1 ページ目に戻る
+[319/597] [firefox] › e2e/history.spec.ts:336:3 › 旧 Vue 版の履歴の引き継ぎ › 旧キーだけがあれば新しい形に変換して表示し、旧キーも残す
+[320/597] [firefox] › e2e/history.spec.ts:368:3 › 旧 Vue 版の履歴の引き継ぎ › 新しいキーがあれば引き継がない
+[321/597] [firefox] › e2e/history.spec.ts:389:5 › 壊れた保存データ › JSON として読めない文字列でも画面が壊れず、次の対局を保存できる
+[322/597] [firefox] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 配列でない JSONでも画面が壊れず、次の対局を保存できる
+[323/597] [firefox] › e2e/history.spec.ts:389:5 › 壊れた保存データ › nullでも画面が壊れず、次の対局を保存できる
+[324/597] [firefox] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 壊れた旧キーでも画面が壊れず、次の対局を保存できる
+[325/597] [firefox] › e2e/history.spec.ts:403:3 › 壊れた保存データ › 壊れた要素が混じっていても、正しい記録だけを表示する
+[326/597] [firefox] › e2e/kifu.spec.ts:33:1 › 指す前は書き出せず、指すと KIF をファイルに保存できる
+[327/597] [firefox] › e2e/kifu.spec.ts:50:1 › 終局した対局を対局履歴から再生し、局面を行き来できる
+[328/597] [firefox] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 390×844: 対局者の欄と駒台の位置が変わらない
+[329/597] [firefox] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 1440×900: 対局者の欄と駒台の位置が変わらない
+[330/597] [firefox] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 390×844 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[331/597] [firefox] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 390×844 › 対局開始直後にはみ出しがない
+[332/597] [firefox] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 390×844 › 持ち駒と履歴があってもはみ出しがない
+[333/597] [firefox] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 390×844 › 終局後の盤面でもはみ出しがない
+[334/597] [firefox] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 390×844 › ダイアログと遊び方が画面内に収まる
+[335/597] [firefox] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 768×1024 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[336/597] [firefox] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 768×1024 › 対局開始直後にはみ出しがない
+[337/597] [firefox] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 768×1024 › 持ち駒と履歴があってもはみ出しがない
+[338/597] [firefox] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 768×1024 › 終局後の盤面でもはみ出しがない
+[339/597] [firefox] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 768×1024 › ダイアログと遊び方が画面内に収まる
+[340/597] [firefox] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1024×768 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[341/597] [firefox] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1024×768 › 対局開始直後にはみ出しがない
+[342/597] [firefox] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1024×768 › 持ち駒と履歴があってもはみ出しがない
+[343/597] [firefox] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1024×768 › 終局後の盤面でもはみ出しがない
+[344/597] [firefox] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1024×768 › ダイアログと遊び方が画面内に収まる
+[345/597] [firefox] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1440×900 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[346/597] [firefox] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1440×900 › 対局開始直後にはみ出しがない
+[347/597] [firefox] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1440×900 › 持ち駒と履歴があってもはみ出しがない
+[348/597] [firefox] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1440×900 › 終局後の盤面でもはみ出しがない
+[349/597] [firefox] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1440×900 › ダイアログと遊び方が画面内に収まる
+[350/597] [firefox] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1920×1080 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[351/597] [firefox] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1920×1080 › 対局開始直後にはみ出しがない
+[352/597] [firefox] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1920×1080 › 持ち駒と履歴があってもはみ出しがない
+[353/597] [firefox] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1920×1080 › 終局後の盤面でもはみ出しがない
+[354/597] [firefox] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1920×1080 › ダイアログと遊び方が画面内に収まる
+[355/597] [firefox] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1440 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[356/597] [firefox] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1920 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[357/597] [firefox] › e2e/layout.spec.ts:166:3 › 盤の配置 › 1100px 未満では 1 列に並ぶ
+[358/597] [firefox] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1100 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[359/597] [firefox] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1280 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[360/597] [firefox] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1440 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[361/597] [firefox] › e2e/layout.spec.ts:204:3 › テーマ › ダークモードでは背景が暗くなり、文字は明るくなる
+[362/597] [firefox] › e2e/layout.spec.ts:228:3 › エラーと通信 › ひと通り操作してもエラーと失敗したリクエストがない
+[363/597] [firefox] › e2e/layout.spec.ts:295:3 › キーボード操作 › Tab と Enter / Space だけで対局を始めて 1 手指せる
+[364/597] [firefox] › e2e/layout.spec.ts:312:3 › キーボード操作 › ダイアログ内で Tab を押してもフォーカスが外へ出ない
+[365/597] [firefox] › e2e/layout.spec.ts:324:3 › アクセシビリティ › 盤の 81 マスはボタンで、重複しない名前を持つ
+[366/597] [firefox] › e2e/layout.spec.ts:338:3 › アクセシビリティ › 持ち駒は名前を持つボタンになる
+[367/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 開始ダイアログは role=dialog で名前を持つ
+[368/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 成りダイアログは role=dialog で名前を持つ
+[369/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 結果ダイアログは role=dialog で名前を持つ
+[370/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 投了の確認ダイアログは role=dialog で名前を持つ
+[371/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › やり直しの確認ダイアログは role=dialog で名前を持つ
+[372/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 遊び方ダイアログは role=dialog で名前を持つ
+[373/597] [firefox] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 全削除の確認ダイアログは role=dialog で名前を持つ
+[374/597] [firefox] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1280×720 では、対局中もページ全体が縦にも横にもスクロールしない
+[375/597] [firefox] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1440×900 では、対局中もページ全体が縦にも横にもスクロールしない
+[376/597] [firefox] › e2e/rules.spec.ts:89:3 › 駒打ち › 持ち駒を選ぶと打てるマス（すべての空きマス）が示され、そこに打てる
+[377/597] [firefox] › e2e/rules.spec.ts:103:3 › 駒打ち › 駒のあるマスには打てない
+[378/597] [firefox] › e2e/rules.spec.ts:122:3 › 二歩 › 自分の歩がある筋は、すべてのマスが打ち先の候補にならない
+[379/597] [firefox] › e2e/rules.spec.ts:141:3 › 行き所のない駒になる段 › 歩と香は一段目に打てない
+[380/597] [firefox] › e2e/rules.spec.ts:155:3 › 行き所のない駒になる段 › 桂は一段目と二段目に打てない
+[381/597] [firefox] › e2e/rules.spec.ts:169:3 › 打ち歩詰め › 歩を打って詰ませるマスは、打ち先の候補にならない
+[382/597] [firefox] › e2e/rules.spec.ts:181:3 › 打ち歩詰め › 同じマスでも、歩でなければ打って詰ませられる
+[383/597] [firefox] › e2e/rules.spec.ts:194:3 › 王手されているとき › 持ち駒は王手を防げるマスにだけ打てる
+[384/597] [firefox] › e2e/rules.spec.ts:206:3 › 王手されているとき › 王手を解除しない手は、どの駒の移動先にも出ない
+[385/597] [firefox] › e2e/rules.spec.ts:227:3 › ピン（王との間にいる駒） › 王手になる方向へは動かせず、利きの線上にだけ動かせる
+[386/597] [firefox] › e2e/rules.spec.ts:240:3 › ピン（王との間にいる駒） › 利きの線上に動けない駒は、まったく動かせない
+[387/597] [firefox] › e2e/rules.spec.ts:250:3 › 手番でない側の操作 › 後手番では、先手の駒と持ち駒を操作できない
+[388/597] [firefox] › e2e/rules.spec.ts:264:3 › 手番でない側の操作 › 先手番では、後手の駒と持ち駒を操作できない
+[389/597] [firefox] › e2e/rules.spec.ts:275:3 › 千日手 › 同じ局面が4回現れたら引き分けになる（12手目まで終局しない）
+[390/597] [firefox] › e2e/rules.spec.ts:291:3 › 千日手 › 連続王手の千日手は、王手をかけ続けた側の反則負けになる
+[391/597] [firefox] › e2e/rules.spec.ts:317:3 › 成り › 敵陣に出入りしない移動では、成りの確認が出ない
+[392/597] [firefox] › e2e/rules.spec.ts:323:3 › 成り › 敵陣に打っただけでは、成りの確認が出ない
+[393/597] [firefox] › e2e/rules.spec.ts:329:3 › 成り › 敵陣から出る移動では成りの確認が出て、「成る」を選ぶと馬になる
+[394/597] [firefox] › e2e/rules.spec.ts:339:3 › 成り › 敵陣から出る移動で「成らない」を選ぶと角のまま
+[395/597] [firefox] › e2e/rules.spec.ts:347:3 › 成り › 敵陣から出るときの確認の文言は、移動先に「敵陣に入る」と書かない
+[396/597] [firefox] › e2e/settings.spec.ts:13:1 › 名前と持ち時間を選んで始めると表示に出て、再読み込みしても設定が残る
+[397/597] [firefox] › e2e/settings.spec.ts:31:1 › 切れ負けで持ち時間を使い切ると、時間切れで終局して履歴に残る
+[398/597] [firefox] › e2e/settings.spec.ts:48:1 › ヘッダーの「音」で切り替えると、再読み込みしても残る
+[399/597] [webkit] › e2e/game-flow.spec.ts:89:3 › 開始ダイアログ › 起動直後に開始ダイアログが出て、対局前の状態になっている
+[400/597] [webkit] › e2e/game-flow.spec.ts:103:3 › 開始ダイアログ › 「対局を始める」で対局が始まる
+[401/597] [webkit] › e2e/game-flow.spec.ts:111:3 › 開始ダイアログ › Enter キーで対局が始まる
+[402/597] [webkit] › e2e/game-flow.spec.ts:118:3 › 開始ダイアログ › 「キャンセル」にフォーカスして Enter を押すと、対局は始まらずに閉じる
+[403/597] [webkit] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › キャンセル で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[404/597] [webkit] › e2e/game-flow.spec.ts:128:5 › 開始ダイアログ › Esc で閉じた後は、ヘッダーの「対局を始める」で開始できる
+[405/597] [webkit] › e2e/game-flow.spec.ts:145:3 › 開始ダイアログ › 開始前は盤を押しても何も起きない
+[406/597] [webkit] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲７七歩は ７六 のみ
+[407/597] [webkit] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８八角は動けない
+[408/597] [webkit] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲２八飛は横の６マス
+[409/597] [webkit] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲５九王は前の３マス
+[410/597] [webkit] › e2e/game-flow.spec.ts:177:5 › 駒の選択と移動 › 移動先の表示: ▲８九桂は動けない
+[411/597] [webkit] › e2e/game-flow.spec.ts:184:3 › 駒の選択と移動 › 角道が開くと、移動先と取れる駒が表示される
+[412/597] [webkit] › e2e/game-flow.spec.ts:194:3 › 駒の選択と移動 › 同じ駒をもう一度押すと選択が解除される
+[413/597] [webkit] › e2e/game-flow.spec.ts:201:3 › 駒の選択と移動 › Esc で選択が解除される
+[414/597] [webkit] › e2e/game-flow.spec.ts:209:3 › 駒の選択と移動 › 別の自分の駒を押すと持ち替える
+[415/597] [webkit] › e2e/game-flow.spec.ts:217:3 › 駒の選択と移動 › 相手の駒や空きマスを押しても選択されない
+[416/597] [webkit] › e2e/game-flow.spec.ts:225:3 › 駒の選択と移動 › 動けないマスを押しても指されず、選択が解除される
+[417/597] [webkit] › e2e/game-flow.spec.ts:241:3 › 手番交代・棋譜・駒を取る › 指すたびに手番と手数が替わる
+[418/597] [webkit] › e2e/game-flow.spec.ts:250:3 › 手番交代・棋譜・駒を取る › 角交換の棋譜が「成」「同」で表記される
+[419/597] [webkit] › e2e/game-flow.spec.ts:259:3 › 手番交代・棋譜・駒を取る › 取った駒は駒台に入り、成り駒は元の駒に戻る
+[420/597] [webkit] › e2e/game-flow.spec.ts:282:3 › 成り › 敵陣に入ると成りの確認が出る
+[421/597] [webkit] › e2e/game-flow.spec.ts:290:3 › 成り › 「成る」を選ぶと馬になり、棋譜に「成」が付く
+[422/597] [webkit] › e2e/game-flow.spec.ts:297:3 › 成り › 「成らない」を選ぶと角のままで、棋譜に「不成」が付く
+[423/597] [webkit] › e2e/game-flow.spec.ts:304:3 › 成り › Esc や背景のクリックでは閉じず、指し手は確定しない
+[424/597] [webkit] › e2e/game-flow.spec.ts:316:3 › 強制成り › 行き所のない段へ進むと自動で成り、通知は5秒で消える
+[425/597] [webkit] › e2e/game-flow.spec.ts:335:3 › 強制成り › 次の手を指すと通知は消える
+[426/597] [webkit] › e2e/game-flow.spec.ts:352:3 › 王手 › 手番表示が「王手されています」になり、王のマスが示される
+[427/597] [webkit] › e2e/game-flow.spec.ts:358:3 › 王手 › 王手を防がない手は指せない
+[428/597] [webkit] › e2e/game-flow.spec.ts:367:3 › 王手 › 王手している駒を取る手は指せ、王手の表示が消える
+[429/597] [webkit] › e2e/game-flow.spec.ts:383:3 › 詰み › 詰むと結果ダイアログに「先手の勝ち」が出る
+[430/597] [webkit] › e2e/game-flow.spec.ts:400:5 › 詰み › 盤面を見る で閉じると終局の盤面が確認できる
+[431/597] [webkit] › e2e/game-flow.spec.ts:400:5 › 詰み › Esc で閉じると終局の盤面が確認できる
+[432/597] [webkit] › e2e/game-flow.spec.ts:417:3 › 詰み › ヘッダーの「新しい対局を始める」で初期局面の開始ダイアログに戻る
+[433/597] [webkit] › e2e/game-flow.spec.ts:426:3 › 詰み › 結果ダイアログの「新しい対局を始める」から次の対局を指せる
+[434/597] [webkit] › e2e/game-flow.spec.ts:440:3 › 投了 › 確認ダイアログで「対局を続ける」を選ぶと対局が続く
+[435/597] [webkit] › e2e/game-flow.spec.ts:453:3 › 投了 › 確認ダイアログは Esc でも取り消せる
+[436/597] [webkit] › e2e/game-flow.spec.ts:466:5 › 投了 › 先手が投了すると後手の勝ちになる
+[437/597] [webkit] › e2e/game-flow.spec.ts:466:5 › 投了 › 後手が投了すると先手の勝ちになる
+[438/597] [webkit] › e2e/game-flow.spec.ts:483:3 › 待った › 対局前と、1 手も指していないときは無効
+[439/597] [webkit] › e2e/game-flow.spec.ts:491:3 › 待った › 1 手戻すと、確認なしで指す前の局面と手番に戻る
+[440/597] [webkit] › e2e/game-flow.spec.ts:504:3 › 待った › 駒を取った手を戻すと、駒台の駒が消えて取られた駒が盤に戻る
+[441/597] [webkit] › e2e/game-flow.spec.ts:518:3 › 待った › 続けて 2 回押すと 2 手戻る
+[442/597] [webkit] › e2e/game-flow.spec.ts:531:3 › 待った › 成った手を戻すと、駒は成る前に戻る
+[443/597] [webkit] › e2e/game-flow.spec.ts:547:3 › 待った › 終局後は無効
+[444/597] [webkit] › e2e/game-flow.spec.ts:565:3 › 初めからやり直す › 確認ダイアログでキャンセルすると局面が残る
+[445/597] [webkit] › e2e/game-flow.spec.ts:578:3 › 初めからやり直す › 実行すると初期局面・棋譜なし・開始ダイアログになる
+[446/597] [webkit] › e2e/game-flow.spec.ts:598:3 › 対局時計 › 手番側の「この手」だけが進み、指すと消費時間に加わる
+[447/597] [webkit] › e2e/game-flow.spec.ts:625:3 › 対局時計 › 待ったすると手番が戻り、「この手」は 0 から数え直す
+[448/597] [webkit] › e2e/game-flow.spec.ts:639:3 › 対局時計 › 終局すると時計が止まり、結果に使用時間が出る
+[449/597] [webkit] › e2e/game-flow.spec.ts:657:3 › 対局時計 › やり直すと時計が 0 に戻って止まる
+[450/597] [webkit] › e2e/game-flow.spec.ts:687:3 › ダイアログのフォーカス › 開始ダイアログ
+[451/597] [webkit] › e2e/game-flow.spec.ts:710:3 › ダイアログのフォーカス › 投了と「初めからやり直す」の確認ダイアログ
+[452/597] [webkit] › e2e/game-flow.spec.ts:723:3 › ダイアログのフォーカス › 成りの確認ダイアログ
+[453/597] [webkit] › e2e/game-flow.spec.ts:731:3 › ダイアログのフォーカス › 結果ダイアログ
+[454/597] [webkit] › e2e/game-flow.spec.ts:738:3 › ダイアログのフォーカス › 確認ダイアログを閉じると、開く前のボタンにフォーカスが戻る
+[455/597] [webkit] › e2e/guide.spec.ts:49:3 › 開閉 › 「閉じる」で閉じても駒の選択が残る
+[456/597] [webkit] › e2e/guide.spec.ts:56:3 › 開閉 › Esc で閉じても駒の選択が残る
+[457/597] [webkit] › e2e/guide.spec.ts:64:3 › 開閉 › 本文を押した後に Esc で閉じても駒の選択が残る
+[458/597] [webkit] › e2e/guide.spec.ts:72:3 › 開閉 › 見出し「遊び方」を押した後に Esc で閉じても駒の選択が残る
+[459/597] [webkit] › e2e/guide.spec.ts:80:3 › 開閉 › 対局前でも開閉でき、閉じた後に対局を始められる
+[460/597] [webkit] › e2e/guide.spec.ts:93:3 › 開閉 › 開き直すと先頭から表示する
+[461/597] [webkit] › e2e/guide.spec.ts:117:3 › 目次と画像 › 目次に全セクションがそろっている
+[462/597] [webkit] › e2e/guide.spec.ts:127:3 › 目次と画像 › 目次を押すと、そのセクションへスクロールする
+[463/597] [webkit] › e2e/guide.spec.ts:149:3 › 目次と画像 › すべての画像が読み込まれ、代替テキストがある
+[464/597] [webkit] › e2e/guide.spec.ts:169:3 › 戦法の章 › 戦法を選ぶと、その戦法の場面の画像だけが出る
+[465/597] [webkit] › e2e/guide.spec.ts:193:3 › 戦法を選んだときの移動と、一覧へ戻る導線 › 一覧で戦法を押すと最初の場面へ移り、見出しが貼り付き、「戦法一覧へ戻る」で一覧に戻る
+[466/597] [webkit] › e2e/guide.spec.ts:243:3 › 目次の戦法のツリー › 目次で戦法を選ぶと場面が並び、場面を押すとそこへスクロールして目次で選ばれる
+[467/597] [webkit] › e2e/guide.spec.ts:286:3 › 操作動画 › 動画が 3 つあり、名前・動画ファイル・サムネイルが決まっている
+[468/597] [webkit] › e2e/guide.spec.ts:297:3 › 操作動画 › 映像は上に寄せ、下に操作バーのための帯を空ける（一時停止中の操作バーが焼き込んだ字幕にかからない）
+[469/597] [webkit] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」が読み込め、長さが 3〜40 秒
+[470/597] [webkit] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「持ち駒の打ち方」が読み込め、長さが 3〜40 秒
+[471/597] [webkit] › e2e/guide.spec.ts:324:5 › 操作動画 › 動画「成るかどうかの選び方」が読み込め、長さが 3〜40 秒
+[472/597] [webkit] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の字幕が読み込め、最初の字幕の文が空でない
+[473/597] [webkit] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[474/597] [webkit] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「対局の始め方と駒の動かし方」の MP4 に AAC の音声が入っている
+[475/597] [webkit] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「持ち駒の打ち方」の字幕が読み込め、最初の字幕の文が空でない
+[476/597] [webkit] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「持ち駒の打ち方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[477/597] [webkit] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「持ち駒の打ち方」の MP4 に AAC の音声が入っている
+[478/597] [webkit] › e2e/guide.spec.ts:361:5 › 操作動画 › 動画「成るかどうかの選び方」の字幕が読み込め、最初の字幕の文が空でない
+[479/597] [webkit] › e2e/guide.spec.ts:395:5 › 操作動画 › 動画「成るかどうかの選び方」のチャプターの一覧のボタンの数が、chapters.vtt のキューの数と同じ
+[480/597] [webkit] › e2e/guide.spec.ts:408:5 › 操作動画 › 動画「成るかどうかの選び方」の MP4 に AAC の音声が入っている
+[481/597] [webkit] › e2e/guide.spec.ts:417:3 › 操作動画 › 「遊び方」の末尾に、音声のクレジット「音声: VOICEVOX:冥鳴ひまり」が見える
+[482/597] [webkit] › e2e/guide.spec.ts:425:3 › 操作動画 › 2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る
+[483/597] [webkit] › e2e/guide.spec.ts:448:3 › 操作動画 › チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る
+[484/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start がエラーなく開く
+[485/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=playing がエラーなく開く
+[486/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=select-piece がエラーなく開く
+[487/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop-ready がエラーなく開く
+[488/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=drop がエラーなく開く
+[489/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=check がエラーなく開く
+[490/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=promotion がエラーなく開く
+[491/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=forced-promotion がエラーなく開く
+[492/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=checkmate がエラーなく開く
+[493/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=resign-confirm がエラーなく開く
+[494/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=repetition がエラーなく開く
+[495/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=history がエラーなく開く
+[496/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=start-settings がエラーなく開く
+[497/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timed がエラーなく開く
+[498/597] [webkit] › e2e/guide.spec.ts:548:5 › 撮影用シナリオ › ?scenario=timeout がエラーなく開く
+[499/597] [webkit] › e2e/guide.spec.ts:557:3 › 撮影用シナリオ › ?scenario=tactic:bougin:7 で棒銀の 7 手目までの局面になる
+[500/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「unknown」では通常の画面になる
+[501/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「」では通常の画面になる
+[502/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「toString」では通常の画面になる
+[503/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「__proto__」では通常の画面になる
+[504/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:22」では通常の画面になる
+[505/597] [webkit] › e2e/guide.spec.ts:576:5 › 撮影用シナリオ › 不明なシナリオ名「tactic:bougin:-1」では通常の画面になる
+[506/597] [webkit] › e2e/guide.spec.ts:588:3 › 動画のない戦法を選んだとき › 一覧で戦法（矢倉）を押すと、最初の場面が見える
+[507/597] [webkit] › e2e/history.spec.ts:73:3 › 対局結果の保存 › 投了で終えた対局が 1 件保存され、再読み込みしても残る
+[508/597] [webkit] › e2e/history.spec.ts:95:3 › 対局結果の保存 › 続けて 2 局指すと、新しい順に 2 件並ぶ
+[509/597] [webkit] › e2e/history.spec.ts:109:3 › 対局結果の保存 › 初めからやり直した対局は履歴に残らない
+[510/597] [webkit] › e2e/history.spec.ts:168:3 › 統計 › 9 項目の値が保存された記録と一致し、勝率の分母に引き分けを含む
+[511/597] [webkit] › e2e/history.spec.ts:192:3 › 統計 › 「統計を隠す」で畳み、「統計を表示」で戻せる
+[512/597] [webkit] › e2e/history.spec.ts:205:3 › 統計 › 行の印と文言が先手・後手・引き分けで分かれる
+[513/597] [webkit] › e2e/history.spec.ts:233:3 › 削除 › 1 件の削除はキャンセルすると残り、「削除する」で消える
+[514/597] [webkit] › e2e/history.spec.ts:258:3 › 削除 › すべて削除は件数を示して確認し、実行すると空の表示になる
+[515/597] [webkit] › e2e/history.spec.ts:284:3 › ページ送り › 12 件は 2 ページに分かれ、端ではボタンが無効になる
+[516/597] [webkit] › e2e/history.spec.ts:306:3 › ページ送り › 10 件ちょうどではページ送りを出さない
+[517/597] [webkit] › e2e/history.spec.ts:312:3 › ページ送り › 2 ページ目が空になる削除をすると 1 ページ目に戻る
+[518/597] [webkit] › e2e/history.spec.ts:336:3 › 旧 Vue 版の履歴の引き継ぎ › 旧キーだけがあれば新しい形に変換して表示し、旧キーも残す
+[519/597] [webkit] › e2e/history.spec.ts:368:3 › 旧 Vue 版の履歴の引き継ぎ › 新しいキーがあれば引き継がない
+[520/597] [webkit] › e2e/history.spec.ts:389:5 › 壊れた保存データ › JSON として読めない文字列でも画面が壊れず、次の対局を保存できる
+[521/597] [webkit] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 配列でない JSONでも画面が壊れず、次の対局を保存できる
+[522/597] [webkit] › e2e/history.spec.ts:389:5 › 壊れた保存データ › nullでも画面が壊れず、次の対局を保存できる
+[523/597] [webkit] › e2e/history.spec.ts:389:5 › 壊れた保存データ › 壊れた旧キーでも画面が壊れず、次の対局を保存できる
+[524/597] [webkit] › e2e/history.spec.ts:403:3 › 壊れた保存データ › 壊れた要素が混じっていても、正しい記録だけを表示する
+[525/597] [webkit] › e2e/kifu.spec.ts:33:1 › 指す前は書き出せず、指すと KIF をファイルに保存できる
+[526/597] [webkit] › e2e/kifu.spec.ts:50:1 › 終局した対局を対局履歴から再生し、局面を行き来できる
+[527/597] [webkit] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 390×844: 対局者の欄と駒台の位置が変わらない
+[528/597] [webkit] › e2e/layout.spec.ts:64:5 › 手番が替わっても画面が揺れない › 1440×900: 対局者の欄と駒台の位置が変わらない
+[529/597] [webkit] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 390×844 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[530/597] [webkit] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 390×844 › 対局開始直後にはみ出しがない
+[531/597] [webkit] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 390×844 › 持ち駒と履歴があってもはみ出しがない
+[532/597] [webkit] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 390×844 › 終局後の盤面でもはみ出しがない
+[533/597] [webkit] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 390×844 › ダイアログと遊び方が画面内に収まる
+[534/597] [webkit] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 768×1024 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[535/597] [webkit] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 768×1024 › 対局開始直後にはみ出しがない
+[536/597] [webkit] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 768×1024 › 持ち駒と履歴があってもはみ出しがない
+[537/597] [webkit] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 768×1024 › 終局後の盤面でもはみ出しがない
+[538/597] [webkit] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 768×1024 › ダイアログと遊び方が画面内に収まる
+[539/597] [webkit] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1024×768 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[540/597] [webkit] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1024×768 › 対局開始直後にはみ出しがない
+[541/597] [webkit] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1024×768 › 持ち駒と履歴があってもはみ出しがない
+[542/597] [webkit] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1024×768 › 終局後の盤面でもはみ出しがない
+[543/597] [webkit] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1024×768 › ダイアログと遊び方が画面内に収まる
+[544/597] [webkit] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1440×900 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[545/597] [webkit] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1440×900 › 対局開始直後にはみ出しがない
+[546/597] [webkit] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1440×900 › 持ち駒と履歴があってもはみ出しがない
+[547/597] [webkit] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1440×900 › 終局後の盤面でもはみ出しがない
+[548/597] [webkit] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1440×900 › ダイアログと遊び方が画面内に収まる
+[549/597] [webkit] › e2e/layout.spec.ts:84:7 › 画面幅ごとの表示 › 1920×1080 › 対局前（開始ダイアログを閉じた後）にはみ出しがない
+[550/597] [webkit] › e2e/layout.spec.ts:90:7 › 画面幅ごとの表示 › 1920×1080 › 対局開始直後にはみ出しがない
+[551/597] [webkit] › e2e/layout.spec.ts:96:7 › 画面幅ごとの表示 › 1920×1080 › 持ち駒と履歴があってもはみ出しがない
+[552/597] [webkit] › e2e/layout.spec.ts:105:7 › 画面幅ごとの表示 › 1920×1080 › 終局後の盤面でもはみ出しがない
+[553/597] [webkit] › e2e/layout.spec.ts:111:7 › 画面幅ごとの表示 › 1920×1080 › ダイアログと遊び方が画面内に収まる
+[554/597] [webkit] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1440 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[555/597] [webkit] › e2e/layout.spec.ts:136:5 › 盤の配置 › 幅 1920 で、対局の列と記録の列をまとめたものが画面の中央にある（リデザイン #99）
+[556/597] [webkit] › e2e/layout.spec.ts:166:3 › 盤の配置 › 1100px 未満では 1 列に並ぶ
+[557/597] [webkit] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1100 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[558/597] [webkit] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1280 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[559/597] [webkit] › e2e/layout.spec.ts:178:5 › 盤の配置 › 幅 1440 では、後手の帯・盤・先手の帯が縦に並び、その右に棋譜と対局履歴が重ならずに並ぶ
+[560/597] [webkit] › e2e/layout.spec.ts:204:3 › テーマ › ダークモードでは背景が暗くなり、文字は明るくなる
+[561/597] [webkit] › e2e/layout.spec.ts:228:3 › エラーと通信 › ひと通り操作してもエラーと失敗したリクエストがない
+[562/597] [webkit] › e2e/layout.spec.ts:295:3 › キーボード操作 › Tab と Enter / Space だけで対局を始めて 1 手指せる
+[563/597] [webkit] › e2e/layout.spec.ts:312:3 › キーボード操作 › ダイアログ内で Tab を押してもフォーカスが外へ出ない
+[564/597] [webkit] › e2e/layout.spec.ts:324:3 › アクセシビリティ › 盤の 81 マスはボタンで、重複しない名前を持つ
+[565/597] [webkit] › e2e/layout.spec.ts:338:3 › アクセシビリティ › 持ち駒は名前を持つボタンになる
+[566/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 開始ダイアログは role=dialog で名前を持つ
+[567/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 成りダイアログは role=dialog で名前を持つ
+[568/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 結果ダイアログは role=dialog で名前を持つ
+[569/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 投了の確認ダイアログは role=dialog で名前を持つ
+[570/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › やり直しの確認ダイアログは role=dialog で名前を持つ
+[571/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 遊び方ダイアログは role=dialog で名前を持つ
+[572/597] [webkit] › e2e/layout.spec.ts:354:5 › アクセシビリティ › 全削除の確認ダイアログは role=dialog で名前を持つ
+[573/597] [webkit] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1280×720 では、対局中もページ全体が縦にも横にもスクロールしない
+[574/597] [webkit] › e2e/layout.spec.ts:374:5 › 最小の画面サイズ 1280×720（リデザイン #99、#102 の決定） › 1440×900 では、対局中もページ全体が縦にも横にもスクロールしない
+[575/597] [webkit] › e2e/rules.spec.ts:89:3 › 駒打ち › 持ち駒を選ぶと打てるマス（すべての空きマス）が示され、そこに打てる
+[576/597] [webkit] › e2e/rules.spec.ts:103:3 › 駒打ち › 駒のあるマスには打てない
+[577/597] [webkit] › e2e/rules.spec.ts:122:3 › 二歩 › 自分の歩がある筋は、すべてのマスが打ち先の候補にならない
+[578/597] [webkit] › e2e/rules.spec.ts:141:3 › 行き所のない駒になる段 › 歩と香は一段目に打てない
+[579/597] [webkit] › e2e/rules.spec.ts:155:3 › 行き所のない駒になる段 › 桂は一段目と二段目に打てない
+[580/597] [webkit] › e2e/rules.spec.ts:169:3 › 打ち歩詰め › 歩を打って詰ませるマスは、打ち先の候補にならない
+[581/597] [webkit] › e2e/rules.spec.ts:181:3 › 打ち歩詰め › 同じマスでも、歩でなければ打って詰ませられる
+[582/597] [webkit] › e2e/rules.spec.ts:194:3 › 王手されているとき › 持ち駒は王手を防げるマスにだけ打てる
+[583/597] [webkit] › e2e/rules.spec.ts:206:3 › 王手されているとき › 王手を解除しない手は、どの駒の移動先にも出ない
+[584/597] [webkit] › e2e/rules.spec.ts:227:3 › ピン（王との間にいる駒） › 王手になる方向へは動かせず、利きの線上にだけ動かせる
+[585/597] [webkit] › e2e/rules.spec.ts:240:3 › ピン（王との間にいる駒） › 利きの線上に動けない駒は、まったく動かせない
+[586/597] [webkit] › e2e/rules.spec.ts:250:3 › 手番でない側の操作 › 後手番では、先手の駒と持ち駒を操作できない
+[587/597] [webkit] › e2e/rules.spec.ts:264:3 › 手番でない側の操作 › 先手番では、後手の駒と持ち駒を操作できない
+[588/597] [webkit] › e2e/rules.spec.ts:275:3 › 千日手 › 同じ局面が4回現れたら引き分けになる（12手目まで終局しない）
+[589/597] [webkit] › e2e/rules.spec.ts:291:3 › 千日手 › 連続王手の千日手は、王手をかけ続けた側の反則負けになる
+[590/597] [webkit] › e2e/rules.spec.ts:317:3 › 成り › 敵陣に出入りしない移動では、成りの確認が出ない
+[591/597] [webkit] › e2e/rules.spec.ts:323:3 › 成り › 敵陣に打っただけでは、成りの確認が出ない
+[592/597] [webkit] › e2e/rules.spec.ts:329:3 › 成り › 敵陣から出る移動では成りの確認が出て、「成る」を選ぶと馬になる
+[593/597] [webkit] › e2e/rules.spec.ts:339:3 › 成り › 敵陣から出る移動で「成らない」を選ぶと角のまま
+[594/597] [webkit] › e2e/rules.spec.ts:347:3 › 成り › 敵陣から出るときの確認の文言は、移動先に「敵陣に入る」と書かない
+[595/597] [webkit] › e2e/settings.spec.ts:13:1 › 名前と持ち時間を選んで始めると表示に出て、再読み込みしても設定が残る
+[596/597] [webkit] › e2e/settings.spec.ts:31:1 › 切れ負けで持ち時間を使い切ると、時間切れで終局して履歴に残る
+[597/597] [webkit] › e2e/settings.spec.ts:48:1 › ヘッダーの「音」で切り替えると、再読み込みしても残る
+  597 passed (13.4m)
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

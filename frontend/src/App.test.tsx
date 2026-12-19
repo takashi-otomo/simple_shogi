@@ -96,21 +96,44 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
     })
 
-    it('左の列は後手（プレート・駒台・対局履歴）、右の列は先手（棋譜・駒台・プレート）の順に並ぶ', async () => {
+    it('中央の列は後手の帯・状態の行・盤・先手の帯、右の列は棋譜・対局履歴の順に並ぶ（リデザイン #99）', async () => {
       const user = userEvent.setup()
       const { container } = render(<App />)
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
-      const gote = container.querySelector('.app__side--gote')
-      const sente = container.querySelector('.app__side--sente')
-      expect(gote).not.toBeNull()
-      expect(sente).not.toBeNull()
+      const game = container.querySelector('.app__game')
+      const records = container.querySelector('.app__records')
+      expect(game).not.toBeNull()
+      expect(records).not.toBeNull()
       const regions = (el: Element) =>
         Array.from(el.querySelectorAll('section[aria-label], section[aria-labelledby]')).map(
           (section) =>
             section.getAttribute('aria-label') ?? section.querySelector('h2')?.textContent
         )
-      expect(regions(gote!)).toEqual(['後手の持ち駒', '対局履歴'])
-      expect(regions(sente!)).toEqual(['棋譜', '先手の持ち駒'])
+      expect(regions(game!)).toEqual(['後手の持ち駒', '先手の持ち駒'])
+      expect(regions(records!)).toEqual(['棋譜', '対局履歴'])
+      // 手番の表示は盤のすぐ上（後手の帯と盤の間）
+      const children = Array.from(game!.children).map((el) => el.className)
+      expect(children.findIndex((c) => c.includes('app__status'))).toBe(1)
+      expect(within(game as HTMLElement).getByRole('status')).toHaveTextContent('対局前です')
+    })
+
+    it('対局履歴は、対局中は閉じ、対局前と終局後は開いている。見出しのボタンで開け閉めできる', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      const toggle = () =>
+        within(historyRegion()).getByRole('button', { name: /対局履歴を(開く|閉じる)/ })
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+
+      await user.click(button('対局を始める'))
+      expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+      expect(
+        within(historyRegion()).queryByText('まだ対局の記録がありません')
+      ).not.toBeInTheDocument()
+
+      await user.click(toggle())
+      expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+      expect(within(historyRegion()).getByText('まだ対局の記録がありません')).toBeInTheDocument()
     })
   })
 
@@ -470,7 +493,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
       const { container } = render(<App />)
       await clickInDialog(user, '対局を始めますか？', '対局を始める')
-      const sente = () => container.querySelector('.app__side--sente .player-plate')
+      const sente = () => container.querySelector('.player-band--sente .player-plate')
 
       act(() => {
         vi.advanceTimersByTime(65_000)
@@ -633,7 +656,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
         timeControl: { mainSeconds: 600, byoyomiSeconds: 0 }
       })
       // 対局者の欄に名前、大きい数字は残り時間
-      const plate = document.querySelector('.app__side--sente .player-plate')
+      const plate = document.querySelector('.player-band--sente .player-plate')
       expect(plate).toHaveTextContent('山田')
       expect(plate).toHaveTextContent('10:00')
       unmount()
