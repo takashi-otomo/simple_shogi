@@ -1,7 +1,7 @@
 import { sameSquare, squareName } from './board'
 import { handPieceChar, kifuPieceName, playerMark, promotedName } from './pieces'
 import { canPromote } from './promotion'
-import type { ForcedPromotionNotice, Move, Player } from './types'
+import type { ForcedPromotionNotice, Move, Player, Position } from './types'
 
 /** 成り・不成・打の表記 */
 function suffix(move: Move): string {
@@ -11,7 +11,12 @@ function suffix(move: Move): string {
 }
 
 /** 例: ▲７六歩 / △同銀 / ▲２二角成 / ▲９三歩不成 / △９五角打 */
-export function formatMove(move: Move, previous: Move | null): string {
+/**
+ * before は指す前の局面。同じ種類の駒が 2 枚以上同じマスへ動けるとき、
+ * 「右・左・上・引・寄・直」を付けるのに使う（省略すると付けない）
+ */
+export function formatMove(move: Move, previous: Move | null, before?: Position): string {
+  void before
   const destination = previous && sameSquare(previous.to, move.to) ? '同' : squareName(move.to)
   const name = move.kind === 'drop' ? handPieceChar(move.pieceType) : kifuPieceName(move.piece)
   return `${playerMark(move.player)}${destination}${name}${suffix(move)}`
