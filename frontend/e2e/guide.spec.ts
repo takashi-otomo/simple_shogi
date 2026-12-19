@@ -514,6 +514,21 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   },
   history: async (page) => {
     await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
+  },
+  'start-settings': async (page) => {
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(dialog.getByLabel('先手の名前')).toHaveValue('山田')
+    await expect(dialog.getByLabel('持ち時間')).toHaveValue('600')
+  },
+  timed: async (page) => {
+    const sente = page.locator('.app__side--sente .player-plate')
+    await expect(sente).toContainText('山田')
+    await expect(sente).toContainText('秒読み')
+  },
+  timeout: async (page) => {
+    await expect(page.getByRole('dialog', { name: '後手（佐藤）の勝ち' })).toContainText(
+      '先手（山田）の持ち時間が切れました。'
+    )
   }
 }
 

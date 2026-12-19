@@ -7,6 +7,7 @@ import type {
   EndReason,
   GameAction,
   GameRecord,
+  GameSettings,
   GameState,
   HandPieceType,
   Player,
@@ -68,10 +69,23 @@ const selectBishop = (): GameState =>
 /** ▲７六歩 △３四歩 ▲２二角成 △同銀 まで。先手の駒台に角がある */
 const dropReady = (): GameState => after('7776', '3334', '8822+', '3122')
 
-const scene = (game: GameState): { game: GameState; history: GameRecord[] } => ({
+/** シナリオが作る画面の状態。settings があれば、対局の設定として保存してから表示する */
+export interface ScenarioState {
+  game: GameState
+  history: GameRecord[]
+  settings?: GameSettings
+}
+
+const scene = (game: GameState): ScenarioState => ({
   game,
   history: []
 })
+
+/** 持ち時間 10 分・秒読み 30 秒、対局者名ありの設定（対局の設定の説明に使う） */
+export const TIMED_SETTINGS: GameSettings = {
+  players: { sente: '山田', gote: '佐藤' },
+  timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+}
 
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
 const CHECKMATE_MOVES: MoveCode[] = ['7776', '7162', '8844', '5354', '4462=', '5152', 'silver*53']
@@ -117,7 +131,7 @@ function historyRecords(): GameRecord[] {
   })
 }
 
-export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: GameRecord[] }> = {
+export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   start: () => scene(createInitialGameState()),
   playing: () => scene(opening()),
   'select-piece': () => scene(selectBishop()),
@@ -148,7 +162,16 @@ export const SCENARIOS: Record<ScenarioName, () => { game: GameState; history: G
   'resign-confirm': () => scene(opening()),
   // 同じ手順を 3 回繰り返すと、開始局面が 4 回現れる
   repetition: () => scene(after(...ROOK_SHUFFLE, ...ROOK_SHUFFLE, ...ROOK_SHUFFLE)),
-  history: () => ({ game: started(), history: historyRecords() })
+  history: () => ({ game: started(), history: historyRecords() }),
+  // 開始のダイアログに、保存した設定（名前・持ち時間・秒読み）が入っている
+  'start-settings': () => ({ ...scene(createInitialGameState()), settings: TIMED_SETTINGS }),
+  // 持ち時間と秒読みのある対局の途中
+  timed: () => ({ ...scene(opening()), settings: TIMED_SETTINGS }),
+  // 先手（山田）が持ち時間を使い切って終局した
+  timeout: () => ({
+    ...scene(gameReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
+    settings: TIMED_SETTINGS
+  })
 }
 
 /** 戦法の指し手の列の先頭 ply 手を指した局面。手数が範囲外・指せない手があればエラー */
@@ -168,7 +191,7 @@ export function parseTacticScenario(name: string): { id: TacticId; ply: number }
 }
 
 /** シナリオの名前から、撮影・表示する画面の状態を作る */
-export function buildScenario(name: GuideScenario): { game: GameState; history: GameRecord[] } {
+export function buildScenario(name: GuideScenario): ScenarioState {
   const tactic = parseTacticScenario(name)
   if (tactic) return scene(tacticGame(TACTIC_MOVES[tactic.id], tactic.ply))
   if (!Object.hasOwn(SCENARIOS, name)) throw new Error(`不明なシナリオです: ${name}`)

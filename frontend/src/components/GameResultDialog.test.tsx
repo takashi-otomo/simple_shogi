@@ -59,6 +59,33 @@ describe('GameResultDialog', () => {
   })
 
   it.each([
+    ['sente', '先手の勝ち', '後手'],
+    ['gote', '後手の勝ち', '先手']
+  ] as const)('時間切れは %s の勝ちとして表示する', (winner, title, loser) => {
+    renderDialog({ winner, endReason: 'timeout' })
+    const dialog = screen.getByRole('dialog', { name: title })
+    expect(dialog).toHaveTextContent(
+      `${loser}の持ち時間が切れました。結果を対局履歴に保存しました。`
+    )
+  })
+
+  it('対局者名があれば、勝者と負けた側に添える', () => {
+    renderDialog({
+      winner: 'sente',
+      endReason: 'timeout',
+      players: { sente: '山田', gote: '佐藤' }
+    })
+    const dialog = screen.getByRole('dialog', { name: '先手（山田）の勝ち' })
+    expect(dialog).toHaveTextContent('後手（佐藤）の持ち時間が切れました。')
+  })
+
+  it('名前が空の側は「先手」「後手」のまま', () => {
+    renderDialog({ winner: 'gote', endReason: 'resign', players: { sente: '山田', gote: ' ' } })
+    const dialog = screen.getByRole('dialog', { name: '後手の勝ち' })
+    expect(dialog).toHaveTextContent('先手（山田）が投了しました。')
+  })
+
+  it.each([
     ['87手', '手数'],
     ['39分45秒', '対局時間'],
     ['20:58', '先手の使用時間'],

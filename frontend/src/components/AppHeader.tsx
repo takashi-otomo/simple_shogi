@@ -13,6 +13,9 @@ export interface AppHeaderProps {
   elapsedSeconds: number
   /** 「待った」で戻せる手があるか */
   canUndo: boolean
+  /** 駒音・王手の音が有効か */
+  soundEnabled: boolean
+  onToggleSound: () => void
   onStart: () => void
   onUndo: () => void
   onResign: () => void
@@ -24,6 +27,8 @@ export function AppHeader({
   turn,
   elapsedSeconds,
   canUndo,
+  soundEnabled,
+  onToggleSound,
   onStart,
   onUndo,
   onResign,
@@ -63,6 +68,9 @@ export function AppHeader({
             投了
           </Button>
           <Button onClick={onReset}>初めからやり直す</Button>
+          <Button kind="quiet" aria-label="音" aria-pressed={soundEnabled} onClick={onToggleSound}>
+            音 {soundEnabled ? 'あり' : 'なし'}
+          </Button>
           <Button kind="quiet" onClick={() => setGuideOpen(true)}>
             遊び方
           </Button>

@@ -188,6 +188,16 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         pendingPromotion: null,
         notice: null
       }
+    case 'TIMEOUT':
+      if (!playing) return state
+      return {
+        ...clearSelection(state),
+        status: 'finished',
+        winner: opponent(action.loser),
+        endReason: 'timeout',
+        pendingPromotion: null,
+        notice: null
+      }
     case 'RESET':
       return createInitialGameState()
     case 'UNDO':

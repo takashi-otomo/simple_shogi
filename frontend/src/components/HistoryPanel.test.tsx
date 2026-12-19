@@ -72,6 +72,7 @@ const STAT_LABELS = [
   '詰み',
   '投了',
   '連続王手',
+  '時間切れ',
   '平均手数',
   '平均対局時間'
 ]
@@ -103,7 +104,7 @@ describe('HistoryPanel: 見出しと統計', () => {
     expect(screen.getByRole('heading', { name: 'これまでの12局' })).toBeInTheDocument()
   })
 
-  it('統計 8 項目を順に表示する', () => {
+  it('統計 9 項目を順に表示する', () => {
     renderPanel(statsRecords())
 
     const labels = Array.from(document.querySelectorAll('.history-panel__stat-label'))
@@ -120,6 +121,16 @@ describe('HistoryPanel: 見出しと統計', () => {
     expectStat('引き分け', '2局')
     expectStat('連続王手', '1局')
     expectStat('投了', '0局')
+  })
+
+  it('時間切れの局数を表示する', () => {
+    renderPanel([
+      makeRecord(0, { winner: 'gote', endReason: 'timeout' }),
+      makeRecord(1, { winner: 'sente', endReason: 'timeout' }),
+      makeRecord(2)
+    ])
+
+    expectStat('時間切れ', '2局')
   })
 
   it('統計の値を表示する', () => {

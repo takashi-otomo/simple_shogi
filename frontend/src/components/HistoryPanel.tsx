@@ -40,6 +40,7 @@ export function HistoryPanel({
     { label: '詰み', value: `${stats.checkmates}局` },
     { label: '投了', value: `${stats.resigns}局` },
     { label: '連続王手', value: `${stats.perpetualChecks}局` },
+    { label: '時間切れ', value: `${stats.timeouts}局` },
     { label: '平均手数', value: `${stats.averageMoves}手` },
     { label: '平均対局時間', value: formatMinutes(stats.averageSeconds) }
   ]

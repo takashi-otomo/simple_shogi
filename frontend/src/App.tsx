@@ -20,11 +20,13 @@ import { createRecordId, resultParts } from './domain/history'
 import { forcedPromotionMessage } from './domain/kifu'
 import { kifFileName, toKif } from './domain/kif'
 import { encodeMove, replayMoveCodes } from './domain/moveCode'
+import { displayName, loadSettings, saveSettings } from './domain/settings'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
-import type { GameRecord, GameState, Player, Square } from './domain/types'
+import type { GameRecord, GameSettings, GameState, Player, Square } from './domain/types'
 import { useGameClock } from './hooks/useGameClock'
 import { useGameHistory } from './hooks/useGameHistory'
+import { useSound } from './hooks/useSound'
 import './App.css'
 
 /** 確認ダイアログで確定を待っている操作 */
@@ -46,8 +48,13 @@ export function App({ initialGame }: AppProps) {
     (game) => game ?? createInitialGameState()
   )
   const { status, position, selection, pendingPromotion, winner, endReason, kifu } = state
-  const clock = useGameClock(status, position.turn)
+  // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
+  const [settings, setSettings] = useState<GameSettings>(() => loadSettings())
+  const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
+  const clock = useGameClock(status, position.turn, gameSettings.timeControl)
   const history = useGameHistory()
+  const sound = useSound()
+  const players = gameSettings.players
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
   const [resultClosed, setResultClosed] = useState(false)
@@ -87,9 +94,27 @@ export function App({ initialGame }: AppProps) {
       elapsedSeconds: clock.elapsed,
       senteSeconds: clock.sente,
       goteSeconds: clock.gote,
-      moves: kifu.map((entry) => encodeMove(entry.move))
+      moves: kifu.map((entry) => encodeMove(entry.move)),
+      players,
+      timeControl: gameSettings.timeControl
     })
-  }, [status, winner, endReason, kifu, clock, addRecord])
+  }, [status, winner, endReason, kifu, clock, addRecord, players, gameSettings])
+
+  // 時間を使い切ったら終局する（reducer は対局中しか受け付けないので、二度送っても結果は同じ）
+  const timedOut = clock.timedOut
+  useEffect(() => {
+    if (timedOut && status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
+  }, [timedOut, status])
+
+  // 指したら駒音、王手なら王手の音。待ったで手数が減ったときは鳴らさない
+  const playSound = sound.play
+  const lastKifuLengthRef = useRef(kifu.length)
+  useEffect(() => {
+    const grew = kifu.length > lastKifuLengthRef.current
+    lastKifuLengthRef.current = kifu.length
+    if (!grew) return
+    playSound(state.inCheck ? 'check' : 'move')
+  }, [kifu.length, state.inCheck, playSound])
 
   useEffect(() => {
     if (dialogOpen) return
@@ -103,11 +128,19 @@ export function App({ initialGame }: AppProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [dialogOpen])
 
-  const startGame = useCallback(() => {
-    startedAtRef.current = new Date().toISOString()
-    setStartOpen(false)
-    dispatch({ type: 'START' })
-  }, [])
+  const startGame = useCallback(
+    (chosen?: GameSettings) => {
+      if (chosen) {
+        setSettings(chosen)
+        saveSettings(chosen)
+      }
+      setGameSettings(chosen ?? settings)
+      startedAtRef.current = new Date().toISOString()
+      setStartOpen(false)
+      dispatch({ type: 'START' })
+    },
+    [settings]
+  )
 
   const newGame = () => {
     dispatch({ type: 'RESET' })
@@ -148,6 +181,8 @@ export function App({ initialGame }: AppProps) {
       active={status === 'playing' && position.turn === owner}
       totalSeconds={clock[owner]}
       thinkSeconds={clock.currentThink}
+      name={displayName(players, owner)}
+      limit={clock.limits?.[owner] ?? null}
     />
   )
 
@@ -158,10 +193,12 @@ export function App({ initialGame }: AppProps) {
         turn={turnIndicator(state)}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(state)}
-        onStart={status === 'finished' ? newGame : startGame}
+        onStart={status === 'finished' ? newGame : () => startGame()}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onReset={() => setConfirmation({ kind: 'reset' })}
+        soundEnabled={sound.enabled}
+        onToggleSound={() => sound.setEnabled(!sound.enabled)}
       />
 
       <main className="app__main">
@@ -198,6 +235,7 @@ export function App({ initialGame }: AppProps) {
                   toKif({
                     moves: kifu.map((entry) => entry.move),
                     startedAt: startedAtRef.current,
+                    players: kifPlayers(players),
                     result: status === 'finished' && endReason ? { winner, endReason } : undefined
                   })
                 }
@@ -216,7 +254,12 @@ export function App({ initialGame }: AppProps) {
         onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
       />
 
-      <GameStartDialog open={startOpen} onStart={startGame} onCancel={() => setStartOpen(false)} />
+      <GameStartDialog
+        open={startOpen}
+        settings={settings}
+        onStart={startGame}
+        onCancel={() => setStartOpen(false)}
+      />
 
       {pendingPromotion && promotingPiece && (
         <PromotionDialog
@@ -233,6 +276,7 @@ export function App({ initialGame }: AppProps) {
           open={resultOpen}
           winner={winner}
           endReason={endReason}
+          players={players}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
@@ -314,6 +358,12 @@ function recordKif(record: GameRecord): string {
     moves: entries.map((entry) => entry.move),
     startedAt: record.startedAt,
     endedAt: record.endedAt,
+    players: record.players && kifPlayers(record.players),
     result: { winner: record.winner, endReason: record.endReason }
   })
+}
+
+/** KIF の対局者名。名前が空なら「先手」「後手」 */
+function kifPlayers(names: GameSettings['players']): { sente: string; gote: string } {
+  return { sente: displayName(names, 'sente'), gote: displayName(names, 'gote') }
 }

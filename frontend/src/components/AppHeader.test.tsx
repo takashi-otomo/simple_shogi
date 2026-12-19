@@ -10,6 +10,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     turn: { state: 'turn', label: '先手の番です', detail: '3手目' },
     elapsedSeconds: 272,
     canUndo: true,
+    soundEnabled: true,
+    onToggleSound: vi.fn(),
     onStart: vi.fn(),
     onUndo: vi.fn(),
     onResign: vi.fn(),
@@ -36,6 +38,8 @@ describe('AppHeader', () => {
         turn={{ state: 'turn', label: '先手の番です', detail: '1手目' }}
         elapsedSeconds={0}
         canUndo={false}
+        soundEnabled
+        onToggleSound={vi.fn()}
         onStart={vi.fn()}
         onUndo={vi.fn()}
         onResign={vi.fn()}
@@ -131,12 +135,29 @@ describe('AppHeader', () => {
   })
 
   it.each([
-    ['idle', ['対局を始める', '待った', '投了', '初めからやり直す', '遊び方']],
-    ['playing', ['待った', '投了', '初めからやり直す', '遊び方']],
-    ['finished', ['新しい対局を始める', '待った', '投了', '初めからやり直す', '遊び方']]
+    ['idle', ['対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
+    ['playing', ['待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
+    ['finished', ['新しい対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']]
   ] as const)('%s: 操作ボタンが決まった順に並ぶ', (status, names) => {
     renderHeader({ status })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual(names)
+  })
+
+  it.each([
+    [true, '音 あり'],
+    [false, '音 なし']
+  ])('音の切り替え: soundEnabled=%s なら aria-pressed と文字に状態を示す', (enabled, text) => {
+    renderHeader({ soundEnabled: enabled })
+    expect(button('音')).toHaveAttribute('aria-pressed', String(enabled))
+    expect(button('音')).toHaveTextContent(text)
+  })
+
+  it('音のボタンで onToggleSound を呼ぶ', async () => {
+    const user = userEvent.setup()
+    const props = renderHeader()
+    await user.click(button('音'))
+    expect(props.onToggleSound).toHaveBeenCalledTimes(1)
+    expect(props.onReset).not.toHaveBeenCalled()
   })
 
   it('投了で onResign を呼ぶ', async () => {

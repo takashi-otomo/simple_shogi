@@ -77,6 +77,10 @@ export function toKif(input: KifInput): string {
         // 王手をかけ続けた側が負け。その行を指す側から見て、負けなら反則負け、勝ちなら反則勝ち
         lines.push(line(next, result.winner === mover ? '反則勝ち' : '反則負け'))
         break
+      case 'timeout':
+        // 時間切れは手番の側が負ける
+        lines.push(line(next, '切れ負け'))
+        break
     }
     lines.push(
       result.winner

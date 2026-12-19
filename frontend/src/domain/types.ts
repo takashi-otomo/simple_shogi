@@ -83,8 +83,9 @@ export type GameStatus = 'idle' | 'playing' | 'finished'
  * - checkmate: 詰み / resign: 投了
  * - repetition: 千日手（同一局面 4 回）で引き分け。winner は null
  * - perpetualCheck: 連続王手の千日手。王手をかけ続けた側の反則負け
+ * - timeout: 時間切れ。持ち時間（と秒読み）を使い切った側の負け
  */
-export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck'
+export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck' | 'timeout'
 
 export type Selection =
   { kind: 'square'; square: Square } | { kind: 'hand'; pieceType: HandPieceType } | null
@@ -135,6 +136,8 @@ export type GameAction =
   | { type: 'RESET' }
   /** 待った: 直前の 1 手を取り消す（対局中で 1 手以上指しているときだけ有効） */
   | { type: 'UNDO' }
+  /** 時間切れ: loser の負けで終局する（対局中だけ有効） */
+  | { type: 'TIMEOUT'; loser: Player }
   | { type: 'DISMISS_NOTICE' }
 
 /** 対局履歴の 1 件（localStorage に保存） */
@@ -156,6 +159,42 @@ export interface GameRecord {
    * 対局の再生と棋譜の書き出しに使う。棋譜を保存する前の記録には無い
    */
   moves?: string[]
+  /** 対局者名（2026-12-19 以降の記録） */
+  players?: PlayerNames
+  /** 持ち時間の設定（2026-12-19 以降の記録） */
+  timeControl?: TimeControl
+}
+
+/** 対局者名。空欄なら画面では「先手」「後手」と表示する */
+export interface PlayerNames {
+  sente: string
+  gote: string
+}
+
+/**
+ * 持ち時間。秒で持つ。mainSeconds と byoyomiSeconds が両方 0 なら時間制限なし（使った時間を記録するだけ）。
+ * - mainSeconds > 0, byoyomiSeconds = 0: 切れ負け（持ち時間を使い切ったら負け）
+ * - byoyomiSeconds > 0: 持ち時間を使い切ったあとは、1 手ごとに byoyomiSeconds 以内に指す（超えたら負け）
+ */
+export interface TimeControl {
+  mainSeconds: number
+  byoyomiSeconds: number
+}
+
+/** 対局の設定（開始のダイアログで選び、ブラウザに保存する） */
+export interface GameSettings {
+  players: PlayerNames
+  timeControl: TimeControl
+}
+
+/** 持ち時間があるときの、1 人分の残り時間の表示（秒、切り上げ） */
+export interface PlayerClockLimit {
+  /** 持ち時間の残り。使い切ったら 0 */
+  mainLeft: number
+  /** 秒読みの残り。秒読みが無い設定なら null。持ち時間が残っている間は byoyomiSeconds（満タン） */
+  byoyomiLeft: number | null
+  /** 持ち時間を使い切って秒読みに入っているか */
+  inByoyomi: boolean
 }
 
 export interface HistoryStats {
@@ -171,6 +210,8 @@ export interface HistoryStats {
   resigns: number
   /** 連続王手の千日手で終わった局数 */
   perpetualChecks: number
+  /** 時間切れで終わった局数 */
+  timeouts: number
   /** 四捨五入した整数。0 件なら 0 */
   averageMoves: number
   /** 四捨五入した整数（秒）。0 件なら 0 */
@@ -185,4 +226,8 @@ export interface ClockState {
   gote: number
   /** 現在の手番の考慮秒（対局中のみ。終局後と対局前は 0） */
   currentThink: number
+  /** 持ち時間があるときの残り。時間制限なしなら null */
+  limits: Record<Player, PlayerClockLimit> | null
+  /** 持ち時間（と秒読み）を使い切った側。対局中に一度だけ立つ。なければ null */
+  timedOut: Player | null
 }
