@@ -70,3 +70,7 @@ CSV の書き出しは、使い道が見えるまで後回しにする。
 
 - 持将棋
 - 形勢判断（AI が入るまで根拠を作れない）
+
+## 並行の取り組み: デザイン変更を Codex 経由にする（#90）
+
+2026-12-19 に、機能追加にともなうデザイン変更は原則として Codex 経由で Pencil を直すと決めた。まず仕組みの技術検証（段階 A〜D: #86〜#89）を行う。計画と記録は [codex-design-integration/README.md](codex-design-integration/README.md)、ルールは [claude-codex-design-workflow.md](claude-codex-design-workflow.md)。検証が終わるまでのフェーズ 3 以降の Pencil の変更は、仕組みの状態を確かめてから進め方を決める。
