@@ -242,7 +242,7 @@ export function App({ initialGame }: AppProps) {
               />
             }
           >
-            <MoveList entries={kifu.map((entry) => entry.notation)} />
+            <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
           </RecordPanel>
           {komadai('sente')}
           {plate('sente')}

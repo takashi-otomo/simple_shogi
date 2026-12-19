@@ -36,7 +36,7 @@ export type GuideScenario = ScenarioName | TacticScenarioName
 /** 画面上の要素の指定。Playwright の getByRole か CSS セレクタで解決する */
 export type GuideTarget =
   | {
-      role: 'button' | 'dialog' | 'region' | 'tab' | 'status' | 'list' | 'img'
+      role: 'button' | 'dialog' | 'region' | 'tab' | 'status' | 'list' | 'img' | 'group'
       name: string
       exact?: boolean
     }

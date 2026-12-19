@@ -7,6 +7,7 @@ import type { Guide, GuideAnnotationAdjust, GuideHighlight, GuideTarget } from '
 const button = (name: string): GuideTarget => ({ role: 'button', name, exact: true })
 const region = (name: string): GuideTarget => ({ role: 'region', name, exact: true })
 const css = (selector: string): GuideTarget => ({ css: selector })
+const group = (name: string): GuideTarget => ({ role: 'group', name, exact: true })
 
 /** 指定順に 1 から番号を振る */
 /** 注釈を作る。3 つ目に手動調整（adjust）を書ける。自動の配置で直しきれないときだけ使う */
@@ -116,16 +117,17 @@ export const GUIDE: Guide = {
         {
           title: '対局の設定を決める',
           body: [
-            '「対局を始めますか？」の中で、先手・後手の名前と、持ち時間・秒読みを選べます。名前を空けておくと「先手」「後手」と表示します。選んだ設定は保存され、次の対局でも使われます。',
-            '持ち時間を選ぶと、使い切ったら負けです（切れ負け）。秒読みも選ぶと、持ち時間を使い切ったあとは 1 手ごとに決まった秒数以内に指します。ヘッダーから始めたときも、保存した設定で始まります。'
+            '「対局を始めますか？」の中の「対局者」で先手・後手の名前を、「持ち時間」で持ち時間と秒読みを選べます。名前を空けておくと「先手」「後手」と表示します。選んだ設定は保存され、次の対局でも使われます。',
+            '持ち時間を選ぶと、使い切ったら負けです（切れ負け）。秒読みも選ぶと、持ち時間を使い切ったあとは 1 手ごとに決まった秒数以内に指します。選んだ時間のルールは、ボタンのすぐ上に 1 行で表示します。ヘッダーから始めたときも、保存した設定で始まります。'
           ],
           shot: {
             id: 'start-settings',
             scenario: 'start-settings',
-            alt: '対局を始めるダイアログ。先手・後手の名前、持ち時間、秒読みの入力欄がある',
+            alt: '対局を始めるダイアログ。「対局者」に先手・後手の名前、「持ち時間」に持ち時間と秒読みの欄があり、ボタンの上に選んだ時間のルールが出ている',
             highlights: marks(
-              [css('.game-start-settings'), '名前・持ち時間・秒読み'],
-              [css('.game-start-guide'), '選んだ設定の説明']
+              [group('対局者'), '先手・後手の名前'],
+              [group('持ち時間'), '持ち時間と秒読み'],
+              [css('.game-start-time-rule'), '選んだ時間のルール']
             )
           }
         },

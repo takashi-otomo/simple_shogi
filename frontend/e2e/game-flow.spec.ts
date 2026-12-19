@@ -418,7 +418,7 @@ test.describe('詰み', () => {
     await headerButton(page, '新しい対局を始める').click()
     await expect(startDialog(page)).toBeVisible()
     await expectInitialBoard(page)
-    await expect(page.getByText('まだ一手も指していません')).toBeVisible()
+    await expect(page.getByText('対局はまだ始まっていません')).toBeVisible()
     await expect(turnStatus(page)).toHaveText('対局前です')
   })
 
@@ -579,7 +579,7 @@ test.describe('初めからやり直す', () => {
     await expect(resetDialog(page)).toBeHidden()
     await expect(startDialog(page)).toBeVisible()
     await expectInitialBoard(page)
-    await expect(page.getByText('まだ一手も指していません')).toBeVisible()
+    await expect(page.getByText('対局はまだ始まっていません')).toBeVisible()
     await expect(page.getByRole('region', { name: '棋譜' })).toContainText('0手')
     await expect(page.getByRole('region', { name: '対局履歴' })).toContainText('0局')
     await expect(turnStatus(page)).toHaveText('対局前です')
