@@ -1,0 +1,68 @@
+# Codex 経由で Pencil を直す手順
+
+機能追加にともなうデザイン変更は、原則として Codex 経由で Pencil を直す（2026-12-19 決定）。ルールの本体は [../claude-codex-design-workflow.md](../claude-codex-design-workflow.md)（以下「ルール」）。この文書は、段階 A〜C の検証（[README.md](README.md)）で確かめた、Claude が実際に行う手順です。
+
+## 0. 前提（一度だけ確かめる）
+
+| 項目 | 確かめ方 | 期待 |
+| --- | --- | --- |
+| Codex CLI | `codex --version` | `0.179.0` 以上。古い CLI ではアカウントのモデルが使えない（記録: [records/2026-12-19-a-launch.md](records/2026-12-19-a-launch.md)） |
+| Pencil の接続先 | `codex mcp list` の `pencil` の行 | Pen.app の実行ファイルと `--app desktop`。Claude と同じアプリ |
+| モデル | `~/.codex/models_cache.json` の一覧と、実際に起動できるか | 廉価な `gpt-6.2-sol` で起動できる（2026-12-19 時点）。一覧にあっても起動できないモデルがある |
+
+## 1. 準備（Claude）
+
+1. **依頼書を書く。** [../design-requests/TEMPLATE.md](../design-requests/TEMPLATE.md) を `docs/design-requests/CX-NNN.md` に写して書く。
+   - モデルはルールの作業種別で選ぶ。廉価モデルを明示し、高価格帯への切り替えは利用者の承認を得てから。
+   - 変える要素の**変更前の値**を書く。Codex が照合に使い、食い違えば止まる。
+   - 基準版には .pen の SHA-256 を書く（ブランチのコミットより正確）。
+2. **対象の .pen を Pen.app で開いておく。** Claude の Pencil の `open_document` で開き、`get_app_state` の一覧に出ることを確かめる。開いていない URI を渡すと手前の文書を編集してしまう落とし穴がある。
+3. **変更前の値を Claude 側でも読んで控える**（`execute` で `Get` だけ）。本番の shogi.pen を変えない依頼なら、shogi.pen の該当箇所も控える。
+4. **同時に触らない。** Codex が動いている間、Claude は対象の .pen を Pencil で操作しない（ルールの 7）。
+
+## 2. 実行（Claude が道具で呼ぶ）
+
+```bash
+node scripts/codex/run-design-request.mjs CX-NNN --mode read   # 読み取りだけ
+node scripts/codex/run-design-request.mjs CX-NNN --mode edit   # 編集・保存（検証用の複製など）
+node scripts/codex/run-design-request.mjs CX-NNN --mode edit --allow-production   # 本番の shogi.pen を直すとき
+node scripts/codex/run-design-request.mjs CX-NNN --mode edit --dry-run   # コマンドを表示するだけ
+```
+
+道具がすること:
+
+- 依頼書の必須項目・ID・モデルを確かめる。編集の依頼で本番の `design/shogi.pen` が対象なら、`--allow-production` がない限り止める。結果報告がすでにある ID では止める（上書きしない）。
+- `codex exec -m <モデル> -s read-only -c 'mcp_servers.pencil.tools.execute.approval_mode="approve"' [-c '…save…'] --json -o docs/design-handoffs/CX-NNN-result.md` で呼ぶ。承認なしにするのは**その実行の** Pencil の `execute`（編集なら `save` も）だけで、設定ファイルは変えない。`codex exec` は非対話なので、承認の要る呼び出しは取り消される（記録: [records/2026-12-19-b-read-blocked.md](records/2026-12-19-b-read-blocked.md)）。
+- 全権限やサンドボックスを外すオプション（`--dangerously-bypass-approvals-and-sandbox` など）は付けない。
+- 実行の前後で `design/*.pen` の SHA-256 を比べる。
+- ログ（`records/logs/<日付>-cx-nnn-exec.jsonl`・`-stderr.log`）と要約（`-summary.md`）を書く。要約には、Pencil の呼び出し（ツール・状態・URI）、使用量、**実際に使われたモデル ID**（`~/.codex/sessions` のセッションの記録から、`thread_id` で特定してモデルの項目だけ取り出す）、.pen の変化が入る。
+- 終了コード: 0 成功、2 依頼書や引数の問題、3 本番の shogi.pen が許可なく変わった、それ以外は Codex の失敗。
+
+道具のテスト: `node --test scripts/codex/lib.test.mjs`
+
+## 3. 確認（Claude）
+
+Codex の結果報告は自己申告として読み、次を Claude が自分で確かめる。
+
+1. **要約を読む。** Pencil の呼び出しの URI がすべて依頼書の対象か。失敗（`failed`）がないか。実際のモデル ID が指定どおりか。
+2. **ファイルの変化。** 要約の「.pen ファイルの変化」が依頼どおりか（読み取りなら「なし」、編集なら対象だけ）。
+3. **Pen.app の中の状態。** Claude の Pencil の `execute`（`Get` だけ）で、変えた要素を読み直す。本番の shogi.pen を変えない依頼なら、shogi.pen の該当箇所も読む（保存していない変更はファイルに出ないため）。
+4. **意図しない変更がないか。** 必要なら、ノードの数・テキスト要素の内容などを前後や複製と比べる（記録: [records/2026-12-19-c-edit-save.md](records/2026-12-19-c-edit-save.md)）。
+5. **結果報告の誤りを割り引く。** Codex は自分の起動元を知らず、「Claude からの起動は未確認」などと書くことがある（記録: [records/2026-12-19-b-read-done.md](records/2026-12-19-b-read-done.md)）。
+
+## 4. 失敗したとき
+
+ルールの 8 に従う。
+
+| 症状 | 原因と対処 |
+| --- | --- |
+| `model is not supported when using Codex with a ChatGPT account` | CLI が古いか、使えないモデル。`codex --version` を確かめる。モデルを推測で替えず、一覧と実際の起動で確かめる |
+| `MCP tool call cancelled: interactive approval is unavailable in exec mode` | 承認なしにしていないツールを呼んだ。依頼の範囲で必要なツールか確かめてから、道具のモードを見直す |
+| Codex が「No document is open」 | Pencil の接続先が違う（`codex mcp list`）か、対象を開いていない（`get_app_state`） |
+| 本番の shogi.pen が変わった（終了コード 3） | すぐに Pen.app の中の状態を読み、意図しない変更なら利用者に報告する。Codex に再実行させない |
+| 結果報告がない・途中で止まった | ログの最後に成功した呼び出しを確かめ、反映済みの変更を読み取りで確かめてから再実行を判断する。同じ変更を再送しない |
+
+## 5. 記録
+
+- 依頼書・結果報告・要約・ログをコミットする。ログに秘密の情報（トークン・メールアドレスなど）が入っていないことを確かめる。セッションの記録（`~/.codex/sessions`）はアカウントの識別子を含むので、リポジトリに写さない。
+- 技術検証のあいだは、[README.md](README.md) の記録の表にも 1 行足す。

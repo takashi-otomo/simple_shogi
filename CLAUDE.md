@@ -38,6 +38,12 @@
 4. 全チェックが通ったら、Git に pushする (`git push -u origin feature/xxx`)
 5. プルリクエストに記載する内容の提案をだしてください
 
+## デザイン変更（Pencil）
+
+- 機能追加にともなうデザイン変更は、原則として Codex 経由で `design/shogi.pen` を直す（2026-12-19 決定）
+- 手順: `docs/codex-design-integration/procedure.md`、ルール: `docs/claude-codex-design-workflow.md`
+- 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ
+
 ## テスト戦略
 
 - 各サービスは独立してテスト可能
