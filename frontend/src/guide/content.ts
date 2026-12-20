@@ -519,7 +519,7 @@ export const GUIDE: Guide = {
               { type: 'click', target: button('対局履歴を開く') },
               { type: 'click', target: css('.history-panel__replay') }
             ],
-            alt: '終わった対局を再生している画面。盤、操作のボタン、棋譜の一覧がある',
+            alt: '終わった対局を再生している画面。盤の上下に持ち駒の帯、盤の下に操作のボタン、右に棋譜の一覧がある',
             highlights: marks(
               [css('.replay-dialog__controls'), '1 手ずつ進める・戻す'],
               [css('.replay-dialog__kifu'), '押した手へ飛ぶ'],

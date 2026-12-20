@@ -433,3 +433,52 @@ test.describe('対局履歴を開いたとき（リデザイン #100）', () => 
     })
   }
 })
+
+test.describe('対局の再生（リデザイン #101）', () => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1280, height: 720 }
+  ]) {
+    test(`${viewport.width}×${viewport.height} では、再生のダイアログが画面に収まり、対局と同じ配置で前後の移動と「閉じる」が使える`, async ({
+      page
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/?scenario=history')
+      await page.getByRole('button', { name: '対局履歴を開く' }).click()
+      await page.locator('.history-panel__replay').first().click()
+      const dialog = page.getByRole('dialog', { name: '対局の再生' })
+      await expect(dialog).toBeVisible()
+
+      const box = async (selector: string) => {
+        const b = await dialog.locator(selector).first().boundingBox()
+        if (!b) throw new Error(`${selector} が見えない`)
+        return b
+      }
+      const d = await box(':scope')
+      expect(d.y).toBeGreaterThanOrEqual(0)
+      expect(d.y + d.height).toBeLessThanOrEqual(viewport.height)
+
+      // 後手の帯・盤・先手の帯が上から順に並び、棋譜は盤の右
+      const gote = await box('.replay-dialog__band--gote')
+      const board = await box('.board__grid')
+      const sente = await box('.replay-dialog__band--sente')
+      const records = await box('.replay-dialog__records')
+      expect(gote.y + gote.height).toBeLessThanOrEqual(board.y)
+      expect(board.y + board.height).toBeLessThanOrEqual(sente.y)
+      expect(records.x).toBeGreaterThanOrEqual(board.x + board.width)
+
+      // 前後の移動・書き出し・閉じるが画面の中にあり、押せる
+      for (const name of ['最初へ', '1手戻る', '閉じる', '棋譜をコピー']) {
+        const b = await dialog.getByRole('button', { name }).boundingBox()
+        expect(b, name).not.toBeNull()
+        expect(b!.y + b!.height, name).toBeLessThanOrEqual(viewport.height)
+      }
+      await dialog.getByRole('button', { name: '1手戻る' }).click()
+      await expect(dialog.getByRole('button', { name: '1手進む' })).toBeEnabled()
+      const scroll = await dialog.evaluate((el) => el.scrollHeight - el.clientHeight)
+      expect(scroll).toBeLessThanOrEqual(0)
+      await dialog.getByRole('button', { name: '閉じる' }).click()
+      await expect(dialog).toBeHidden()
+    })
+  }
+})

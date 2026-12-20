@@ -127,6 +127,44 @@ describe('ReplayDialog', () => {
     expect(btn('書き出し')).toBeInTheDocument()
   })
 
+  describe('対局と同じ配置（リデザイン #101、デザイン 21）', () => {
+    const follows = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+    it('左の列に、後手の帯・盤・先手の帯の順に並べ、帯には側を出す', () => {
+      setup()
+      const gote = screen.getByRole('region', { name: '後手の持ち駒' })
+      const sente = screen.getByRole('region', { name: '先手の持ち駒' })
+      const board = document.querySelector('.replay-dialog .board') as Element
+      expect(follows(gote, board)).toBe(true)
+      expect(follows(board, sente)).toBe(true)
+      const bands = Array.from(document.querySelectorAll('.replay-dialog__band'))
+      expect(bands.map((band) => band.querySelector('.replay-dialog__side')?.textContent)).toEqual([
+        '△後手',
+        '▲先手'
+      ])
+    })
+
+    it('盤のすぐ下の操作は「最初へ」「1手戻る」「1手進む」「最後へ」の順に並び、スライダーはその後ろ', () => {
+      setup()
+      const controls = document.querySelector('.replay-dialog__controls') as HTMLElement
+      const names = within(controls)
+        .getAllByRole('button')
+        .map((button) => button.textContent)
+      expect(names).toEqual(['最初へ', '1手戻る', '1手進む', '最後へ'])
+      expect(follows(within(controls).getByRole('button', { name: '最後へ' }), slider())).toBe(true)
+      expect(follows(screen.getByRole('region', { name: '先手の持ち駒' }), controls)).toBe(true)
+    })
+
+    it('右の列に棋譜を置き、書き出し（extraActions）は棋譜の欄の下に出す', () => {
+      setup()
+      const records = document.querySelector('.replay-dialog__records') as HTMLElement
+      expect(within(records).getByRole('heading', { name: '棋譜' })).toBeInTheDocument()
+      expect(within(records).getByRole('list', { name: '棋譜' })).toBeInTheDocument()
+      expect(within(records).getByRole('button', { name: '書き出し' })).toBeInTheDocument()
+    })
+  })
+
   it('記録の指し手が壊れていて指し直せないときは、再生できないことを伝える', () => {
     render(
       <ReplayDialog

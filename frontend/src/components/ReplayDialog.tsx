@@ -89,6 +89,21 @@ function ReplayView({
   const entry = step > 0 ? entries[step - 1] : null
   const label = entry ? `${step}手目 ${entry.notation}` : '開始局面'
 
+  const band = (owner: 'sente' | 'gote') => (
+    <div className={`player-band replay-dialog__band replay-dialog__band--${owner}`}>
+      <span className="replay-dialog__side">{owner === 'sente' ? '▲先手' : '△後手'}</span>
+      <Komadai
+        owner={owner}
+        hand={position.hands[owner]}
+        selectedType={null}
+        selectable={false}
+        onSelect={noop}
+      />
+    </div>
+  )
+
+  // 対局と同じ配置（リデザイン #101、デザイン 21）: 左の列に後手の帯・盤・先手の帯と操作、右の列に棋譜と書き出し。
+  // 「閉じる」はダイアログの操作の欄に置き、CSS で見出しの右に寄せる
   return (
     <Dialog
       open
@@ -97,12 +112,9 @@ function ReplayView({
       onClose={onClose}
       initialFocus="last"
       actions={
-        <>
-          {extraActions}
-          <Button kind="primary" onClick={onClose}>
-            閉じる
-          </Button>
-        </>
+        <Button kind="primary" onClick={onClose}>
+          閉じる
+        </Button>
       }
     >
       <p className="replay-dialog__summary">
@@ -111,7 +123,8 @@ function ReplayView({
       </p>
       <div className="replay-dialog__body">
         <div className="replay-dialog__main">
-          <div className="replay-dialog__table">
+          {band('gote')}
+          <div className="replay-dialog__board">
             <Board
               board={position.board}
               selected={entry ? entry.move.to : null}
@@ -119,23 +132,8 @@ function ReplayView({
               checkSquare={null}
               onSquareClick={noop}
             />
-            <div className="replay-dialog__stands">
-              <Komadai
-                owner="gote"
-                hand={position.hands.gote}
-                selectedType={null}
-                selectable={false}
-                onSelect={noop}
-              />
-              <Komadai
-                owner="sente"
-                hand={position.hands.sente}
-                selectedType={null}
-                selectable={false}
-                onSelect={noop}
-              />
-            </div>
           </div>
+          {band('sente')}
           <p className="replay-dialog__label" aria-live="polite">
             {label}
           </p>
@@ -146,6 +144,12 @@ function ReplayView({
             <Button size="sm" disabled={step === 0} onClick={() => go(step - 1)}>
               1手戻る
             </Button>
+            <Button size="sm" disabled={step === last} onClick={() => go(step + 1)}>
+              1手進む
+            </Button>
+            <Button size="sm" disabled={step === last} onClick={() => go(last)}>
+              最後へ
+            </Button>
             <input
               type="range"
               className="replay-dialog__slider"
@@ -155,30 +159,30 @@ function ReplayView({
               value={step}
               onChange={(event) => go(Number(event.target.value))}
             />
-            <Button size="sm" disabled={step === last} onClick={() => go(step + 1)}>
-              1手進む
-            </Button>
-            <Button size="sm" disabled={step === last} onClick={() => go(last)}>
-              最後へ
-            </Button>
           </div>
         </div>
-        <ol className="replay-dialog__kifu" aria-label="棋譜">
-          {entries.map((item, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                ref={i + 1 === step ? currentRef : undefined}
-                className="replay-dialog__kifu-row"
-                aria-current={i + 1 === step ? 'step' : undefined}
-                onClick={() => go(i + 1)}
-              >
-                <span className="replay-dialog__kifu-num">{i + 1}</span>
-                {item.notation}
-              </button>
-            </li>
-          ))}
-        </ol>
+        <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
+          <h3 id="replay-kifu-title" className="replay-dialog__records-title">
+            棋譜
+          </h3>
+          <ol className="replay-dialog__kifu" aria-label="棋譜">
+            {entries.map((item, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  ref={i + 1 === step ? currentRef : undefined}
+                  className="replay-dialog__kifu-row"
+                  aria-current={i + 1 === step ? 'step' : undefined}
+                  onClick={() => go(i + 1)}
+                >
+                  <span className="replay-dialog__kifu-num">{i + 1}</span>
+                  {item.notation}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
+        </section>
       </div>
     </Dialog>
   )

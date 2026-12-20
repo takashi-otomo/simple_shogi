@@ -1,48 +1,55 @@
+/*
+ * 対局の再生（リデザイン #101、デザイン 21）。対局の画面と同じく、左の列に後手の帯・盤・先手の帯と操作、
+ * 右の列に棋譜と書き出しを置く。盤のマスは画面の高さから決め、900px で 1 マス 57（縦）、720px で 37 まで縮める
+ */
 .replay-dialog {
-  /* 盤の 1 マスを 44px にそろえる（画面の幅に左右されない） */
-  --cell-w: 44px;
-  --cell-h: calc(var(--cell-w) * 60 / 54);
-  width: 940px;
-  gap: 12px;
+  --cell-h: clamp(36px, calc((100vh - 384px) / 9), 60px);
+  --cell-w: calc(var(--cell-h) * 60 / 66);
+  position: relative;
+  width: min(1030px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  gap: 8px;
+}
+
+/* 「閉じる」を見出しの右に置く */
+.replay-dialog .dialog__actions {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  margin: 0;
 }
 
 .replay-dialog__summary {
   display: flex;
   gap: 12px;
+  margin-top: -4px;
   color: var(--ink-2);
   font-size: 13px;
 }
 
 .replay-dialog__body {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 238px;
+  gap: 24px;
   min-height: 0;
 }
 
 .replay-dialog__main {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  flex: 1;
+  gap: 6px;
   min-width: 0;
 }
 
-.replay-dialog__table {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
+/* 帯と持ち駒の欄の見た目は、対局の画面の帯（App.css の .player-band）をそのまま使う */
+.replay-dialog__side {
+  padding: 0 4px;
+  font-weight: 700;
 }
 
-.replay-dialog__stands {
+.replay-dialog__board {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-self: stretch;
-  gap: 12px;
-}
-
-.replay-dialog__stands .komadai {
-  min-height: 120px;
+  justify-content: center;
 }
 
 .replay-dialog__label {
@@ -61,13 +68,33 @@
   min-width: 80px;
 }
 
-.replay-dialog__kifu {
-  list-style: none;
-  width: 180px;
-  max-height: 480px;
-  overflow: auto;
+.replay-dialog__records {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
+  background: var(--surface);
+}
+
+.replay-dialog__records-title {
+  padding: 12px 12px 8px;
+  font-size: 14px;
+}
+
+.replay-dialog__kifu {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.replay-dialog__export {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
 }
 
 .replay-dialog__kifu-row {
@@ -94,4 +121,15 @@
   min-width: 2.2em;
   color: var(--ink-3);
   text-align: right;
+}
+
+/* 狭い幅では 1 列にする */
+@media (max-width: 1099px) {
+  .replay-dialog__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .replay-dialog__records {
+    max-height: 240px;
+  }
 }
