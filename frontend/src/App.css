@@ -86,30 +86,6 @@
   line-height: 1.1;
 }
 
-/* 持ち駒の欄は固定の大きさにし、枚数が変わっても盤の位置を動かさない */
-.player-band .komadai {
-  width: 400px;
-  height: 48px;
-  min-height: 0;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--surface-2);
-}
-
-.player-band .komadai__piece {
-  width: 44px;
-  height: 40px;
-}
-
-.player-band .komadai__empty {
-  color: var(--ink-2);
-}
-
 .app__records {
   display: flex;
   flex-direction: column;

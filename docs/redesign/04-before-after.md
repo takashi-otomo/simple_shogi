@@ -83,7 +83,7 @@ pair before/H7Yti.png after/H7Yti.png docs/redesign/images/pencil-01-game.png
 
 ![history-list の変更前と変更後](images/app-history-list.png)
 
-- 帯の持ち駒の欄は、デザインの 7 種類の枠ではなく「持ち駒はありません」のままになっている。デザインと実装の差で、[03-findings.md](03-findings.md) の 3-12 に書いた。
+- 帯の持ち駒の欄は、デザインの 7 種類の枠ではなく「持ち駒はありません」のままになっている。デザインと実装の差で、[03-findings.md](03-findings.md) の 3-12 に書いた。この比較画像はリデザインを終えた時点（#108 のあと）のもので、#109 で 7 つの固定の枠に直した。
 
 ### 対局の再生（replay-dialog）
 

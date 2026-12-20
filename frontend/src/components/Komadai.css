@@ -1,58 +1,79 @@
+/*
+ * 持ち駒の欄（デザイン CX-008 の帯の「持ち駒の固定枠」）。
+ * 固定の大きさにし、枚数が変わっても盤や駒の位置を動かさない。
+ */
 .komadai {
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 8px;
-  width: 168px;
-  min-height: 168px;
-  padding: 10px;
-  border: 3px solid var(--komadai-edge);
-  border-radius: var(--r-stand);
-  background: var(--komadai);
+  align-items: center;
+  gap: 4px;
+  width: 400px;
+  height: 48px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
 }
 
-.komadai__empty {
-  align-self: center;
-  width: 100%;
-  color: var(--piece-ink);
+.komadai__label {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 40px;
+  color: var(--ink-2);
   font-size: 12px;
-  text-align: center;
+  line-height: 1.5;
+}
+
+.komadai__status {
+  min-height: 1.5em;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .komadai__piece {
-  position: relative;
   display: flex;
-  align-items: center;
+  flex: none;
+  align-items: baseline;
   justify-content: center;
+  gap: 3px;
   width: 44px;
-  height: 50px;
-  border: 0;
-  border-radius: var(--r-control);
+  height: 38px;
+  padding: 0;
+  padding-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
 }
 
-.komadai__piece[aria-pressed='true'] {
-  background: var(--cell-selected);
-}
-
-/* 相手の駒台も駒は読めるようにしておく */
-.komadai__piece:disabled {
-  cursor: default;
+.komadai__char {
+  font-size: 14px;
 }
 
 .komadai__count {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--surface);
   font-size: 11px;
+}
+
+/* 持っている枠は白地・太字にして、0 枚の枠と見分ける */
+.komadai__piece[data-held] {
+  border-color: var(--ink-3);
+  background: var(--surface);
   font-weight: 700;
-  line-height: 1;
+}
+
+.komadai__piece[data-held] .komadai__char {
+  color: var(--ink);
+}
+
+/* 選んでいる枠は濃い枠線（デザインの「選択中」） */
+.komadai__piece[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.komadai__piece:disabled {
+  cursor: default;
 }

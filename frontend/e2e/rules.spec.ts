@@ -96,7 +96,9 @@ test.describe('駒打ち', () => {
 
     await cell(page, '５五').click()
     await expect(cell(page, '５五')).toHaveAccessibleName('５五 先手の角')
-    await expect(hand(page, 'sente', '角')).toHaveCount(0)
+    // 持ち駒の枠は固定なので消えず、0 枚になって押せなくなる（#109）
+    await expect(hand(page, 'sente', '角')).toHaveAccessibleName('角 0枚')
+    await expect(hand(page, 'sente', '角')).toBeDisabled()
     expect((await kifu(page)).at(-1)).toBe('▲５五角打')
   })
 
