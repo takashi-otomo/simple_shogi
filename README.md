@@ -90,6 +90,7 @@ frontend/public/guide/images/  # 注釈付きスクリーンショット（自�
 frontend/public/guide/videos/  # 操作動画（自動生成）
 docs/manual/                # 遊び方マニュアル（自動生成）
 docs/guide-automation/      # ガイド自動生成の仕組みの解説（構成・導入手順・運用・ハマりどころ）
+docs/redesign/              # 対局画面まわりのリデザインの記録（計画・役割分担・わかった事実・変更前後の比較）
 ```
 
 ### Docker構成
