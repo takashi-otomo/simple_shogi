@@ -1,6 +1,5 @@
 import { HAND_ORDER, handPieceChar, playerName } from '../domain/pieces'
 import type { Hand, HandPieceType, Player } from '../domain/types'
-import { Piece } from './Piece'
 import './Komadai.css'
 
 export interface KomadaiProps {
@@ -11,29 +10,38 @@ export interface KomadaiProps {
   onSelect: (type: HandPieceType) => void
 }
 
+/**
+ * 持ち駒の欄。飛・角・金・銀・桂・香・歩の 7 つの枠を固定の位置に置き、枚数を出す（デザイン CX-008）。
+ * 持ち駒の数が変わっても枠の位置は動かない。0 枚の枠は押せない。
+ */
 export function Komadai({ owner, hand, selectedType, selectable, onSelect }: KomadaiProps) {
-  const held = HAND_ORDER.filter((type) => hand[type] > 0)
+  const empty = HAND_ORDER.every((type) => hand[type] === 0)
+  const status = empty ? 'なし' : selectedType && hand[selectedType] > 0 ? '選択中' : ''
 
   return (
     <section className="komadai" aria-label={`${playerName(owner)}の持ち駒`}>
-      {held.length === 0 ? (
-        <p className="komadai__empty">持ち駒はありません</p>
-      ) : (
-        held.map((type) => (
+      <p className="komadai__label">
+        持ち駒
+        <span className="komadai__status">{status}</span>
+      </p>
+      {HAND_ORDER.map((type) => {
+        const count = hand[type]
+        return (
           <button
             key={type}
             type="button"
             className="komadai__piece"
-            aria-label={`${handPieceChar(type)} ${hand[type]}枚`}
+            aria-label={`${handPieceChar(type)} ${count}枚`}
             aria-pressed={selectedType === type}
-            disabled={!selectable}
+            data-held={count > 0 ? 'true' : undefined}
+            disabled={!selectable || count === 0}
             onClick={() => onSelect(type)}
           >
-            <Piece piece={{ type, owner, promoted: false }} size="stand" />
-            {hand[type] >= 2 && <span className="komadai__count">{hand[type]}</span>}
+            <span className="komadai__char">{handPieceChar(type)}</span>
+            <span className="komadai__count">{count}</span>
           </button>
-        ))
-      )}
+        )
+      })}
     </section>
   )
 }

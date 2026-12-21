@@ -228,7 +228,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(cell('５五 先手の角')).toBeInTheDocument()
       expect(kifuRows()).toHaveLength(5)
       expect(kifuRows()[4]).toHaveTextContent('▲５五角打')
-      expect(komadai('先手の持ち駒')).toHaveTextContent('持ち駒はありません')
+      expect(within(komadai('先手の持ち駒')).getByText('なし')).toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('後手の番です')
       expect(turnStatus()).toHaveTextContent('6手目')
     })
@@ -452,11 +452,11 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await playOpening(user)
       await play(user, '８八 先手の角', '２二 後手の角')
       await clickInDialog(user, '成りますか？', '成る')
-      expect(komadai('先手の持ち駒')).not.toHaveTextContent('持ち駒はありません')
+      expect(within(komadai('先手の持ち駒')).queryByText('なし')).not.toBeInTheDocument()
 
       await user.click(button('待った'))
 
-      expect(komadai('先手の持ち駒')).toHaveTextContent('持ち駒はありません')
+      expect(within(komadai('先手の持ち駒')).getByText('なし')).toBeInTheDocument()
       expect(cell('８八 先手の角')).toBeInTheDocument()
       expect(cell('２二 後手の角')).toBeInTheDocument()
       expect(kifuRows()).toHaveLength(2)

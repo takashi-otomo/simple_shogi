@@ -33,57 +33,72 @@ describe('Komadai', () => {
     expect(region).toBeInTheDocument()
   })
 
-  it('後手の持ち駒は盤上の後手の駒と同じく逆さ向き（data-owner=gote）で表示する', () => {
-    const { region } = renderKomadai({ owner: 'gote', hand: hand({ pawn: 1, rook: 1 }) })
-    const pieces = within(region).getAllByRole('img')
-    expect(pieces).toHaveLength(2)
-    for (const piece of pieces) expect(piece).toHaveAttribute('data-owner', 'gote')
-  })
+  const NAMES = ['飛', '角', '金', '銀', '桂', '香', '歩']
 
-  it('先手の持ち駒は正位置（data-owner=sente）で表示する', () => {
-    const { region } = renderKomadai({ owner: 'sente', hand: hand({ pawn: 1 }) })
-    expect(within(region).getByRole('img')).toHaveAttribute('data-owner', 'sente')
-  })
-
-  it('1 枚もなければ「持ち駒はありません」を表示し、ボタンはない', () => {
+  it('持ち駒がなくても 飛 角 金 銀 桂 香 歩 の 7 つの枠を固定の順に出す', () => {
     const { region } = renderKomadai()
-    expect(within(region).getByText('持ち駒はありません')).toBeInTheDocument()
-    expect(within(region).queryByRole('button')).not.toBeInTheDocument()
-  })
-
-  it('持ち駒があれば空の文言は表示しない', () => {
-    renderKomadai({ hand: hand({ pawn: 1 }) })
-    expect(screen.queryByText('持ち駒はありません')).not.toBeInTheDocument()
-  })
-
-  it('持っている駒だけを 飛 角 金 銀 桂 香 歩 の順に表示する', () => {
-    const { region } = renderKomadai({
-      hand: hand({ pawn: 1, lance: 1, knight: 1, silver: 1, gold: 1, bishop: 1, rook: 1 })
-    })
     const buttons = within(region).getAllByRole('button')
-    const names = ['飛', '角', '金', '銀', '桂', '香', '歩']
-    expect(buttons).toHaveLength(names.length)
-    names.forEach((n, i) => expect(buttons[i]).toHaveAccessibleName(`${n} 1枚`))
+    expect(buttons).toHaveLength(7)
+    NAMES.forEach((n, i) => expect(buttons[i]).toHaveAccessibleName(`${n} 0枚`))
   })
 
-  it('持っていない駒のボタンは出さない', () => {
+  it('持っている駒の数が変わっても、枠の数と順は変わらない', () => {
     const { region } = renderKomadai({ hand: hand({ pawn: 2, bishop: 1 }) })
     const buttons = within(region).getAllByRole('button')
-    expect(buttons).toHaveLength(2)
-    expect(buttons[0]).toHaveAccessibleName('角 1枚')
-    expect(buttons[1]).toHaveAccessibleName('歩 2枚')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      '飛 0枚',
+      '角 1枚',
+      '金 0枚',
+      '銀 0枚',
+      '桂 0枚',
+      '香 0枚',
+      '歩 2枚'
+    ])
   })
 
-  it('2 枚以上なら枚数を表示する', () => {
-    renderKomadai({ hand: hand({ pawn: 3 }) })
-    expect(screen.getByRole('button', { name: '歩 3枚' })).toHaveTextContent('3')
+  it('各枠は駒の字と枚数（0 と 1 も）を出す', () => {
+    renderKomadai({ hand: hand({ gold: 1, pawn: 3 }) })
+    expect(screen.getByRole('button', { name: '金 1枚' })).toHaveTextContent('金1')
+    expect(screen.getByRole('button', { name: '歩 3枚' })).toHaveTextContent('歩3')
+    expect(screen.getByRole('button', { name: '飛 0枚' })).toHaveTextContent('飛0')
   })
 
-  it('1 枚なら枚数を表示しない', () => {
-    renderKomadai({ hand: hand({ gold: 1 }) })
-    const button = screen.getByRole('button', { name: '金 1枚' })
-    expect(button).toHaveTextContent('金')
-    expect(button).not.toHaveTextContent('1')
+  it('後手の持ち駒も、デザインどおり字を正立で出す（逆さの駒の画像は使わない）', () => {
+    const { region } = renderKomadai({ owner: 'gote', hand: hand({ pawn: 1, rook: 1 }) })
+    expect(within(region).queryAllByRole('img')).toHaveLength(0)
+    expect(within(region).getByRole('button', { name: '飛 1枚' })).toHaveTextContent('飛1')
+  })
+
+  it('持っている枠だけに data-held を付ける', () => {
+    const { region } = renderKomadai({ hand: hand({ bishop: 1 }) })
+    const held = region.querySelectorAll('[data-held]')
+    expect(held).toHaveLength(1)
+    expect(held[0]).toHaveAccessibleName('角 1枚')
+  })
+
+  it('1 枚もなければ状態に「なし」を出す', () => {
+    const { region } = renderKomadai()
+    expect(within(region).getByText('なし')).toBeInTheDocument()
+  })
+
+  it('持ち駒があり、選んでいなければ状態の文字は出さない', () => {
+    const { region } = renderKomadai({ hand: hand({ pawn: 1 }) })
+    expect(within(region).queryByText('なし')).not.toBeInTheDocument()
+    expect(within(region).queryByText('選択中')).not.toBeInTheDocument()
+  })
+
+  it('駒を選んでいれば状態に「選択中」を出す', () => {
+    const { region } = renderKomadai({ hand: hand({ bishop: 1 }), selectedType: 'bishop' })
+    expect(within(region).getByText('選択中')).toBeInTheDocument()
+  })
+
+  it('0 枚の枠は selectable でも押せない', async () => {
+    const user = userEvent.setup()
+    const { onSelect } = renderKomadai({ hand: hand({ pawn: 1 }) })
+    const rook = screen.getByRole('button', { name: '飛 0枚' })
+    expect(rook).toBeDisabled()
+    await user.click(rook)
+    expect(onSelect).not.toHaveBeenCalled()
   })
 
   it('selectedType の駒だけ aria-pressed が true', () => {

@@ -2,9 +2,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { squareName } from '../domain/board'
-import { pieceLabel } from '../domain/pieces'
+import { handPieceChar, pieceLabel } from '../domain/pieces'
 import { replayMoveCodes } from '../domain/moveCode'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord, HandPieceType } from '../domain/types'
 import { ReplayDialog } from './ReplayDialog'
 
 const MOVES = ['7776', '3334', '8822+', '3122']
@@ -104,9 +104,13 @@ describe('ReplayDialog', () => {
         })
       )
       // 持ち駒の台の表示
-      const senteHand = Object.values(expected.hands.sente).reduce((a, b) => a + b, 0)
       const stand = screen.getByRole('region', { name: '先手の持ち駒' })
-      expect(within(stand).queryAllByRole('button').length > 0).toBe(senteHand > 0)
+      for (const [type, count] of Object.entries(expected.hands.sente)) {
+        const char = handPieceChar(type as HandPieceType)
+        expect(
+          within(stand).getByRole('button', { name: `${char} ${count}枚` })
+        ).toBeInTheDocument()
+      }
       if (n < MOVES.length) await user.click(btn('1手進む'))
     }
   })

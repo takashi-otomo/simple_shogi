@@ -146,13 +146,11 @@ describe('App（反則の防止・統合テスト）', { timeout: 30000 }, () =>
       }
     )
 
-    it('後手の持ち駒は全 7 種とも逆さ表示（data-owner=gote）になる', () => {
+    it('後手の持ち駒は全 7 種とも、枠に駒の字を出す（デザイン CX-008 の固定の枠）', () => {
       playingFrom(gotePosition)
 
       for (const name of HAND_NAMES) {
-        const owned = handButton('後手', name).querySelectorAll('[data-owner]')
-        expect(owned).toHaveLength(1)
-        expect(owned[0]).toHaveAttribute('data-owner', 'gote')
+        expect(handButton('後手', name)).toHaveTextContent(name)
       }
     })
 

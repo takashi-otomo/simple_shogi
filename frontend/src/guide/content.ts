@@ -256,7 +256,10 @@ export const GUIDE: Guide = {
             scenario: 'drop',
             alt: '持ち駒の角を選び、打てるマスが表示された盤面',
             highlights: marks(
-              [css('[aria-label="先手の持ち駒"] .komadai__piece'), '打つ持ち駒を選びます'],
+              [
+                css('[aria-label="先手の持ち駒"] .komadai__piece[data-held]'),
+                '打つ持ち駒を選びます'
+              ],
               [button('５五'), '点のあるマスに打てます']
             )
           }

@@ -78,7 +78,7 @@ async function expectInitialBoard(page: Page): Promise<void> {
   await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
   await expect(cell(page, '８八')).toHaveAccessibleName('８八 先手の角')
   await expect(cell(page, '３三')).toHaveAccessibleName('３三 後手の歩')
-  await expect(page.getByText('持ち駒はありません')).toHaveCount(2)
+  await expect(page.locator('.komadai__piece[data-held]')).toHaveCount(0)
 }
 
 test.describe('開始ダイアログ', () => {
@@ -508,7 +508,9 @@ test.describe('待った', () => {
     await move(page, '３一', '２二')
     await undo(page).click()
 
-    await expect(hand(page, 'gote', '角')).toHaveCount(0)
+    // 持ち駒の枠は固定なので消えず、0 枚になって押せなくなる（#109）
+    await expect(hand(page, 'gote', '角')).toHaveAccessibleName('角 0枚')
+    await expect(hand(page, 'gote', '角')).toBeDisabled()
     await expect(cell(page, '２二')).toHaveAccessibleName('２二 先手の馬')
     await expect(cell(page, '３一')).toHaveAccessibleName('３一 後手の銀')
     await expect(hand(page, 'sente', '角')).toHaveAccessibleName('角 1枚')
@@ -536,7 +538,7 @@ test.describe('待った', () => {
 
     await expect(cell(page, '８八')).toHaveAccessibleName('８八 先手の角')
     await expect(cell(page, '２二')).toHaveAccessibleName('２二 後手の角')
-    await expect(page.getByText('持ち駒はありません')).toHaveCount(2)
+    await expect(page.locator('.komadai__piece[data-held]')).toHaveCount(0)
     expect(await kifu(page)).toEqual(['▲７六歩', '△３四歩'])
 
     // 戻した後は、あらためて成らない手を指せる
