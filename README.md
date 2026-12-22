@@ -53,10 +53,12 @@
 ## 🏗️ アーキテクチャ
 
 ### ディレクトリ構成
+層の分け方・依存の向き・用語は [docs/architecture.md](docs/architecture.md) で決めています。
+
 ```
 frontend/src/
-├── domain/                 # UI に依存しない純粋関数（イミュータブル）
-│   ├── types.ts            # 共有の型（設計上の契約）
+├── domain/                 # 将棋のルールと対局のモデル
+│   ├── types.ts            # 共有の型
 │   ├── pieces.ts           # 駒の字・名前（王将は先手が「王」、後手が「玉」）
 │   ├── board.ts            # 初期配置・座標
 │   ├── movement.ts         # 駒の利き
@@ -66,24 +68,30 @@ frontend/src/
 │   ├── kif.ts              # KIF 形式の書き出し
 │   ├── moveCode.ts         # 指し手の文字列（'7776'・'8822+'・'bishop*55'）と、列からの局面の作り直し
 │   ├── game.ts             # 対局の進行（useReducer 用 reducer）
+│   ├── undo.ts             # 待った（1 手前の局面に戻す）
 │   ├── repetition.ts       # 千日手・連続王手の千日手の判定
+│   ├── timeControl.ts      # 持ち時間・秒読みの残り時間の計算
 │   ├── format.ts           # 時間・日付の書式
+│   ├── settings.ts         # 対局の設定（対局者名・持ち時間）と保存
+│   ├── sound.ts            # 駒音・王手の音の合成と、音の設定の保存
 │   └── history.ts          # 対局履歴の保存・統計・旧版の履歴の引き継ぎ
 ├── hooks/
 │   ├── useGameClock.ts     # 対局時計
-│   └── useGameHistory.ts   # 対局履歴の状態
+│   ├── useGameHistory.ts   # 対局履歴の状態
+│   └── useSound.ts         # 音の再生と切り替え
 ├── components/             # 部品ごとに .tsx / .css / .test.tsx
 │   ├── Board, BoardCell, Piece, Komadai, PlayerPlate
-│   ├── AppHeader, TurnIndicator, Button
+│   ├── AppHeader, Logo, TurnIndicator, Button
 │   ├── Dialog, ConfirmDialog, GameStartDialog, PromotionDialog, GameResultDialog, NoticeToast
-│   └── RecordPanel, MoveList, HistoryPanel
+│   ├── RecordPanel, MoveList, HistoryPanel
+│   └── ReplayDialog, KifuExport
 ├── styles/
 │   ├── tokens.css          # design/shogi.pen の変数を CSS 変数にしたもの（ライト／ダーク）
 │   └── global.css
 ├── guide/                  # 遊び方ガイド（内容定義・撮影用シナリオ・Markdown 生成・GuideDialog）
 ├── test/                   # テスト設定と盤面ヘルパー
 ├── App.tsx                 # 画面の組み立て
-└── main.tsx                # ?scenario= で撮影用の局面を再現（開発時のみ）
+└── main.tsx                # ?scenario= で撮影用の局面を再現（開発時と撮影用のビルドのみ）
 
 frontend/scripts/guide/     # Playwright による撮影（highlight.ts / capture.ts）と Markdown 出力
 frontend/public/guide/images/  # 注釈付きスクリーンショット（自動生成）
@@ -158,8 +166,8 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **41 のテストファイル、1749 件**（Vitest + Testing Library、TDD で先にテストを作成）
-- **E2E テスト 162 件 × 3 ブラウザ = 486 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
+- **90 のテストファイル、3321 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
   - `history.spec.ts` 対局履歴（保存と再読み込み・統計・削除・ページ送り・旧版の引き継ぎ・壊れたデータ）

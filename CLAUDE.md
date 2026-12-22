@@ -56,6 +56,7 @@
 
 - TypeScript を使用（フロントエンド・バックエンド共通）
 - ESLint + Prettier でコード品質管理
+- ファイルの置き場所と依存の向きは `docs/architecture.md` に従う（層・ドメインの区分・用語集）
 - Git commit 前に自動フォーマット実行
 
 

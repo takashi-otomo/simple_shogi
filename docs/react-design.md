@@ -2,7 +2,8 @@
 
 - 対象: `frontend/`（Vue 版を廃止し、React 19 + TypeScript で作り直す）
 - 画面仕様: `design/shogi.pen`（画面 01〜16）、機能仕様: `docs/feature-spec.md`
-- 型の契約: `frontend/src/domain/types.ts`（**変更禁止**。変更が必要なら設計者に相談）
+- 型の契約: `frontend/src/domain/types.ts`。変更するときは、型を使う側と `docs/architecture.md` の用語集も同じ PR で直す
+- **層・依存の向き・型の置き場所は [architecture.md](architecture.md) が優先する。** この文書は React 版を作ったときの設計で、2 章の担当と 3 章の関数の署名は当時のもの。いまの署名はコードを参照する
 
 ## 1. 技術構成
 
@@ -129,7 +130,7 @@ export function isCheckmate(position: Position): boolean
 
 ```ts
 /** 例: ▲７六歩 / △同銀 / ▲２二角成 / ▲９三歩不成 / △９五角打 */
-export function formatMove(move: Move, previous: Move | null): string
+export function formatMove(move: Move, previous: Move | null, before?: Position): string
 export function forcedPromotionMessage(notice: ForcedPromotionNotice): { title: string; body: string }
 ```
 
@@ -172,7 +173,7 @@ export function turnIndicator(state: GameState): { state: 'idle' | 'turn' | 'che
 
 1. 盤上の駒を動かす場合、`mustPromote` なら自動で成り、`notice` に強制成りを入れる（棋譜の `forcedPromotion: true`）。
    `canPromote` だけなら `pendingPromotion` を立てて止まる（選択は残す）。どちらでもなければ成らない。
-2. 局面を更新し、棋譜に `formatMove(move, 直前の手)` を追加する。
+2. 局面を更新し、棋譜に `formatMove(move, 直前の手, 指す前の局面)` を追加する。
 3. 選択・`legalTargets`・`pendingPromotion` を消し、新しい手番側の `inCheck` を計算する。
 4. 新しい手番側が詰んでいれば `finished`、勝者は指した側、`endReason: 'checkmate'`。
 5. 強制成りでない手を指したときは `notice` を `null` に戻す。
