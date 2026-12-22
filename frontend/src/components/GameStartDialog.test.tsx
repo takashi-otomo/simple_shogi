@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { GameSettings } from '../domain/types'
+import type { GameSettings } from '../domain/settings/types'
 import { GameStartDialog } from './GameStartDialog'
 
 const SETTINGS: GameSettings = {

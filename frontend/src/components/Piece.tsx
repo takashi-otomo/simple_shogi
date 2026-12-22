@@ -1,5 +1,5 @@
-import { pieceChar, pieceLabel } from '../domain/pieces'
-import type { Piece as PieceData } from '../domain/types'
+import { pieceChar, pieceLabel } from '../domain/shogi/pieces'
+import type { Piece as PieceData } from '../domain/shogi/types'
 import './Piece.css'
 
 export interface PieceProps {

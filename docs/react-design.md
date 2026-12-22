@@ -2,7 +2,7 @@
 
 - 対象: `frontend/`（Vue 版を廃止し、React 19 + TypeScript で作り直す）
 - 画面仕様: `design/shogi.pen`（画面 01〜16）、機能仕様: `docs/feature-spec.md`
-- 型の契約: `frontend/src/domain/types.ts`。変更するときは、型を使う側と `docs/architecture.md` の用語集も同じ PR で直す
+- 型の契約: `frontend/src/domain/<区分>/types.ts`（区分は `docs/architecture.md`）。変更するときは、型を使う側と `docs/architecture.md` の用語集も同じ PR で直す
 - **層・依存の向き・型の置き場所は [architecture.md](architecture.md) が優先する。** この文書は React 版を作ったときの設計で、2 章の担当と 3 章の関数の署名は当時のもの。いまの署名はコードを参照する
 
 ## 1. 技術構成
@@ -20,7 +20,7 @@
 テストの実行（Docker）:
 
 ```sh
-docker compose exec frontend npx vitest run src/domain/movement.test.ts   # 1 ファイル
+docker compose exec frontend npx vitest run src/domain/shogi/movement.test.ts   # 1 ファイル
 docker compose exec frontend npm test                                     # 全体
 docker compose exec frontend npx tsc -b --noEmit                          # 型チェック
 ```
@@ -28,6 +28,8 @@ docker compose exec frontend npx tsc -b --noEmit                          # 型�
 テストファイルは実装と同じディレクトリに `*.test.ts(x)` で置く。
 
 ## 2. ディレクトリと担当
+
+> この表は、最初に作ったときの担当の記録です。いまの置き場所は [architecture.md](architecture.md) と README の構成図を見てください（ドメインのファイルは 2026-12-22 に区分のフォルダへ移しました。#130）。
 
 | 担当 | ファイル（テスト含む） |
 |---|---|

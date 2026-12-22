@@ -1,4 +1,4 @@
-import type { PlayerClockLimit, TimeControl } from '../types'
+import type { PlayerClockLimit, TimeControl } from './types'
 
 /** 持ち時間も秒読みも 0 なら、時間制限なし（使った時間を記録するだけ） */
 export function isUnlimited(tc: TimeControl): boolean {
@@ -16,7 +16,7 @@ export function clockLimit(
   tc: TimeControl,
   usedMs: number,
   thinkMs: number
-): PlayerClockLimit & { timedOut: boolean } {
+): PlayerClockLimit & { readonly timedOut: boolean } {
   const mainMs = tc.mainSeconds * 1000
   const byoyomiMs = tc.byoyomiSeconds * 1000
   const hasByoyomi = tc.byoyomiSeconds > 0

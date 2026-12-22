@@ -1,22 +1,22 @@
-import { pieceAt } from '../board'
+import { pieceAt } from '../shogi/board'
 import { sameSquare } from '../shogi/square'
-import { formatMove } from '../kifu'
-import { canPromote, mustPromote } from '../promotion'
+import { formatMove } from '../shogi/kifu'
+import { canPromote, mustPromote } from '../shogi/promotion'
 import {
   applyBoardMove,
   applyDrop,
   getLegalDropTargets,
   getLegalMoveTargets,
   isInCheck
-} from '../rules'
+} from '../shogi/rules'
 import type { MoveCommand } from '../shogi/moveCommand'
-import type { KifuEntry, Move, Position, Square } from '../types'
+import type { KifuEntry, Move, Position, Square } from '../shogi/types'
 
 export type AdvanceResult =
-  | { ok: true; position: Position; entry: KifuEntry }
-  | { ok: false; reason: 'illegal' | 'promotionChoiceRequired' }
+  | { readonly ok: true; readonly position: Position; readonly entry: KifuEntry }
+  | { readonly ok: false; readonly reason: 'illegal' | 'promotionChoiceRequired' }
 
-const includes = (squares: Square[], target: Square): boolean =>
+const includes = (squares: readonly Square[], target: Square): boolean =>
   squares.some((square) => sameSquare(square, target))
 
 /**

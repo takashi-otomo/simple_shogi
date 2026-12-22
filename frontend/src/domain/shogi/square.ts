@@ -1,4 +1,4 @@
-import type { Square } from '../types'
+import type { Square } from './types'
 
 /**
  * マスと、筋・段・符号の変換。`9 - col` のような計算はこのファイルだけに書く。

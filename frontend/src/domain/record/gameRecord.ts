@@ -1,6 +1,8 @@
 import type { Game } from '../game/game'
-import { encodeMove } from '../moveCode'
-import type { ClockState, GameRecord, GameSettings } from '../types'
+import { encodeMove } from '../shogi/moveCode'
+import type { ClockState } from '../clock/types'
+import type { GameRecord } from './types'
+import type { GameSettings } from '../settings/types'
 
 /** 端末の時計が戻っても記録が残るように、0 以上の整数にそろえる */
 const toWholeSeconds = (seconds: number): number => Math.max(0, Math.trunc(seconds))
@@ -17,12 +19,12 @@ export function createGameRecord({
   endedAt,
   settings
 }: {
-  id: string
-  game: Game
-  clock: ClockState
-  startedAt: Date
-  endedAt: Date
-  settings: GameSettings
+  readonly id: string
+  readonly game: Game
+  readonly clock: ClockState
+  readonly startedAt: Date
+  readonly endedAt: Date
+  readonly settings: GameSettings
 }): GameRecord {
   if (game.status !== 'finished') throw new Error('終局していない対局は記録できません')
   const moves = game.kifu.map((entry) => encodeMove(entry.move))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, playMove, resign, startGame } from '../../domain/game/game'
-import { parseMoveCode } from '../../domain/moveCode'
-import type { GameRecord } from '../../domain/types'
+import { parseMoveCode } from '../../domain/shogi/moveCode'
+import type { GameRecord } from '../../domain/record/types'
 import { exportGameKif, exportRecordKif } from './exportKif'
 
 const startedAt = new Date(2026, 11, 22, 10, 0, 0)

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createInitialBoard, emptyHand, createInitialPosition, cloneBoard, pieceAt } from './board'
-import { INITIAL_ROWS, parseBoard, sq } from '../test/fixtures'
+import { INITIAL_ROWS, parseBoard, sq } from '../../test/fixtures'
 
 const EMPTY_HAND = { rook: 0, bishop: 0, gold: 0, silver: 0, knight: 0, lance: 0, pawn: 0 }
 
@@ -31,17 +31,15 @@ describe('createInitialBoard', () => {
   it('呼ぶたびに独立した盤を返す', () => {
     const a = createInitialBoard()
     const b = createInitialBoard()
-    a[6][0] = null
-    expect(b[6][0]).not.toBeNull()
+    expect(a).toEqual(b)
+    a.forEach((row, i) => expect(row).not.toBe(b[i]))
   })
 })
 
 describe('emptyHand', () => {
   it('全種 0 で、毎回新しいオブジェクト', () => {
-    const a = emptyHand()
-    expect(a).toEqual(EMPTY_HAND)
-    a.pawn = 1
     expect(emptyHand()).toEqual(EMPTY_HAND)
+    expect(emptyHand()).not.toBe(emptyHand())
   })
 })
 

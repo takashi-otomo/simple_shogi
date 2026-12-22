@@ -8,13 +8,16 @@ import {
   playInSession,
   type GameSession
 } from '../application/gameSession'
-import { parseMoveCode } from '../domain/moveCode'
+import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
-import type { EndReason, GameRecord, GameSettings, Player } from '../domain/types'
+import type { EndReason } from '../domain/game/types'
+import type { GameRecord } from '../domain/record/types'
+import type { GameSettings } from '../domain/settings/types'
+import type { Player } from '../domain/shogi/types'
 import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
 import type { GuideScenario, ScenarioName } from './types'
 
-/** 1 手の指定（形式は domain/moveCode.ts）。成りを選べる手には '+' か '=' が要る */
+/** 1 手の指定（形式は domain/shogi/moveCode.ts）。成りを選べる手には '+' か '=' が要る */
 type MoveCode = string
 
 function play(session: GameSession, code: MoveCode): GameSession {
@@ -40,7 +43,7 @@ const dropReady = (): GameSession => after('7776', '3334', '8822+', '3122')
 /** シナリオが作る画面の状態。settings があれば、対局の設定として保存してから表示する */
 export interface ScenarioState {
   session: GameSession
-  history: GameRecord[]
+  history: readonly GameRecord[]
   settings?: GameSettings
 }
 

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { Piece, Player, Square } from '../domain/types'
+import type { Piece, Player, Square } from '../domain/shogi/types'
 import { sq } from '../test/fixtures'
 import { PromotionDialog } from './PromotionDialog'
 

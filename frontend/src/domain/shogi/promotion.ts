@@ -1,5 +1,5 @@
 import { canPieceTypePromote } from './pieces'
-import { BOARD_SIZE } from './shogi/square'
+import { BOARD_SIZE } from './square'
 import type { Piece, Player, Square } from './types'
 
 /** 敵陣の奥から数えた段（0 = 最奥） */

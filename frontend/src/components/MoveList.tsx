@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { GameStatus } from '../domain/types'
+import type { GameStatus } from '../domain/game/types'
 import './MoveList.css'
 
 export interface MoveListProps {
-  entries: string[]
+  entries: readonly string[]
   /** 対局の状態。0 手のときの案内を切り替える（対局前に駒を選ぶよう案内しない） */
   status: GameStatus
 }

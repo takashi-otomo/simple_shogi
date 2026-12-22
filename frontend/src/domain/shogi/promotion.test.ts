@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { isInPromotionZone, canPromote, mustPromote, promote, demote } from './promotion'
-import { sq } from '../test/fixtures'
+import { sq } from '../../test/fixtures'
 import type { Piece, PieceType, Player } from './types'
 
 const piece = (type: PieceType, owner: Player = 'sente', promoted = false): Piece => ({

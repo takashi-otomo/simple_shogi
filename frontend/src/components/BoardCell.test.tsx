@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { sq } from '../test/fixtures'
-import type { Piece } from '../domain/types'
+import type { Piece } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
 
 const sentePawn: Piece = { type: 'pawn', owner: 'sente', promoted: false }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, playMove, startGame, type Game } from '../../domain/game/game'
-import { parseMoveCode } from '../../domain/moveCode'
+import { parseMoveCode } from '../../domain/shogi/moveCode'
 import { TACTIC_MOVES, type TacticId } from './sequences'
 
 /** 1 手を指す。指せなければ（成るかどうかの指定がない場合を含む）例外にする */

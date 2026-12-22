@@ -2,14 +2,15 @@
  * 棋譜を KIF 形式（UTF-8）の文字列にする。
  * 盤の座標は domain/shogi/square.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
  */
-import { handPieceChar, kifuPieceName, playerName } from '../../domain/pieces'
-import { canPromote } from '../../domain/promotion'
+import { handPieceChar, kifuPieceName, playerName } from '../../domain/shogi/pieces'
+import { canPromote } from '../../domain/shogi/promotion'
 import { sameSquare, squareCode, squareName } from '../../domain/shogi/square'
-import type { EndReason, Move, Player } from '../../domain/types'
+import type { EndReason } from '../../domain/game/types'
+import type { Move, Player } from '../../domain/shogi/types'
 
 export interface KifInput {
   /** 指した順 */
-  moves: Move[]
+  moves: readonly Move[]
   /** ISO 8601 */
   startedAt?: string
   endedAt?: string

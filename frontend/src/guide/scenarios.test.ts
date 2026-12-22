@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pieceAt } from '../domain/board'
+import { pieceAt } from '../domain/shogi/board'
 import {
   buildScenario,
   parseTacticScenario,

@@ -1,5 +1,5 @@
-import { HAND_ORDER, handPieceChar, playerName } from '../domain/pieces'
-import type { Hand, HandPieceType, Player } from '../domain/types'
+import { HAND_ORDER, handPieceChar, playerName } from '../domain/shogi/pieces'
+import type { Hand, HandPieceType, Player } from '../domain/shogi/types'
 import './Komadai.css'
 
 export interface KomadaiProps {

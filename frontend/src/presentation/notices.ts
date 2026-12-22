@@ -1,6 +1,6 @@
 import type { ForcedPromotionNotice } from '../application/gameSession'
-import { handPieceChar, promotedName } from '../domain/pieces'
-import type { Player } from '../domain/types'
+import { handPieceChar, promotedName } from '../domain/shogi/pieces'
+import type { Player } from '../domain/shogi/types'
 
 /** 行き所がなくなる段の言い方 */
 const DEAD_RANKS: Record<ForcedPromotionNotice['pieceType'], Record<Player, string>> = {

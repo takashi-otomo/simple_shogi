@@ -1,5 +1,6 @@
-import { playerName } from '../domain/pieces'
-import type { EndReason, GameRecord } from '../domain/types'
+import { playerName } from '../domain/shogi/pieces'
+import type { EndReason } from '../domain/game/types'
+import type { GameRecord } from '../domain/record/types'
 
 const REASON_LABELS: Record<EndReason, string> = {
   checkmate: '詰み',

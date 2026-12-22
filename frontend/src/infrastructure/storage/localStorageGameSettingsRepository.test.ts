@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS } from '../../domain/settings'
-import type { GameSettings } from '../../domain/types'
+import { DEFAULT_SETTINGS } from '../../domain/settings/settings'
+import type { GameSettings } from '../../domain/settings/types'
 import {
   SETTINGS_STORAGE_KEY,
   createLocalStorageGameSettingsRepository as repository

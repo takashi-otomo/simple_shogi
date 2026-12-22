@@ -21,6 +21,26 @@ const forbidLayers = (layer, folders, packages = []) => [
 ]
 const REACT = ['react', 'react-dom', 'react-dom/client']
 const TESTS = ['src/**/*.test.{ts,tsx}', 'src/test/**']
+/** ドメインより上の層 */
+const OUTSIDE_DOMAIN = [
+  'application',
+  'infrastructure',
+  'components',
+  'hooks',
+  'presentation',
+  'guide',
+  'composition',
+  'App',
+  'main'
+]
+/** ドメインの区分ごとに、import してはいけない区分（docs/architecture.md の「ドメインの区分」） */
+const DOMAIN_SECTIONS = {
+  shogi: ['game', 'clock', 'record', 'settings'],
+  game: ['clock', 'record', 'settings'],
+  clock: ['record', 'settings'],
+  settings: ['game', 'record'],
+  record: []
+}
 
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'node_modules', 'frontend'] },
@@ -46,25 +66,21 @@ export default tseslint.config(
   },
   // 依存の向きの検査。同じファイルに当たる設定では、後ろの no-restricted-imports が前を上書きするので、
   // 1 つのファイルに当たる設定は 1 つだけにする
+  ...Object.entries(DOMAIN_SECTIONS).map(([section, forbidden]) => ({
+    files: [`src/domain/${section}/**/*.ts`],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers(
+        `ドメインの ${section} `,
+        [...forbidden, ...OUTSIDE_DOMAIN],
+        REACT
+      )
+    }
+  })),
   {
     files: ['src/domain/**/*.ts'],
     ignores: TESTS,
     rules: {
-      'no-restricted-imports': forbidLayers(
-        'ドメイン',
-        [
-          'application',
-          'infrastructure',
-          'components',
-          'hooks',
-          'presentation',
-          'guide',
-          'composition',
-          'App',
-          'main'
-        ],
-        REACT
-      ),
       'no-restricted-properties': [
         'error',
         { object: 'Date', property: 'now', message: '現在時刻は引数で受け取る' },

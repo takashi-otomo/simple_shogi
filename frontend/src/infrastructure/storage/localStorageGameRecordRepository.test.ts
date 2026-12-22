@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { GameRecord } from '../../domain/types'
+import type { GameRecord } from '../../domain/record/types'
 import { memoryStorage } from '../../test/memoryStorage'
 import {
   HISTORY_STORAGE_KEY,
@@ -26,7 +26,7 @@ function record(id: string, overrides: Partial<GameRecord> = {}): GameRecord {
   }
 }
 
-const ids = (records: GameRecord[]) => records.map((r) => r.id)
+const ids = (records: readonly GameRecord[]) => records.map((r) => r.id)
 
 it('保存キー', () => {
   expect(HISTORY_STORAGE_KEY).toBe('shogi_game_history_v2')

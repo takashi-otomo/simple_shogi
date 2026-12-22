@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../presentation/format'
-import { calculateStats } from '../domain/history'
+import { calculateStats } from '../domain/record/history'
 import { paginate } from '../presentation/paginate'
 import { resultLabel } from '../presentation/resultLabel'
 import { isReplayable } from '../domain/record/gameRecord'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 import { Button } from './Button'
 import './HistoryPanel.css'
 
 export interface HistoryPanelProps {
-  records: GameRecord[]
+  records: readonly GameRecord[]
   onRequestDelete: (record: GameRecord) => void
   onRequestClearAll: () => void
   /** 渡すと、moves のある記録に「再生」ボタンが出る */

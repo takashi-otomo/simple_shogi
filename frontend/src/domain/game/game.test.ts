@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { makePosition, sq } from '../../test/fixtures'
 import { playingGame } from '../../test/sessions'
-import { parseMoveCode } from '../moveCode'
-import { positionKey } from '../repetition'
+import { cloneBoard } from '../shogi/board'
+import { parseMoveCode } from '../shogi/moveCode'
+import { positionKey } from '../shogi/repetition'
 import type { MoveCommand } from '../shogi/moveCommand'
 import {
   canUndoMove,
@@ -106,8 +107,10 @@ describe('playMove', () => {
     '行き所のない駒は、指定（%s）に関わらず自動で成る',
     (promote) => {
       const pawn = { type: 'pawn', owner: 'sente', promoted: false } as const
-      const position = makePosition({ rows: rows('・ ・ ・ ・ ・ ・ v王 ・ ・') })
-      position.board[1][0] = pawn
+      const base = makePosition({ rows: rows('・ ・ ・ ・ ・ ・ v王 ・ ・') })
+      const board = cloneBoard(base.board)
+      board[1][0] = pawn
+      const position = { ...base, board }
       const result = playMove(playingGame(position), {
         kind: 'move',
         from: sq('92'),

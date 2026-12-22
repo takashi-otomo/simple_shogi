@@ -7,7 +7,9 @@ export const REPETITION_COUNT = 4
 const PLAYERS = ['sente', 'gote'] as const
 
 export type RepetitionResult =
-  { kind: 'none' } | { kind: 'draw' } | { kind: 'perpetualCheck'; loser: Player }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'draw' }
+  | { readonly kind: 'perpetualCheck'; readonly loser: Player }
 
 const cellKey = (cell: Cell) =>
   cell ? `${cell.owner}:${cell.type}${cell.promoted ? '+' : ''}` : ''
@@ -25,7 +27,10 @@ export function positionKey(position: Position): string {
  * 現在の局面（positionHistory の末尾）が千日手かどうかを判定する。
  * 現在の局面が最初に現れてから一方の手がすべて王手なら、その側の反則負け
  */
-export function judgeRepetition(positionHistory: string[], kifu: KifuEntry[]): RepetitionResult {
+export function judgeRepetition(
+  positionHistory: readonly string[],
+  kifu: readonly KifuEntry[]
+): RepetitionResult {
   const current = positionHistory[positionHistory.length - 1]
   const count = positionHistory.filter((key) => key === current).length
   if (count < REPETITION_COUNT) return { kind: 'none' }

@@ -2,7 +2,7 @@
  * 保存データ（JSON の文字列）と GameRecord の変換。
  * 形の違う要素は捨てる。保存の形式の互換は、このファイルで守る
  */
-import type { GameRecord } from '../../domain/types'
+import type { GameRecord } from '../../domain/record/types'
 
 /** 勝者がないのは千日手の引き分けのときだけ */
 function isResult(winner: unknown, endReason: unknown): boolean {

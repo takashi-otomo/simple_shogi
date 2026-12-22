@@ -1,10 +1,10 @@
-import { BOARD_SIZE } from './shogi/square'
-import type { Board, Hand, Piece, PieceType, Player, Position, Square } from './types'
+import { BOARD_SIZE } from './square'
+import type { Board, Cell, Hand, Piece, PieceType, Player, Position, Square } from './types'
 
 /** 九段目（先手の最奥）の行 */
 const LAST_ROW = BOARD_SIZE - 1
 
-const BACK_RANK: PieceType[] = [
+const BACK_RANK: readonly PieceType[] = [
   'lance',
   'knight',
   'silver',
@@ -18,7 +18,7 @@ const BACK_RANK: PieceType[] = [
 
 /** 平手の初期配置 */
 export function createInitialBoard(): Board {
-  const board: Board = Array.from({ length: BOARD_SIZE }, () =>
+  const board: Cell[][] = Array.from({ length: BOARD_SIZE }, () =>
     Array<Piece | null>(BOARD_SIZE).fill(null)
   )
   const place = (row: number, col: number, type: PieceType, owner: Player) => {
@@ -49,8 +49,8 @@ export function createInitialPosition(): Position {
   }
 }
 
-/** 行を複製する。駒オブジェクトは書き換えない前提で共有する */
-export function cloneBoard(board: Board): Board {
+/** 行を複製する。新しい局面を作る途中だけ書き換えてよい。駒オブジェクトは書き換えない前提で共有する */
+export function cloneBoard(board: Board): Cell[][] {
   return board.map((row) => [...row])
 }
 

@@ -1,5 +1,5 @@
 import { formatClock } from '../presentation/format'
-import type { GameStatus } from '../domain/types'
+import type { GameStatus } from '../domain/game/types'
 import { Button } from './Button'
 import { Logo } from './Logo'
 import './AppHeader.css'

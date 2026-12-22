@@ -2,7 +2,7 @@
  * 対局と、画面で操作している途中の状態（駒の選択・成りの選択待ち・通知）。
  * 対局の決まりは domain/game が守り、ここでは操作を指し手に組み立てる
  */
-import { pieceAt } from '../domain/board'
+import { pieceAt } from '../domain/shogi/board'
 import { sameSquare } from '../domain/shogi/square'
 import {
   canUndoMove,
@@ -15,9 +15,9 @@ import {
   type Game,
   type PlayResult
 } from '../domain/game/game'
-import { getLegalDropTargets, getLegalMoveTargets } from '../domain/rules'
+import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
-import type { HandPieceType, KifuEntry, Player, Square } from '../domain/types'
+import type { HandPieceType, KifuEntry, Player, Square } from '../domain/shogi/types'
 
 export type Selection =
   { kind: 'square'; square: Square } | { kind: 'hand'; pieceType: HandPieceType } | null
@@ -41,7 +41,7 @@ export interface GameSession {
   game: Game
   selection: Selection
   /** 選択中の駒（または持ち駒）で動ける／打てるマス */
-  legalTargets: Square[]
+  legalTargets: readonly Square[]
   pendingPromotion: PendingPromotion | null
   notice: Notice | null
 }

@@ -1,7 +1,9 @@
 import type { Game } from '../domain/game/game'
-import { createRecordId } from '../domain/history'
+import { createRecordId } from '../domain/record/history'
 import { createGameRecord } from '../domain/record/gameRecord'
-import type { ClockState, GameRecord, GameSettings } from '../domain/types'
+import type { ClockState } from '../domain/clock/types'
+import type { GameRecord } from '../domain/record/types'
+import type { GameSettings } from '../domain/settings/types'
 import type { Clock } from './ports/clock'
 
 /** 終局した対局の記録を作り、対局履歴に足す */

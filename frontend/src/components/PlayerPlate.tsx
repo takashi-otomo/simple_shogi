@@ -1,6 +1,7 @@
 import { formatClock } from '../presentation/format'
-import { playerMark, playerName } from '../domain/pieces'
-import type { Player, PlayerClockLimit } from '../domain/types'
+import { playerMark, playerName } from '../domain/shogi/pieces'
+import type { Player } from '../domain/shogi/types'
+import type { PlayerClockLimit } from '../domain/clock/types'
 import './PlayerPlate.css'
 
 /** 残りがこの秒数以下で手番のときは警告の色にする */

@@ -2,9 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { squareName } from '../domain/shogi/square'
-import { handPieceChar, pieceLabel } from '../domain/pieces'
-import { replayMoveCodes } from '../domain/moveCode'
-import type { GameRecord, HandPieceType } from '../domain/types'
+import { handPieceChar, pieceLabel } from '../domain/shogi/pieces'
+import { replayMoveCodes } from '../domain/game/replay'
+import type { GameRecord } from '../domain/record/types'
+import type { HandPieceType } from '../domain/shogi/types'
 import { ReplayDialog } from './ReplayDialog'
 
 const MOVES = ['7776', '3334', '8822+', '3122']

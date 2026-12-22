@@ -1,4 +1,4 @@
-import { normalizeSettings } from '../../domain/settings'
+import { normalizeSettings } from '../../domain/settings/settings'
 import type { GameSettingsRepository } from '../../domain/settings/gameSettingsRepository'
 
 export const SETTINGS_STORAGE_KEY = 'shogi_game_settings_v1'

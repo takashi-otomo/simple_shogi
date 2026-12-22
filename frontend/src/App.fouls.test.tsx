@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import type { Position } from './domain/types'
+import type { Position } from './domain/shogi/types'
 import { makePosition, sq, squaresToCodes } from './test/fixtures'
 import { renderApp } from './test/renderApp'
 import { playingSession } from './test/sessions'

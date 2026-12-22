@@ -2,7 +2,7 @@ import { pieceAt } from './board'
 import { handPieceChar, kifuPieceName, playerMark } from './pieces'
 import { canPromote } from './promotion'
 import { getLegalMoveTargets } from './rules'
-import { ALL_SQUARES, sameSquare, squareName } from './shogi/square'
+import { ALL_SQUARES, sameSquare, squareName } from './square'
 import type { BoardMove, Move, Player, Position, Square } from './types'
 
 /** 成り・不成・打の表記 */
@@ -50,7 +50,7 @@ function disambiguation(move: BoardMove, before: Position): string {
   if (others.length === 0) return ''
 
   const action = actionOf(player, move.from, move.to)
-  const side = (from: Square, others: Square[]): Side => {
+  const side = (from: Square, others: readonly Square[]): Side => {
     if (isLongRange) {
       // 竜・馬: 他の駒と筋を比べる
       const rel = others.map((o) => (from.col - o.col) * (player === 'sente' ? 1 : -1))

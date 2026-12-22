@@ -1,12 +1,12 @@
 import { sameSquare } from '../domain/shogi/square'
-import type { Board as BoardData, Square } from '../domain/types'
+import type { Board as BoardData, Square } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
 import './Board.css'
 
 export interface BoardProps {
   board: BoardData
   selected: Square | null
-  targets: Square[]
+  targets: readonly Square[]
   checkSquare: Square | null
   onSquareClick: (square: Square) => void
 }

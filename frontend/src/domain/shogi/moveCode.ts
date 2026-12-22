@@ -8,13 +8,11 @@
  * - 'bishop*55' 持ち駒の角を５五に打つ
  * 行き所のない段へ動く手は、記号が無くても成る（画面と同じ自動の成り）。
  */
-import { createInitialPosition } from './board'
-import { advance } from './game/advance'
 import { HAND_ORDER } from './pieces'
 import { canPromote, mustPromote } from './promotion'
-import type { MoveCommand } from './shogi/moveCommand'
-import { parseSquare, squareCode } from './shogi/square'
-import type { HandPieceType, KifuEntry, Move, Position } from './types'
+import type { MoveCommand } from './moveCommand'
+import { parseSquare, squareCode } from './square'
+import type { HandPieceType, Move } from './types'
 
 export function encodeMove(move: Move): string {
   if (move.kind === 'drop') return `${move.pieceType}*${squareCode(move.to)}`
@@ -41,26 +39,4 @@ export function parseMoveCode(code: string): MoveCommand {
     to: parseSquare(match[2])
   } as const
   return match[3] === '' ? command : { ...command, promote: match[3] === '+' }
-}
-
-/** 初期配置から指し手の列を順に指す。positions は 0 手目から最後までの局面（手数 + 1 件） */
-export function replayMoveCodes(codes: readonly string[]): {
-  positions: Position[]
-  entries: KifuEntry[]
-} {
-  const positions: Position[] = [createInitialPosition()]
-  const entries: KifuEntry[] = []
-  for (const code of codes) {
-    const command = parseMoveCode(code)
-    const result = advance(
-      positions[positions.length - 1],
-      entries.at(-1)?.move ?? null,
-      // 成りを選べる手に記号のない記録は、成らない手として読む（保存した記録の互換）
-      command.kind === 'move' ? { ...command, promote: command.promote ?? false } : command
-    )
-    if (!result.ok) throw new Error(`指せない手です: ${code}`)
-    entries.push(result.entry)
-    positions.push(result.position)
-  }
-  return { positions, entries }
 }

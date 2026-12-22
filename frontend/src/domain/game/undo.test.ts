@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { hand, makePosition, sq } from '../test/fixtures'
-import { applyBoardMove, applyDrop } from './rules'
+import { hand, makePosition, sq } from '../../test/fixtures'
+import { applyBoardMove, applyDrop } from '../shogi/rules'
 import { revertMove } from './undo'
 
 const position = () =>

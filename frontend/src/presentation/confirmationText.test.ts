@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 import { confirmationText } from './confirmationText'
 
 const record: GameRecord = {

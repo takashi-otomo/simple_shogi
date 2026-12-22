@@ -1,6 +1,6 @@
-import { cloneBoard } from './board'
-import { demote } from './promotion'
-import type { Move, Position } from './types'
+import { cloneBoard } from '../shogi/board'
+import { demote } from '../shogi/promotion'
+import type { Move, Position } from '../shogi/types'
 
 /** move を指した直後の局面から、指す前の局面を作る */
 export function revertMove(position: Position, move: Move): Position {

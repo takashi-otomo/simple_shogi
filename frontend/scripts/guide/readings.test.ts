@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { handPieceChar, pieceChar, promotedName } from '../../src/domain/pieces'
+import { handPieceChar, pieceChar, promotedName } from '../../src/domain/shogi/pieces'
 import {
   PIECE_READINGS,
   readingFrames,

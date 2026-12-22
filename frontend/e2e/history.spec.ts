@@ -2,7 +2,7 @@
  * 対局履歴と統計の E2E テスト。
  */
 import { expect, test, type Page } from '@playwright/test'
-import type { GameRecord } from '../src/domain/types'
+import type { GameRecord } from '../src/domain/record/types'
 import { HISTORY_KEY, move, startGame } from './helpers'
 
 const LEGACY_KEY = 'shogi_game_history'

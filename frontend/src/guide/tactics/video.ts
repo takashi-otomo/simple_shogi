@@ -4,8 +4,8 @@
  * 場面の本文を読み上げる。手で書かないので、場面や指し手を直せば動画の定義も追従する。
  */
 import { squareName } from '../../domain/shogi/square'
-import { parseMoveCode } from '../../domain/moveCode'
-import { handPieceChar } from '../../domain/pieces'
+import { parseMoveCode } from '../../domain/shogi/moveCode'
+import { handPieceChar } from '../../domain/shogi/pieces'
 import { cell, hand } from '../targets'
 import type {
   GuideHighlight,

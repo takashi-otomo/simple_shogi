@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makePosition, sq } from '../test/fixtures'
+import { makePosition, sq } from '../../test/fixtures'
 import { createInitialPosition } from './board'
 import { judgeRepetition, positionKey } from './repetition'
 import type { KifuEntry, Player, Position } from './types'

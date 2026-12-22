@@ -2,7 +2,7 @@ import { cloneBoard, pieceAt } from './board'
 import { getPseudoMoveTargets, isSquareAttackedBy } from './movement'
 import { HAND_ORDER, opponent } from './pieces'
 import { demote, mustPromote, promote as promotePiece } from './promotion'
-import { ALL_SQUARES } from './shogi/square'
+import { ALL_SQUARES } from './square'
 import type {
   Board,
   BoardMove,
@@ -33,7 +33,7 @@ export function applyBoardMove(
   from: Square,
   to: Square,
   promote: boolean
-): { position: Position; move: BoardMove } {
+): { readonly position: Position; readonly move: BoardMove } {
   const player = position.turn
   const piece = pieceAt(position.board, from)
   if (!piece) throw new Error('移動元に駒がありません')
@@ -63,7 +63,7 @@ export function applyDrop(
   position: Position,
   pieceType: HandPieceType,
   to: Square
-): { position: Position; move: DropMove } {
+): { readonly position: Position; readonly move: DropMove } {
   const player = position.turn
   if (position.hands[player][pieceType] < 1) throw new Error('持っていない駒は打てません')
   const board = cloneBoard(position.board)
@@ -81,7 +81,7 @@ export function applyDrop(
 }
 
 /** 手番側の from の駒の合法な移動先（自玉が王手になる手を除く） */
-export function getLegalMoveTargets(position: Position, from: Square): Square[] {
+export function getLegalMoveTargets(position: Position, from: Square): readonly Square[] {
   const { board, turn } = position
   if (pieceAt(board, from)?.owner !== turn) return []
   return getPseudoMoveTargets(board, from).filter(
@@ -120,7 +120,10 @@ function isLegalDrop(position: Position, pieceType: HandPieceType, to: Square): 
 }
 
 /** 手番側が pieceType を打てるマス */
-export function getLegalDropTargets(position: Position, pieceType: HandPieceType): Square[] {
+export function getLegalDropTargets(
+  position: Position,
+  pieceType: HandPieceType
+): readonly Square[] {
   if (position.hands[position.turn][pieceType] <= 0) return []
   return ALL_SQUARES.filter((to) => isLegalDrop(position, pieceType, to)).map((to) => ({ ...to }))
 }

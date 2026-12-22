@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { kifFileName, toKif } from './kif'
-import { replayMoveCodes } from '../../domain/moveCode'
+import { replayMoveCodes } from '../../domain/game/replay'
 
 const m = (codes: string[]) => replayMoveCodes(codes).entries.map((e) => e.move)
 const local = (y: number, mo: number, d: number, h: number, mi: number, s: number) =>

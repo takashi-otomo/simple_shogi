@@ -4,9 +4,10 @@ import {
   MAIN_TIME_OPTIONS,
   MAX_NAME_LENGTH,
   normalizeSettings
-} from '../domain/settings'
+} from '../domain/settings/settings'
 import { formatByoyomi, formatMainTime } from '../presentation/format'
-import type { GameSettings, TimeControl } from '../domain/types'
+import type { GameSettings } from '../domain/settings/types'
+import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import './GameStartDialog.css'

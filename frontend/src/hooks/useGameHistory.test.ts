@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 import { createLocalStorageGameRecordRepository as repository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { memoryStorage } from '../test/memoryStorage'
 import { useGameHistory } from './useGameHistory'

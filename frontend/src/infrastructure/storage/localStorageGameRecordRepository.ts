@@ -1,6 +1,6 @@
 import type { GameRecordRepository } from '../../domain/record/gameRecordRepository'
 import { MAX_RECORDS, prependRecord } from '../../domain/record/recordList'
-import type { GameRecord } from '../../domain/types'
+import type { GameRecord } from '../../domain/record/types'
 import { decodeLegacyRecords, decodeRecords, encodeRecords } from './gameRecordCodec'
 
 export const HISTORY_STORAGE_KEY = 'shogi_game_history_v2'
@@ -10,7 +10,7 @@ const LEGACY_STORAGE_KEY = 'shogi_game_history'
 export function createLocalStorageGameRecordRepository(
   storage: Storage = window.localStorage
 ): GameRecordRepository {
-  const write = (records: GameRecord[]): GameRecord[] => {
+  const write = (records: readonly GameRecord[]): readonly GameRecord[] => {
     try {
       storage.setItem(HISTORY_STORAGE_KEY, encodeRecords(records))
     } catch (error) {
@@ -20,7 +20,7 @@ export function createLocalStorageGameRecordRepository(
     return records
   }
 
-  const load = (): GameRecord[] => {
+  const load = (): readonly GameRecord[] => {
     try {
       const raw = storage.getItem(HISTORY_STORAGE_KEY)
       if (raw !== null) return decodeRecords(raw)
