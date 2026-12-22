@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toKif } from './kif'
-import { replayMoveCodes } from './moveCode'
+import { kifFileName, toKif } from './kif'
+import { replayMoveCodes } from '../../domain/moveCode'
 
 const m = (codes: string[]) => replayMoveCodes(codes).entries.map((e) => e.move)
 const local = (y: number, mo: number, d: number, h: number, mi: number, s: number) =>
@@ -96,5 +96,17 @@ describe('toKif', () => {
       const win = toKif({ moves: three, result: { winner: 'gote', endReason: 'perpetualCheck' } })
       expect(tail(win, 2)).toEqual(['   4 反則勝ち', 'まで3手で後手の勝ち'])
     })
+  })
+})
+
+describe('kifFileName', () => {
+  const now = new Date(2026, 11, 22, 9, 5, 0)
+
+  it('開始日時（ローカル時刻）から作る', () => {
+    expect(kifFileName(local(2026, 12, 19, 10, 0, 0), now)).toBe('shogi_20261219_1000.kifu')
+  })
+
+  it('開始日時を読めなければ、渡した時刻から作る', () => {
+    expect(kifFileName('壊れた日時', now)).toBe('shogi_20261222_0905.kifu')
   })
 })

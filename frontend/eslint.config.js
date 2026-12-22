@@ -114,7 +114,14 @@ export default tseslint.config(
     files: ['src/{components,hooks,presentation}/**/*.{ts,tsx}'],
     ignores: TESTS,
     rules: {
-      'no-restricted-imports': forbidLayers('表示', ['infrastructure', 'composition'])
+      'no-restricted-imports': forbidLayers('表示', ['infrastructure', 'composition', 'guide'])
+    }
+  },
+  {
+    // App はガイドのダイアログも描画するので、ガイドだけは import してよい
+    files: ['src/App.tsx'],
+    rules: {
+      'no-restricted-imports': forbidLayers('App', ['infrastructure', 'composition'])
     }
   },
   {

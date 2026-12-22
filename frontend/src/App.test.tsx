@@ -1,9 +1,11 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { App } from './App'
 import { createGameSession, gameSessionReducer, type GameSession } from './application/gameSession'
 import type { GameRecord } from './domain/types'
+import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { makePosition, sq } from './test/fixtures'
+import { memoryStorage } from './test/memoryStorage'
+import { renderApp } from './test/renderApp'
 import { playingSession } from './test/sessions'
 
 const HISTORY_KEY = 'shogi_game_history_v2'
@@ -34,7 +36,7 @@ async function clickInDialog(user: UserEvent, title: string, name: string) {
 /** 描画して開始ダイアログから対局を始める */
 async function startGame(): Promise<UserEvent> {
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
   await clickInDialog(user, '対局を始めますか？', '対局を始める')
   return user
 }
@@ -90,7 +92,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   describe('画面の構成', () => {
     it('盤の左右に記録を置き、「棋譜」と「対局履歴」を同時に表示する（タブで切り替えない）', async () => {
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
       expect(screen.getByRole('region', { name: '棋譜' })).toBeInTheDocument()
       expect(historyRegion()).toBeInTheDocument()
@@ -99,7 +101,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('中央の列は後手の帯・状態の行・盤・先手の帯、右の列は棋譜・対局履歴の順に並ぶ（リデザイン #99）', async () => {
       const user = userEvent.setup()
-      const { container } = render(<App />)
+      const { container } = renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
       const game = container.querySelector('.app__game')
       const records = container.querySelector('.app__records')
@@ -120,7 +122,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('対局履歴は、対局中は閉じ、対局前と終局後は開いている。見出しのボタンで開け閉めできる', async () => {
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
       const toggle = () =>
         within(historyRegion()).getByRole('button', { name: /対局履歴を(開く|閉じる)/ })
@@ -141,7 +143,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   describe('対局の開始', () => {
     it('起動直後に開始ダイアログが開き、「対局を始める」で対局が始まる', async () => {
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
 
       expect(dialog('対局を始めますか？')).toBeInTheDocument()
 
@@ -155,7 +157,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('キャンセルすると盤は反応せず、ヘッダーの「対局を始める」でダイアログなしに開始できる', async () => {
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
 
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
 
@@ -309,7 +311,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('StrictModeでも、終局した対局は1件だけ保存される', async () => {
       const user = userEvent.setup()
-      render(<App />, { reactStrictMode: true })
+      renderApp({}, { reactStrictMode: true })
       await clickInDialog(user, '対局を始めますか？', '対局を始める')
 
       await user.click(button('投了'))
@@ -331,23 +333,21 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       // Testing Library は Vitest の fake timers を認識しないので、時間は自動でも進める
       vi.useFakeTimers({ shouldAdvanceTime: true })
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-      render(
-        <App
-          initialSession={playingFrom({
-            rows: [
-              '・ ・ ・ ・ ・ ・ v王 ・ ・',
-              '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ^王 ・ ・ ・ ・'
-            ]
-          })}
-        />
-      )
+      renderApp({
+        initialSession: playingFrom({
+          rows: [
+            '・ ・ ・ ・ ・ ・ v王 ・ ・',
+            '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+          ]
+        })
+      })
       expect(queryDialog()).not.toBeInTheDocument()
 
       await play(user, '９二 先手の歩', '９一')
@@ -369,24 +369,22 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('頭金で詰ますと結果ダイアログが出て、詰みとして保存される', async () => {
       const user = userEvent.setup()
-      render(
-        <App
-          initialSession={playingFrom({
-            rows: [
-              '・ ・ ・ ・ v王 ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ^歩 ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ・ ・ ・ ・ ・',
-              '・ ・ ・ ・ ^王 ・ ・ ・ ・'
-            ],
-            senteHand: { gold: 1 }
-          })}
-        />
-      )
+      renderApp({
+        initialSession: playingFrom({
+          rows: [
+            '・ ・ ・ ・ v王 ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ^歩 ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ・ ・ ・ ・ ・',
+            '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+          ],
+          senteHand: { gold: 1 }
+        })
+      })
 
       await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '金 1枚' }))
       await user.click(cell('５二'))
@@ -408,7 +406,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   describe('千日手', () => {
     it('同じ局面が4回現れると引き分けのダイアログが出て、対局履歴に1件保存される', async () => {
       const user = userEvent.setup()
-      render(<App initialSession={beforeRepetition()} />, { reactStrictMode: true })
+      renderApp({ initialSession: beforeRepetition() }, { reactStrictMode: true })
       expect(queryDialog()).not.toBeInTheDocument()
 
       await play(user, '６二 後手の飛', '８二')
@@ -464,7 +462,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('開始前と、1手も指していない対局中は無効', async () => {
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
       expect(button('待った')).toBeDisabled()
 
@@ -489,7 +487,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('待ったの後も時計は止まらず、戻った手番の「この手」は0から数え直す', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-      const { container } = render(<App />)
+      const { container } = renderApp()
       await clickInDialog(user, '対局を始めますか？', '対局を始める')
       const sente = () => container.querySelector('.player-band--sente .player-plate')
 
@@ -557,6 +555,94 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 
+  describe('遊び方', () => {
+    it.each([
+      [
+        '対局前',
+        async () => {
+          const user = userEvent.setup()
+          renderApp()
+          await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+          return user
+        }
+      ],
+      ['対局中', startGame],
+      [
+        '終局後',
+        async () => {
+          const user = await startGame()
+          await user.click(button('投了'))
+          await clickInDialog(user, '先手が投了しますか？', '投了する')
+          await clickInDialog(user, '後手の勝ち', '盤面を見る')
+          return user
+        }
+      ]
+    ] as const)(
+      '%s: ガイドを開き、「閉じる」で閉じるとボタンにフォーカスが戻る',
+      async (_, prepare) => {
+        const user = await prepare()
+        expect(queryDialog()).not.toBeInTheDocument()
+
+        await user.click(button('遊び方'))
+        expect(dialog('遊び方')).toBeInTheDocument()
+
+        await clickInDialog(user, '遊び方', '閉じる')
+        expect(queryDialog()).not.toBeInTheDocument()
+        expect(button('遊び方')).toHaveFocus()
+      }
+    )
+  })
+
+  describe('対局の終わりと外部の機能', () => {
+    it('StrictMode でも、終局した対局を保存先に足すのは 1 回だけ', async () => {
+      const records = createLocalStorageGameRecordRepository(memoryStorage())
+      const add = vi.spyOn(records, 'add')
+      const user = userEvent.setup()
+      renderApp({ services: { records } }, { reactStrictMode: true })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      expect(add).toHaveBeenCalledTimes(1)
+    })
+
+    it('指すと駒音を 1 回鳴らし、待ったでは鳴らさない', async () => {
+      const playSound = vi.fn()
+      const user = userEvent.setup()
+      renderApp({ services: { soundPlayer: { play: playSound } } })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      expect(playSound).not.toHaveBeenCalled()
+      await play(user, '７七 先手の歩', '７六')
+      expect(playSound).toHaveBeenCalledExactlyOnceWith('move')
+      await user.click(button('待った'))
+      expect(playSound).toHaveBeenCalledTimes(1)
+    })
+
+    it('対局中と再生のどちらからも、同じ形のファイル名で棋譜を保存する', async () => {
+      const save = vi.fn()
+      const user = userEvent.setup()
+      renderApp({
+        services: { fileSaver: { save }, clock: { now: () => new Date(2026, 11, 22, 10, 0, 0) } }
+      })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await play(user, '７七 先手の歩', '７六')
+      await user.click(button('棋譜を保存'))
+      expect(save).toHaveBeenLastCalledWith(
+        'shogi_20261222_1000.kifu',
+        expect.stringMatching(/ {3}1 ７六歩\(77\)$/)
+      )
+      await user.click(button('投了'))
+      await clickInDialog(user, '後手が投了しますか？', '投了する')
+      await clickInDialog(user, '先手の勝ち', '盤面を見る')
+      await user.click(within(historyRegion()).getByRole('button', { name: /再生/ }))
+      await user.click(within(queryDialog()!).getByRole('button', { name: '棋譜を保存' }))
+      expect(save).toHaveBeenCalledTimes(2)
+      expect(save).toHaveBeenLastCalledWith(
+        'shogi_20261222_1000.kifu',
+        expect.stringMatching(/ {3}2 投了\nまで1手で先手の勝ち$/)
+      )
+    })
+  })
+
   describe('対局履歴の削除', () => {
     // formatRecordDate はローカル時刻で表示するため、ローカル時刻から ISO 文字列を作る
     const record = (id: string, day: number, overrides: Partial<GameRecord> = {}): GameRecord => ({
@@ -581,7 +667,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
         ])
       )
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
       return user
     }
@@ -611,7 +697,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     ] as const)('削除の確認文に結果を入れる（%o）', async (overrides, result) => {
       localStorage.setItem(HISTORY_KEY, JSON.stringify([record('game_1', 10, overrides)]))
       const user = userEvent.setup()
-      render(<App />)
+      renderApp()
       await clickInDialog(user, '対局を始めますか？', 'キャンセル')
 
       await user.click(button('12月10日 21:38 の対局を削除'))
@@ -647,7 +733,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
     it('選んだ設定はブラウザに保存され、次に開いたときの初期値になる', async () => {
       const user = userEvent.setup()
-      const { unmount } = render(<App />)
+      const { unmount } = renderApp()
       await startWithSettings(user, { sente: '山田', main: '600' })
       expect(JSON.parse(localStorage.getItem('shogi_game_settings_v1') ?? '{}')).toMatchObject({
         players: { sente: '山田', gote: '' },
@@ -659,7 +745,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(plate).toHaveTextContent('10:00')
       unmount()
 
-      render(<App />)
+      renderApp()
       const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
       expect(within(dialog).getByLabelText('先手の名前')).toHaveValue('山田')
       expect(within(dialog).getByLabelText('持ち時間')).toHaveValue('600')
@@ -668,7 +754,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('切れ負けで持ち時間を使い切ると終局し、時間切れとして記録される', async () => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-      render(<App />)
+      renderApp()
       await startWithSettings(user, { sente: '山田', main: '300' })
 
       act(() => {

@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import {
-  canUndo,
-  createGameSession,
-  gameSessionReducer,
-  type GameSession
-} from './application/gameSession'
+import { useCallback, useEffect, useState } from 'react'
+import type { AppServices } from './application/appServices'
+import { canUndo, type GameSession } from './application/gameSession'
 import { AppHeader } from './components/AppHeader'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -22,31 +18,16 @@ import { PromotionDialog } from './components/PromotionDialog'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/board'
 import { formatRecordDate } from './domain/format'
-import { createRecordId, resultParts } from './domain/history'
-import { kifFileName, toKif } from './domain/kif'
-import { encodeMove, replayMoveCodes } from './domain/moveCode'
+import { resultParts } from './domain/history'
 import { displayName } from './domain/settings'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
 import type { GameRecord, GameSettings, GameStatus, Player, Square } from './domain/types'
-import { useGameClock } from './hooks/useGameClock'
-import { useGameHistory } from './hooks/useGameHistory'
-import { useSound } from './hooks/useSound'
-import { createWebAudioSoundPlayer } from './infrastructure/audio/webAudioSoundPlayer'
-import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
-import { createLocalStorageGameSettingsRepository } from './infrastructure/storage/localStorageGameSettingsRepository'
-import { createLocalStorageSoundSettingRepository } from './infrastructure/storage/localStorageSoundSettingRepository'
+import { GuideDialog } from './guide/GuideDialog'
+import { useGameController } from './hooks/useGameController'
 import { forcedPromotionMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
-
-/** 実装の選択。#119 で src/composition/ に移すまでの仮の置き場所 */
-const createServices = () => ({
-  records: createLocalStorageGameRecordRepository(),
-  settings: createLocalStorageGameSettingsRepository(),
-  soundPlayer: createWebAudioSoundPlayer(),
-  soundSetting: createLocalStorageSoundSettingRepository()
-})
 
 /** 確認ダイアログで確定を待っている操作 */
 type Confirmation =
@@ -56,31 +37,22 @@ type Confirmation =
   | { kind: 'clear' }
 
 export interface AppProps {
+  services: AppServices
   /** テスト用の開始状態。省略時は対局前の初期局面 */
   initialSession?: GameSession
 }
 
-export function App({ initialSession }: AppProps) {
-  const [services] = useState(createServices)
-  const [session, dispatch] = useReducer(
-    gameSessionReducer,
-    initialSession,
-    (initial) => initial ?? createGameSession()
-  )
+export function App({ services, initialSession }: AppProps) {
+  const { session, dispatch, start, settings, players, clock, history, sound, ...kif } =
+    useGameController(services, initialSession)
   const { game, selection, pendingPromotion } = session
   const { status, position, inCheck, kifu } = game
   const result = game.status === 'finished' ? game.result : null
-  // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
-  const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
-  const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
-  const clock = useGameClock(status, position.turn, gameSettings.timeControl)
-  const history = useGameHistory(services.records)
-  const sound = useSound(services.soundPlayer, services.soundSetting)
-  const players = gameSettings.players
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
@@ -90,11 +62,6 @@ export function App({ initialSession }: AppProps) {
   const historyOpen = historyChoice?.status === status ? historyChoice.open : status !== 'playing'
   const setHistoryOverride = (open: boolean) => setHistoryChoice({ status, open })
 
-  // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
-  const [mountedAt] = useState(() => new Date().toISOString())
-  const startedAtRef = useRef(mountedAt)
-  const savedRef = useRef(false)
-
   const resultOpen = status === 'finished' && !resultClosed
   const dialogOpen =
     startOpen ||
@@ -103,72 +70,24 @@ export function App({ initialSession }: AppProps) {
     pendingPromotion !== null ||
     replayRecord !== null
 
-  // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
-  const addRecord = history.add
-  useEffect(() => {
-    if (!result) {
-      savedRef.current = false
-      return
-    }
-    if (savedRef.current) return
-    savedRef.current = true
-    const now = new Date()
-    addRecord({
-      id: createRecordId(now),
-      startedAt: startedAtRef.current,
-      endedAt: now.toISOString(),
-      winner: result.winner,
-      endReason: result.endReason,
-      totalMoves: kifu.length,
-      elapsedSeconds: clock.elapsed,
-      senteSeconds: clock.sente,
-      goteSeconds: clock.gote,
-      moves: kifu.map((entry) => encodeMove(entry.move)),
-      players,
-      timeControl: gameSettings.timeControl
-    })
-  }, [result, kifu, clock, addRecord, players, gameSettings])
-
-  // 時間を使い切ったら終局する（reducer は対局中しか受け付けないので、二度送っても結果は同じ）
-  const timedOut = clock.timedOut
-  useEffect(() => {
-    if (timedOut && status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
-  }, [timedOut, status])
-
-  // 指したら駒音、王手なら王手の音。待ったで手数が減ったときは鳴らさない
-  const playSound = sound.play
-  const lastKifuLengthRef = useRef(kifu.length)
-  useEffect(() => {
-    const grew = kifu.length > lastKifuLengthRef.current
-    lastKifuLengthRef.current = kifu.length
-    if (!grew) return
-    playSound(inCheck ? 'check' : 'move')
-  }, [kifu.length, inCheck, playSound])
-
   useEffect(() => {
     if (dialogOpen) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
-      // ヘッダーが開く「遊び方」などのダイアログが出ているときは、ダイアログを閉じる操作にだけ使う
+      // 「遊び方」のダイアログが出ているときは、ダイアログを閉じる操作にだけ使う
       if (document.querySelector('[role="dialog"]')) return
       dispatch({ type: 'CLEAR_SELECTION' })
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [dialogOpen])
+  }, [dialogOpen, dispatch])
 
   const startGame = useCallback(
     (chosen?: GameSettings) => {
-      if (chosen) {
-        setSettings(chosen)
-        services.settings.save(chosen)
-      }
-      setGameSettings(chosen ?? settings)
-      startedAtRef.current = new Date().toISOString()
       setStartOpen(false)
-      dispatch({ type: 'START' })
+      start(chosen)
     },
-    [settings, services]
+    [start]
   )
 
   const newGame = () => {
@@ -227,7 +146,9 @@ export function App({ initialSession }: AppProps) {
         onReset={() => setConfirmation({ kind: 'reset' })}
         soundEnabled={sound.enabled}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
+        onOpenGuide={() => setGuideOpen(true)}
       />
+      <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <main className="app__main">
         {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
@@ -257,20 +178,7 @@ export function App({ initialSession }: AppProps) {
           <RecordPanel
             title="棋譜"
             meta={`${kifu.length}手`}
-            footer={
-              <KifuExport
-                disabled={kifu.length === 0}
-                fileName={() => kifFileName(startedAtRef.current)}
-                getKif={() =>
-                  toKif({
-                    moves: kifu.map((entry) => entry.move),
-                    startedAt: startedAtRef.current,
-                    players: kifPlayers(players),
-                    result: result ?? undefined
-                  })
-                }
-              />
-            }
+            footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
           >
             <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
           </RecordPanel>
@@ -331,12 +239,7 @@ export function App({ initialSession }: AppProps) {
           open
           record={replayRecord}
           onClose={() => setReplayRecord(null)}
-          extraActions={
-            <KifuExport
-              fileName={kifFileName(replayRecord.startedAt)}
-              getKif={() => recordKif(replayRecord)}
-            />
-          }
+          extraActions={<KifuExport {...kif.recordKifOutput(replayRecord)} />}
         />
       )}
 
@@ -389,21 +292,4 @@ function confirmationText(
       // ダイアログは閉じているので表示されない
       return { title: '', message: '', confirmLabel: '' }
   }
-}
-
-/** 対局履歴の 1 件を KIF にする（再生のダイアログから書き出す） */
-function recordKif(record: GameRecord): string {
-  const { entries } = replayMoveCodes(record.moves ?? [])
-  return toKif({
-    moves: entries.map((entry) => entry.move),
-    startedAt: record.startedAt,
-    endedAt: record.endedAt,
-    players: record.players && kifPlayers(record.players),
-    result: { winner: record.winner, endReason: record.endReason }
-  })
-}
-
-/** KIF の対局者名。名前が空なら「先手」「後手」 */
-function kifPlayers(names: GameSettings['players']): { sente: string; gote: string } {
-  return { sente: displayName(names, 'sente'), gote: displayName(names, 'gote') }
 }

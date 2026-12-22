@@ -65,27 +65,32 @@ frontend/src/
 │   ├── promotion.ts        # 成りの判定
 │   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
 │   ├── kifu.ts             # 棋譜の表記（右・左・直・上・寄・引を含む）
-│   ├── kif.ts              # KIF 形式の書き出し
 │   ├── moveCode.ts         # 指し手の文字列（'7776'・'8822+'・'bishop*55'）と、列からの局面の作り直し
 │   ├── undo.ts             # 待った（1 手前の局面に戻す）
 │   ├── repetition.ts       # 千日手・連続王手の千日手の判定
-│   ├── timeControl.ts      # 持ち時間・秒読みの残り時間の計算
 │   ├── format.ts           # 時間・日付の書式
 │   ├── settings.ts         # 対局の設定（対局者名・持ち時間）の決まり
 │   ├── history.ts          # 対局履歴の統計・結果の文言・ページ送り
 │   ├── shogi/              # 指す手の指定（MoveCommand）
 │   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）と、1 手を進める処理
-│   ├── record/             # 対局履歴の Repository のインターフェースと、件数の上限
+│   ├── clock/              # 消費時間の積算・残り時間・時間切れの判定
+│   ├── record/             # 対局の記録の生成、対局履歴の Repository のインターフェースと件数の上限
 │   └── settings/           # 対局の設定の Repository のインターフェース
 ├── application/
 │   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
-│   └── ports/              # 外部の機能のインターフェース（音）
+│   ├── startGame.ts, recordFinishedGame.ts, soundForChange.ts  # 開始・終局の記録・鳴らす音
+│   ├── kifu/               # KIF 形式の変換と、対局・記録からの書き出し
+│   ├── appServices.ts      # アプリが使う外部の機能の一式
+│   └── ports/              # 外部の機能のインターフェース（音・時刻・ファイル・クリップボード）
 ├── infrastructure/         # 外部の機能の実装
 │   ├── storage/            # localStorage への保存（履歴・設定・音の設定）と、旧版の履歴の変換
-│   └── audio/              # Web Audio による駒音・王手の音
+│   ├── audio/              # Web Audio による駒音・王手の音
+│   └── browser/            # ファイルの保存とクリップボード
+├── composition/            # 実装の選択（ブラウザで動かすときの一式）
 ├── presentation/           # 画面の文言（手番の表示・強制成りの通知）
 ├── hooks/
-│   ├── useGameClock.ts     # 対局時計
+│   ├── useGameController.ts # 対局の進行と、記録・時間切れ・音のユースケースの呼び出し
+│   ├── useGameClock.ts     # 時計に現在時刻を渡し、画面に知らせる
 │   ├── useGameHistory.ts   # 対局履歴の状態
 │   └── useSound.ts         # 音の再生と切り替え
 ├── components/             # 部品ごとに .tsx / .css / .test.tsx
@@ -175,7 +180,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **97 のテストファイル、3400 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **105 のテストファイル、3455 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
