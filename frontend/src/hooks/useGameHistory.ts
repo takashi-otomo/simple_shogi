@@ -3,7 +3,7 @@ import type { GameRecordRepository } from '../domain/record/gameRecordRepository
 import type { GameRecord } from '../domain/record/types'
 
 export function useGameHistory(repository: GameRecordRepository): {
-  records: GameRecord[]
+  records: readonly GameRecord[]
   add(record: GameRecord): void
   remove(id: string): void
   clear(): void

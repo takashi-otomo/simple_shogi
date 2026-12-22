@@ -19,12 +19,12 @@ export function createGameRecord({
   endedAt,
   settings
 }: {
-  id: string
-  game: Game
-  clock: ClockState
-  startedAt: Date
-  endedAt: Date
-  settings: GameSettings
+  readonly id: string
+  readonly game: Game
+  readonly clock: ClockState
+  readonly startedAt: Date
+  readonly endedAt: Date
+  readonly settings: GameSettings
 }): GameRecord {
   if (game.status !== 'finished') throw new Error('終局していない対局は記録できません')
   const moves = game.kifu.map((entry) => encodeMove(entry.move))

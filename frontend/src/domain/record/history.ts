@@ -1,7 +1,7 @@
 import type { EndReason } from '../game/types'
 import type { GameRecord, HistoryStats } from './types'
 
-export function calculateStats(records: GameRecord[]): HistoryStats {
+export function calculateStats(records: readonly GameRecord[]): HistoryStats {
   const total = records.length
   const senteWins = records.filter((r) => r.winner === 'sente').length
   const goteWins = records.filter((r) => r.winner === 'gote').length

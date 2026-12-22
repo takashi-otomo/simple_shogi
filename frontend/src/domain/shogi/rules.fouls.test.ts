@@ -576,7 +576,7 @@ const EDGE_SQUARES = ['11', '91', '19', '99', '51', '59', '15', '95']
 const ALL_PIECES = MOVEMENTS.map(([name, type, promoted]) => ({ name, type, promoted }))
 
 /** すべて盤内で、重複がないこと */
-function expectInsideAndUnique(squares: Square[]) {
+function expectInsideAndUnique(squares: readonly Square[]) {
   for (const { row, col } of squares) {
     expect(Number.isInteger(row) && row >= 0 && row <= 8, `row=${row}`).toBe(true)
     expect(Number.isInteger(col) && col >= 0 && col <= 8, `col=${col}`).toBe(true)

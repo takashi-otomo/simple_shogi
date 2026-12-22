@@ -29,6 +29,8 @@ docker compose exec frontend npx tsc -b --noEmit                          # 型�
 
 ## 2. ディレクトリと担当
 
+> この表は、最初に作ったときの担当の記録です。いまの置き場所は [architecture.md](architecture.md) と README の構成図を見てください（ドメインのファイルは 2026-12-22 に区分のフォルダへ移しました。#130）。
+
 | 担当 | ファイル（テスト含む） |
 |---|---|
 | 設計者（固定） | `src/domain/types.ts`、`src/test/setup.ts`、`src/test/fixtures.ts`、`src/styles/tokens.css`、`src/styles/global.css`、設定ファイル一式 |

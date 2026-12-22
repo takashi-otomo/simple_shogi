@@ -31,17 +31,15 @@ describe('createInitialBoard', () => {
   it('呼ぶたびに独立した盤を返す', () => {
     const a = createInitialBoard()
     const b = createInitialBoard()
-    a[6][0] = null
-    expect(b[6][0]).not.toBeNull()
+    expect(a).toEqual(b)
+    a.forEach((row, i) => expect(row).not.toBe(b[i]))
   })
 })
 
 describe('emptyHand', () => {
   it('全種 0 で、毎回新しいオブジェクト', () => {
-    const a = emptyHand()
-    expect(a).toEqual(EMPTY_HAND)
-    a.pawn = 1
     expect(emptyHand()).toEqual(EMPTY_HAND)
+    expect(emptyHand()).not.toBe(emptyHand())
   })
 })
 

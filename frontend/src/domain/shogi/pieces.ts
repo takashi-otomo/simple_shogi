@@ -6,7 +6,7 @@ type PromotableType = Exclude<PieceType, 'king' | 'gold'>
  * 持ち駒の種類の並び（強い順）。駒台の表示の順と、千日手の判定に使う局面のキー（repetition.ts）の両方に使う。
  * 並びを変えると、その両方が変わる
  */
-export const HAND_ORDER: HandPieceType[] = [
+export const HAND_ORDER: readonly HandPieceType[] = [
   'rook',
   'bishop',
   'gold',

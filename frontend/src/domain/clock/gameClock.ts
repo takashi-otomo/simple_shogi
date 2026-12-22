@@ -8,16 +8,16 @@ import type { Player } from '../shogi/types'
 import { clockLimit, isUnlimited } from './timeControl'
 
 export interface GameClock {
-  status: GameStatus
-  turn: Player
+  readonly status: GameStatus
+  readonly turn: Player
   /** 対局を始めた時刻。対局を計っていなければ null */
-  startedAt: number | null
+  readonly startedAt: number | null
   /** いまの手番が始まった時刻。終局後は終局した時刻 */
-  turnStartedAt: number
+  readonly turnStartedAt: number
   /** 完了した手番で使った時間の合計 */
-  usedMs: Record<Player, number>
+  readonly usedMs: Readonly<Record<Player, number>>
   /** 持ち時間。時間制限なしなら null */
-  timeControl: TimeControl | null
+  readonly timeControl: TimeControl | null
 }
 
 const ZERO: ClockState = {

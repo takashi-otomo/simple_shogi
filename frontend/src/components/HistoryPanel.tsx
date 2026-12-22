@@ -9,7 +9,7 @@ import { Button } from './Button'
 import './HistoryPanel.css'
 
 export interface HistoryPanelProps {
-  records: GameRecord[]
+  records: readonly GameRecord[]
   onRequestDelete: (record: GameRecord) => void
   onRequestClearAll: () => void
   /** 渡すと、moves のある記録に「再生」ボタンが出る */

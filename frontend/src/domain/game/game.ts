@@ -14,28 +14,33 @@ import { advance } from './advance'
 
 /** 終局の結果。勝者がないのは千日手の引き分けのときだけ */
 export type GameResult =
-  | { endReason: 'repetition'; winner: null }
-  | { endReason: Exclude<EndReason, 'repetition'>; winner: Player }
+  | { readonly endReason: 'repetition'; readonly winner: null }
+  | { readonly endReason: Exclude<EndReason, 'repetition'>; readonly winner: Player }
 
 /** 対局の進み具合。結果は終局したときだけ持つ */
 export type GameProgress =
-  { status: 'idle' } | { status: 'playing' } | { status: 'finished'; result: GameResult }
+  | { readonly status: 'idle' }
+  | { readonly status: 'playing' }
+  | { readonly status: 'finished'; readonly result: GameResult }
 
 export type Game = GameProgress & {
-  position: Position
+  readonly position: Position
   /** 手番側が王手されているか */
-  inCheck: boolean
-  kifu: KifuEntry[]
+  readonly inCheck: boolean
+  readonly kifu: readonly KifuEntry[]
   /**
    * 千日手の判定用。開始局面と、各手を指した後の局面のキー（positionKey）。
    * 常に kifu.length + 1 件
    */
-  positionHistory: string[]
+  readonly positionHistory: readonly string[]
 }
 
 export type PlayResult =
-  | { ok: true; game: Game; entry: KifuEntry }
-  | { ok: false; reason: 'notPlaying' | 'illegal' | 'promotionChoiceRequired' }
+  | { readonly ok: true; readonly game: Game; readonly entry: KifuEntry }
+  | {
+      readonly ok: false
+      readonly reason: 'notPlaying' | 'illegal' | 'promotionChoiceRequired'
+    }
 
 /** 対局前の、平手の初期局面 */
 export function createGame(): Game {
@@ -58,8 +63,8 @@ export function startGame(game: Game): Game {
 function judgeEnd(
   position: Position,
   mover: Player,
-  positionHistory: string[],
-  kifu: KifuEntry[]
+  positionHistory: readonly string[],
+  kifu: readonly KifuEntry[]
 ): GameResult | null {
   if (isCheckmate(position)) return { winner: mover, endReason: 'checkmate' }
   const repetition = judgeRepetition(positionHistory, kifu)

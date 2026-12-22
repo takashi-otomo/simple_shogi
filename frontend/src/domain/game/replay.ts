@@ -5,8 +5,8 @@ import { advance } from './advance'
 
 /** 初期配置から指し手の列を順に指す。positions は 0 手目から最後までの局面（手数 + 1 件） */
 export function replayMoveCodes(codes: readonly string[]): {
-  positions: Position[]
-  entries: KifuEntry[]
+  readonly positions: readonly Position[]
+  readonly entries: readonly KifuEntry[]
 } {
   const positions: Position[] = [createInitialPosition()]
   const entries: KifuEntry[] = []

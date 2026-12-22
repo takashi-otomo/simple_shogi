@@ -8,62 +8,62 @@ export type PieceType = 'king' | 'rook' | 'bishop' | 'gold' | 'silver' | 'knight
 export type HandPieceType = Exclude<PieceType, 'king'>
 
 export interface Piece {
-  type: PieceType
-  owner: Player
-  promoted: boolean
+  readonly type: PieceType
+  readonly owner: Player
+  readonly promoted: boolean
 }
 
 export type Cell = Piece | null
 
 /** 9×9。board[row][col] */
-export type Board = Cell[][]
+export type Board = readonly (readonly Cell[])[]
 
 export interface Square {
-  row: number
-  col: number
+  readonly row: number
+  readonly col: number
 }
 
 /** 駒種ごとの枚数 */
-export type Hand = Record<HandPieceType, number>
+export type Hand = Readonly<Record<HandPieceType, number>>
 
-export type Hands = Record<Player, Hand>
+export type Hands = Readonly<Record<Player, Hand>>
 
 /** 局面: 盤・持ち駒・手番 */
 export interface Position {
-  board: Board
-  hands: Hands
-  turn: Player
+  readonly board: Board
+  readonly hands: Hands
+  readonly turn: Player
 }
 
 export interface BoardMove {
-  kind: 'move'
-  player: Player
-  from: Square
-  to: Square
+  readonly kind: 'move'
+  readonly player: Player
+  readonly from: Square
+  readonly to: Square
   /** 動かす前の駒 */
-  piece: Piece
+  readonly piece: Piece
   /** この手で成るか */
-  promote: boolean
+  readonly promote: boolean
   /** 取った駒（取る前の状態のまま。成り駒なら promoted: true） */
-  captured: Piece | null
+  readonly captured: Piece | null
 }
 
 export interface DropMove {
-  kind: 'drop'
-  player: Player
-  to: Square
-  pieceType: HandPieceType
+  readonly kind: 'drop'
+  readonly player: Player
+  readonly to: Square
+  readonly pieceType: HandPieceType
 }
 
 export type Move = BoardMove | DropMove
 
 /** 棋譜の 1 手 */
 export interface KifuEntry {
-  move: Move
+  readonly move: Move
   /** 例: ▲７六歩 / △同銀 / ▲２二角成 / ▲９三歩不成 / △９五角打 */
-  notation: string
+  readonly notation: string
   /** 行き所のない駒のため自動で成った手 */
-  forcedPromotion: boolean
+  readonly forcedPromotion: boolean
   /** この手で相手の王に王手をかけたか（連続王手の千日手の判定に使う） */
-  check: boolean
+  readonly check: boolean
 }

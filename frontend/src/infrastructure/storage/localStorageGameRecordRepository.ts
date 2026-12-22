@@ -10,7 +10,7 @@ const LEGACY_STORAGE_KEY = 'shogi_game_history'
 export function createLocalStorageGameRecordRepository(
   storage: Storage = window.localStorage
 ): GameRecordRepository {
-  const write = (records: GameRecord[]): GameRecord[] => {
+  const write = (records: readonly GameRecord[]): readonly GameRecord[] => {
     try {
       storage.setItem(HISTORY_STORAGE_KEY, encodeRecords(records))
     } catch (error) {
@@ -20,7 +20,7 @@ export function createLocalStorageGameRecordRepository(
     return records
   }
 
-  const load = (): GameRecord[] => {
+  const load = (): readonly GameRecord[] => {
     try {
       const raw = storage.getItem(HISTORY_STORAGE_KEY)
       if (raw !== null) return decodeRecords(raw)

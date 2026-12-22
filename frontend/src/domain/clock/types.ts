@@ -7,30 +7,30 @@ import type { Player } from '../shogi/types'
  * - byoyomiSeconds > 0: 持ち時間を使い切ったあとは、1 手ごとに byoyomiSeconds 以内に指す（超えたら負け）
  */
 export interface TimeControl {
-  mainSeconds: number
-  byoyomiSeconds: number
+  readonly mainSeconds: number
+  readonly byoyomiSeconds: number
 }
 
 /** 持ち時間があるときの、1 人分の残り時間の表示（秒、切り上げ） */
 export interface PlayerClockLimit {
   /** 持ち時間の残り。使い切ったら 0 */
-  mainLeft: number
+  readonly mainLeft: number
   /** 秒読みの残り。秒読みが無い設定なら null。持ち時間が残っている間は byoyomiSeconds（満タン） */
-  byoyomiLeft: number | null
+  readonly byoyomiLeft: number | null
   /** 持ち時間を使い切って秒読みに入っているか */
-  inByoyomi: boolean
+  readonly inByoyomi: boolean
 }
 
 export interface ClockState {
   /** 対局開始からの経過秒 */
-  elapsed: number
+  readonly elapsed: number
   /** 完了した手番の消費秒の合計（現在の手番の考慮時間は含まない。終局時に加算される） */
-  sente: number
-  gote: number
+  readonly sente: number
+  readonly gote: number
   /** 現在の手番の考慮秒（対局中のみ。終局後と対局前は 0） */
-  currentThink: number
+  readonly currentThink: number
   /** 持ち時間があるときの残り。時間制限なしなら null */
-  limits: Record<Player, PlayerClockLimit> | null
+  readonly limits: Readonly<Record<Player, PlayerClockLimit>> | null
   /** 持ち時間（と秒読み）を使い切った側。対局中に一度だけ立つ。なければ null */
-  timedOut: Player | null
+  readonly timedOut: Player | null
 }

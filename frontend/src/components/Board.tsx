@@ -6,7 +6,7 @@ import './Board.css'
 export interface BoardProps {
   board: BoardData
   selected: Square | null
-  targets: Square[]
+  targets: readonly Square[]
   checkSquare: Square | null
   onSquareClick: (square: Square) => void
 }

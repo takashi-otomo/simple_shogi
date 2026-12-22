@@ -7,9 +7,9 @@ type Direction = readonly [number, number]
 
 interface Movement {
   /** 1 回だけ進む */
-  steps: readonly Direction[]
+  readonly steps: readonly Direction[]
   /** 駒に当たるまで進む */
-  slides: readonly Direction[]
+  readonly slides: readonly Direction[]
 }
 
 const ORTHOGONAL: readonly Direction[] = [
@@ -57,7 +57,7 @@ function movementOf(piece: Piece): Movement {
 }
 
 /** 利いているマス。味方の駒があるマス（ひも付き）も含む */
-function attackedSquares(board: Board, from: Square): Square[] {
+function attackedSquares(board: Board, from: Square): readonly Square[] {
   const piece = pieceAt(board, from)
   if (!piece) return []
 
@@ -84,7 +84,7 @@ function attackedSquares(board: Board, from: Square): Square[] {
 }
 
 /** 駒の利き（自玉の王手放置は考えない）。味方の駒があるマスは含めない */
-export function getPseudoMoveTargets(board: Board, from: Square): Square[] {
+export function getPseudoMoveTargets(board: Board, from: Square): readonly Square[] {
   const owner = pieceAt(board, from)?.owner
   return attackedSquares(board, from).filter((to) => pieceAt(board, to)?.owner !== owner)
 }

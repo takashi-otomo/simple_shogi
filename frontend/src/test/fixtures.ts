@@ -7,7 +7,7 @@
  *   王は先手・後手とも '王'（'玉' も受け付ける）
  */
 import type {
-  Board,
+  Cell,
   Hand,
   HandPieceType,
   Piece,
@@ -36,7 +36,7 @@ const CHAR_TO_PIECE: Record<string, { type: PieceType; promoted: boolean }> = {
   と: { type: 'pawn', promoted: true }
 }
 
-export function parseBoard(rows: string[]): Board {
+export function parseBoard(rows: string[]): Cell[][] {
   if (rows.length !== 9) throw new Error(`盤面は 9 行必要です（${rows.length} 行）`)
   return rows.map((line, r) => {
     const tokens = line.trim().split(/\s+/)
@@ -93,7 +93,7 @@ export function sq(notation: string): Square {
 }
 
 /** マスの配列を比較しやすいように '76' 形式の昇順文字列配列にする */
-export function squaresToCodes(squares: Square[]): string[] {
+export function squaresToCodes(squares: readonly Square[]): string[] {
   return squares.map((s) => `${9 - s.col}${s.row + 1}`).sort()
 }
 

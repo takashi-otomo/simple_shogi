@@ -41,7 +41,7 @@ export interface GameSession {
   game: Game
   selection: Selection
   /** 選択中の駒（または持ち駒）で動ける／打てるマス */
-  legalTargets: Square[]
+  legalTargets: readonly Square[]
   pendingPromotion: PendingPromotion | null
   notice: Notice | null
 }

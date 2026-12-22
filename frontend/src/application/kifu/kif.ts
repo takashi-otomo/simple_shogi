@@ -10,7 +10,7 @@ import type { Move, Player } from '../../domain/shogi/types'
 
 export interface KifInput {
   /** 指した順 */
-  moves: Move[]
+  moves: readonly Move[]
   /** ISO 8601 */
   startedAt?: string
   endedAt?: string

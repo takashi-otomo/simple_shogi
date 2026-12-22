@@ -13,10 +13,10 @@ import type { MoveCommand } from '../shogi/moveCommand'
 import type { KifuEntry, Move, Position, Square } from '../shogi/types'
 
 export type AdvanceResult =
-  | { ok: true; position: Position; entry: KifuEntry }
-  | { ok: false; reason: 'illegal' | 'promotionChoiceRequired' }
+  | { readonly ok: true; readonly position: Position; readonly entry: KifuEntry }
+  | { readonly ok: false; readonly reason: 'illegal' | 'promotionChoiceRequired' }
 
-const includes = (squares: Square[], target: Square): boolean =>
+const includes = (squares: readonly Square[], target: Square): boolean =>
   squares.some((square) => sameSquare(square, target))
 
 /**
