@@ -16,6 +16,7 @@
 - UI デザイン: `design/shogi.pen`（Pencil。画面 01〜19、コンポーネント 22 種。2026-12-11 に実装の見た目と同期。状態ごとのバリアントは「土台パーツ」を参照し、土台の変更が全画面に連動する）
 - 機能仕様とデザインの対応: `docs/feature-spec.md`
 - React 版の実装設計（API・文言・担当）: `docs/react-design.md`
+- AEL の導入の検討（未導入。効果・変わること・試し方）: `docs/ael-adoption.md`
 
 ## 🎮 機能
 
