@@ -64,23 +64,26 @@ frontend/src/
 │   ├── movement.ts         # 駒の利き
 │   ├── promotion.ts        # 成りの判定
 │   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
-│   ├── kifu.ts             # 棋譜の表記（右・左・直・上・寄・引を含む）・強制成りの通知文
+│   ├── kifu.ts             # 棋譜の表記（右・左・直・上・寄・引を含む）
 │   ├── kif.ts              # KIF 形式の書き出し
 │   ├── moveCode.ts         # 指し手の文字列（'7776'・'8822+'・'bishop*55'）と、列からの局面の作り直し
-│   ├── game.ts             # 対局の進行（useReducer 用 reducer）
 │   ├── undo.ts             # 待った（1 手前の局面に戻す）
 │   ├── repetition.ts       # 千日手・連続王手の千日手の判定
 │   ├── timeControl.ts      # 持ち時間・秒読みの残り時間の計算
 │   ├── format.ts           # 時間・日付の書式
 │   ├── settings.ts         # 対局の設定（対局者名・持ち時間）の決まり
 │   ├── history.ts          # 対局履歴の統計・結果の文言・ページ送り
+│   ├── shogi/              # 指す手の指定（MoveCommand）
+│   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）と、1 手を進める処理
 │   ├── record/             # 対局履歴の Repository のインターフェースと、件数の上限
 │   └── settings/           # 対局の設定の Repository のインターフェース
 ├── application/
+│   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
 │   └── ports/              # 外部の機能のインターフェース（音）
 ├── infrastructure/         # 外部の機能の実装
 │   ├── storage/            # localStorage への保存（履歴・設定・音の設定）と、旧版の履歴の変換
 │   └── audio/              # Web Audio による駒音・王手の音
+├── presentation/           # 画面の文言（手番の表示・強制成りの通知）
 ├── hooks/
 │   ├── useGameClock.ts     # 対局時計
 │   ├── useGameHistory.ts   # 対局履歴の状態
@@ -172,7 +175,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **94 のテストファイル、3335 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **97 のテストファイル、3400 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）
@@ -192,7 +195,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 - **持ち駒全種のテスト** - 歩・香・桂・銀・金・角・飛を持つときの打てるマス、王手中の合駒、成り駒を取ったときの戻り方（`rules.hand-all.test.ts`）
 - **盤の外に出ないこと** - 全駒種を盤の四隅・四辺に置いたときの移動先と、すべての打ち先が盤内であること
 - **ランダム対局の不変条件** - シード付き乱数で 30 局・約 5800 手を指し、毎手「自玉が王手のままでない・二歩なし・行き所のない駒なし・駒の総数 40 枚・打ち歩詰めなし・詰み判定が正しい・盤外の手なし」を検証（`rules.invariants.test.ts`）
-- **千日手** - 局面キーの一致、4 回目での終局、連続王手の千日手（先手・後手）、両者王手の扱い、履歴・統計・結果ダイアログ（`repetition.test.ts`、`game.test.ts`、`App.test.tsx`）
+- **千日手** - 局面キーの一致、4 回目での終局、連続王手の千日手（先手・後手）、両者王手の扱い、履歴・統計・結果ダイアログ（`repetition.test.ts`、`game.test.ts`、`gameSession.test.ts`、`App.test.tsx`）
 - **遊び方ガイド** - 内容定義の整合（画像 id の重複、シナリオの存在、番号の連番）、撮影用シナリオの局面、全注釈の対象が画面上で 1 つに決まること（`src/guide/*.test.ts`）
 
 ### 品質管理ツール

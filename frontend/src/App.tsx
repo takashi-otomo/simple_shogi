@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import {
+  canUndo,
+  createGameSession,
+  gameSessionReducer,
+  type GameSession
+} from './application/gameSession'
 import { AppHeader } from './components/AppHeader'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
@@ -16,22 +22,13 @@ import { PromotionDialog } from './components/PromotionDialog'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/board'
 import { formatRecordDate } from './domain/format'
-import { canUndo, createInitialGameState, gameReducer, turnIndicator } from './domain/game'
 import { createRecordId, resultParts } from './domain/history'
-import { forcedPromotionMessage } from './domain/kifu'
 import { kifFileName, toKif } from './domain/kif'
 import { encodeMove, replayMoveCodes } from './domain/moveCode'
 import { displayName } from './domain/settings'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
-import type {
-  GameRecord,
-  GameSettings,
-  GameState,
-  GameStatus,
-  Player,
-  Square
-} from './domain/types'
+import type { GameRecord, GameSettings, GameStatus, Player, Square } from './domain/types'
 import { useGameClock } from './hooks/useGameClock'
 import { useGameHistory } from './hooks/useGameHistory'
 import { useSound } from './hooks/useSound'
@@ -39,6 +36,8 @@ import { createWebAudioSoundPlayer } from './infrastructure/audio/webAudioSoundP
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from './infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from './infrastructure/storage/localStorageSoundSettingRepository'
+import { forcedPromotionMessage } from './presentation/notices'
+import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
 
 /** 実装の選択。#119 で src/composition/ に移すまでの仮の置き場所 */
@@ -58,17 +57,19 @@ type Confirmation =
 
 export interface AppProps {
   /** テスト用の開始状態。省略時は対局前の初期局面 */
-  initialGame?: GameState
+  initialSession?: GameSession
 }
 
-export function App({ initialGame }: AppProps) {
+export function App({ initialSession }: AppProps) {
   const [services] = useState(createServices)
-  const [state, dispatch] = useReducer(
-    gameReducer,
-    initialGame,
-    (game) => game ?? createInitialGameState()
+  const [session, dispatch] = useReducer(
+    gameSessionReducer,
+    initialSession,
+    (initial) => initial ?? createGameSession()
   )
-  const { status, position, selection, pendingPromotion, winner, endReason, kifu } = state
+  const { game, selection, pendingPromotion } = session
+  const { status, position, inCheck, kifu } = game
+  const result = game.status === 'finished' ? game.result : null
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
   const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
@@ -105,7 +106,7 @@ export function App({ initialGame }: AppProps) {
   // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
   const addRecord = history.add
   useEffect(() => {
-    if (status !== 'finished' || !endReason) {
+    if (!result) {
       savedRef.current = false
       return
     }
@@ -116,8 +117,8 @@ export function App({ initialGame }: AppProps) {
       id: createRecordId(now),
       startedAt: startedAtRef.current,
       endedAt: now.toISOString(),
-      winner,
-      endReason,
+      winner: result.winner,
+      endReason: result.endReason,
       totalMoves: kifu.length,
       elapsedSeconds: clock.elapsed,
       senteSeconds: clock.sente,
@@ -126,7 +127,7 @@ export function App({ initialGame }: AppProps) {
       players,
       timeControl: gameSettings.timeControl
     })
-  }, [status, winner, endReason, kifu, clock, addRecord, players, gameSettings])
+  }, [result, kifu, clock, addRecord, players, gameSettings])
 
   // 時間を使い切ったら終局する（reducer は対局中しか受け付けないので、二度送っても結果は同じ）
   const timedOut = clock.timedOut
@@ -141,8 +142,8 @@ export function App({ initialGame }: AppProps) {
     const grew = kifu.length > lastKifuLengthRef.current
     lastKifuLengthRef.current = kifu.length
     if (!grew) return
-    playSound(state.inCheck ? 'check' : 'move')
-  }, [kifu.length, state.inCheck, playSound])
+    playSound(inCheck ? 'check' : 'move')
+  }, [kifu.length, inCheck, playSound])
 
   useEffect(() => {
     if (dialogOpen) return
@@ -186,7 +187,7 @@ export function App({ initialGame }: AppProps) {
     closeConfirmation()
   }
 
-  const showCheck = state.inCheck && (status === 'playing' || endReason === 'checkmate')
+  const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
   const selectSquare = (square: Square) => dispatch({ type: 'SELECT_SQUARE', square })
@@ -219,7 +220,7 @@ export function App({ initialGame }: AppProps) {
       <AppHeader
         status={status}
         elapsedSeconds={clock.elapsed}
-        canUndo={canUndo(state)}
+        canUndo={canUndo(session)}
         onStart={status === 'finished' ? newGame : () => startGame()}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
@@ -236,13 +237,13 @@ export function App({ initialGame }: AppProps) {
             {komadai('gote')}
           </div>
           <div className="app__status">
-            <TurnIndicator {...turnIndicator(state)} />
+            <TurnIndicator {...turnIndicator(game)} />
           </div>
           <div className="app__board">
             <Board
               board={position.board}
               selected={selection?.kind === 'square' ? selection.square : null}
-              targets={state.legalTargets}
+              targets={session.legalTargets}
               checkSquare={showCheck ? findKing(position.board, position.turn) : null}
               onSquareClick={selectSquare}
             />
@@ -265,7 +266,7 @@ export function App({ initialGame }: AppProps) {
                     moves: kifu.map((entry) => entry.move),
                     startedAt: startedAtRef.current,
                     players: kifPlayers(players),
-                    result: status === 'finished' && endReason ? { winner, endReason } : undefined
+                    result: result ?? undefined
                   })
                 }
               />
@@ -289,7 +290,7 @@ export function App({ initialGame }: AppProps) {
       </main>
 
       <NoticeToast
-        notice={state.notice && forcedPromotionMessage(state.notice)}
+        notice={session.notice && forcedPromotionMessage(session.notice)}
         onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
       />
 
@@ -310,11 +311,11 @@ export function App({ initialGame }: AppProps) {
         />
       )}
 
-      {status === 'finished' && endReason && (
+      {result && (
         <GameResultDialog
           open={resultOpen}
-          winner={winner}
-          endReason={endReason}
+          winner={result.winner}
+          endReason={result.endReason}
           players={players}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}

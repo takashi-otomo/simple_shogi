@@ -137,7 +137,7 @@ describe('指し手の種類ごとのクリック', () => {
 
 describe('tacticGame は 0 手目（初期配置）も作れる', () => {
   it('0 手目は対局を始めただけの局面', () => {
-    expect(tacticGame(TACTIC_MOVES.bougin, 0).kifu).toHaveLength(0)
+    expect(tacticGame(TACTIC_MOVES.bougin, 0).game.kifu).toHaveLength(0)
   })
 })
 

@@ -71,9 +71,12 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 指し手 | `Move` | 指した 1 手。盤の駒を動かす手（`BoardMove`）か、駒打ち（`DropMove`） |
 | 棋譜 | `KifuEntry` の列 | 指した順の指し手と、その表記 |
 | 指し手の文字列 | `moveCode` | 保存と再生に使う短い表記（例: `7776`、`bishop*55`） |
-| 対局 | `GameState` | 局面・棋譜・勝敗を持つ、対局の本体（いまは画面の操作の状態も含む。#120 で分ける） |
+| 対局 | `Game` | 局面・棋譜・勝敗を持つ、対局の集約（`domain/game/game.ts`） |
+| 指す手の指定 | `MoveCommand` | これから指す手。合法かどうかは `playMove` が確かめる |
+| 対局の操作の状態 | `GameSession` | 対局と、駒の選択・成りの選択待ち・通知（`application/gameSession.ts`） |
+| 終局の結果 | `GameResult` | 終局理由と勝者。終局した対局だけが持つ |
 | 対局の状態 | `GameStatus` | 対局前（`idle`）・対局中（`playing`）・終局（`finished`） |
-| 待った | `UNDO` | 直前の 1 手を取り消す |
+| 待った | `undoMove` | 直前の 1 手を取り消す |
 | 終局理由 | `EndReason` | 詰み・投了・千日手・連続王手の千日手・時間切れ |
 | 千日手 | `repetition` | 同一局面が 4 回現れて引き分け |
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
@@ -91,10 +94,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | Issue | 逸脱 |
 |---|---|
 | [#119](https://github.com/takashi-otomo/simple_shogi/issues/119) | 対局の流れが `App.tsx` に書かれている |
-| [#120](https://github.com/takashi-otomo/simple_shogi/issues/120) | 対局の状態に、画面の操作の状態が混ざっている |
 | [#121](https://github.com/takashi-otomo/simple_shogi/issues/121) | 消費時間の積算と時間切れの判定がフックにある |
-| [#122](https://github.com/takashi-otomo/simple_shogi/issues/122) | 棋譜の 1 手を作る処理が 2 か所にある |
-| [#123](https://github.com/takashi-otomo/simple_shogi/issues/123) | 不正な対局の状態を型で作れる |
 | [#124](https://github.com/takashi-otomo/simple_shogi/issues/124) | 対局の記録を作る関数がドメインにない |
 | [#125](https://github.com/takashi-otomo/simple_shogi/issues/125) | 画面の文言・書式・ページ送りがドメインにある |
 | [#126](https://github.com/takashi-otomo/simple_shogi/issues/126) | KIF の変換が現在時刻を読み、部品がファイルを保存している |

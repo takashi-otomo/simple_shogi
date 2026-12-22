@@ -79,24 +79,21 @@ const button = (name: string): GuideTarget => ({ role: 'button', name, exact: tr
 
 ### 局面の作り方
 
-`frontend/src/guide/scenarios.ts` は、実際の指し手を `gameReducer` に通して局面を作ります。指し手は短い文字列で書きます。`'7776'` は ７七から７六、末尾の `+` は成る、`=` は成らない、`'bishop*95'` は角を９五に打つ、という意味です。
+`frontend/src/guide/scenarios.ts` は、実際の指し手を順に指して（`playInSession`）局面を作ります。指し手は短い文字列で書きます。`'7776'` は ７七から７六、末尾の `+` は成る、`=` は成らない、`'bishop*95'` は角を９五に打つ、という意味です。
 
 ```ts
 // frontend/src/guide/scenarios.ts
-function apply(state: GameState, actions: GameAction[], code: MoveCode): GameState {
-  const next = actions.reduce(gameReducer, state)
+function play(session: GameSession, code: MoveCode): GameSession {
+  const result = playInSession(session, parseMoveCode(code))
   // 指し手の指定を間違えたまま撮影しないようにする
-  if (next === state || next.kifu.length === state.kifu.length) {
-    throw new Error(`指せない手です: ${code}`)
-  }
-  return next
+  if (!result.ok) throw new Error(`指せない手です: ${code}`)
+  return result.session
 }
 
-// …
-const after = (...codes: MoveCode[]): GameState => codes.reduce(play, started())
+const after = (...codes: MoveCode[]): GameSession => codes.reduce(play, started())
 ```
 
-`SCENARIOS` は、シナリオ名から `{ game, history }` を返す関数の一覧です。名前は 11 個あります（`start`、`playing`、`select-piece`、`drop`、`check`、`promotion`、`forced-promotion`、`checkmate`、`resign-confirm`、`repetition`、`history`）。対局履歴を持つのは `history` だけで、固定の日付の 12 件です。
+`SCENARIOS` は、シナリオ名から `{ session, history }` を返す関数の一覧です。名前は 11 個あります（`start`、`playing`、`select-piece`、`drop`、`check`、`promotion`、`forced-promotion`、`checkmate`、`resign-confirm`、`repetition`、`history`）。対局履歴を持つのは `history` だけで、固定の日付の 12 件です。
 
 ### URL からの読み取りと注入
 
@@ -115,19 +112,19 @@ export function readScenario(search: string, enabled: boolean): ScenarioName | n
 
 ```tsx
 // frontend/src/main.tsx
-function scenarioGame(): GameState | undefined {
+function scenarioSession(): GameSession | undefined {
   const enabled = import.meta.env.DEV || import.meta.env.VITE_GUIDE_SCENARIOS === 'true'
   const name = readScenario(window.location.search, enabled)
   if (name === null) return undefined
-  const { game, history } = SCENARIOS[name]()
+  const { session, history } = SCENARIOS[name]()
   // 履歴を持たないシナリオでは、手元の記録を消さないように書き込まない
   if (history.length > 0) {
     window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
   }
-  return game
+  return session
 }
 // …
-<App initialGame={scenarioGame()} />
+<App initialSession={scenarioSession()} />
 ```
 
 有効になる条件は次のどちらかです。

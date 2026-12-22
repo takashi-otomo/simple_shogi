@@ -1,83 +1,50 @@
 /**
  * 撮影用に画面を再現するシナリオ。
- * GameState は手で組み立てず、実際の指し手を gameReducer に通して作る。
+ * 対局は手で組み立てず、実際の指し手を順に指して作る。
  */
-import { createInitialGameState, gameReducer } from '../domain/game'
-import type {
-  EndReason,
-  GameAction,
-  GameRecord,
-  GameSettings,
-  GameState,
-  HandPieceType,
-  Player,
-  Square
-} from '../domain/types'
+import {
+  createGameSession,
+  gameSessionReducer,
+  playInSession,
+  type GameSession
+} from '../application/gameSession'
+import { parseMoveCode, parseSquare } from '../domain/moveCode'
+import type { EndReason, GameRecord, GameSettings, Player } from '../domain/types'
 import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
 import type { GuideScenario, ScenarioName } from './types'
 
-/** 符号の筋と段（例: '76' = ７六）をマスにする */
-function square(code: string): Square {
-  return { row: Number(code[1]) - 1, col: 9 - Number(code[0]) }
-}
-
-/**
- * 1 手の指定。
- * '7776' = ７七から７六へ、末尾の '+' は成る、'=' は成らない、'bishop*95' は持ち駒を打つ
- */
+/** 1 手の指定（形式は domain/moveCode.ts）。成りを選べる手には '+' か '=' が要る */
 type MoveCode = string
 
-function apply(state: GameState, actions: GameAction[], code: MoveCode): GameState {
-  const next = actions.reduce(gameReducer, state)
+function play(session: GameSession, code: MoveCode): GameSession {
+  const result = playInSession(session, parseMoveCode(code))
   // 指し手の指定を間違えたまま撮影しないようにする
-  if (next === state || next.kifu.length === state.kifu.length) {
-    throw new Error(`指せない手です: ${code}`)
-  }
-  return next
+  if (!result.ok) throw new Error(`指せない手です: ${code}`)
+  return result.session
 }
 
-function play(state: GameState, code: MoveCode): GameState {
-  const drop = code.split('*')
-  if (drop.length === 2) {
-    return apply(
-      state,
-      [
-        { type: 'SELECT_HAND', pieceType: drop[0] as HandPieceType },
-        { type: 'SELECT_SQUARE', square: square(drop[1]) }
-      ],
-      code
-    )
-  }
-  const actions: GameAction[] = [
-    { type: 'SELECT_SQUARE', square: square(code.slice(0, 2)) },
-    { type: 'SELECT_SQUARE', square: square(code.slice(2, 4)) }
-  ]
-  if (code.length === 5) actions.push({ type: 'CHOOSE_PROMOTION', promote: code[4] === '+' })
-  return apply(state, actions, code)
-}
+const started = (): GameSession => gameSessionReducer(createGameSession(), { type: 'START' })
 
-const started = (): GameState => gameReducer(createInitialGameState(), { type: 'START' })
-
-const after = (...codes: MoveCode[]): GameState => codes.reduce(play, started())
+const after = (...codes: MoveCode[]): GameSession => codes.reduce(play, started())
 
 /** ▲７六歩 △３四歩 */
-const opening = (): GameState => after('7776', '3334')
+const opening = (): GameSession => after('7776', '3334')
 
-const selectBishop = (): GameState =>
-  gameReducer(opening(), { type: 'SELECT_SQUARE', square: square('88') })
+const selectBishop = (): GameSession =>
+  gameSessionReducer(opening(), { type: 'SELECT_SQUARE', square: parseSquare('88') })
 
 /** ▲７六歩 △３四歩 ▲２二角成 △同銀 まで。先手の駒台に角がある */
-const dropReady = (): GameState => after('7776', '3334', '8822+', '3122')
+const dropReady = (): GameSession => after('7776', '3334', '8822+', '3122')
 
 /** シナリオが作る画面の状態。settings があれば、対局の設定として保存してから表示する */
 export interface ScenarioState {
-  game: GameState
+  session: GameSession
   history: GameRecord[]
   settings?: GameSettings
 }
 
-const scene = (game: GameState): ScenarioState => ({
-  game,
+const scene = (session: GameSession): ScenarioState => ({
+  session,
   history: []
 })
 
@@ -132,15 +99,15 @@ function historyRecords(): GameRecord[] {
 }
 
 export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
-  start: () => scene(createInitialGameState()),
+  start: () => scene(createGameSession()),
   playing: () => scene(opening()),
   'select-piece': () => scene(selectBishop()),
   // 先手の駒台に角がある局面（まだ選んでいない）
   'drop-ready': () => scene(dropReady()),
-  drop: () => scene(gameReducer(dropReady(), { type: 'SELECT_HAND', pieceType: 'bishop' })),
+  drop: () => scene(gameSessionReducer(dropReady(), { type: 'SELECT_HAND', pieceType: 'bishop' })),
   check: () => scene(after('7776', '3334', '8822+', '3122', '3948', 'bishop*95')),
   promotion: () =>
-    scene(gameReducer(selectBishop(), { type: 'SELECT_SQUARE', square: square('22') })),
+    scene(gameSessionReducer(selectBishop(), { type: 'SELECT_SQUARE', square: parseSquare('22') })),
   'forced-promotion': () =>
     scene(
       after(
@@ -162,20 +129,20 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   'resign-confirm': () => scene(opening()),
   // 同じ手順を 3 回繰り返すと、開始局面が 4 回現れる
   repetition: () => scene(after(...ROOK_SHUFFLE, ...ROOK_SHUFFLE, ...ROOK_SHUFFLE)),
-  history: () => ({ game: started(), history: historyRecords() }),
+  history: () => ({ session: started(), history: historyRecords() }),
   // 開始のダイアログに、保存した設定（名前・持ち時間・秒読み）が入っている
-  'start-settings': () => ({ ...scene(createInitialGameState()), settings: TIMED_SETTINGS }),
+  'start-settings': () => ({ ...scene(createGameSession()), settings: TIMED_SETTINGS }),
   // 持ち時間と秒読みのある対局の途中
   timed: () => ({ ...scene(opening()), settings: TIMED_SETTINGS }),
   // 先手（山田）が持ち時間を使い切って終局した
   timeout: () => ({
-    ...scene(gameReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
+    ...scene(gameSessionReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
     settings: TIMED_SETTINGS
   })
 }
 
 /** 戦法の指し手の列の先頭 ply 手を指した局面。手数が範囲外・指せない手があればエラー */
-export function tacticGame(moves: readonly string[], ply: number): GameState {
+export function tacticGame(moves: readonly string[], ply: number): GameSession {
   // 0 手目は初期配置（戦法の動画の開始の局面）
   if (!Number.isInteger(ply) || ply < 0 || ply > moves.length) {
     throw new Error(`手数が範囲外です: ${ply}（0〜${moves.length}）`)

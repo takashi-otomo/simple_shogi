@@ -146,6 +146,8 @@ export function forcedPromotionMessage(notice: ForcedPromotionNotice): { title: 
 
 ### 3.7 `game.ts`（G）
 
+> 2026-12-22 に、対局の集約（`domain/game/game.ts`）・操作の状態（`application/gameSession.ts`）・手番の表示（`presentation/turnIndicator.ts`）に分けた（#120）。振る舞いは下の表のとおり。
+
 ```ts
 export function createInitialGameState(): GameState   // status 'idle'、初期局面、選択なし、kifu []
 export function gameReducer(state: GameState, action: GameAction): GameState

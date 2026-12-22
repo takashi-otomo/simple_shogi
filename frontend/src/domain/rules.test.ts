@@ -239,6 +239,14 @@ describe('applyDrop', () => {
   })
 })
 
+describe('applyDrop: 持っていない駒', () => {
+  it('エラーになり、枚数が負にならない', () => {
+    const position = makePosition({ rows: INITIAL_ROWS })
+    expect(() => applyDrop(position, 'gold', sq('５五'))).toThrow('持っていない駒は打てません')
+    expect(position.hands.sente.gold).toBe(0)
+  })
+})
+
 describe('getLegalMoveTargets', () => {
   it('手番側の駒でないマス（相手の駒・空き）は []', () => {
     const position = makePosition({ rows: INITIAL_ROWS })

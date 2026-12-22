@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
-import { createInitialGameState, gameReducer } from './game'
+import {
+  createGameSession,
+  gameSessionReducer,
+  type GameSession,
+  type GameSessionAction
+} from '../application/gameSession'
+import { playingSession, resultOf } from '../test/sessions'
 import { getPseudoMoveTargets } from './movement'
 import { mustPromote } from './promotion'
 import {
@@ -11,15 +17,7 @@ import {
   isCheckmate,
   isInCheck
 } from './rules'
-import type {
-  GameState,
-  HandPieceType,
-  PieceType,
-  Player,
-  Position,
-  Square,
-  GameAction
-} from './types'
+import type { HandPieceType, PieceType, Player, Position, Square } from './types'
 
 /*
  * 局面はすべて「指す側が下」の向き（先手視点の符号）で書き、後手のテストでは
@@ -79,26 +77,24 @@ const KINGS: Placement[] = [
   ['51', false, 'king']
 ]
 
-function playing(position: Position): GameState {
-  return { ...createInitialGameState(), status: 'playing', position }
-}
+const playing = playingSession
 
-const run = (state: GameState, ...actions: GameAction[]): GameState =>
-  actions.reduce(gameReducer, state)
+const run = (state: GameSession, ...actions: GameSessionAction[]): GameSession =>
+  actions.reduce(gameSessionReducer, state)
 
-const press = (square: Square): GameAction => ({ type: 'SELECT_SQUARE', square })
-const pick = (pieceType: HandPieceType): GameAction => ({ type: 'SELECT_HAND', pieceType })
+const press = (square: Square): GameSessionAction => ({ type: 'SELECT_SQUARE', square })
+const pick = (pieceType: HandPieceType): GameSessionAction => ({ type: 'SELECT_HAND', pieceType })
 
-const tryMove = (state: GameState, from: Square, to: Square): GameState =>
+const tryMove = (state: GameSession, from: Square, to: Square): GameSession =>
   run(state, press(from), press(to))
 
-const tryDrop = (state: GameState, type: HandPieceType, to: Square): GameState =>
+const tryDrop = (state: GameSession, type: HandPieceType, to: Square): GameSession =>
   run(state, pick(type), press(to))
 
 /** 局面も棋譜も進んでいないこと */
-function expectNotPlayed(after: GameState, before: GameState) {
-  expect(after.position).toEqual(before.position)
-  expect(after.kifu).toEqual(before.kifu)
+function expectNotPlayed(after: GameSession, before: GameSession) {
+  expect(after.game.position).toEqual(before.game.position)
+  expect(after.game.kifu).toEqual(before.game.kifu)
   expect(after.pendingPromotion).toBeNull()
 }
 
@@ -194,9 +190,9 @@ describe.each(PLAYERS)('反則: 打ち歩詰め（%s）', (player) => {
     expect(dropCodes(position, 'pawn')).toContain(mateCode)
 
     const state = tryDrop(playing(position), 'pawn', mateSquare)
-    expect(state.kifu).toHaveLength(1)
-    expect(state.inCheck).toBe(true)
-    expect(state.status).toBe('playing')
+    expect(state.game.kifu).toHaveLength(1)
+    expect(state.game.inCheck).toBe(true)
+    expect(state.game.status).toBe('playing')
   })
 
   it('歩を取れる駒がピンされていて取れないなら打ち歩詰め', () => {
@@ -213,9 +209,9 @@ describe.each(PLAYERS)('反則: 打ち歩詰め（%s）', (player) => {
     '歩以外の駒（%s）を打って詰ますのは反則ではない',
     (type) => {
       const state = tryDrop(playing(corner()), type, mateSquare)
-      expect(state.status).toBe('finished')
-      expect(state.endReason).toBe('checkmate')
-      expect(state.winner).toBe(player)
+      expect(state.game.status).toBe('finished')
+      expect(resultOf(state).endReason).toBe('checkmate')
+      expect(resultOf(state).winner).toBe(player)
     }
   )
 
@@ -231,10 +227,10 @@ describe.each(PLAYERS)('反則: 打ち歩詰め（%s）', (player) => {
       type: 'CHOOSE_PROMOTION',
       promote: false
     })
-    expect(state.kifu).toHaveLength(1)
-    expect(state.status).toBe('finished')
-    expect(state.endReason).toBe('checkmate')
-    expect(state.winner).toBe(player)
+    expect(state.game.kifu).toHaveLength(1)
+    expect(state.game.status).toBe('finished')
+    expect(resultOf(state).endReason).toBe('checkmate')
+    expect(resultOf(state).winner).toBe(player)
   })
 })
 
@@ -277,12 +273,12 @@ describe.each(PLAYERS)('反則: 行き所のない駒（%s）', (player) => {
 
     const state = tryMove(playing(position), at(player, from), at(player, to))
     expect(state.pendingPromotion).toBeNull()
-    expect(state.position.board[at(player, to).row][at(player, to).col]).toEqual({
+    expect(state.game.position.board[at(player, to).row][at(player, to).col]).toEqual({
       type,
       owner: player,
       promoted: true
     })
-    expect(state.kifu[0].forcedPromotion).toBe(true)
+    expect(state.game.kifu[0].forcedPromotion).toBe(true)
     expect(state.notice).toMatchObject({
       kind: 'forcedPromotion',
       owner: player,
@@ -303,7 +299,7 @@ describe.each(PLAYERS)('反則: 行き所のない駒（%s）', (player) => {
     const state = tryMove(playing(position), at(player, from), at(player, to))
     expect(state.pendingPromotion).toEqual({ from: at(player, from), to: at(player, to) })
     expect(state.notice).toBeNull()
-    expect(state.kifu).toEqual([])
+    expect(state.game.kifu).toEqual([])
   })
 })
 
@@ -526,9 +522,9 @@ describe.each(PLAYERS)('反則: 駒の動き（%s）', (player) => {
 })
 
 describe('反則: 二手指し・相手の駒を動かす', () => {
-  const started = (): GameState => run(createInitialGameState(), { type: 'START' })
+  const started = (): GameSession => run(createGameSession(), { type: 'START' })
 
-  it.each<[Player, () => GameState, string, string]>([
+  it.each<[Player, () => GameSession, string, string]>([
     ['sente', started, '33', '34'],
     ['gote', () => tryMove(started(), sq('77'), sq('76')), '27', '26']
   ])('%s の番では相手の駒を選べず、動かせない', (_player, make, from, to) => {
@@ -549,8 +545,8 @@ describe('反則: 二手指し・相手の駒を動かす', () => {
     ]
     moves.forEach(([from, to, again], i) => {
       state = tryMove(state, sq(from), sq(to))
-      expect(state.kifu).toHaveLength(i + 1)
-      expect(state.position.turn).toBe(i % 2 === 0 ? 'gote' : 'sente')
+      expect(state.game.kifu).toHaveLength(i + 1)
+      expect(state.game.position.turn).toBe(i % 2 === 0 ? 'gote' : 'sente')
       expectNotPlayed(tryMove(state, sq(to), sq(again)), state)
     })
   })
@@ -568,7 +564,7 @@ describe('反則: 二手指し・相手の駒を動かす', () => {
 
     it('打った後は手番が交代し、続けて打てない', () => {
       const state = tryDrop(playing(build(player, KINGS, { gold: 2 })), 'gold', at(player, '55'))
-      expect(state.position.turn).toBe(other(player))
+      expect(state.game.position.turn).toBe(other(player))
       expectNotPlayed(tryDrop(state, 'gold', at(player, '45')), state)
     })
   })

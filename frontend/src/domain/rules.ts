@@ -62,13 +62,14 @@ export function applyBoardMove(
   }
 }
 
-/** 持ち駒を打った結果の局面 */
+/** 持ち駒を打った結果の局面。持っていない駒ならエラー */
 export function applyDrop(
   position: Position,
   pieceType: HandPieceType,
   to: Square
 ): { position: Position; move: DropMove } {
   const player = position.turn
+  if (position.hands[player][pieceType] < 1) throw new Error('持っていない駒は打てません')
   const board = cloneBoard(position.board)
   board[to.row][to.col] = { type: pieceType, owner: player, promoted: false }
   const hand = position.hands[player]

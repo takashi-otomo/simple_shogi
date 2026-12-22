@@ -65,7 +65,7 @@ flowchart TB
 ```mermaid
 flowchart LR
   guide["GUIDE"] -->|"shot.scenario"| url["URL: /?scenario=名前"]
-  url --> state["SCENARIOS が作る GameState と対局履歴"]
+  url --> state["SCENARIOS が作る GameSession と対局履歴"]
   state --> screen["アプリの画面"]
   guide -->|"shot.actions"| screen
   guide -->|"shot.highlights の target"| box["要素の座標"]
@@ -203,7 +203,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 | --- | --- |
 | 内容定義を TypeScript にする | アプリ、撮影スクリプト、Markdown 生成が同じものを import できる。シナリオ名や対象の指定を型で検査でき、`button(name)` や `marks(...)` のような補助関数も使える |
 | 局面を `?scenario=` で再現する | 撮影のたびに多数の手を画面操作で指さずに、目的の局面を直接開ける。E2E テストでも同じ入口を使う |
-| 局面は指し手を `gameReducer` に通して作る | `GameState` を手で組み立てないので、実際に到達できる局面になる。指せない手があれば例外になる |
+| 局面は指し手を順に指して作る | 対局（`Game`）を手で組み立てないので、実際に到達できる局面になる。指せない手があれば例外になる |
 | 通常の本番ビルドではシナリオを無効にする | 撮影とテスト用の入口を利用者に公開しないため。有効になるのは開発時か `VITE_GUIDE_SCENARIOS=true` のビルドだけ（なお `main.tsx` は `SCENARIOS` を静的に import しており、コードがバンドルから除かれることを保証する作りではない） |
 | 画像を CI で撮る | 文字の描画はフォントなどの環境に左右され、手元（Docker）と CI で差が出る。既存の画像の撮り直しは CI に任せ、撮影環境をそろえる |
 | 描画の揺れ程度の違いは無視する | 意味のない画像の差分コミットを防ぐため |

@@ -1,9 +1,10 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { App } from './App'
-import { createInitialGameState, gameReducer } from './domain/game'
-import type { GameRecord, GameState } from './domain/types'
+import { createGameSession, gameSessionReducer, type GameSession } from './application/gameSession'
+import type { GameRecord } from './domain/types'
 import { makePosition, sq } from './test/fixtures'
+import { playingSession } from './test/sessions'
 
 const HISTORY_KEY = 'shogi_game_history_v2'
 
@@ -67,7 +68,7 @@ function expectInitialPosition() {
 }
 
 /** ▲４八飛 △６二飛 ▲２八飛 △８二飛 を繰り返し、開始局面が 4 回目になる 1 手前まで指した状態 */
-function beforeRepetition(): GameState {
+function beforeRepetition(): GameSession {
   const cycle = [
     ['28', '48'],
     ['82', '62'],
@@ -77,11 +78,11 @@ function beforeRepetition(): GameState {
   const moves = [...cycle, ...cycle, ...cycle].slice(0, -1)
   return moves.reduce(
     (state, [from, to]) =>
-      gameReducer(gameReducer(state, { type: 'SELECT_SQUARE', square: sq(from) }), {
+      gameSessionReducer(gameSessionReducer(state, { type: 'SELECT_SQUARE', square: sq(from) }), {
         type: 'SELECT_SQUARE',
         square: sq(to)
       }),
-    gameReducer(createInitialGameState(), { type: 'START' })
+    gameSessionReducer(createGameSession(), { type: 'START' })
   )
 }
 
@@ -319,11 +320,8 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   })
 
   describe('途中の局面から', () => {
-    const playingFrom = (opts: Parameters<typeof makePosition>[0]): GameState => ({
-      ...createInitialGameState(),
-      status: 'playing',
-      position: makePosition(opts)
-    })
+    const playingFrom = (opts: Parameters<typeof makePosition>[0]): GameSession =>
+      playingSession(makePosition(opts))
 
     afterEach(() => {
       vi.useRealTimers()
@@ -335,7 +333,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
       render(
         <App
-          initialGame={playingFrom({
+          initialSession={playingFrom({
             rows: [
               '・ ・ ・ ・ ・ ・ v王 ・ ・',
               '^歩 ・ ・ ・ ・ ・ ・ ・ ・',
@@ -373,7 +371,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const user = userEvent.setup()
       render(
         <App
-          initialGame={playingFrom({
+          initialSession={playingFrom({
             rows: [
               '・ ・ ・ ・ v王 ・ ・ ・ ・',
               '・ ・ ・ ・ ・ ・ ・ ・ ・',
@@ -410,7 +408,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   describe('千日手', () => {
     it('同じ局面が4回現れると引き分けのダイアログが出て、対局履歴に1件保存される', async () => {
       const user = userEvent.setup()
-      render(<App initialGame={beforeRepetition()} />, { reactStrictMode: true })
+      render(<App initialSession={beforeRepetition()} />, { reactStrictMode: true })
       expect(queryDialog()).not.toBeInTheDocument()
 
       await play(user, '６二 後手の飛', '８二')
