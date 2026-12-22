@@ -1,4 +1,4 @@
-import type { PlayerClockLimit, TimeControl } from './types'
+import type { PlayerClockLimit, TimeControl } from '../types'
 
 /** 持ち時間も秒読みも 0 なら、時間制限なし（使った時間を記録するだけ） */
 export function isUnlimited(tc: TimeControl): boolean {

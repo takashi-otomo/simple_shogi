@@ -343,3 +343,32 @@ describe('保存できない環境', () => {
     expect(error).toHaveBeenCalledOnce()
   })
 })
+
+describe('replaceAll', () => {
+  it('保存した履歴をすべて置き換える', () => {
+    const storage = memoryStorage()
+    saveRecord(record('old'), storage)
+    expect(ids(repository(storage).replaceAll([record('a'), record('b')]))).toEqual(['a', 'b'])
+    expect(ids(loadHistory(storage))).toEqual(['a', 'b'])
+  })
+
+  it('上限を超えた古い記録は捨てる', () => {
+    const storage = memoryStorage()
+    const many = Array.from({ length: 101 }, (_, i) => record(`r${i}`))
+    expect(repository(storage).replaceAll(many)).toHaveLength(100)
+  })
+})
+
+describe('決まりに合わない保存済みの記録', () => {
+  it('手数と指し手の列の長さが違っても、終了が開始より前でも、読み込みで捨てない', () => {
+    const storage = memoryStorage()
+    const odd = [
+      record('a', { totalMoves: 80, moves: ['7776'] }),
+      record('b', { endedAt: '2026-12-10T11:00:00.000Z' }),
+      record('c', { elapsedSeconds: -1, senteSeconds: 1.5 })
+    ]
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(odd))
+    expect(loadHistory(storage)).toEqual(odd)
+    expect(ids(saveRecord(record('new'), storage))).toEqual(['new', 'a', 'b', 'c'])
+  })
+})

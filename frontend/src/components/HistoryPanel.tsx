@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../domain/format'
 import { calculateStats, paginate, resultLabel } from '../domain/history'
+import { isReplayable } from '../domain/record/gameRecord'
 import type { GameRecord } from '../domain/types'
 import { Button } from './Button'
 import './HistoryPanel.css'
@@ -118,7 +119,7 @@ export function HistoryPanel({
                 </div>
               </div>
               <div className="history-panel__actions">
-                {onReplay && record.moves && (
+                {onReplay && isReplayable(record) && (
                   <button
                     type="button"
                     className="history-panel__replay"

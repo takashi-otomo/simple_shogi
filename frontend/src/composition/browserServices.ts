@@ -1,0 +1,19 @@
+import type { AppServices } from '../application/appServices'
+import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
+import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
+import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
+import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
+import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
+
+/** ブラウザで動かすときの実装を選ぶ */
+export function createBrowserServices(): AppServices {
+  return {
+    records: createLocalStorageGameRecordRepository(),
+    settings: createLocalStorageGameSettingsRepository(),
+    soundPlayer: createWebAudioSoundPlayer(),
+    soundSetting: createLocalStorageSoundSettingRepository(),
+    clock: { now: () => new Date() },
+    clipboard: createClipboardWriter(),
+    fileSaver: createBrowserFileSaver()
+  }
+}
