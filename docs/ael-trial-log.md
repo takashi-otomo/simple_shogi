@@ -32,7 +32,7 @@
 
 | # | PR | 日付 | 指摘（ルールと回数） | 役に立ったか | 承認の回数 | メモ |
 |---|---|---|---|---|---|---|
-| 1 | [#152](https://github.com/takashi-otomo/simple_shogi/pull/152) | 2026-12-22 | `bind/unowned-file` 3 件（新しいフォルダ `domain/tsume/` の 3 ファイル） | 手間 | 0（承認待ち） | 新しい区分を足しただけで止まった。仕様に区分を足す承認が要る。import の向きは、先に ESLint へ足してあった |
+| 1 | [#152](https://github.com/takashi-otomo/simple_shogi/pull/152) | 2026-12-22 | `bind/unowned-file` 3 件（新しいフォルダ `domain/tsume/` の 3 ファイル） | 手間 | 1 | 新しい区分を足しただけで止まった。利用者の承認を得て、仕様に区分を足した。import の向きは、先に ESLint へ足してあった |
 
 「役に立ったか」は次の 3 つで書く。
 
