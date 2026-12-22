@@ -46,7 +46,13 @@
   font-size: 13px;
 }
 
+.tsume__groups {
+  display: grid;
+  gap: 12px;
+}
+
 .tsume__problems {
+  margin-top: 8px;
   display: flex;
   gap: 8px;
   list-style: none;

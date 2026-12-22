@@ -27,12 +27,12 @@ test('第 1 問を間違えてやり直し、正解して次の問題へ進む',
 
   await page.getByRole('button', { name: '次の問題' }).click()
   await expect(page.getByRole('heading', { name: '1手詰 第2問' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '第1問 正解済み' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '1手詰 第1問 正解済み' })).toBeVisible()
 })
 
 test('成るかどうかを選んで正解する', async ({ page }) => {
   await openTsume(page)
-  await page.getByRole('button', { name: '第4問' }).click()
+  await page.getByRole('button', { name: '1手詰 第4問' }).click()
   await press(page, '３三')
   await press(page, '２二')
   await page
@@ -40,6 +40,17 @@ test('成るかどうかを選んで正解する', async ({ page }) => {
     .getByRole('button', { name: '成る', exact: true })
     .click()
   await expect(page.getByRole('status')).toContainText('正解！')
+})
+
+test('3 手詰で、相手が応じたあとに続けて指して正解する', async ({ page }) => {
+  await openTsume(page)
+  await page.getByRole('button', { name: '3手詰 第1問' }).click()
+  await press(page, '２二')
+  await press(page, '２一')
+  await expect(cell(page, '２一')).toHaveAccessibleName('２一 後手の玉')
+  await page.getByRole('button', { name: '銀 1枚' }).click()
+  await press(page, '１二')
+  await expect(page.getByRole('status')).toHaveText('正解！ 相手の玉が詰みました。')
 })
 
 test('対局中に切り替えると打ち切り、対局に戻ると対局前になる', async ({ page }) => {
@@ -69,7 +80,7 @@ for (const { width, height, fits } of [
     // 広い画面では、対局と同じ場所・同じ大きさの盤を使う
     if (fits) expect(await board.boundingBox()).toEqual(before)
 
-    const number = page.getByRole('button', { name: '第5問' })
+    const number = page.getByRole('button', { name: '3手詰 第5問' })
     const top = await number.evaluate((el) => el.getBoundingClientRect().top + scrollY)
     await page.getByRole('button', { name: '金 1枚' }).click()
     await press(page, '２二')

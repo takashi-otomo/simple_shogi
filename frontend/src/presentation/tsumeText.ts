@@ -1,3 +1,4 @@
+import type { KifuEntry } from '../domain/shogi/types'
 import type { TsumeLevel, TsumeProblem, TsumeStatus } from '../domain/tsume/types'
 
 /** 「1手詰 第1問」のような見出し。index は 0 から */
@@ -23,11 +24,24 @@ export function tsumeLevelText(level: TsumeLevel): { stars: string; name: string
 }
 
 /** 盤の上の状態の行（対局の手番の表示と同じ TurnIndicator に渡す） */
-export const TSUME_STATUS: Record<
-  TsumeStatus,
-  { state: 'turn' | 'finished' | 'check'; label: string; detail: null }
-> = {
-  solving: { state: 'turn', label: '駒を選んで、行き先を押してください', detail: null },
-  correct: { state: 'finished', label: '正解！ 相手の玉が詰みました。', detail: null },
-  incorrect: { state: 'check', label: 'まだ相手の玉は詰んでいません。', detail: null }
+export function tsumeStatusText(
+  { solution }: TsumeProblem,
+  status: TsumeStatus,
+  kifu: readonly KifuEntry[]
+): { state: 'turn' | 'finished' | 'check'; label: string; detail: null } {
+  if (status === 'correct') {
+    return { state: 'finished', label: '正解！ 相手の玉が詰みました。', detail: null }
+  }
+  if (status === 'incorrect') {
+    const label =
+      solution.length === 1
+        ? 'まだ相手の玉は詰んでいません。'
+        : `その手では、${solution.length}手で詰みません。`
+    return { state: 'check', label, detail: null }
+  }
+  const reply = kifu.at(-1)
+  const label = reply
+    ? `相手は${reply.notation}。続けて指してください`
+    : '駒を選んで、行き先を押してください'
+  return { state: 'turn', label, detail: null }
 }
