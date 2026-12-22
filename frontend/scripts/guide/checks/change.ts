@@ -1,5 +1,5 @@
 /** 層 4: 変化。前回の画像と内容定義の変化が食い違っていないか */
-import { GUIDE_VIEWPORT } from '../../../src/guide/types'
+import { GUIDE_VIEWPORT } from '../../../src/guide/config'
 import type { Check } from './types'
 
 /** 内容定義が同じなのに、変わった画素がこの割合を超えたら食い違い（画面全体の 2%） */

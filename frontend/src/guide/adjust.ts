@@ -1,9 +1,5 @@
-import {
-  GUIDE_BADGE_POSITIONS,
-  GUIDE_PAD_MAX,
-  GUIDE_PAD_MIN,
-  type GuideAnnotationAdjust
-} from './types'
+import { GUIDE_BADGE_POSITIONS, type GuideAnnotationAdjust } from './types'
+import { GUIDE_PAD_MAX, GUIDE_PAD_MIN } from './config'
 
 /** 注釈の手動調整（adjust）の値の誤りを、直し方が分かる文で返す（誤りがなければ空） */
 export function adjustProblems(adjust: GuideAnnotationAdjust): string[] {

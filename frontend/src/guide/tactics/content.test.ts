@@ -3,7 +3,7 @@ import { adjustProblems } from '../adjust'
 import { GUIDE } from '../content'
 import { allGuideShots } from '../shots'
 import { readScenario } from '../scenarioFromUrl'
-import { tacticSceneShot } from '../types'
+import { tacticSceneShot } from '../steps'
 import { GUIDE_TACTICS } from './content'
 import { TACTIC_MOVES } from './sequences'
 

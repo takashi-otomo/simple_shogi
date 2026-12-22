@@ -4,16 +4,11 @@ import { GUIDE } from './content'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { GUIDE_TACTICS } from './tactics/content'
 import { tacticVideoFor } from './tactics/video'
-import { circledNumber, formatTimestamp, VIDEO_TIMELINE } from './markdown'
-import {
-  GUIDE_IMAGE_URL_BASE,
-  GUIDE_VIDEO_URL_BASE,
-  type GuideShot,
-  type GuideTactic,
-  type GuideHighlight,
-  voiceCredit,
-  type GuideVideo
-} from './types'
+import { circledNumber, formatTimestamp } from './format'
+import { VIDEO_TIMELINE } from './timeline'
+import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
+import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
+import { voiceCredit } from './steps'
 import './GuideDialog.css'
 
 export interface GuideDialogProps {

@@ -120,11 +120,15 @@ flowchart TB
 
 | ファイル | 役割 | 実行環境 |
 | --- | --- | --- |
-| `src/guide/types.ts` | 内容定義の型、撮影の画面サイズ、画像の URL | ブラウザ / Node |
+| `src/guide/types.ts` | 内容定義の型 | ブラウザ / Node |
+| `src/guide/config.ts` | 撮影の設定値（画面と動画の大きさ、画像と動画の URL、カメラ・テロップ・字幕） | ブラウザ / Node |
+| `src/guide/steps.ts` | 効果音・待ち時間・戦法の場面の撮影・声のクレジットを決める関数 | ブラウザ / Node |
+| `src/guide/format.ts` | 丸数字、チャプターの時刻の書式 | ブラウザ / Node |
+| `src/guide/timeline.ts` | 録画したときのチャプターの時刻 | ブラウザ / Node |
 | `src/guide/content.ts` | ガイドの内容（`GUIDE`） | ブラウザ / Node |
 | `src/guide/scenarios.ts` | 撮影用の局面と対局履歴（`SCENARIOS`） | ブラウザ（テストでは Node 上の jsdom） |
 | `src/guide/scenarioFromUrl.ts` | `?scenario=` の読み取り | ブラウザ |
-| `src/guide/markdown.ts` | Markdown への変換、丸数字 | ブラウザ / Node |
+| `src/guide/markdown.ts` | Markdown への変換 | ブラウザ / Node |
 | `src/guide/GuideDialog.tsx`、`GuideDialog.css` | アプリ内の「遊び方」 | ブラウザ |
 | `src/main.tsx` | シナリオの状態を `App` に注入 | ブラウザ |
 | `vite.config.ts` | 開発サーバーの `allowedHosts`、Vitest の設定 | Node |

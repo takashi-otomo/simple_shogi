@@ -2,14 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { adjustProblems } from './adjust'
 import { GUIDE } from './content'
 import { SCENARIOS } from './scenarios'
-import {
-  GUIDE_CAMERA_MAX_ZOOM,
-  GUIDE_TELOP_MAX_CHARS,
-  GUIDE_TELOP_MAX_PER_VIDEO,
-  stepPauseSeconds,
-  type GuideVideoStep,
-  type GuideVideoTimeline
-} from './types'
+import { GUIDE_CAMERA_MAX_ZOOM, GUIDE_TELOP_MAX_CHARS, GUIDE_TELOP_MAX_PER_VIDEO } from './config'
+import { stepPauseSeconds } from './steps'
+import type { GuideVideoStep, GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
 const timeline = timelineJson as Record<string, GuideVideoTimeline>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
-import { formatTimestamp, renderGuideMarkdown, renderTacticMarkdown } from './markdown'
+import { formatTimestamp } from './format'
+import { renderGuideMarkdown, renderTacticMarkdown } from './markdown'
 import { tacticVideoFor } from './tactics/video'
 import { GUIDE_TACTICS } from './tactics/content'
 import type { Guide, GuideVideoTimeline } from './types'
@@ -121,18 +122,6 @@ describe('音声のクレジット', () => {
     expect(
       renderGuideMarkdown(GUIDE, 'images', 'videos').endsWith('\n\n音声: VOICEVOX:冥鳴ひまり\n')
     ).toBe(true)
-  })
-})
-
-describe('formatTimestamp', () => {
-  it.each([
-    [0, '0:00'],
-    [0.802, '0:00'],
-    [3.085, '0:03'],
-    [59.99, '0:59'],
-    [65, '1:05']
-  ])('%s 秒 → %s（秒は切り捨て）', (seconds, expected) => {
-    expect(formatTimestamp(seconds)).toBe(expected)
   })
 })
 

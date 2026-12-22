@@ -3,7 +3,7 @@
 `frontend/src` の置き場所と依存の向きの決まりです。ほかの文書と食い違うときは、この文書が優先します。
 決めた経緯と作業の一覧は、親 Issue [#113](https://github.com/takashi-otomo/simple_shogi/issues/113) にあります。
 
-いまのコードには、この決まりから外れている所があります。[既知の逸脱](#既知の逸脱) に一覧があります。新しいコードは、はじめからこの決まりに従って置きます。
+この決まりから外れている所は、[既知の逸脱](#既知の逸脱) に書きます。新しいコードは、はじめからこの決まりに従って置きます。
 
 ## 層
 
@@ -102,8 +102,6 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 
 ## 既知の逸脱
 
-直した Issue から、この表の行を消します。
+いまはありません。見つけたら、Issue を作ってここに書きます（Issue 番号・逸脱の内容）。直したら行を消します。
 
-| Issue | 逸脱 |
-|---|---|
-| [#132](https://github.com/takashi-otomo/simple_shogi/issues/132) | ガイドの型・設定値・Markdown の生成が混ざっている |
+2026-12-22 の点検で見つけた 19 件（[#114](https://github.com/takashi-otomo/simple_shogi/issues/114)〜[#132](https://github.com/takashi-otomo/simple_shogi/issues/132)）は、すべて直しました。

@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { promisify } from 'node:util'
-import { GUIDE_TELOP_FADE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/types'
+import { GUIDE_TELOP_FADE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/config'
 import { buildCameraFilter, type TimelineCamera } from './camera'
 import type { SfxKind } from './sfx'
 import type { TimelineStep } from './video-manifest'

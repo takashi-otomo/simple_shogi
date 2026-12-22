@@ -1,5 +1,6 @@
 /** 読み上げの待ち時間と、読み上げが重ならないことの検査（純粋関数） */
-import { NARRATION_GAP_SECONDS, type GuideVideo } from '../../src/guide/types'
+import { NARRATION_GAP_SECONDS } from '../../src/guide/config'
+import type { GuideVideo } from '../../src/guide/types'
 import type { Manifest } from './video-manifest'
 import { stepLabel } from './vtt'
 

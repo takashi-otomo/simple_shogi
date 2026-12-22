@@ -2,12 +2,7 @@
  * カメラワーク（フェーズ 6）: 録画のあとに、映像を切り抜いて拡大する（FFmpeg の zoompan）。
  * 位置と倍率の計算はここだけで行い、FFmpeg の式と、検査に使う計算を同じ値から作る
  */
-import {
-  GUIDE_CAMERA_FILL,
-  GUIDE_CAMERA_MAX_ZOOM,
-  GUIDE_CAMERA_MOVE_SECONDS,
-  GUIDE_VIDEO_SIZE
-} from '../../src/guide/types'
+import { GUIDE_CAMERA_FILL, GUIDE_CAMERA_MAX_ZOOM, GUIDE_CAMERA_MOVE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/config'
 
 /** 動画の座標（1280×800）での矩形 */
 export interface CameraRect {
