@@ -9,7 +9,8 @@ import {
 } from './scenarios'
 import { TACTIC_MOVES } from './tactics/sequences'
 
-const game = (name: keyof typeof SCENARIOS) => SCENARIOS[name]().game
+const session = (name: keyof typeof SCENARIOS) => SCENARIOS[name]().session
+const game = (name: keyof typeof SCENARIOS) => session(name).game
 const notations = (name: keyof typeof SCENARIOS) => game(name).kifu.map((k) => k.notation)
 
 describe('SCENARIOS', () => {
@@ -19,28 +20,28 @@ describe('SCENARIOS', () => {
 
   it.each(['playing', 'resign-confirm'] as const)('%s: ▲７六歩 △３四歩 の後の先手番', (name) => {
     expect(notations(name)).toEqual(['▲７六歩', '△３四歩'])
-    expect(game(name)).toMatchObject({ status: 'playing', selection: null })
+    expect(session(name)).toMatchObject({ game: { status: 'playing' }, selection: null })
     expect(game(name).position.turn).toBe('sente')
   })
 
   it('select-piece: ８八の角を選択し、２二の角を取れる', () => {
-    const state = game('select-piece')
+    const state = session('select-piece')
     expect(state.selection).toEqual({ kind: 'square', square: { row: 7, col: 1 } })
     expect(state.legalTargets).toContainEqual({ row: 1, col: 7 })
   })
 
   it('drop-ready: 先手の駒台に角があり、まだ何も選んでいない', () => {
-    const state = game('drop-ready')
-    expect(state.position.turn).toBe('sente')
-    expect(state.position.hands.sente.bishop).toBe(1)
+    const state = session('drop-ready')
+    expect(state.game.position.turn).toBe('sente')
+    expect(state.game.position.hands.sente.bishop).toBe(1)
     expect(state.selection).toBeNull()
     expect(state.legalTargets).toEqual([])
   })
 
   it('drop: 先手が持ち駒の角を選択している', () => {
-    const state = game('drop')
-    expect(state.position.turn).toBe('sente')
-    expect(state.position.hands.sente.bishop).toBe(1)
+    const state = session('drop')
+    expect(state.game.position.turn).toBe('sente')
+    expect(state.game.position.hands.sente.bishop).toBe(1)
     expect(state.selection).toEqual({ kind: 'hand', pieceType: 'bishop' })
     expect(state.legalTargets).toContainEqual({ row: 4, col: 4 })
   })
@@ -53,16 +54,16 @@ describe('SCENARIOS', () => {
   })
 
   it('promotion: ２二への移動で成りの確認を待っている', () => {
-    expect(game('promotion').pendingPromotion).toEqual({
+    expect(session('promotion').pendingPromotion).toEqual({
       from: { row: 7, col: 1 },
       to: { row: 1, col: 7 }
     })
   })
 
   it('forced-promotion: 歩が一段目で自動で成り、通知が出ている', () => {
-    const state = game('forced-promotion')
+    const state = session('forced-promotion')
     expect(state.notice).toMatchObject({ kind: 'forcedPromotion', pieceType: 'pawn' })
-    expect(pieceAt(state.position.board, { row: 0, col: 7 })).toEqual({
+    expect(pieceAt(state.game.position.board, { row: 0, col: 7 })).toEqual({
       type: 'pawn',
       owner: 'sente',
       promoted: true
@@ -72,8 +73,7 @@ describe('SCENARIOS', () => {
   it('checkmate: 先手が詰ませて終局している', () => {
     expect(game('checkmate')).toMatchObject({
       status: 'finished',
-      winner: 'sente',
-      endReason: 'checkmate',
+      result: { winner: 'sente', endReason: 'checkmate' },
       inCheck: true
     })
     expect(notations('checkmate').at(-1)).toBe('▲５三銀打')
@@ -83,14 +83,13 @@ describe('SCENARIOS', () => {
     expect(game('repetition').kifu).toHaveLength(12)
     expect(game('repetition')).toMatchObject({
       status: 'finished',
-      winner: null,
-      endReason: 'repetition'
+      result: { winner: null, endReason: 'repetition' }
     })
   })
 
   it('history: 引き分けと連続王手の千日手を含む 12 件の固定の記録', () => {
-    const { game: state, history } = SCENARIOS.history()
-    expect(state.status).toBe('playing')
+    const { session: state, history } = SCENARIOS.history()
+    expect(state.game.status).toBe('playing')
     expect(history).toHaveLength(12)
     expect(new Set(history.map((r) => r.id)).size).toBe(12)
     expect(history.filter((r) => r.endReason === 'repetition')).toMatchObject([{ winner: null }])
@@ -108,9 +107,10 @@ describe('SCENARIOS', () => {
 
 describe('戦法の局面（tactic:<id>:<ply>）', () => {
   it('棒銀の 7 手目まで指した局面で、２七に先手の銀がいる', () => {
-    const { game, history } = buildScenario('tactic:bougin:7')
+    const { session, history } = buildScenario('tactic:bougin:7')
+    const { game } = session
     expect(game.kifu).toHaveLength(7)
-    expect(game).toMatchObject({ status: 'playing', selection: null })
+    expect(session).toMatchObject({ game: { status: 'playing' }, selection: null })
     expect(pieceAt(game.position.board, { row: 6, col: 7 })).toMatchObject({
       type: 'silver',
       owner: 'sente'
@@ -119,7 +119,7 @@ describe('戦法の局面（tactic:<id>:<ply>）', () => {
   })
 
   it('手数が少なければ、そこまでの局面になる（後手番もある）', () => {
-    const { game } = buildScenario('tactic:bougin:3')
+    const { game } = buildScenario('tactic:bougin:3').session
     expect(game.kifu.map((k) => k.notation)).toEqual(['▲２六歩', '△８四歩', '▲２五歩'])
     expect(game.position.turn).toBe('gote')
   })
@@ -152,13 +152,13 @@ describe('戦法の局面（tactic:<id>:<ply>）', () => {
 
 describe('設定を持つシナリオ', () => {
   it('start-settings は対局前で、名前・持ち時間・秒読みのある設定を持つ', () => {
-    const { game, settings } = SCENARIOS['start-settings']()
-    expect(game.status).toBe('idle')
+    const { session, settings } = SCENARIOS['start-settings']()
+    expect(session.game.status).toBe('idle')
     expect(settings).toEqual(TIMED_SETTINGS)
   })
 
   it('timed は対局中で、同じ設定を持つ。ほかのシナリオは設定を持たない', () => {
-    expect(SCENARIOS.timed().game.status).toBe('playing')
+    expect(SCENARIOS.timed().session.game.status).toBe('playing')
     expect(SCENARIOS.timed().settings?.timeControl).toEqual({
       mainSeconds: 600,
       byoyomiSeconds: 30

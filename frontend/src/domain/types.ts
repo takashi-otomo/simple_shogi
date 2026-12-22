@@ -87,59 +87,6 @@ export type GameStatus = 'idle' | 'playing' | 'finished'
  */
 export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck' | 'timeout'
 
-export type Selection =
-  { kind: 'square'; square: Square } | { kind: 'hand'; pieceType: HandPieceType } | null
-
-export interface PendingPromotion {
-  from: Square
-  to: Square
-}
-
-/** 強制成りの通知 */
-export interface ForcedPromotionNotice {
-  kind: 'forcedPromotion'
-  owner: Player
-  pieceType: 'pawn' | 'lance' | 'knight'
-  notation: string
-}
-
-export type Notice = ForcedPromotionNotice
-
-export interface GameState {
-  status: GameStatus
-  position: Position
-  selection: Selection
-  /** 選択中の駒（または持ち駒）で動ける／打てるマス */
-  legalTargets: Square[]
-  /** 手番側が王手されているか */
-  inCheck: boolean
-  pendingPromotion: PendingPromotion | null
-  kifu: KifuEntry[]
-  /**
-   * 千日手の判定用。開始局面と、各手を指した後の局面のキー（positionKey）。
-   * 常に kifu.length + 1 件
-   */
-  positionHistory: string[]
-  /** 勝者。引き分け（千日手）と対局中は null */
-  winner: Player | null
-  endReason: EndReason | null
-  notice: Notice | null
-}
-
-export type GameAction =
-  | { type: 'START' }
-  | { type: 'SELECT_SQUARE'; square: Square }
-  | { type: 'SELECT_HAND'; pieceType: HandPieceType }
-  | { type: 'CLEAR_SELECTION' }
-  | { type: 'CHOOSE_PROMOTION'; promote: boolean }
-  | { type: 'RESIGN' }
-  | { type: 'RESET' }
-  /** 待った: 直前の 1 手を取り消す（対局中で 1 手以上指しているときだけ有効） */
-  | { type: 'UNDO' }
-  /** 時間切れ: loser の負けで終局する（対局中だけ有効） */
-  | { type: 'TIMEOUT'; loser: Player }
-  | { type: 'DISMISS_NOTICE' }
-
 /** 対局履歴の 1 件 */
 export interface GameRecord {
   id: string

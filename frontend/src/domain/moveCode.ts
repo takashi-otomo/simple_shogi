@@ -8,28 +8,20 @@
  * - 'bishop*55' 持ち駒の角を５五に打つ
  * 行き所のない段へ動く手は、記号が無くても成る（画面と同じ自動の成り）。
  */
-import { createInitialPosition, pieceAt } from './board'
-import { formatMove } from './kifu'
+import { createInitialPosition } from './board'
+import { advance } from './game/advance'
 import { HAND_ORDER } from './pieces'
 import { canPromote, mustPromote } from './promotion'
-import {
-  applyBoardMove,
-  applyDrop,
-  getLegalDropTargets,
-  getLegalMoveTargets,
-  isInCheck
-} from './rules'
+import type { MoveCommand } from './shogi/moveCommand'
 import type { HandPieceType, KifuEntry, Move, Position, Square } from './types'
 
 const squareCode = ({ row, col }: Square): string => `${9 - col}${row + 1}`
 
-function parseSquare(code: string): Square {
+/** 符号の筋と段（例: '76' = ７六）をマスにする */
+export function parseSquare(code: string): Square {
   if (!/^[1-9]{2}$/.test(code)) throw new Error(`マスの指定が正しくありません: ${code}`)
   return { row: Number(code[1]) - 1, col: 9 - Number(code[0]) }
 }
-
-const includes = (squares: Square[], target: Square): boolean =>
-  squares.some((s) => s.row === target.row && s.col === target.col)
 
 export function encodeMove(move: Move): string {
   if (move.kind === 'drop') return `${move.pieceType}*${squareCode(move.to)}`
@@ -40,32 +32,22 @@ export function encodeMove(move: Move): string {
   return `${base}${move.promote ? '+' : '='}`
 }
 
-/** 指し手の文字列を局面に適用する。形式が正しくない・合法でない手はエラー */
-export function applyMoveCode(
-  position: Position,
-  code: string
-): { position: Position; move: Move } {
+/** 指し手の文字列を読む。形式が正しくなければエラー（指せるかどうかは確かめない） */
+export function parseMoveCode(code: string): MoveCommand {
   const drop = /^([a-z]+)\*(\d\d)$/.exec(code)
   if (drop) {
     const pieceType = drop[1] as HandPieceType
     if (!HAND_ORDER.includes(pieceType)) throw new Error(`打てない駒です: ${code}`)
-    const to = parseSquare(drop[2])
-    if (!includes(getLegalDropTargets(position, pieceType), to)) {
-      throw new Error(`打てない手です: ${code}`)
-    }
-    return applyDrop(position, pieceType, to)
+    return { kind: 'drop', pieceType, to: parseSquare(drop[2]) }
   }
-
   const match = /^(\d\d)(\d\d)([+=]?)$/.exec(code)
   if (!match) throw new Error(`指し手の形式が正しくありません: ${code}`)
-  const from = parseSquare(match[1])
-  const to = parseSquare(match[2])
-  const piece = pieceAt(position.board, from)
-  if (!piece || !includes(getLegalMoveTargets(position, from), to)) {
-    throw new Error(`指せない手です: ${code}`)
-  }
-  const promote = canPromote(piece, from, to) && (match[3] === '+' || mustPromote(piece, to))
-  return applyBoardMove(position, from, to, promote)
+  const command = {
+    kind: 'move',
+    from: parseSquare(match[1]),
+    to: parseSquare(match[2])
+  } as const
+  return match[3] === '' ? command : { ...command, promote: match[3] === '+' }
 }
 
 /** 初期配置から指し手の列を順に指す。positions は 0 手目から最後までの局面（手数 + 1 件） */
@@ -76,16 +58,16 @@ export function replayMoveCodes(codes: readonly string[]): {
   const positions: Position[] = [createInitialPosition()]
   const entries: KifuEntry[] = []
   for (const code of codes) {
-    const before = positions[positions.length - 1]
-    const { position, move } = applyMoveCode(before, code)
-    const forcedPromotion = move.kind === 'move' && move.promote && mustPromote(move.piece, move.to)
-    entries.push({
-      move,
-      notation: formatMove(move, entries.at(-1)?.move ?? null, before),
-      forcedPromotion,
-      check: isInCheck(position.board, position.turn)
-    })
-    positions.push(position)
+    const command = parseMoveCode(code)
+    const result = advance(
+      positions[positions.length - 1],
+      entries.at(-1)?.move ?? null,
+      // 成りを選べる手に記号のない記録は、成らない手として読む（保存した記録の互換）
+      command.kind === 'move' ? { ...command, promote: command.promote ?? false } : command
+    )
+    if (!result.ok) throw new Error(`指せない手です: ${code}`)
+    entries.push(result.entry)
+    positions.push(result.position)
   }
   return { positions, entries }
 }

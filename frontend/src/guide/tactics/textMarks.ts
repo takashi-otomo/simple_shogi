@@ -18,7 +18,7 @@ export const TEXT_MARK_EXCEPTIONS: Record<string, { squares: string[]; reason: s
 
 /** 説明で触れた、駒があるのに赤枠の無いマス（説明に出てきた順、重複なし） */
 export function unmarkedSquares(scene: GuideTacticScene, moves: readonly string[]): string[] {
-  const board = tacticGame(moves, scene.ply).position.board
+  const board = tacticGame(moves, scene.ply).game.position.board
   const occupied = new Set<string>()
   board.forEach((row, r) =>
     row.forEach((_, c) => {

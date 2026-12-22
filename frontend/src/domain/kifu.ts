@@ -1,8 +1,8 @@
 import { pieceAt, sameSquare, squareName } from './board'
-import { handPieceChar, kifuPieceName, playerMark, promotedName } from './pieces'
+import { handPieceChar, kifuPieceName, playerMark } from './pieces'
 import { canPromote } from './promotion'
 import { getLegalMoveTargets } from './rules'
-import type { BoardMove, ForcedPromotionNotice, Move, Player, Position, Square } from './types'
+import type { BoardMove, Move, Player, Position, Square } from './types'
 
 /** 成り・不成・打の表記 */
 function suffix(move: Move): string {
@@ -91,22 +91,4 @@ export function formatMove(move: Move, previous: Move | null, before?: Position)
   const name = move.kind === 'drop' ? handPieceChar(move.pieceType) : kifuPieceName(move.piece)
   const hint = move.kind === 'move' && before ? disambiguation(move, before) : ''
   return `${playerMark(move.player)}${destination}${name}${hint}${suffix(move)}`
-}
-
-/** 行き所がなくなる段の言い方 */
-const DEAD_RANKS: Record<ForcedPromotionNotice['pieceType'], Record<Player, string>> = {
-  pawn: { sente: '一段目', gote: '九段目' },
-  lance: { sente: '一段目', gote: '九段目' },
-  knight: { sente: '一・二段目', gote: '八・九段目' }
-}
-
-export function forcedPromotionMessage(notice: ForcedPromotionNotice): {
-  title: string
-  body: string
-} {
-  const { owner, pieceType, notation } = notice
-  return {
-    title: '自動で成りました',
-    body: `${handPieceChar(pieceType)}は${DEAD_RANKS[pieceType][owner]}では動けないため、成りを選ばずに「${promotedName(pieceType)}」になりました（${notation}）。`
-  }
 }

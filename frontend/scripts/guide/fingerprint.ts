@@ -103,9 +103,9 @@ export function appFingerprint(root: string, kind: FingerprintKind = 'image'): s
   return hash.digest('hex')
 }
 
-/** シナリオから作った局面（GameState）の指紋 */
+/** シナリオから作った画面の状態（GameSession）の指紋 */
 export function scenarioStateHash(scenario: string): string {
-  return sha256(JSON.stringify(buildScenario(scenario as GuideScenario).game))
+  return sha256(JSON.stringify(buildScenario(scenario as GuideScenario).session))
 }
 
 /** 画像ごとの入力の指紋 */

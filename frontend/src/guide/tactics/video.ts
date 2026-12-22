@@ -3,6 +3,9 @@
  * 場面ごとに 1 チャプターにし、前の場面からその場面までの指し手を盤のクリックで指してから、
  * 場面の本文を読み上げる。手で書かないので、場面や指し手を直せば動画の定義も追従する。
  */
+import { squareName } from '../../domain/board'
+import { parseMoveCode } from '../../domain/moveCode'
+import { handPieceChar } from '../../domain/pieces'
 import { cell, hand } from '../targets'
 import type {
   GuideHighlight,
@@ -17,23 +20,6 @@ import { TACTIC_MOVES, type TacticId } from './sequences'
 
 /** 動画を作る戦法。試作は棒銀だけ（筆者の確認のあとで広げる） */
 export const TACTIC_VIDEO_IDS: readonly TacticId[] = ['bougin']
-
-const HAND_CHAR: Record<string, string> = {
-  rook: '飛',
-  bishop: '角',
-  gold: '金',
-  silver: '銀',
-  knight: '桂',
-  lance: '香',
-  pawn: '歩'
-}
-const FILE = '０１２３４５６７８９'
-const RANK = '〇一二三四五六七八九'
-
-/** '26' → '２六' */
-function squareName(code: string): string {
-  return `${FILE[Number(code[0])]}${RANK[Number(code[1])]}`
-}
 
 /** 移動元を選んでから移動先を押すまでの間（秒）。指し終えたあとの間 */
 const SELECT_PAUSE = 0.2
@@ -53,40 +39,27 @@ function sentencesOf(body: string[]): string[] {
 
 /** 1 手を、クリックの手順にする。index は列の何手目か（0 始まり、偶数が先手） */
 function moveSteps(code: string, index: number): GuideVideoStep[] {
-  const drop = code.split('*')
-  if (drop.length === 2) {
+  const command = parseMoveCode(code)
+  const press = (target: GuideTarget, pauseAfter: number): GuideVideoStep => ({
+    action: { type: 'click', target },
+    pauseAfter
+  })
+  const to = cell(squareName(command.to)).target
+  if (command.kind === 'drop') {
     const owner = index % 2 === 0 ? '先手' : '後手'
     return [
-      {
-        action: { type: 'click', target: hand(owner, HAND_CHAR[drop[0]]).target },
-        pauseAfter: SELECT_PAUSE
-      },
-      {
-        action: { type: 'click', target: cell(squareName(drop[1])).target },
-        pauseAfter: MOVE_PAUSE
-      }
+      press(hand(owner, handPieceChar(command.pieceType)).target, SELECT_PAUSE),
+      press(to, MOVE_PAUSE)
     ]
   }
-  const steps: GuideVideoStep[] = [
-    {
-      action: { type: 'click', target: cell(squareName(code.slice(0, 2))).target },
-      pauseAfter: SELECT_PAUSE
-    },
-    {
-      action: { type: 'click', target: cell(squareName(code.slice(2, 4))).target },
-      pauseAfter: code.length === 5 ? SELECT_PAUSE : MOVE_PAUSE
-    }
+  const from = press(cell(squareName(command.from)).target, SELECT_PAUSE)
+  if (command.promote === undefined) return [from, press(to, MOVE_PAUSE)]
+  const choice = command.promote ? '成る' : '成らない'
+  return [
+    from,
+    press(to, SELECT_PAUSE),
+    press({ role: 'button', name: choice, exact: true }, MOVE_PAUSE)
   ]
-  if (code.length === 5) {
-    steps.push({
-      action: {
-        type: 'click',
-        target: { role: 'button', name: code[4] === '+' ? '成る' : '成らない', exact: true }
-      },
-      pauseAfter: MOVE_PAUSE
-    })
-  }
-  return steps
 }
 
 /**
