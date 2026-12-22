@@ -1,11 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import {
-  getAudioContextClass,
-  loadSoundEnabled,
-  saveSoundEnabled,
-  synthesize,
-  type SoundKind
-} from '../domain/sound'
+import type { SoundKind, SoundPlayer, SoundSettingRepository } from '../application/ports/sound'
 
 export interface UseSound {
   enabled: boolean
@@ -13,34 +7,26 @@ export interface UseSound {
   play: (kind: SoundKind) => void
 }
 
-/** 駒音・王手の音を Web Audio で合成して鳴らす。設定は localStorage に保存する */
-export function useSound(): UseSound {
-  const [enabled, setEnabledState] = useState(loadSoundEnabled)
+/** 音の切り替えと再生。設定は setting に保存し、切っている間は player を呼ばない */
+export function useSound(player: SoundPlayer, setting: SoundSettingRepository): UseSound {
+  const [enabled, setEnabledState] = useState(() => setting.load())
   const enabledRef = useRef(enabled)
-  const ctxRef = useRef<AudioContext | null>(null)
 
-  const setEnabled = useCallback((value: boolean) => {
-    enabledRef.current = value
-    setEnabledState(value)
-    saveSoundEnabled(value)
-  }, [])
+  const setEnabled = useCallback(
+    (value: boolean) => {
+      enabledRef.current = value
+      setEnabledState(value)
+      setting.save(value)
+    },
+    [setting]
+  )
 
-  const play = useCallback((kind: SoundKind) => {
-    if (!enabledRef.current) return
-    try {
-      if (!ctxRef.current) {
-        const Ctor = getAudioContextClass()
-        if (!Ctor) return
-        // ブラウザは利用者の操作の前に音を出させないので、最初の play のときに作る
-        ctxRef.current = new Ctor()
-      }
-      const ctx = ctxRef.current
-      if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
-      synthesize(ctx, kind)
-    } catch {
-      // 音が出せなくても対局は続ける
-    }
-  }, [])
+  const play = useCallback(
+    (kind: SoundKind) => {
+      if (enabledRef.current) player.play(kind)
+    },
+    [player]
+  )
 
   return { enabled, setEnabled, play }
 }

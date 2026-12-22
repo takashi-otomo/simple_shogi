@@ -1,0 +1,86 @@
+/**
+ * 保存データ（JSON の文字列）と GameRecord の変換。
+ * 形の違う要素は捨てる。保存の形式の互換は、このファイルで守る
+ */
+import type { GameRecord } from '../../domain/types'
+
+/** 勝者がないのは千日手の引き分けのときだけ */
+function isResult(winner: unknown, endReason: unknown): boolean {
+  if (endReason === 'repetition') return winner === null
+  return (
+    (winner === 'sente' || winner === 'gote') &&
+    (endReason === 'checkmate' ||
+      endReason === 'resign' ||
+      endReason === 'perpetualCheck' ||
+      endReason === 'timeout')
+  )
+}
+
+function isPlayerNames(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const p = value as Record<string, unknown>
+  return typeof p.sente === 'string' && typeof p.gote === 'string'
+}
+
+function isTimeControl(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const t = value as Record<string, unknown>
+  return [t.mainSeconds, t.byoyomiSeconds].every(
+    (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+  )
+}
+
+/** 保存データの要素が GameRecord の全フィールドを正しい型で持つか */
+function isGameRecord(value: unknown): value is GameRecord {
+  if (typeof value !== 'object' || value === null) return false
+  const r = value as Record<string, unknown>
+  return (
+    [r.id, r.startedAt, r.endedAt].every((v) => typeof v === 'string') &&
+    isResult(r.winner, r.endReason) &&
+    [r.totalMoves, r.elapsedSeconds, r.senteSeconds, r.goteSeconds].every((v) =>
+      Number.isFinite(v)
+    ) &&
+    (r.moves === undefined ||
+      (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string'))) &&
+    (r.players === undefined || isPlayerNames(r.players)) &&
+    (r.timeControl === undefined || isTimeControl(r.timeControl))
+  )
+}
+
+/** 旧 Vue 版の 1 件を GameRecord の形にする。欠けや型の不一致は isGameRecord で除く */
+function fromLegacy(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null) return null
+  const r = value as Record<string, unknown>
+  // 旧版の終局理由は詰みと投了だけ
+  if (r.gameEndReason !== 'checkmate' && r.gameEndReason !== 'resign') return null
+  return {
+    id: r.id,
+    startedAt: r.startTime,
+    endedAt: r.endTime,
+    winner: r.winner,
+    endReason: r.gameEndReason,
+    totalMoves: r.totalMoves,
+    elapsedSeconds: r.gameElapsedTime,
+    senteSeconds: r.senteTotalTime,
+    goteSeconds: r.goteTotalTime
+  }
+}
+
+function parseArray(raw: string): unknown[] {
+  const parsed: unknown = JSON.parse(raw)
+  return Array.isArray(parsed) ? parsed : []
+}
+
+/** 保存データを読む。壊れた JSON はエラー、配列でない値は [] */
+export function decodeRecords(raw: string): GameRecord[] {
+  return parseArray(raw).filter(isGameRecord)
+}
+
+/** 旧 Vue 版の保存データを読む */
+export function decodeLegacyRecords(raw: string): GameRecord[] {
+  return parseArray(raw).map(fromLegacy).filter(isGameRecord)
+}
+
+export function encodeRecords(records: readonly GameRecord[]): string {
+  return JSON.stringify(records)
+}

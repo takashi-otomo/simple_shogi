@@ -1,7 +1,5 @@
 import type { GameSettings, Player, PlayerNames } from './types'
 
-export const SETTINGS_STORAGE_KEY = 'shogi_game_settings_v1'
-
 /** 名前の最大文字数 */
 export const MAX_NAME_LENGTH = 20
 
@@ -59,23 +57,5 @@ export function normalizeSettings(value: unknown): GameSettings {
       mainSeconds: cleanSeconds(time.mainSeconds, MAIN_TIME_OPTIONS, 0),
       byoyomiSeconds: cleanSeconds(time.byoyomiSeconds, BYOYOMI_OPTIONS, 0)
     }
-  }
-}
-
-export function loadSettings(storage: Storage = localStorage): GameSettings {
-  try {
-    const raw = storage.getItem(SETTINGS_STORAGE_KEY)
-    if (raw === null) return normalizeSettings(null)
-    return normalizeSettings(JSON.parse(raw))
-  } catch {
-    return normalizeSettings(null)
-  }
-}
-
-export function saveSettings(settings: GameSettings, storage: Storage = localStorage): void {
-  try {
-    storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalizeSettings(settings)))
-  } catch {
-    // 保存できなくても対局は続けられる
   }
 }

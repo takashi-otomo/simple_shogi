@@ -5,6 +5,23 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import prettier from 'eslint-config-prettier'
 
+/** 層ごとに、import してはいけない置き場所（docs/architecture.md の表） */
+const forbidLayers = (layer, folders, packages = []) => [
+  'error',
+  {
+    paths: packages.map((name) => ({ name, message: `${layer}は ${name} に依存しない` })),
+    patterns: [
+      {
+        // 相対パスの import だけを見る（例: ../components/Board、./App）
+        regex: `^\\.{1,2}/(.*/)?(${folders.join('|')})(/|$)`,
+        message: `${layer}から import してよい層は docs/architecture.md の表を参照`
+      }
+    ]
+  }
+]
+const REACT = ['react', 'react-dom', 'react-dom/client']
+const TESTS = ['src/**/*.test.{ts,tsx}', 'src/test/**']
+
 export default tseslint.config(
   { ignores: ['dist', 'coverage', 'node_modules', 'frontend'] },
   {
@@ -26,6 +43,86 @@ export default tseslint.config(
   {
     files: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
     rules: { 'react-refresh/only-export-components': 'off' }
+  },
+  // 依存の向きの検査。同じファイルに当たる設定では、後ろの no-restricted-imports が前を上書きするので、
+  // 1 つのファイルに当たる設定は 1 つだけにする
+  {
+    files: ['src/domain/**/*.ts'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers(
+        'ドメイン',
+        [
+          'application',
+          'infrastructure',
+          'components',
+          'hooks',
+          'presentation',
+          'guide',
+          'composition',
+          'App',
+          'main'
+        ],
+        REACT
+      ),
+      'no-restricted-properties': [
+        'error',
+        { object: 'Date', property: 'now', message: '現在時刻は引数で受け取る' },
+        { object: 'Math', property: 'random', message: '乱数は引数で受け取る' }
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'NewExpression[callee.name="Date"][arguments.length=0]',
+          message: '現在時刻は引数で受け取る'
+        }
+      ]
+    }
+  },
+  {
+    files: ['src/application/**/*.ts'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers(
+        'アプリケーション',
+        [
+          'infrastructure',
+          'components',
+          'hooks',
+          'presentation',
+          'guide',
+          'composition',
+          'App',
+          'main'
+        ],
+        REACT
+      )
+    }
+  },
+  {
+    files: ['src/infrastructure/**/*.ts'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers(
+        'インフラ',
+        ['components', 'hooks', 'presentation', 'guide', 'composition', 'App', 'main'],
+        REACT
+      )
+    }
+  },
+  {
+    files: ['src/{components,hooks,presentation}/**/*.{ts,tsx}'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers('表示', ['infrastructure', 'composition'])
+    }
+  },
+  {
+    files: ['src/guide/**/*.{ts,tsx}'],
+    ignores: TESTS,
+    rules: {
+      'no-restricted-imports': forbidLayers('ガイド', ['infrastructure', 'composition'])
+    }
   },
   prettier
 )

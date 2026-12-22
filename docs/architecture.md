@@ -49,6 +49,15 @@
 4. ドメインの操作や外部の機能を順に呼ぶ「流れ」か、操作の途中の状態か → アプリケーション
 5. どの実装を使うかを選んで渡すだけか → 組み立て
 
+## 依存の向きの検査
+
+CI の `test` ジョブが、型チェックとリントで次を検査します。
+
+- **ESLint**（`frontend/eslint.config.js`）: 層ごとに、import してはいけない置き場所を `no-restricted-imports` で決める。ドメインでは、引数なしの `new Date()`・`Date.now()`・`Math.random()` も禁止する。
+- **TypeScript**（`frontend/tsconfig.domain.json`）: ドメインの本体を、DOM の型なしで検査する。`window` や `localStorage` を書くと型エラーになる。
+
+例外が必要なときは、その 1 行だけを `eslint-disable-next-line` にし、理由と Issue 番号を必ず書きます。テストは検査の対象外です。
+
 ## 用語集
 
 1 つの概念には 1 つの名前を使います。
@@ -71,6 +80,8 @@
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
 | 対局の設定 | `GameSettings` | 対局者名と持ち時間 |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
+| 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・削除。上限は 100 件（`MAX_RECORDS`） |
+| 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
 | 時計 | `ClockState` | 使った時間・考えている時間・残り時間 |
 
 ## 既知の逸脱
@@ -79,10 +90,6 @@
 
 | Issue | 逸脱 |
 |---|---|
-| [#115](https://github.com/takashi-otomo/simple_shogi/issues/115) | 依存の向きが自動で検査されていない |
-| [#116](https://github.com/takashi-otomo/simple_shogi/issues/116) | 対局履歴の保存がドメインにある |
-| [#117](https://github.com/takashi-otomo/simple_shogi/issues/117) | 対局設定の保存がドメインにある |
-| [#118](https://github.com/takashi-otomo/simple_shogi/issues/118) | 音の合成と設定の保存がドメインにある |
 | [#119](https://github.com/takashi-otomo/simple_shogi/issues/119) | 対局の流れが `App.tsx` に書かれている |
 | [#120](https://github.com/takashi-otomo/simple_shogi/issues/120) | 対局の状態に、画面の操作の状態が混ざっている |
 | [#121](https://github.com/takashi-otomo/simple_shogi/issues/121) | 消費時間の積算と時間切れの判定がフックにある |

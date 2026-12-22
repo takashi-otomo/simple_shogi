@@ -1,27 +1,7 @@
-/** 音の種類: 駒を指した音と、王手の音 */
-export type SoundKind = 'move' | 'check'
-
-export const SOUND_STORAGE_KEY = 'shogi_sound_v1'
-
-/** 保存した音の設定を読む。無い・読めないときは true（音あり） */
-export function loadSoundEnabled(): boolean {
-  try {
-    return localStorage.getItem(SOUND_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-export function saveSoundEnabled(enabled: boolean): void {
-  try {
-    localStorage.setItem(SOUND_STORAGE_KEY, String(enabled))
-  } catch {
-    // 保存できなくても音の切り替え自体は続ける
-  }
-}
+import type { SoundKind, SoundPlayer } from '../../application/ports/sound'
 
 /** この環境の AudioContext（無ければ null） */
-export function getAudioContextClass(): typeof AudioContext | null {
+function getAudioContextClass(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null
   const w = window as unknown as {
     AudioContext?: typeof AudioContext
@@ -74,7 +54,28 @@ function synthCheck(ctx: AudioContext): void {
   })
 }
 
-export function synthesize(ctx: AudioContext, kind: SoundKind): void {
+function synthesize(ctx: AudioContext, kind: SoundKind): void {
   if (kind === 'move') synthMove(ctx)
   else synthCheck(ctx)
+}
+
+/** 駒音・王手の音を Web Audio で合成して鳴らす */
+export function createWebAudioSoundPlayer(): SoundPlayer {
+  let ctx: AudioContext | null = null
+  return {
+    play(kind) {
+      try {
+        if (!ctx) {
+          const Ctor = getAudioContextClass()
+          if (!Ctor) return
+          // ブラウザは利用者の操作の前に音を出させないので、最初の play のときに作る
+          ctx = new Ctor()
+        }
+        if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
+        synthesize(ctx, kind)
+      } catch {
+        // 音が出せなくても対局は続ける
+      }
+    }
+  }
 }

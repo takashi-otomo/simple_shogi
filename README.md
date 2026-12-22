@@ -72,9 +72,15 @@ frontend/src/
 │   ├── repetition.ts       # 千日手・連続王手の千日手の判定
 │   ├── timeControl.ts      # 持ち時間・秒読みの残り時間の計算
 │   ├── format.ts           # 時間・日付の書式
-│   ├── settings.ts         # 対局の設定（対局者名・持ち時間）と保存
-│   ├── sound.ts            # 駒音・王手の音の合成と、音の設定の保存
-│   └── history.ts          # 対局履歴の保存・統計・旧版の履歴の引き継ぎ
+│   ├── settings.ts         # 対局の設定（対局者名・持ち時間）の決まり
+│   ├── history.ts          # 対局履歴の統計・結果の文言・ページ送り
+│   ├── record/             # 対局履歴の Repository のインターフェースと、件数の上限
+│   └── settings/           # 対局の設定の Repository のインターフェース
+├── application/
+│   └── ports/              # 外部の機能のインターフェース（音）
+├── infrastructure/         # 外部の機能の実装
+│   ├── storage/            # localStorage への保存（履歴・設定・音の設定）と、旧版の履歴の変換
+│   └── audio/              # Web Audio による駒音・王手の音
 ├── hooks/
 │   ├── useGameClock.ts     # 対局時計
 │   ├── useGameHistory.ts   # 対局履歴の状態
@@ -166,7 +172,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **90 のテストファイル、3321 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **94 のテストファイル、3335 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）

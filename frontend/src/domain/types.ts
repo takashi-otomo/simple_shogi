@@ -140,7 +140,7 @@ export type GameAction =
   | { type: 'TIMEOUT'; loser: Player }
   | { type: 'DISMISS_NOTICE' }
 
-/** 対局履歴の 1 件（localStorage に保存） */
+/** 対局履歴の 1 件 */
 export interface GameRecord {
   id: string
   /** ISO 8601 */
