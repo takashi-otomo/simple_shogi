@@ -16,11 +16,14 @@ const BACK_RANK: readonly PieceType[] = [
   'lance'
 ]
 
+/** 駒のない盤。局面を作る途中だけ書き換えてよい */
+export function createEmptyBoard(): Cell[][] {
+  return Array.from({ length: BOARD_SIZE }, () => Array<Piece | null>(BOARD_SIZE).fill(null))
+}
+
 /** 平手の初期配置 */
 export function createInitialBoard(): Board {
-  const board: Cell[][] = Array.from({ length: BOARD_SIZE }, () =>
-    Array<Piece | null>(BOARD_SIZE).fill(null)
-  )
+  const board = createEmptyBoard()
   const place = (row: number, col: number, type: PieceType, owner: Player) => {
     board[row][col] = { type, owner, promoted: false }
   }

@@ -35,11 +35,12 @@ const OUTSIDE_DOMAIN = [
 ]
 /** ドメインの区分ごとに、import してはいけない区分（docs/architecture.md の「ドメインの区分」） */
 const DOMAIN_SECTIONS = {
-  shogi: ['game', 'clock', 'record', 'settings'],
-  game: ['clock', 'record', 'settings'],
-  clock: ['record', 'settings'],
-  settings: ['game', 'record'],
-  record: []
+  shogi: ['game', 'clock', 'record', 'settings', 'tsume'],
+  game: ['clock', 'record', 'settings', 'tsume'],
+  clock: ['record', 'settings', 'tsume'],
+  settings: ['game', 'record', 'tsume'],
+  record: ['tsume'],
+  tsume: ['clock', 'record', 'settings']
 }
 
 export default tseslint.config(
