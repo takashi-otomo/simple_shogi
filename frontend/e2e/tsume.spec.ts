@@ -74,6 +74,16 @@ test('対局中に切り替えると打ち切り、対局に戻ると対局前�
   await expect(page.getByRole('button', { name: '対局を始める' })).toBeVisible()
 })
 
+test('手数と難易度で問題を絞り込む', async ({ page }) => {
+  await openTsume(page)
+  const numbers = page.getByRole('button', { name: /手詰 第\d問/ })
+  await expect(numbers).toHaveCount(10)
+  await page.getByRole('combobox', { name: '難易度' }).selectOption({ label: '★2 易しい' })
+  await expect(numbers).toHaveCount(3)
+  await page.getByRole('combobox', { name: '手数' }).selectOption({ label: '3手詰' })
+  await expect(numbers).toHaveCount(1)
+})
+
 test('始めてから詰むまでの時間を計り、最短の時間を開き直しても残す', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T09:00:00+09:00') })
   await openFresh(page)

@@ -34,6 +34,9 @@
 |---|---|---|---|---|---|---|
 | 1 | [#152](https://github.com/takashi-otomo/simple_shogi/pull/152) | 2026-12-22 | `bind/unowned-file` 3 件（新しいフォルダ `domain/tsume/` の 3 ファイル） | 手間 | 1 | 新しい区分を足しただけで止まった。利用者の承認を得て、仕様に区分を足した。import の向きは、先に ESLint へ足してあった |
 | 2 | [#155](https://github.com/takashi-otomo/simple_shogi/pull/155) | 2026-12-22 | なし（終了時 3 回・開始時 2 回・編集の後 0 回。PR を作った時点） | — | 0 | ファイルをシェルから書き換えたので、編集の後のフックは動いていない。代わりに `ael check --strict` を手で動かし、0 件だった |
+| 3 | [#156](https://github.com/takashi-otomo/simple_shogi/pull/156) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
+| 4 | [#159](https://github.com/takashi-otomo/simple_shogi/pull/159) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
+| 5 | [#160](https://github.com/takashi-otomo/simple_shogi/pull/160) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
 
 「役に立ったか」は次の 3 つで書く。
 

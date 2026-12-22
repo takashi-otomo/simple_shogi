@@ -51,47 +51,25 @@
   height: 48px;
 }
 
-.tsume__list-title {
-  font-size: 14px;
-}
+/* 低い画面（1280×720 など）では、右の欄がスクロールしないように間隔を詰める */
+@media (min-width: 1100px) and (max-height: 800px) {
+  .app__records:has(.tsume) .record-panel__body {
+    padding-block: 8px;
+  }
 
-.tsume__group {
-  color: var(--ink-2);
-  font-size: 13px;
-}
+  .tsume {
+    gap: 8px;
+  }
 
-.tsume__groups {
-  display: grid;
-  gap: 12px;
-}
+  .tsume__next {
+    height: 40px;
+  }
 
-.tsume__problems {
-  margin-top: 8px;
-  display: flex;
-  gap: 8px;
-  list-style: none;
-}
+  .tsume .tsume-list__groups {
+    gap: 8px;
+  }
 
-.tsume__number {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.tsume__number[aria-current='true'] {
-  border-color: var(--ai);
-  background: var(--ai);
-  color: var(--on-ai);
-}
-
-.tsume__check {
-  position: absolute;
-  top: 0;
-  right: 4px;
-  font-size: 12px;
+  .tsume .tsume-list__problems {
+    margin-top: 4px;
+  }
 }

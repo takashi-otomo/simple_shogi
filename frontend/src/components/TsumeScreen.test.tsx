@@ -51,11 +51,11 @@ describe('TsumeScreen', () => {
   it('難易度の段階と、時間と級の目安が出て、問題を替えると変わる', async () => {
     const { user } = setup()
     await begin(user)
-    expect(screen.getByText(/難易度/)).toHaveTextContent('難易度 ★☆☆☆☆ とても易しい')
+    expect(screen.getByText(/^難易度 ./)).toHaveTextContent('難易度 ★☆☆☆☆ とても易しい')
     expect(screen.getByText('1分で解ければ 15級相当')).toBeInTheDocument()
 
     await openProblem(user, '1手詰 第4問')
-    expect(screen.getByText(/難易度/)).toHaveTextContent('難易度 ★★☆☆☆ 易しい')
+    expect(screen.getByText(/^難易度 ./)).toHaveTextContent('難易度 ★★☆☆☆ 易しい')
     expect(screen.getByText('1分で解ければ 10級相当')).toBeInTheDocument()
   })
 
@@ -208,5 +208,70 @@ describe('TsumeScreen', () => {
     expect(status()).not.toHaveTextContent('最短記録')
     expect(screen.getByText('最短 0:02.0')).toBeInTheDocument()
     expect(store.best).toEqual({ 'one-move-01': 2000 })
+  })
+
+  describe('絞り込み', () => {
+    const select = (name: string) => screen.getByRole('combobox', { name })
+    const numbers = () =>
+      screen
+        .getAllByRole('button', { name: /手詰 第\d問/ })
+        .map((el) => el.getAttribute('aria-label'))
+
+    it('手数か難易度で一覧を絞り込み、解いている問題と時間は変えない', async () => {
+      const { user } = setup()
+      await begin(user)
+      await user.selectOptions(select('手数'), '3手詰')
+      expect(numbers()).toEqual([1, 2, 3, 4, 5].map((n) => `3手詰 第${n}問`))
+      expect(screen.getByRole('heading', { name: '1手詰 第1問' })).toBeInTheDocument()
+      expect(button('２三 先手の歩')).toBeInTheDocument()
+
+      await user.selectOptions(select('手数'), 'すべて')
+      await user.selectOptions(select('難易度'), '★3 普通')
+      expect(numbers()).toEqual(['3手詰 第2問', '3手詰 第3問', '3手詰 第4問'])
+    })
+
+    it('選択肢には、問題がある難易度だけを出す', () => {
+      setup()
+      const options = within(screen.getByLabelText('難易度')).getAllByRole('option', {
+        hidden: true
+      })
+      expect(options.map((el) => el.textContent)).toEqual([
+        'すべて',
+        '★1 とても易しい',
+        '★2 易しい',
+        '★3 普通',
+        '★4 難しい'
+      ])
+    })
+
+    it('両方に当てはまる問題がなければ、そう知らせる', async () => {
+      const { user } = setup()
+      await begin(user)
+      await user.selectOptions(select('手数'), '1手詰')
+      await user.selectOptions(select('難易度'), '★4 難しい')
+      expect(screen.getByText('当てはまる問題はありません。')).toBeInTheDocument()
+    })
+
+    it('「次の問題」は、絞り込んだ中の次へ進む', async () => {
+      const { user } = setup()
+      await begin(user)
+      await user.selectOptions(select('難易度'), '★2 易しい')
+      await dropGold(user, '２二')
+      await user.click(button('次の問題'))
+      await begin(user)
+      expect(screen.getByRole('heading', { name: '1手詰 第4問' })).toBeInTheDocument()
+      expect(button('1手詰 第4問')).toHaveFocus()
+    })
+
+    it('絞り込んだ中に次がなければ「次の問題」を出さない', async () => {
+      const { user } = setup()
+      await begin(user)
+      await user.selectOptions(select('難易度'), '★1 とても易しい')
+      await openProblem(user, '1手詰 第3問')
+      await user.click(button('銀 1枚'))
+      await user.click(button('４二'))
+      expect(screen.getByText('これが最後の問題です。')).toBeInTheDocument()
+      expect(queryButton('次の問題')).toBeNull()
+    })
   })
 })
