@@ -1,4 +1,4 @@
-import { BOARD_SIZE } from './shogi/square'
+import { BOARD_SIZE } from './square'
 import type { Board, Hand, Piece, PieceType, Player, Position, Square } from './types'
 
 /** 九段目（先手の最奥）の行 */

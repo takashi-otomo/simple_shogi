@@ -2,7 +2,7 @@ import { cloneBoard, pieceAt } from './board'
 import { getPseudoMoveTargets, isSquareAttackedBy } from './movement'
 import { HAND_ORDER, opponent } from './pieces'
 import { demote, mustPromote, promote as promotePiece } from './promotion'
-import { ALL_SQUARES } from './shogi/square'
+import { ALL_SQUARES } from './square'
 import type {
   Board,
   BoardMove,

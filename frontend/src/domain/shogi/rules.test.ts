@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makePosition, parseBoard, sq, squaresToCodes, INITIAL_ROWS } from '../test/fixtures'
+import { makePosition, parseBoard, sq, squaresToCodes, INITIAL_ROWS } from '../../test/fixtures'
 import {
   applyBoardMove,
   applyDrop,

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import type { PlayerClockLimit } from '../domain/types'
+import type { PlayerClockLimit } from '../domain/clock/types'
 import { PlayerPlate, type PlayerPlateProps } from './PlayerPlate'
 
 const renderPlate = (props: Partial<PlayerPlateProps> = {}) =>

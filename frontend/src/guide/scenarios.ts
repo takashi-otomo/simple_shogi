@@ -8,9 +8,12 @@ import {
   playInSession,
   type GameSession
 } from '../application/gameSession'
-import { parseMoveCode } from '../domain/moveCode'
+import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
-import type { EndReason, GameRecord, GameSettings, Player } from '../domain/types'
+import type { EndReason } from '../domain/game/types'
+import type { GameRecord } from '../domain/record/types'
+import type { GameSettings } from '../domain/settings/types'
+import type { Player } from '../domain/shogi/types'
 import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
 import type { GuideScenario, ScenarioName } from './types'
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { makePosition, sq } from '../../test/fixtures'
 import { playingGame } from '../../test/sessions'
-import { parseMoveCode } from '../moveCode'
-import { positionKey } from '../repetition'
+import { parseMoveCode } from '../shogi/moveCode'
+import { positionKey } from '../shogi/repetition'
 import type { MoveCommand } from '../shogi/moveCommand'
 import {
   canUndoMove,

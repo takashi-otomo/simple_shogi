@@ -1,5 +1,5 @@
 import { pieceAt } from './board'
-import { isInside, sameSquare } from './shogi/square'
+import { isInside, sameSquare } from './square'
 import type { Board, Piece, Player, Square } from './types'
 
 /** [行の増分, 列の増分]。先手から見た向き（前 = 行が減る） */

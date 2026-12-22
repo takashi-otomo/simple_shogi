@@ -1,4 +1,4 @@
-import type { GameRecord } from '../types'
+import type { GameRecord } from './types'
 
 /** 対局履歴の保存先。どの操作も、操作したあとの一覧（新しい順）を返す */
 export interface GameRecordRepository {

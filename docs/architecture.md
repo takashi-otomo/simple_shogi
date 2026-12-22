@@ -30,7 +30,17 @@
 | `record` | 終局した対局の記録と統計、その Repository |
 | `settings` | 対局の設定（対局者名・持ち時間）、その Repository |
 
-いまは多くのファイルが `src/domain/` の直下にあります。まとめて移す作業は [#130](https://github.com/takashi-otomo/simple_shogi/issues/130) です。新しいファイルは、はじめから区分のフォルダに置きます。
+区分ごとにフォルダ（`src/domain/<区分>/`）を作り、型は各フォルダの `types.ts` に置きます。`src/domain/` の直下にはファイルを置きません。フォルダの `index.ts` は、循環した import が見えにくくなるので作りません。
+
+区分どうしの依存の向きは次のとおりです。リントで検査します。
+
+| 区分 | import してよい区分 |
+|---|---|
+| `shogi` | なし |
+| `game` | `shogi` |
+| `clock` | `shogi`・`game` |
+| `settings` | `shogi`・`clock` |
+| `record` | すべて |
 
 ## 書き方
 
@@ -54,7 +64,7 @@
 
 CI の `test` ジョブが、型チェックとリントで次を検査します。
 
-- **ESLint**（`frontend/eslint.config.js`）: 層ごとに、import してはいけない置き場所を `no-restricted-imports` で決める。ドメインでは、引数なしの `new Date()`・`Date.now()`・`Math.random()` も禁止する。
+- **ESLint**（`frontend/eslint.config.js`）: 層とドメインの区分ごとに、import してはいけない置き場所を `no-restricted-imports` で決める。ドメインでは、引数なしの `new Date()`・`Date.now()`・`Math.random()` も禁止する。
 - **TypeScript**（`frontend/tsconfig.domain.json`）: ドメインの本体を、DOM の型なしで検査する。`window` や `localStorage` を書くと型エラーになる。
 
 例外が必要なときは、その 1 行だけを `eslint-disable-next-line` にし、理由と Issue 番号を必ず書きます。テストは検査の対象外です。
@@ -96,5 +106,4 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | Issue | 逸脱 |
 |---|---|
 | [#129](https://github.com/takashi-otomo/simple_shogi/issues/129) | ドメインの型が書き換えを許している |
-| [#130](https://github.com/takashi-otomo/simple_shogi/issues/130) | 型が `types.ts` に集まり、区分のフォルダに分かれていない |
 | [#132](https://github.com/takashi-otomo/simple_shogi/issues/132) | ガイドの型・設定値・Markdown の生成が混ざっている |

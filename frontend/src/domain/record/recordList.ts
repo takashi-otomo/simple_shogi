@@ -1,4 +1,4 @@
-import type { GameRecord } from '../types'
+import type { GameRecord } from './types'
 
 /** 残しておく対局の数 */
 export const MAX_RECORDS = 100

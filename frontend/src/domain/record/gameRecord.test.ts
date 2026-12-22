@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, startGame, type Game, type GameResult } from '../game/game'
-import { replayMoveCodes } from '../moveCode'
-import type { ClockState, GameRecord } from '../types'
+import { replayMoveCodes } from '../game/replay'
+import type { ClockState } from '../clock/types'
+import type { GameRecord } from './types'
 import { createGameRecord, isReplayable } from './gameRecord'
 
 const CODES = ['7776', '3334', '8822+']

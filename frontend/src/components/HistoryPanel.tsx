@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../presentation/format'
-import { calculateStats } from '../domain/history'
+import { calculateStats } from '../domain/record/history'
 import { paginate } from '../presentation/paginate'
 import { resultLabel } from '../presentation/resultLabel'
 import { isReplayable } from '../domain/record/gameRecord'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 import { Button } from './Button'
 import './HistoryPanel.css'
 

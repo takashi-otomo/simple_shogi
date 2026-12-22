@@ -3,7 +3,7 @@
  * 見出しと説明文で触れたマスに、その局面で駒があるのに赤枠が無ければ、説明と画像が合っていない。
  * 駒の無いマス（「２八から」の動かす前のマス、「８八を空けます」の空ける場所）は数えない
  */
-import { pieceAt } from '../../domain/board'
+import { pieceAt } from '../../domain/shogi/board'
 import { squareName } from '../../domain/shogi/square'
 import { tacticGame } from '../scenarios'
 import type { GuideTacticScene } from '../types'

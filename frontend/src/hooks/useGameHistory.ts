@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 
 export function useGameHistory(repository: GameRecordRepository): {
   records: GameRecord[]

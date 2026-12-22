@@ -2,7 +2,7 @@ import { pieceAt } from './board'
 import { handPieceChar, kifuPieceName, playerMark } from './pieces'
 import { canPromote } from './promotion'
 import { getLegalMoveTargets } from './rules'
-import { ALL_SQUARES, sameSquare, squareName } from './shogi/square'
+import { ALL_SQUARES, sameSquare, squareName } from './square'
 import type { BoardMove, Move, Player, Position, Square } from './types'
 
 /** 成り・不成・打の表記 */

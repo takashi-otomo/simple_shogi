@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GameRecord } from '../types'
+import type { GameRecord } from './types'
 import { MAX_RECORDS, prependRecord } from './recordList'
 
 function record(id: string, overrides: Partial<GameRecord> = {}): GameRecord {

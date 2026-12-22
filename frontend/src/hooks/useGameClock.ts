@@ -1,7 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { advanceClock, idleClock, readClock, withTimeControl } from '../domain/clock/gameClock'
 import { isUnlimited } from '../domain/clock/timeControl'
-import type { ClockState, GameStatus, Player, TimeControl } from '../domain/types'
+import type { ClockState, TimeControl } from '../domain/clock/types'
+import type { GameStatus } from '../domain/game/types'
+import type { Player } from '../domain/shogi/types'
 
 /**
  * 時計（domain/clock）に現在時刻を渡し、表示の値の変化を React に知らせる。

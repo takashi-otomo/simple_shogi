@@ -1,4 +1,4 @@
-import type { GameSettings } from '../domain/types'
+import type { GameSettings } from '../domain/settings/types'
 import type { AppServices } from './appServices'
 
 /** 対局を始めるときの設定と開始時刻を決める。設定を選んだときだけ保存する */

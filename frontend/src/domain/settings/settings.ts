@@ -1,5 +1,6 @@
-import { playerName } from './pieces'
-import type { GameSettings, Player, PlayerNames } from './types'
+import { playerName } from '../shogi/pieces'
+import type { GameSettings, PlayerNames } from './types'
+import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
 export const MAX_NAME_LENGTH = 20

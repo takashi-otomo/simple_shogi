@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { hand, INITIAL_ROWS, makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
 import { createGame } from '../domain/game/game'
-import { positionKey } from '../domain/repetition'
-import type { HandPieceType } from '../domain/types'
+import { positionKey } from '../domain/shogi/repetition'
+import type { HandPieceType } from '../domain/shogi/types'
 import { playingSession, resultOf } from '../test/sessions'
 import {
   canUndo,

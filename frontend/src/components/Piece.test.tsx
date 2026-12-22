@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import type { Piece as PieceData, PieceType, Player } from '../domain/types'
+import type { Piece as PieceData, PieceType, Player } from '../domain/shogi/types'
 import { Piece } from './Piece'
 
 const make = (type: PieceType, owner: Player = 'sente', promoted = false): PieceData => ({

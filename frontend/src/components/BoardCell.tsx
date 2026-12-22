@@ -1,6 +1,6 @@
 import { squareName } from '../domain/shogi/square'
-import { pieceLabel } from '../domain/pieces'
-import type { Piece as PieceData, Square } from '../domain/types'
+import { pieceLabel } from '../domain/shogi/pieces'
+import type { Piece as PieceData, Square } from '../domain/shogi/types'
 import { Piece } from './Piece'
 import './BoardCell.css'
 

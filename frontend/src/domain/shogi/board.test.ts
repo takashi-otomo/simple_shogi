@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createInitialBoard, emptyHand, createInitialPosition, cloneBoard, pieceAt } from './board'
-import { INITIAL_ROWS, parseBoard, sq } from '../test/fixtures'
+import { INITIAL_ROWS, parseBoard, sq } from '../../test/fixtures'
 
 const EMPTY_HAND = { rook: 0, bishop: 0, gold: 0, silver: 0, knight: 0, lance: 0, pawn: 0 }
 

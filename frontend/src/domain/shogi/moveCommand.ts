@@ -1,4 +1,4 @@
-import type { HandPieceType, Square } from '../types'
+import type { HandPieceType, Square } from './types'
 
 /** これから指す手の指定。合法かどうかは、指すとき（advance・playMove）に確かめる */
 export type MoveCommand =

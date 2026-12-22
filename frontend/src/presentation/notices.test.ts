@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ForcedPromotionNotice } from '../application/gameSession'
-import type { Player } from '../domain/types'
+import type { Player } from '../domain/shogi/types'
 import { forcedPromotionMessage } from './notices'
 
 describe('forcedPromotionMessage', () => {

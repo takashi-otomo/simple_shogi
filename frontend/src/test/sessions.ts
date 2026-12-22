@@ -1,9 +1,9 @@
 /** テスト用に、途中の局面から始まる対局を作るヘルパー */
 import { createGameSession, type GameSession } from '../application/gameSession'
 import type { Game, GameResult } from '../domain/game/game'
-import { positionKey } from '../domain/repetition'
-import { isInCheck } from '../domain/rules'
-import type { Position } from '../domain/types'
+import { positionKey } from '../domain/shogi/repetition'
+import { isInCheck } from '../domain/shogi/rules'
+import type { Position } from '../domain/shogi/types'
 
 /** 指定した局面から始まる、対局中の対局 */
 export function playingGame(position: Position): Game {

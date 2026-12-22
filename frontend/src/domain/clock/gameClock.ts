@@ -2,7 +2,9 @@
  * 対局の時計。時刻はすべて引数のミリ秒で受け取り、現在時刻は読まない。
  * 時間はミリ秒で積み上げ、秒への切り捨ては表示の値を作るとき（readClock）だけ行う
  */
-import type { ClockState, GameStatus, Player, TimeControl } from '../types'
+import type { ClockState, TimeControl } from './types'
+import type { GameStatus } from '../game/types'
+import type { Player } from '../shogi/types'
 import { clockLimit, isUnlimited } from './timeControl'
 
 export interface GameClock {

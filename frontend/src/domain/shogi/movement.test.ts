@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { getPseudoMoveTargets, isSquareAttackedBy } from './movement'
-import { INITIAL_ROWS, parseBoard, sq, squaresToCodes } from '../test/fixtures'
+import { INITIAL_ROWS, parseBoard, sq, squaresToCodes } from '../../test/fixtures'
 import type { Board, PieceType, Player, Square } from './types'
 
 const EMPTY_ROWS = Array.from({ length: 9 }, () => '・ ・ ・ ・ ・ ・ ・ ・ ・')

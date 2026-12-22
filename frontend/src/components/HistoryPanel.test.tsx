@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { GameRecord } from '../domain/types'
+import type { GameRecord } from '../domain/record/types'
 import { HistoryPanel } from './HistoryPanel'
 
 /** index が大きいほど古い対局（1 分ずつ前） */

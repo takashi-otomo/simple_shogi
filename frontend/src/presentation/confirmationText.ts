@@ -1,5 +1,6 @@
-import { opponent, playerName } from '../domain/pieces'
-import type { GameRecord, Player } from '../domain/types'
+import { opponent, playerName } from '../domain/shogi/pieces'
+import type { GameRecord } from '../domain/record/types'
+import type { Player } from '../domain/shogi/types'
 import { formatRecordDate } from './format'
 import { resultParts } from './resultLabel'
 

@@ -15,7 +15,7 @@ import type {
   Player,
   Position,
   Square
-} from '../domain/types'
+} from '../domain/shogi/types'
 
 const CHAR_TO_PIECE: Record<string, { type: PieceType; promoted: boolean }> = {
   王: { type: 'king', promoted: false },

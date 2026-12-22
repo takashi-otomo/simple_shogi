@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { GameRecord } from '../../domain/types'
+import type { GameRecord } from '../../domain/record/types'
 import { memoryStorage } from '../../test/memoryStorage'
 import {
   HISTORY_STORAGE_KEY,

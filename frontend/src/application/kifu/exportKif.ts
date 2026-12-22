@@ -1,7 +1,8 @@
 import type { Game } from '../../domain/game/game'
-import { replayMoveCodes } from '../../domain/moveCode'
-import { displayName } from '../../domain/settings'
-import type { GameRecord, PlayerNames } from '../../domain/types'
+import { replayMoveCodes } from '../../domain/game/replay'
+import { displayName } from '../../domain/settings/settings'
+import type { GameRecord } from '../../domain/record/types'
+import type { PlayerNames } from '../../domain/settings/types'
 import { kifFileName, toKif } from './kif'
 
 /** 書き出す KIF のファイル */

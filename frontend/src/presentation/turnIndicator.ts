@@ -1,5 +1,5 @@
 import type { Game } from '../domain/game/game'
-import { playerName } from '../domain/pieces'
+import { playerName } from '../domain/shogi/pieces'
 
 /** 画面上部の手番表示 */
 export function turnIndicator(game: Game): {

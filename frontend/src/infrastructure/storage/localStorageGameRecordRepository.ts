@@ -1,6 +1,6 @@
 import type { GameRecordRepository } from '../../domain/record/gameRecordRepository'
 import { MAX_RECORDS, prependRecord } from '../../domain/record/recordList'
-import type { GameRecord } from '../../domain/types'
+import type { GameRecord } from '../../domain/record/types'
 import { decodeLegacyRecords, decodeRecords, encodeRecords } from './gameRecordCodec'
 
 export const HISTORY_STORAGE_KEY = 'shogi_game_history_v2'

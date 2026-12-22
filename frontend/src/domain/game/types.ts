@@ -1,0 +1,12 @@
+/** 対局の型 */
+
+export type GameStatus = 'idle' | 'playing' | 'finished'
+
+/**
+ * 終局理由
+ * - checkmate: 詰み / resign: 投了
+ * - repetition: 千日手（同一局面 4 回）で引き分け。winner は null
+ * - perpetualCheck: 連続王手の千日手。王手をかけ続けた側の反則負け
+ * - timeout: 時間切れ。持ち時間（と秒読み）を使い切った側の負け
+ */
+export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck' | 'timeout'

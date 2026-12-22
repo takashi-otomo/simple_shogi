@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { GameStatus, Player, TimeControl } from '../types'
+import type { GameStatus } from '../game/types'
+import type { Player } from '../shogi/types'
+import type { TimeControl } from './types'
 import { advanceClock, idleClock, readClock, withTimeControl, type GameClock } from './gameClock'
 
 const T0 = 1_000_000

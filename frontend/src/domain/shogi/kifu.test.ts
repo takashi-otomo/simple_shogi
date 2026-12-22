@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sq } from '../test/fixtures'
+import { sq } from '../../test/fixtures'
 import { formatMove } from './kifu'
 import type { BoardMove, DropMove, HandPieceType, Piece, PieceType, Player } from './types'
 

@@ -2,13 +2,14 @@
  * 対局の集約。局面・棋譜・勝敗を持ち、指す・待った・投了・時間切れの決まりを守る。
  * 駒の選択など、画面で操作している途中の状態は application/gameSession.ts が持つ
  */
-import { createInitialPosition } from '../board'
-import { opponent } from '../pieces'
-import { judgeRepetition, positionKey } from '../repetition'
-import { isCheckmate, isInCheck } from '../rules'
+import { createInitialPosition } from '../shogi/board'
+import { opponent } from '../shogi/pieces'
+import { judgeRepetition, positionKey } from '../shogi/repetition'
+import { isCheckmate, isInCheck } from '../shogi/rules'
 import type { MoveCommand } from '../shogi/moveCommand'
-import type { EndReason, KifuEntry, Player, Position } from '../types'
-import { revertMove } from '../undo'
+import type { EndReason } from './types'
+import type { KifuEntry, Player, Position } from '../shogi/types'
+import { revertMove } from './undo'
 import { advance } from './advance'
 
 /** 終局の結果。勝者がないのは千日手の引き分けのときだけ */

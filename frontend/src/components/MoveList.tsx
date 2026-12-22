@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { GameStatus } from '../domain/types'
+import type { GameStatus } from '../domain/game/types'
 import './MoveList.css'
 
 export interface MoveListProps {

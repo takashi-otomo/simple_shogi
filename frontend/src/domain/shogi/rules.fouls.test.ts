@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { makePosition, parseBoard, sq, squaresToCodes } from '../test/fixtures'
+import { makePosition, parseBoard, sq, squaresToCodes } from '../../test/fixtures'
 import {
   createGameSession,
   gameSessionReducer,
   type GameSession,
   type GameSessionAction
-} from '../application/gameSession'
-import { playingSession, resultOf } from '../test/sessions'
+} from '../../application/gameSession'
+import { playingSession, resultOf } from '../../test/sessions'
 import { getPseudoMoveTargets } from './movement'
 import { mustPromote } from './promotion'
 import {

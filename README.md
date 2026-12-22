@@ -58,23 +58,20 @@
 ```
 frontend/src/
 ├── domain/                 # 将棋のルールと対局のモデル
-│   ├── types.ts            # 共有の型
-│   ├── pieces.ts           # 駒の字・名前（王将は先手が「王」、後手が「玉」）
-│   ├── board.ts            # 初期配置・盤の駒の参照
-│   ├── movement.ts         # 駒の利き
-│   ├── promotion.ts        # 成りの判定
-│   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
-│   ├── kifu.ts             # 棋譜の表記（右・左・直・上・寄・引を含む）
-│   ├── moveCode.ts         # 指し手の文字列（'7776'・'8822+'・'bishop*55'）と、列からの局面の作り直し
-│   ├── undo.ts             # 待った（1 手前の局面に戻す）
-│   ├── repetition.ts       # 千日手・連続王手の千日手の判定
-│   ├── settings.ts         # 対局の設定（対局者名・持ち時間）の決まり
-│   ├── history.ts          # 対局履歴の統計
-│   ├── shogi/              # 指す手の指定（MoveCommand）と、マス（筋・段・符号の変換、盤の大きさ）
-│   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）と、1 手を進める処理
+│   ├── shogi/              # 将棋のルール（ほかの区分に依存しない）
+│   │   ├── square.ts       # マス（筋・段・符号の変換、盤の大きさ）
+│   │   ├── pieces.ts       # 駒の字・名前（王将は先手が「王」、後手が「玉」）
+│   │   ├── board.ts        # 初期配置・盤の駒の参照
+│   │   ├── movement.ts     # 駒の利き
+│   │   ├── promotion.ts    # 成りの判定
+│   │   ├── rules.ts        # 合法手・駒打ち・王手・詰み・打ち歩詰め
+│   │   ├── kifu.ts         # 棋譜の表記（右・左・直・上・寄・引を含む）
+│   │   ├── moveCommand.ts, moveCode.ts # 指す手の指定と、指し手の文字列（'7776'・'8822+'・'bishop*55'）
+│   │   └── repetition.ts   # 千日手・連続王手の千日手の判定
+│   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）、1 手を進める処理、指し手の列からの再生
 │   ├── clock/              # 消費時間の積算・残り時間・時間切れの判定
-│   ├── record/             # 対局の記録の生成、対局履歴の Repository のインターフェースと件数の上限
-│   └── settings/           # 対局の設定の Repository のインターフェース
+│   ├── record/             # 対局の記録の生成・統計、対局履歴の Repository のインターフェースと件数の上限
+│   └── settings/           # 対局の設定（対局者名・持ち時間）の決まりと、Repository のインターフェース
 ├── application/
 │   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
 │   ├── startGame.ts, recordFinishedGame.ts, soundForChange.ts  # 開始・終局の記録・鳴らす音
@@ -179,7 +176,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **109 のテストファイル、3481 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **110 のテストファイル、3481 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）

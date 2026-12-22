@@ -1,6 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { GameStatus, Player, TimeControl } from '../domain/types'
+import type { GameStatus } from '../domain/game/types'
+import type { Player } from '../domain/shogi/types'
+import type { TimeControl } from '../domain/clock/types'
 import { useGameClock } from './useGameClock'
 
 interface Props {

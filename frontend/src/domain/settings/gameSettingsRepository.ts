@@ -1,4 +1,4 @@
-import type { GameSettings } from '../types'
+import type { GameSettings } from './types'
 
 /** 対局の設定の保存先 */
 export interface GameSettingsRepository {

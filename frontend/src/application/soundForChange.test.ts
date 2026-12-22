@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createGame, playMove, startGame, undoMove, type Game } from '../domain/game/game'
-import { parseMoveCode } from '../domain/moveCode'
+import { parseMoveCode } from '../domain/shogi/moveCode'
 import { soundForChange } from './soundForChange'
 
 const started = () => startGame(createGame())

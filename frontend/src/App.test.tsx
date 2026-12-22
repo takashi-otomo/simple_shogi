@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createGameSession, gameSessionReducer, type GameSession } from './application/gameSession'
-import type { GameRecord } from './domain/types'
+import type { GameRecord } from './domain/record/types'
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { makePosition, sq } from './test/fixtures'
 import { memoryStorage } from './test/memoryStorage'

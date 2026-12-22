@@ -1,4 +1,5 @@
-import type { EndReason, GameRecord, HistoryStats } from './types'
+import type { EndReason } from '../game/types'
+import type { GameRecord, HistoryStats } from './types'
 
 export function calculateStats(records: GameRecord[]): HistoryStats {
   const total = records.length
