@@ -17,7 +17,8 @@ const SECTION_TITLES = [
   '王手と詰み',
   '待った・投了・やり直し',
   '千日手',
-  '棋譜と対局履歴'
+  '棋譜と対局履歴',
+  '詰将棋を解く'
 ]
 
 const guide = (page: Page) => page.getByRole('dialog', { name: '遊び方' })
