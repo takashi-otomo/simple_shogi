@@ -2,7 +2,8 @@
  * 対局と、画面で操作している途中の状態（駒の選択・成りの選択待ち・通知）。
  * 対局の決まりは domain/game が守り、ここでは操作を指し手に組み立てる
  */
-import { pieceAt, sameSquare } from '../domain/board'
+import { pieceAt } from '../domain/board'
+import { sameSquare } from '../domain/shogi/square'
 import {
   canUndoMove,
   createGame,

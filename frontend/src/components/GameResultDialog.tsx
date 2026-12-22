@@ -1,5 +1,6 @@
 import { formatClock, formatDuration } from '../presentation/format'
 import { kingChar, opponent, playerName } from '../domain/pieces'
+import { REPETITION_COUNT } from '../domain/repetition'
 import type { EndReason, Player, PlayerNames } from '../domain/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -32,7 +33,9 @@ function causeText(
   endReason: EndReason,
   label: (player: Player) => string
 ): string {
-  if (winner === null) return '同じ局面が4回現れたため、千日手で引き分けになりました。'
+  if (winner === null) {
+    return `同じ局面が${REPETITION_COUNT}回現れたため、千日手で引き分けになりました。`
+  }
   const loser = label(opponent(winner))
   if (endReason === 'timeout') return `${loser}の持ち時間が切れました。`
   if (endReason === 'resign') return `${loser}が投了しました。`

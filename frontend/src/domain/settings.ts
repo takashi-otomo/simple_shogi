@@ -1,3 +1,4 @@
+import { playerName } from './pieces'
 import type { GameSettings, Player, PlayerNames } from './types'
 
 /** 名前の最大文字数 */
@@ -15,9 +16,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
 
 /** 表示する名前。空なら「先手」「後手」 */
 export function displayName(names: PlayerNames, player: Player): string {
-  const name = names[player].trim()
-  if (name !== '') return name
-  return player === 'sente' ? '先手' : '後手'
+  return names[player].trim() || playerName(player)
 }
 
 function cleanName(value: unknown): string {

@@ -2,6 +2,7 @@ import { cloneBoard, pieceAt } from './board'
 import { getPseudoMoveTargets, isSquareAttackedBy } from './movement'
 import { HAND_ORDER, opponent } from './pieces'
 import { demote, mustPromote, promote as promotePiece } from './promotion'
+import { ALL_SQUARES } from './shogi/square'
 import type {
   Board,
   BoardMove,
@@ -12,11 +13,6 @@ import type {
   Position,
   Square
 } from './types'
-
-const ALL_SQUARES: readonly Square[] = Array.from({ length: 81 }, (_, i) => ({
-  row: Math.floor(i / 9),
-  col: i % 9
-}))
 
 export function findKing(board: Board, player: Player): Square | null {
   const square = ALL_SQUARES.find((sq) => {

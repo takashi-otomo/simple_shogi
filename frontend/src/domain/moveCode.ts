@@ -13,15 +13,8 @@ import { advance } from './game/advance'
 import { HAND_ORDER } from './pieces'
 import { canPromote, mustPromote } from './promotion'
 import type { MoveCommand } from './shogi/moveCommand'
-import type { HandPieceType, KifuEntry, Move, Position, Square } from './types'
-
-const squareCode = ({ row, col }: Square): string => `${9 - col}${row + 1}`
-
-/** 符号の筋と段（例: '76' = ７六）をマスにする */
-export function parseSquare(code: string): Square {
-  if (!/^[1-9]{2}$/.test(code)) throw new Error(`マスの指定が正しくありません: ${code}`)
-  return { row: Number(code[1]) - 1, col: 9 - Number(code[0]) }
-}
+import { parseSquare, squareCode } from './shogi/square'
+import type { HandPieceType, KifuEntry, Move, Position } from './types'
 
 export function encodeMove(move: Move): string {
   if (move.kind === 'drop') return `${move.pieceType}*${squareCode(move.to)}`

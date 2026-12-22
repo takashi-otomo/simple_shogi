@@ -1,7 +1,8 @@
-import { pieceAt, sameSquare, squareName } from './board'
+import { pieceAt } from './board'
 import { handPieceChar, kifuPieceName, playerMark } from './pieces'
 import { canPromote } from './promotion'
 import { getLegalMoveTargets } from './rules'
+import { ALL_SQUARES, sameSquare, squareName } from './shogi/square'
 import type { BoardMove, Move, Player, Position, Square } from './types'
 
 /** 成り・不成・打の表記 */
@@ -36,25 +37,16 @@ function disambiguation(move: BoardMove, before: Position): string {
   // 指す前の局面の手番に関わらず、指した側の駒で調べる
   const position: Position = { ...before, turn: player }
   const isLongRange = move.piece.type === 'rook' || move.piece.type === 'bishop'
-  const others: Square[] = []
-  for (let row = 0; row < 9; row++) {
-    for (let col = 0; col < 9; col++) {
-      const from = { row, col }
-      if (sameSquare(from, move.from)) continue
-      const piece = pieceAt(position.board, from)
-      if (
-        !piece ||
-        piece.owner !== player ||
-        piece.type !== move.piece.type ||
-        piece.promoted !== move.piece.promoted
-      ) {
-        continue
-      }
-      if (getLegalMoveTargets(position, from).some((target) => sameSquare(target, move.to))) {
-        others.push(from)
-      }
-    }
-  }
+  const others = ALL_SQUARES.filter((from) => {
+    if (sameSquare(from, move.from)) return false
+    const piece = pieceAt(position.board, from)
+    return (
+      piece?.owner === player &&
+      piece.type === move.piece.type &&
+      piece.promoted === move.piece.promoted &&
+      getLegalMoveTargets(position, from).some((target) => sameSquare(target, move.to))
+    )
+  })
   if (others.length === 0) return ''
 
   const action = actionOf(player, move.from, move.to)

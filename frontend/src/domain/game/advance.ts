@@ -1,4 +1,5 @@
-import { pieceAt, sameSquare } from '../board'
+import { pieceAt } from '../board'
+import { sameSquare } from '../shogi/square'
 import { formatMove } from '../kifu'
 import { canPromote, mustPromote } from '../promotion'
 import {

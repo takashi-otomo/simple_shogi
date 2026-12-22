@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/moveCode'
+import { playerMark, playerName } from '../domain/pieces'
 import type { GameRecord } from '../domain/types'
 import { Board } from './Board'
 import { Button } from './Button'
@@ -91,7 +92,7 @@ function ReplayView({
 
   const band = (owner: 'sente' | 'gote') => (
     <div className={`player-band replay-dialog__band replay-dialog__band--${owner}`}>
-      <span className="replay-dialog__side">{owner === 'sente' ? '▲先手' : '△後手'}</span>
+      <span className="replay-dialog__side">{`${playerMark(owner)}${playerName(owner)}`}</span>
       <Komadai
         owner={owner}
         hand={position.hands[owner]}

@@ -28,6 +28,24 @@ describe('positionKey', () => {
     expect(positionKey(createInitialPosition())).toBe(positionKey(createInitialPosition()))
   })
 
+  it('文字列の形（盤・持ち駒・手番の並び）が変わらない', () => {
+    const position = makePosition({
+      rows: ROWS.map((r, i) => (i === 4 ? '・ ・ ・ ・ ^全 ・ ・ ・ ・' : r)),
+      senteHand: { rook: 1, bishop: 2, gold: 3, silver: 4, knight: 5, lance: 6, pawn: 7 },
+      goteHand: { pawn: 1 },
+      turn: 'gote'
+    })
+    const empty = ',,,,,,,,'
+    expect(positionKey(position)).toBe(
+      [
+        [',,,,gote:king,,,,', empty, empty, empty, ',,,,sente:silver+,,,,'],
+        [empty, empty, empty, ',,,,sente:king,,,,']
+      ]
+        .flat()
+        .join('/') + ' 1,2,3,4,5,6,7/0,0,0,0,0,0,1 gote'
+    )
+  })
+
   it.each<[string, Position]>([
     ['駒の位置', withMiddle('・ ・ ・ ^銀 ・ ・ ・ ・ ・')],
     ['駒の種類', withMiddle('・ ・ ・ ・ ^金 ・ ・ ・ ・')],

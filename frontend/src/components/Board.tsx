@@ -1,4 +1,4 @@
-import { sameSquare } from '../domain/board'
+import { sameSquare } from '../domain/shogi/square'
 import type { Board as BoardData, Square } from '../domain/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
 import './Board.css'
