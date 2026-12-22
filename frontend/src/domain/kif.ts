@@ -95,6 +95,7 @@ export function toKif(input: KifInput): string {
 export function kifFileName(startedAt: string): string {
   const d = new Date(startedAt)
   const p = (n: number) => String(n).padStart(2, '0')
+  // eslint-disable-next-line no-restricted-syntax -- 現在時刻を引数で受け取る形に直すのは #126
   const date = Number.isNaN(d.getTime()) ? new Date() : d
   return `shogi_${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}_${p(date.getHours())}${p(date.getMinutes())}.kifu`
 }
