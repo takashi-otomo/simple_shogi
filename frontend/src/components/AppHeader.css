@@ -1,6 +1,6 @@
 .app-header {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
   gap: 16px;
   height: 64px;
@@ -16,6 +16,33 @@
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.app-header__modes {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.app-header__mode {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-header__mode:focus-visible {
+  outline-offset: -3px;
+}
+
+.app-header__mode[aria-pressed='true'] {
+  background: var(--ai);
+  color: var(--on-ai);
 }
 
 .app-header__actions {
@@ -46,12 +73,12 @@
 }
 
 /* 狭い画面: 1 段目にロゴと手番表示、2 段目に時間と操作を置き、横にはみ出さないようにする */
-/* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1100px 必要）では、ヘッダーを 2 段にする */
-@media (max-width: 1119px) {
+/* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1130px 必要）では、ヘッダーを 2 段にする */
+@media (max-width: 1139px) {
   .app-header {
     grid-template-columns: auto 1fr;
     grid-template-areas:
-      'brand brand'
+      'brand modes'
       'actions actions';
     height: auto;
     row-gap: 8px;
@@ -60,6 +87,11 @@
 
   .app-header__brand {
     grid-area: brand;
+  }
+
+  .app-header__modes {
+    grid-area: modes;
+    justify-self: end;
   }
 
   .app-header__actions {

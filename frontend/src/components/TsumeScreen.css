@@ -1,0 +1,77 @@
+/*
+ * 詰将棋モード（デザイン 24、CX-019）。骨組みと帯は対局の画面（App.css）と同じものを使い、
+ * ここでは帯の中の文字と、右の欄の中身だけを決める
+ */
+.tsume__side {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.tsume__rest {
+  color: var(--ink-2);
+}
+
+.tsume {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tsume__problem {
+  font-size: 20px;
+}
+
+.tsume__stars {
+  color: var(--ai);
+}
+
+.tsume__guide {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* ボタンが出ても、下の「問題を選ぶ」が動かない高さにする */
+.tsume__next {
+  display: flex;
+  align-items: center;
+  height: 48px;
+}
+
+.tsume__list-title {
+  font-size: 14px;
+}
+
+.tsume__group {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.tsume__problems {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+}
+
+.tsume__number {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tsume__number[aria-current='true'] {
+  border-color: var(--ai);
+  background: var(--ai);
+  color: var(--on-ai);
+}
+
+.tsume__check {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  font-size: 12px;
+}

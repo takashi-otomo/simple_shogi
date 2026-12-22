@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { canUndo, type GameSession } from './application/gameSession'
-import { AppHeader } from './components/AppHeader'
+import { AppHeader, type AppMode } from './components/AppHeader'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { GameResultDialog } from './components/GameResultDialog'
@@ -15,6 +15,7 @@ import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
+import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/shogi/board'
 import { displayName } from './domain/settings/settings'
@@ -47,6 +48,7 @@ export function App({ services, initialSession }: AppProps) {
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
@@ -90,6 +92,14 @@ export function App({ services, initialSession }: AppProps) {
     setStartOpen(true)
   }
 
+  /** モードを替える。進行中の対局は打ち切り、記録に残さない（#146 の決定）。戻ると対局前になる */
+  const changeMode = (next: AppMode) => {
+    if (next === mode) return
+    dispatch({ type: 'RESET' })
+    setResultClosed(false)
+    setMode(next)
+  }
+
   const closeConfirmation = () => setConfirmation(null)
 
   const confirm = () => {
@@ -131,6 +141,8 @@ export function App({ services, initialSession }: AppProps) {
   return (
     <div className="app">
       <AppHeader
+        mode={mode}
+        onChangeMode={changeMode}
         status={status}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(session)}
@@ -144,52 +156,56 @@ export function App({ services, initialSession }: AppProps) {
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
-      <main className="app__main">
-        {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
-        <div className="app__game">
-          <div className="player-band player-band--gote">
-            {plate('gote')}
-            {komadai('gote')}
+      {mode === 'tsume' ? (
+        <TsumeScreen />
+      ) : (
+        <main className="app__main">
+          {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
+          <div className="app__game">
+            <div className="player-band player-band--gote">
+              {plate('gote')}
+              {komadai('gote')}
+            </div>
+            <div className="app__status">
+              <TurnIndicator {...turnIndicator(game)} />
+            </div>
+            <div className="app__board">
+              <Board
+                board={position.board}
+                selected={selection?.kind === 'square' ? selection.square : null}
+                targets={session.legalTargets}
+                checkSquare={showCheck ? findKing(position.board, position.turn) : null}
+                onSquareClick={selectSquare}
+              />
+            </div>
+            <div className="player-band player-band--sente">
+              {plate('sente')}
+              {komadai('sente')}
+            </div>
           </div>
-          <div className="app__status">
-            <TurnIndicator {...turnIndicator(game)} />
+          <div className="app__records">
+            <RecordPanel
+              title="棋譜"
+              meta={`${kifu.length}手`}
+              footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
+            >
+              <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
+            </RecordPanel>
+            <RecordPanel
+              title="対局履歴"
+              meta={`${history.records.length}局`}
+              collapsible={{ open: historyOpen, onToggle: () => setHistoryOverride(!historyOpen) }}
+            >
+              <HistoryPanel
+                records={history.records}
+                onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+                onReplay={setReplayRecord}
+                onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+              />
+            </RecordPanel>
           </div>
-          <div className="app__board">
-            <Board
-              board={position.board}
-              selected={selection?.kind === 'square' ? selection.square : null}
-              targets={session.legalTargets}
-              checkSquare={showCheck ? findKing(position.board, position.turn) : null}
-              onSquareClick={selectSquare}
-            />
-          </div>
-          <div className="player-band player-band--sente">
-            {plate('sente')}
-            {komadai('sente')}
-          </div>
-        </div>
-        <div className="app__records">
-          <RecordPanel
-            title="棋譜"
-            meta={`${kifu.length}手`}
-            footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
-          >
-            <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
-          </RecordPanel>
-          <RecordPanel
-            title="対局履歴"
-            meta={`${history.records.length}局`}
-            collapsible={{ open: historyOpen, onToggle: () => setHistoryOverride(!historyOpen) }}
-          >
-            <HistoryPanel
-              records={history.records}
-              onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-              onReplay={setReplayRecord}
-              onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
-            />
-          </RecordPanel>
-        </div>
-      </main>
+        </main>
+      )}
 
       <NoticeToast
         notice={session.notice && forcedPromotionMessage(session.notice)}

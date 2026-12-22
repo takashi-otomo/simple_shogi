@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test'
+import { cell, openFresh, startGame } from './helpers'
+
+/** 開始のダイアログを閉じて、詰将棋に切り替える */
+async function openTsume(page: Page) {
+  await openFresh(page)
+  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await expect(page.getByRole('region', { name: '詰将棋' })).toBeVisible()
+}
+
+const press = (page: Page, square: string) => cell(page, square).click()
+
+test('第 1 問を間違えてやり直し、正解して次の問題へ進む', async ({ page }) => {
+  await openTsume(page)
+  const status = page.getByRole('status')
+  const gold = page.getByRole('button', { name: '金 1枚' })
+
+  await gold.click()
+  await press(page, '３三')
+  await expect(status).toHaveText('まだ相手の玉は詰んでいません。')
+
+  await page.getByRole('button', { name: 'もう一度' }).click()
+  await gold.click()
+  await press(page, '２二')
+  await expect(status).toHaveText('正解！ 相手の玉が詰みました。')
+
+  await page.getByRole('button', { name: '次の問題' }).click()
+  await expect(page.getByRole('heading', { name: '1手詰 第2問' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '第1問 正解済み' })).toBeVisible()
+})
+
+test('成るかどうかを選んで正解する', async ({ page }) => {
+  await openTsume(page)
+  await page.getByRole('button', { name: '第4問' }).click()
+  await press(page, '３三')
+  await press(page, '２二')
+  await page
+    .getByRole('dialog', { name: '成りますか？' })
+    .getByRole('button', { name: '成る', exact: true })
+    .click()
+  await expect(page.getByRole('status')).toContainText('正解！')
+})
+
+test('対局中に切り替えると打ち切り、対局に戻ると対局前になる', async ({ page }) => {
+  await openFresh(page)
+  await startGame(page)
+  await cell(page, '７七').click()
+  await cell(page, '７六').click()
+  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await expect(cell(page, '２三')).toHaveAccessibleName('２三 先手の歩')
+  await page.getByRole('button', { name: '対局', exact: true }).click()
+  await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
+  await expect(page.getByRole('button', { name: '対局を始める' })).toBeVisible()
+})
+
+for (const { width, height, fits } of [
+  { width: 1440, height: 900, fits: true },
+  { width: 1280, height: 720, fits: true },
+  { width: 390, height: 844, fits: false }
+]) {
+  test(`${width}x${height}: 切り替えても盤が動かず、画面からはみ出さない`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openFresh(page)
+    await page.getByRole('button', { name: 'キャンセル' }).click()
+    const board = page.getByRole('grid', { name: '将棋盤' })
+    const before = await board.boundingBox()
+    await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+    // 広い画面では、対局と同じ場所・同じ大きさの盤を使う
+    if (fits) expect(await board.boundingBox()).toEqual(before)
+
+    const number = page.getByRole('button', { name: '第5問' })
+    const top = await number.evaluate((el) => el.getBoundingClientRect().top + scrollY)
+    await page.getByRole('button', { name: '金 1枚' }).click()
+    await press(page, '２二')
+    await expect(page.getByRole('button', { name: '次の問題' })).toBeVisible()
+    expect(await number.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBe(top)
+
+    const over = await page.evaluate(() => {
+      const root = document.documentElement
+      const panel = document.querySelector('.record-panel__body')!
+      return {
+        x: root.scrollWidth - root.clientWidth,
+        y: root.scrollHeight - root.clientHeight,
+        panel: panel.scrollHeight - panel.clientHeight
+      }
+    })
+    expect(over.x).toBeLessThanOrEqual(0)
+    if (fits) expect(over).toEqual({ x: 0, y: 0, panel: 0 })
+  })
+}

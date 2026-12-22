@@ -54,6 +54,17 @@ export function createGame(): Game {
   }
 }
 
+/** 途中の局面から始める、対局中の状態（詰将棋で使う） */
+export function createGameFrom(position: Position): Game {
+  return {
+    status: 'playing',
+    position,
+    inCheck: isInCheck(position.board, position.turn),
+    kifu: [],
+    positionHistory: [positionKey(position)]
+  }
+}
+
 /** 対局を始める。対局前でなければ何も変えない */
 export function startGame(game: Game): Game {
   return game.status === 'idle' ? { ...game, status: 'playing' } : game

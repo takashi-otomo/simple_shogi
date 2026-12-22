@@ -11,7 +11,8 @@ export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
     attackers: ['pawn 23'],
     defenders: ['king 21'],
     hand: ['gold'],
-    answer: 'gold*22'
+    solution: ['gold*22'],
+    level: 1
   },
   {
     // 龍が逃げ道をふさぎ、桂で離れた所から王手する
@@ -19,7 +20,8 @@ export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
     attackers: ['rook+ 32'],
     defenders: ['king 11'],
     hand: ['knight'],
-    answer: 'knight*23'
+    solution: ['knight*23'],
+    level: 1
   },
   {
     // 離れた龍の利きに支えられた銀を打つ
@@ -27,7 +29,8 @@ export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
     attackers: ['rook+ 12'],
     defenders: ['king 31'],
     hand: ['silver'],
-    answer: 'silver*42'
+    solution: ['silver*42'],
+    level: 1
   },
   {
     // 銀が成って詰ます。成らないと逃げられる
@@ -35,7 +38,8 @@ export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
     attackers: ['bishop+ 44', 'silver 33'],
     defenders: ['king 21'],
     hand: [],
-    answer: '3322+'
+    solution: ['3322+'],
+    level: 2
   },
   {
     // 桂は成らずに王手する。成ると詰まない
@@ -43,6 +47,7 @@ export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
     attackers: ['knight 35', 'rook 32'],
     defenders: ['king 51', 'pawn 41', 'knight 61'],
     hand: [],
-    answer: '3543='
+    solution: ['3543='],
+    level: 2
   }
 ]
