@@ -191,6 +191,8 @@ export function turnIndicator(state: GameState): { state: 'idle' | 'turn' | 'che
 
 ### 3.8 `format.ts`（H）
 
+> 2026-12-22 に `src/presentation/format.ts` へ移した（#125）。
+
 ```ts
 export function formatClock(seconds: number): string     // 0→'0:00'、272→'4:32'、3600→'1:00:00'
 export function formatDuration(seconds: number): string  // 382→'6分22秒'、2385→'39分45秒'、59→'0分59秒'、3725→'1時間2分'
@@ -199,6 +201,8 @@ export function formatRecordDate(iso: string): string    // ローカル時刻�
 ```
 
 ### 3.9 `history.ts`（H）
+
+> 2026-12-22 に、保存を `src/infrastructure/storage/`（#116）、ページ送りと結果の文言を `src/presentation/`（#125）へ移した。
 
 ```ts
 export const HISTORY_STORAGE_KEY = 'shogi_game_history_v2'

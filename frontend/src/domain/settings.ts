@@ -13,19 +13,6 @@ export const DEFAULT_SETTINGS: GameSettings = {
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
 
-/** 持ち時間の表示（0 → なし、300 → 5分、3600 → 1時間） */
-export function formatMainTime(seconds: number): string {
-  if (seconds <= 0) return 'なし'
-  if (seconds % 3600 === 0) return `${seconds / 3600}時間`
-  if (seconds % 60 === 0) return `${seconds / 60}分`
-  return `${seconds}秒`
-}
-
-/** 秒読みの表示（0 → なし、30 → 30秒） */
-export function formatByoyomi(seconds: number): string {
-  return seconds <= 0 ? 'なし' : `${seconds}秒`
-}
-
 /** 表示する名前。空なら「先手」「後手」 */
 export function displayName(names: PlayerNames, player: Player): string {
   const name = names[player].trim()

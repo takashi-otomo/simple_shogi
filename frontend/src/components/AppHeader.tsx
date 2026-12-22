@@ -1,4 +1,4 @@
-import { formatClock } from '../domain/format'
+import { formatClock } from '../presentation/format'
 import type { GameStatus } from '../domain/types'
 import { Button } from './Button'
 import { Logo } from './Logo'

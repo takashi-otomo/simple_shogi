@@ -4,29 +4,14 @@ import {
   DEFAULT_SETTINGS,
   MAIN_TIME_OPTIONS,
   displayName,
-  formatByoyomi,
-  formatMainTime,
   normalizeSettings
 } from './settings'
 
-describe('選べる値と文言', () => {
+describe('選べる値', () => {
   it('持ち時間と秒読みの選択肢', () => {
     expect(MAIN_TIME_OPTIONS).toEqual([0, 300, 600, 900, 1800, 3600])
     expect(BYOYOMI_OPTIONS).toEqual([0, 10, 30, 60])
   })
-
-  it.each([
-    [0, 'なし'],
-    [300, '5分'],
-    [1800, '30分'],
-    [3600, '1時間']
-  ])('持ち時間 %i 秒は %s', (s, text) => expect(formatMainTime(s)).toBe(text))
-
-  it.each([
-    [0, 'なし'],
-    [10, '10秒'],
-    [60, '60秒']
-  ])('秒読み %i 秒は %s', (s, text) => expect(formatByoyomi(s)).toBe(text))
 })
 
 describe('displayName', () => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { formatRecordDate } from '../domain/format'
-import { resultLabel } from '../domain/history'
+import { formatRecordDate } from '../presentation/format'
+import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/moveCode'
 import type { GameRecord } from '../domain/types'
 import { Board } from './Board'

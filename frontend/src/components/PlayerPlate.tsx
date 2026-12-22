@@ -1,4 +1,4 @@
-import { formatClock } from '../domain/format'
+import { formatClock } from '../presentation/format'
 import { playerMark, playerName } from '../domain/pieces'
 import type { Player, PlayerClockLimit } from '../domain/types'
 import './PlayerPlate.css'
