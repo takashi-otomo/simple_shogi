@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { pieceAt } from '../shogi/board'
 import { isInCheck } from '../shogi/rules'
 import { encodeMove, parseMoveCode } from '../shogi/moveCode'
-import { TSUME_PROBLEMS } from './problems'
+import { ONE_MOVE_PROBLEMS } from './problems'
 import { judgeTsume, tsumeGame, tsumePosition } from './tsume'
 import { allCommands, answer, ruleLevel } from '../../test/tsume'
 import type { TsumeProblem } from './types'
@@ -82,11 +82,11 @@ describe('judgeTsume', () => {
 
 describe('1 手詰の問題', () => {
   it('5 問あり、id は重ならない', () => {
-    expect(TSUME_PROBLEMS).toHaveLength(5)
-    expect(new Set(TSUME_PROBLEMS.map(({ id }) => id)).size).toBe(5)
+    expect(ONE_MOVE_PROBLEMS).toHaveLength(5)
+    expect(new Set(ONE_MOVE_PROBLEMS.map(({ id }) => id)).size).toBe(5)
   })
 
-  describe.each(TSUME_PROBLEMS)('$id', (problem) => {
+  describe.each(ONE_MOVE_PROBLEMS)('$id', (problem) => {
     it('正解の手で詰み、ほかに詰む手がない', () => {
       expect(problem.solution).toHaveLength(1)
       expect(answer(problem, parseMoveCode(problem.solution[0])).status).toBe('correct')

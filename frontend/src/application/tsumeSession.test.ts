@@ -67,3 +67,52 @@ describe('tsumeSession（1 手詰）', () => {
     )
   })
 })
+
+/** 歩を成り捨てて玉を呼び出し、頭に銀を打つ */
+const THREE: TsumeProblem = {
+  id: 'three',
+  attackers: ['rook+ 42', 'pawn 22'],
+  defenders: ['king 11'],
+  hand: ['silver'],
+  solution: ['2221', '1121', 'silver*12'],
+  level: 2
+}
+
+describe('tsumeSession（3 手詰）', () => {
+  /** 一段目へ進む歩は必ず成るので、成りの選択は挟まない */
+  const promotePawn = () => square(square(createTsumeSession(THREE), '22'), '21')
+  const notations = (session: TsumeSession) =>
+    session.play.game.kifu.map(({ notation }) => notation)
+
+  it('正解の初手を指すと、相手がすぐに応じ、続けて指せる', () => {
+    const session = promotePawn()
+    expect(session.status).toBe('solving')
+    expect(notations(session)).toHaveLength(2)
+    expect(session.play.game.position.turn).toBe('sente')
+    expect(session.play.selection).toBeNull()
+  })
+
+  it('3 手目で詰ませると正解になる', () => {
+    const last = tsumeSessionReducer(promotePawn(), { type: 'SELECT_HAND', pieceType: 'silver' })
+    expect(square(last, '12').status).toBe('correct')
+  })
+
+  it('初手が違えば、相手は応じずに不正解になる', () => {
+    const first = tsumeSessionReducer(createTsumeSession(THREE), {
+      type: 'SELECT_HAND',
+      pieceType: 'silver'
+    })
+    const wrong = square(first, '12')
+    expect(wrong.status).toBe('incorrect')
+    expect(notations(wrong)).toHaveLength(1)
+  })
+
+  it('3 手目で詰まなければ不正解になる', () => {
+    const last = tsumeSessionReducer(promotePawn(), { type: 'SELECT_HAND', pieceType: 'silver' })
+    expect(square(last, '99').status).toBe('incorrect')
+  })
+
+  it('もう一度で、相手が応じる前の初めの局面に戻る', () => {
+    expect(tsumeSessionReducer(promotePawn(), { type: 'RETRY' })).toEqual(createTsumeSession(THREE))
+  })
+})

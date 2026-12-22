@@ -3,8 +3,9 @@ import { createTsumeSession, tsumeSessionReducer } from '../application/tsumeSes
 import { pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
-import { TSUME_PROBLEMS } from '../domain/tsume/problems'
-import { TSUME_STATUS, tsumeGoal, tsumeLevelText, tsumeTitle } from '../presentation/tsumeText'
+import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS, TSUME_PROBLEMS } from '../domain/tsume/problems'
+import type { TsumeProblem } from '../domain/tsume/types'
+import { tsumeGoal, tsumeLevelText, tsumeStatusText, tsumeTitle } from '../presentation/tsumeText'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Komadai } from './Komadai'
@@ -13,6 +14,14 @@ import { RecordPanel } from './RecordPanel'
 import { TurnIndicator } from './TurnIndicator'
 import './TsumeScreen.css'
 
+const GROUPS = [ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS]
+
+/** 手数ごとに数えた番号を付けた見出し */
+const titleOf = (problem: TsumeProblem) => {
+  const group = GROUPS.find((problems) => problems.includes(problem)) ?? TSUME_PROBLEMS
+  return tsumeTitle(problem, group.indexOf(problem))
+}
+
 /**
  * 詰将棋モードの画面（デザイン 24）。対局と同じ骨組み（App.css）を使い、盤と帯を対局と同じ場所に置く。
  * 局面も解いた印もこの中だけで持ち、モードを切り替えると消える
@@ -20,7 +29,7 @@ import './TsumeScreen.css'
 export function TsumeScreen() {
   const [session, dispatch] = useReducer(tsumeSessionReducer, TSUME_PROBLEMS[0], createTsumeSession)
   const [solvedBefore, setSolvedBefore] = useState<ReadonlySet<string>>(new Set())
-  const problemsRef = useRef<HTMLUListElement>(null)
+  const problemsRef = useRef<HTMLDivElement>(null)
 
   const { problem, status, play } = session
   const { selection, pendingPromotion, legalTargets } = play
@@ -58,7 +67,7 @@ export function TsumeScreen() {
           <span className="tsume__rest">持ち駒：残り全部</span>
         </div>
         <div className="app__status">
-          <TurnIndicator {...TSUME_STATUS[status]} />
+          <TurnIndicator {...tsumeStatusText(problem, status, play.game.kifu)} />
         </div>
         <div className="app__board">
           <Board
@@ -83,7 +92,7 @@ export function TsumeScreen() {
       <div className="app__records">
         <RecordPanel title="詰将棋">
           <div className="tsume">
-            <h3 className="tsume__problem">{tsumeTitle(problem, index)}</h3>
+            <h3 className="tsume__problem">{titleOf(problem)}</h3>
             <div className="tsume__level">
               <p>
                 難易度 {/* 星は飾り。読み上げでは段階の名前で伝える */}
@@ -109,23 +118,29 @@ export function TsumeScreen() {
               {status === 'correct' && isLast && <p>これが最後の問題です。</p>}
             </div>
             <h3 className="tsume__list-title">問題を選ぶ</h3>
-            <h4 className="tsume__group">1手詰</h4>
-            <ul ref={problemsRef} className="tsume__problems">
-              {TSUME_PROBLEMS.map(({ id }, i) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    className="tsume__number"
-                    aria-label={`第${i + 1}問${isSolved(id) ? ' 正解済み' : ''}`}
-                    aria-current={i === index ? 'true' : undefined}
-                    onClick={() => open(i)}
-                  >
-                    {i + 1}
-                    {isSolved(id) && <span className="tsume__check">✓</span>}
-                  </button>
-                </li>
+            <div ref={problemsRef} className="tsume__groups">
+              {GROUPS.map((group) => (
+                <section key={group[0].id}>
+                  <h4 className="tsume__group">{group[0].solution.length}手詰</h4>
+                  <ul className="tsume__problems">
+                    {group.map((item, i) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          className="tsume__number"
+                          aria-label={`${titleOf(item)}${isSolved(item.id) ? ' 正解済み' : ''}`}
+                          aria-current={item === problem ? 'true' : undefined}
+                          onClick={() => open(TSUME_PROBLEMS.indexOf(item))}
+                        >
+                          {i + 1}
+                          {isSolved(item.id) && <span className="tsume__check">✓</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           </div>
         </RecordPanel>
       </div>
