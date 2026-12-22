@@ -98,7 +98,7 @@ frontend/src/
 ├── styles/
 │   ├── tokens.css          # design/shogi.pen の変数を CSS 変数にしたもの（ライト／ダーク）
 │   └── global.css
-├── guide/                  # 遊び方ガイド（内容定義・撮影用シナリオ・Markdown 生成・GuideDialog）
+├── guide/                  # 遊び方ガイド（内容 content・撮影用シナリオ・型 types・設定値 config・手順の決まり steps・Markdown 生成・GuideDialog）
 ├── test/                   # テスト設定と盤面ヘルパー
 ├── App.tsx                 # 画面の組み立て
 └── main.tsx                # ?scenario= で撮影用の局面を再現（開発時と撮影用のビルドのみ）
@@ -176,7 +176,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **111 のテストファイル、3483 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **113 のテストファイル、3492 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）

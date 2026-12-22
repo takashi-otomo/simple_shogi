@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUIDE_CAMERA_MAX_ZOOM, GUIDE_CAMERA_MOVE_SECONDS } from '../../src/guide/types'
+import { GUIDE_CAMERA_MAX_ZOOM, GUIDE_CAMERA_MOVE_SECONDS } from '../../src/guide/config'
 import {
   buildCameraFilter,
   CAMERA_DESIGN,

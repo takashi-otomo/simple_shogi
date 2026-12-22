@@ -9,23 +9,25 @@
 
 ## 仕組み
 
-| ファイル                               | 役割                                                                                                                             |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `src/guide/types.ts`                   | 内容の型                                                                                                                         |
-| `src/guide/content.ts`                 | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象                                                                      |
-| `src/guide/scenarios.ts`               | `?scenario=<名前>` で再現する画面の状態                                                                                          |
-| `src/guide/markdown.ts`                | Markdown への変換                                                                                                                |
-| `scripts/guide/capture.ts`             | Playwright で撮影する                                                                                                            |
-| `scripts/guide/highlight.ts`           | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ）                                                                   |
-| `scripts/guide/annotation-layout.ts`   | 赤枠と丸数字の配置を決める（隣の注釈と重ならないように詰める）                                                                   |
-| `scripts/guide/checks/`                | 注釈の検査の部品（層 1 配置・2 対象・3 見た目・4 変化と、登録 `index.ts`、抜き出し `sampling.ts`）。段階と優先度つきで報告に出す |
-| `scripts/guide/annotation-quality.ts`  | 検査の入口（`checks/` の再エクスポート）                                                                                         |
-| `scripts/guide/annotation-report.json` | 撮影が書き出す注釈の品質の報告（画像ごとの内容定義・指摘・優先度）。人が確かめる「要確認」の画像の一覧                           |
-| `scripts/guide/generate-markdown.ts`   | `docs/manual/README.md` を書き出す                                                                                               |
-| `scripts/guide/capture-video.ts`       | 操作動画を録画して MP4 にする                                                                                                    |
-| `scripts/guide/video-overlay.ts`       | 動画に写す仮想カーソルとクリックの波紋                                                                                           |
-| `scripts/guide/video-manifest.ts`      | 撮り直しを判断するマニフェスト（`RECORDER_VERSION` もここ）                                                                      |
-| `scripts/guide/encode.ts`              | FFmpeg で MP4 に変換し、ffprobe で長さと大きさを検査する                                                                         |
+| ファイル                                         | 役割                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `src/guide/types.ts`                             | 内容の型                                                                                                                         |
+| `src/guide/config.ts`                            | 撮影の設定値（大きさ・URL・カメラ・テロップ・字幕）                                                                              |
+| `src/guide/steps.ts`・`format.ts`・`timeline.ts` | 手順の決まり・丸数字と時刻の書式・チャプターの時刻                                                                               |
+| `src/guide/content.ts`                           | ガイドの内容（`GUIDE`）。文章、撮影シナリオ、操作、注釈対象                                                                      |
+| `src/guide/scenarios.ts`                         | `?scenario=<名前>` で再現する画面の状態                                                                                          |
+| `src/guide/markdown.ts`                          | Markdown への変換                                                                                                                |
+| `scripts/guide/capture.ts`                       | Playwright で撮影する                                                                                                            |
+| `scripts/guide/highlight.ts`                     | 赤枠と丸数字を重ねて撮影する（赤枠は要素の見えている範囲だけ）                                                                   |
+| `scripts/guide/annotation-layout.ts`             | 赤枠と丸数字の配置を決める（隣の注釈と重ならないように詰める）                                                                   |
+| `scripts/guide/checks/`                          | 注釈の検査の部品（層 1 配置・2 対象・3 見た目・4 変化と、登録 `index.ts`、抜き出し `sampling.ts`）。段階と優先度つきで報告に出す |
+| `scripts/guide/annotation-quality.ts`            | 検査の入口（`checks/` の再エクスポート）                                                                                         |
+| `scripts/guide/annotation-report.json`           | 撮影が書き出す注釈の品質の報告（画像ごとの内容定義・指摘・優先度）。人が確かめる「要確認」の画像の一覧                           |
+| `scripts/guide/generate-markdown.ts`             | `docs/manual/README.md` を書き出す                                                                                               |
+| `scripts/guide/capture-video.ts`                 | 操作動画を録画して MP4 にする                                                                                                    |
+| `scripts/guide/video-overlay.ts`                 | 動画に写す仮想カーソルとクリックの波紋                                                                                           |
+| `scripts/guide/video-manifest.ts`                | 撮り直しを判断するマニフェスト（`RECORDER_VERSION` もここ）                                                                      |
+| `scripts/guide/encode.ts`                        | FFmpeg で MP4 に変換し、ffprobe で長さと大きさを検査する                                                                         |
 
 撮影の条件は固定しています。画面サイズは `GUIDE_VIEWPORT`、時刻は 2026-12-10 21:00（日本時間）、
 ロケールは `ja-JP`、動きは `reducedMotion: 'reduce'` です。

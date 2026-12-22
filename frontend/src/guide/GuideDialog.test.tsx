@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
-import { formatTimestamp } from './markdown'
+import { formatTimestamp } from './format'
 import type { GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 

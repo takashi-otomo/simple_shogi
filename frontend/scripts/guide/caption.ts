@@ -1,6 +1,7 @@
 /** 字幕（ナレーションの文）を動画に焼き込む: 見た目の定義、PNG の描画、盤の上への配置、表示する区間 */
 import type { Browser } from 'playwright'
-import { GUIDE_VIDEO_SIZE, type GuideVideo } from '../../src/guide/types'
+import { GUIDE_VIDEO_SIZE } from '../../src/guide/config'
+import type { GuideVideo } from '../../src/guide/types'
 import { TELOP_STYLE } from './telop'
 import { subtitleCues } from './vtt'
 import type { Manifest } from './video-manifest'

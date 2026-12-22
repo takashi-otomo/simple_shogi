@@ -22,15 +22,9 @@ import { chromium, type Browser, type Locator, type Page } from 'playwright'
 import { GUIDE } from '../../src/guide/content'
 import { allGuideVideos } from '../../src/guide/videos'
 import { applyPronunciation, PRONUNCIATION } from '../../src/guide/pronunciation'
-import {
-  GUIDE_CAMERA_MOVE_SECONDS,
-  GUIDE_VIDEO_SIZE,
-  GUIDE_VIEWPORT,
-  type GuideTarget,
-  stepPauseSeconds,
-  stepSfx,
-  type GuideVideo
-} from '../../src/guide/types'
+import { GUIDE_CAMERA_MOVE_SECONDS, GUIDE_VIDEO_SIZE, GUIDE_VIEWPORT } from '../../src/guide/config'
+import type { GuideTarget, GuideVideo } from '../../src/guide/types'
+import { stepPauseSeconds, stepSfx } from '../../src/guide/steps'
 import {
   detectMarker,
   MARKER_HIDE_SCRIPT,

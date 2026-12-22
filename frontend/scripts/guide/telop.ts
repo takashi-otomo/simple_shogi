@@ -1,11 +1,7 @@
 /** テロップ（映像に焼き込む強調の文字）: 表示する区間の計算、見た目の定義、PNG の描画、配置 */
 import type { Browser } from 'playwright'
-import {
-  GUIDE_TELOP_FADE_SECONDS,
-  GUIDE_VIDEO_SIZE,
-  type GuideVideo,
-  type GuideVideoTelopPosition
-} from '../../src/guide/types'
+import { GUIDE_TELOP_FADE_SECONDS, GUIDE_VIDEO_SIZE } from '../../src/guide/config'
+import type { GuideVideo, GuideVideoTelopPosition } from '../../src/guide/types'
 import type { TimelineStep } from './video-manifest'
 
 export interface TelopInterval {

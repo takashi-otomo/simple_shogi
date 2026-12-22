@@ -56,10 +56,6 @@ export const GUIDE_BADGE_POSITIONS = [
 ] as const
 export type GuideBadgePosition = (typeof GUIDE_BADGE_POSITIONS)[number]
 
-/** 赤枠の余白の下限と上限（px）。負の値は、枠を要素の内側へ下げることを表す */
-export const GUIDE_PAD_MIN = -5
-export const GUIDE_PAD_MAX = 24
-
 /**
  * 注釈の手動調整。自動の配置で直しきれないときだけ書く。
  * 座標ではなく、対象の要素からの相対の指定なので、画面の配置が変わっても同じ意味で当てはまる
@@ -137,13 +133,6 @@ export interface GuideVideoStep {
  */
 export type GuideVideoCamera = { target: GuideTarget; zoom?: number } | 'reset'
 
-/** カメラが寄る・戻るのにかける秒数 */
-export const GUIDE_CAMERA_MOVE_SECONDS = 0.8
-/** カメラの倍率の上限（これより寄ると文字がぼやける） */
-export const GUIDE_CAMERA_MAX_ZOOM = 2
-/** zoom を省いたとき、対象が画面に占める割合（幅と高さの小さいほう） */
-export const GUIDE_CAMERA_FILL = 0.6
-
 /** テロップの位置。'top-left' は画面の左上、'middle' は画面の縦中央。盤の下は字幕の場所なので使わない */
 export type GuideVideoTelopPosition = 'top-left' | 'middle'
 
@@ -156,19 +145,7 @@ export interface GuideVideoTelop {
   steps?: number
 }
 
-/** テロップ 1 つの最大の文字数（空白を含む） */
-export const GUIDE_TELOP_MAX_CHARS = 13
-/** 動画 1 本あたりのテロップの最大の数 */
-export const GUIDE_TELOP_MAX_PER_VIDEO = 3
-/** テロップのフェードイン・フェードアウトの秒数 */
-export const GUIDE_TELOP_FADE_SECONDS = 0.3
-
 export type GuideVideoSfx = 'click' | 'success' | 'none'
-
-/** 手順の効果音（省略時の既定を含む） */
-export function stepSfx(step: GuideVideoStep): GuideVideoSfx {
-  return step.sfx ?? (step.action.type === 'click' ? 'click' : 'none')
-}
 
 export interface GuideVideoChapter {
   title: string
@@ -233,43 +210,6 @@ export interface Guide {
   sections: GuideSection[]
 }
 
-/** クレジット表記（例: 「VOICEVOX:冥鳴ひまり」）。「遊び方」とマニュアルの末尾に出す */
-export function voiceCredit(voice: GuideVoiceSettings): string {
-  return `VOICEVOX:${voice.speakerName}`
-}
-
-/** 読み上げが終わってから次の手順に進むまでの最小の間（秒） */
-export const NARRATION_GAP_SECONDS = 0.3
-
-/** 撮影時の画面サイズ（すべての画像で共通） */
-export const GUIDE_VIEWPORT = { width: 1440, height: 900 } as const
-
-/** アプリから見た画像の URL（vite の public/guide/images） */
-export const GUIDE_IMAGE_URL_BASE = '/guide/images'
-
-/** 動画の出力サイズ（録画は GUIDE_VIEWPORT の画面で行い、この大きさに縮める） */
-export const GUIDE_VIDEO_SIZE = { width: 1280, height: 800 } as const
-
-/** 動画の操作と操作の間の既定の待ち時間（秒） */
-export const GUIDE_VIDEO_STEP_PAUSE = 1.2
-
-/** アプリから見た動画の URL（vite の public/guide/videos） */
-export const GUIDE_VIDEO_URL_BASE = '/guide/videos'
-
-/** 字幕を読むのにかかる時間の目安（1 秒あたりの文字数） */
-export const NARRATION_CHARS_PER_SECOND = 6
-
-/**
- * 操作のあとに待つ秒数。字幕があれば、読み終わるまでの時間（文字数 ÷ NARRATION_CHARS_PER_SECOND、
- * 0.1 秒単位で切り上げ）より短くしない
- */
-export function stepPauseSeconds(step: GuideVideoStep): number {
-  const base = step.pauseAfter ?? GUIDE_VIDEO_STEP_PAUSE
-  if (!step.narration) return base
-  const reading = Math.ceil((step.narration.length / NARRATION_CHARS_PER_SECOND) * 10) / 10
-  return Math.max(base, reading)
-}
-
 /**
  * 録画したときのチャプターの時刻（src/guide/videoTimeline.json）。
  * scripts/guide/capture-video.ts が動画を作り直すたびに書き出す。手で編集しない
@@ -301,14 +241,4 @@ export interface GuideTactic {
   /** 戦法の一覧に出す 1 文の説明 */
   summary: string
   scenes: GuideTacticScene[]
-}
-
-/** 戦法の場面を、撮影の 1 枚（GuideShot）にする */
-export function tacticSceneShot(tactic: GuideTactic, scene: GuideTacticScene): GuideShot {
-  return {
-    id: scene.id,
-    scenario: `tactic:${tactic.id}:${scene.ply}`,
-    highlights: scene.highlights,
-    alt: scene.alt
-  }
 }

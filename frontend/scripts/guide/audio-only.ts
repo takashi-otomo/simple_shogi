@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { applyPronunciation } from '../../src/guide/pronunciation'
 import { GUIDE } from '../../src/guide/content'
-import { NARRATION_GAP_SECONDS, type GuideVideo } from '../../src/guide/types'
+import { NARRATION_GAP_SECONDS } from '../../src/guide/config'
+import type { GuideVideo } from '../../src/guide/types'
 import {
   buildMixInputs,
   checkVideoSpec,

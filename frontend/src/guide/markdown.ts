@@ -1,26 +1,7 @@
-import {
-  voiceCredit,
-  type Guide,
-  type GuideStep,
-  type GuideTactic,
-  type GuideVideo,
-  type GuideVideoTimeline
-} from './types'
-import timelineJson from './videoTimeline.json'
-
-/** 録画したときのチャプターの時刻（動画の id ごと） */
-export const VIDEO_TIMELINE = timelineJson as Record<string, GuideVideoTimeline>
-
-/** 秒 → m:ss（秒は切り捨て） */
-export function formatTimestamp(seconds: number): string {
-  const whole = Math.floor(seconds)
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
-}
-
-/** 1 → ①（20 まで） */
-export function circledNumber(n: number): string {
-  return String.fromCodePoint(0x2460 + n - 1)
-}
+import { circledNumber, formatTimestamp } from './format'
+import { voiceCredit } from './steps'
+import { VIDEO_TIMELINE } from './timeline'
+import type { Guide, GuideStep, GuideTactic, GuideVideo, GuideVideoTimeline } from './types'
 
 function stepBlocks({ title, body, shot }: GuideStep, imageBase: string): string[] {
   const blocks = [`### ${title}`, ...body]

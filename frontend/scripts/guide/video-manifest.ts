@@ -1,12 +1,7 @@
 /** 動画の撮り直しを判断するためのマニフェスト */
 import { createHash } from 'node:crypto'
-import {
-  GUIDE_VIDEO_SIZE,
-  GUIDE_VIDEO_STEP_PAUSE,
-  GUIDE_VIEWPORT,
-  type GuideVideo,
-  type GuideVoiceSettings
-} from '../../src/guide/types'
+import { GUIDE_VIDEO_SIZE, GUIDE_VIDEO_STEP_PAUSE, GUIDE_VIEWPORT } from '../../src/guide/config'
+import type { GuideVideo, GuideVoiceSettings } from '../../src/guide/types'
 import { ACCENT_FIRST_HEADS } from '../../src/guide/pronunciation'
 import { CAMERA_DESIGN, type TimelineCamera } from './camera'
 import { CAPTION_DESIGN } from './caption'

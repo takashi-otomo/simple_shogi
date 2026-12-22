@@ -141,8 +141,19 @@ export default tseslint.config(
     }
   },
   {
+    // 画面に Markdown の生成の処理を入れない
+    files: ['src/guide/GuideDialog.tsx'],
+    rules: {
+      'no-restricted-imports': forbidLayers('ガイドの画面', [
+        'infrastructure',
+        'composition',
+        'markdown'
+      ])
+    }
+  },
+  {
     files: ['src/guide/**/*.{ts,tsx}'],
-    ignores: TESTS,
+    ignores: [...TESTS, 'src/guide/GuideDialog.tsx'],
     rules: {
       'no-restricted-imports': forbidLayers('ガイド', ['infrastructure', 'composition'])
     }

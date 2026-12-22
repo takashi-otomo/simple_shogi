@@ -1,6 +1,7 @@
 import type { Browser } from 'playwright'
 import { describe, expect, it } from 'vitest'
-import { GUIDE_TELOP_MAX_CHARS, GUIDE_VIDEO_SIZE, type GuideVideo } from '../../src/guide/types'
+import { GUIDE_TELOP_MAX_CHARS, GUIDE_VIDEO_SIZE } from '../../src/guide/config'
+import type { GuideVideo } from '../../src/guide/types'
 import {
   buildTelopHtml,
   renderTelopPng,
