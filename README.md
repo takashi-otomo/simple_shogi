@@ -16,6 +16,7 @@
 - UI デザイン: `design/shogi.pen`（Pencil。画面 01〜19、コンポーネント 22 種。2026-12-11 に実装の見た目と同期。状態ごとのバリアントは「土台パーツ」を参照し、土台の変更が全画面に連動する）
 - 機能仕様とデザインの対応: `docs/feature-spec.md`
 - React 版の実装設計（API・文言・担当）: `docs/react-design.md`
+- 詰将棋の作り方（調査の記録と、このアプリの問題の条件）: `docs/tsume-composition.md`
 - AEL の導入の検討（未導入。効果・変わること・試した結果）: `docs/ael-adoption.md`、手元での試用の記録: `docs/ael-trial-log.md`
 
 ## 🎮 機能
@@ -72,7 +73,8 @@ frontend/src/
 │   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）、1 手を進める処理、指し手の列からの再生
 │   ├── clock/              # 消費時間の積算・残り時間・時間切れの判定
 │   ├── record/             # 対局の記録の生成・統計、対局履歴の Repository のインターフェースと件数の上限
-│   └── settings/           # 対局の設定（対局者名・持ち時間）の決まりと、Repository のインターフェース
+│   ├── settings/           # 対局の設定（対局者名・持ち時間）の決まりと、Repository のインターフェース
+│   └── tsume/              # 詰将棋の問題（1 手詰 5 問）と、答えの判定。画面はまだない
 ├── application/
 │   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
 │   ├── startGame.ts, recordFinishedGame.ts, soundForChange.ts  # 開始・終局の記録・鳴らす音
