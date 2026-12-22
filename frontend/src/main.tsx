@@ -1,11 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import { HISTORY_STORAGE_KEY } from './domain/history'
-import { saveSettings } from './domain/settings'
 import type { GameState } from './domain/types'
 import { readScenario } from './guide/scenarioFromUrl'
 import { buildScenario } from './guide/scenarios'
+import { HISTORY_STORAGE_KEY } from './infrastructure/storage/localStorageGameRecordRepository'
+import { createLocalStorageGameSettingsRepository } from './infrastructure/storage/localStorageGameSettingsRepository'
 import './styles/global.css'
 
 /** ?scenario=<名前> は、開発時とガイドの撮影用ビルドでだけ使える */
@@ -19,7 +19,7 @@ function scenarioGame(): GameState | undefined {
     window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
   }
   // 設定を持つシナリオだけ、対局の設定を書き込む（App が読み込む前に）
-  if (settings) saveSettings(settings)
+  if (settings) createLocalStorageGameSettingsRepository().save(settings)
   return game
 }
 

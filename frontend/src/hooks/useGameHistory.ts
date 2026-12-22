@@ -1,21 +1,18 @@
 import { useCallback, useState } from 'react'
-import { clearHistory, loadHistory, removeRecord, saveRecord } from '../domain/history'
+import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
 import type { GameRecord } from '../domain/types'
 
-export function useGameHistory(storage?: Storage): {
+export function useGameHistory(repository: GameRecordRepository): {
   records: GameRecord[]
   add(record: GameRecord): void
   remove(id: string): void
   clear(): void
 } {
-  const [records, setRecords] = useState(() => loadHistory(storage))
+  const [records, setRecords] = useState(() => repository.load())
 
-  const add = useCallback(
-    (record: GameRecord) => setRecords(saveRecord(record, storage)),
-    [storage]
-  )
-  const remove = useCallback((id: string) => setRecords(removeRecord(id, storage)), [storage])
-  const clear = useCallback(() => setRecords(clearHistory(storage)), [storage])
+  const add = useCallback((record: GameRecord) => setRecords(repository.add(record)), [repository])
+  const remove = useCallback((id: string) => setRecords(repository.remove(id)), [repository])
+  const clear = useCallback(() => setRecords(repository.clear()), [repository])
 
   return { records, add, remove, clear }
 }

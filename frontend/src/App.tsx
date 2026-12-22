@@ -21,7 +21,7 @@ import { createRecordId, resultParts } from './domain/history'
 import { forcedPromotionMessage } from './domain/kifu'
 import { kifFileName, toKif } from './domain/kif'
 import { encodeMove, replayMoveCodes } from './domain/moveCode'
-import { displayName, loadSettings, saveSettings } from './domain/settings'
+import { displayName } from './domain/settings'
 import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
 import type {
@@ -35,7 +35,19 @@ import type {
 import { useGameClock } from './hooks/useGameClock'
 import { useGameHistory } from './hooks/useGameHistory'
 import { useSound } from './hooks/useSound'
+import { createWebAudioSoundPlayer } from './infrastructure/audio/webAudioSoundPlayer'
+import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
+import { createLocalStorageGameSettingsRepository } from './infrastructure/storage/localStorageGameSettingsRepository'
+import { createLocalStorageSoundSettingRepository } from './infrastructure/storage/localStorageSoundSettingRepository'
 import './App.css'
+
+/** 実装の選択。#119 で src/composition/ に移すまでの仮の置き場所 */
+const createServices = () => ({
+  records: createLocalStorageGameRecordRepository(),
+  settings: createLocalStorageGameSettingsRepository(),
+  soundPlayer: createWebAudioSoundPlayer(),
+  soundSetting: createLocalStorageSoundSettingRepository()
+})
 
 /** 確認ダイアログで確定を待っている操作 */
 type Confirmation =
@@ -50,6 +62,7 @@ export interface AppProps {
 }
 
 export function App({ initialGame }: AppProps) {
+  const [services] = useState(createServices)
   const [state, dispatch] = useReducer(
     gameReducer,
     initialGame,
@@ -57,11 +70,11 @@ export function App({ initialGame }: AppProps) {
   )
   const { status, position, selection, pendingPromotion, winner, endReason, kifu } = state
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
-  const [settings, setSettings] = useState<GameSettings>(() => loadSettings())
+  const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
   const clock = useGameClock(status, position.turn, gameSettings.timeControl)
-  const history = useGameHistory()
-  const sound = useSound()
+  const history = useGameHistory(services.records)
+  const sound = useSound(services.soundPlayer, services.soundSetting)
   const players = gameSettings.players
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
@@ -147,14 +160,14 @@ export function App({ initialGame }: AppProps) {
     (chosen?: GameSettings) => {
       if (chosen) {
         setSettings(chosen)
-        saveSettings(chosen)
+        services.settings.save(chosen)
       }
       setGameSettings(chosen ?? settings)
       startedAtRef.current = new Date().toISOString()
       setStartOpen(false)
       dispatch({ type: 'START' })
     },
-    [settings]
+    [settings, services]
   )
 
   const newGame = () => {
