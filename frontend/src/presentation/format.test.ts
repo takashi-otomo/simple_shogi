@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, formatDuration, formatMinutes, formatRecordDate } from './format'
+import {
+  formatByoyomi,
+  formatClock,
+  formatDuration,
+  formatMainTime,
+  formatMinutes,
+  formatRecordDate
+} from './format'
 
 describe('formatClock', () => {
   it.each([
@@ -63,4 +70,19 @@ describe('formatRecordDate', () => {
     const iso = new Date(2026, 2, 1, 0, 0).toISOString()
     expect(formatRecordDate(iso)).toBe('3月1日 00:00')
   })
+})
+
+describe('持ち時間と秒読みの設定', () => {
+  it.each([
+    [0, 'なし'],
+    [300, '5分'],
+    [1800, '30分'],
+    [3600, '1時間']
+  ])('持ち時間 %i 秒は %s', (s, text) => expect(formatMainTime(s)).toBe(text))
+
+  it.each([
+    [0, 'なし'],
+    [10, '10秒'],
+    [60, '60秒']
+  ])('秒読み %i 秒は %s', (s, text) => expect(formatByoyomi(s)).toBe(text))
 })

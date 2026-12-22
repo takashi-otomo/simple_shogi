@@ -3,10 +3,9 @@ import {
   BYOYOMI_OPTIONS,
   MAIN_TIME_OPTIONS,
   MAX_NAME_LENGTH,
-  formatByoyomi,
-  formatMainTime,
   normalizeSettings
 } from '../domain/settings'
+import { formatByoyomi, formatMainTime } from '../presentation/format'
 import type { GameSettings, TimeControl } from '../domain/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'

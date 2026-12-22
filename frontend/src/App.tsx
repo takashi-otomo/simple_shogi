@@ -17,24 +17,15 @@ import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/board'
-import { formatRecordDate } from './domain/format'
-import { resultParts } from './domain/history'
 import { displayName } from './domain/settings'
-import { opponent, playerName } from './domain/pieces'
 import { findKing } from './domain/rules'
 import type { GameRecord, GameSettings, GameStatus, Player, Square } from './domain/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { useGameController } from './hooks/useGameController'
+import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { forcedPromotionMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
-
-/** 確認ダイアログで確定を待っている操作 */
-type Confirmation =
-  | { kind: 'resign' }
-  | { kind: 'reset' }
-  | { kind: 'delete'; record: GameRecord }
-  | { kind: 'clear' }
 
 export interface AppProps {
   services: AppServices
@@ -252,44 +243,4 @@ export function App({ services, initialSession }: AppProps) {
       />
     </div>
   )
-}
-
-function confirmationText(
-  confirmation: Confirmation | null,
-  turn: Player,
-  recordCount: number
-): { title: string; message: string; confirmLabel: string; cancelLabel?: string } {
-  switch (confirmation?.kind) {
-    case 'resign':
-      return {
-        title: `${playerName(turn)}が投了しますか？`,
-        message: `投了すると${playerName(opponent(turn))}の勝ちで対局が終わり、結果が対局履歴に保存されます。`,
-        confirmLabel: '投了する',
-        cancelLabel: '対局を続ける'
-      }
-    case 'reset':
-      return {
-        title: '初めからやり直しますか？',
-        message: 'いまの局面と棋譜は消え、初期配置に戻ります。この対局は履歴に残りません。',
-        confirmLabel: 'やり直す'
-      }
-    case 'delete': {
-      const { startedAt } = confirmation.record
-      const { outcome, reason } = resultParts(confirmation.record)
-      return {
-        title: 'この対局を削除しますか？',
-        message: `${formatRecordDate(startedAt)} の対局（${outcome}・${reason}）を履歴から削除します。統計も計算し直します。元に戻せません。`,
-        confirmLabel: '削除する'
-      }
-    }
-    case 'clear':
-      return {
-        title: '対局履歴をすべて削除しますか？',
-        message: `${recordCount}局の記録と統計がすべて消えます。元に戻せません。`,
-        confirmLabel: 'すべて削除する'
-      }
-    default:
-      // ダイアログは閉じているので表示されない
-      return { title: '', message: '', confirmLabel: '' }
-  }
 }

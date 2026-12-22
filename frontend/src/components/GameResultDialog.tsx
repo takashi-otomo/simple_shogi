@@ -1,4 +1,4 @@
-import { formatClock, formatDuration } from '../domain/format'
+import { formatClock, formatDuration } from '../presentation/format'
 import { kingChar, opponent, playerName } from '../domain/pieces'
 import type { EndReason, Player, PlayerNames } from '../domain/types'
 import { Button } from './Button'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PAGE_SIZE, calculateStats, createRecordId, paginate, resultLabel } from './history'
+import { calculateStats, createRecordId } from './history'
 import type { GameRecord } from './types'
 
 function record(id: string, overrides: Partial<GameRecord> = {}): GameRecord {
@@ -16,12 +16,6 @@ function record(id: string, overrides: Partial<GameRecord> = {}): GameRecord {
     ...overrides
   }
 }
-
-describe('定数', () => {
-  it('ページ件数', () => {
-    expect(PAGE_SIZE).toBe(10)
-  })
-})
 
 describe('calculateStats', () => {
   it('0 件ならすべて 0', () => {
@@ -100,70 +94,6 @@ describe('calculateStats', () => {
   })
 })
 
-describe('paginate', () => {
-  const items = Array.from({ length: 25 }, (_, i) => i + 1)
-
-  it('page は 1 始まりで、既定の件数は 10', () => {
-    expect(paginate(items, 1)).toEqual({
-      items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-      page: 1,
-      totalPages: 3
-    })
-    expect(paginate(items, 2).items).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19, 20])
-  })
-
-  it('最終ページは端数だけ', () => {
-    expect(paginate(items, 3)).toEqual({ items: [21, 22, 23, 24, 25], page: 3, totalPages: 3 })
-  })
-
-  it('ちょうど割り切れるときは余分なページを作らない', () => {
-    expect(paginate(items.slice(0, 20), 2).totalPages).toBe(2)
-  })
-
-  it.each([0, -3])('page %i は 1 ページ目に丸める', (page) => {
-    const result = paginate(items, page)
-    expect(result.page).toBe(1)
-    expect(result.items[0]).toBe(1)
-  })
-
-  it('大きすぎる page は最終ページに丸める', () => {
-    expect(paginate(items, 99)).toEqual({ items: [21, 22, 23, 24, 25], page: 3, totalPages: 3 })
-  })
-
-  it('0 件でも totalPages は 1', () => {
-    expect(paginate([], 1)).toEqual({ items: [], page: 1, totalPages: 1 })
-    expect(paginate([], 5)).toEqual({ items: [], page: 1, totalPages: 1 })
-  })
-
-  it('pageSize を指定できる', () => {
-    expect(paginate(items, 2, 7)).toEqual({
-      items: [8, 9, 10, 11, 12, 13, 14],
-      page: 2,
-      totalPages: 4
-    })
-  })
-
-  it('引数の配列を変更しない', () => {
-    const source = [1, 2, 3]
-    paginate(source, 1, 2)
-    expect(source).toEqual([1, 2, 3])
-  })
-})
-
-describe('resultLabel', () => {
-  it.each([
-    ['sente', 'checkmate', '先手の勝ち（詰み）'],
-    ['gote', 'resign', '後手の勝ち（投了）'],
-    ['sente', 'resign', '先手の勝ち（投了）'],
-    ['gote', 'checkmate', '後手の勝ち（詰み）'],
-    [null, 'repetition', '引き分け（千日手）'],
-    ['sente', 'perpetualCheck', '先手の勝ち（連続王手の千日手）'],
-    ['gote', 'perpetualCheck', '後手の勝ち（連続王手の千日手）']
-  ] as const)('%s / %s → %s', (winner, endReason, expected) => {
-    expect(resultLabel(record('a', { winner, endReason }))).toBe(expected)
-  })
-})
-
 describe('createRecordId', () => {
   it("'game_' + ミリ秒", () => {
     const now = new Date(2026, 11, 10, 21, 48, 30, 123)
@@ -173,9 +103,8 @@ describe('createRecordId', () => {
 })
 
 describe('時間切れの記録', () => {
-  it('calculateStats は時間切れを数え、結果は「時間切れ」と表示する', () => {
+  it('calculateStats は時間切れを数える', () => {
     const r = record('a', { winner: 'gote', endReason: 'timeout' })
     expect(calculateStats([r]).timeouts).toBe(1)
-    expect(resultLabel(r)).toBe('後手の勝ち（時間切れ）')
   })
 })
