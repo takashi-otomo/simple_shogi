@@ -74663,6 +74663,30 @@
                           "content": "1"
                         }
                       }
+                    },
+                    {
+                      "type": "text",
+                      "id": "Caa8k",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fQ1Tb",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12"
                     }
                   ]
                 },
@@ -74816,7 +74840,7 @@
                       "type": "frame",
                       "id": "SwmAK",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
@@ -74826,7 +74850,7 @@
                       "type": "text",
                       "id": "deE5v",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -74838,7 +74862,7 @@
                       "type": "text",
                       "id": "vwRl7",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -74850,7 +74874,7 @@
                       "type": "frame",
                       "id": "FB3J4",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -74881,7 +74905,7 @@
                       "type": "frame",
                       "id": "HGBza",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -74912,7 +74936,7 @@
                       "type": "frame",
                       "id": "b84xZW",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -74943,7 +74967,7 @@
                       "type": "frame",
                       "id": "hXEli",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -74974,7 +74998,7 @@
                       "type": "frame",
                       "id": "yDniU",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -74987,6 +75011,185 @@
                         {
                           "type": "text",
                           "id": "Et5ej",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "H9RLCG",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 記録なし"
+                    },
+                    {
+                      "type": "text",
+                      "id": "y66Xjj",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Dluxm",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ek3Cz",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qjMLv",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dFvNf",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v4gYb",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Kllzc",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e2Z8PM",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ijCO3",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xsXaf",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "P0s05",
                           "x": 0,
                           "y": 12,
                           "name": "問題番号",
@@ -75882,6 +76085,30 @@
                           "content": "1"
                         }
                       }
+                    },
+                    {
+                      "type": "text",
+                      "id": "xQoFR",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "lLENZ",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12"
                     }
                   ]
                 },
@@ -76035,7 +76262,7 @@
                       "type": "frame",
                       "id": "dGJOP",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
@@ -76045,7 +76272,7 @@
                       "type": "text",
                       "id": "Wyvr9",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -76057,7 +76284,7 @@
                       "type": "text",
                       "id": "fTYt6",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -76069,7 +76296,7 @@
                       "type": "frame",
                       "id": "f127cY",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -76100,7 +76327,7 @@
                       "type": "frame",
                       "id": "GMupm",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -76131,7 +76358,7 @@
                       "type": "frame",
                       "id": "xJnTw",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -76162,7 +76389,7 @@
                       "type": "frame",
                       "id": "J9J6LC",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -76193,7 +76420,7 @@
                       "type": "frame",
                       "id": "ITJbx",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -76206,6 +76433,185 @@
                         {
                           "type": "text",
                           "id": "kObpF",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "q4Cjz",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 記録なし"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y3wad5",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NzOyx",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BY4IR",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N6yWkq",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SCdYO",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e1UpI",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Sq9Cx",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J97fMz",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cRfjS",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aRYH5",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "r1yYQH",
                           "x": 0,
                           "y": 12,
                           "name": "問題番号",
@@ -77096,6 +77502,30 @@
                       "name": "あなたの持ち駒",
                       "x": 308,
                       "y": 8
+                    },
+                    {
+                      "type": "text",
+                      "id": "t3lsd4",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZFqBO",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12"
                     }
                   ]
                 },
@@ -77249,7 +77679,7 @@
                       "type": "frame",
                       "id": "EBNPP",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
@@ -77259,7 +77689,7 @@
                       "type": "text",
                       "id": "kGAqx",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -77271,7 +77701,7 @@
                       "type": "text",
                       "id": "eDuS4",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -77283,7 +77713,7 @@
                       "type": "frame",
                       "id": "J3lJtT",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -77326,7 +77756,7 @@
                       "type": "frame",
                       "id": "LiIgG",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -77369,7 +77799,7 @@
                       "type": "frame",
                       "id": "WIibv",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -77412,7 +77842,7 @@
                       "type": "frame",
                       "id": "H8lFKQ",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -77443,7 +77873,7 @@
                       "type": "frame",
                       "id": "jyedp",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -77456,6 +77886,185 @@
                         {
                           "type": "text",
                           "id": "MXt82",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Jvq6H",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 記録なし"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IASFC",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TxIzI",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rAkNh",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pSUQa",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tOBVb",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Do52c",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cbMRX",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bevS5",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PcSO7",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EPoUD",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YohPy",
                           "x": 0,
                           "y": 12,
                           "name": "問題番号",
@@ -78440,6 +79049,30 @@
                       "name": "あなたの持ち駒",
                       "x": 308,
                       "y": 8
+                    },
+                    {
+                      "type": "text",
+                      "id": "ma1mZ",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WZFBu",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12.3"
                     }
                   ]
                 },
@@ -78466,6 +79099,18 @@
                       "fontSize": 14,
                       "fontWeight": "700",
                       "content": "正解！ 相手の玉が詰みました。"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xd9bX",
+                      "x": 222,
+                      "y": 3,
+                      "name": "最短記録の通知",
+                      "fill": "$ink-3",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "0:12.3 最短記録"
                     }
                   ]
                 },
@@ -78593,7 +79238,7 @@
                       "type": "frame",
                       "id": "It0kn",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
@@ -78622,7 +79267,7 @@
                       "type": "text",
                       "id": "Y2iy1",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -78634,7 +79279,7 @@
                       "type": "text",
                       "id": "QZzYb",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -78646,7 +79291,7 @@
                       "type": "frame",
                       "id": "KToZe",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -78689,7 +79334,7 @@
                       "type": "frame",
                       "id": "nfj9D",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -78720,7 +79365,7 @@
                       "type": "frame",
                       "id": "mcTm6",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -78751,7 +79396,7 @@
                       "type": "frame",
                       "id": "LmpbE",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -78782,7 +79427,7 @@
                       "type": "frame",
                       "id": "KYB0t",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -78795,6 +79440,185 @@
                         {
                           "type": "text",
                           "id": "zELHW",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "D8Wbh",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 0:12.3"
+                    },
+                    {
+                      "type": "text",
+                      "id": "KEiph",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "krOpT",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OJAxX",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mWKdL",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xSvuH",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ruf6s",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yspGW",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j5nch",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "h7xBjm",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iJOWz",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hcARe",
                           "x": 0,
                           "y": 12,
                           "name": "問題番号",
@@ -79685,6 +80509,30 @@
                       "name": "あなたの持ち駒",
                       "x": 308,
                       "y": 8
+                    },
+                    {
+                      "type": "text",
+                      "id": "y9XbqO",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QIWK9",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12"
                     }
                   ]
                 },
@@ -79838,7 +80686,7 @@
                       "type": "frame",
                       "id": "ECxqR",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
@@ -79867,7 +80715,7 @@
                       "type": "text",
                       "id": "Kef6J",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -79879,7 +80727,7 @@
                       "type": "text",
                       "id": "Deati",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -79891,7 +80739,7 @@
                       "type": "frame",
                       "id": "MVAEs",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -79922,7 +80770,7 @@
                       "type": "frame",
                       "id": "fQNmw",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -79953,7 +80801,7 @@
                       "type": "frame",
                       "id": "MhYt4",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -79984,7 +80832,7 @@
                       "type": "frame",
                       "id": "Plkcr",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -80015,7 +80863,7 @@
                       "type": "frame",
                       "id": "iBvNE",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -80028,6 +80876,185 @@
                         {
                           "type": "text",
                           "id": "W4Zxp",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "M8d4S",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 記録なし"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Od5CL",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uSkRi",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "C3MJP",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PgDde",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "keyTv",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WhT3Y",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "pHa1o",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p8FWZ",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "K6902",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "H9wib",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kGusX",
                           "x": 0,
                           "y": 12,
                           "name": "問題番号",
@@ -80940,6 +81967,30 @@
                       "name": "あなたの持ち駒",
                       "x": 308,
                       "y": 8
+                    },
+                    {
+                      "type": "text",
+                      "id": "xXZHa",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Kac17",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12.3"
                     }
                   ]
                 },
@@ -80966,6 +82017,18 @@
                       "fontSize": 14,
                       "fontWeight": "700",
                       "content": "正解！ 相手の玉が詰みました。"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dxSNj",
+                      "x": 222,
+                      "y": 3,
+                      "name": "最短記録の通知",
+                      "fill": "$ink-3",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "0:12.3 最短記録"
                     }
                   ]
                 },
@@ -81093,23 +82156,28 @@
                       "type": "frame",
                       "id": "m35Zij",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 262,
                       "height": 48,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "text",
-                          "id": "JQgra",
+                          "id": "D6qb0z",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "次の問題",
                           "x": 0,
-                          "y": 13,
-                          "name": "最後の問題",
-                          "fill": "$ink-2",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 15,
-                          "fontWeight": "normal",
-                          "content": "これが最後の問題です。"
+                          "y": 5,
+                          "variant": {
+                            "kind": "primary",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "次の問題"
+                            }
+                          }
                         }
                       ]
                     },
@@ -81117,7 +82185,7 @@
                       "type": "text",
                       "id": "XQC5x",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -81129,7 +82197,7 @@
                       "type": "text",
                       "id": "CEDxW",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -81141,7 +82209,7 @@
                       "type": "frame",
                       "id": "GDo6A",
                       "x": 12,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -81184,7 +82252,7 @@
                       "type": "frame",
                       "id": "zrgcY",
                       "x": 64,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -81227,7 +82295,7 @@
                       "type": "frame",
                       "id": "WUw8q",
                       "x": 116,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -81270,7 +82338,7 @@
                       "type": "frame",
                       "id": "ewhn8",
                       "x": 168,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -81313,7 +82381,7 @@
                       "type": "frame",
                       "id": "U4mcU9",
                       "x": 220,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -81349,6 +82417,185 @@
                           "library": "lucide",
                           "icon": "check",
                           "fill": "$on-ai"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZNdU4",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 0:12.3"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FI8ux",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e1NKA",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "epV0e",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MktXs",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "TiBf8",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "to6Uj",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RG44v",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S0jlXd",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m8bboh",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PSP7W",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W0TkB",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
                         }
                       ]
                     }
@@ -82228,6 +83475,30 @@
                       "name": "あなたの持ち駒",
                       "x": 308,
                       "y": 7
+                    },
+                    {
+                      "type": "text",
+                      "id": "OIAca",
+                      "x": 120,
+                      "y": 5,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "E6frA",
+                      "x": 120,
+                      "y": 23,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:12.3"
                     }
                   ]
                 },
@@ -82254,6 +83525,18 @@
                       "fontSize": 14,
                       "fontWeight": "700",
                       "content": "正解！ 相手の玉が詰みました。"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z6X40",
+                      "x": 222,
+                      "y": 3,
+                      "name": "最短記録の通知",
+                      "fill": "$ink-3",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "0:12.3 最短記録"
                     }
                   ]
                 },
@@ -82381,7 +83664,7 @@
                       "type": "frame",
                       "id": "BZJOu",
                       "x": 12,
-                      "y": 181,
+                      "y": 197,
                       "name": "結果の操作欄",
                       "width": 234,
                       "height": 48,
@@ -82410,7 +83693,7 @@
                       "type": "text",
                       "id": "PlwW5",
                       "x": 12,
-                      "y": 241,
+                      "y": 257,
                       "name": "問題を選ぶ",
                       "fill": "$ink",
                       "fontFamily": "Noto Sans JP",
@@ -82422,7 +83705,7 @@
                       "type": "text",
                       "id": "VVU63",
                       "x": 12,
-                      "y": 273,
+                      "y": 289,
                       "name": "1手詰",
                       "fill": "$ink-2",
                       "fontFamily": "Noto Sans JP",
@@ -82434,7 +83717,7 @@
                       "type": "frame",
                       "id": "q6GdZU",
                       "x": 3,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 1",
                       "width": 44,
                       "height": 44,
@@ -82477,7 +83760,7 @@
                       "type": "frame",
                       "id": "U0OY3F",
                       "x": 55,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 2",
                       "width": 44,
                       "height": 44,
@@ -82508,7 +83791,7 @@
                       "type": "frame",
                       "id": "UWRBc",
                       "x": 107,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 3",
                       "width": 44,
                       "height": 44,
@@ -82539,7 +83822,7 @@
                       "type": "frame",
                       "id": "iKNsk",
                       "x": 159,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 4",
                       "width": 44,
                       "height": 44,
@@ -82570,7 +83853,7 @@
                       "type": "frame",
                       "id": "KKBo8",
                       "x": 211,
-                      "y": 300,
+                      "y": 316,
                       "name": "問題 5",
                       "width": 44,
                       "height": 44,
@@ -82596,8 +83879,1684 @@
                           "textGrowth": "fixed-width"
                         }
                       ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "af02t",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 0:12.3"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A0kznn",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CLnHu",
+                      "x": 3,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iQGqc",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WD1pF",
+                      "x": 55,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RryKE",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zijQB",
+                      "x": 107,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "vdR8O",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PFPGB",
+                      "x": 159,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GNx6V",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p9B4cN",
+                      "x": 211,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "o3BfMB",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "MQUHM",
+          "x": 10620,
+          "y": 6640,
+          "name": "24h 詰将棋 開始のダイアログ",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "none",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "BCV1G",
+              "x": 0,
+              "y": 0,
+              "name": "App Header",
+              "width": 1440,
+              "height": 64,
+              "stroke": "$line",
+              "strokeWidth": 1,
+              "fill": "$surface",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "y5UM4O",
+                  "x": 24,
+                  "y": 20,
+                  "name": "App Title",
+                  "fill": "$ink",
+                  "fontFamily": "Noto Sans JP",
+                  "fontSize": 17,
+                  "fontWeight": "bold",
+                  "content": "シンプル将棋"
+                },
+                {
+                  "type": "frame",
+                  "id": "xx0PS",
+                  "x": 1260,
+                  "y": 12,
+                  "name": "音 あり",
+                  "width": 76,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "jj6Ue",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "音 あり"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "LyOqL",
+                  "x": 1344,
+                  "y": 12,
+                  "name": "遊び方",
+                  "width": 72,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "CfRNw",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "遊び方"
+                    }
+                  ]
+                },
+                {
+                  "id": "nq1WP",
+                  "type": "ref",
+                  "ref": "st0Iq",
+                  "name": "Mode Switch",
+                  "x": 142,
+                  "y": 15,
+                  "descendants": {
+                    "c0aFMf": {
+                      "fill": "$surface"
+                    },
+                    "S25mLG": {
+                      "fill": "$ink-2"
+                    },
+                    "aOPIz": {
+                      "fill": "$ai"
+                    },
+                    "Sf0oQ": {
+                      "fill": "$on-ai"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wi0ci",
+              "x": 0,
+              "y": 64,
+              "name": "Game Body",
+              "width": 1440,
+              "height": 836,
+              "layout": "none",
+              "children": [
+                {
+                  "id": "H6kCg",
+                  "type": "ref",
+                  "ref": "pnhd7",
+                  "name": "Board",
+                  "x": 271,
+                  "y": 110,
+                  "descendants": {
+                    "AyR1c/x9BE5J": {
+                      "width": 60
+                    },
+                    "AyR1c/M7GfNL": {
+                      "width": 60
+                    },
+                    "AyR1c/zZ4m1": {
+                      "width": 60
+                    },
+                    "AyR1c/Yzepn": {
+                      "width": 60
+                    },
+                    "AyR1c/W4x3aC": {
+                      "width": 60
+                    },
+                    "AyR1c/hmHaZ": {
+                      "width": 60
+                    },
+                    "AyR1c/qvHu5": {
+                      "width": 60
+                    },
+                    "AyR1c/m5kGjL": {
+                      "width": 60
+                    },
+                    "AyR1c/uehVd": {
+                      "width": 60
+                    },
+                    "yhbSN": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "dqcl8": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "gJS4K": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "K2w8n": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "FZckO": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "a30rb": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "I9UaTC": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "MeKIu": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "MeKIu/s05uov": {
+                      "x": 8,
+                      "y": 8,
+                      "variant": {
+                        "player": "gote",
+                        "promoted": "no"
+                      }
+                    },
+                    "MeKIu/s05uov/FFjO2": {
+                      "content": "玉"
+                    },
+                    "hOKQW": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "oTz1M": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Y88Wq": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "M03qYd": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "e8j2OZ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "U8YWU": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "k4toj": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "C20oCS": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "NuYOc": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "l0IAlU": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "goaPG": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "FT4mM": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "YpUOf": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "TA0kr": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "pBKnJ": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "TGY5O": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "uoThb": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "ehgO3": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "ehgO3/s05uov": {
+                      "x": 8,
+                      "y": 8,
+                      "variant": {
+                        "player": "sente",
+                        "promoted": "no"
+                      }
+                    },
+                    "ehgO3/s05uov/FFjO2": {
+                      "content": "歩"
+                    },
+                    "YLkCf": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "V1tRgk": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "FfzPu": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "e9dUmv": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j3YF0x": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "f50Ie": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "T7chI": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "y5XvB": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "ZgVwn": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "sXXey": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j7jfS": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "E7KWb": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Xhy4z": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "UtuEY": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "VyVUI": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Du0NP": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "DmFBd": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Xezjo": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "yINEm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "VMmc2": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "lwiF8": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j83RY": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "mYbcm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "noEhN": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "vOpDX": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "q2X5J": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "yloAL": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "N64O5G": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "LNWvD": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "dbR6d": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "bx0cZ": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "O3S0l": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "SXJes": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "bajzw": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "vTEU2": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "H7c6SD": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "eWHY7": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "jEI6D": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "XVDbj": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "W26jm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "frRfL": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "UZqpJ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "pZBwh": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "WqHv9": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "F77Cl": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "jjV4J": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "pgwG7": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "q88Az": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "Uaqpo": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "YCfFs": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "bUPXy": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "mJs2s": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "h5C1gu": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "fKqYO": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "Z6fcm": {
+                      "width": 60,
+                      "height": 66,
+                      "variant": {
+                        "state": "empty"
+                      }
+                    },
+                    "y2bir4/IrcIw": {
+                      "height": 66
+                    },
+                    "y2bir4/j40mEn": {
+                      "height": 66
+                    },
+                    "y2bir4/ZhAiw": {
+                      "height": 66
+                    },
+                    "y2bir4/L89BN": {
+                      "height": 66
+                    },
+                    "y2bir4/CfbAl": {
+                      "height": 66
+                    },
+                    "y2bir4/v4FiN": {
+                      "height": 66
+                    },
+                    "y2bir4/gScfM": {
+                      "height": 66
+                    },
+                    "y2bir4/fHCiT": {
+                      "height": 66
+                    },
+                    "y2bir4/U8Ag8": {
+                      "height": 66
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "hsU86",
+                  "x": 205,
+                  "y": 12,
+                  "name": "後手の帯",
+                  "width": 720,
+                  "height": 64,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SjE5r",
+                      "x": 12,
+                      "y": 22,
+                      "name": "相手",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "△ 相手"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dYzG7",
+                      "x": 578,
+                      "y": 22,
+                      "name": "残りの持ち駒",
+                      "width": 130,
+                      "fill": "$ink-2",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "400",
+                      "textAlign": "right",
+                      "content": "持ち駒：残り全部",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zaE6c",
+                  "x": 205,
+                  "y": 733,
+                  "name": "先手の帯",
+                  "width": 720,
+                  "height": 64,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h83ktY",
+                      "x": 12,
+                      "y": 22,
+                      "name": "あなた",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "▲ あなた"
+                    },
+                    {
+                      "id": "sduuu",
+                      "type": "ref",
+                      "ref": "SF6b8",
+                      "name": "あなたの持ち駒",
+                      "x": 308,
+                      "y": 8,
+                      "descendants": {
+                        "kG4Kd": {
+                          "fill": "$ink-2"
+                        },
+                        "n1Nqe7": {
+                          "fill": "$ink-2"
+                        },
+                        "d2fDat": {
+                          "stroke": "$line"
+                        },
+                        "tRBFB": {
+                          "fill": "$ink-2"
+                        },
+                        "Tud1t": {
+                          "fill": "$ink-2"
+                        },
+                        "kOzDE": {
+                          "stroke": "$line"
+                        },
+                        "iK6nF": {
+                          "fill": "$ink-2"
+                        },
+                        "f76ye": {
+                          "fill": "$ink-2"
+                        },
+                        "cA9WL": {
+                          "stroke": "$line"
+                        },
+                        "Vs2YI": {
+                          "fill": "$ink-2"
+                        },
+                        "qT4hj": {
+                          "fill": "$ink-2"
+                        },
+                        "n6T9cM": {
+                          "stroke": "$line"
+                        },
+                        "Ks8ob": {
+                          "fill": "$ink-2"
+                        },
+                        "RuG9e": {
+                          "fill": "$ink-2"
+                        },
+                        "y02dJ": {
+                          "stroke": "$line"
+                        },
+                        "vwBVJ": {
+                          "fill": "$ink-2"
+                        },
+                        "RCSwA": {
+                          "fill": "$ink-2"
+                        },
+                        "VXw7R": {
+                          "stroke": "$line"
+                        },
+                        "lcdui": {
+                          "fill": "$ink-2"
+                        },
+                        "GxxLR": {
+                          "fill": "$ink-2"
+                        },
+                        "i68cm": {
+                          "stroke": "$line"
+                        },
+                        "yufnu": {
+                          "fill": "$ink-2"
+                        },
+                        "eCPk7": {
+                          "fill": "$ink-2"
+                        }
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "KftZQ",
+                      "x": 120,
+                      "y": 6,
+                      "name": "経過時間ラベル",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "経過時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b8RJye",
+                      "x": 120,
+                      "y": 24,
+                      "name": "経過時間",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:00"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zYjif",
+                  "x": 205,
+                  "y": 82,
+                  "name": "盤面の状態",
+                  "width": 720,
+                  "height": 24,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "M1w36a",
+                      "x": 10,
+                      "y": 2,
+                      "name": "状態メッセージ",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "「始める」を押すと、問題が出ます"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "voZzC",
+                  "x": 949,
+                  "y": 110,
+                  "name": "詰将棋パネル",
+                  "width": 286,
+                  "height": 552,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": "$r-control",
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lyvjg",
+                      "x": 16,
+                      "y": 12,
+                      "name": "パネル見出し",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "詰将棋"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "IJqda",
+                      "x": 0,
+                      "y": 43,
+                      "name": "見出しの区切り",
+                      "width": 286,
+                      "height": 1,
+                      "fill": "$line"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TwOFr",
+                      "x": 12,
+                      "y": 56,
+                      "name": "問題の見出し",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "1手詰 第1問"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NUraH",
+                      "x": 12,
+                      "y": 97,
+                      "name": "難易度ラベル",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "難易度"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dzkzd",
+                      "x": 59,
+                      "y": 97,
+                      "name": "塗りありの星",
+                      "fill": "$ai",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "★"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A4726",
+                      "x": 73,
+                      "y": 97,
+                      "name": "輪郭の星",
+                      "fill": "$ink-3",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "☆☆☆☆"
+                    },
+                    {
+                      "type": "text",
+                      "id": "x3v5H",
+                      "x": 131,
+                      "y": 97,
+                      "name": "難易度の段階",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "とても易しい"
+                    },
+                    {
+                      "type": "text",
+                      "id": "u4hZit",
+                      "x": 12,
+                      "y": 117,
+                      "name": "解答時間の目安",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "1分で解ければ 15級相当"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p45J1p",
+                      "x": 12,
+                      "y": 148,
+                      "name": "指し方",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "400",
+                      "content": "1手で相手の玉を詰ませましょう。"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y9LlYx",
+                      "x": 12,
+                      "y": 197,
+                      "name": "結果の操作欄",
+                      "width": 262,
+                      "height": 48,
+                      "layout": "none"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SRbAW",
+                      "x": 12,
+                      "y": 257,
+                      "name": "問題を選ぶ",
+                      "fill": "$ink",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "700",
+                      "content": "問題を選ぶ"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ah2Kx",
+                      "x": 12,
+                      "y": 289,
+                      "name": "1手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 13,
+                      "fontWeight": "400",
+                      "content": "1手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "skjBK",
+                      "x": 12,
+                      "y": 316,
+                      "name": "問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$ai",
+                      "strokeWidth": 1,
+                      "fill": "$ai",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "guXTI",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$on-ai",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DybCl",
+                      "x": 64,
+                      "y": 316,
+                      "name": "問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "w0DhYp",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AlxiB",
+                      "x": 116,
+                      "y": 316,
+                      "name": "問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q3XSV",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p5Hci",
+                      "x": 168,
+                      "y": 316,
+                      "name": "問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LuxxU",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jvE6S",
+                      "x": 220,
+                      "y": 316,
+                      "name": "問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hWAu1",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Rav1v",
+                      "x": 12,
+                      "y": 170,
+                      "name": "最短記録",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "最短 記録なし"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yT1pf",
+                      "x": 12,
+                      "y": 368,
+                      "name": "3手詰",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "3手詰"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E1B01",
+                      "x": 12,
+                      "y": 392,
+                      "name": "3手詰 問題 1",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "icFKt",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "1",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vUKpN",
+                      "x": 64,
+                      "y": 392,
+                      "name": "3手詰 問題 2",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "slNft",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "2",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EHzRT",
+                      "x": 116,
+                      "y": 392,
+                      "name": "3手詰 問題 3",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qXRaM",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "3",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QqHtK",
+                      "x": 168,
+                      "y": 392,
+                      "name": "3手詰 問題 4",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "j5dFB",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "4",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "zmf0j",
+                      "x": 220,
+                      "y": 392,
+                      "name": "3手詰 問題 5",
+                      "width": 44,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wC9Vf",
+                          "x": 0,
+                          "y": 12,
+                          "name": "問題番号",
+                          "width": 44,
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "textAlign": "center",
+                          "content": "5",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "S1NTQE",
+              "x": 0,
+              "y": 0,
+              "name": "開始ダイアログの暗幕",
+              "width": 1440,
+              "height": 900,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "W1nZj",
+                  "type": "ref",
+                  "ref": "A1mREL",
+                  "name": "詰将棋の開始ダイアログ",
+                  "width": 440,
+                  "descendants": {
+                    "VnrBL": {
+                      "content": "1手詰 第1問"
+                    },
+                    "f8ECKi": {
+                      "content": "「始める」を押すと盤に駒が並び、時間を計り始めます。"
+                    },
+                    "HKmfy": {
+                      "type": "frame",
+                      "id": "k9LcL",
+                      "name": "開始前の問題情報",
+                      "width": 392,
+                      "height": 100,
+                      "fill": "$surface-2",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n9UQmg",
+                          "x": 16,
+                          "y": 12,
+                          "name": "難易度",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "bold",
+                          "content": "難易度"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZICfQ",
+                          "x": 92,
+                          "y": 13,
+                          "name": "塗りありの星",
+                          "fill": "$ai",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "★"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nmrcV",
+                          "x": 106,
+                          "y": 13,
+                          "name": "輪郭の星",
+                          "fill": "$ink-3",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "☆☆☆☆"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KmH36",
+                          "x": 164,
+                          "y": 13,
+                          "name": "難易度の段階",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "とても易しい"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KdiEs",
+                          "x": 16,
+                          "y": 40,
+                          "name": "目安",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "bold",
+                          "content": "目安"
+                        },
+                        {
+                          "type": "text",
+                          "id": "gbyqR",
+                          "x": 92,
+                          "y": 41,
+                          "name": "目安の値",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "1分で解ければ 15級相当"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KvYBF",
+                          "x": 16,
+                          "y": 68,
+                          "name": "最短",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "bold",
+                          "content": "最短"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XTNvs",
+                          "x": 92,
+                          "y": 69,
+                          "name": "最短の値",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "記録なし"
+                        }
+                      ]
+                    },
+                    "A8oCc/c5f6g": {
+                      "content": "キャンセル"
+                    },
+                    "AZ0tm/c5f6g": {
+                      "content": "始める"
+                    }
+                  }
                 }
               ]
             }
