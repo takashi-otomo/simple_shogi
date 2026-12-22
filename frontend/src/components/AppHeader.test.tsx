@@ -16,6 +16,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     onResign: vi.fn(),
     onReset: vi.fn(),
     onOpenGuide: vi.fn(),
+    mode: 'game',
+    onChangeMode: vi.fn(),
     ...overrides
   }
   render(<AppHeader {...props} />)
@@ -44,6 +46,8 @@ describe('AppHeader', () => {
         onResign={vi.fn()}
         onReset={vi.fn()}
         onOpenGuide={vi.fn()}
+        mode="game"
+        onChangeMode={vi.fn()}
       />
     )
     const brand = container.querySelector('.app-header__brand')
@@ -82,6 +86,28 @@ describe('AppHeader', () => {
     expect(queryButton('対局を始める')).not.toBeInTheDocument()
     expect(button('投了')).toBeDisabled()
     expect(button('初めからやり直す')).toBeEnabled()
+  })
+
+  it.each(['idle', 'playing', 'finished'] as const)(
+    '%s: モードの切り替えで詰将棋を選べる',
+    async (status) => {
+      const props = renderHeader({ status })
+      expect(button('対局')).toHaveAttribute('aria-pressed', 'true')
+      expect(button('詰将棋')).toHaveAttribute('aria-pressed', 'false')
+      await userEvent.setup().click(button('詰将棋'))
+      expect(props.onChangeMode).toHaveBeenCalledWith('tsume')
+    }
+  )
+
+  it('詰将棋モードでは、対局の操作と経過時間を出さず、音と遊び方を残す', () => {
+    renderHeader({ mode: 'tsume', status: 'idle' })
+    expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual([
+      '対局',
+      '詰将棋',
+      '音 あり',
+      '遊び方'
+    ])
+    expect(screen.queryByText('対局経過')).not.toBeInTheDocument()
   })
 
   it('投了は danger-outline、初めからやり直すは secondary', () => {
@@ -127,9 +153,24 @@ describe('AppHeader', () => {
   })
 
   it.each([
-    ['idle', ['対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
-    ['playing', ['待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
-    ['finished', ['新しい対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']]
+    [
+      'idle',
+      ['対局', '詰将棋', '対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']
+    ],
+    ['playing', ['対局', '詰将棋', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
+    [
+      'finished',
+      [
+        '対局',
+        '詰将棋',
+        '新しい対局を始める',
+        '待った',
+        '投了',
+        '初めからやり直す',
+        '音 あり',
+        '遊び方'
+      ]
+    ]
   ] as const)('%s: 操作ボタンが決まった順に並ぶ', (status, names) => {
     renderHeader({ status })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual(names)

@@ -555,6 +555,47 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 
+  describe('詰将棋モード', () => {
+    it('対局中に切り替えると対局を打ち切り、同じ場所の盤で解ける', async () => {
+      const user = await startGame()
+      await playOpening(user)
+      await user.click(button('詰将棋'))
+
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(screen.getAllByRole('grid', { name: '将棋盤' })).toHaveLength(1)
+      expect(screen.queryByRole('region', { name: '棋譜' })).not.toBeInTheDocument()
+      await user.click(button('金 1枚'))
+      await user.click(cell('２二'))
+      expect(turnStatus()).toHaveTextContent('正解！')
+      // 打ち切った対局は記録に残さない
+      expect(storedHistory()).toEqual([])
+    })
+
+    it('対局に戻ると対局前になり、新しい対局を始められる', async () => {
+      const user = await startGame()
+      await playOpening(user)
+      await user.click(button('詰将棋'))
+      await user.click(button('対局'))
+
+      expect(cell('７七 先手の歩')).toBeInTheDocument()
+      await user.click(button('対局を始める'))
+      await play(user, '７七 先手の歩', '７六')
+      expect(kifuRows()).toHaveLength(1)
+    })
+
+    it('終局した対局の記録は、切り替えても残る', async () => {
+      const user = await startGame()
+      await playOpening(user)
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      await clickInDialog(user, '後手の勝ち', '盤面を見る')
+      await user.click(button('詰将棋'))
+      await user.click(button('対局'))
+      expect(storedHistory()).toHaveLength(1)
+      expect(queryDialog()).not.toBeInTheDocument()
+    })
+  })
+
   describe('遊び方', () => {
     it.each([
       [

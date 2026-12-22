@@ -1,12 +1,11 @@
-/** 詰将棋の問題を局面にし、答えの手を判定する */
+/** 詰将棋の問題を局面にし、指した手を判定する */
 import { createEmptyBoard, emptyHand } from '../shogi/board'
 import { canPieceTypePromote, HAND_ORDER } from '../shogi/pieces'
-import { isCheckmate } from '../shogi/rules'
+import { encodeMove } from '../shogi/moveCode'
 import { parseSquare } from '../shogi/square'
-import type { MoveCommand } from '../shogi/moveCommand'
 import type { Hand, HandPieceType, Piece, PieceType, Player, Position } from '../shogi/types'
-import { advance } from '../game/advance'
-import type { TsumeJudgement, TsumeProblem } from './types'
+import { createGameFrom, type Game } from '../game/game'
+import type { TsumeProblem, TsumeStatus } from './types'
 
 /** 1 組の駒の枚数（王を除く） */
 const FULL_SET: Hand = { rook: 2, bishop: 2, gold: 4, silver: 4, knight: 4, lance: 4, pawn: 18 }
@@ -48,10 +47,23 @@ export function tsumePosition({ attackers, defenders, hand }: TsumeProblem): Pos
   return { board, hands: { sente, gote }, turn: 'sente' }
 }
 
-/** 1 手詰の答えを判定する。詰めば正解。指せない手と、成るかどうかが未定の手は、答えとして数えない */
-export function judgeAnswer(problem: TsumeProblem, command: MoveCommand): TsumeJudgement {
-  const result = advance(tsumePosition(problem), null, command)
-  if (!result.ok) return { kind: 'rejected', reason: result.reason }
-  const { position, entry } = result
-  return { kind: isCheckmate(position) ? 'correct' : 'incorrect', position, entry }
+/** 問題を解き始める局面の対局 */
+export function tsumeGame(problem: TsumeProblem): Game {
+  return createGameFrom(tsumePosition(problem))
+}
+
+/**
+ * 指した手から、解けたかどうかを決める。詰めば、正解の手順と違っていても正解。
+ * 攻方が正解の手順から外れて詰まなければ、その時点で不正解
+ */
+export function judgeTsume({ solution }: TsumeProblem, game: Game): TsumeStatus {
+  if (game.status === 'finished') {
+    return game.result.endReason === 'checkmate' && game.result.winner === 'sente'
+      ? 'correct'
+      : 'incorrect'
+  }
+  const { kifu } = game
+  const onSolution =
+    kifu.length < solution.length && kifu.every(({ move }, i) => encodeMove(move) === solution[i])
+  return onSolution ? 'solving' : 'incorrect'
 }

@@ -1,6 +1,6 @@
 /** 詰将棋の型。攻方は先手、玉方は後手 */
 
-import type { HandPieceType, KifuEntry, Position } from '../shogi/types'
+import type { HandPieceType } from '../shogi/types'
 
 export interface TsumeProblem {
   readonly id: string
@@ -10,16 +10,14 @@ export interface TsumeProblem {
   readonly defenders: readonly string[]
   /** 攻方の持ち駒 */
   readonly hand: readonly HandPieceType[]
-  /** 正解の手（moveCode の形式） */
-  readonly answer: string
+  /** 正解の手順（moveCode の形式）。攻方・玉方の順で、1 手詰なら 1 手だけ */
+  readonly solution: readonly string[]
+  /** 難易度。docs/tsume-difficulty.md のルールで決め、テストで確かめる */
+  readonly level: TsumeLevel
 }
 
-export type TsumeJudgement =
-  | {
-      readonly kind: 'correct' | 'incorrect'
-      /** 答えの手を指した後の局面と、その手 */
-      readonly position: Position
-      readonly entry: KifuEntry
-    }
-  /** 答えとして数えない手 */
-  | { readonly kind: 'rejected'; readonly reason: 'illegal' | 'promotionChoiceRequired' }
+/** 難易度の段階。1 がいちばん易しい */
+export type TsumeLevel = 1 | 2 | 3 | 4 | 5
+
+/** 解いている途中・正解・不正解 */
+export type TsumeStatus = 'solving' | 'correct' | 'incorrect'

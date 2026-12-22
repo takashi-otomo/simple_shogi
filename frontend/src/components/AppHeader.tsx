@@ -4,7 +4,17 @@ import { Button } from './Button'
 import { Logo } from './Logo'
 import './AppHeader.css'
 
+/** 画面のモード。対局と詰将棋を、同じ盤の場所で切り替える */
+export type AppMode = 'game' | 'tsume'
+
+const MODES: { mode: AppMode; label: string }[] = [
+  { mode: 'game', label: '対局' },
+  { mode: 'tsume', label: '詰将棋' }
+]
+
 export interface AppHeaderProps {
+  mode: AppMode
+  onChangeMode: (mode: AppMode) => void
   status: GameStatus
   elapsedSeconds: number
   /** 「待った」で戻せる手があるか */
@@ -20,6 +30,8 @@ export interface AppHeaderProps {
 }
 
 export function AppHeader({
+  mode,
+  onChangeMode,
   status,
   elapsedSeconds,
   canUndo,
@@ -37,34 +49,51 @@ export function AppHeader({
         <Logo size={34} />
         <span>シンプル将棋</span>
       </div>
+      <div className="app-header__modes" role="group" aria-label="モード">
+        {MODES.map((item) => (
+          <button
+            key={item.mode}
+            type="button"
+            className="app-header__mode"
+            aria-pressed={mode === item.mode}
+            onClick={() => onChangeMode(item.mode)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <div className="app-header__actions">
-        <div className="app-header__time">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <path
-              d="M3 1h10M3 15h10M4 1c0 4 4 5 4 7s-4 3-4 7M12 1c0 4-4 5-4 7s4 3 4 7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-          </svg>
-          <span className="app-header__time-label">対局経過</span>
-          <span className="app-header__time-value">{formatClock(elapsedSeconds)}</span>
-        </div>
-        {/* 対局の操作と補助の操作を、間隔で分ける（リデザイン #99、デザイン CX-007） */}
-        <div className="app-header__group" role="group" aria-label="対局の操作">
-          {status !== 'playing' && (
-            <Button kind="primary" onClick={onStart}>
-              {status === 'idle' ? '対局を始める' : '新しい対局を始める'}
-            </Button>
-          )}
-          <Button disabled={!canUndo} onClick={onUndo}>
-            待った
-          </Button>
-          <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
-            投了
-          </Button>
-          <Button onClick={onReset}>初めからやり直す</Button>
-        </div>
+        {mode === 'game' && (
+          <>
+            <div className="app-header__time">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M3 1h10M3 15h10M4 1c0 4 4 5 4 7s-4 3-4 7M12 1c0 4-4 5-4 7s4 3 4 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+              </svg>
+              <span className="app-header__time-label">対局経過</span>
+              <span className="app-header__time-value">{formatClock(elapsedSeconds)}</span>
+            </div>
+            {/* 対局の操作と補助の操作を、間隔で分ける（リデザイン #99、デザイン CX-007） */}
+            <div className="app-header__group" role="group" aria-label="対局の操作">
+              {status !== 'playing' && (
+                <Button kind="primary" onClick={onStart}>
+                  {status === 'idle' ? '対局を始める' : '新しい対局を始める'}
+                </Button>
+              )}
+              <Button disabled={!canUndo} onClick={onUndo}>
+                待った
+              </Button>
+              <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
+                投了
+              </Button>
+              <Button onClick={onReset}>初めからやり直す</Button>
+            </div>
+          </>
+        )}
         <div className="app-header__group" role="group" aria-label="補助の操作">
           <Button kind="quiet" aria-label="音" aria-pressed={soundEnabled} onClick={onToggleSound}>
             音 {soundEnabled ? 'あり' : 'なし'}

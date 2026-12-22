@@ -552,6 +552,60 @@ export const GUIDE: Guide = {
           }
         }
       ]
+    },
+    {
+      id: 'tsume',
+      title: '詰将棋を解く',
+      steps: [
+        {
+          title: '問題を開いて答える',
+          body: [
+            '画面上部の「対局」と「詰将棋」で、モードを切り替えられます。「詰将棋」を押すと、同じ盤に第 1 問が並びます。1 手で相手の玉を詰ませる問題です。対局と同じように、駒か持ち駒を選んで、行き先のマスを押すと答えになります。',
+            '難易度は 5 段階です。「1分で解ければ 10級相当」のような目安は、世の中の問題集やサイトの目安に合わせたもので、段級位を認定するものではありません。',
+            '対局中に切り替えると、その対局は打ち切られ、記録にも残りません。「対局」を押すと対局前の画面に戻ります。'
+          ],
+          shot: {
+            id: 'tsume-problem',
+            scenario: 'start',
+            actions: [
+              { type: 'click', target: button('キャンセル') },
+              { type: 'click', target: button('詰将棋') },
+              { type: 'click', target: css('.komadai__piece[data-held]') }
+            ],
+            alt: '詰将棋の第 1 問で、持ち駒の金を選び、打てるマスが表示された画面',
+            highlights: marks(
+              [button('詰将棋'), '詰将棋に切り替える'],
+              [css('.komadai__piece[data-held]'), '使う駒を選ぶ'],
+              [button('２一 後手の玉'), '詰ませる相手の玉'],
+              [css('.tsume__level'), '難易度と、時間と級の目安'],
+              [css('.tsume__problems'), '問題を選ぶ']
+            )
+          }
+        },
+        {
+          title: '結果を見て次へ進む',
+          body: [
+            '玉が詰めば「正解！」と表示され、「次の問題」で先へ進めます。解いた問題の番号には印が付きます。印は「対局」に切り替えると消えます。',
+            '詰まなければ「もう一度」を押すと、同じ問題の初めの局面に戻ります。'
+          ],
+          shot: {
+            id: 'tsume-correct',
+            scenario: 'start',
+            actions: [
+              { type: 'click', target: button('キャンセル') },
+              { type: 'click', target: button('詰将棋') },
+              { type: 'click', target: css('.komadai__piece[data-held]') },
+              { type: 'click', target: button('２二') }
+            ],
+            alt: '詰将棋の第 1 問に正解し、結果と「次の問題」のボタンが表示された画面',
+            highlights: marks(
+              [css('.turn-indicator'), '答えの結果'],
+              [button('次の問題'), '次の問題へ進む'],
+              [button('第1問 正解済み'), '解いた印']
+            )
+          }
+        }
+      ]
     }
   ]
 }
