@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { App } from '../App'
 import { HISTORY_STORAGE_KEY } from '../infrastructure/storage/localStorageGameRecordRepository'
+import { renderApp } from '../test/renderApp'
 import { GUIDE } from './content'
 import { allGuideShots } from './shots'
 import { buildScenario } from './scenarios'
@@ -24,7 +24,7 @@ describe('ガイドの操作対象と注釈対象', () => {
       const user = userEvent.setup()
       const { session, history } = buildScenario(shot.scenario)
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
-      render(<App initialSession={session} />)
+      renderApp({ initialSession: session })
 
       for (const action of shot.actions ?? []) {
         if (action.type === 'press') {
@@ -49,7 +49,7 @@ async function playVideo(video: (typeof videos)[number]) {
   const user = userEvent.setup()
   const { session, history } = buildScenario(video.scenario)
   localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
-  render(<App initialSession={session} />)
+  renderApp({ initialSession: session })
 
   for (const { action } of video.chapters.flatMap((chapter) => chapter.steps)) {
     if (action.type === 'wait') continue

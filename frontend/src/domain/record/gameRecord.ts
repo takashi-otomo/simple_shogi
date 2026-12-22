@@ -1,0 +1,48 @@
+import type { Game } from '../game/game'
+import { encodeMove } from '../moveCode'
+import type { ClockState, GameRecord, GameSettings } from '../types'
+
+/** 端末の時計が戻っても記録が残るように、0 以上の整数にそろえる */
+const toWholeSeconds = (seconds: number): number => Math.max(0, Math.trunc(seconds))
+
+/**
+ * 終局した対局から、対局履歴の 1 件を作る。
+ * 終局していなければエラー。端末の時計のように外から来る値は、エラーにせず決まりに合わせてそろえる
+ */
+export function createGameRecord({
+  id,
+  game,
+  clock,
+  startedAt,
+  endedAt,
+  settings
+}: {
+  id: string
+  game: Game
+  clock: ClockState
+  startedAt: Date
+  endedAt: Date
+  settings: GameSettings
+}): GameRecord {
+  if (game.status !== 'finished') throw new Error('終局していない対局は記録できません')
+  const moves = game.kifu.map((entry) => encodeMove(entry.move))
+  return {
+    id,
+    startedAt: startedAt.toISOString(),
+    endedAt: (endedAt < startedAt ? startedAt : endedAt).toISOString(),
+    winner: game.result.winner,
+    endReason: game.result.endReason,
+    totalMoves: moves.length,
+    elapsedSeconds: toWholeSeconds(clock.elapsed),
+    senteSeconds: toWholeSeconds(clock.sente),
+    goteSeconds: toWholeSeconds(clock.gote),
+    moves,
+    players: settings.players,
+    timeControl: settings.timeControl
+  }
+}
+
+/** 1 手ずつ再生できるか。指し手の列を保存する前の記録は再生できない */
+export function isReplayable(record: GameRecord): boolean {
+  return record.moves !== undefined
+}

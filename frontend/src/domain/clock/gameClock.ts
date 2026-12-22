@@ -1,0 +1,101 @@
+/**
+ * 対局の時計。時刻はすべて引数のミリ秒で受け取り、現在時刻は読まない。
+ * 時間はミリ秒で積み上げ、秒への切り捨ては表示の値を作るとき（readClock）だけ行う
+ */
+import type { ClockState, GameStatus, Player, TimeControl } from '../types'
+import { clockLimit, isUnlimited } from './timeControl'
+
+export interface GameClock {
+  status: GameStatus
+  turn: Player
+  /** 対局を始めた時刻。対局を計っていなければ null */
+  startedAt: number | null
+  /** いまの手番が始まった時刻。終局後は終局した時刻 */
+  turnStartedAt: number
+  /** 完了した手番で使った時間の合計 */
+  usedMs: Record<Player, number>
+  /** 持ち時間。時間制限なしなら null */
+  timeControl: TimeControl | null
+}
+
+const ZERO: ClockState = {
+  elapsed: 0,
+  sente: 0,
+  gote: 0,
+  currentThink: 0,
+  limits: null,
+  timedOut: null
+}
+
+const toSeconds = (ms: number): number => Math.floor(ms / 1000)
+
+/** 対局前の時計 */
+export function idleClock(): GameClock {
+  return {
+    status: 'idle',
+    turn: 'sente',
+    startedAt: null,
+    turnStartedAt: 0,
+    usedMs: { sente: 0, gote: 0 },
+    timeControl: null
+  }
+}
+
+/** 持ち時間を決める（対局の開始時）。時間制限なしの設定は null で持つ */
+export function withTimeControl(clock: GameClock, timeControl: TimeControl | undefined): GameClock {
+  const limited = timeControl !== undefined && !isUnlimited(timeControl)
+  return { ...clock, timeControl: limited ? timeControl : null }
+}
+
+/** 対局の状態と手番の変化を反映する。変化がなければ同じ値を返す */
+export function advanceClock(
+  clock: GameClock,
+  status: GameStatus,
+  turn: Player,
+  now: number
+): GameClock {
+  if (status === clock.status && turn === clock.turn) return clock
+  if (status === 'idle') return { ...idleClock(), turn, timeControl: clock.timeControl }
+  if (clock.status === 'playing') {
+    // 加算先は直前の手番。詰みでは手番交代と終局が同時に届く
+    const used = clock.usedMs[clock.turn] + now - clock.turnStartedAt
+    const usedMs = { ...clock.usedMs, [clock.turn]: used }
+    return { ...clock, status, turn, turnStartedAt: now, usedMs }
+  }
+  if (status === 'playing') {
+    return {
+      ...clock,
+      status,
+      turn,
+      startedAt: now,
+      turnStartedAt: now,
+      usedMs: { sente: 0, gote: 0 }
+    }
+  }
+  return { ...clock, status, turn }
+}
+
+/** 表示と記録に使う、秒の値にする */
+export function readClock(clock: GameClock, now: number): ClockState {
+  const { status, turn, startedAt, turnStartedAt, usedMs, timeControl } = clock
+  if (startedAt === null) return ZERO
+  const playing = status === 'playing'
+  // 終局後は、終局した時刻で止める
+  const at = playing ? now : turnStartedAt
+  const thinkMs = at - turnStartedAt
+  const seconds = {
+    elapsed: toSeconds(at - startedAt),
+    sente: toSeconds(usedMs.sente),
+    gote: toSeconds(usedMs.gote),
+    currentThink: toSeconds(thinkMs)
+  }
+  if (timeControl === null) return { ...seconds, limits: null, timedOut: null }
+
+  const limitOf = (player: Player) =>
+    clockLimit(timeControl, usedMs[player], player === turn ? thinkMs : 0)
+  const { timedOut: senteOut, ...sente } = limitOf('sente')
+  const { timedOut: goteOut, ...gote } = limitOf('gote')
+  // 時間を使い切るのは手番の側だけ
+  const out = turn === 'sente' ? senteOut : goteOut
+  return { ...seconds, limits: { sente, gote }, timedOut: playing && out ? turn : null }
+}

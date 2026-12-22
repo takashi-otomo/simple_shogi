@@ -37,6 +37,7 @@ export function createLocalStorageGameRecordRepository(
   return {
     load,
     add: (record) => write(prependRecord(load(), record)),
+    replaceAll: (records) => write(records.slice(0, MAX_RECORDS)),
     remove: (id) => write(load().filter((r) => r.id !== id)),
     clear: () => write([])
   }

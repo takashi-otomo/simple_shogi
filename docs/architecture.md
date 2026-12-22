@@ -83,9 +83,10 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
 | 対局の設定 | `GameSettings` | 対局者名と持ち時間 |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
-| 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・削除。上限は 100 件（`MAX_RECORDS`） |
+| 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |
 | 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
-| 時計 | `ClockState` | 使った時間・考えている時間・残り時間 |
+| 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
+| 外部の機能 | `AppServices` | 保存・音・時刻・ファイル・クリップボードの一式。実装は `src/composition/` で選ぶ |
 
 ## 既知の逸脱
 
@@ -93,12 +94,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 
 | Issue | 逸脱 |
 |---|---|
-| [#119](https://github.com/takashi-otomo/simple_shogi/issues/119) | 対局の流れが `App.tsx` に書かれている |
-| [#121](https://github.com/takashi-otomo/simple_shogi/issues/121) | 消費時間の積算と時間切れの判定がフックにある |
-| [#124](https://github.com/takashi-otomo/simple_shogi/issues/124) | 対局の記録を作る関数がドメインにない |
 | [#125](https://github.com/takashi-otomo/simple_shogi/issues/125) | 画面の文言・書式・ページ送りがドメインにある |
-| [#126](https://github.com/takashi-otomo/simple_shogi/issues/126) | KIF の変換が現在時刻を読み、部品がファイルを保存している |
-| [#127](https://github.com/takashi-otomo/simple_shogi/issues/127) | `components/` と `guide/` が相互に依存し、`main.tsx` が保存先へ直接書いている |
 | [#128](https://github.com/takashi-otomo/simple_shogi/issues/128) | 座標の変換と盤の大きさが、何か所にも直書きされている |
 | [#129](https://github.com/takashi-otomo/simple_shogi/issues/129) | ドメインの型が書き換えを許している |
 | [#130](https://github.com/takashi-otomo/simple_shogi/issues/130) | 型が `types.ts` に集まり、区分のフォルダに分かれていない |

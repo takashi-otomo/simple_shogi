@@ -22,6 +22,8 @@ describe('appFingerprintFiles（全画像に効くファイル）', () => {
       'src/App.css',
       'src/domain/game/game.ts',
       'src/application/gameSession.ts',
+      'src/composition/browserServices.ts',
+      'src/guide/prepareScenario.ts',
       'src/guide/scenarios.ts',
       'src/guide/scenarioFromUrl.ts',
       'index.html',

@@ -5,6 +5,8 @@ export interface GameRecordRepository {
   load(): GameRecord[]
   /** 先頭に足す。上限を超えた古い記録は捨てる */
   add(record: GameRecord): GameRecord[]
+  /** すべて置き換える。上限を超えた古い記録は捨てる */
+  replaceAll(records: readonly GameRecord[]): GameRecord[]
   remove(id: string): GameRecord[]
   clear(): GameRecord[]
 }

@@ -112,20 +112,15 @@ export function readScenario(search: string, enabled: boolean): ScenarioName | n
 
 ```tsx
 // frontend/src/main.tsx
-function scenarioSession(): GameSession | undefined {
-  const enabled = import.meta.env.DEV || import.meta.env.VITE_GUIDE_SCENARIOS === 'true'
-  const name = readScenario(window.location.search, enabled)
-  if (name === null) return undefined
-  const { session, history } = SCENARIOS[name]()
-  // 履歴を持たないシナリオでは、手元の記録を消さないように書き込まない
-  if (history.length > 0) {
-    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
-  }
-  return session
-}
+const services = createBrowserServices()
+const scenariosEnabled = import.meta.env.DEV || import.meta.env.VITE_GUIDE_SCENARIOS === 'true'
+const scenario = readScenario(window.location.search, scenariosEnabled)
+const initialSession = scenario === null ? undefined : prepareScenario(scenario, services)
 // …
-<App initialSession={scenarioSession()} />
+<App services={services} initialSession={initialSession} />
 ```
+
+`prepareScenario`（`frontend/src/guide/prepareScenario.ts`）は、シナリオの対局を返し、見本の履歴と設定を保存します。履歴を持たないシナリオでは、手元の記録を消さないように書き込みません。
 
 有効になる条件は次のどちらかです。
 
@@ -292,7 +287,7 @@ shot.highlights.map((h) => `- ${circledNumber(h.label)} ${h.caption}`).join('\n'
 
 ## 7. アプリ内の表示（`GuideDialog.tsx`）
 
-ヘッダー（`components/AppHeader.tsx`）の「遊び方」ボタンで開きます。開閉の状態は `AppHeader` が持ちます。
+ヘッダー（`components/AppHeader.tsx`）の「遊び方」ボタンで開きます。開閉の状態は `App.tsx` が持ちます。
 
 ```tsx
 <Button kind="quiet" onClick={() => setGuideOpen(true)}>

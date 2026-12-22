@@ -32,7 +32,11 @@ function walk(root: string, dir: string): string[] {
 }
 
 const isTest = (f: string): boolean => /\.test\.tsx?$/.test(f)
-const SRC_GUIDE_INCLUDED = new Set(['src/guide/scenarios.ts', 'src/guide/scenarioFromUrl.ts'])
+const SRC_GUIDE_INCLUDED = new Set([
+  'src/guide/prepareScenario.ts',
+  'src/guide/scenarios.ts',
+  'src/guide/scenarioFromUrl.ts'
+])
 
 /** 指紋の種類と、撮影の処理の入口 */
 export type FingerprintKind = 'image' | 'video'

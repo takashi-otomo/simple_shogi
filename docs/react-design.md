@@ -218,6 +218,8 @@ export function createRecordId(now: Date): string                   // 'game_' +
 
 ### 3.10 `useGameClock.ts`（H）
 
+> 2026-12-22 に、積算と時間切れの判定を `domain/clock/gameClock.ts` へ移した（#121）。振る舞いは下のとおり。
+
 ```ts
 export function useGameClock(status: GameStatus, turn: Player): ClockState
 ```
@@ -282,6 +284,8 @@ export function useGameHistory(storage?: Storage): {
 | `HistoryPanel` | `records: GameRecord[]`、`onRequestDelete(record)`、`onRequestClearAll()` | 0 件なら「まだ対局の記録がありません」「対局が終わると、結果と統計がここに表示されます」だけ。1 件以上: 見出し「これまでの{n}局」、切り替えボタン「統計を隠す」/「統計を表示」（初期は表示）、統計 6 項目（「{n}%／先手の勝率」「{n}%／後手の勝率」「{n}局／詰み」「{n}手／平均手数」「{formatMinutes}／平均対局時間」「{n}局／投了」）、1 ページ 10 件の一覧（行: `resultLabel`、`formatRecordDate`、「{n}手」、`formatDuration`、削除ボタン aria-label「{formatRecordDate} の対局を削除」）、「履歴をすべて削除」、ページ送り「前へ」「{page} / {total} ページ」「次へ」（端では disabled。1 ページしかなければページ送り自体を出さない）。records が減ってページが範囲外になったら最終ページに丸める |
 
 ### 4.4 画面（AP）
+
+> 2026-12-22 に、対局の進行・記録・時間切れ・音を `hooks/useGameController.ts` と `application/` のユースケースへ移した（#119）。`App` は画面の組み立てだけを行い、`services` を受け取る。
 
 `App` が `useReducer(gameReducer, …, createInitialGameState)`、`useGameClock`、`useGameHistory` をまとめる。
 

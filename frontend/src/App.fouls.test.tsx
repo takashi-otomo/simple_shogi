@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
-import { App } from './App'
 import type { Position } from './domain/types'
 import { makePosition, sq, squaresToCodes } from './test/fixtures'
+import { renderApp } from './test/renderApp'
 import { playingSession } from './test/sessions'
 
 const ALL_HAND = { rook: 1, bishop: 1, gold: 1, silver: 1, knight: 1, lance: 1, pawn: 1 }
@@ -34,7 +34,7 @@ const boardSnapshot = () =>
 
 function playingFrom(position: Position): UserEvent {
   const user = userEvent.setup()
-  render(<App initialSession={playingSession(position)} />)
+  renderApp({ initialSession: playingSession(position) })
   return user
 }
 

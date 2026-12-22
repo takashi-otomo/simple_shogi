@@ -1,11 +1,11 @@
 /**
  * 棋譜を KIF 形式（UTF-8）の文字列にする。
- * 盤の座標は types.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
+ * 盤の座標は domain/types.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
  */
-import { squareName } from './board'
-import { handPieceChar, kifuPieceName, playerName } from './pieces'
-import { canPromote } from './promotion'
-import type { EndReason, Move, Player } from './types'
+import { squareName } from '../../domain/board'
+import { handPieceChar, kifuPieceName, playerName } from '../../domain/pieces'
+import { canPromote } from '../../domain/promotion'
+import type { EndReason, Move, Player } from '../../domain/types'
 
 export interface KifInput {
   /** 指した順 */
@@ -91,11 +91,13 @@ export function toKif(input: KifInput): string {
   return lines.join('\n')
 }
 
-/** 書き出すファイルの名前。開始日時（ローカル時刻）から作る。例: shogi_20261219_1000.kifu */
-export function kifFileName(startedAt: string): string {
-  const d = new Date(startedAt)
-  const p = (n: number) => String(n).padStart(2, '0')
-  // eslint-disable-next-line no-restricted-syntax -- 現在時刻を引数で受け取る形に直すのは #126
-  const date = Number.isNaN(d.getTime()) ? new Date() : d
-  return `shogi_${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}_${p(date.getHours())}${p(date.getMinutes())}.kifu`
+/**
+ * 書き出すファイルの名前。開始日時（ローカル時刻）から作る。例: shogi_20261219_1000.kifu
+ * @param fallback 開始日時を読めないときに使う時刻
+ */
+export function kifFileName(startedAt: string, fallback: Date): string {
+  const parsed = new Date(startedAt)
+  const d = Number.isNaN(parsed.getTime()) ? fallback : parsed
+  const date = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
+  return `shogi_${date}_${pad(d.getHours())}${pad(d.getMinutes())}.kifu`
 }

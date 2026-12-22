@@ -15,6 +15,7 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     onUndo: vi.fn(),
     onResign: vi.fn(),
     onReset: vi.fn(),
+    onOpenGuide: vi.fn(),
     ...overrides
   }
   render(<AppHeader {...props} />)
@@ -42,6 +43,7 @@ describe('AppHeader', () => {
         onUndo={vi.fn()}
         onResign={vi.fn()}
         onReset={vi.fn()}
+        onOpenGuide={vi.fn()}
       />
     )
     const brand = container.querySelector('.app-header__brand')
@@ -167,19 +169,13 @@ describe('AppHeader', () => {
   })
 
   it.each(['idle', 'playing', 'finished'] as const)(
-    '%s: 「遊び方」(quiet) でガイドを開き、「閉じる」で閉じる',
+    '%s: 「遊び方」(quiet) で onOpenGuide を呼ぶ',
     async (status) => {
       const user = userEvent.setup()
       const props = renderHeader({ status })
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(button('遊び方')).toHaveAttribute('data-kind', 'quiet')
-
       await user.click(button('遊び方'))
-      expect(screen.getByRole('dialog', { name: '遊び方' })).toBeInTheDocument()
-
-      await user.click(button('閉じる'))
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-      expect(button('遊び方')).toHaveFocus()
+      expect(props.onOpenGuide).toHaveBeenCalledTimes(1)
       expect(props.onReset).not.toHaveBeenCalled()
     }
   )
