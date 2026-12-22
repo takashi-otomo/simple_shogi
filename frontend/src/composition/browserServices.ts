@@ -4,12 +4,14 @@ import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
+import { createLocalStorageTsumeBestTimeRepository } from '../infrastructure/storage/localStorageTsumeBestTimeRepository'
 
 /** ブラウザで動かすときの実装を選ぶ */
 export function createBrowserServices(): AppServices {
   return {
     records: createLocalStorageGameRecordRepository(),
     settings: createLocalStorageGameSettingsRepository(),
+    tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
     clock: { now: () => new Date() },

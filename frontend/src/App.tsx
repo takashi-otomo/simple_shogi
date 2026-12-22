@@ -157,7 +157,7 @@ export function App({ services, initialSession }: AppProps) {
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {mode === 'tsume' ? (
-        <TsumeScreen />
+        <TsumeScreen clock={services.clock} bestTimeRepository={services.tsumeBestTimes} />
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}

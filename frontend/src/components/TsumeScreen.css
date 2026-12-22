@@ -7,6 +7,20 @@
   font-weight: 700;
 }
 
+.tsume__you {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tsume__time {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  padding: 0 8px;
+}
+
 .tsume__rest {
   color: var(--ink-2);
 }

@@ -561,7 +561,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await playOpening(user)
       await user.click(button('詰将棋'))
 
-      expect(queryDialog()).not.toBeInTheDocument()
+      await clickInDialog(user, '1手詰 第1問', '始める')
       expect(screen.getAllByRole('grid', { name: '将棋盤' })).toHaveLength(1)
       expect(screen.queryByRole('region', { name: '棋譜' })).not.toBeInTheDocument()
       await user.click(button('金 1枚'))
@@ -575,6 +575,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const user = await startGame()
       await playOpening(user)
       await user.click(button('詰将棋'))
+      await clickInDialog(user, '1手詰 第1問', 'キャンセル')
       await user.click(button('対局'))
 
       expect(cell('７七 先手の歩')).toBeInTheDocument()
@@ -590,6 +591,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await clickInDialog(user, '先手が投了しますか？', '投了する')
       await clickInDialog(user, '後手の勝ち', '盤面を見る')
       await user.click(button('詰将棋'))
+      await clickInDialog(user, '1手詰 第1問', 'キャンセル')
       await user.click(button('対局'))
       expect(storedHistory()).toHaveLength(1)
       expect(queryDialog()).not.toBeInTheDocument()
