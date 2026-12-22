@@ -1,4 +1,4 @@
-import { squareName } from '../domain/board'
+import { squareName } from '../domain/shogi/square'
 import { handPieceChar, promotedName } from '../domain/pieces'
 import { isInPromotionZone } from '../domain/promotion'
 import type { HandPieceType, Piece as PieceData, Square } from '../domain/types'

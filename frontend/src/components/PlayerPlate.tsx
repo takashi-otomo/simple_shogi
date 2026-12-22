@@ -69,7 +69,9 @@ export function PlayerPlate({
         <span className="player-plate__meaning">{meaning}</span>
         <span className="player-plate__total">{big}</span>
         {sub && <span className="player-plate__sub">{sub}</span>}
-        {limit && active && warning && <span className="player-plate__warning">残り10秒以下</span>}
+        {limit && active && warning && (
+          <span className="player-plate__warning">{`残り${WARNING_SECONDS}秒以下`}</span>
+        )}
       </span>
     </div>
   )

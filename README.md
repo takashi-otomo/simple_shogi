@@ -60,7 +60,7 @@ frontend/src/
 ├── domain/                 # 将棋のルールと対局のモデル
 │   ├── types.ts            # 共有の型
 │   ├── pieces.ts           # 駒の字・名前（王将は先手が「王」、後手が「玉」）
-│   ├── board.ts            # 初期配置・座標
+│   ├── board.ts            # 初期配置・盤の駒の参照
 │   ├── movement.ts         # 駒の利き
 │   ├── promotion.ts        # 成りの判定
 │   ├── rules.ts            # 合法手・駒打ち・王手・詰み・打ち歩詰め
@@ -70,7 +70,7 @@ frontend/src/
 │   ├── repetition.ts       # 千日手・連続王手の千日手の判定
 │   ├── settings.ts         # 対局の設定（対局者名・持ち時間）の決まり
 │   ├── history.ts          # 対局履歴の統計
-│   ├── shogi/              # 指す手の指定（MoveCommand）
+│   ├── shogi/              # 指す手の指定（MoveCommand）と、マス（筋・段・符号の変換、盤の大きさ）
 │   ├── game/               # 対局の集約（指す・待った・投了・時間切れ）と、1 手を進める処理
 │   ├── clock/              # 消費時間の積算・残り時間・時間切れの判定
 │   ├── record/             # 対局の記録の生成、対局履歴の Repository のインターフェースと件数の上限
@@ -179,7 +179,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ## 🧪 テスト・品質管理
 
 ### テスト
-- **108 のテストファイル、3462 件**（Vitest + Testing Library、TDD で先にテストを作成）
+- **109 のテストファイル、3481 件**（Vitest + Testing Library、TDD で先にテストを作成）
 - **E2E テスト 203 件 × 3 ブラウザ = 609 件**（Playwright。`frontend/e2e/`。実際のブラウザでクリックして操作する）
   - `game-flow.spec.ts` 対局の流れ（開始・選択・移動・駒取り・成り・強制成り・王手・詰み・待った・投了・初めからやり直す・時計・ダイアログのフォーカス）
   - `rules.spec.ts` ルールと反則（駒打ち・二歩・行き所のない段・打ち歩詰め・王手中の合駒・ピン・王手放置・手番・千日手・連続王手の千日手）

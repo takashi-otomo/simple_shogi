@@ -3,7 +3,7 @@
  * 場面ごとに 1 チャプターにし、前の場面からその場面までの指し手を盤のクリックで指してから、
  * 場面の本文を読み上げる。手で書かないので、場面や指し手を直せば動画の定義も追従する。
  */
-import { squareName } from '../../domain/board'
+import { squareName } from '../../domain/shogi/square'
 import { parseMoveCode } from '../../domain/moveCode'
 import { handPieceChar } from '../../domain/pieces'
 import { cell, hand } from '../targets'

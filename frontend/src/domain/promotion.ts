@@ -1,9 +1,10 @@
 import { canPieceTypePromote } from './pieces'
+import { BOARD_SIZE } from './shogi/square'
 import type { Piece, Player, Square } from './types'
 
 /** 敵陣の奥から数えた段（0 = 最奥） */
 function depth(player: Player, sq: Square): number {
-  return player === 'sente' ? sq.row : 8 - sq.row
+  return player === 'sente' ? sq.row : BOARD_SIZE - 1 - sq.row
 }
 
 export function isInPromotionZone(player: Player, sq: Square): boolean {

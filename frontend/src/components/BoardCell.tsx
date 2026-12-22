@@ -1,4 +1,4 @@
-import { squareName } from '../domain/board'
+import { squareName } from '../domain/shogi/square'
 import { pieceLabel } from '../domain/pieces'
 import type { Piece as PieceData, Square } from '../domain/types'
 import { Piece } from './Piece'

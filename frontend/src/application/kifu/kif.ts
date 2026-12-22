@@ -1,10 +1,10 @@
 /**
  * 棋譜を KIF 形式（UTF-8）の文字列にする。
- * 盤の座標は domain/types.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
+ * 盤の座標は domain/shogi/square.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
  */
-import { squareName } from '../../domain/board'
 import { handPieceChar, kifuPieceName, playerName } from '../../domain/pieces'
 import { canPromote } from '../../domain/promotion'
+import { sameSquare, squareCode, squareName } from '../../domain/shogi/square'
 import type { EndReason, Move, Player } from '../../domain/types'
 
 export interface KifInput {
@@ -35,11 +35,11 @@ function pieceName(move: Extract<Move, { kind: 'move' }>): string {
 }
 
 function moveText(move: Move, prev: Move | null): string {
-  const same = prev && prev.to.row === move.to.row && prev.to.col === move.to.col
+  const same = prev && sameSquare(prev.to, move.to)
   const dest = same ? '同　' : squareName(move.to)
   if (move.kind === 'drop') return `${dest}${handPieceChar(move.pieceType)}打`
   const suffix = move.promote ? '成' : canPromote(move.piece, move.from, move.to) ? '不成' : ''
-  const from = `(${9 - move.from.col}${move.from.row + 1})`
+  const from = `(${squareCode(move.from)})`
   return `${dest}${pieceName(move)}${suffix}${from}`
 }
 
@@ -53,8 +53,9 @@ export function toKif(input: KifInput): string {
   if (start) lines.push(`開始日時：${start}`)
   if (end) lines.push(`終了日時：${end}`)
   lines.push('手合割：平手')
-  lines.push(`先手：${players?.sente ?? '先手'}`)
-  lines.push(`後手：${players?.gote ?? '後手'}`)
+  for (const player of ['sente', 'gote'] as const) {
+    lines.push(`${playerName(player)}：${players?.[player] ?? playerName(player)}`)
+  }
   lines.push('手数----指手---------消費時間--')
 
   moves.forEach((move, i) => lines.push(line(i + 1, moveText(move, moves[i - 1] ?? null))))

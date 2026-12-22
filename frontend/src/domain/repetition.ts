@@ -1,10 +1,10 @@
+import { HAND_ORDER } from './pieces'
 import type { Cell, KifuEntry, Player, Position } from './types'
 
 /** 同一局面がこの回数現れたら千日手 */
-const REPETITION_COUNT = 4
+export const REPETITION_COUNT = 4
 
 const PLAYERS = ['sente', 'gote'] as const
-const HAND_TYPES = ['rook', 'bishop', 'gold', 'silver', 'knight', 'lance', 'pawn'] as const
 
 export type RepetitionResult =
   { kind: 'none' } | { kind: 'draw' } | { kind: 'perpetualCheck'; loser: Player }
@@ -16,7 +16,7 @@ const cellKey = (cell: Cell) =>
 export function positionKey(position: Position): string {
   const board = position.board.map((row) => row.map(cellKey).join(',')).join('/')
   const hands = PLAYERS.map((player) =>
-    HAND_TYPES.map((type) => position.hands[player][type]).join(',')
+    HAND_ORDER.map((type) => position.hands[player][type]).join(',')
   ).join('/')
   return `${board} ${hands} ${position.turn}`
 }

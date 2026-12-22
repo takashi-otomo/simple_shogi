@@ -1,14 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import {
-  createInitialBoard,
-  emptyHand,
-  createInitialPosition,
-  cloneBoard,
-  isInside,
-  sameSquare,
-  pieceAt,
-  squareName
-} from './board'
+import { createInitialBoard, emptyHand, createInitialPosition, cloneBoard, pieceAt } from './board'
 import { INITIAL_ROWS, parseBoard, sq } from '../test/fixtures'
 
 const EMPTY_HAND = { rook: 0, bishop: 0, gold: 0, silver: 0, knight: 0, lance: 0, pawn: 0 }
@@ -80,56 +71,10 @@ describe('cloneBoard', () => {
   })
 })
 
-describe('isInside', () => {
-  it.each([
-    [0, 0, true],
-    [8, 8, true],
-    [4, 4, true],
-    [-1, 0, false],
-    [0, -1, false],
-    [9, 0, false],
-    [0, 9, false]
-  ])('row=%i col=%i → %s', (row, col, expected) => {
-    expect(isInside({ row, col })).toBe(expected)
-  })
-})
-
-describe('sameSquare', () => {
-  it('行と列が一致すれば true', () => {
-    expect(sameSquare({ row: 2, col: 3 }, { row: 2, col: 3 })).toBe(true)
-    expect(sameSquare({ row: 2, col: 3 }, { row: 3, col: 2 })).toBe(false)
-    expect(sameSquare({ row: 2, col: 3 }, { row: 2, col: 4 })).toBe(false)
-    expect(sameSquare({ row: 2, col: 3 }, { row: 1, col: 3 })).toBe(false)
-  })
-})
-
 describe('pieceAt', () => {
   it('駒があれば駒、なければ null', () => {
     const board = createInitialBoard()
     expect(pieceAt(board, sq('７七'))).toEqual({ type: 'pawn', owner: 'sente', promoted: false })
     expect(pieceAt(board, sq('５五'))).toBeNull()
-  })
-})
-
-describe('squareName', () => {
-  it.each([
-    [5, 2, '７六'],
-    [0, 0, '９一'],
-    [0, 8, '１一'],
-    [8, 0, '９九'],
-    [8, 8, '１九'],
-    [4, 4, '５五']
-  ])('row=%i col=%i → %s', (row, col, name) => {
-    expect(squareName({ row, col })).toBe(name)
-  })
-
-  it('段は一〜九', () => {
-    const names = Array.from({ length: 9 }, (_, row) => squareName({ row, col: 4 }))
-    expect(names).toEqual(['５一', '５二', '５三', '５四', '５五', '５六', '５七', '５八', '５九'])
-  })
-
-  it('筋は左から ９〜１', () => {
-    const names = Array.from({ length: 9 }, (_, col) => squareName({ row: 0, col }))
-    expect(names).toEqual(['９一', '８一', '７一', '６一', '５一', '４一', '３一', '２一', '１一'])
   })
 })

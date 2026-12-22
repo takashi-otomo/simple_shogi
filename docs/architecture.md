@@ -95,8 +95,6 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 
 | Issue | 逸脱 |
 |---|---|
-| [#128](https://github.com/takashi-otomo/simple_shogi/issues/128) | 座標の変換と盤の大きさが、何か所にも直書きされている |
 | [#129](https://github.com/takashi-otomo/simple_shogi/issues/129) | ドメインの型が書き換えを許している |
 | [#130](https://github.com/takashi-otomo/simple_shogi/issues/130) | 型が `types.ts` に集まり、区分のフォルダに分かれていない |
-| [#131](https://github.com/takashi-otomo/simple_shogi/issues/131) | 用語と定数が重複している |
 | [#132](https://github.com/takashi-otomo/simple_shogi/issues/132) | ガイドの型・設定値・Markdown の生成が混ざっている |
