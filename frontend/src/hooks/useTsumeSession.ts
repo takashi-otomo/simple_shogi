@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react'
+import type { Clock } from '../application/ports/clock'
+import {
+  createTsumeSession,
+  tsumeSessionReducer,
+  type TsumeSessionAction
+} from '../application/tsumeSession'
+import { addSolvedTime } from '../domain/tsume/bestTimes'
+import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
+import type { TsumeProblem } from '../domain/tsume/types'
+
+/** 詰将棋を解く操作に現在時刻を渡し、詰んだら最短の時間を保存する */
+export function useTsumeSession(
+  firstProblem: TsumeProblem,
+  clock: Clock,
+  repository: TsumeBestTimeRepository
+) {
+  const [session, setSession] = useState(() => createTsumeSession(firstProblem))
+  const [bestTimes, setBestTimes] = useState(() => repository.load())
+  /** いま解いた時間が、最短の記録になったか */
+  const [improved, setImproved] = useState(false)
+  const [now, setNow] = useState(0)
+
+  const { startedAt, solvedMs } = session
+  const running = startedAt !== null && solvedMs === null
+
+  useEffect(() => {
+    if (!running) return
+    const timer = setInterval(() => setNow(clock.now().getTime()), 200)
+    return () => clearInterval(timer)
+  }, [running, clock])
+
+  const dispatch = (action: TsumeSessionAction) => {
+    const at = clock.now().getTime()
+    const next = tsumeSessionReducer(session, action, at)
+    setNow(at)
+    setSession(next)
+    if (session.solvedMs === null && next.solvedMs !== null) {
+      const result = addSolvedTime(bestTimes, next.problem.id, next.solvedMs)
+      setBestTimes(result.best)
+      setImproved(result.improved)
+      if (result.improved) repository.save(result.best)
+    }
+  }
+
+  /** 始めてからの時間（ミリ秒）。始める前は 0、詰んだあとは止まった時間 */
+  const elapsedMs = solvedMs ?? (startedAt === null ? 0 : Math.max(0, now - startedAt))
+
+  return { session, dispatch, bestTimes, improved, elapsedMs }
+}

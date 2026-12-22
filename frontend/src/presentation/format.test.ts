@@ -3,6 +3,7 @@ import {
   formatByoyomi,
   formatClock,
   formatDuration,
+  formatSolvedTime,
   formatMainTime,
   formatMinutes,
   formatRecordDate
@@ -22,6 +23,17 @@ describe('formatClock', () => {
     [36000, '10:00:00']
   ])('%i秒 → %s', (seconds, expected) => {
     expect(formatClock(seconds)).toBe(expected)
+  })
+})
+
+describe('formatSolvedTime', () => {
+  it.each([
+    [0, '0:00.0'],
+    [3450, '0:03.4'],
+    [59_999, '0:59.9'],
+    [72_300, '1:12.3']
+  ])('%i ミリ秒は %s', (ms, expected) => {
+    expect(formatSolvedTime(ms)).toBe(expected)
   })
 })
 

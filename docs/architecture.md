@@ -29,7 +29,7 @@
 | `clock` | 消費時間・持ち時間・秒読み |
 | `record` | 終局した対局の記録と統計、その Repository |
 | `settings` | 対局の設定（対局者名・持ち時間）、その Repository |
-| `tsume` | 詰将棋の問題と、答えの判定 |
+| `tsume` | 詰将棋の問題と、答えの判定、最短の時間とその Repository |
 
 区分ごとにフォルダ（`src/domain/<区分>/`）を作り、型は各フォルダの `types.ts` に置きます。`src/domain/` の直下にはファイルを置きません。フォルダの `index.ts` は、循環した import が見えにくくなるので作りません。
 
@@ -99,6 +99,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
 | 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |
 | 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
+| 詰将棋の最短の時間の保存先 | `TsumeBestTimeRepository` | 問題ごとの最短の時間（`TsumeBestTimes`、ミリ秒）の読み込みと保存 |
 | 詰将棋の問題 | `TsumeProblem` | 攻方（先手）と玉方（後手）の駒、攻方の持ち駒、正解の手。作り方は `docs/tsume-composition.md` |
 | 答えの判定 | `TsumeJudgement` | 正解・不正解と、答えとして数えない手（指せない・成るかどうかが未定） |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |

@@ -1,16 +1,26 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
-import { createTsumeSession, tsumeSessionReducer } from '../application/tsumeSession'
-import { pieceAt } from '../domain/shogi/board'
+import { useEffect, useRef, useState } from 'react'
+import type { Clock } from '../application/ports/clock'
+import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
 import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS, TSUME_PROBLEMS } from '../domain/tsume/problems'
+import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { TsumeProblem } from '../domain/tsume/types'
-import { tsumeGoal, tsumeLevelText, tsumeStatusText, tsumeTitle } from '../presentation/tsumeText'
+import { useTsumeSession } from '../hooks/useTsumeSession'
+import { formatClock, formatSolvedTime } from '../presentation/format'
+import {
+  tsumeBestText,
+  tsumeGoal,
+  tsumeLevelText,
+  tsumeStatusText,
+  tsumeTitle
+} from '../presentation/tsumeText'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Komadai } from './Komadai'
 import { PromotionDialog } from './PromotionDialog'
 import { RecordPanel } from './RecordPanel'
+import { TsumeStartDialog } from './TsumeStartDialog'
 import { TurnIndicator } from './TurnIndicator'
 import './TsumeScreen.css'
 
@@ -22,16 +32,29 @@ const titleOf = (problem: TsumeProblem) => {
   return tsumeTitle(problem, group.indexOf(problem))
 }
 
+export interface TsumeScreenProps {
+  clock: Clock
+  bestTimeRepository: TsumeBestTimeRepository
+}
+
+const EMPTY_BOARD = createEmptyBoard()
+const EMPTY_HAND = emptyHand()
+
 /**
  * 詰将棋モードの画面（デザイン 24）。対局と同じ骨組み（App.css）を使い、盤と帯を対局と同じ場所に置く。
- * 局面も解いた印もこの中だけで持ち、モードを切り替えると消える
+ * 局面はこの中だけで持ち、モードを切り替えると消える。最短の時間は保存し、解いた印にも使う
  */
-export function TsumeScreen() {
-  const [session, dispatch] = useReducer(tsumeSessionReducer, TSUME_PROBLEMS[0], createTsumeSession)
-  const [solvedBefore, setSolvedBefore] = useState<ReadonlySet<string>>(new Set())
+export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
+  const { session, dispatch, bestTimes, improved, elapsedMs } = useTsumeSession(
+    TSUME_PROBLEMS[0],
+    clock,
+    bestTimeRepository
+  )
+  const [startOpen, setStartOpen] = useState(true)
   const problemsRef = useRef<HTMLDivElement>(null)
 
-  const { problem, status, play } = session
+  const { problem, status, play, startedAt, solvedMs } = session
+  const started = startedAt !== null
   const { selection, pendingPromotion, legalTargets } = play
   const { position, inCheck } = play.game
   const index = TSUME_PROBLEMS.indexOf(problem)
@@ -39,8 +62,7 @@ export function TsumeScreen() {
   const isLast = index === TSUME_PROBLEMS.length - 1
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
-  const isSolved = (id: string) =>
-    solvedBefore.has(id) || (id === problem.id && status === 'correct')
+  const isSolved = (id: string) => bestTimes[id] !== undefined
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -50,13 +72,26 @@ export function TsumeScreen() {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  })
 
-  /** 問題を初めの局面で開く。押したボタンが消えるので、フォーカスはその問題の番号へ移す */
+  /** 押したボタンが消えるときに、フォーカスを問題の番号へ移す */
+  const focusNumber = (i: number) => problemsRef.current?.querySelectorAll('button')[i]?.focus()
+
+  /** 問題を開き、開始のダイアログを出す。ダイアログを閉じると、フォーカスは番号へ戻る */
   const open = (next: number) => {
-    if (status === 'correct') setSolvedBefore(new Set([...solvedBefore, problem.id]))
     dispatch({ type: 'OPEN', problem: TSUME_PROBLEMS[next] })
-    problemsRef.current?.querySelectorAll('button')[next]?.focus()
+    focusNumber(next)
+    setStartOpen(true)
+  }
+
+  const start = () => {
+    dispatch({ type: 'START' })
+    setStartOpen(false)
+  }
+
+  const retry = () => {
+    dispatch({ type: 'RETRY' })
+    focusNumber(index)
   }
 
   return (
@@ -67,11 +102,12 @@ export function TsumeScreen() {
           <span className="tsume__rest">持ち駒：残り全部</span>
         </div>
         <div className="app__status">
-          <TurnIndicator {...tsumeStatusText(problem, status, play.game.kifu)} />
+          <TurnIndicator {...tsumeStatusText(session, improved)} />
         </div>
         <div className="app__board">
           <Board
-            board={position.board}
+            // 先に考えられないように、始めるまで駒を出さない
+            board={started ? position.board : EMPTY_BOARD}
             selected={selection?.kind === 'square' ? selection.square : null}
             targets={legalTargets}
             checkSquare={inCheck ? findKing(position.board, position.turn) : null}
@@ -79,12 +115,20 @@ export function TsumeScreen() {
           />
         </div>
         <div className="player-band player-band--sente">
-          <span className="tsume__side">{playerMark('sente')} あなた</span>
+          <div className="tsume__you">
+            <span className="tsume__side">{playerMark('sente')} あなた</span>
+            <span className="player-plate__meaning">経過時間</span>
+            <span className="tsume__time" role="timer" aria-label="経過時間">
+              {solvedMs === null
+                ? formatClock(Math.floor(elapsedMs / 1000))
+                : formatSolvedTime(solvedMs)}
+            </span>
+          </div>
           <Komadai
             owner="sente"
-            hand={position.hands.sente}
+            hand={started ? position.hands.sente : EMPTY_HAND}
             selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
-            selectable={status === 'solving' && !pendingPromotion}
+            selectable={started && status === 'solving' && !pendingPromotion}
             onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
           />
         </div>
@@ -103,10 +147,18 @@ export function TsumeScreen() {
               </p>
               <p className="tsume__guide">{level.guide}</p>
             </div>
-            <p>{tsumeGoal(problem)}</p>
+            <div className="tsume__goal">
+              <p>{tsumeGoal(problem)}</p>
+              <p className="tsume__guide">最短 {tsumeBestText(bestTimes[problem.id])}</p>
+            </div>
             <div className="tsume__next">
+              {!started && !startOpen && (
+                <Button kind="primary" onClick={() => setStartOpen(true)}>
+                  始める
+                </Button>
+              )}
               {status === 'incorrect' && (
-                <Button kind="primary" onClick={() => open(index)}>
+                <Button kind="primary" onClick={retry}>
                   もう一度
                 </Button>
               )}
@@ -144,6 +196,15 @@ export function TsumeScreen() {
           </div>
         </RecordPanel>
       </div>
+      {startOpen && (
+        <TsumeStartDialog
+          title={titleOf(problem)}
+          level={problem.level}
+          bestMs={bestTimes[problem.id]}
+          onStart={start}
+          onCancel={() => setStartOpen(false)}
+        />
+      )}
       {pendingPromotion && promotingPiece && (
         <PromotionDialog
           open

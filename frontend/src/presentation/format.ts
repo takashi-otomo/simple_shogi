@@ -7,6 +7,12 @@ export function formatClock(seconds: number): string {
   return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`
 }
 
+/** 詰将棋を解いた時間。最短の記録を比べられるように、10 分の 1 秒まで出す（3450 → 0:03.4） */
+export function formatSolvedTime(ms: number): string {
+  const tenths = Math.floor(ms / 100)
+  return `${formatClock(Math.floor(tenths / 10))}.${tenths % 10}`
+}
+
 export function formatDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
