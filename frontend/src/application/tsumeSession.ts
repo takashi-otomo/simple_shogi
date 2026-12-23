@@ -1,5 +1,6 @@
 /** 詰将棋を解く操作の状態。駒の選択と成りの確認は、対局の操作（gameSession.ts）をそのまま使う */
 import { parseMoveCode } from '../domain/shogi/moveCode'
+import type { MoveCommand } from '../domain/shogi/moveCommand'
 import { judgeTsume, tsumeGame } from '../domain/tsume/tsume'
 import type { TsumeProblem, TsumeStatus } from '../domain/tsume/types'
 import {
@@ -28,6 +29,8 @@ export type TsumeSessionAction =
     >
   /** 時間を計り始め、指せるようにする */
   | { type: 'START' }
+  /** 玉方が手順の手で応じる。応じる番でなければ何もしない */
+  | { type: 'REPLY' }
   /** 同じ問題の初めに戻る。時計は止めず、初めに始めた時から計り続ける */
   | { type: 'RETRY' }
   /** 問題を開く。始めるまでは指せない */
@@ -41,6 +44,12 @@ export function createTsumeSession(problem: TsumeProblem): TsumeSession {
     startedAt: null,
     solvedMs: null
   }
+}
+
+/** 攻方が正解の手順どおりに指したあとの、玉方が応じる手。応じる番でなければ null */
+export function pendingReply({ problem, status, play }: TsumeSession): MoveCommand | null {
+  const moves = play.game.kifu.length
+  return status === 'solving' && moves % 2 === 1 ? parseMoveCode(problem.solution[moves]) : null
 }
 
 /** now は操作した時刻（ミリ秒） */
@@ -59,15 +68,17 @@ export function tsumeSessionReducer(
   // 答えが出たあとは、もう一度か別の問題を選ぶまで指せない
   if (session.status !== 'solving') return session
   const { problem } = session
+  const reply = pendingReply(session)
+  if (action.type === 'REPLY') {
+    if (!reply) return session
+    const result = playInSession(session.play, reply)
+    if (!result.ok) throw new Error(`問題の応手が指せません: ${problem.id}`)
+    return { ...session, play: result.session }
+  }
+  // 玉方が応じるまでは、どちらの駒も動かせない
+  if (reply) return session
   const play = gameSessionReducer(session.play, action)
   const status = judgeTsume(problem, play.game)
-  const moves = play.game.kifu.length
-  // 攻方が正解の手順どおりに指したら、玉方もすぐに手順の手で応じる
-  if (status === 'solving' && moves % 2 === 1) {
-    const reply = playInSession(play, parseMoveCode(problem.solution[moves]))
-    if (!reply.ok) throw new Error(`問題の応手が指せません: ${problem.id}`)
-    return { ...session, play: reply.session }
-  }
   // 途中で PC の時計が戻されても、負の時間にしない
   const solvedMs = status === 'correct' ? Math.max(0, now - startedAt) : null
   return { ...session, play, status, solvedMs }

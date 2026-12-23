@@ -1,13 +1,14 @@
 import { squareName } from '../domain/shogi/square'
 import { pieceLabel } from '../domain/shogi/pieces'
 import type { Piece as PieceData, Square } from '../domain/shogi/types'
-import { Piece } from './Piece'
+import { Piece, type PieceProps } from './Piece'
 import './BoardCell.css'
 
 export interface BoardCellProps {
   square: Square
   piece: PieceData | null
   highlight: 'none' | 'hint' | 'selected' | 'check'
+  slide?: PieceProps['slide']
   onClick: (square: Square) => void
 }
 
@@ -17,7 +18,7 @@ function cellState(highlight: BoardCellProps['highlight'], hasPiece: boolean) {
   return highlight
 }
 
-export function BoardCell({ square, piece, highlight, onClick }: BoardCellProps) {
+export function BoardCell({ square, piece, highlight, slide, onClick }: BoardCellProps) {
   const state = cellState(highlight, piece !== null)
   const name = squareName(square)
 
@@ -29,7 +30,7 @@ export function BoardCell({ square, piece, highlight, onClick }: BoardCellProps)
       data-state={state}
       onClick={() => onClick(square)}
     >
-      {piece && <Piece piece={piece} />}
+      {piece && <Piece piece={piece} slide={slide} />}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}
     </button>
   )

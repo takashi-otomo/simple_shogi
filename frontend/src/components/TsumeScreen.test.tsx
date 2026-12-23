@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { TsumeBestTimes } from '../domain/tsume/bestTimes'
+import { REPLY_MS } from '../hooks/useTsumeSession'
 import { TsumeScreen } from './TsumeScreen'
 
 /** 進めた時刻だけを返す時計と、保存した値を覚える保存先を渡して描画する */
@@ -21,6 +22,9 @@ type User = ReturnType<typeof userEvent.setup>
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const queryButton = (name: string | RegExp) => screen.queryByRole('button', { name })
 const status = () => screen.getByRole('status')
+
+/** 相手の駒が動き終わるのを待つ */
+const waitReply = () => screen.findByText(/^相手は/, undefined, { timeout: 3000 })
 
 /** 開始のダイアログの「始める」を押す */
 const begin = (user: User) =>
@@ -121,10 +125,32 @@ describe('TsumeScreen', () => {
     // 一段目へ進む歩は必ず成るので、成るかどうかは聞かれない
     await user.click(button('２二 先手の歩'))
     await user.click(button('２一'))
+    // 自分の手がまず盤に出て、相手の玉が動いている間は指せない
+    expect(status()).toHaveTextContent('相手が指しています')
+    expect(button('２一 先手のと')).toBeInTheDocument()
+    expect(button('銀 1枚')).toBeDisabled()
+    const king = within(button('１一 後手の玉')).getByRole('img')
+    expect(king).toHaveAttribute('data-sliding', 'true')
+    expect(king.style.getPropertyValue('--slide-cols')).toBe('-1')
+    expect(king.style.getPropertyValue('--slide-rows')).toBe('0')
+
+    await waitReply()
     expect(status()).toHaveTextContent('相手は△同玉。続けて指してください')
+    expect(within(button('２一 後手の玉')).getByRole('img')).not.toHaveAttribute('data-sliding')
     await user.click(button('銀 1枚'))
     await user.click(button('１二'))
     expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')
+  })
+
+  it('相手の駒が動いている途中で別の問題を開いても、その問題は動かない', async () => {
+    const { user } = setup()
+    await openProblem(user, '3手詰 第1問')
+    await user.click(button('２二 先手の歩'))
+    await user.click(button('２一'))
+    await openProblem(user, '1手詰 第1問')
+    await new Promise((resolve) => setTimeout(resolve, REPLY_MS + 100))
+    expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
+    expect(button('２三 先手の歩')).toBeInTheDocument()
   })
 
   it('3 手詰の初手を間違えると、3 手で詰まないと知らせる', async () => {
@@ -142,6 +168,7 @@ describe('TsumeScreen', () => {
     await user.click(button('５四 先手の角'))
     await user.click(button('２一'))
     await user.click(button('成る'))
+    await waitReply()
     await user.click(button('金 1枚'))
     await user.click(button('２二'))
     expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')

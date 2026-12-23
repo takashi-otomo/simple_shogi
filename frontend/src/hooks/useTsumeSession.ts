@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react'
 import type { Clock } from '../application/ports/clock'
 import {
   createTsumeSession,
+  pendingReply,
   tsumeSessionReducer,
   type TsumeSessionAction
 } from '../application/tsumeSession'
 import { addSolvedTime } from '../domain/tsume/bestTimes'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { TsumeProblem } from '../domain/tsume/types'
+
+/** 自分が指してから、相手の手を盤に反映するまでの時間。駒が動く時間（Piece.css の piece-slide）より長くする */
+export const REPLY_MS = 800
 
 /** 詰将棋を解く操作に現在時刻を渡し、詰んだら最短の時間を保存する */
 export function useTsumeSession(
@@ -30,6 +34,18 @@ export function useTsumeSession(
     return () => clearInterval(timer)
   }, [running, clock])
 
+  const reply = pendingReply(session)
+  const replying = reply !== null
+
+  useEffect(() => {
+    if (!replying) return
+    const timer = setTimeout(() => {
+      const at = clock.now().getTime()
+      setSession((current) => tsumeSessionReducer(current, { type: 'REPLY' }, at))
+    }, REPLY_MS)
+    return () => clearTimeout(timer)
+  }, [replying, clock])
+
   const dispatch = (action: TsumeSessionAction) => {
     const at = clock.now().getTime()
     const next = tsumeSessionReducer(session, action, at)
@@ -46,5 +62,5 @@ export function useTsumeSession(
   /** 始めてからの時間（ミリ秒）。始める前は 0、詰んだあとは止まった時間 */
   const elapsedMs = solvedMs ?? (startedAt === null ? 0 : Math.max(0, now - startedAt))
 
-  return { session, dispatch, bestTimes, improved, elapsedMs }
+  return { session, reply, dispatch, bestTimes, improved, elapsedMs }
 }

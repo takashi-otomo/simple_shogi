@@ -45,3 +45,25 @@
 .piece[data-promoted='true'] .piece__face {
   color: var(--piece-promoted);
 }
+
+/* 元のマスから行き先へ滑らせる。指した手を見せてから動かし、局面が進むまで行き先に止めておく。
+   transform は後手の駒の向きに使うので、translate で動かす。合計は REPLY_MS（useTsumeSession.ts）より短くする */
+.piece[data-sliding] {
+  z-index: 1;
+  animation: piece-slide 400ms ease-in-out 300ms forwards;
+}
+
+@keyframes piece-slide {
+  to {
+    /* 1px はマスの間の線（Board.css） */
+    translate: calc(var(--slide-cols) * (var(--cell-w) + 1px))
+      calc(var(--slide-rows) * (var(--cell-h) + 1px));
+  }
+}
+
+/* 動きを減らす設定では滑らせず、間を置いて行き先に出す */
+@media (prefers-reduced-motion: reduce) {
+  .piece[data-sliding] {
+    animation: none;
+  }
+}
