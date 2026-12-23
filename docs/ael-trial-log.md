@@ -37,6 +37,7 @@
 | 3 | [#156](https://github.com/takashi-otomo/simple_shogi/pull/156) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
 | 4 | [#159](https://github.com/takashi-otomo/simple_shogi/pull/159) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
 | 5 | [#160](https://github.com/takashi-otomo/simple_shogi/pull/160) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | 1 回の作業の途中で続けて作ったので、終了時のフックが動く前に PR にした。`ael check --strict` を手で動かし、0 件だった |
+| 6 | [#162](https://github.com/takashi-otomo/simple_shogi/pull/162) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | シェルで書き換えたので、編集後のフックは動いていない。`ael check --strict` を手で動かし、0 件だった |
 
 「役に立ったか」は次の 3 つで書く。
 
