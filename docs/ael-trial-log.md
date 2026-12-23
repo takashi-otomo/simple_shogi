@@ -40,6 +40,7 @@
 | 6 | [#162](https://github.com/takashi-otomo/simple_shogi/pull/162) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | シェルで書き換えたので、編集後のフックは動いていない。`ael check --strict` を手で動かし、0 件だった |
 | 7 | [#165](https://github.com/takashi-otomo/simple_shogi/pull/165) | 2026-12-23 | なし（終了時 4 回。どれも実装を始める前で、文書だけの時点） | — | 0 | シェルで書き換えたので、編集後のフックは動いていない。実装の後に `ael check --strict` を手で動かし、0 件だった |
 | 8 | [#167](https://github.com/takashi-otomo/simple_shogi/pull/167) | 2026-12-23 | なし（PR を作った時点で、フックの記録は 0 回） | — | 0 | シェルで書き換えたので、編集後のフックは動いていない。`ael check --strict` を手で動かし、0 件だった |
+| 9 | [#169](https://github.com/takashi-otomo/simple_shogi/pull/169) | 2026-12-24 | なし（終了時のフックが 3 回動き、指摘なし） | — | 0 | シェルで書き換えたので、編集後のフックは動いていない。`ael check --strict` を手で動かし、0 件だった |
 
 「役に立ったか」は次の 3 つで書く。
 
