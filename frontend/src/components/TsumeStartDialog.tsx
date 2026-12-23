@@ -55,7 +55,7 @@ export function TsumeStartDialog({
         </div>
         <div>
           <dt>最短</dt>
-          <dd>{tsumeBestText(bestMs)}</dd>
+          <dd>{tsumeBestText(level, bestMs)}</dd>
         </div>
       </dl>
     </Dialog>

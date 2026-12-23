@@ -4,10 +4,10 @@ import type { Clock } from '../application/ports/clock'
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
-import { filterProblems, type TsumeProblemFilter } from '../domain/tsume/problemFilter'
-import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS, TSUME_PROBLEMS } from '../domain/tsume/problems'
+import { filterProblems, groupByMoves } from '../domain/tsume/problemFilter'
+import { TSUME_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
-import type { TsumeProblem } from '../domain/tsume/types'
+import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
 import { useTsumeSession } from '../hooks/useTsumeSession'
 import { formatClock, formatSolvedTime } from '../presentation/format'
 import {
@@ -22,18 +22,12 @@ import { Button } from './Button'
 import { Komadai } from './Komadai'
 import { PromotionDialog } from './PromotionDialog'
 import { RecordPanel } from './RecordPanel'
-import { TsumeProblemList } from './TsumeProblemList'
+import { TsumeListDialog } from './TsumeListDialog'
 import { TsumeStartDialog } from './TsumeStartDialog'
 import { TurnIndicator } from './TurnIndicator'
 import './TsumeScreen.css'
 
-const GROUPS = [ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS]
-
-/** 手数ごとに数えた番号を付けた見出し */
-const titleOf = (problem: TsumeProblem) => {
-  const group = GROUPS.find((problems) => problems.includes(problem)) ?? TSUME_PROBLEMS
-  return tsumeTitle(problem, group.indexOf(problem))
-}
+const GROUPS = groupByMoves(TSUME_PROBLEMS)
 
 export interface TsumeScreenProps {
   clock: Clock
@@ -54,21 +48,25 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
     bestTimeRepository
   )
   const [startOpen, setStartOpen] = useState(true)
-  const [filter, setFilter] = useState<TsumeProblemFilter>({ moves: null, level: null })
-  const currentRef = useRef<HTMLButtonElement>(null)
+  const [listOpen, setListOpen] = useState(false)
+  /** 出題する難易度。null は「すべて」 */
+  const [levelFilter, setLevelFilter] = useState<TsumeLevel | null>(null)
+  const listButtonRef = useRef<HTMLButtonElement>(null)
 
   const { problem, status, play, startedAt, solvedMs } = session
   const started = startedAt !== null
   const { selection, pendingPromotion, legalTargets } = play
   const { position, inCheck } = play.game
   const level = tsumeLevelText(problem.level)
-  // 絞り込んでいるときは、その中で次の問題へ進む
-  const next = filterProblems(TSUME_PROBLEMS, filter).find(
-    (item) => TSUME_PROBLEMS.indexOf(item) > TSUME_PROBLEMS.indexOf(problem)
-  )
+  const group = GROUPS.find(({ problems }) => problems.includes(problem))!.problems
+  const title = tsumeTitle(problem, group.indexOf(problem))
+  const solvedCount = group.filter(({ id }) => bestTimes[id] !== undefined).length
+  // 絞り込んでいるときは、その中で前後の問題へ移る
+  const order = (item: TsumeProblem) => TSUME_PROBLEMS.indexOf(item)
+  const playable = filterProblems(TSUME_PROBLEMS, { moves: null, level: levelFilter })
+  const previous = playable.filter((item) => order(item) < order(problem)).at(-1)
+  const next = playable.find((item) => order(item) > order(problem))
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
-
-  const isSolved = ({ id }: TsumeProblem) => bestTimes[id] !== undefined
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -82,9 +80,14 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
 
   /** 問題を開き、開始のダイアログを出す */
   const open = (item: TsumeProblem) => {
-    // 描き終えてから番号へ移せるように、先に反映する。ダイアログを閉じると、フォーカスは番号へ戻る
-    flushSync(() => dispatch({ type: 'OPEN', problem: item }))
-    currentRef.current?.focus()
+    // 描き終えてからフォーカスを確かめられるように、先に反映する
+    flushSync(() => {
+      dispatch({ type: 'OPEN', problem: item })
+      setListOpen(false)
+    })
+    // 押したボタンが消えたか押せなくなったら、「一覧から選ぶ」へ移す。ダイアログを閉じると、そこへ戻る
+    const focused = document.activeElement
+    if (!(focused instanceof HTMLButtonElement) || focused.disabled) listButtonRef.current?.focus()
     setStartOpen(true)
   }
 
@@ -95,8 +98,8 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
 
   const retry = () => {
     dispatch({ type: 'RETRY' })
-    // 押したボタンが消えるので、フォーカスを問題の番号へ移す
-    currentRef.current?.focus()
+    // 押したボタンが消えるので、フォーカスを「一覧から選ぶ」へ移す
+    listButtonRef.current?.focus()
   }
 
   return (
@@ -142,7 +145,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
       <div className="app__records">
         <RecordPanel title="詰将棋">
           <div className="tsume">
-            <h3 className="tsume__problem">{titleOf(problem)}</h3>
+            <h3 className="tsume__problem">{title}</h3>
             <div className="tsume__level">
               <p>
                 難易度 {/* 星は飾り。読み上げでは段階の名前で伝える */}
@@ -155,7 +158,9 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             </div>
             <div className="tsume__goal">
               <p>{tsumeGoal(problem)}</p>
-              <p className="tsume__guide">最短 {tsumeBestText(bestTimes[problem.id])}</p>
+              <p className="tsume__guide">
+                最短 {tsumeBestText(problem.level, bestTimes[problem.id])}
+              </p>
             </div>
             <div className="tsume__next">
               {!started && !startOpen && (
@@ -168,29 +173,51 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
                   もう一度
                 </Button>
               )}
-              {status === 'correct' && next && (
-                <Button kind="primary" onClick={() => open(next)}>
-                  次の問題
-                </Button>
-              )}
               {status === 'correct' && !next && <p>これが最後の問題です。</p>}
             </div>
-            <TsumeProblemList
-              groups={GROUPS}
-              current={problem}
-              filter={filter}
-              onFilter={setFilter}
-              titleOf={titleOf}
-              isSolved={isSolved}
-              onOpen={open}
-              currentRef={currentRef}
-            />
+            <h3 className="tsume__choose">問題を選ぶ</h3>
+            <div className="tsume__guide">
+              <p>
+                {problem.solution.length}手詰 {solvedCount} / {group.length}問 正解
+              </p>
+              {levelFilter && (
+                <p>
+                  ★{levelFilter} {tsumeLevelText(levelFilter).name} だけを出題中
+                </p>
+              )}
+            </div>
+            <div className="tsume__move">
+              <Button disabled={!previous} onClick={() => previous && open(previous)}>
+                前の問題
+              </Button>
+              <Button
+                kind={status === 'correct' && next ? 'primary' : 'secondary'}
+                disabled={!next}
+                onClick={() => next && open(next)}
+              >
+                次の問題
+              </Button>
+              <Button ref={listButtonRef} onClick={() => setListOpen(true)}>
+                一覧から選ぶ
+              </Button>
+            </div>
           </div>
         </RecordPanel>
       </div>
+      {listOpen && (
+        <TsumeListDialog
+          groups={GROUPS}
+          current={problem}
+          level={levelFilter}
+          onLevel={setLevelFilter}
+          bestTimes={bestTimes}
+          onOpen={open}
+          onClose={() => setListOpen(false)}
+        />
+      )}
       {startOpen && (
         <TsumeStartDialog
-          title={titleOf(problem)}
+          title={title}
           level={problem.level}
           bestMs={bestTimes[problem.id]}
           onStart={start}
