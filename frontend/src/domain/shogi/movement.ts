@@ -1,5 +1,5 @@
 import { pieceAt } from './board'
-import { isInside, sameSquare } from './square'
+import { ALL_SQUARES, isInside, sameSquare } from './square'
 import type { Board, Piece, Player, Square } from './types'
 
 /** [行の増分, 列の増分]。先手から見た向き（前 = 行が減る） */
@@ -98,4 +98,21 @@ export function isSquareAttackedBy(board: Board, sq: Square, player: Player): bo
         attackedSquares(board, { row, col }).some((to) => sameSquare(to, sq))
     )
   )
+}
+
+/** 1 マスに利いている駒の数 */
+export type AttackCount = Readonly<Record<Player, number>>
+
+/**
+ * 盤のマスごとの利きの数（[row][col]）。味方の駒があるマス（ひも付き）も数え、飛び駒は駒に当たって止まる。
+ * 動かすと自玉が王手になる駒の利きも数える
+ */
+export function countAttacks(board: Board): readonly (readonly AttackCount[])[] {
+  const counts = board.map((cells) => cells.map(() => ({ sente: 0, gote: 0 })))
+  for (const from of ALL_SQUARES) {
+    const piece = pieceAt(board, from)
+    if (!piece) continue
+    for (const to of attackedSquares(board, from)) counts[to.row][to.col][piece.owner] += 1
+  }
+  return counts
 }
