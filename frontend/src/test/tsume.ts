@@ -81,10 +81,21 @@ export function difficultyPoints(problem: TsumeProblem): number {
     .length
 }
 
+/** 手数ごとの、0〜5 点の段階 */
+const LEVEL_TABLE: Readonly<Record<number, readonly TsumeLevel[]>> = {
+  1: [1, 2, 2, 2, 2, 2],
+  3: [2, 2, 3, 3, 4, 4],
+  5: [3, 3, 3, 3, 4, 4],
+  7: [3, 3, 4, 4, 5, 5],
+  9: [4, 4, 5, 5, 5, 5],
+  11: [5, 5, 5, 5, 5, 5],
+  13: [5, 5, 5, 5, 5, 5]
+}
+
 /** 手数と点数から決まる段階（docs/tsume-difficulty.md の「段階を決める」） */
 export function ruleLevel(problem: TsumeProblem): TsumeLevel {
   const points = difficultyPoints(problem)
-  if (problem.solution.length === 1) return points === 0 ? 1 : 2
-  if (problem.solution.length === 3) return points <= 1 ? 2 : points <= 3 ? 3 : 4
-  throw new Error(`段階の決まりがない手数です: ${problem.solution.length}`)
+  const row = LEVEL_TABLE[problem.solution.length]
+  if (!row) throw new Error(`段階の決まりがない手数です: ${problem.solution.length}`)
+  return row[points]
 }
