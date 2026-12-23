@@ -1,0 +1,62 @@
+# 詰将棋の問題を探すプログラム
+
+`frontend/src/domain/tsume/composedProblems.ts` の 210 問（#168）を作った Rust のプログラム。問題を増やすときだけ手元で使う。アプリのビルドと CI では使わない。
+条件と考え方は [`docs/tsume-composition.md`](../../docs/tsume-composition.md)、難易度の決まりは [`docs/tsume-difficulty.md`](../../docs/tsume-difficulty.md)。
+
+| プログラム | すること |
+|---|---|
+| `gen` | 既存の問題と無作為な局面から始め、少しずつ変えて候補を探す |
+| `select` | 候補に点数を付け、似た問題を除き、厳密な検査を通ったものを手数・難易度ごとに選ぶ |
+| `check` | 問題を厳密に検査し、書いてある手順とも同じかを確かめる |
+| `export` | 問題の行を `composedProblems.ts` の形にする |
+| `legal` | アプリと照合するために、王手と応手の一覧を書き出す |
+
+探索の中核は `src/lib.rs`。依存パッケージはない。確認した版は Rust 1.80。
+
+## 問題を増やす手順
+
+`scripts/tsume-gen` で動かす。`work/` と `target/` は git の管理外。
+
+```bash
+cargo build --release
+mkdir -p work
+TS=../../frontend/src/domain/tsume/composedProblems.ts
+
+# 1. いまの問題を取り出す（手で選んだ 10 問は data/hand-picked.txt）
+sed -nE "s/^    '([^']+)',?$/\1/p" $TS > work/rows.txt
+cat data/hand-picked.txt work/rows.txt > work/existing.txt
+
+# 2. 候補を探す: <秒> <スレッド数> <乱数の種> <出力> [最短の手数]。出力には追記する
+nice -n 15 target/release/gen 300 2 1 work/cand.txt < work/existing.txt
+
+# 3. 選ぶ。足りない数は標準エラーに出るので、種を変えて 2 からやり直す
+nice -n 15 target/release/select work/existing.txt < work/cand.txt > work/new.txt
+
+# 4. 検査し、いまの問題と合わせて書き出す
+target/release/check < work/new.txt
+cat work/rows.txt work/new.txt | target/release/export > $TS
+```
+
+- 選ぶ数は `src/bin/select.rs` の `quota`（手数ごとの、難易度別の数）で決める。**いまの値は 210 問を作ったときのもの**なので、足したい数に変えてから使う。
+- 長い手数の候補は少ない。`gen` の最後に `9` のように最短の手数を付けると、長い問題だけを探す。
+- スレッド数を増やすと速いが、PC の負荷も上がる。
+- 時間で区切って並行に動かすので、同じ種でも同じ候補になるとは限らない。
+- 問題の id は並び順で決まる。途中に問題が入ると番号がずれ、**ブラウザに保存した時間の記録が別の問題に付く**。足す前に、id の付け方を決めること。
+- 問題の数が変わるので、アプリのテストの問題数と文書も直す。
+
+## テスト
+
+```bash
+cargo test
+cargo clippy --all-targets
+target/release/check < work/rows.txt   # 載せている 210 問すべて
+```
+
+`src/lib.rs` の指し手の部分を変えたら、アプリとも照合する（Docker の環境を起動しておく）。
+
+```bash
+target/release/legal 4 < work/rows.txt | sort -u | awk 'NR%2' > ../../frontend/src/zz-legal.txt
+cp compare/legal.test.ts ../../frontend/src/zz-legal.test.ts
+docker exec shogi-frontend npx vitest run src/zz-legal.test.ts
+rm ../../frontend/src/zz-legal.txt ../../frontend/src/zz-legal.test.ts
+```

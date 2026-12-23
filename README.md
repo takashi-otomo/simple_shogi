@@ -109,6 +109,7 @@ frontend/src/
 └── main.tsx                # ?scenario= で撮影用の局面を再現（開発時と撮影用のビルドのみ）
 
 frontend/scripts/guide/     # Playwright による撮影（highlight.ts / capture.ts）と Markdown 出力
+scripts/tsume-gen/          # 詰将棋の問題を探して検査する Rust のプログラム（問題を増やすときだけ手元で使う）
 frontend/public/guide/images/  # 注釈付きスクリーンショット（自動生成）
 frontend/public/guide/videos/  # 操作動画（自動生成）
 docs/manual/                # 遊び方マニュアル（自動生成）

@@ -6,3 +6,7 @@ node_modules/
 
 # macOS が作るファイル（どの階層も対象）
 .DS_Store
+
+# 詰将棋の問題を探すプログラム（scripts/tsume-gen）のビルド結果と、探した候補
+scripts/tsume-gen/target/
+scripts/tsume-gen/work/
