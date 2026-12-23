@@ -3,6 +3,7 @@ import { parseSquare } from '../domain/shogi/square'
 import type { TsumeProblem } from '../domain/tsume/types'
 import {
   createTsumeSession,
+  pendingReply,
   tsumeSessionReducer,
   type TsumeSession,
   type TsumeSessionAction
@@ -90,19 +91,45 @@ const THREE: TsumeProblem = {
 describe('tsumeSession（3 手詰）', () => {
   /** 一段目へ進む歩は必ず成るので、成りの選択は挟まない */
   const promotePawn = () => square(square(started(THREE), '22'), '21')
+  const replied = () => reduce(promotePawn(), { type: 'REPLY' })
   const notations = (session: TsumeSession) =>
     session.play.game.kifu.map(({ notation }) => notation)
 
-  it('正解の初手を指すと、相手がすぐに応じ、続けて指せる', () => {
+  it('正解の初手を指すと、相手が応じる手を待つ', () => {
     const session = promotePawn()
     expect(session.status).toBe('solving')
+    expect(notations(session)).toHaveLength(1)
+    expect(pendingReply(session)).toEqual({
+      kind: 'move',
+      from: parseSquare('11'),
+      to: parseSquare('21'),
+      promote: undefined
+    })
+  })
+
+  it('相手が応じるまでは、相手の駒も自分の駒も動かせない', () => {
+    const session = promotePawn()
+    expect(square(session, '11')).toBe(session)
+    expect(reduce(session, { type: 'SELECT_HAND', pieceType: 'silver' })).toBe(session)
+  })
+
+  it('相手が応じると、続けて指せる', () => {
+    const session = replied()
     expect(notations(session)).toHaveLength(2)
     expect(session.play.game.position.turn).toBe('sente')
     expect(session.play.selection).toBeNull()
+    expect(pendingReply(session)).toBeNull()
+  })
+
+  it('相手の番でなければ、応じる操作が届いても何もしない', () => {
+    const before = started(THREE)
+    expect(reduce(before, { type: 'REPLY' })).toBe(before)
+    const after = replied()
+    expect(reduce(after, { type: 'REPLY' })).toBe(after)
   })
 
   it('3 手目で詰ませると正解になる', () => {
-    const last = reduce(promotePawn(), { type: 'SELECT_HAND', pieceType: 'silver' })
+    const last = reduce(replied(), { type: 'SELECT_HAND', pieceType: 'silver' })
     expect(square(last, '12').status).toBe('correct')
   })
 
@@ -114,14 +141,16 @@ describe('tsumeSession（3 手詰）', () => {
     const wrong = square(first, '12')
     expect(wrong.status).toBe('incorrect')
     expect(notations(wrong)).toHaveLength(1)
+    expect(pendingReply(wrong)).toBeNull()
   })
 
   it('3 手目で詰まなければ不正解になる', () => {
-    const last = reduce(promotePawn(), { type: 'SELECT_HAND', pieceType: 'silver' })
+    const last = reduce(replied(), { type: 'SELECT_HAND', pieceType: 'silver' })
     expect(square(last, '99').status).toBe('incorrect')
   })
 
   it('もう一度で、相手が応じる前の初めの局面に戻る', () => {
+    expect(reduce(replied(), { type: 'RETRY' })).toEqual(started(THREE))
     expect(reduce(promotePawn(), { type: 'RETRY' })).toEqual(started(THREE))
   })
 })

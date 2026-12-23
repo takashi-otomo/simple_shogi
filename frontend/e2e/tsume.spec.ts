@@ -61,6 +61,42 @@ test('3 手詰で、相手が応じたあとに続けて指して正解する', 
   await expect(page.getByRole('status')).toContainText('正解！ 相手の玉が詰みました。')
 })
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`相手の駒が元のマスから行き先まで動く（動きの設定: ${reducedMotion}）`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await openTsume(page)
+    await page.getByRole('button', { name: '3手詰 第1問' }).click()
+    await begin(page)
+    await press(page, '２二')
+    const target = await cell(page, '２一').boundingBox()
+    const king = await cell(page, '１一').getByRole('img').boundingBox()
+    await press(page, '２一')
+
+    const sliding = page.locator('.piece[data-sliding]')
+    const animations = await sliding.evaluate((el) => {
+      const all = el.getAnimations()
+      // 動き終わりの位置で止めて、行き先に重なるかを見る
+      for (const animation of all) {
+        animation.pause()
+        animation.currentTime = 700
+      }
+      const { x, y } = el.getBoundingClientRect()
+      return { count: all.length, x, y }
+    })
+    if (reducedMotion === 'reduce') {
+      expect(animations.count).toBe(0)
+    } else {
+      expect(animations.count).toBe(1)
+      // 隣のマスの、同じ位置に来る
+      const source = await cell(page, '１一').boundingBox()
+      expect(animations.x - target!.x).toBeCloseTo(king!.x - source!.x, 0)
+      expect(animations.y - target!.y).toBeCloseTo(king!.y - source!.y, 0)
+    }
+    await expect(cell(page, '２一')).toHaveAccessibleName('２一 後手の玉')
+    await expect(sliding).toHaveCount(0)
+  })
+}
+
 test('対局中に切り替えると打ち切り、対局に戻ると対局前になる', async ({ page }) => {
   await openFresh(page)
   await startGame(page)

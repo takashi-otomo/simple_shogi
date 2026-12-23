@@ -48,7 +48,7 @@ const EMPTY_HAND = emptyHand()
  * 局面はこの中だけで持ち、モードを切り替えると消える。最短の時間は保存し、解いた印にも使う
  */
 export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
-  const { session, dispatch, bestTimes, improved, elapsedMs } = useTsumeSession(
+  const { session, reply, dispatch, bestTimes, improved, elapsedMs } = useTsumeSession(
     TSUME_PROBLEMS[0],
     clock,
     bestTimeRepository
@@ -116,6 +116,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             selected={selection?.kind === 'square' ? selection.square : null}
             targets={legalTargets}
             checkSquare={inCheck ? findKing(position.board, position.turn) : null}
+            slide={reply?.kind === 'move' ? reply : null}
             onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
           />
         </div>
@@ -133,7 +134,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             owner="sente"
             hand={started ? position.hands.sente : EMPTY_HAND}
             selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
-            selectable={started && status === 'solving' && !pendingPromotion}
+            selectable={started && status === 'solving' && !pendingPromotion && !reply}
             onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
           />
         </div>

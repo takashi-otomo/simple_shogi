@@ -1,4 +1,4 @@
-import type { TsumeSession } from '../application/tsumeSession'
+import { pendingReply, type TsumeSession } from '../application/tsumeSession'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
 import { formatSolvedTime } from './format'
 
@@ -31,9 +31,10 @@ export function tsumeBestText(bestMs: number | undefined): string {
 
 /** 盤の上の状態の行（対局の手番の表示と同じ TurnIndicator に渡す）。improved は最短の記録になったか */
 export function tsumeStatusText(
-  { problem, status, play, startedAt, solvedMs }: TsumeSession,
+  session: TsumeSession,
   improved: boolean
 ): { state: 'idle' | 'turn' | 'finished' | 'check'; label: string; detail: string | null } {
+  const { problem, status, play, startedAt, solvedMs } = session
   if (startedAt === null) {
     return { state: 'idle', label: '「始める」を押すと、問題が出ます', detail: null }
   }
@@ -47,6 +48,7 @@ export function tsumeStatusText(
       moves === 1 ? 'まだ相手の玉は詰んでいません。' : `その手では、${moves}手で詰みません。`
     return { state: 'check', label, detail: null }
   }
+  if (pendingReply(session)) return { state: 'turn', label: '相手が指しています', detail: null }
   const reply = play.game.kifu.at(-1)
   const label = reply
     ? `相手は${reply.notation}。続けて指してください`

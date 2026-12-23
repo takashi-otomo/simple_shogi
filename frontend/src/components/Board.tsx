@@ -8,18 +8,33 @@ export interface BoardProps {
   selected: Square | null
   targets: readonly Square[]
   checkSquare: Square | null
+  /** 滑らせて動かす駒の、元のマスと行き先。盤の局面は、動き終わってから呼び出し側が進める */
+  slide?: { from: Square; to: Square } | null
   onSquareClick: (square: Square) => void
 }
 
 const FILE_LABELS = ['9', '8', '7', '6', '5', '4', '3', '2', '1']
 const RANK_LABELS = ['一', '二', '三', '四', '五', '六', '七', '八', '九']
 
-export function Board({ board, selected, targets, checkSquare, onSquareClick }: BoardProps) {
+export function Board({
+  board,
+  selected,
+  targets,
+  checkSquare,
+  slide = null,
+  onSquareClick
+}: BoardProps) {
   const highlightOf = (square: Square): BoardCellProps['highlight'] => {
     if (selected && sameSquare(selected, square)) return 'selected'
     if (checkSquare && sameSquare(checkSquare, square)) return 'check'
     return targets.some((target) => sameSquare(target, square)) ? 'hint' : 'none'
   }
+
+  /** このマスの駒を滑らせるなら、動くマスの数 */
+  const slideOf = (square: Square) =>
+    slide && sameSquare(slide.from, square)
+      ? { cols: slide.to.col - square.col, rows: slide.to.row - square.row }
+      : undefined
 
   return (
     <div className="board">
@@ -37,6 +52,7 @@ export function Board({ board, selected, targets, checkSquare, onSquareClick }: 
                   square={{ row, col }}
                   piece={piece}
                   highlight={highlightOf({ row, col })}
+                  slide={slideOf({ row, col })}
                   onClick={onSquareClick}
                 />
               </div>
