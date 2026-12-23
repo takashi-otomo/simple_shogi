@@ -8,6 +8,8 @@ export interface BoardCellProps {
   square: Square
   piece: PieceData | null
   highlight: 'none' | 'hint' | 'selected' | 'check'
+  /** ヒントで示すマスか */
+  hinted?: boolean
   slide?: PieceProps['slide']
   onClick: (square: Square) => void
 }
@@ -18,7 +20,7 @@ function cellState(highlight: BoardCellProps['highlight'], hasPiece: boolean) {
   return highlight
 }
 
-export function BoardCell({ square, piece, highlight, slide, onClick }: BoardCellProps) {
+export function BoardCell({ square, piece, highlight, hinted, slide, onClick }: BoardCellProps) {
   const state = cellState(highlight, piece !== null)
   const name = squareName(square)
 
@@ -28,6 +30,7 @@ export function BoardCell({ square, piece, highlight, slide, onClick }: BoardCel
       className="board-cell"
       aria-label={piece ? `${name} ${pieceLabel(piece)}` : name}
       data-state={state}
+      data-hinted={hinted ? 'true' : undefined}
       onClick={() => onClick(square)}
     >
       {piece && <Piece piece={piece} slide={slide} />}

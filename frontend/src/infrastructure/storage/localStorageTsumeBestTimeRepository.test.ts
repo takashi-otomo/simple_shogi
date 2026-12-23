@@ -11,8 +11,13 @@ describe('localStorageTsumeBestTimeRepository', () => {
 
   it('保存がなければ空で、保存したものを読み出せる', () => {
     expect(repository(localStorage).load()).toEqual({})
-    repository(localStorage).save({ 'one-move-01': 3400 })
-    expect(repository(localStorage).load()).toEqual({ 'one-move-01': 3400 })
+    repository(localStorage).save({ 'one-move-01': { ms: 3400, hints: 1 } })
+    expect(repository(localStorage).load()).toEqual({ 'one-move-01': { ms: 3400, hints: 1 } })
+  })
+
+  it('ヒントができる前に保存した時間は、ヒントなしとして読む', () => {
+    localStorage.setItem(KEY, JSON.stringify({ a: 3400 }))
+    expect(repository(localStorage).load()).toEqual({ a: { ms: 3400, hints: 0 } })
   })
 
   it.each(['{oops', 'null', '[1]', '"x"'])('壊れた値 %s は空にする', (raw) => {
@@ -21,8 +26,23 @@ describe('localStorageTsumeBestTimeRepository', () => {
   })
 
   it('時間として正しくない値だけを捨てる', () => {
-    localStorage.setItem(KEY, JSON.stringify({ a: 100, b: -1, c: '5', d: null }))
-    expect(repository(localStorage).load()).toEqual({ a: 100 })
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        a: 100,
+        b: -1,
+        c: '5',
+        d: null,
+        e: { ms: -1, hints: 0 },
+        f: { hints: 1 },
+        g: { ms: 200, hints: 'x' }
+      })
+    )
+    // 時間が読めれば残す。ヒントの数だけが壊れていたら 0 とする
+    expect(repository(localStorage).load()).toEqual({
+      a: { ms: 100, hints: 0 },
+      g: { ms: 200, hints: 0 }
+    })
   })
 
   it('storage が例外を投げても、空を返し、保存は黙って失敗する', () => {
@@ -31,6 +51,6 @@ describe('localStorageTsumeBestTimeRepository', () => {
     }
     const broken = { getItem: fail, setItem: fail } as unknown as Storage
     expect(repository(broken).load()).toEqual({})
-    expect(() => repository(broken).save({ a: 1 })).not.toThrow()
+    expect(() => repository(broken).save({ a: { ms: 1, hints: 0 } })).not.toThrow()
   })
 })

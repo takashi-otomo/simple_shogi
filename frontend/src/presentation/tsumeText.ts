@@ -1,4 +1,15 @@
-import { pendingReply, type TsumeSession } from '../application/tsumeSession'
+import {
+  countHints,
+  currentHint,
+  pendingReply,
+  totalHints,
+  type TsumeHint,
+  type TsumeSession
+} from '../application/tsumeSession'
+import { handPieceChar, kifuPieceName } from '../domain/shogi/pieces'
+import { pieceAt } from '../domain/shogi/board'
+import { squareName } from '../domain/shogi/square'
+import type { TsumeSolve } from '../domain/tsume/bestTimes'
 import { rateSolvedTime, TARGET_MS, type TsumeRating } from '../domain/tsume/timeRating'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
 import { formatMinutes, formatSolvedTime } from './format'
@@ -46,10 +57,30 @@ export function tsumeRatingText(level: TsumeLevel, ms: number): { mark: string; 
   return RATINGS[rateSolvedTime(level, ms)]
 }
 
-/** 解いた時間・目安・評価（例: 0:12.4 / 目安1分 ◎ 優秀） */
-function solvedText(level: TsumeLevel, ms: number): string {
+/** 使ったヒントの数（例: ヒント 1/4） */
+export function tsumeHintCount(problem: TsumeProblem, hints: number): string {
+  return `ヒント ${hints}/${totalHints(problem)}`
+}
+
+/** 解いたときのヒントの数。使わなければ「ヒントなし」 */
+export function tsumeSolvedHints(problem: TsumeProblem, hints: number): string {
+  return hints === 0 ? 'ヒントなし' : tsumeHintCount(problem, hints)
+}
+
+/** ヒントの文（例: ヒント：持ち駒の金を使います、ヒント：次の手は▲２二金打） */
+function hintText({ play }: TsumeSession, { stage, command, notation }: TsumeHint): string {
+  if (stage === 2) return `ヒント：次の手は${notation}`
+  if (command.kind === 'drop')
+    return `ヒント：持ち駒の${handPieceChar(command.pieceType)}を使います`
+  const piece = pieceAt(play.game.position.board, command.from)!
+  return `ヒント：${squareName(command.from)}の${kifuPieceName(piece)}を動かします`
+}
+
+/** 解いた時間・目安・評価・ヒント（例: 0:12.4 / 目安1分 ◎ 優秀・ヒントなし） */
+function solvedText(problem: TsumeProblem, { ms, hints }: TsumeSolve): string {
+  const { level } = problem
   const { mark, name } = tsumeRatingText(level, ms)
-  return `${formatSolvedTime(ms)} / 目安${tsumeTargetText(level)} ${mark} ${name}`
+  return `${formatSolvedTime(ms)} / 目安${tsumeTargetText(level)} ${mark} ${name}・${tsumeSolvedHints(problem, hints)}`
 }
 
 /** 一覧のマスに出す時間。10 分以上は、マスに収まるように分だけにする（例: 0:12.4、12分） */
@@ -57,9 +88,9 @@ export function tsumeListTime(ms: number): string {
   return ms < 600_000 ? formatSolvedTime(ms) : `${Math.floor(ms / 60_000)}分`
 }
 
-/** 最短の時間と、目安と評価。まだ解いていなければ「記録なし」 */
-export function tsumeBestText(level: TsumeLevel, bestMs: number | undefined): string {
-  return bestMs === undefined ? '記録なし' : solvedText(level, bestMs)
+/** 最短の時間と、目安・評価・ヒント。まだ解いていなければ「記録なし」 */
+export function tsumeBestText(problem: TsumeProblem, best: TsumeSolve | undefined): string {
+  return best === undefined ? '記録なし' : solvedText(problem, best)
 }
 
 /** 盤の上の状態の行（対局の手番の表示と同じ TurnIndicator に渡す）。improved は最短の記録になったか */
@@ -72,7 +103,7 @@ export function tsumeStatusText(
     return { state: 'idle', label: '「始める」を押すと、問題が出ます', detail: null }
   }
   if (solvedMs !== null) {
-    const detail = `${solvedText(problem.level, solvedMs)}${improved ? ' 最短記録' : ''}`
+    const detail = `${solvedText(problem, { ms: solvedMs, hints: countHints(session) })}${improved ? '・最短記録' : ''}`
     return { state: 'finished', label: '正解！ 相手の玉が詰みました。', detail }
   }
   const moves = problem.solution.length
@@ -82,6 +113,8 @@ export function tsumeStatusText(
     return { state: 'check', label, detail: null }
   }
   if (pendingReply(session)) return { state: 'turn', label: '相手が指しています', detail: null }
+  const hint = currentHint(session)
+  if (hint) return { state: 'turn', label: hintText(session, hint), detail: null }
   const reply = play.game.kifu.at(-1)
   const label = reply
     ? `相手は${reply.notation}。続けて指してください`

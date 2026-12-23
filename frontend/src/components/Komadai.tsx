@@ -7,6 +7,8 @@ export interface KomadaiProps {
   hand: Hand
   selectedType: HandPieceType | null
   selectable: boolean
+  /** ヒントで示す駒 */
+  hintedType?: HandPieceType | null
   onSelect: (type: HandPieceType) => void
 }
 
@@ -14,7 +16,14 @@ export interface KomadaiProps {
  * 持ち駒の欄。飛・角・金・銀・桂・香・歩の 7 つの枠を固定の位置に置き、枚数を出す（デザイン CX-008）。
  * 持ち駒の数が変わっても枠の位置は動かない。0 枚の枠は押せない。
  */
-export function Komadai({ owner, hand, selectedType, selectable, onSelect }: KomadaiProps) {
+export function Komadai({
+  owner,
+  hand,
+  selectedType,
+  selectable,
+  hintedType = null,
+  onSelect
+}: KomadaiProps) {
   const empty = HAND_ORDER.every((type) => hand[type] === 0)
   const status = empty ? 'なし' : selectedType && hand[selectedType] > 0 ? '選択中' : ''
 
@@ -33,6 +42,7 @@ export function Komadai({ owner, hand, selectedType, selectable, onSelect }: Kom
             className="komadai__piece"
             aria-label={`${handPieceChar(type)} ${count}枚`}
             aria-pressed={selectedType === type}
+            data-hinted={hintedType === type ? 'true' : undefined}
             data-held={count > 0 ? 'true' : undefined}
             disabled={!selectable || count === 0}
             onClick={() => onSelect(type)}

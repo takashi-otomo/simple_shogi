@@ -44,6 +44,16 @@
   font-size: 13px;
 }
 
+/* 時間・評価・ヒントが折り返しても、下のボタンが動かない高さにする */
+.tsume__best {
+  min-height: 3em;
+  line-height: 1.5;
+}
+
+.tsume__hints {
+  margin-left: auto;
+}
+
 .tsume__choose {
   font-size: 14px;
 }

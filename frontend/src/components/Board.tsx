@@ -8,6 +8,8 @@ export interface BoardProps {
   selected: Square | null
   targets: readonly Square[]
   checkSquare: Square | null
+  /** ヒントで示すマス */
+  hinted?: readonly Square[]
   /** 滑らせて動かす駒の、元のマスと行き先。盤の局面は、動き終わってから呼び出し側が進める */
   slide?: { from: Square; to: Square } | null
   onSquareClick: (square: Square) => void
@@ -21,6 +23,7 @@ export function Board({
   selected,
   targets,
   checkSquare,
+  hinted = [],
   slide = null,
   onSquareClick
 }: BoardProps) {
@@ -52,6 +55,7 @@ export function Board({
                   square={{ row, col }}
                   piece={piece}
                   highlight={highlightOf({ row, col })}
+                  hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   slide={slideOf({ row, col })}
                   onClick={onSquareClick}
                 />

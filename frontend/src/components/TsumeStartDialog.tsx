@@ -1,4 +1,5 @@
-import type { TsumeLevel } from '../domain/tsume/types'
+import type { TsumeSolve } from '../domain/tsume/bestTimes'
+import type { TsumeProblem } from '../domain/tsume/types'
 import { tsumeBestText, tsumeLevelText } from '../presentation/tsumeText'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -7,9 +8,9 @@ import './TsumeStartDialog.css'
 export interface TsumeStartDialogProps {
   /** 「1手詰 第1問」のような見出し */
   title: string
-  level: TsumeLevel
-  /** 最短の時間（ミリ秒）。まだ解いていなければ undefined */
-  bestMs: number | undefined
+  problem: TsumeProblem
+  /** 最短の記録。まだ解いていなければ undefined */
+  best: TsumeSolve | undefined
   onStart: () => void
   onCancel: () => void
 }
@@ -17,12 +18,12 @@ export interface TsumeStartDialogProps {
 /** 詰将棋の開始のダイアログ（デザイン 24h）。「始める」を押した時から時間を計る */
 export function TsumeStartDialog({
   title,
-  level,
-  bestMs,
+  problem,
+  best,
   onStart,
   onCancel
 }: TsumeStartDialogProps) {
-  const { stars, name, guide } = tsumeLevelText(level)
+  const { stars, name, guide } = tsumeLevelText(problem.level)
   return (
     <Dialog
       open
@@ -55,7 +56,7 @@ export function TsumeStartDialog({
         </div>
         <div>
           <dt>最短</dt>
-          <dd>{tsumeBestText(level, bestMs)}</dd>
+          <dd>{tsumeBestText(problem, best)}</dd>
         </div>
       </dl>
     </Dialog>

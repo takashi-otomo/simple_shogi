@@ -106,6 +106,22 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+test('ヒントを 2 段階で見て解き、使った数が残る', async ({ page }) => {
+  await openTsume(page)
+  await page.getByRole('button', { name: 'ヒントを見る' }).click()
+  await expect(page.getByRole('status')).toHaveText('ヒント：持ち駒の金を使います')
+  await page.getByRole('button', { name: '行き先も見る' }).click()
+  await expect(page.getByRole('status')).toHaveText('ヒント：次の手は▲２二金打')
+  await expect(cell(page, '２二')).toHaveCSS('box-shadow', /inset/)
+  await page.getByRole('button', { name: '金 1枚' }).click()
+  await press(page, '２二')
+  await expect(page.getByRole('status')).toContainText('・ヒント 2/2・最短記録')
+  await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+  await expect(
+    page.getByRole('button', { name: /^1手詰 第1問 正解済み .+ヒント 2\/2$/ })
+  ).toBeVisible()
+})
+
 test('対局中に切り替えると打ち切り、対局に戻ると対局前になる', async ({ page }) => {
   await openFresh(page)
   await startGame(page)
@@ -141,7 +157,8 @@ for (const { width, height, scrolls } of [
   }) => {
     await page.setViewportSize({ width, height })
     await openTsume(page)
-    // 1 問目を解いて、時間と目安の両方が入ったマスを作る
+    // ヒントを使って 1 問目を解き、時間・目安・ヒントの数が入ったマスを作る
+    await page.getByRole('button', { name: 'ヒントを見る' }).click()
     await page.getByRole('button', { name: '金 1枚' }).click()
     await press(page, '２二')
     await page.getByRole('button', { name: '一覧から選ぶ' }).click()
@@ -163,7 +180,8 @@ for (const { width, height, scrolls } of [
         el.querySelector('span')!.textContent = '100/100'
       })
       fill('.tsume-list__problems', 40, (el, i) => {
-        el.querySelector('.tsume-list__index')!.firstChild!.textContent = String(i + 61)
+        el.querySelector('.tsume-list__index')!.firstChild!.textContent = String(i + 161)
+        el.querySelector('.tsume-list__hints')!.textContent = 'ヒ14'
         // マスに出る、いちばん長い時間
         el.querySelector('.tsume-list__time')!.textContent = '9:59.9 / 3分'
       })
@@ -200,7 +218,9 @@ test('始めてから詰むまでの時間を計り、最短の時間を開き�
   await page.getByRole('button', { name: '金 1枚' }).click()
   await press(page, '２二')
   await expect(page.getByRole('timer')).toHaveText('0:12.4')
-  await expect(page.getByRole('status')).toContainText('0:12.4 / 目安1分 ◎ 優秀 最短記録')
+  await expect(page.getByRole('status')).toContainText(
+    '0:12.4 / 目安1分 ◎ 優秀・ヒントなし・最短記録'
+  )
   await page.clock.runFor(5000)
   await expect(page.getByRole('timer')).toHaveText('0:12.4')
 

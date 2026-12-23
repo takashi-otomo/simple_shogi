@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { TsumeBestTimes } from '../domain/tsume/bestTimes'
+import type { TsumeBestTimes, TsumeSolve } from '../domain/tsume/bestTimes'
 import { filterProblems, type TsumeGroup } from '../domain/tsume/problemFilter'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
 import { formatSolvedTime } from '../presentation/format'
@@ -8,6 +8,7 @@ import {
   tsumeLevelText,
   tsumeListTime,
   tsumeRatingText,
+  tsumeSolvedHints,
   tsumeTargetText,
   tsumeTitle
 } from '../presentation/tsumeText'
@@ -93,6 +94,7 @@ export function TsumeListDialog({
           <span>◎ 目安の半分以内</span>
           <span>○ 目安以内</span>
           <span>△ 目安超え</span>
+          <span>ヒ ヒントの数</span>
         </p>
       </div>
       <div className="tsume-list__tabs" role="group" aria-label="手数">
@@ -126,7 +128,7 @@ export function TsumeListDialog({
               problem={problem}
               // 絞り込んでも、元の番号のまま
               index={tab.problems.indexOf(problem)}
-              bestMs={bestTimes[problem.id]}
+              best={bestTimes[problem.id]}
               isCurrent={problem === current}
               onOpen={onOpen}
             />
@@ -153,24 +155,24 @@ export function TsumeListDialog({
 interface ProblemButtonProps {
   problem: TsumeProblem
   index: number
-  /** 最短の時間（ミリ秒）。まだ解いていなければ undefined */
-  bestMs: number | undefined
+  /** 最短の記録。まだ解いていなければ undefined */
+  best: TsumeSolve | undefined
   isCurrent: boolean
   onOpen: (problem: TsumeProblem) => void
 }
 
-function ProblemButton({ problem, index, bestMs, isCurrent, onOpen }: ProblemButtonProps) {
+function ProblemButton({ problem, index, best, isCurrent, onOpen }: ProblemButtonProps) {
   const title = tsumeTitle(problem, index)
   const target = tsumeTargetText(problem.level)
-  const rating = bestMs === undefined ? null : tsumeRatingText(problem.level, bestMs)
+  const rating = best && tsumeRatingText(problem.level, best.ms)
   return (
     <button
       type="button"
       className="tsume-list__number"
       aria-label={
-        bestMs === undefined || !rating
-          ? title
-          : `${title} 正解済み 最短 ${formatSolvedTime(bestMs)} 目安${target} ${rating.name}`
+        best && rating
+          ? `${title} 正解済み 最短 ${formatSolvedTime(best.ms)} 目安${target} ${rating.name} ${tsumeSolvedHints(problem, best.hints)}`
+          : title
       }
       aria-current={isCurrent ? 'true' : undefined}
       onClick={() => onOpen(problem)}
@@ -182,9 +184,10 @@ function ProblemButton({ problem, index, bestMs, isCurrent, onOpen }: ProblemBut
             {rating.mark}
           </span>
         )}
+        {best && best.hints > 0 && <span className="tsume-list__hints">ヒ{best.hints}</span>}
       </span>
       <span className="tsume-list__time">
-        {bestMs === undefined ? `目安${target}` : `${tsumeListTime(bestMs)} / ${target}`}
+        {best ? `${tsumeListTime(best.ms)} / ${target}` : `目安${target}`}
       </span>
     </button>
   )

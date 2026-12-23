@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Clock } from '../application/ports/clock'
 import {
+  countHints,
   createTsumeSession,
   pendingReply,
   tsumeSessionReducer,
@@ -52,7 +53,10 @@ export function useTsumeSession(
     setNow(at)
     setSession(next)
     if (session.solvedMs === null && next.solvedMs !== null) {
-      const result = addSolvedTime(bestTimes, next.problem.id, next.solvedMs)
+      const result = addSolvedTime(bestTimes, next.problem.id, {
+        ms: next.solvedMs,
+        hints: countHints(next)
+      })
       setBestTimes(result.best)
       setImproved(result.improved)
       if (result.improved) repository.save(result.best)

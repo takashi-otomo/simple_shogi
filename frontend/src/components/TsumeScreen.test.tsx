@@ -246,9 +246,9 @@ describe('TsumeScreen', () => {
     time.ms = 4400
     await dropGold(user, '２二')
     expect(screen.getByRole('timer')).toHaveTextContent('0:03.4')
-    expect(status()).toHaveTextContent('0:03.4 / 目安1分 ◎ 優秀 最短記録')
-    expect(screen.getByText('最短 0:03.4 / 目安1分 ◎ 優秀')).toBeInTheDocument()
-    expect(store.best).toEqual({ 'one-move-01': 3400 })
+    expect(status()).toHaveTextContent('0:03.4 / 目安1分 ◎ 優秀・ヒントなし・最短記録')
+    expect(screen.getByText('最短 0:03.4 / 目安1分 ◎ 優秀・ヒントなし')).toBeInTheDocument()
+    expect(store.best).toEqual({ 'one-move-01': { ms: 3400, hints: 0 } })
   })
 
   it('不正解のあとの「もう一度」でも、初めからの時間を計り続ける', async () => {
@@ -260,19 +260,71 @@ describe('TsumeScreen', () => {
     await user.click(button('もう一度'))
     expect(screen.queryByRole('dialog')).toBeNull()
     await dropGold(user, '２二')
-    expect(store.best).toEqual({ 'one-move-01': 5000 })
+    expect(store.best).toEqual({ 'one-move-01': { ms: 5000, hints: 0 } })
   })
 
   it('前の記録より遅ければ最短の時間を替えず、今回の時間は今回の評価で出す', async () => {
-    const { user, time, store } = setup({ 'one-move-01': 2000 })
+    const { user, time, store } = setup({ 'one-move-01': { ms: 2000, hints: 0 } })
     expect(screen.getByRole('dialog')).toHaveTextContent('0:02.0 / 目安1分 ◎ 優秀')
     await begin(user)
     time.ms = 63_000
     await dropGold(user, '２二')
     expect(status()).toHaveTextContent('1:03.0 / 目安1分 △ 目安超え')
     expect(status()).not.toHaveTextContent('最短記録')
-    expect(screen.getByText('最短 0:02.0 / 目安1分 ◎ 優秀')).toBeInTheDocument()
-    expect(store.best).toEqual({ 'one-move-01': 2000 })
+    expect(screen.getByText('最短 0:02.0 / 目安1分 ◎ 優秀・ヒントなし')).toBeInTheDocument()
+    expect(store.best).toEqual({ 'one-move-01': { ms: 2000, hints: 0 } })
+  })
+
+  describe('ヒント', () => {
+    const hinted = (el: HTMLElement) => el.getAttribute('data-hinted')
+
+    it('押したときだけ、動かす駒、行き先の順に出し、使った数を結果と記録に残す', async () => {
+      const { user, store } = setup()
+      expect(queryButton('ヒントを見る')).toBeNull()
+      await begin(user)
+      expect(screen.getByText('ヒント 0/2')).toBeInTheDocument()
+      expect(hinted(button('金 1枚'))).toBeNull()
+
+      await user.click(button('ヒントを見る'))
+      expect(status()).toHaveTextContent('ヒント：持ち駒の金を使います')
+      expect(hinted(button('金 1枚'))).toBe('true')
+      expect(hinted(button('２二'))).toBeNull()
+
+      await user.click(button('行き先も見る'))
+      expect(status()).toHaveTextContent('ヒント：次の手は▲２二金打')
+      expect(hinted(button('２二'))).toBe('true')
+      expect(screen.getByText('ヒント 2/2')).toBeInTheDocument()
+      expect(queryButton(/ヒントを見る|行き先も見る/)).toBeNull()
+      // 押したボタンが消えても、キーボードの位置を失わない
+      expect(button('一覧から選ぶ')).toHaveFocus()
+
+      await dropGold(user, '２二')
+      expect(status()).toHaveTextContent('◎ 優秀・ヒント 2/2・最短記録')
+      expect(hinted(button(/^２二/))).toBeNull()
+      expect(store.best).toEqual({ 'one-move-01': { ms: 0, hints: 2 } })
+    })
+
+    it('盤の駒を動かす手では、その駒のマスを示す', async () => {
+      const { user } = setup()
+      await openProblem(user, '1手詰 第4問')
+      await user.click(button('ヒントを見る'))
+      expect(status()).toHaveTextContent('ヒント：３三の銀を動かします')
+      expect(hinted(button('３三 先手の銀'))).toBe('true')
+    })
+
+    it('3 手詰では、相手が応じたあとにまた 1 段階目から選べる', async () => {
+      const { user } = setup()
+      await openProblem(user, '3手詰 第1問')
+      await user.click(button('ヒントを見る'))
+      await user.click(button('２二 先手の歩'))
+      await user.click(button('２一'))
+      expect(queryButton(/ヒントを見る|行き先も見る/)).toBeNull()
+      await waitReply()
+      expect(screen.getByText('ヒント 1/4')).toBeInTheDocument()
+      await user.click(button('ヒントを見る'))
+      expect(status()).toHaveTextContent('ヒント：持ち駒の銀を使います')
+      expect(screen.getByText('ヒント 2/4')).toBeInTheDocument()
+    })
   })
 
   describe('難易度での絞り込み', () => {

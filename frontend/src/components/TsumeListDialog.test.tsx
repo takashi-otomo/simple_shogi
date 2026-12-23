@@ -41,7 +41,10 @@ const tabs = () =>
 
 describe('TsumeListDialog', () => {
   it('手数ごとに、解いた数と問題の数を出し、いまの問題の手数を開く', async () => {
-    const { user } = setup(TSUME_PROBLEMS, { current: 5, bestTimes: { 'one-move-01': 3000 } })
+    const { user } = setup(TSUME_PROBLEMS, {
+      current: 5,
+      bestTimes: { 'one-move-01': { ms: 3000, hints: 0 } }
+    })
     expect(tabs()).toEqual(['1手詰1/5', '3手詰0/5'])
     expect(button(/^3手詰 \d+問中0/)).toHaveAttribute('aria-pressed', 'true')
     expect(button('3手詰 第1問')).toHaveAttribute('aria-current', 'true')
@@ -53,16 +56,22 @@ describe('TsumeListDialog', () => {
 
   it('解いた問題には最短の時間・目安・評価、まだの問題には目安だけを出す', () => {
     setup(manyProblems({ 1: 4 }), {
-      bestTimes: { '1-1': 12_400, '1-2': 48_200, '1-3': 725_000 }
+      bestTimes: {
+        '1-1': { ms: 12_400, hints: 0 },
+        '1-2': { ms: 48_200, hints: 1 },
+        '1-3': { ms: 725_000, hints: 0 }
+      }
     })
-    expect(button('1手詰 第1問 正解済み 最短 0:12.4 目安1分 優秀')).toHaveTextContent(
+    expect(button('1手詰 第1問 正解済み 最短 0:12.4 目安1分 優秀 ヒントなし')).toHaveTextContent(
       '1◎0:12.4 / 1分'
     )
-    expect(button('1手詰 第2問 正解済み 最短 0:48.2 目安1分 目安以内')).toHaveTextContent('○')
+    expect(
+      button('1手詰 第2問 正解済み 最短 0:48.2 目安1分 目安以内 ヒント 1/2')
+    ).toHaveTextContent('2○ヒ10:48.2 / 1分')
     // 10 分以上は、マスに収まるように分だけを出す
-    expect(button('1手詰 第3問 正解済み 最短 12:05.0 目安2分 目安超え')).toHaveTextContent(
-      '3△12分 / 2分'
-    )
+    expect(
+      button('1手詰 第3問 正解済み 最短 12:05.0 目安2分 目安超え ヒントなし')
+    ).toHaveTextContent('3△12分 / 2分')
     expect(button('1手詰 第4問')).toHaveTextContent('4目安1分')
   })
 
