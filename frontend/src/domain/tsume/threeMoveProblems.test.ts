@@ -80,6 +80,23 @@ function violation(problem: TsumeProblem): string | null {
   return null
 }
 
+/** 正解の手順の攻方の番で、正解のほかに 5 手以内で詰む手 */
+function longerMates(problem: TsumeProblem): string[] {
+  const start = tsumePosition(problem)
+  const play = (position: Position, code: string) =>
+    legalMoves(position).find((move) => move.code === code)!.position
+  const [first, reply, last] = problem.solution
+  const third = play(play(start, first), reply)
+  return [
+    { position: start, answer: first },
+    { position: third, answer: last }
+  ].flatMap(({ position, answer }) =>
+    checks(position)
+      .filter((move) => move.code !== answer && forcesMate(move.position, 5))
+      .map((move) => move.code)
+  )
+}
+
 /** 玉以外の駒を 1 枚だけ外した問題 */
 function reductions(problem: TsumeProblem): TsumeProblem[] {
   return (['attackers', 'defenders', 'hand'] as const).flatMap((field) =>
@@ -92,9 +109,9 @@ function reductions(problem: TsumeProblem): TsumeProblem[] {
 }
 
 describe('3 手詰の問題', () => {
-  it('5 問あり、id は順に並ぶ', () => {
+  it('35 問あり、id は順に並ぶ', () => {
     expect(THREE_MOVE_PROBLEMS.map(({ id }) => id)).toEqual(
-      [1, 2, 3, 4, 5].map((n) => `three-move-0${n}`)
+      Array.from({ length: 35 }, (_, i) => `three-move-${String(i + 1).padStart(2, '0')}`)
     )
   })
 
@@ -119,12 +136,8 @@ describe('3 手詰の問題', () => {
       expect(violation(problem)).toBeNull()
     }, 30_000)
 
-    it('ほかの初手では、5 手以内でも詰まない（余詰の追加検査）', () => {
-      const others = checks(tsumePosition(problem)).filter(
-        (move) => move.code !== problem.solution[0]
-      )
-      const found = others.filter((move) => forcesMate(move.position, 5)).map((move) => move.code)
-      expect(found).toEqual([])
+    it('1 手目と 3 手目のほかの手では、5 手以内でも詰まない（余詰の追加検査）', () => {
+      expect(longerMates(problem)).toEqual([])
     }, 30_000)
 
     it('難易度が、ルールで決まる段階と同じ', () => {
@@ -132,8 +145,9 @@ describe('3 手詰の問題', () => {
     })
 
     it('玉のほかに、なくてもよい駒がない', () => {
+      // 外すと 5 手以内の余詰が生じる駒は、余詰を消すために必要
       for (const smaller of reductions(problem)) {
-        expect(violation(smaller)).not.toBeNull()
+        expect(violation(smaller) ?? longerMates(smaller)).not.toEqual([])
       }
     }, 30_000)
   })

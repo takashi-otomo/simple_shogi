@@ -1,4 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { parseMoveCode } from '../src/domain/shogi/moveCode'
+import { handPieceChar } from '../src/domain/shogi/pieces'
+import { squareName } from '../src/domain/shogi/square'
+import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
 import { cell, openFresh, startGame } from './helpers'
 
 /** 開始のダイアログを閉じて、詰将棋に切り替える */
@@ -18,7 +22,7 @@ const begin = (page: Page) =>
 async function openProblem(page: Page, moves: string, title: string) {
   await page.getByRole('button', { name: '一覧から選ぶ' }).click()
   await page.getByRole('button', { name: new RegExp(`^${moves} \\d+問中`) }).click()
-  await page.getByRole('button', { name: title }).click()
+  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
   await begin(page)
 }
 
@@ -41,7 +45,7 @@ test('第 1 問を間違えてやり直し、正解して次の問題へ進む',
   await page.getByRole('button', { name: '次の問題' }).click()
   await begin(page)
   await expect(page.getByRole('heading', { name: '1手詰 第2問' })).toBeVisible()
-  await expect(page.getByText('1手詰 1 / 5問 正解')).toBeVisible()
+  await expect(page.getByText('1手詰 1 / 35問 正解')).toBeVisible()
   await page.getByRole('button', { name: '一覧から選ぶ' }).click()
   await expect(
     page.getByRole('button', { name: /^1手詰 第1問 正解済み 最短 .+ 目安1分 / })
@@ -68,6 +72,31 @@ test('3 手詰で、相手が応じたあとに続けて指して正解する', 
   await expect(cell(page, '２一')).toHaveAccessibleName('２一 後手の玉')
   await page.getByRole('button', { name: '銀 1枚' }).click()
   await press(page, '１二')
+  await expect(page.getByRole('status')).toContainText('正解！ 相手の玉が詰みました。')
+})
+
+test('13 手詰を、相手の 6 回の応手をはさんで最後まで解く', async ({ page }) => {
+  await openTsume(page)
+  await openProblem(page, '13手詰', '13手詰 第1問')
+  const { solution } = TSUME_PROBLEMS.find((problem) => problem.solution.length === 13)!
+  for (let i = 0; i < solution.length; i += 2) {
+    const move = parseMoveCode(solution[i])
+    if (move.kind === 'drop') {
+      await page
+        .getByRole('button', { name: new RegExp(`^${handPieceChar(move.pieceType)} \\d枚`) })
+        .click()
+    } else {
+      await press(page, squareName(move.from))
+    }
+    await press(page, squareName(move.to))
+    if (move.kind === 'move' && move.promote !== undefined) {
+      await page
+        .getByRole('dialog', { name: '成りますか？' })
+        .getByRole('button', { name: move.promote ? '成る' : '成らない', exact: true })
+        .click()
+    }
+    if (i + 1 < solution.length) await expect(page.getByRole('status')).toContainText('相手は')
+  }
   await expect(page.getByRole('status')).toContainText('正解！ 相手の玉が詰みました。')
 })
 
@@ -138,12 +167,18 @@ test('対局中に切り替えると打ち切り、対局に戻ると対局前�
 test('手数と難易度で問題を絞り込む', async ({ page }) => {
   await openTsume(page)
   await page.getByRole('button', { name: '一覧から選ぶ' }).click()
-  const numbers = page.getByRole('button', { name: /手詰 第\d問/ })
-  await expect(numbers).toHaveCount(5)
+  const numbers = page.getByRole('button', { name: /手詰 第\d+問/ })
+  await expect(numbers).toHaveCount(35)
   await page.getByRole('combobox', { name: '難易度' }).selectOption({ label: '★2 易しい' })
-  await expect(numbers).toHaveCount(2)
-  await page.getByRole('button', { name: '3手詰 1問中0問正解' }).click()
-  await expect(numbers).toHaveCount(1)
+  // ボタンに出ている問題の数だけ、番号が並ぶ
+  for (const moves of ['1手詰', '3手詰']) {
+    const tab = page.getByRole('button', { name: new RegExp(`^${moves} \\d+問中`) })
+    await tab.click()
+    const count = Number(/(\d+)問中/.exec((await tab.getAttribute('aria-label')) ?? '')?.[1])
+    expect(count).toBeGreaterThan(0)
+    expect(count).toBeLessThan(35)
+    await expect(numbers).toHaveCount(count)
+  }
 })
 
 for (const { width, height, scrolls } of [
@@ -162,7 +197,7 @@ for (const { width, height, scrolls } of [
     await page.getByRole('button', { name: '金 1枚' }).click()
     await press(page, '２二')
     await page.getByRole('button', { name: '一覧から選ぶ' }).click()
-    // 問題はまだ少ないので、手数 7 つ・40 問・ページ送りありの表示を、いまの部品の写しで作る
+    // 1 ページが満杯になる手数はまだないので、手数 7 つ・40 問・ページ送りありの表示を、いまの部品の写しで作る
     await page.evaluate(() => {
       const fill = (selector: string, count: number, edit: (el: Element, i: number) => void) => {
         const list = document.querySelector(selector)!

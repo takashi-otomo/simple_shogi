@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { TsumeBestTimes } from '../domain/tsume/bestTimes'
 import { REPLY_MS } from '../hooks/useTsumeSession'
+import { parseMoveCode } from '../domain/shogi/moveCode'
+import { handPieceChar } from '../domain/shogi/pieces'
+import { squareName } from '../domain/shogi/square'
+import { ONE_MOVE_PROBLEMS } from '../domain/tsume/problems'
 import { TsumeScreen } from './TsumeScreen'
 
 /** 進めた時刻だけを返す時計と、保存した値を覚える保存先を渡して描画する */
@@ -52,7 +56,7 @@ describe('TsumeScreen', () => {
     expect(button('２三 先手の歩')).toBeInTheDocument()
     expect(screen.getByText('持ち駒：残り全部')).toBeInTheDocument()
     expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
-    expect(screen.getByText('1手詰 0 / 5問 正解')).toBeInTheDocument()
+    expect(screen.getByText('1手詰 0 / 35問 正解')).toBeInTheDocument()
   })
 
   it('難易度の段階と、時間と級の目安が出て、問題を替えると変わる', async () => {
@@ -71,7 +75,7 @@ describe('TsumeScreen', () => {
     await begin(user)
     await dropGold(user, '２二')
     expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')
-    expect(screen.getByText('1手詰 1 / 5問 正解')).toBeInTheDocument()
+    expect(screen.getByText('1手詰 1 / 35問 正解')).toBeInTheDocument()
     expect(queryButton('もう一度')).toBeNull()
     expect(button('次の問題')).toHaveAttribute('data-kind', 'primary')
 
@@ -89,7 +93,7 @@ describe('TsumeScreen', () => {
     await dropGold(user, '９九')
     expect(status()).toHaveTextContent('まだ相手の玉は詰んでいません。')
     expect(button('次の問題')).toHaveAttribute('data-kind', 'secondary')
-    expect(screen.getByText('1手詰 0 / 5問 正解')).toBeInTheDocument()
+    expect(screen.getByText('1手詰 0 / 35問 正解')).toBeInTheDocument()
 
     await user.click(button('もう一度'))
     expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
@@ -113,15 +117,12 @@ describe('TsumeScreen', () => {
 
   it('1 手詰の最後の問題の次は、3 手詰の第 1 問に進む', async () => {
     const { user } = setup()
-    await openProblem(user, '1手詰 第5問')
-    await user.click(button('３五 先手の桂'))
-    await user.click(button('４三'))
-    await user.click(button('成らない'))
+    await openProblem(user, '1手詰 第35問')
     await user.click(button('次の問題'))
     await begin(user)
     expect(screen.getByRole('heading', { name: '3手詰 第1問' })).toBeInTheDocument()
     expect(screen.getByText('3手で相手の玉を詰ませましょう。')).toBeInTheDocument()
-    expect(screen.getByText('3手詰 0 / 5問 正解')).toBeInTheDocument()
+    expect(screen.getByText('3手詰 0 / 35問 正解')).toBeInTheDocument()
   })
 
   it('3 手詰では、相手が応じた手を知らせ、続けて指して正解する', async () => {
@@ -200,17 +201,10 @@ describe('TsumeScreen', () => {
     expect(button('２三 先手の歩')).toBeInTheDocument()
   })
 
-  it('最後の問題の正解では「次の問題」を押せない', async () => {
+  it('最後の問題では「次の問題」を押せない', async () => {
     const { user } = setup()
-    await openProblem(user, '3手詰 第5問')
-    await user.click(button('５四 先手の角'))
-    await user.click(button('２一'))
-    await user.click(button('成る'))
-    await waitReply()
-    await user.click(button('金 1枚'))
-    await user.click(button('２二'))
-    expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')
-    expect(screen.getByText('これが最後の問題です。')).toBeInTheDocument()
+    await openProblem(user, '13手詰 第30問')
+    expect(screen.getByText('13手で相手の玉を詰ませましょう。')).toBeInTheDocument()
     expect(button('次の問題')).toBeDisabled()
   })
 
@@ -359,9 +353,21 @@ describe('TsumeScreen', () => {
       const { user } = setup()
       await begin(user)
       await filterBy(user, '★1 とても易しい')
-      await openProblem(user, '1手詰 第3問')
-      await user.click(button('銀 1枚'))
-      await user.click(button('４二'))
+      // ★1 の最後の問題を、データにある正解の手で解く
+      const last = ONE_MOVE_PROBLEMS.findLastIndex(({ level }) => level === 1)
+      await openProblem(user, `1手詰 第${last + 1}問`)
+      const move = parseMoveCode(ONE_MOVE_PROBLEMS[last].solution[0])
+      await user.click(
+        button(
+          move.kind === 'drop'
+            ? `${handPieceChar(move.pieceType)} 1枚`
+            : new RegExp(`^${squareName(move.from)} 先手`)
+        )
+      )
+      await user.click(button(new RegExp(`^${squareName(move.to)}`)))
+      if (move.kind === 'move' && move.promote !== undefined) {
+        await user.click(button(move.promote ? '成る' : '成らない'))
+      }
       expect(screen.getByText('これが最後の問題です。')).toBeInTheDocument()
       expect(button('次の問題')).toBeDisabled()
     })

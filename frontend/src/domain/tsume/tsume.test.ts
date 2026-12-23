@@ -81,9 +81,9 @@ describe('judgeTsume', () => {
 })
 
 describe('1 手詰の問題', () => {
-  it('5 問あり、id は重ならない', () => {
-    expect(ONE_MOVE_PROBLEMS).toHaveLength(5)
-    expect(new Set(ONE_MOVE_PROBLEMS.map(({ id }) => id)).size).toBe(5)
+  it('35 問あり、id は重ならない', () => {
+    expect(ONE_MOVE_PROBLEMS).toHaveLength(35)
+    expect(new Set(ONE_MOVE_PROBLEMS.map(({ id }) => id)).size).toBe(35)
   })
 
   describe.each(ONE_MOVE_PROBLEMS)('$id', (problem) => {

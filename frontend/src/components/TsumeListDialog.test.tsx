@@ -4,10 +4,13 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import type { TsumeBestTimes } from '../domain/tsume/bestTimes'
 import { groupByMoves } from '../domain/tsume/problemFilter'
-import { TSUME_PROBLEMS } from '../domain/tsume/problems'
+import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
 import { manyProblems } from '../test/tsumeProblems'
 import { TsumeListDialog } from './TsumeListDialog'
+
+/** 手で選んだ 10 問（1 手詰と 3 手詰の、それぞれ初めの 5 問） */
+const TEN = [...ONE_MOVE_PROBLEMS.slice(0, 5), ...THREE_MOVE_PROBLEMS.slice(0, 5)]
 
 function setup(
   problems: readonly TsumeProblem[],
@@ -41,7 +44,7 @@ const tabs = () =>
 
 describe('TsumeListDialog', () => {
   it('手数ごとに、解いた数と問題の数を出し、いまの問題の手数を開く', async () => {
-    const { user } = setup(TSUME_PROBLEMS, {
+    const { user } = setup(TEN, {
       current: 5,
       bestTimes: { 'one-move-01': { ms: 3000, hints: 0 } }
     })
@@ -76,7 +79,7 @@ describe('TsumeListDialog', () => {
   })
 
   it('難易度で絞ると、どの手数に何問あるかが変わり、番号は元のまま', async () => {
-    const { user, onOpen } = setup(TSUME_PROBLEMS)
+    const { user, onOpen } = setup(TEN)
     await user.selectOptions(screen.getByRole('combobox', { name: '難易度' }), '★2 易しい')
     expect(tabs()).toEqual(['1手詰0/2', '3手詰0/1'])
     expect(numbers().map((el) => el.getAttribute('aria-label'))).toEqual([
@@ -84,11 +87,11 @@ describe('TsumeListDialog', () => {
       '1手詰 第5問'
     ])
     await user.click(button('1手詰 第5問'))
-    expect(onOpen).toHaveBeenCalledWith(TSUME_PROBLEMS[4])
+    expect(onOpen).toHaveBeenCalledWith(TEN[4])
   })
 
   it('開いていた手数に当てはまる問題がなくなれば、ある手数を開く', async () => {
-    const { user } = setup(TSUME_PROBLEMS)
+    const { user } = setup(TEN)
     await user.selectOptions(screen.getByRole('combobox', { name: '難易度' }), '★4 難しい')
     expect(button(/^1手詰 \d+問中0/)).toBeDisabled()
     expect(button(/^3手詰 \d+問中0/)).toHaveAttribute('aria-pressed', 'true')
@@ -96,7 +99,7 @@ describe('TsumeListDialog', () => {
   })
 
   it('選択肢には、問題がある難易度だけを出す', () => {
-    setup(TSUME_PROBLEMS)
+    setup(TEN)
     expect(screen.getAllByRole('option').map((el) => el.textContent)).toEqual([
       'すべて',
       '★1 とても易しい',

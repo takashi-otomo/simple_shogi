@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { filterProblems, groupByMoves, type TsumeProblemFilter } from './problemFilter'
 import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS, TSUME_PROBLEMS } from './problems'
 
-const ids = (filter: TsumeProblemFilter) =>
-  filterProblems(TSUME_PROBLEMS, filter).map(({ id }) => id)
+/** 手で選んだ 10 問（1 手詰と 3 手詰の、それぞれ初めの 5 問） */
+const TEN = [...ONE_MOVE_PROBLEMS.slice(0, 5), ...THREE_MOVE_PROBLEMS.slice(0, 5)]
+
+const ids = (filter: TsumeProblemFilter) => filterProblems(TEN, filter).map(({ id }) => id)
 
 describe('filterProblems', () => {
   it('何も選ばなければ、すべての問題', () => {
@@ -27,9 +29,9 @@ describe('filterProblems', () => {
 
 describe('groupByMoves', () => {
   it('手数ごとに、元の順のまま分ける', () => {
-    expect(groupByMoves(TSUME_PROBLEMS)).toEqual([
-      { moves: 1, problems: ONE_MOVE_PROBLEMS },
-      { moves: 3, problems: THREE_MOVE_PROBLEMS }
+    expect(groupByMoves(TEN)).toEqual([
+      { moves: 1, problems: TEN.slice(0, 5) },
+      { moves: 3, problems: TEN.slice(5) }
     ])
   })
 })

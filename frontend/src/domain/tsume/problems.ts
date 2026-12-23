@@ -1,10 +1,12 @@
-import type { TsumeProblem } from './types'
+import { COMPOSED_ROWS } from './composedProblems'
+import type { HandPieceType } from '../shogi/types'
+import type { TsumeLevel, TsumeProblem } from './types'
 
 /**
- * 詰将棋の問題（自作。作り方と条件は docs/tsume-composition.md）。手数ごとに、やさしい順に並べる。
- * 余詰・駒余り・不要な駒がないことは tsume.test.ts と threeMoveProblems.test.ts で確かめる
+ * 詰将棋の問題（自作。作り方と条件は docs/tsume-composition.md）。
+ * 手で選んだ 10 問のあとに、プログラムで作った問題（composedProblems.ts）を手数ごとに続ける
  */
-export const ONE_MOVE_PROBLEMS: readonly TsumeProblem[] = [
+const HAND_PICKED_ONE: readonly TsumeProblem[] = [
   {
     // 頭金: 歩に支えられた金を、玉の頭に打つ
     id: 'one-move-01',
@@ -52,7 +54,7 @@ export const ONE_MOVE_PROBLEMS: readonly TsumeProblem[] = [
   }
 ]
 
-export const THREE_MOVE_PROBLEMS: readonly TsumeProblem[] = [
+const HAND_PICKED_THREE: readonly TsumeProblem[] = [
   {
     // 歩の成り捨て: と金を取らせて玉を呼び出し、龍の利きを通して頭に銀を打つ
     id: 'three-move-01',
@@ -100,8 +102,45 @@ export const THREE_MOVE_PROBLEMS: readonly TsumeProblem[] = [
   }
 ]
 
+const list = (text: string) => (text === '' ? [] : text.split(','))
+
+/** 1 行を問題にする。形式は composedProblems.ts を参照 */
+function parseRow(row: string, id: string): TsumeProblem {
+  const [attackers, defenders, hand, solution, level] = row.split(';')
+  return {
+    id,
+    attackers: list(attackers),
+    defenders: list(defenders),
+    hand: list(hand) as HandPieceType[],
+    solution: solution.split(' '),
+    level: Number(level) as TsumeLevel
+  }
+}
+
+/** 手数ごとの問題。id は保存した記録と結び付くので、載せたあとは変えない */
+function problemsOf(
+  name: string,
+  rows: readonly string[],
+  handPicked: readonly TsumeProblem[] = []
+): readonly TsumeProblem[] {
+  return [
+    ...handPicked,
+    ...rows.map((row, i) =>
+      parseRow(row, `${name}-move-${String(handPicked.length + i + 1).padStart(2, '0')}`)
+    )
+  ]
+}
+
+export const ONE_MOVE_PROBLEMS = problemsOf('one', COMPOSED_ROWS[1], HAND_PICKED_ONE)
+export const THREE_MOVE_PROBLEMS = problemsOf('three', COMPOSED_ROWS[3], HAND_PICKED_THREE)
+
 /** 解いていく順に並べた、すべての問題 */
 export const TSUME_PROBLEMS: readonly TsumeProblem[] = [
   ...ONE_MOVE_PROBLEMS,
-  ...THREE_MOVE_PROBLEMS
+  ...THREE_MOVE_PROBLEMS,
+  ...problemsOf('five', COMPOSED_ROWS[5]),
+  ...problemsOf('seven', COMPOSED_ROWS[7]),
+  ...problemsOf('nine', COMPOSED_ROWS[9]),
+  ...problemsOf('eleven', COMPOSED_ROWS[11]),
+  ...problemsOf('thirteen', COMPOSED_ROWS[13])
 ]
