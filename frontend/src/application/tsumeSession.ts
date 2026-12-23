@@ -20,7 +20,14 @@ export interface TsumeSession {
   readonly startedAt: number | null
   /** 始めてから詰むまでの時間（ミリ秒）。詰むまでは null */
   readonly solvedMs: number | null
+  /** いまの手で出しているヒントの段階。0 は出していない */
+  readonly hintStage: 0 | HintStage
+  /** 自分が指す手ごとの、見たヒントの段階（1 手目、3 手目、… の順） */
+  readonly hintsSeen: readonly number[]
 }
+
+/** 1 は動かす駒、2 は行き先まで */
+export type HintStage = 1 | 2
 
 export type TsumeSessionAction =
   | Extract<
@@ -31,6 +38,8 @@ export type TsumeSessionAction =
   | { type: 'START' }
   /** 玉方が手順の手で応じる。応じる番でなければ何もしない */
   | { type: 'REPLY' }
+  /** 次の手のヒントを 1 段階進める */
+  | { type: 'HINT' }
   /** 同じ問題の初めに戻る。時計は止めず、初めに始めた時から計り続ける */
   | { type: 'RETRY' }
   /** 問題を開く。始めるまでは指せない */
@@ -42,7 +51,9 @@ export function createTsumeSession(problem: TsumeProblem): TsumeSession {
     status: 'solving',
     play: createGameSession(tsumeGame(problem)),
     startedAt: null,
-    solvedMs: null
+    solvedMs: null,
+    hintStage: 0,
+    hintsSeen: []
   }
 }
 
@@ -50,6 +61,44 @@ export function createTsumeSession(problem: TsumeProblem): TsumeSession {
 export function pendingReply({ problem, status, play }: TsumeSession): MoveCommand | null {
   const moves = play.game.kifu.length
   return status === 'solving' && moves % 2 === 1 ? parseMoveCode(problem.solution[moves]) : null
+}
+
+export interface TsumeHint {
+  readonly stage: HintStage
+  /** 正解の手順の、次に指す手 */
+  readonly command: MoveCommand
+  /** 例: ▲２二金打 */
+  readonly notation: string
+}
+
+/** いま出しているヒント。出していなければ null */
+export function currentHint({ problem, play, hintStage }: TsumeSession): TsumeHint | null {
+  if (hintStage === 0) return null
+  const command = parseMoveCode(problem.solution[play.game.kifu.length])
+  const result = playInSession(play, command)
+  if (!result.ok) throw new Error(`問題の正解の手が指せません: ${problem.id}`)
+  return { stage: hintStage, command, notation: result.session.game.kifu.at(-1)!.notation }
+}
+
+/** 使ったヒントの数。同じヒントを見直しても増えない */
+export function countHints({ hintsSeen }: TsumeSession): number {
+  return hintsSeen.reduce((sum, stage) => sum + stage, 0)
+}
+
+/** 問題にあるヒントの数。自分が指す手ごとに 2 つある */
+export function totalHints({ solution }: TsumeProblem): number {
+  return Math.ceil(solution.length / 2) * 2
+}
+
+/** 次の手のヒントを 1 段階進める */
+function showHint(session: TsumeSession): TsumeSession {
+  if (session.hintStage === 2) return session
+  const hintStage = session.hintStage === 0 ? 1 : 2
+  const index = session.play.game.kifu.length / 2
+  const hintsSeen = Array.from({ length: Math.max(session.hintsSeen.length, index + 1) }, (_, i) =>
+    Math.max(session.hintsSeen[i] ?? 0, i === index ? hintStage : 0)
+  )
+  return { ...session, hintStage, hintsSeen }
 }
 
 /** now は操作した時刻（ミリ秒） */
@@ -64,7 +113,9 @@ export function tsumeSessionReducer(
   }
   const { startedAt } = session
   if (startedAt === null) return session
-  if (action.type === 'RETRY') return { ...createTsumeSession(session.problem), startedAt }
+  if (action.type === 'RETRY') {
+    return { ...createTsumeSession(session.problem), startedAt, hintsSeen: session.hintsSeen }
+  }
   // 答えが出たあとは、もう一度か別の問題を選ぶまで指せない
   if (session.status !== 'solving') return session
   const { problem } = session
@@ -77,9 +128,12 @@ export function tsumeSessionReducer(
   }
   // 玉方が応じるまでは、どちらの駒も動かせない
   if (reply) return session
+  if (action.type === 'HINT') return showHint(session)
   const play = gameSessionReducer(session.play, action)
   const status = judgeTsume(problem, play.game)
   // 途中で PC の時計が戻されても、負の時間にしない
   const solvedMs = status === 'correct' ? Math.max(0, now - startedAt) : null
-  return { ...session, play, status, solvedMs }
+  // 指したら、その手のヒントは消す
+  const moved = play.game !== session.play.game
+  return { ...session, play, status, solvedMs, hintStage: moved ? 0 : session.hintStage }
 }

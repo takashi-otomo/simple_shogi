@@ -89,13 +89,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 3 桁の番号に評価とヒントの数が付いても、幅 68 のマスに収める */
 .tsume-list__index {
   display: flex;
-  gap: 4px;
+  align-items: baseline;
+  gap: 2px;
 }
 
 .tsume-list__mark {
   color: var(--ink);
+  font-weight: 400;
+}
+
+.tsume-list__hints {
+  color: var(--ink-2);
+  font-size: 10px;
   font-weight: 400;
 }
 

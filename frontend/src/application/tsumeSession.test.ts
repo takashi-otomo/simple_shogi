@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { parseSquare } from '../domain/shogi/square'
 import type { TsumeProblem } from '../domain/tsume/types'
 import {
+  countHints,
   createTsumeSession,
+  currentHint,
+  totalHints,
   pendingReply,
   tsumeSessionReducer,
   type TsumeSession,
@@ -185,5 +188,63 @@ describe('tsumeSession（時間）', () => {
     const selected = reduce(started(GOLD), { type: 'SELECT_HAND', pieceType: 'gold' })
     const at = { type: 'SELECT_SQUARE', square: parseSquare('52') } as const
     expect(reduce(selected, at, 0).solvedMs).toBe(0)
+  })
+})
+
+describe('tsumeSession（ヒント）', () => {
+  const hint = (session: TsumeSession) => reduce(session, { type: 'HINT' })
+
+  it('押すまでは出さず、1 回目で動かす駒、2 回目で行き先まで出す', () => {
+    const before = started(GOLD)
+    expect(currentHint(before)).toBeNull()
+    const first = hint(before)
+    expect(currentHint(first)).toMatchObject({ stage: 1, command: { kind: 'drop' } })
+    const second = hint(first)
+    expect(currentHint(second)).toMatchObject({ stage: 2, notation: '▲５二金打' })
+    expect(countHints(second)).toBe(2)
+    // 2 段階で終わり。それ以上は増えない
+    expect(hint(second)).toBe(second)
+  })
+
+  it('成る手では、成ることまで出す', () => {
+    expect(currentHint(hint(hint(started(PROMOTE))))?.notation).toBe('▲２二銀成')
+  })
+
+  it('選んでいる駒は、ヒントを見ても変わらない', () => {
+    const selected = square(started(PROMOTE), '33')
+    expect(hint(selected).play).toBe(selected.play)
+  })
+
+  it('手数が長いほどヒントは増え、手ごとに 1 段階目から数える', () => {
+    expect(totalHints(GOLD)).toBe(2)
+    expect(totalHints(THREE)).toBe(4)
+    expect(totalHints({ ...GOLD, solution: Array<string>(13).fill('gold*52') })).toBe(14)
+
+    const played = square(square(hint(started(THREE)), '22'), '21')
+    // 相手が応じているあいだは出さない
+    expect(currentHint(played)).toBeNull()
+    expect(hint(played)).toBe(played)
+    const replied = reduce(played, { type: 'REPLY' })
+    expect(currentHint(replied)).toBeNull()
+    const last = hint(hint(replied))
+    expect(currentHint(last)?.notation).toBe('▲１二銀打')
+    expect(countHints(last)).toBe(3)
+  })
+
+  it('もう一度では数を残してヒントを隠し、同じヒントを見直しても増やさない', () => {
+    const wrong = dropGold(hint(started(GOLD)), '41')
+    expect(hint(wrong)).toBe(wrong)
+    const retried = reduce(wrong, { type: 'RETRY' })
+    expect(currentHint(retried)).toBeNull()
+    expect(countHints(retried)).toBe(1)
+    expect(countHints(hint(retried))).toBe(1)
+    expect(countHints(hint(hint(retried)))).toBe(2)
+  })
+
+  it('始める前は見られず、問題を開き直すと 0 から数える', () => {
+    const opened = createTsumeSession(GOLD)
+    expect(hint(opened)).toBe(opened)
+    const reopened = reduce(hint(started(GOLD)), { type: 'OPEN', problem: GOLD })
+    expect(countHints(reopened)).toBe(0)
   })
 })

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Clock } from '../application/ports/clock'
+import { countHints, currentHint } from '../application/tsumeSession'
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
@@ -13,6 +14,7 @@ import { formatClock, formatSolvedTime } from '../presentation/format'
 import {
   tsumeBestText,
   tsumeGoal,
+  tsumeHintCount,
   tsumeLevelText,
   tsumeStatusText,
   tsumeTitle
@@ -55,6 +57,12 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
 
   const { problem, status, play, startedAt, solvedMs } = session
   const started = startedAt !== null
+  const hint = currentHint(session)
+  const { command } = hint ?? {}
+  const hintSquares = [
+    command?.kind === 'move' ? command.from : null,
+    hint?.stage === 2 ? hint.command.to : null
+  ].filter((square) => square !== null)
   const { selection, pendingPromotion, legalTargets } = play
   const { position, inCheck } = play.game
   const level = tsumeLevelText(problem.level)
@@ -96,6 +104,12 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
     setStartOpen(false)
   }
 
+  const showHint = () => {
+    dispatch({ type: 'HINT' })
+    // 2 段階目を出すとボタンが消えるので、フォーカスを「一覧から選ぶ」へ移す
+    if (hint) listButtonRef.current?.focus()
+  }
+
   const retry = () => {
     dispatch({ type: 'RETRY' })
     // 押したボタンが消えるので、フォーカスを「一覧から選ぶ」へ移す
@@ -119,6 +133,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             selected={selection?.kind === 'square' ? selection.square : null}
             targets={legalTargets}
             checkSquare={inCheck ? findKing(position.board, position.turn) : null}
+            hinted={hintSquares}
             slide={reply?.kind === 'move' ? reply : null}
             onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
           />
@@ -138,6 +153,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             hand={started ? position.hands.sente : EMPTY_HAND}
             selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
             selectable={started && status === 'solving' && !pendingPromotion && !reply}
+            hintedType={command?.kind === 'drop' ? command.pieceType : null}
             onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
           />
         </div>
@@ -158,8 +174,8 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             </div>
             <div className="tsume__goal">
               <p>{tsumeGoal(problem)}</p>
-              <p className="tsume__guide">
-                最短 {tsumeBestText(problem.level, bestTimes[problem.id])}
+              <p className="tsume__guide tsume__best">
+                最短 {tsumeBestText(problem, bestTimes[problem.id])}
               </p>
             </div>
             <div className="tsume__next">
@@ -168,12 +184,20 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
                   始める
                 </Button>
               )}
+              {started && status === 'solving' && !reply && hint?.stage !== 2 && (
+                <Button onClick={showHint}>{hint ? '行き先も見る' : 'ヒントを見る'}</Button>
+              )}
               {status === 'incorrect' && (
                 <Button kind="primary" onClick={retry}>
                   もう一度
                 </Button>
               )}
               {status === 'correct' && !next && <p>これが最後の問題です。</p>}
+              {started && (
+                <p className="tsume__guide tsume__hints">
+                  {tsumeHintCount(problem, countHints(session))}
+                </p>
+              )}
             </div>
             <h3 className="tsume__choose">問題を選ぶ</h3>
             <div className="tsume__guide">
@@ -218,8 +242,8 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
       {startOpen && (
         <TsumeStartDialog
           title={title}
-          level={problem.level}
-          bestMs={bestTimes[problem.id]}
+          problem={problem}
+          best={bestTimes[problem.id]}
           onStart={start}
           onCancel={() => setStartOpen(false)}
         />
