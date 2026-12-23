@@ -14,6 +14,14 @@ async function openTsume(page: Page) {
 const begin = (page: Page) =>
   page.getByRole('dialog').getByRole('button', { name: '始める' }).click()
 
+/** 一覧のダイアログから問題を開いて始める */
+async function openProblem(page: Page, moves: string, title: string) {
+  await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+  await page.getByRole('button', { name: new RegExp(`^${moves} \\d+問中`) }).click()
+  await page.getByRole('button', { name: title }).click()
+  await begin(page)
+}
+
 const press = (page: Page, square: string) => cell(page, square).click()
 
 test('第 1 問を間違えてやり直し、正解して次の問題へ進む', async ({ page }) => {
@@ -33,13 +41,16 @@ test('第 1 問を間違えてやり直し、正解して次の問題へ進む',
   await page.getByRole('button', { name: '次の問題' }).click()
   await begin(page)
   await expect(page.getByRole('heading', { name: '1手詰 第2問' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '1手詰 第1問 正解済み' })).toBeVisible()
+  await expect(page.getByText('1手詰 1 / 5問 正解')).toBeVisible()
+  await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+  await expect(
+    page.getByRole('button', { name: /^1手詰 第1問 正解済み 最短 .+ 目安1分 / })
+  ).toBeVisible()
 })
 
 test('成るかどうかを選んで正解する', async ({ page }) => {
   await openTsume(page)
-  await page.getByRole('button', { name: '1手詰 第4問' }).click()
-  await begin(page)
+  await openProblem(page, '1手詰', '1手詰 第4問')
   await press(page, '３三')
   await press(page, '２二')
   await page
@@ -51,8 +62,7 @@ test('成るかどうかを選んで正解する', async ({ page }) => {
 
 test('3 手詰で、相手が応じたあとに続けて指して正解する', async ({ page }) => {
   await openTsume(page)
-  await page.getByRole('button', { name: '3手詰 第1問' }).click()
-  await begin(page)
+  await openProblem(page, '3手詰', '3手詰 第1問')
   await press(page, '２二')
   await press(page, '２一')
   await expect(cell(page, '２一')).toHaveAccessibleName('２一 後手の玉')
@@ -65,8 +75,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`相手の駒が元のマスから行き先まで動く（動きの設定: ${reducedMotion}）`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion })
     await openTsume(page)
-    await page.getByRole('button', { name: '3手詰 第1問' }).click()
-    await begin(page)
+    await openProblem(page, '3手詰', '3手詰 第1問')
     await press(page, '２二')
     const target = await cell(page, '２一').boundingBox()
     const king = await cell(page, '１一').getByRole('img').boundingBox()
@@ -112,13 +121,72 @@ test('対局中に切り替えると打ち切り、対局に戻ると対局前�
 
 test('手数と難易度で問題を絞り込む', async ({ page }) => {
   await openTsume(page)
+  await page.getByRole('button', { name: '一覧から選ぶ' }).click()
   const numbers = page.getByRole('button', { name: /手詰 第\d問/ })
-  await expect(numbers).toHaveCount(10)
+  await expect(numbers).toHaveCount(5)
   await page.getByRole('combobox', { name: '難易度' }).selectOption({ label: '★2 易しい' })
-  await expect(numbers).toHaveCount(3)
-  await page.getByRole('combobox', { name: '手数' }).selectOption({ label: '3手詰' })
+  await expect(numbers).toHaveCount(2)
+  await page.getByRole('button', { name: '3手詰 1問中0問正解' }).click()
   await expect(numbers).toHaveCount(1)
 })
+
+for (const { width, height, scrolls } of [
+  { width: 1440, height: 900, scrolls: false },
+  { width: 1280, height: 720, scrolls: false },
+  // 狭い画面では、一覧の中を縦にスクロールしてよい
+  { width: 390, height: 844, scrolls: true }
+]) {
+  test(`${width}x${height}: 1〜13 手詰で 1 ページが満杯でも、一覧がはみ出さない`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width, height })
+    await openTsume(page)
+    // 1 問目を解いて、時間と目安の両方が入ったマスを作る
+    await page.getByRole('button', { name: '金 1枚' }).click()
+    await press(page, '２二')
+    await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+    // 問題はまだ少ないので、手数 7 つ・40 問・ページ送りありの表示を、いまの部品の写しで作る
+    await page.evaluate(() => {
+      const fill = (selector: string, count: number, edit: (el: Element, i: number) => void) => {
+        const list = document.querySelector(selector)!
+        const first = list.firstElementChild!
+        list.replaceChildren(
+          ...Array.from({ length: count }, (_, i) => {
+            const copy = first.cloneNode(true) as Element
+            edit(copy, i)
+            return copy
+          })
+        )
+      }
+      fill('.tsume-list__tabs', 7, (el, i) => {
+        el.firstChild!.textContent = String(i * 2 + 1)
+        el.querySelector('span')!.textContent = '100/100'
+      })
+      fill('.tsume-list__problems', 40, (el, i) => {
+        el.querySelector('.tsume-list__index')!.firstChild!.textContent = String(i + 61)
+        // マスに出る、いちばん長い時間
+        el.querySelector('.tsume-list__time')!.textContent = '9:59.9 / 3分'
+      })
+      const pager = document.createElement('div')
+      pager.className = 'tsume-list__pager'
+      const button = document.querySelector('.dialog__actions button')!
+      pager.append(button.cloneNode(true), '1 / 3 ページ', button.cloneNode(true))
+      document.querySelector('.tsume-list__problems')!.after(pager)
+    })
+    const over = await page.locator('.tsume-list').evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return {
+        x: el.scrollWidth - el.clientWidth,
+        y: el.scrollHeight - el.clientHeight,
+        bottom: Math.max(0, box.bottom - innerHeight),
+        cells: [...el.querySelectorAll('.tsume-list__number, .tsume-list__tab')].filter(
+          (cell) => cell.scrollWidth > cell.clientWidth
+        ).length
+      }
+    })
+    expect(over).toEqual({ x: 0, y: scrolls ? expect.any(Number) : 0, bottom: 0, cells: 0 })
+  })
+}
 
 test('始めてから詰むまでの時間を計り、最短の時間を開き直しても残す', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T09:00:00+09:00') })
@@ -132,13 +200,14 @@ test('始めてから詰むまでの時間を計り、最短の時間を開き�
   await page.getByRole('button', { name: '金 1枚' }).click()
   await press(page, '２二')
   await expect(page.getByRole('timer')).toHaveText('0:12.4')
+  await expect(page.getByRole('status')).toContainText('0:12.4 / 目安1分 ◎ 優秀 最短記録')
   await page.clock.runFor(5000)
   await expect(page.getByRole('timer')).toHaveText('0:12.4')
 
   await page.reload()
   await page.getByRole('button', { name: 'キャンセル' }).click()
   await page.getByRole('button', { name: '詰将棋', exact: true }).click()
-  await expect(page.getByRole('dialog')).toContainText('0:12.4')
+  await expect(page.getByRole('dialog')).toContainText('0:12.4 / 目安1分 ◎ 優秀')
 })
 
 for (const { width, height, fits } of [
@@ -157,12 +226,12 @@ for (const { width, height, fits } of [
     // 広い画面では、対局と同じ場所・同じ大きさの盤を使う
     if (fits) expect(await board.boundingBox()).toEqual(before)
 
-    const number = page.getByRole('button', { name: '3手詰 第5問' })
-    const top = await number.evaluate((el) => el.getBoundingClientRect().top + scrollY)
+    const choose = page.getByRole('button', { name: '一覧から選ぶ' })
+    const top = await choose.evaluate((el) => el.getBoundingClientRect().top + scrollY)
     await page.getByRole('button', { name: '金 1枚' }).click()
     await press(page, '２二')
-    await expect(page.getByRole('button', { name: '次の問題' })).toBeVisible()
-    expect(await number.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBe(top)
+    await expect(page.getByRole('status')).toContainText('正解！')
+    expect(await choose.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBe(top)
 
     const over = await page.evaluate(() => {
       const root = document.documentElement

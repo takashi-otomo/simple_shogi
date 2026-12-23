@@ -1,0 +1,128 @@
+/* 問題の一覧のダイアログ（デザイン 24i〜24k）。番号のマスは 8 列で、幅 68 に時間と目安が入る */
+.dialog.tsume-list {
+  --top: clamp(0px, 8vh, 72px);
+  /* 手数を切り替えて高さが変わっても、押したボタンの位置が動かないように、上にそろえる */
+  align-self: flex-start;
+  width: 648px;
+  max-height: calc(100% - var(--top));
+  margin-top: var(--top);
+}
+
+.tsume-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.tsume-list__head label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+}
+
+.tsume-list__head select {
+  height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tsume-list__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.tsume-list__tabs,
+.tsume-list__problems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.tsume-list__tab,
+.tsume-list__number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tsume-list__tab {
+  width: 72px;
+  font-size: 13px;
+}
+
+.tsume-list__number {
+  width: 68px;
+  font-size: 14px;
+}
+
+.tsume-list__tab:disabled {
+  opacity: 0.45;
+}
+
+.tsume-list__tab span,
+.tsume-list__time {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tsume-list__index {
+  display: flex;
+  gap: 4px;
+}
+
+.tsume-list__mark {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.tsume-list__mark[data-mark='◎'] {
+  color: var(--ai);
+  font-weight: 700;
+}
+
+.tsume-list__mark[data-mark='△'] {
+  color: var(--ink-2);
+}
+
+.tsume-list__tab[aria-pressed='true'],
+.tsume-list__number[aria-current='true'] {
+  border-color: var(--ai);
+  background: var(--ai);
+}
+
+.tsume-list__tab[aria-pressed='true'],
+.tsume-list__tab[aria-pressed='true'] span,
+.tsume-list__number[aria-current='true'],
+.tsume-list__number[aria-current='true'] span {
+  color: var(--on-ai);
+}
+
+.tsume-list__pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

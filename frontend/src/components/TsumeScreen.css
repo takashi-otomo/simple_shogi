@@ -44,6 +44,25 @@
   font-size: 13px;
 }
 
+.tsume__choose {
+  font-size: 14px;
+}
+
+/* 前の問題・次の問題を半分ずつ、その下に一覧のボタンを幅いっぱいに置く */
+.tsume__move {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tsume__move .button {
+  min-height: 44px;
+}
+
+.tsume__move .button:last-child {
+  grid-column: 1 / -1;
+}
+
 /* ボタンが出ても、下の「問題を選ぶ」が動かない高さにする */
 .tsume__next {
   display: flex;
@@ -64,12 +83,24 @@
   .tsume__next {
     height: 40px;
   }
+}
 
-  .tsume .tsume-list__groups {
-    gap: 8px;
+/* 狭い画面では、結果の文の下に時間と評価を折り返す。解いたときに盤が動かないよう、初めから 2 行分を空ける */
+@media (max-width: 599px) {
+  .app__main:has(.tsume) .app__status {
+    min-height: 52px;
   }
 
-  .tsume .tsume-list__problems {
-    margin-top: 4px;
+  .app__main:has(.tsume) .turn-indicator {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    border-radius: 24px;
+  }
+}
+
+/* 1 列の画面では、欄の中をスクロールさせず、ボタンまで全部見せる */
+@media (max-width: 1099px) {
+  .app__records:has(.tsume) > .record-panel {
+    height: auto;
   }
 }

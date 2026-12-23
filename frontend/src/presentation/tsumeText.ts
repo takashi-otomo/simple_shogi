@@ -1,6 +1,7 @@
 import { pendingReply, type TsumeSession } from '../application/tsumeSession'
+import { rateSolvedTime, TARGET_MS, type TsumeRating } from '../domain/tsume/timeRating'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
-import { formatSolvedTime } from './format'
+import { formatMinutes, formatSolvedTime } from './format'
 
 /** 「1手詰 第1問」のような見出し。index は 0 から */
 export function tsumeTitle({ solution }: TsumeProblem, index: number): string {
@@ -11,22 +12,54 @@ export function tsumeGoal({ solution }: TsumeProblem): string {
   return `${solution.length}手で相手の玉を詰ませましょう。`
 }
 
-/** 難易度の段階の名前と、世の中の目安に合わせた時間と級・段（docs/tsume-difficulty.md） */
-const LEVELS: Record<TsumeLevel, { name: string; guide: string }> = {
-  1: { name: 'とても易しい', guide: '1分で解ければ 15級相当' },
-  2: { name: '易しい', guide: '1分で解ければ 10級相当' },
-  3: { name: '普通', guide: '2分で解ければ 5級相当' },
-  4: { name: '難しい', guide: '1分で解ければ 2級相当' },
-  5: { name: 'とても難しい', guide: '3分で解ければ 初段相当' }
+/** 難易度の段階の名前と、目安の時間で解けたときの級・段（docs/tsume-difficulty.md） */
+const LEVELS: Record<TsumeLevel, { name: string; rank: string }> = {
+  1: { name: 'とても易しい', rank: '15級' },
+  2: { name: '易しい', rank: '10級' },
+  3: { name: '普通', rank: '5級' },
+  4: { name: '難しい', rank: '2級' },
+  5: { name: 'とても難しい', rank: '初段' }
 }
 
 export function tsumeLevelText(level: TsumeLevel): { stars: string; name: string; guide: string } {
-  return { stars: '★'.repeat(level) + '☆'.repeat(5 - level), ...LEVELS[level] }
+  const { name, rank } = LEVELS[level]
+  return {
+    stars: '★'.repeat(level) + '☆'.repeat(5 - level),
+    name,
+    guide: `${tsumeTargetText(level)}で解ければ ${rank}相当`
+  }
 }
 
-/** 最短の時間。まだ解いていなければ「記録なし」 */
-export function tsumeBestText(bestMs: number | undefined): string {
-  return bestMs === undefined ? '記録なし' : formatSolvedTime(bestMs)
+/** 目安の時間（例: 1分） */
+export function tsumeTargetText(level: TsumeLevel): string {
+  return formatMinutes(TARGET_MS[level] / 1000)
+}
+
+const RATINGS: Record<TsumeRating, { mark: string; name: string }> = {
+  excellent: { mark: '◎', name: '優秀' },
+  within: { mark: '○', name: '目安以内' },
+  over: { mark: '△', name: '目安超え' }
+}
+
+/** 解いた時間の評価の記号と名前 */
+export function tsumeRatingText(level: TsumeLevel, ms: number): { mark: string; name: string } {
+  return RATINGS[rateSolvedTime(level, ms)]
+}
+
+/** 解いた時間・目安・評価（例: 0:12.4 / 目安1分 ◎ 優秀） */
+function solvedText(level: TsumeLevel, ms: number): string {
+  const { mark, name } = tsumeRatingText(level, ms)
+  return `${formatSolvedTime(ms)} / 目安${tsumeTargetText(level)} ${mark} ${name}`
+}
+
+/** 一覧のマスに出す時間。10 分以上は、マスに収まるように分だけにする（例: 0:12.4、12分） */
+export function tsumeListTime(ms: number): string {
+  return ms < 600_000 ? formatSolvedTime(ms) : `${Math.floor(ms / 60_000)}分`
+}
+
+/** 最短の時間と、目安と評価。まだ解いていなければ「記録なし」 */
+export function tsumeBestText(level: TsumeLevel, bestMs: number | undefined): string {
+  return bestMs === undefined ? '記録なし' : solvedText(level, bestMs)
 }
 
 /** 盤の上の状態の行（対局の手番の表示と同じ TurnIndicator に渡す）。improved は最短の記録になったか */
@@ -39,7 +72,7 @@ export function tsumeStatusText(
     return { state: 'idle', label: '「始める」を押すと、問題が出ます', detail: null }
   }
   if (solvedMs !== null) {
-    const detail = `${formatSolvedTime(solvedMs)}${improved ? ' 最短記録' : ''}`
+    const detail = `${solvedText(problem.level, solvedMs)}${improved ? ' 最短記録' : ''}`
     return { state: 'finished', label: '正解！ 相手の玉が詰みました。', detail }
   }
   const moves = problem.solution.length

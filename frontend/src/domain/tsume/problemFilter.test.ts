@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterProblems, type TsumeProblemFilter } from './problemFilter'
+import { filterProblems, groupByMoves, type TsumeProblemFilter } from './problemFilter'
 import { ONE_MOVE_PROBLEMS, THREE_MOVE_PROBLEMS, TSUME_PROBLEMS } from './problems'
 
 const ids = (filter: TsumeProblemFilter) =>
@@ -22,5 +22,14 @@ describe('filterProblems', () => {
   it('両方で絞り込む。当てはまらなければ空', () => {
     expect(ids({ moves: 3, level: 2 })).toEqual(['three-move-01'])
     expect(ids({ moves: 1, level: 4 })).toEqual([])
+  })
+})
+
+describe('groupByMoves', () => {
+  it('手数ごとに、元の順のまま分ける', () => {
+    expect(groupByMoves(TSUME_PROBLEMS)).toEqual([
+      { moves: 1, problems: ONE_MOVE_PROBLEMS },
+      { moves: 3, problems: THREE_MOVE_PROBLEMS }
+    ])
   })
 })

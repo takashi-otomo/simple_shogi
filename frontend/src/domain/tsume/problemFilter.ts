@@ -18,3 +18,18 @@ export function filterProblems(
       (level === null || problem.level === level)
   )
 }
+
+export interface TsumeGroup {
+  /** 詰みまでの手数 */
+  readonly moves: number
+  readonly problems: readonly TsumeProblem[]
+}
+
+/** 手数ごとに、元の順のまま分ける */
+export function groupByMoves(problems: readonly TsumeProblem[]): TsumeGroup[] {
+  const moves = [...new Set(problems.map(({ solution }) => solution.length))]
+  return moves.map((n) => ({
+    moves: n,
+    problems: filterProblems(problems, { moves: n, level: null })
+  }))
+}

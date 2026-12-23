@@ -31,7 +31,10 @@ const begin = (user: User) =>
   user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '始める' }))
 /** 番号を押して問題を開き、始める */
 const openProblem = async (user: User, name: string) => {
-  await user.click(button(name))
+  await user.click(button('一覧から選ぶ'))
+  const [moves] = name.split(' ')
+  await user.click(button(new RegExp(`^${moves} \\d+問中`)))
+  await user.click(button(new RegExp(`^${name}`)))
   await begin(user)
 }
 
@@ -49,7 +52,7 @@ describe('TsumeScreen', () => {
     expect(button('２三 先手の歩')).toBeInTheDocument()
     expect(screen.getByText('持ち駒：残り全部')).toBeInTheDocument()
     expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
-    expect(button('1手詰 第1問')).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByText('1手詰 0 / 5問 正解')).toBeInTheDocument()
   })
 
   it('難易度の段階と、時間と級の目安が出て、問題を替えると変わる', async () => {
@@ -63,34 +66,37 @@ describe('TsumeScreen', () => {
     expect(screen.getByText('1分で解ければ 10級相当')).toBeInTheDocument()
   })
 
-  it('正解すると、解いた印が付き、次の問題へ進める', async () => {
+  it('正解すると、解いた数が増え、次の問題へ進める', async () => {
     const { user } = setup()
     await begin(user)
     await dropGold(user, '２二')
     expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')
-    expect(button('1手詰 第1問 正解済み')).toBeInTheDocument()
+    expect(screen.getByText('1手詰 1 / 5問 正解')).toBeInTheDocument()
     expect(queryButton('もう一度')).toBeNull()
+    expect(button('次の問題')).toHaveAttribute('data-kind', 'primary')
 
     await user.click(button('次の問題'))
     await begin(user)
     expect(screen.getByRole('heading', { name: '1手詰 第2問' })).toBeInTheDocument()
     expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
-    // 押したボタンが消えても、キーボードの位置を失わない
-    expect(button('1手詰 第2問')).toHaveFocus()
+    expect(button('次の問題')).toHaveFocus()
+    expect(button('次の問題')).toHaveAttribute('data-kind', 'secondary')
   })
 
-  it('不正解なら「もう一度」で初めの局面に戻り、解いた印は付かない', async () => {
+  it('不正解なら「もう一度」で初めの局面に戻り、解いた数は増えない', async () => {
     const { user } = setup()
     await begin(user)
     await dropGold(user, '９九')
     expect(status()).toHaveTextContent('まだ相手の玉は詰んでいません。')
-    expect(queryButton('次の問題')).toBeNull()
+    expect(button('次の問題')).toHaveAttribute('data-kind', 'secondary')
+    expect(screen.getByText('1手詰 0 / 5問 正解')).toBeInTheDocument()
 
     await user.click(button('もう一度'))
     expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
     expect(button('９九')).toBeInTheDocument()
     expect(button('金 1枚')).toBeEnabled()
-    expect(button('1手詰 第1問')).toHaveFocus()
+    // 押したボタンが消えても、キーボードの位置を失わない
+    expect(button('一覧から選ぶ')).toHaveFocus()
   })
 
   it('成るかどうかを選ぶまでは判定しない', async () => {
@@ -115,8 +121,7 @@ describe('TsumeScreen', () => {
     await begin(user)
     expect(screen.getByRole('heading', { name: '3手詰 第1問' })).toBeInTheDocument()
     expect(screen.getByText('3手で相手の玉を詰ませましょう。')).toBeInTheDocument()
-    expect(button('3手詰 第1問')).toHaveFocus()
-    expect(button('1手詰 第5問 正解済み')).not.toHaveAttribute('aria-current')
+    expect(screen.getByText('3手詰 0 / 5問 正解')).toBeInTheDocument()
   })
 
   it('3 手詰では、相手が応じた手を知らせ、続けて指して正解する', async () => {
@@ -162,7 +167,40 @@ describe('TsumeScreen', () => {
     expect(button('もう一度')).toBeInTheDocument()
   })
 
-  it('最後の問題の正解では「次の問題」を出さない', async () => {
+  it('前の問題と次の問題へ移り、最初と最後では押せない', async () => {
+    const { user } = setup()
+    await begin(user)
+    expect(button('前の問題')).toBeDisabled()
+    await user.click(button('次の問題'))
+    await begin(user)
+    await user.click(button('前の問題'))
+    // 押したボタンが押せなくなっても、キーボードの位置を失わない
+    await user.click(button('キャンセル'))
+    expect(screen.getByRole('heading', { name: '1手詰 第1問' })).toBeInTheDocument()
+    expect(button('一覧から選ぶ')).toHaveFocus()
+  })
+
+  it('一覧で選ぶと一覧が閉じて開始のダイアログに替わり、やめると元のボタンに戻る', async () => {
+    const { user } = setup()
+    await begin(user)
+    await user.click(button('一覧から選ぶ'))
+    await user.click(button('1手詰 第3問'))
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(screen.getByRole('dialog', { name: '1手詰 第3問' })).toBeInTheDocument()
+    await user.click(button('キャンセル'))
+    expect(button('一覧から選ぶ')).toHaveFocus()
+  })
+
+  it('一覧を見て閉じるだけなら、解いている問題は変わらない', async () => {
+    const { user } = setup()
+    await begin(user)
+    await user.click(button('一覧から選ぶ'))
+    await user.click(button('閉じる'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(button('２三 先手の歩')).toBeInTheDocument()
+  })
+
+  it('最後の問題の正解では「次の問題」を押せない', async () => {
     const { user } = setup()
     await openProblem(user, '3手詰 第5問')
     await user.click(button('５四 先手の角'))
@@ -173,7 +211,7 @@ describe('TsumeScreen', () => {
     await user.click(button('２二'))
     expect(status()).toHaveTextContent('正解！ 相手の玉が詰みました。')
     expect(screen.getByText('これが最後の問題です。')).toBeInTheDocument()
-    expect(queryButton('次の問題')).toBeNull()
+    expect(button('次の問題')).toBeDisabled()
   })
 
   it('Escape で駒の選択を解除する', async () => {
@@ -208,8 +246,8 @@ describe('TsumeScreen', () => {
     time.ms = 4400
     await dropGold(user, '２二')
     expect(screen.getByRole('timer')).toHaveTextContent('0:03.4')
-    expect(status()).toHaveTextContent('0:03.4 最短記録')
-    expect(screen.getByText('最短 0:03.4')).toBeInTheDocument()
+    expect(status()).toHaveTextContent('0:03.4 / 目安1分 ◎ 優秀 最短記録')
+    expect(screen.getByText('最短 0:03.4 / 目安1分 ◎ 優秀')).toBeInTheDocument()
     expect(store.best).toEqual({ 'one-move-01': 3400 })
   })
 
@@ -225,80 +263,55 @@ describe('TsumeScreen', () => {
     expect(store.best).toEqual({ 'one-move-01': 5000 })
   })
 
-  it('前の記録より遅ければ、最短の時間を替えない', async () => {
+  it('前の記録より遅ければ最短の時間を替えず、今回の時間は今回の評価で出す', async () => {
     const { user, time, store } = setup({ 'one-move-01': 2000 })
-    expect(button('1手詰 第1問 正解済み')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toHaveTextContent('0:02.0 / 目安1分 ◎ 優秀')
     await begin(user)
-    time.ms = 3000
+    time.ms = 63_000
     await dropGold(user, '２二')
-    expect(status()).toHaveTextContent('0:03.0')
+    expect(status()).toHaveTextContent('1:03.0 / 目安1分 △ 目安超え')
     expect(status()).not.toHaveTextContent('最短記録')
-    expect(screen.getByText('最短 0:02.0')).toBeInTheDocument()
+    expect(screen.getByText('最短 0:02.0 / 目安1分 ◎ 優秀')).toBeInTheDocument()
     expect(store.best).toEqual({ 'one-move-01': 2000 })
   })
 
-  describe('絞り込み', () => {
-    const select = (name: string) => screen.getByRole('combobox', { name })
-    const numbers = () =>
-      screen
-        .getAllByRole('button', { name: /手詰 第\d問/ })
-        .map((el) => el.getAttribute('aria-label'))
+  describe('難易度での絞り込み', () => {
+    /** 一覧で難易度を選び、番号を押さずに閉じる */
+    const filterBy = async (user: User, level: string) => {
+      await user.click(button('一覧から選ぶ'))
+      await user.selectOptions(screen.getByRole('combobox', { name: '難易度' }), level)
+      await user.click(button('閉じる'))
+    }
 
-    it('手数か難易度で一覧を絞り込み、解いている問題と時間は変えない', async () => {
+    it('絞り込んでいることを右の欄に出し、解いている問題は変えない', async () => {
       const { user } = setup()
       await begin(user)
-      await user.selectOptions(select('手数'), '3手詰')
-      expect(numbers()).toEqual([1, 2, 3, 4, 5].map((n) => `3手詰 第${n}問`))
+      await filterBy(user, '★3 普通')
+      expect(screen.getByText('★3 普通 だけを出題中')).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: '1手詰 第1問' })).toBeInTheDocument()
-      expect(button('２三 先手の歩')).toBeInTheDocument()
-
-      await user.selectOptions(select('手数'), 'すべて')
-      await user.selectOptions(select('難易度'), '★3 普通')
-      expect(numbers()).toEqual(['3手詰 第2問', '3手詰 第3問', '3手詰 第4問'])
+      await filterBy(user, 'すべて')
+      expect(screen.queryByText(/だけを出題中/)).toBeNull()
     })
 
-    it('選択肢には、問題がある難易度だけを出す', () => {
-      setup()
-      const options = within(screen.getByLabelText('難易度')).getAllByRole('option', {
-        hidden: true
-      })
-      expect(options.map((el) => el.textContent)).toEqual([
-        'すべて',
-        '★1 とても易しい',
-        '★2 易しい',
-        '★3 普通',
-        '★4 難しい'
-      ])
-    })
-
-    it('両方に当てはまる問題がなければ、そう知らせる', async () => {
+    it('「次の問題」は、絞り込んだ中の次へ、手数をまたいで進む', async () => {
       const { user } = setup()
       await begin(user)
-      await user.selectOptions(select('手数'), '1手詰')
-      await user.selectOptions(select('難易度'), '★4 難しい')
-      expect(screen.getByText('当てはまる問題はありません。')).toBeInTheDocument()
-    })
-
-    it('「次の問題」は、絞り込んだ中の次へ進む', async () => {
-      const { user } = setup()
-      await begin(user)
-      await user.selectOptions(select('難易度'), '★2 易しい')
-      await dropGold(user, '２二')
+      await filterBy(user, '★3 普通')
       await user.click(button('次の問題'))
       await begin(user)
-      expect(screen.getByRole('heading', { name: '1手詰 第4問' })).toBeInTheDocument()
-      expect(button('1手詰 第4問')).toHaveFocus()
+      expect(screen.getByRole('heading', { name: '3手詰 第2問' })).toBeInTheDocument()
+      expect(button('前の問題')).toBeDisabled()
     })
 
-    it('絞り込んだ中に次がなければ「次の問題」を出さない', async () => {
+    it('絞り込んだ中に次がなければ、最後の問題と知らせる', async () => {
       const { user } = setup()
       await begin(user)
-      await user.selectOptions(select('難易度'), '★1 とても易しい')
+      await filterBy(user, '★1 とても易しい')
       await openProblem(user, '1手詰 第3問')
       await user.click(button('銀 1枚'))
       await user.click(button('４二'))
       expect(screen.getByText('これが最後の問題です。')).toBeInTheDocument()
-      expect(queryButton('次の問題')).toBeNull()
+      expect(button('次の問題')).toBeDisabled()
     })
   })
 })
