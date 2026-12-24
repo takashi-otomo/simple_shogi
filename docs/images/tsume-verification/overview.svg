@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="t d" font-family="'Hiragino Sans','Noto Sans JP','Noto Sans CJK JP','Yu Gothic',Meiryo,sans-serif">
+<title id="t">210 問の検証を 1 枚で</title>
+<desc id="d">検証の 3 つの層と、調べた量。Rust の厳密な検査、C++ の再検査、アプリのテストで確かめた。</desc>
+<rect x="0" y="0" width="960" height="560" rx="12" fill="#f6f6f3" stroke="#c9ccd1" stroke-width="1"/>
+<text x="32" y="44.0" font-size="22" fill="#1f2328" font-weight="700" text-anchor="start">210 問の検証を 1 枚で</text>
+<rect x="32" y="68" width="218" height="104" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<text x="141" y="116.0" font-size="30" fill="#24406b" font-weight="700" text-anchor="middle">210 問</text>
+<text x="141" y="150.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="middle">1〜13 手詰を 30 問ずつ</text>
+<rect x="258" y="68" width="218" height="104" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<text x="367" y="116.0" font-size="30" fill="#24406b" font-weight="700" text-anchor="middle">3,754 手</text>
+<text x="367" y="150.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="middle">「ほかの王手」を 2 通りで検査</text>
+<rect x="484" y="68" width="218" height="104" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<text x="593" y="116.0" font-size="30" fill="#24406b" font-weight="700" text-anchor="middle">1,057 枚</text>
+<text x="593" y="150.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="middle">駒を 1 枚ずつ外して再検査</text>
+<rect x="710" y="68" width="218" height="104" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<text x="819" y="116.0" font-size="30" fill="#24406b" font-weight="700" text-anchor="middle">0 件</text>
+<text x="819" y="150.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="middle">最後の再検査での不合格</text>
+<text x="32" y="212.0" font-size="18" fill="#1f2328" font-weight="700" text-anchor="start">同じ問題を、3 つの層で確かめた</text>
+<rect x="32" y="230" width="896" height="92" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<rect x="32" y="230" width="8" height="92" rx="0" fill="#b4532a" stroke="#b4532a" stroke-width="1"/>
+<text x="58" y="268.0" font-size="20" fill="#b4532a" font-weight="700" text-anchor="start">Rust</text>
+<text x="58" y="296.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="start">厳密な検査（strict）</text>
+<rect x="290" y="242" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="401" y="262.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 手数・正解が 1 つ・駒余り</text>
+<rect x="522" y="242" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="633" y="262.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 余詰（手数の制限なし）</text>
+<rect x="290" y="278" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="401" y="298.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 余詰（残り＋4 手の全幅）</text>
+<rect x="522" y="278" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="633" y="298.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 不要な駒</text>
+<text x="842" y="270.0" font-size="13" fill="#5b6169" font-weight="400" text-anchor="middle">役目</text>
+<text x="842" y="292.0" font-size="14" fill="#1f2328" font-weight="600" text-anchor="middle">選ぶ条件そのもの</text>
+<rect x="32" y="332" width="896" height="92" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<rect x="32" y="332" width="8" height="92" rx="0" fill="#3b6ea8" stroke="#3b6ea8" stroke-width="1"/>
+<text x="58" y="370.0" font-size="20" fill="#3b6ea8" font-weight="700" text-anchor="start">C++</text>
+<text x="58" y="398.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="start">書き直した探索での再検査</text>
+<rect x="290" y="344" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="401" y="364.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 手数・正解が 1 つ・駒余り</text>
+<rect x="522" y="344" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="633" y="364.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 余詰（手数の制限なし）</text>
+<text x="842" y="372.0" font-size="13" fill="#5b6169" font-weight="400" text-anchor="middle">役目</text>
+<text x="842" y="394.0" font-size="14" fill="#1f2328" font-weight="600" text-anchor="middle">書き間違いを見つける</text>
+<rect x="32" y="434" width="896" height="92" rx="8" fill="#ffffff" stroke="#c9ccd1" stroke-width="1"/>
+<rect x="32" y="434" width="8" height="92" rx="0" fill="#24406b" stroke="#24406b" stroke-width="1"/>
+<text x="58" y="472.0" font-size="20" fill="#24406b" font-weight="700" text-anchor="start">アプリ</text>
+<text x="58" y="500.0" font-size="14" fill="#5b6169" font-weight="400" text-anchor="start">毎回動くテスト（TypeScript）</text>
+<rect x="290" y="446" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="401" y="466.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 手順どおりに詰む・駒余り</text>
+<rect x="522" y="446" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="633" y="466.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 1 手詰の別解</text>
+<rect x="290" y="482" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="401" y="502.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 3 手詰の余詰（5 手まで）</text>
+<rect x="522" y="482" width="222" height="30" rx="15" fill="#e6f3ec" stroke="#a9d3bd" stroke-width="1"/>
+<text x="633" y="502.0" font-size="13" fill="#1f6b45" font-weight="600" text-anchor="middle">✓ 同じ・似た問題</text>
+<text x="842" y="474.0" font-size="13" fill="#5b6169" font-weight="400" text-anchor="middle">役目</text>
+<text x="842" y="496.0" font-size="14" fill="#1f2328" font-weight="600" text-anchor="middle">載せた後も守る</text>
+</svg>

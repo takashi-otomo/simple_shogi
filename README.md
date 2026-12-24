@@ -17,6 +17,7 @@
 - 機能仕様とデザインの対応: `docs/feature-spec.md`
 - React 版の実装設計（API・文言・担当）: `docs/react-design.md`
 - 詰将棋の作り方（調査の記録と、このアプリの問題の条件）: `docs/tsume-composition.md`
+- 詰将棋の問題の検証の図解（Rust・C++・アプリで何を確かめたか）: `docs/tsume-verification.md`
 - 詰将棋の難易度の決め方（5 段階のルールと、世の中の目安の出典）: `docs/tsume-difficulty.md`
 - AEL の導入の検討（未導入。効果・変わること・試した結果）: `docs/ael-adoption.md`、手元での試用の記録: `docs/ael-trial-log.md`
 
