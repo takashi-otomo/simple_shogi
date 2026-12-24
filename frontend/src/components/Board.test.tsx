@@ -112,4 +112,46 @@ describe('Board', () => {
     expect(onSquareClick).toHaveBeenLastCalledWith(sq('55'))
     expect(onSquareClick).toHaveBeenCalledTimes(2)
   })
+
+  describe('利きの表示', () => {
+    const marks = (cell: HTMLElement) =>
+      [...cell.querySelectorAll('[data-attack]')].map((el) => [
+        el.getAttribute('data-attack'),
+        el.textContent
+      ])
+
+    it('オフのときは何も足さない', () => {
+      const { grid } = renderBoard()
+      expect(grid.querySelectorAll('[data-attack]')).toHaveLength(0)
+    })
+
+    it('オンのときは、利いている側だけ数を出す', () => {
+      const { cell } = renderBoard({ showAttacks: true })
+      expect(marks(cell('５八 先手の利き4'))).toEqual([['sente', '▲4']])
+      expect(marks(cell('５二 後手の利き4'))).toEqual([['gote', '△4']])
+      expect(marks(cell('５五'))).toEqual([])
+    })
+
+    it('両方が利いているマスは、先手・後手の順に両方を出し、名前にも含める', () => {
+      const { cell } = renderBoard({
+        showAttacks: true,
+        board: parseBoard([
+          ...INITIAL_ROWS.slice(0, 3),
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          '・ ・ ・ ・ v歩 ・ ・ ・ ・',
+          '・ ・ ・ ・ ・ ・ ・ ・ ・',
+          ...INITIAL_ROWS.slice(6)
+        ])
+      })
+      expect(marks(cell('５六 先手の利き1、後手の利き1'))).toEqual([
+        ['sente', '▲1'],
+        ['gote', '△1']
+      ])
+    })
+
+    it('駒のあるマスは、駒の名前のあとに利きの数を読む', () => {
+      const { cell } = renderBoard({ showAttacks: true })
+      expect(cell('７七 先手の歩 先手の利き2')).toBeInTheDocument()
+    })
+  })
 })

@@ -11,6 +11,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     canUndo: true,
     soundEnabled: true,
     onToggleSound: vi.fn(),
+    showAttacks: false,
+    onToggleAttacks: vi.fn(),
     onStart: vi.fn(),
     onUndo: vi.fn(),
     onResign: vi.fn(),
@@ -41,6 +43,8 @@ describe('AppHeader', () => {
         canUndo={false}
         soundEnabled
         onToggleSound={vi.fn()}
+        showAttacks={false}
+        onToggleAttacks={vi.fn()}
         onStart={vi.fn()}
         onUndo={vi.fn()}
         onResign={vi.fn()}
@@ -99,15 +103,27 @@ describe('AppHeader', () => {
     }
   )
 
-  it('詰将棋モードでは、対局の操作と経過時間を出さず、音と遊び方を残す', () => {
+  it('詰将棋モードでは、対局の操作と経過時間を出さず、利き・音・遊び方を残す', () => {
     renderHeader({ mode: 'tsume', status: 'idle' })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual([
       '対局',
       '詰将棋',
+      '利き なし',
       '音 あり',
       '遊び方'
     ])
     expect(screen.queryByText('対局経過')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [false, '利き なし'],
+    [true, '利き あり']
+  ])('利きの表示が %s なら「%s」と出し、押すと切り替えを呼ぶ', async (showAttacks, text) => {
+    const props = renderHeader({ showAttacks })
+    expect(button('利き')).toHaveTextContent(text)
+    expect(button('利き')).toHaveAttribute('aria-pressed', String(showAttacks))
+    await userEvent.setup().click(button('利き'))
+    expect(props.onToggleAttacks).toHaveBeenCalledTimes(1)
   })
 
   it('投了は danger-outline、初めからやり直すは secondary', () => {
@@ -155,9 +171,22 @@ describe('AppHeader', () => {
   it.each([
     [
       'idle',
-      ['対局', '詰将棋', '対局を始める', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']
+      [
+        '対局',
+        '詰将棋',
+        '対局を始める',
+        '待った',
+        '投了',
+        '初めからやり直す',
+        '利き なし',
+        '音 あり',
+        '遊び方'
+      ]
     ],
-    ['playing', ['対局', '詰将棋', '待った', '投了', '初めからやり直す', '音 あり', '遊び方']],
+    [
+      'playing',
+      ['対局', '詰将棋', '待った', '投了', '初めからやり直す', '利き なし', '音 あり', '遊び方']
+    ],
     [
       'finished',
       [
@@ -167,6 +196,7 @@ describe('AppHeader', () => {
         '待った',
         '投了',
         '初めからやり直す',
+        '利き なし',
         '音 あり',
         '遊び方'
       ]
@@ -239,6 +269,7 @@ describe('AppHeader', () => {
     it('音・遊び方は「補助の操作」として分ける', () => {
       renderHeader()
       const aux = screen.getByRole('group', { name: '補助の操作' })
+      expect(within(aux).getByRole('button', { name: '利き' })).toBeInTheDocument()
       expect(within(aux).getByRole('button', { name: '音' })).toBeInTheDocument()
       expect(within(aux).getByRole('button', { name: '遊び方' })).toBeInTheDocument()
     })

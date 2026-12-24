@@ -48,6 +48,7 @@ export function App({ services, initialSession }: AppProps) {
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
@@ -98,6 +99,11 @@ export function App({ services, initialSession }: AppProps) {
     dispatch({ type: 'RESET' })
     setResultClosed(false)
     setMode(next)
+  }
+
+  const toggleAttacks = () => {
+    services.attackDisplay.save(!showAttacks)
+    setShowAttacks(!showAttacks)
   }
 
   const closeConfirmation = () => setConfirmation(null)
@@ -152,12 +158,18 @@ export function App({ services, initialSession }: AppProps) {
         onReset={() => setConfirmation({ kind: 'reset' })}
         soundEnabled={sound.enabled}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
+        showAttacks={showAttacks}
+        onToggleAttacks={toggleAttacks}
         onOpenGuide={() => setGuideOpen(true)}
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       {mode === 'tsume' ? (
-        <TsumeScreen clock={services.clock} bestTimeRepository={services.tsumeBestTimes} />
+        <TsumeScreen
+          clock={services.clock}
+          bestTimeRepository={services.tsumeBestTimes}
+          showAttacks={showAttacks}
+        />
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
@@ -175,6 +187,7 @@ export function App({ services, initialSession }: AppProps) {
                 selected={selection?.kind === 'square' ? selection.square : null}
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
+                showAttacks={showAttacks}
                 onSquareClick={selectSquare}
               />
             </div>

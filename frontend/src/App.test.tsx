@@ -823,5 +823,23 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(toggle).toHaveAttribute('aria-pressed', 'false')
       expect(localStorage.getItem('shogi_sound_v1')).toBe('false')
     })
+
+    it('ヘッダーの「利き」で盤の利きの表示を切り替え、詰将棋にも引き継ぎ、設定を保存する', async () => {
+      const user = await startGame()
+      const toggle = screen.getByRole('button', { name: '利き' })
+      expect(toggle).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByRole('button', { name: '５八' })).toBeInTheDocument()
+
+      await user.click(toggle)
+      expect(toggle).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: '５八 先手の利き4' })).toBeInTheDocument()
+      expect(localStorage.getItem('shogi_attack_display_v1')).toBe('true')
+
+      await user.click(screen.getByRole('button', { name: '詰将棋' }))
+      // 始めるまでは駒が出ないので、利きも出ない
+      expect(screen.getByRole('button', { name: '２二' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: '始める' }))
+      expect(screen.getByRole('button', { name: '２二 先手の利き1、後手の利き1' })).toBeVisible()
+    })
   })
 })
