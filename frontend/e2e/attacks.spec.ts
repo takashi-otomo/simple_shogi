@@ -33,6 +33,8 @@ for (const viewport of [
     await expect(cell(page, '２二').locator('[data-attack]')).toHaveText(['▲1', '△2'])
     const problems = await page.locator('.board-cell').evaluateAll((cells) =>
       cells.flatMap((el) => {
+        // Firefox は小数の丸めで 0.0001px ほどはみ出すことがある
+        const ROUNDING = 0.5
         const outer = el.getBoundingClientRect()
         const [a, b] = [...el.querySelectorAll('[data-attack]')].map((m) =>
           m.getBoundingClientRect()
@@ -40,10 +42,10 @@ for (const viewport of [
         const outside = [a, b].some(
           (r) =>
             r &&
-            (r.left < outer.left ||
-              r.right > outer.right ||
-              r.top < outer.top ||
-              r.bottom > outer.bottom)
+            (r.left < outer.left - ROUNDING ||
+              r.right > outer.right + ROUNDING ||
+              r.top < outer.top - ROUNDING ||
+              r.bottom > outer.bottom + ROUNDING)
         )
         const overlap =
           a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
