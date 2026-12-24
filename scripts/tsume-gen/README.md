@@ -77,4 +77,6 @@ mv ../../frontend/zz-sfen.tsv work/positions.tsv && rm ../../frontend/src/zz-sfe
 nice -n 10 node compare/komoring.mjs work/positions.tsv <展開した実行ファイル> work/result.tsv
 ```
 
+正解以外の王手は、逃れる応手（`escape` の列）を見つけ、その後の局面も詰まないことまで確かめる。全問で約 2 分かかる。
+
 結果の `defense` は、玉方に同じ長さの別の応手があり、そこから先の手順だけが違うもの（誤りではない）。

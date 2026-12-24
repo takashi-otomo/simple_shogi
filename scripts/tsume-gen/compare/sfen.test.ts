@@ -51,6 +51,15 @@ function sfen({ board, hands, turn }: Position): string {
   return `${rows.join('/')} ${turn === 'sente' ? 'b' : 'w'} ${held || '-'} 1`
 }
 
+/** 玉方の応手と、その後の局面。「応手=局面」を | でつなぐ */
+function replies(game: Game): string {
+  return allMoves(game)
+    .map(
+      ({ game: { position, kifu } }) => `${usiMove(kifu[kifu.length - 1].move)}=${sfen(position)}`
+    )
+    .join('|')
+}
+
 /** start: 問題の図。right: 正解の初手の後（詰むはず）。other: 正解以外の王手の後（詰まないはず） */
 type Kind = 'start' | 'right' | 'other'
 
@@ -58,8 +67,8 @@ it('局面を書き出す', () => {
   const lines: string[] = []
   for (const problem of TSUME_PROBLEMS) {
     const { id, solution } = problem
-    const add = (kind: Kind, ply: number, moves: string, position: Position) =>
-      lines.push([kind, id, ply, moves, sfen(position)].join('\t'))
+    const add = (kind: Kind, ply: number, moves: string, position: Position, replies = '') =>
+      lines.push([kind, id, ply, moves, sfen(position), replies].join('\t'))
     let game: Game = tsumeGame(problem)
     const first = game.position
     solution.forEach((code, ply) => {
@@ -71,7 +80,9 @@ it('局面を書き出す', () => {
           // 正解の手は、初手の後だけを対照にする。1 手詰は指した時点で詰んでいるので除く
           if (!isInCheck(position.board, 'gote') || (right && (ply > 0 || solution.length === 1)))
             continue
-          add(right ? 'right' : 'other', ply, usiMove(kifu[kifu.length - 1].move), position)
+          const move = usiMove(kifu[kifu.length - 1].move)
+          if (right) add('right', ply, move, position)
+          else add('other', ply, move, position, replies(next.game))
         }
       }
       game = moves.find((next) => next.code === code)!.game
