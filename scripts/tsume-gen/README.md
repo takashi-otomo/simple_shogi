@@ -9,9 +9,12 @@
 | `select` | 候補に点数を付け、似た問題を除き、厳密な検査を通ったものを手数・難易度ごとに選ぶ |
 | `check` | 問題を厳密に検査し、書いてある手順とも同じかを確かめる |
 | `export` | 問題の行を `composedProblems.ts` の形にする |
+| `theme-gen` | 手筋を決めて、その手筋が入る 2 手前の図を逆算する（#178 の試作） |
+| `theme-select` | 手筋の入った候補から、詰み上がりで玉の周りが空いているものを優先して選ぶ |
+| `measure` | 手数ごとに、手筋の数と指標の平均を出す |
 | `legal` | アプリと照合するために、王手と応手の一覧を書き出す |
 
-探索の中核は `src/lib.rs`。依存パッケージはない。確認した版は Rust 1.80。
+探索の中核は `src/lib.rs`、図の変え方は `src/search.rs`、点数と似た問題の判定は `src/choose.rs`。依存パッケージはない。確認した版は Rust 1.80。
 
 ## 問題を増やす手順
 
@@ -45,6 +48,23 @@ cat work/rows.txt work/new.txt | target/release/export $TS > work/composed.ts &&
 - 問題を外すときは行を消すだけにする。**番号を付け直したり、外した番号を使い回したりしない**（ブラウザに保存した時間の記録が別の問題に付く）。`NEXT_NUMBERS` も減らさない。
 - 手で選んだ 10 問は 1〜5 番（`problems.ts`）。
 - 問題の数が変わるので、アプリのテストの問題数と文書も直す。
+
+## 手筋を決めて作る（試作）
+
+結果と限界は [`docs/tsume-composition.md`](../../docs/tsume-composition.md) の「手筋を決めて作る試作」。選んだ 21 問は `data/theme-trial.txt` にあり、アプリには載せていない。
+
+```bash
+# 手筋は discovered（開き王手・両王手）、major-lure（大駒捨て）、no-promotion（打ち歩詰を避ける不成）
+# <手筋> <秒> <スレッド数> <乱数の種> <出力>。出力は上書きする
+nice -n 15 target/release/theme-gen discovered 100 1 1 work/theme.txt < work/existing.txt
+target/release/theme-select discovered work/existing.txt 10 < work/theme.txt > work/theme-new.txt
+target/release/check < work/theme-new.txt
+target/release/measure < work/theme-new.txt
+```
+
+別の手筋を続けて選ぶときは、選んだ行を `work/existing.txt` の写しに足してから渡す（足さないと、手筋をまたいで似た問題が残る）。
+
+`no-promotion` は、出発点に `data/theme-trial.txt` を渡さないと、ほとんど見つからない。
 
 ## テスト
 

@@ -1,5 +1,8 @@
 //! 詰将棋の探索。攻方 = 先手 (+1)、玉方 = 後手 (-1)。攻方の玉はない。
 //! 無駄合の特別扱いはしない（アプリの判定と同じ）。
+pub mod choose;
+pub mod search;
+
 pub const P: i8 = 1;
 pub const L: i8 = 2;
 pub const N: i8 = 3;
@@ -166,7 +169,7 @@ impl Pos {
 }
 
 #[inline]
-fn step(t: i8, d: isize) -> bool {
+pub fn step(t: i8, d: isize) -> bool {
     match t {
         P | L => d == -11,
         S => matches!(d, -12 | -11 | -10 | 10 | 12),
@@ -178,7 +181,7 @@ fn step(t: i8, d: isize) -> bool {
     }
 }
 #[inline]
-fn slide(t: i8, d: isize) -> bool {
+pub fn slide(t: i8, d: isize) -> bool {
     match t {
         L => d == -11,
         B | 14 => matches!(d, -12 | -10 | 10 | 12),
@@ -237,7 +240,7 @@ pub fn dead(t: i8, to: usize, side: i8) -> bool {
         _ => false,
     }
 }
-fn zone(s: usize, side: i8) -> bool {
+pub fn zone(s: usize, side: i8) -> bool {
     if side > 0 {
         row(s) <= 2
     } else {
@@ -1127,4 +1130,80 @@ pub fn strict(p: &Pos) -> Option<Vec<Mv>> {
         }
     }
     Some(ln)
+}
+
+/// 手筋。1 つの手順に複数あってもよい（決まりは docs/tsume-composition.md の「手筋を決めて作る」）
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Themes {
+    /// 開き王手・両王手: 動かした駒とは別の駒が王手をかけている
+    pub discovered: bool,
+    /// 大駒を捨てて玉を呼ぶ: 飛・角・竜・馬を、次の手で玉が取る
+    pub major_lure: bool,
+    /// 打ち歩詰を避ける不成: 飛・角・歩を、成れるのに成らない（ほかに成らないほうがよい理由がない駒だけを数える）
+    pub no_promotion: bool,
+}
+impl Themes {
+    pub fn has(&self, name: &str) -> bool {
+        match name {
+            "discovered" => self.discovered,
+            "major-lure" => self.major_lure,
+            "no-promotion" => self.no_promotion,
+            _ => panic!("手筋の名前が違う: {name}"),
+        }
+    }
+}
+pub fn themes(p: &Pos, ln: &[Mv]) -> Themes {
+    let (mut q, mut t) = (p.clone(), Themes::default());
+    for (i, &m) in ln.iter().enumerate() {
+        if i % 2 == 1 {
+            q.make(m, -1);
+            continue;
+        }
+        let (from, to) = (m.from as usize, m.to as usize);
+        let piece = if m.drop != 0 { m.drop } else { q.b[from] };
+        t.no_promotion |= m.drop == 0
+            && matches!(piece, P | B | R)
+            && !m.pro
+            && (zone(from, 1) || zone(to, 1))
+            && !dead(piece, to, 1);
+        q.make(m, 1);
+        attackers(&q, q.ks, 1, |s| {
+            t.discovered |= s != to;
+            false
+        });
+        t.major_lure |= matches!(base(piece) as i8, B | R)
+            && ln.get(i + 1).is_some_and(|r| r.from as usize == q.ks && r.to == m.to);
+    }
+    t
+}
+/// 詰み上がりの閉塞度。玉の周り 8 マスのうち、駒があるか盤の外のマスの数。少ないほど、空いているのに詰んでいる
+pub fn blockage(p: &Pos, ln: &[Mv]) -> usize {
+    let mut q = p.clone();
+    for (i, &m) in ln.iter().enumerate() {
+        q.make(m, if i % 2 == 0 { 1 } else { -1 });
+    }
+    DIRS.iter().filter(|&&d| q.b[at(q.ks, d)] != 0).count()
+}
+/// 本手順に沿った紛れと変化（攻方の王手と玉方の応手の候補の合計）
+pub fn branches(p: &Pos, ln: &[Mv]) -> usize {
+    let (mut q, mut v, mut n) = (p.clone(), vec![], 0);
+    for (i, &m) in ln.iter().enumerate() {
+        if i % 2 == 0 {
+            checks(&mut q, &mut v)
+        } else {
+            evasions(&mut q, &mut v, false)
+        }
+        n += v.len();
+        q.make(m, if i % 2 == 0 { 1 } else { -1 });
+    }
+    n
+}
+/// 玉方の応手のうち、玉が動く回数
+pub fn king_moves(p: &Pos, ln: &[Mv]) -> usize {
+    let (mut q, mut n) = (p.clone(), 0);
+    for (i, &m) in ln.iter().enumerate() {
+        n += (i % 2 == 1 && m.drop == 0 && m.from as usize == q.ks) as usize;
+        q.make(m, if i % 2 == 0 { 1 } else { -1 });
+    }
+    n
 }
