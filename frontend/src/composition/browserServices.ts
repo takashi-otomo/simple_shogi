@@ -1,6 +1,7 @@
 import type { AppServices } from '../application/appServices'
 import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
+import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
@@ -14,6 +15,7 @@ export function createBrowserServices(): AppServices {
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
+    attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
     clock: { now: () => new Date() },
     clipboard: createClipboardWriter(),
     fileSaver: createBrowserFileSaver()

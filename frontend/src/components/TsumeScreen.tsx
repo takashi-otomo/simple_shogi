@@ -34,6 +34,8 @@ const GROUPS = groupByMoves(TSUME_PROBLEMS)
 export interface TsumeScreenProps {
   clock: Clock
   bestTimeRepository: TsumeBestTimeRepository
+  /** 盤に利きの数を表示する */
+  showAttacks?: boolean
 }
 
 const EMPTY_BOARD = createEmptyBoard()
@@ -43,7 +45,7 @@ const EMPTY_HAND = emptyHand()
  * 詰将棋モードの画面（デザイン 24）。対局と同じ骨組み（App.css）を使い、盤と帯を対局と同じ場所に置く。
  * 局面はこの中だけで持ち、モードを切り替えると消える。最短の時間は保存し、解いた印にも使う
  */
-export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
+export function TsumeScreen({ clock, bestTimeRepository, showAttacks = false }: TsumeScreenProps) {
   const { session, reply, dispatch, bestTimes, improved, elapsedMs } = useTsumeSession(
     TSUME_PROBLEMS[0],
     clock,
@@ -135,6 +137,7 @@ export function TsumeScreen({ clock, bestTimeRepository }: TsumeScreenProps) {
             checkSquare={inCheck ? findKing(position.board, position.turn) : null}
             hinted={hintSquares}
             slide={reply?.kind === 'move' ? reply : null}
+            showAttacks={showAttacks}
             onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
           />
         </div>

@@ -1,6 +1,7 @@
+import type { AttackCount } from '../domain/shogi/movement'
 import { squareName } from '../domain/shogi/square'
-import { pieceLabel } from '../domain/shogi/pieces'
-import type { Piece as PieceData, Square } from '../domain/shogi/types'
+import { pieceLabel, playerMark, playerName } from '../domain/shogi/pieces'
+import type { Piece as PieceData, Player, Square } from '../domain/shogi/types'
 import { Piece, type PieceProps } from './Piece'
 import './BoardCell.css'
 
@@ -11,8 +12,12 @@ export interface BoardCellProps {
   /** ヒントで示すマスか */
   hinted?: boolean
   slide?: PieceProps['slide']
+  /** 表示する利きの数。省略すると表示しない */
+  attacks?: AttackCount
   onClick: (square: Square) => void
 }
+
+const PLAYERS: readonly Player[] = ['sente', 'gote']
 
 function cellState(highlight: BoardCellProps['highlight'], hasPiece: boolean) {
   if (highlight === 'none') return hasPiece ? 'piece' : 'empty'
@@ -20,21 +25,42 @@ function cellState(highlight: BoardCellProps['highlight'], hasPiece: boolean) {
   return highlight
 }
 
-export function BoardCell({ square, piece, highlight, hinted, slide, onClick }: BoardCellProps) {
+export function BoardCell({
+  square,
+  piece,
+  highlight,
+  hinted,
+  slide,
+  attacks,
+  onClick
+}: BoardCellProps) {
   const state = cellState(highlight, piece !== null)
-  const name = squareName(square)
+  const attackers = attacks ? PLAYERS.filter((player) => attacks[player] > 0) : []
+  const label = [
+    squareName(square),
+    piece && pieceLabel(piece),
+    attackers.map((player) => `${playerName(player)}の利き${attacks?.[player]}`).join('、')
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <button
       type="button"
       className="board-cell"
-      aria-label={piece ? `${name} ${pieceLabel(piece)}` : name}
+      aria-label={label}
       data-state={state}
       data-hinted={hinted ? 'true' : undefined}
       onClick={() => onClick(square)}
     >
       {piece && <Piece piece={piece} slide={slide} />}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}
+      {attackers.map((player) => (
+        <span key={player} className="board-cell__attack" data-attack={player} aria-hidden="true">
+          <span className="board-cell__attack-mark">{playerMark(player)}</span>
+          {attacks?.[player]}
+        </span>
+      ))}
     </button>
   )
 }

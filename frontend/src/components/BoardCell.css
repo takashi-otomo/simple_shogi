@@ -1,4 +1,5 @@
 .board-cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,4 +35,40 @@
   height: 14px;
   border-radius: 50%;
   background: var(--cell-hint);
+}
+
+/* 利きの数。先手は左下の濃い札、後手は右上の淡い札にし、色だけに頼らず位置と記号でも見分ける */
+.board-cell__attack {
+  position: absolute;
+  z-index: 2;
+  padding: 0 2px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  /* 駒の字にかからないように、マスの大きさに合わせて縮める */
+  font-size: clamp(8px, calc(var(--cell-w) * 0.19), 11px);
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.board-cell__attack[data-attack='sente'] {
+  bottom: 0;
+  left: 0;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.board-cell__attack[data-attack='gote'] {
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* スマホ幅では、札が駒の字にかからないように記号を省く。先手と後手は位置と塗りで見分けられる */
+@media (max-width: 599px) {
+  .board-cell__attack-mark {
+    display: none;
+  }
 }

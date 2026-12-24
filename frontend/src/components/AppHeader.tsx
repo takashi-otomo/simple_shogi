@@ -22,6 +22,9 @@ export interface AppHeaderProps {
   /** 駒音・王手の音が有効か */
   soundEnabled: boolean
   onToggleSound: () => void
+  /** 盤に利きの数を表示しているか */
+  showAttacks: boolean
+  onToggleAttacks: () => void
   onStart: () => void
   onUndo: () => void
   onResign: () => void
@@ -37,6 +40,8 @@ export function AppHeader({
   canUndo,
   soundEnabled,
   onToggleSound,
+  showAttacks,
+  onToggleAttacks,
   onStart,
   onUndo,
   onResign,
@@ -95,6 +100,14 @@ export function AppHeader({
           </>
         )}
         <div className="app-header__group" role="group" aria-label="補助の操作">
+          <Button
+            kind="quiet"
+            aria-label="利き"
+            aria-pressed={showAttacks}
+            onClick={onToggleAttacks}
+          >
+            利き {showAttacks ? 'あり' : 'なし'}
+          </Button>
           <Button kind="quiet" aria-label="音" aria-pressed={soundEnabled} onClick={onToggleSound}>
             音 {soundEnabled ? 'あり' : 'なし'}
           </Button>

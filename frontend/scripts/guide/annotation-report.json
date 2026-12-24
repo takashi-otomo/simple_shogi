@@ -148,6 +148,19 @@
     ],
     "priority": 3
   },
+  "attack-display": {
+    "definition": "6ac6d2f7a5f4",
+    "inputFingerprint": "ffe8846c6b239145e6bfe014973d08131f1cbcf80ccb42dd1a790143910e1aa1",
+    "findings": [
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 2,
+        "message": "番号 2 の赤枠が文字「3」にかかっています"
+      }
+    ],
+    "priority": 60
+  },
   "repetition-result": {
     "definition": "c9d6b073e4e6",
     "inputFingerprint": "df7711afd5ee93308ffc20dc8a4d732edafcba9d2bb968516d35f809d9ddd03e",

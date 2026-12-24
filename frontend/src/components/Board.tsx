@@ -1,3 +1,4 @@
+import { countAttacks } from '../domain/shogi/movement'
 import { sameSquare } from '../domain/shogi/square'
 import type { Board as BoardData, Square } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
@@ -12,6 +13,8 @@ export interface BoardProps {
   hinted?: readonly Square[]
   /** 滑らせて動かす駒の、元のマスと行き先。盤の局面は、動き終わってから呼び出し側が進める */
   slide?: { from: Square; to: Square } | null
+  /** マスごとに、先手と後手の利きの数を表示する */
+  showAttacks?: boolean
   onSquareClick: (square: Square) => void
 }
 
@@ -25,6 +28,7 @@ export function Board({
   checkSquare,
   hinted = [],
   slide = null,
+  showAttacks = false,
   onSquareClick
 }: BoardProps) {
   const highlightOf = (square: Square): BoardCellProps['highlight'] => {
@@ -38,6 +42,8 @@ export function Board({
     slide && sameSquare(slide.from, square)
       ? { cols: slide.to.col - square.col, rows: slide.to.row - square.row }
       : undefined
+
+  const attacks = showAttacks ? countAttacks(board) : null
 
   return (
     <div className="board">
@@ -57,6 +63,7 @@ export function Board({
                   highlight={highlightOf({ row, col })}
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   slide={slideOf({ row, col })}
+                  attacks={attacks?.[row][col]}
                   onClick={onSquareClick}
                 />
               </div>
