@@ -92,3 +92,30 @@ fn mirrored_and_shifted_figures_are_the_same_problem() {
     );
     assert_ne!(key("pawn 23;king 21;gold;"), key("pawn 23;king 21;silver;"));
 }
+
+#[test]
+fn finds_themes_in_the_main_line() {
+    let of = |row: &str| {
+        let p = load(row);
+        themes(&p, &parse_line(&p, row.split(';').nth(3).unwrap()))
+    };
+    // 飛車が成ると、次の歩打ちが打ち歩詰になる
+    let t = of("pawn 24,bishop+ 51,rook 63;king 22,pawn 41;pawn;6323= 2231 pawn*32 3132 5133 3231 2322+");
+    assert!(t.no_promotion && !t.discovered && !t.major_lure);
+    // 桂が跳ねて、後ろの香の王手が開く
+    let t = of("knight 84,lance 86,knight 95,lance 98;king 93;;8492 9392 9583+ 9281 8382");
+    assert!(t.discovered && !t.no_promotion);
+    // 飛車を打って玉に取らせる
+    let t = of("gold 23;king 11;rook,gold;rook*21 1121 gold*22");
+    assert!(t.major_lure && !t.discovered);
+    assert_eq!(of("gold 23;king 21;gold;gold*22"), Themes::default());
+}
+
+#[test]
+fn counts_king_moves_and_blocked_squares() {
+    let row = "gold 23;king 11;rook,gold;rook*21 1121 gold*22";
+    let p = load(row);
+    let ln = parse_line(&p, row.split(';').nth(3).unwrap());
+    // 玉は 21、周りの 8 マスは盤の外が 3 つと 22 の金
+    assert_eq!((king_moves(&p, &ln), blockage(&p, &ln)), (1, 4));
+}
