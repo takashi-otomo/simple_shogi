@@ -283,8 +283,8 @@ export const GUIDE: Guide = {
                 narration: '敵陣に入ると、成るかどうかを選ぶ画面が出ます。'
               },
               {
-                action: { type: 'click', target: css('[role="dialog"] [data-kind="primary"]') },
-                narration: '「成る」を押すと、角が馬に成ります。',
+                action: { type: 'click', target: css('.promotion-choice[data-promote="true"]') },
+                narration: '「成る」の駒を押すと、角が馬に成ります。',
                 telop: { text: '成ると動ける方向が増えます' }
               }
             ]
@@ -295,15 +295,15 @@ export const GUIDE: Guide = {
         {
           title: '成るかどうかを選ぶ',
           body: [
-            '成れる駒が敵陣（相手側の 3 段）に入る、敵陣の中で動く、敵陣から出るときは「成りますか？」と確認されます。「成る」か「成らない」を選びます。'
+            '成れる駒が敵陣（相手側の 3 段）に入る、敵陣の中で動く、敵陣から出るときは「成りますか？」と確認されます。「成る」か「成らない」の駒を押すと決まります。'
           ],
           shot: {
             id: 'promotion-dialog',
             scenario: 'promotion',
             alt: '角が敵陣に入るときの成りの確認ダイアログ',
             highlights: marks(
-              [button('成る'), '成って「馬」にする'],
-              [button('成らない'), '角のまま進む']
+              [button('成る'), '駒を押すと「馬」に成る'],
+              [button('成らない'), '駒を押すと角のまま進む']
             )
           }
         },
