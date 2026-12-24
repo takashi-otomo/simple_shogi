@@ -10540,6 +10540,8 @@
                           "ref": "J0k0J",
                           "name": "Choice Promote",
                           "width": "fill_container",
+                          "stroke": "$ai",
+                          "strokeWidth": 2,
                           "descendants": {
                             "fWe1B": {
                               "variant": {
@@ -10550,12 +10552,18 @@
                             "fWe1B/FFjO2": {
                               "content": "馬"
                             },
+                            "n5MR2": {
+                              "content": "成る"
+                            },
                             "KeZ62": {
                               "content": "馬"
                             }
                           }
                         }
                       ]
+                    },
+                    "g0aqO": {
+                      "enabled": false
                     },
                     "A8oCc/c5f6g": {
                       "content": "成らない"
@@ -78101,7 +78109,7 @@
               "name": "成り確認",
               "width": 440,
               "x": 500,
-              "y": 307,
+              "y": 323.5,
               "descendants": {
                 "VnrBL": {
                   "content": "成りますか？"
@@ -78152,6 +78160,8 @@
                       "ref": "J0k0J",
                       "name": "Choice Promote",
                       "width": "fill_container",
+                      "stroke": "$ai",
+                      "strokeWidth": 2,
                       "descendants": {
                         "fWe1B": {
                           "variant": {
@@ -78162,12 +78172,18 @@
                         "fWe1B/FFjO2": {
                           "content": "全"
                         },
+                        "n5MR2": {
+                          "content": "成る"
+                        },
                         "KeZ62": {
                           "content": "成銀"
                         }
                       }
                     }
                   ]
+                },
+                "g0aqO": {
+                  "enabled": false
                 },
                 "A8oCc/c5f6g": {
                   "content": "成らない"
@@ -103211,14 +103227,34 @@
                       }
                     },
                     {
-                      "type": "text",
-                      "id": "KeZ62",
-                      "name": "Choice Label",
-                      "fill": "$ink",
-                      "fontFamily": "$font-ui",
-                      "fontSize": 14,
-                      "fontWeight": "normal",
-                      "content": "銀のまま"
+                      "type": "frame",
+                      "id": "LCN0Q",
+                      "name": "Choice Text",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n5MR2",
+                          "name": "Choice Action",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "成らない"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KeZ62",
+                          "name": "Choice Label",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "銀のまま"
+                        }
+                      ]
                     }
                   ]
                 },

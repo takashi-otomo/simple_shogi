@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { Piece, Player, Square } from '../domain/shogi/types'
@@ -90,6 +90,34 @@ describe('PromotionDialog', () => {
       '角が敵陣（８八）に入ります。成ると「馬」になります。'
     )
     expect(screen.getByRole('img', { name: '後手の馬' })).toBeInTheDocument()
+  })
+
+  it('ボタンは駒のカード 2 枚だけで、カードの中に駒の絵と「成らない」「成る」がある', () => {
+    renderDialog()
+    const [keep, promote, ...rest] = screen.getAllByRole('button')
+    expect(rest).toEqual([])
+    expect(keep).toBe(button('成らない'))
+    expect(keep).toHaveTextContent('角のまま')
+    expect(within(keep).getByRole('img', { name: '先手の角' })).toBeInTheDocument()
+    expect(promote).toBe(button('成る'))
+    expect(promote).toHaveTextContent('馬')
+    expect(within(promote).getByRole('img', { name: '先手の馬' })).toBeInTheDocument()
+  })
+
+  it('駒の絵を押しても選べる', async () => {
+    const user = userEvent.setup()
+    const { onChoose } = renderDialog()
+    await user.click(screen.getByRole('img', { name: '先手の角' }))
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('Tab で「成らない」に移り、Enter で選べる', async () => {
+    const user = userEvent.setup()
+    const { onChoose } = renderDialog()
+    await user.tab()
+    expect(button('成らない')).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith(false)
   })
 
   it('開いたら「成る」にフォーカスする', () => {

@@ -2,7 +2,6 @@ import { squareName } from '../domain/shogi/square'
 import { handPieceChar, promotedName } from '../domain/shogi/pieces'
 import { isInPromotionZone } from '../domain/shogi/promotion'
 import type { HandPieceType, Piece as PieceData, Square } from '../domain/shogi/types'
-import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { Piece } from './Piece'
 import './PromotionDialog.css'
@@ -32,30 +31,34 @@ export function PromotionDialog({ open, piece, from, to, onChoose }: PromotionDi
       ? `敵陣（${squareName(from)}）から出ます`
       : `敵陣（${squareName(to)}）に入ります`
 
+  const choices = [
+    { label: '成らない', detail: `${name}のまま`, promote: false },
+    { label: '成る', detail: promoted, promote: true }
+  ]
+
   return (
     <Dialog
       open
       title="成りますか？"
       message={`${name}が${movement}。成ると「${promoted}」になります。`}
-      actions={
-        <>
-          <Button onClick={() => onChoose(false)}>成らない</Button>
-          <Button kind="primary" onClick={() => onChoose(true)}>
-            成る
-          </Button>
-        </>
-      }
-    >
-      <div className="promotion-choices">
-        <figure className="promotion-choices__item">
-          <Piece piece={piece} />
-          <figcaption>{`${name}のまま`}</figcaption>
-        </figure>
-        <figure className="promotion-choices__item">
-          <Piece piece={{ ...piece, promoted: true }} />
-          <figcaption>{promoted}</figcaption>
-        </figure>
-      </div>
-    </Dialog>
+      className="promotion-dialog"
+      // 駒のカードそのものがボタン。最後の「成る」に初めのフォーカスが当たる
+      actions={choices.map(({ label, detail, promote }) => (
+        <button
+          key={label}
+          type="button"
+          className="promotion-choice"
+          data-promote={promote}
+          aria-label={label}
+          onClick={() => onChoose(promote)}
+        >
+          <Piece piece={{ ...piece, promoted: promote }} />
+          <span className="promotion-choice__text">
+            <span className="promotion-choice__label">{label}</span>
+            <span className="promotion-choice__detail">{detail}</span>
+          </span>
+        </button>
+      ))}
+    />
   )
 }
