@@ -60,3 +60,21 @@ cp compare/legal.test.ts ../../frontend/src/zz-legal.test.ts
 docker exec shogi-frontend npx vitest run src/zz-legal.test.ts
 rm ../../frontend/src/zz-legal.txt ../../frontend/src/zz-legal.test.ts
 ```
+
+## 別のソフトとの照合
+
+`check` と同じ考え方の誤りを見つけるため、別の人が作った詰将棋エンジン [KomoringHeights](https://github.com/komori-n/KomoringHeights) に全問を解かせて比べる。問題を足したり差し替えたりしたら、もう一度行う。結果は [`docs/tsume-verification.md`](../../docs/tsume-verification.md) の 7 章。
+
+エンジンは GPLv3 なので、リポジトリには入れない。[配布ページ](https://github.com/komori-n/KomoringHeights/releases)から Linux 用（Apple シリコンの Mac の Docker なら `linux-ARM64`）を取って展開する。確認した版は 2.0.0-rc.4。
+
+```bash
+# 1. 全問と、正解以外の王手をした後の局面を、アプリのルールで書き出す
+cp compare/sfen.test.ts ../../frontend/src/zz-sfen.test.ts
+docker exec shogi-frontend npx vitest run src/zz-sfen.test.ts
+mv ../../frontend/zz-sfen.tsv work/positions.tsv && rm ../../frontend/src/zz-sfen.test.ts
+
+# 2. 通信を切ったコンテナで解かせて比べる。違いか時間切れがあれば表示し、終了コード 1
+nice -n 10 node compare/komoring.mjs work/positions.tsv <展開した実行ファイル> work/result.tsv
+```
+
+結果の `defense` は、玉方に同じ長さの別の応手があり、そこから先の手順だけが違うもの（誤りではない）。
