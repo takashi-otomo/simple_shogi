@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { getPseudoMoveTargets, isSquareAttackedBy } from './movement'
+import { countAttacks, getPseudoMoveTargets, isSquareAttackedBy } from './movement'
 import { INITIAL_ROWS, parseBoard, sq, squaresToCodes } from '../../test/fixtures'
+import { ALL_SQUARES } from './square'
 import type { Board, PieceType, Player, Square } from './types'
 
 const EMPTY_ROWS = Array.from({ length: 9 }, () => '・ ・ ・ ・ ・ ・ ・ ・ ・')
@@ -213,5 +214,90 @@ describe('isSquareAttackedBy', () => {
 
   it('駒がなければ false', () => {
     expect(attacked(boardWith(), '55', 'sente')).toBe(false)
+  })
+})
+
+describe('countAttacks: 盤全体の利きの数', () => {
+  const at = (board: Board, code: string) => {
+    const { row, col } = sq(code)
+    return countAttacks(board)[row][col]
+  }
+
+  it('平手の初期局面。左から９筋→１筋、上から一段目→九段目', () => {
+    const counts = countAttacks(parseBoard(INITIAL_ROWS))
+    const sente = [
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1],
+      [3, 0, 2, 0, 0, 0, 1, 1, 2],
+      [1, 2, 3, 4, 4, 4, 3, 1, 2],
+      [1, 0, 2, 1, 2, 1, 1, 1, 0]
+    ]
+    // 後手は、盤を 180° 回した形になる
+    const gote = sente.map((row) => [...row].reverse()).reverse()
+    expect(counts.map((row) => row.map((cell) => cell.sente))).toEqual(sente)
+    expect(counts.map((row) => row.map((cell) => cell.gote))).toEqual(gote)
+  })
+
+  it('駒がなければ、全マスが 0', () => {
+    const counts = countAttacks(boardWith())
+    expect(counts.flat()).toHaveLength(81)
+    expect(counts.flat().every(({ sente, gote }) => sente === 0 && gote === 0)).toBe(true)
+  })
+
+  it('同じマスの先手と後手の利きを、別々に数える', () => {
+    const board = boardWith(
+      ['56', 'gold', 'sente'],
+      ['59', 'king', 'sente'],
+      ['15', 'rook', 'sente'],
+      ['54', 'pawn', 'gote']
+    )
+    expect(at(board, '55')).toEqual({ sente: 2, gote: 1 })
+  })
+
+  it('味方の駒があるマス（ひも付き）も、相手の駒があるマスも数える', () => {
+    const board = boardWith(
+      ['55', 'gold', 'sente'],
+      ['54', 'pawn', 'sente'],
+      ['45', 'pawn', 'gote']
+    )
+    expect(at(board, '54')).toEqual({ sente: 1, gote: 0 })
+    expect(at(board, '45')).toEqual({ sente: 1, gote: 0 })
+  })
+
+  it.each<Player>(['sente', 'gote'])('飛び駒は、%s の駒に当たって止まる', (owner) => {
+    const board = boardWith(['59', 'rook', 'sente'], ['55', 'silver', owner])
+    expect(at(board, '56').sente).toBe(1)
+    expect(at(board, '55').sente).toBe(1)
+    expect(at(board, '53').sente).toBe(0)
+  })
+
+  it('自分の駒が重なっていても、後ろの駒の利きは先へ通さない', () => {
+    const board = boardWith(['59', 'lance', 'sente'], ['58', 'rook', 'sente'])
+    expect(at(board, '57')).toEqual({ sente: 1, gote: 0 })
+  })
+
+  it('動かすと自玉が王手になる駒の利きも数える', () => {
+    const board = boardWith(
+      ['59', 'king', 'sente'],
+      ['58', 'gold', 'sente'],
+      ['51', 'rook', 'gote']
+    )
+    expect(at(board, '47').sente).toBe(1)
+  })
+
+  it('数が 1 以上のマスは、isSquareAttackedBy が true のマスと同じ', () => {
+    const board = parseBoard(INITIAL_ROWS)
+    const counts = countAttacks(board)
+    for (const player of ['sente', 'gote'] as const) {
+      for (const square of ALL_SQUARES) {
+        expect(counts[square.row][square.col][player] > 0).toBe(
+          isSquareAttackedBy(board, square, player)
+        )
+      }
+    }
   })
 })
