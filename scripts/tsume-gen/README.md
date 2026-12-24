@@ -34,14 +34,16 @@ nice -n 15 target/release/select work/existing.txt < work/cand.txt > work/new.tx
 
 # 4. 検査し、いまの問題と合わせて書き出す
 target/release/check < work/new.txt
-cat work/rows.txt work/new.txt | target/release/export > $TS
+cat work/rows.txt work/new.txt | target/release/export $TS > work/composed.ts && cp work/composed.ts $TS
 ```
 
 - 選ぶ数は `src/bin/select.rs` の `quota`（手数ごとの、難易度別の数）で決める。**いまの値は 210 問を作ったときのもの**なので、足したい数に変えてから使う。
 - 長い手数の候補は少ない。`gen` の最後に `9` のように最短の手数を付けると、長い問題だけを探す。
 - スレッド数を増やすと速いが、PC の負荷も上がる。
 - 時間で区切って並行に動かすので、同じ種でも同じ候補になるとは限らない。
-- 問題の id は並び順で決まる。途中に問題が入ると番号がずれ、**ブラウザに保存した時間の記録が別の問題に付く**。足す前に、id の付け方を決めること。
+- 問題の id は、行の最後の番号で決まる。`export` は、番号のある行をそのまま残し、新しい行に `NEXT_NUMBERS` の続きの番号を付ける。
+- 問題を外すときは行を消すだけにする。**番号を付け直したり、外した番号を使い回したりしない**（ブラウザに保存した時間の記録が別の問題に付く）。`NEXT_NUMBERS` も減らさない。
+- 手で選んだ 10 問は 1〜5 番（`problems.ts`）。
 - 問題の数が変わるので、アプリのテストの問題数と文書も直す。
 
 ## テスト

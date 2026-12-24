@@ -105,10 +105,11 @@ const HAND_PICKED_THREE: readonly TsumeProblem[] = [
 const list = (text: string) => (text === '' ? [] : text.split(','))
 
 /** 1 行を問題にする。形式は composedProblems.ts を参照 */
-function parseRow(row: string, id: string): TsumeProblem {
-  const [attackers, defenders, hand, solution, level] = row.split(';')
+function parseRow(name: string, row: string): TsumeProblem {
+  const [attackers, defenders, hand, solution, level, number] = row.split(';')
+  if (!/^[1-9]\d*$/.test(number ?? '')) throw new Error(`番号がありません: ${row}`)
   return {
-    id,
+    id: `${name}-move-${number.padStart(2, '0')}`,
     attackers: list(attackers),
     defenders: list(defenders),
     hand: list(hand) as HandPieceType[],
@@ -117,18 +118,13 @@ function parseRow(row: string, id: string): TsumeProblem {
   }
 }
 
-/** 手数ごとの問題。id は保存した記録と結び付くので、載せたあとは変えない */
-function problemsOf(
+/** 手数ごとの問題。画面の「第 N 問」は並び順で決まり、id は行に書いた番号で決まる */
+export function problemsOf(
   name: string,
   rows: readonly string[],
   handPicked: readonly TsumeProblem[] = []
 ): readonly TsumeProblem[] {
-  return [
-    ...handPicked,
-    ...rows.map((row, i) =>
-      parseRow(row, `${name}-move-${String(handPicked.length + i + 1).padStart(2, '0')}`)
-    )
-  ]
+  return [...handPicked, ...rows.map((row) => parseRow(name, row))]
 }
 
 export const ONE_MOVE_PROBLEMS = problemsOf('one', COMPOSED_ROWS[1], HAND_PICKED_ONE)

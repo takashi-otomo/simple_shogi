@@ -8,7 +8,8 @@ import type { Position } from '../shogi/types'
 import type { Game } from '../game/game'
 import { allMoves, ruleLevel } from '../../test/tsume'
 import { groupByMoves } from './problemFilter'
-import { TSUME_PROBLEMS } from './problems'
+import { NEXT_NUMBERS } from './composedProblems'
+import { problemsOf, TSUME_PROBLEMS } from './problems'
 import { judgeTsume, tsumeGame } from './tsume'
 import type { TsumeProblem } from './types'
 
@@ -81,6 +82,29 @@ describe('問題の全体', () => {
       [13, 30]
     ])
     expect(new Set(TSUME_PROBLEMS.map(({ id }) => id)).size).toBe(TSUME_PROBLEMS.length)
+  })
+
+  it('id は行に書いた番号で決まり、並べ替え・追加・削除をしても、ほかの問題の id が変わらない', () => {
+    const row = (king: string, number: number) => `gold 33;king ${king};gold;gold*22;1;${number}`
+    const kings = (rows: string[]) =>
+      Object.fromEntries(problemsOf('one', rows).map(({ id, defenders }) => [id, defenders[0]]))
+    const [a, b, c] = [row('21', 6), row('31', 7), row('41', 12)]
+    const all = { 'one-move-06': 'king 21', 'one-move-07': 'king 31', 'one-move-12': 'king 41' }
+    expect(kings([a, b, c])).toEqual(all)
+    expect(kings([c, a, b])).toEqual(all)
+    expect(kings([a, c])).toEqual({ 'one-move-06': 'king 21', 'one-move-12': 'king 41' })
+    expect(kings([a, row('51', 13), b, c])).toEqual({ ...all, 'one-move-13': 'king 51' })
+  })
+
+  it('番号のない行はエラーにする', () => {
+    expect(() => problemsOf('one', ['gold 33;king 21;gold;gold*22;1'])).toThrow('番号')
+  })
+
+  it('使った番号は、どれも次に足す番号より小さい', () => {
+    for (const { id, solution } of TSUME_PROBLEMS) {
+      const next = NEXT_NUMBERS[solution.length as keyof typeof NEXT_NUMBERS]
+      expect(Number(id.split('-').at(-1))).toBeLessThan(next)
+    }
   })
 
   it('同じ問題がない。左右の反転・平行移動も同じとみなし、手順の途中が別の問題の初めになるものも除く', () => {
