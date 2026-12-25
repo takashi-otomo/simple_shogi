@@ -18,8 +18,16 @@ import type {
 import { GUIDE_TACTICS } from './content'
 import { TACTIC_MOVES, type TacticId } from './sequences'
 
-/** 動画を作る戦法。雁木（本文が最も長い）と舟囲い急戦（最も短い）は、時間と容量の試作（#150） */
-export const TACTIC_VIDEO_IDS: readonly TacticId[] = ['bougin', 'gangi', 'funagakoi-kyusen']
+/** 動画を作る戦法。戦法の一覧の順に足していく（#151） */
+export const TACTIC_VIDEO_IDS: readonly TacticId[] = [
+  'bougin',
+  'yagura',
+  'kakugawari',
+  'aigakari',
+  'yokofudori',
+  'gangi',
+  'funagakoi-kyusen'
+]
 
 /** 移動元を選んでから移動先を押すまでの間（秒）。指し終えたあとの間 */
 const SELECT_PAUSE = 0.2
@@ -64,12 +72,12 @@ function moveSteps(code: string, index: number): GuideVideoStep[] {
 
 /**
  * 場面の赤枠の対象を、カメラが寄る 1 つの対象にまとめる（CSS のセレクタを並べる。録画はすべての要素を囲む範囲に寄る）。
- * 対象が無ければ undefined（寄らない）
+ * 後手の持ち駒は除く（盤の上に重ねる字幕の下になり、寄っても見えない）。対象が無ければ undefined（寄らない）
  */
 function focusOf(highlights: GuideHighlight[]): GuideTarget | undefined {
-  const selectors = highlights.map(({ target }) =>
-    'css' in target ? target.css : `[aria-label="${target.name}"]`
-  )
+  const selectors = highlights
+    .map(({ target }) => ('css' in target ? target.css : `[aria-label="${target.name}"]`))
+    .filter((selector) => !selector.includes('後手の持ち駒'))
   return selectors.length > 0 ? { css: selectors.join(', ') } : undefined
 }
 
