@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 三間飛車（石田流）の流れ](../../../frontend/public/guide/images/sangenbisha-01.png)](../../../frontend/public/guide/videos/tactic-sangenbisha.mp4)
+▶ [動画で見る: 三間飛車（石田流）の流れ（MP4）](../../../frontend/public/guide/videos/tactic-sangenbisha.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 ７五に歩を突く ／ 0:17 ６六に歩を突く ／ 0:26 飛車を７八に振る ／ 0:37 銀を６八に上げる ／ 0:46 銀を６七へ ／ 0:57 飛車を７六に出す（石田流） ／ 1:10 王を４八へ ／ 1:20 王を３八へ ／ 1:28 王を２八に入れる ／ 1:36 銀を３八に上げる ／ 1:44 美濃囲いと石田流の完成
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。

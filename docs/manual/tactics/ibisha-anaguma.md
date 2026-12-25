@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 居飛車穴熊（対振り飛車）の流れ](../../../frontend/public/guide/images/ibisha-anaguma-01.png)](../../../frontend/public/guide/videos/tactic-ibisha-anaguma.mp4)
+▶ [動画で見る: 居飛車穴熊（対振り飛車）の流れ（MP4）](../../../frontend/public/guide/videos/tactic-ibisha-anaguma.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 角を７七に上げる ／ 0:18 後手が飛車を振る ／ 0:29 香を９八に上げる ／ 0:38 王を６八へ ／ 0:50 王を７八へ ／ 0:58 王を８八へ ／ 1:08 王を９九に入れる ／ 1:18 後手は美濃囲い ／ 1:29 銀を８八に上げる ／ 1:39 金を７八に寄せる ／ 1:48 穴熊の完成
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。
