@@ -18,8 +18,8 @@ import type {
 import { GUIDE_TACTICS } from './content'
 import { TACTIC_MOVES, type TacticId } from './sequences'
 
-/** 動画を作る戦法。試作は棒銀だけ（筆者の確認のあとで広げる） */
-export const TACTIC_VIDEO_IDS: readonly TacticId[] = ['bougin']
+/** 動画を作る戦法。雁木（本文が最も長い）と舟囲い急戦（最も短い）は、時間と容量の試作（#150） */
+export const TACTIC_VIDEO_IDS: readonly TacticId[] = ['bougin', 'gangi', 'funagakoi-kyusen']
 
 /** 移動元を選んでから移動先を押すまでの間（秒）。指し終えたあとの間 */
 const SELECT_PAUSE = 0.2
