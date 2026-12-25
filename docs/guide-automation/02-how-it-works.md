@@ -413,9 +413,9 @@ permissions:
 
 撮るものが 0 のときは、ジョブ全体が約 50 秒で終わります（全数を撮ると 255 枚で約 3 分半）。指紋の中身は `scripts/guide/README.md` の「入力が変わった画像・動画だけを撮る」にあります。
 
-### 安全網: 週 1 回の全数撮影（`guide-full-capture.yml`）
+### 全数撮影（`guide-full-capture.yml`、手動）
 
-指紋に入らない変化（撮影の環境、ブラウザの描画、指紋の作り方の漏れ）に備え、毎週月曜 3:00（日本時間）に main で全数を撮り直します（手動でも実行できる）。差分が無ければ概要に「指紋の漏れなし」と出して終わります。差分があれば撮り直した画像をブランチに push し、Issue を作ります。Actions から PR を作る設定はリポジトリで無効のため、PR ではなく Issue で知らせます。
+指紋に入らない変化（撮影の環境、ブラウザの描画、指紋の作り方の漏れ）に備え、Actions の画面から手動で実行すると、main で全数を撮り直します（週 1 回の自動実行は 2026-12-25 にやめました）。差分が無ければ概要に「指紋の漏れなし」と出して終わります。差分があれば撮り直した画像をブランチに push し、Issue を作ります。Actions から PR を作る設定はリポジトリで無効のため、PR ではなく Issue で知らせます。
 
 ```bash
 git add frontend/public/guide/images frontend/public/guide/videos frontend/src/guide/videoTimeline.json frontend/scripts/guide/keyframes docs/manual

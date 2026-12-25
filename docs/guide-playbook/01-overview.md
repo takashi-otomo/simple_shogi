@@ -117,7 +117,7 @@
 | `frontend/e2e/guide.spec.ts` | 画像・動画が読み込めるかの E2E |
 | `.github/workflows/ci.yml` | 型・リント・テスト・ビルド・E2E |
 | `.github/workflows/update-guide.yml` | PR ごとに撮り直してコミットする |
-| `.github/workflows/guide-full-capture.yml` | 週 1 回の全数の撮り直し（安全網） |
+| `.github/workflows/guide-full-capture.yml` | 全数の撮り直し（手動） |
 | `.claude/skills/generate-manual/SKILL.md` | Claude Code の Skill。更新の手順を書いてある |
 | `docker-compose.yml`、`frontend/Dockerfile.guide` | 撮影用の環境 |
 
