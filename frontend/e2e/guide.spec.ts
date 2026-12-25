@@ -587,19 +587,19 @@ test.describe('撮影用シナリオ', () => {
 })
 
 test.describe('動画のない戦法を選んだとき', () => {
-  test('一覧で戦法（矢倉）を押すと、最初の場面が見える', async ({ page }) => {
-    const yagura = GUIDE_TACTICS.find((t) => t.id === 'yagura')!
+  test('一覧で戦法（鬼殺し）を押すと、最初の場面が見える', async ({ page }) => {
+    const onigoroshi = GUIDE_TACTICS.find((t) => t.id === 'onigoroshi')!
     await openFresh(page)
     await startGame(page)
     await openGuide(page)
     const section = guide(page).locator('section', {
       has: page.getByRole('heading', { level: 3, name: '戦法', exact: true })
     })
-    await section.getByRole('button', { name: new RegExp(`^${yagura.title}`) }).click()
+    await section.getByRole('button', { name: new RegExp(`^${onigoroshi.title}`) }).click()
     const body = guide(page).locator('.guide__body')
     await expect(
-      body.getByRole('heading', { level: 4, name: yagura.scenes[0].title, exact: true })
+      body.getByRole('heading', { level: 4, name: onigoroshi.scenes[0].title, exact: true })
     ).toBeInViewport()
-    await expect(body.locator(`#guide-tactic-${yagura.id} video`)).toHaveCount(0)
+    await expect(body.locator(`#guide-tactic-${onigoroshi.id} video`)).toHaveCount(0)
   })
 })

@@ -304,12 +304,13 @@ describe('GuideDialog', () => {
         ).toBeTruthy()
       })
 
-      it('動画のない戦法（矢倉）には動画を置かない', async () => {
+      it('動画のない戦法（鬼殺し）には動画を置かない', async () => {
         scrolled()
         const user = userEvent.setup()
+        const onigoroshi = GUIDE_TACTICS.find((t) => t.id === 'onigoroshi')!
         render(<GuideDialog open onClose={vi.fn()} />)
-        await user.click(card(yagura.title))
-        const block = document.querySelector(`#guide-tactic-${yagura.id}`) as HTMLElement
+        await user.click(card(onigoroshi.title))
+        const block = document.querySelector(`#guide-tactic-${onigoroshi.id}`) as HTMLElement
         expect(block.querySelector('video')).toBeNull()
       })
 

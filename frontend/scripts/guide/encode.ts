@@ -23,6 +23,12 @@ export const TACTIC_MAX_BYTES = 5_000_000
 export type VideoKind = 'operation' | 'tactic'
 export const videoKindOf = (id: string): VideoKind =>
   id.startsWith('tactic-') ? 'tactic' : 'operation'
+/** 画質（CRF。大きいほど小さく粗い）。戦法の動画が上限を超えたら、見た目に差のなかった 30 でやり直す（#151） */
+const CRF = 28
+const TACTIC_RETRY_CRF = 30
+/** 変換した動画が大きすぎて、画質を下げてやり直すときの CRF。やり直さなくてよければ null */
+export const retryCrf = (kind: VideoKind, sizeBytes: number): number | null =>
+  kind === 'tactic' && sizeBytes > TACTIC_MAX_BYTES ? TACTIC_RETRY_CRF : null
 /** 目標のラウドネス（LUFS）と、許す幅 */
 export const TARGET_LUFS = -16
 export const LUFS_TOLERANCE = 1.5
@@ -107,7 +113,8 @@ export function buildEncodeArgs({
   audio,
   telops = [],
   cameras = [],
-  captions = []
+  captions = [],
+  crf = CRF
 }: {
   input: string
   output: string
@@ -122,6 +129,7 @@ export function buildEncodeArgs({
   cameras?: TimelineCamera[]
   /** 映像に焼き込む字幕。重ねる順は カメラ → 字幕 → テロップ。時刻は切り出し後の動画の先頭が 0 */
   captions?: EncodeCaption[]
+  crf?: number
 }): string[] {
   const telopIndex = 1 + captions.length
   const audioIndex = telopIndex + telops.length
@@ -184,7 +192,7 @@ export function buildEncodeArgs({
     '-preset',
     'medium',
     '-crf',
-    '28',
+    String(crf),
     '-pix_fmt',
     'yuv420p',
     '-movflags',

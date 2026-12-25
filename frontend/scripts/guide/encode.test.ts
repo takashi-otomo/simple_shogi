@@ -7,6 +7,8 @@ import {
   buildMixInputs,
   checkVideoSpec,
   parseLoudnormJson,
+  retryCrf,
+  TACTIC_MAX_BYTES,
   type VideoProbe
 } from './encode'
 import { buildCameraFilter, type TimelineCamera } from './camera'
@@ -536,5 +538,18 @@ describe('checkVideoSpec', () => {
 
   it('複数外れると複数返す', () => {
     expect(checkVideoSpec({ ...ok, codec: 'vp9', sizeBytes: 3_000_000 })).toHaveLength(2)
+  })
+})
+
+describe('retryCrf（上限を超えた戦法の動画の、画質を下げた変換のやり直し）', () => {
+  it('戦法の動画が上限を超えたときだけ、画質を 1 段階下げる', () => {
+    expect(retryCrf('tactic', TACTIC_MAX_BYTES + 1)).toBe(30)
+    expect(retryCrf('tactic', TACTIC_MAX_BYTES)).toBeNull()
+    expect(retryCrf('operation', TACTIC_MAX_BYTES + 1)).toBeNull()
+  })
+
+  it('指定した画質で変換する', () => {
+    const args = buildEncodeArgs({ input: 'a', output: 'b', startSeconds: 0, crf: 30 })
+    expect(args[args.indexOf('-crf') + 1]).toBe('30')
   })
 })

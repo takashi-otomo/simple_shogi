@@ -85,6 +85,19 @@ describe('カメラ（指している間は全体、読み上げる間は赤枠�
     }
   })
 
+  it('後手の持ち駒には寄らない（盤の上に重ねる字幕の下になるため）。盤のマスには寄る', () => {
+    for (const tactic of GUIDE_TACTICS) {
+      for (const chapter of tacticVideo(tactic).chapters) {
+        const { camera } = firstSpoken(chapter.steps)
+        const target = camera !== undefined && camera !== 'reset' ? camera.target : undefined
+        if (target && 'css' in target) expect(target.css).not.toContain('後手の持ち駒')
+      }
+    }
+    const kakugawari = tacticVideo(GUIDE_TACTICS.find((t) => t.id === 'kakugawari')!)
+    const camera = firstSpoken(kakugawari.chapters[2].steps).camera
+    expect(camera).toMatchObject({ target: { css: expect.stringContaining('２二') } })
+  })
+
   it('次の場面の最初の手で全体に引く。最初の場面は全体から始まるので引かない', () => {
     expect(video.chapters[0].steps[0].camera).toBeUndefined()
     for (const [i, chapter] of video.chapters.entries()) {
@@ -142,16 +155,19 @@ describe('tacticGame は 0 手目（初期配置）も作れる', () => {
 })
 
 describe('動画の一覧', () => {
-  it('動画があるのは、棒銀と、時間と容量の試作の 2 本', () => {
-    expect(TACTIC_VIDEO_IDS).toEqual(['bougin', 'gangi', 'funagakoi-kyusen'])
+  it('戦法の一覧の順に並ぶ。まだ無い戦法には動画が無い', () => {
+    const order = GUIDE_TACTICS.map((t) => t.id)
+    expect(TACTIC_VIDEO_IDS).toEqual(order.filter((id) => TACTIC_VIDEO_IDS.includes(id)))
     expect(tacticVideoFor('bougin')?.id).toBe('tactic-bougin')
-    expect(tacticVideoFor('yagura')).toBeUndefined()
+    expect(tacticVideoFor('onigoroshi')).toBeUndefined()
   })
 
   it('遊び方の動画に続けて、戦法の動画が並ぶ。id は重ならない', () => {
     const ids = allGuideVideos().map((v) => v.id)
     expect(ids).toContain('start-and-move')
-    expect(ids.slice(-3)).toEqual(['tactic-bougin', 'tactic-gangi', 'tactic-funagakoi-kyusen'])
+    expect(ids.slice(-TACTIC_VIDEO_IDS.length)).toEqual(
+      TACTIC_VIDEO_IDS.map((id) => `tactic-${id}`)
+    )
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

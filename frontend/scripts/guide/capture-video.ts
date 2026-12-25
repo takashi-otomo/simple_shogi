@@ -45,7 +45,8 @@ import {
   encodeVideo,
   measureLoudness,
   mixAndNormalize,
-  probeVideo
+  probeVideo,
+  retryCrf
 } from './encode'
 import { checkNarrationOverlap, stepEndMs } from './narration'
 import {
@@ -580,7 +581,7 @@ async function processVideo(
       }
     }
     const encoded = join(tmp, `${video.id}.mp4`)
-    await encodeVideo({
+    const encodeArgs = {
       input: recording.webm,
       output: encoded,
       startSeconds,
@@ -589,8 +590,15 @@ async function processVideo(
       ...(captions.length > 0 && { captions }),
       ...(telops.length > 0 && { telops }),
       ...(cameras.length > 0 && { cameras })
-    })
-    const probe = await probeVideo(encoded)
+    }
+    await encodeVideo(encodeArgs)
+    let probe = await probeVideo(encoded)
+    const crf = retryCrf(videoKindOf(video.id), probe.sizeBytes)
+    if (crf !== null) {
+      console.log(`容量の上限を超えたので、CRF ${crf} で変換し直します ${video.id}`)
+      await encodeVideo({ ...encodeArgs, crf })
+      probe = await probeVideo(encoded)
+    }
     probe.loudnessLufs = await measureLoudness(encoded)
     const problems = checkVideoSpec(probe, {
       chapters: video.chapters.length,
