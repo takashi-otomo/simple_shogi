@@ -11,6 +11,8 @@ export interface BoardCellProps {
   highlight: 'none' | 'hint' | 'selected' | 'check'
   /** ヒントで示すマスか */
   hinted?: boolean
+  /** 詰まない王手に、相手が受けた駒のマスか */
+  refuted?: boolean
   slide?: PieceProps['slide']
   /** 表示する利きの数。省略すると表示しない */
   attacks?: AttackCount
@@ -30,6 +32,7 @@ export function BoardCell({
   piece,
   highlight,
   hinted,
+  refuted,
   slide,
   attacks,
   onClick
@@ -51,6 +54,7 @@ export function BoardCell({
       aria-label={label}
       data-state={state}
       data-hinted={hinted ? 'true' : undefined}
+      data-refuted={refuted ? 'true' : undefined}
       onClick={() => onClick(square)}
     >
       {piece && <Piece piece={piece} slide={slide} />}

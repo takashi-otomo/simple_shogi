@@ -34,8 +34,14 @@ test('第 1 問を間違えてやり直し、正解して次の問題へ進む',
   const gold = page.getByRole('button', { name: '金 1枚' })
 
   await gold.click()
+  await press(page, '３二')
+  await expect(status).toHaveText('△同玉と取られて、詰みません。')
+  await expect(cell(page, '３二')).toHaveAttribute('data-refuted', 'true')
+
+  await page.getByRole('button', { name: 'もう一度' }).click()
+  await gold.click()
   await press(page, '３三')
-  await expect(status).toHaveText('まだ相手の玉は詰んでいません。')
+  await expect(status).toHaveText('王手になっていません。王手を続けて詰ませましょう。')
 
   await page.getByRole('button', { name: 'もう一度' }).click()
   await gold.click()
@@ -299,5 +305,24 @@ for (const { width, height, fits } of [
     })
     expect(over.x).toBeLessThanOrEqual(0)
     if (fits) expect(over).toEqual({ x: 0, y: 0, panel: 0 })
+  })
+}
+
+for (const width of [360, 390, 1280]) {
+  test(`幅 ${width}: 不正解の長い文言でも、画面からはみ出さない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await openTsume(page)
+    for (const text of [
+      '王手になっていません。王手を続けて詰ませましょう。',
+      '△４一成銀引と合駒されて、詰みません。'
+    ]) {
+      const { left, right } = await page.evaluate((message) => {
+        document.querySelector('.turn-indicator__label')!.textContent = message
+        const box = document.querySelector('.turn-indicator')!.getBoundingClientRect()
+        return { left: box.left, right: box.right }
+      }, text)
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(right).toBeLessThanOrEqual(width)
+    }
   })
 }

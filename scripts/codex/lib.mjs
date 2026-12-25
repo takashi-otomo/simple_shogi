@@ -4,6 +4,16 @@
 const REQUIRED_FIELDS = ['種別', 'モデル', '目的', '対象', '基準版', '編集可能', '編集不可', '完了条件']
 const PRODUCTION_PEN = 'design/shogi.pen'
 
+/** Claude と同じ Pen.app（デスクトップ版）につなぐ。Codex の設定は、VS Code の拡張機能に書き換えられることがある */
+const PENCIL_SERVER =
+  '/Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64'
+const PENCIL_OVERRIDES = [
+  '-c',
+  `mcp_servers.pencil.command="${PENCIL_SERVER}"`,
+  '-c',
+  'mcp_servers.pencil.args=["--app","desktop","--agent","codexCLI"]',
+]
+
 /** codex exec に渡す引数。承認なしにするのはその実行の Pencil のツールだけ（設定ファイルは変えない）。 */
 export function buildCodexArgs({ id, mode, model, root }) {
   if (mode !== 'read' && mode !== 'edit') throw new Error(`mode は read か edit: ${mode}`)
@@ -24,6 +34,7 @@ export function buildCodexArgs({ id, mode, model, root }) {
     model,
     '-s',
     'read-only',
+    ...PENCIL_OVERRIDES,
     ...overrides,
     '-C',
     root,

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Clock } from '../application/ports/clock'
-import { countHints, currentHint } from '../application/tsumeSession'
+import { countHints, currentHint, shownRefutation } from '../application/tsumeSession'
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
@@ -60,6 +60,7 @@ export function TsumeScreen({ clock, bestTimeRepository, showAttacks = false }: 
   const { problem, status, play, startedAt, solvedMs } = session
   const started = startedAt !== null
   const hint = currentHint(session)
+  const refutation = shownRefutation(session)
   const { command } = hint ?? {}
   const hintSquares = [
     command?.kind === 'move' ? command.from : null,
@@ -136,6 +137,7 @@ export function TsumeScreen({ clock, bestTimeRepository, showAttacks = false }: 
             targets={legalTargets}
             checkSquare={inCheck ? findKing(position.board, position.turn) : null}
             hinted={hintSquares}
+            refuted={refutation?.to}
             slide={reply?.kind === 'move' ? reply : null}
             showAttacks={showAttacks}
             onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
@@ -190,7 +192,7 @@ export function TsumeScreen({ clock, bestTimeRepository, showAttacks = false }: 
               {started && status === 'solving' && !reply && hint?.stage !== 2 && (
                 <Button onClick={showHint}>{hint ? '行き先も見る' : 'ヒントを見る'}</Button>
               )}
-              {status === 'incorrect' && (
+              {status === 'incorrect' && !reply && (
                 <Button kind="primary" onClick={retry}>
                   もう一度
                 </Button>

@@ -105,6 +105,8 @@
     flex-wrap: wrap;
     gap: 0 8px;
     border-radius: 24px;
+    /* 不正解の文は長いので、折り返して画面に収める */
+    white-space: normal;
   }
 }
 

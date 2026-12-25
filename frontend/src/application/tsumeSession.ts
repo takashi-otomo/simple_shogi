@@ -1,7 +1,10 @@
 /** 詰将棋を解く操作の状態。駒の選択と成りの確認は、対局の操作（gameSession.ts）をそのまま使う */
 import { parseMoveCode } from '../domain/shogi/moveCode'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
+import { refutationOf } from '../domain/tsume/refutation'
 import { judgeTsume, tsumeGame } from '../domain/tsume/tsume'
+import { sameSquare } from '../domain/shogi/square'
+import type { Square } from '../domain/shogi/types'
 import type { TsumeProblem, TsumeStatus } from '../domain/tsume/types'
 import {
   createGameSession,
@@ -57,10 +60,32 @@ export function createTsumeSession(problem: TsumeProblem): TsumeSession {
   }
 }
 
-/** 攻方が正解の手順どおりに指したあとの、玉方が応じる手。応じる番でなければ null */
+/** 攻方が指したあとの、玉方が応じる手。正解の手順なら次の手、詰まない王手なら受け。応じる番でなければ null */
 export function pendingReply({ problem, status, play }: TsumeSession): MoveCommand | null {
   const moves = play.game.kifu.length
-  return status === 'solving' && moves % 2 === 1 ? parseMoveCode(problem.solution[moves]) : null
+  if (moves % 2 === 0 || status === 'correct') return null
+  const code = status === 'solving' ? problem.solution[moves] : refutationOf(problem, play.game)
+  return code === null ? null : parseMoveCode(code)
+}
+
+export interface TsumeRefutation {
+  /** 王手した駒を取った・玉が逃げた・合駒した */
+  readonly kind: 'capture' | 'escape' | 'block'
+  readonly to: Square
+  /** 例: △１二玉 */
+  readonly notation: string
+}
+
+/** 詰まない王手に、玉方が受けた手。まだ受けていないか、不正解でなければ null */
+export function shownRefutation({ status, play }: TsumeSession): TsumeRefutation | null {
+  const { kifu } = play.game
+  if (status !== 'incorrect' || kifu.length % 2 === 1) return null
+  const [check, { move, notation }] = kifu.slice(-2)
+  const { to } = move
+  if (move.kind === 'move' && sameSquare(to, check.move.to))
+    return { kind: 'capture', to, notation }
+  const escaped = move.kind === 'move' && move.piece.type === 'king'
+  return { kind: escaped ? 'escape' : 'block', to, notation }
 }
 
 export interface TsumeHint {
@@ -116,8 +141,6 @@ export function tsumeSessionReducer(
   if (action.type === 'RETRY') {
     return { ...createTsumeSession(session.problem), startedAt, hintsSeen: session.hintsSeen }
   }
-  // 答えが出たあとは、もう一度か別の問題を選ぶまで指せない
-  if (session.status !== 'solving') return session
   const { problem } = session
   const reply = pendingReply(session)
   if (action.type === 'REPLY') {
@@ -126,8 +149,8 @@ export function tsumeSessionReducer(
     if (!result.ok) throw new Error(`問題の応手が指せません: ${problem.id}`)
     return { ...session, play: result.session }
   }
-  // 玉方が応じるまでは、どちらの駒も動かせない
-  if (reply) return session
+  // 玉方が応じるまでは、どちらの駒も動かせない。答えが出たあとは、もう一度か別の問題を選ぶまで指せない
+  if (reply || session.status !== 'solving') return session
   if (action.type === 'HINT') return showHint(session)
   const play = gameSessionReducer(session.play, action)
   const status = judgeTsume(problem, play.game)
