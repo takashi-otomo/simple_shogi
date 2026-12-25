@@ -25,6 +25,11 @@ export const TACTIC_VIDEO_IDS: readonly TacticId[] = [
   'kakugawari',
   'aigakari',
   'yokofudori',
+  'shikenbisha',
+  'sangenbisha',
+  'gokigen-nakabisha',
+  'mukaibisha',
+  'ibisha-anaguma',
   'gangi',
   'funagakoi-kyusen'
 ]
