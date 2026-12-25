@@ -207,10 +207,10 @@ docker-compose --profile guide run --rm guide sh -c "npm run guide:markdown"
 
 うまくいかないとき: `frontend` サービスからは `docs/manual/` に書き出せません。必ず `guide` サービスで実行します（[ハマりどころ 11](../guide-automation/05-pitfalls.md#p11)）。
 
-## 手順 9. 動画を足すかを決める
+## 手順 9. 動画を録画する
 
-戦法の動画は、`frontend/src/guide/tactics/video.ts` の `TACTIC_VIDEO_IDS`（動画を作る戦法の id の一覧）にある戦法だけが作られます。いまは `['bougin']` だけです。
-動画を足すときの手順は [05 動画の作成](05-video.md) を見てください。この章の範囲では、場面の本文がそのまま読み上げと字幕に使われることだけ覚えておいてください（本文を直すと、動画が作り直されます）。
+戦法を足すと、その戦法の動画も自動で録画の対象になります（`frontend/src/guide/tactics/video.ts` の `tacticVideo`）。
+録画の手順は [05 動画の作成](05-video.md) を見てください。この章の範囲では、場面の本文がそのまま読み上げと字幕に使われることだけ覚えておいてください（本文を直すと、動画が作り直されます）。
 
 ## 手順 10. 完了の手順を行う
 

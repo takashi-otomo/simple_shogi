@@ -73,7 +73,7 @@
 | `content.ts` | 戦法ごとの場面と注釈 |
 | `sequences.ts` | 戦法ごとの指し手 |
 | `textMarks.ts` | 説明文と赤枠の食い違いを見つける検査 |
-| `video.ts` | 戦法の動画の定義（`TACTIC_VIDEO_IDS` で動画にする戦法を選ぶ。現在は `bougin` のみ） |
+| `video.ts` | 戦法の動画の定義（全部の戦法から自動で作る） |
 
 ### `frontend/scripts/guide/`（撮影・録画・検査）
 

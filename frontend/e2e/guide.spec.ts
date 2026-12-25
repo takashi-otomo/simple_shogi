@@ -208,8 +208,7 @@ test.describe('戦法を選んだときの移動と、一覧へ戻る導線', ()
     await card.click()
 
     // 最初の場面が見え、目次では棒銀と最初の場面が選ばれる
-    // 動画のある戦法（棒銀）は、冒頭の説明動画が見える（#70。最初の場面は動画のすぐ下）。
-    // 画面が低いと最初の場面は押し出されるので、場面が見えることは動画のない戦法で確かめる
+    // 冒頭の説明動画が見える（#70。最初の場面は動画のすぐ下で、画面が低いと押し出される）
     await expect(guide(page).getByLabel(`${bougin.title}の流れ`, { exact: true })).toBeInViewport()
     await expect(
       toc.getByRole('list', { name: '戦法の目次' }).getByRole('link', { name: bougin.title })
@@ -584,22 +583,4 @@ test.describe('撮影用シナリオ', () => {
       expect(errors).toEqual([])
     })
   }
-})
-
-test.describe('動画のない戦法を選んだとき', () => {
-  test('一覧で戦法（鬼殺し）を押すと、最初の場面が見える', async ({ page }) => {
-    const onigoroshi = GUIDE_TACTICS.find((t) => t.id === 'onigoroshi')!
-    await openFresh(page)
-    await startGame(page)
-    await openGuide(page)
-    const section = guide(page).locator('section', {
-      has: page.getByRole('heading', { level: 3, name: '戦法', exact: true })
-    })
-    await section.getByRole('button', { name: new RegExp(`^${onigoroshi.title}`) }).click()
-    const body = guide(page).locator('.guide__body')
-    await expect(
-      body.getByRole('heading', { level: 4, name: onigoroshi.scenes[0].title, exact: true })
-    ).toBeInViewport()
-    await expect(body.locator(`#guide-tactic-${onigoroshi.id} video`)).toHaveCount(0)
-  })
 })

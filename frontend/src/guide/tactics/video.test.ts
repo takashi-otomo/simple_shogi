@@ -4,7 +4,7 @@ import type { GuideVideoStep } from '../types'
 import { allGuideVideos } from '../videos'
 import { GUIDE_TACTICS } from './content'
 import { TACTIC_MOVES } from './sequences'
-import { TACTIC_VIDEO_IDS, tacticVideo, tacticVideoFor } from './video'
+import { tacticVideo } from './video'
 
 const bougin = GUIDE_TACTICS.find((t) => t.id === 'bougin')!
 const css = (step: GuideVideoStep): string =>
@@ -155,19 +155,10 @@ describe('tacticGame は 0 手目（初期配置）も作れる', () => {
 })
 
 describe('動画の一覧', () => {
-  it('戦法の一覧の順に並ぶ。まだ無い戦法には動画が無い', () => {
-    const order = GUIDE_TACTICS.map((t) => t.id)
-    expect(TACTIC_VIDEO_IDS).toEqual(order.filter((id) => TACTIC_VIDEO_IDS.includes(id)))
-    expect(tacticVideoFor('bougin')?.id).toBe('tactic-bougin')
-    expect(tacticVideoFor('onigoroshi')).toBeUndefined()
-  })
-
-  it('遊び方の動画に続けて、戦法の動画が並ぶ。id は重ならない', () => {
+  it('遊び方の動画に続けて、全部の戦法の動画が一覧の順に並ぶ。id は重ならない', () => {
     const ids = allGuideVideos().map((v) => v.id)
     expect(ids).toContain('start-and-move')
-    expect(ids.slice(-TACTIC_VIDEO_IDS.length)).toEqual(
-      TACTIC_VIDEO_IDS.map((id) => `tactic-${id}`)
-    )
+    expect(ids.slice(-GUIDE_TACTICS.length)).toEqual(GUIDE_TACTICS.map((t) => `tactic-${t.id}`))
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

@@ -1,5 +1,6 @@
 import { GUIDE } from './content'
-import { TACTIC_VIDEO_IDS, tacticVideoFor } from './tactics/video'
+import { GUIDE_TACTICS } from './tactics/content'
+import { tacticVideo } from './tactics/video'
 import type { GuideVideo } from './types'
 
 /**
@@ -8,9 +9,6 @@ import type { GuideVideo } from './types'
 export function allGuideVideos(): GuideVideo[] {
   return [
     ...GUIDE.sections.flatMap((section) => (section.video ? [section.video] : [])),
-    ...TACTIC_VIDEO_IDS.flatMap((id) => {
-      const video = tacticVideoFor(id)
-      return video ? [video] : []
-    })
+    ...GUIDE_TACTICS.map(tacticVideo)
   ]
 }

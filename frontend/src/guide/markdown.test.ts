@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GUIDE } from './content'
 import { formatTimestamp } from './format'
 import { renderGuideMarkdown, renderTacticMarkdown } from './markdown'
-import { tacticVideoFor } from './tactics/video'
+import { tacticVideo } from './tactics/video'
 import { GUIDE_TACTICS } from './tactics/content'
 import type { Guide, GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
@@ -148,7 +148,7 @@ describe('戦法の Markdown', () => {
   })
 
   it('動画を渡すと、説明の後・最初の場面の前に、サムネイルから MP4 へのリンクとチャプターを置く（#70）', () => {
-    const video = tacticVideoFor('bougin')!
+    const video = tacticVideo(GUIDE_TACTICS.find((t) => t.id === 'bougin')!)
     const markdown = renderTacticMarkdown(bougin, '../img', {
       video,
       videoBase: '../vid',
