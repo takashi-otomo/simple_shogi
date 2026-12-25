@@ -15,24 +15,7 @@ import type {
   GuideVideoChapter,
   GuideVideoStep
 } from '../types'
-import { GUIDE_TACTICS } from './content'
-import { TACTIC_MOVES, type TacticId } from './sequences'
-
-/** 動画を作る戦法。戦法の一覧の順に足していく（#151） */
-export const TACTIC_VIDEO_IDS: readonly TacticId[] = [
-  'bougin',
-  'yagura',
-  'kakugawari',
-  'aigakari',
-  'yokofudori',
-  'shikenbisha',
-  'sangenbisha',
-  'gokigen-nakabisha',
-  'mukaibisha',
-  'ibisha-anaguma',
-  'gangi',
-  'funagakoi-kyusen'
-]
+import { TACTIC_MOVES } from './sequences'
 
 /** 移動元を選んでから移動先を押すまでの間（秒）。指し終えたあとの間 */
 const SELECT_PAUSE = 0.2
@@ -125,11 +108,4 @@ export function tacticVideo(tactic: GuideTactic): GuideVideo {
     poster: tactic.scenes[0].id,
     chapters
   }
-}
-
-/** 動画を作る戦法なら、その動画。作らない戦法なら undefined */
-export function tacticVideoFor(id: TacticId): GuideVideo | undefined {
-  if (!TACTIC_VIDEO_IDS.includes(id)) return undefined
-  const tactic = GUIDE_TACTICS.find((t) => t.id === id)
-  return tactic ? tacticVideo(tactic) : undefined
 }

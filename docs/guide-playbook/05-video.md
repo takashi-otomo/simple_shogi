@@ -399,7 +399,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:pla
 戦法の動画は手で書かず、戦法の定義（指し手の列と場面）から `tacticVideo`（`frontend/src/guide/tactics/video.ts`）が作ります。
 
 1. 先に、戦法のガイド（指し手と場面）を作ります。[04 戦法ガイドの追加](04-tactics.md) に従ってください。
-2. `frontend/src/guide/tactics/video.ts` の `TACTIC_VIDEO_IDS` に、戦法の id を足します。現在は `['bougin']` だけです（試作。筆者の確認のあとで広げる計画）。`frontend/src/guide/tactics/video.test.ts` に「試作は棒銀だけ」を確かめるテストがあるので、期待値も直します。
+2. 足した戦法は、自動で録画の対象になります（`allGuideVideos()` が全部の戦法から作ります）。`npm run guide:video -- --kind tactic` で、まだ動画のない戦法だけを録画します。
 3. 動画の id は `tactic-<戦法の id>`、題名は「<戦法の題>の流れ」、開始の局面は `tactic:<戦法の id>:0`、サムネイルは最初の場面の画像になります。
 4. 動画の作り方（自動）:
    - 場面ごとに 1 チャプター（題名は場面の題）。

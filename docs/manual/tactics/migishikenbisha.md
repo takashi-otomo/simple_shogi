@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 右四間飛車の流れ](../../../frontend/public/guide/images/migishikenbisha-01.png)](../../../frontend/public/guide/videos/tactic-migishikenbisha.mp4)
+▶ [動画で見る: 右四間飛車の流れ（MP4）](../../../frontend/public/guide/videos/tactic-migishikenbisha.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:10 飛車を４八に回す ／ 0:21 後手は四間飛車 ／ 0:32 ４六に歩を突く ／ 0:40 銀を３八に上げる ／ 0:50 銀を４七に進める ／ 1:00 ４五に歩を突く ／ 1:09 銀を４六に出す ／ 1:23 ３六に歩を突く ／ 1:33 桂を３七に跳ねる ／ 1:45 ４筋攻めの形
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。まずは普通の居飛車と同じ出だしです。

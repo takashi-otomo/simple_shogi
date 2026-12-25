@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 四間飛車穴熊の流れ](../../../frontend/public/guide/images/shikenbisha-anaguma-01.png)](../../../frontend/public/guide/videos/tactic-shikenbisha-anaguma.mp4)
+▶ [動画で見る: 四間飛車穴熊の流れ（MP4）](../../../frontend/public/guide/videos/tactic-shikenbisha-anaguma.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 ６六に歩を突く ／ 0:17 飛車を６八に振る ／ 0:28 香を１八に上げる ／ 0:40 王を４八へ ／ 0:52 王を３八へ ／ 1:00 王を２八へ ／ 1:10 王を１九に入れる ／ 1:22 銀を２八に上げる ／ 1:34 金を３八に寄せる ／ 1:43 もう一枚の金も寄せる ／ 1:58 穴熊の完成
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。
