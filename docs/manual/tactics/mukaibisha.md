@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 向かい飛車の流れ](../../../frontend/public/guide/images/mukaibisha-01.png)](../../../frontend/public/guide/videos/tactic-mukaibisha.mp4)
+▶ [動画で見る: 向かい飛車の流れ（MP4）](../../../frontend/public/guide/videos/tactic-mukaibisha.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 ６六に歩を突く ／ 0:18 角を７七に上げる ／ 0:30 飛車を８八に振る ／ 0:40 王を４八へ ／ 0:50 王を３八へ ／ 0:58 王を２八に入れる ／ 1:06 銀を３八に上げる ／ 1:15 美濃囲いの完成 ／ 1:28 銀を７八に上げる ／ 1:37 ８六に歩を突く ／ 1:47 飛車をぶつける
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。

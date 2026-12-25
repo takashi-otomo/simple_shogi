@@ -1104,7 +1104,7 @@ export const GUIDE_TACTICS: GuideTactic[] = [
         id: 'shikenbisha-09',
         ply: 17,
         title: '４六に歩を突く',
-        body: ['４六に歩を突いて、左側から攻める準備をします。'],
+        body: ['４六に歩を突いて、右側から攻める準備をします。'],
         highlights: tacticMarks([
           cell('４六', '先手の歩'),
           '４六の先手の歩',
@@ -1452,7 +1452,7 @@ export const GUIDE_TACTICS: GuideTactic[] = [
         id: 'gokigen-nakabisha-10',
         ply: 19,
         title: '３六に歩を突く',
-        body: ['３六にも歩を突いて、左側にも攻めの形を作ります。'],
+        body: ['３六にも歩を突いて、右側にも攻めの形を作ります。'],
         highlights: tacticMarks([
           cell('３六', '先手の歩'),
           '３六の先手の歩',
