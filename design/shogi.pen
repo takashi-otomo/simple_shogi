@@ -101610,11 +101610,7 @@
                     },
                     "ehgO3/s05uov": {
                       "x": 8,
-                      "y": 8,
-                      "variant": {
-                        "player": "gote",
-                        "promoted": "no"
-                      }
+                      "y": 8
                     },
                     "ehgO3/s05uov/FFjO2": {
                       "content": "歩"
@@ -101640,17 +101636,15 @@
                     },
                     "j3YF0x": {
                       "width": 60,
-                      "height": 66,
-                      "variant": {
-                        "state": "piece"
-                      }
+                      "height": 66
                     },
                     "j3YF0x/s05uov": {
                       "x": 8,
-                      "y": 8
+                      "y": 8,
+                      "enabled": false
                     },
                     "j3YF0x/s05uov/FFjO2": {
-                      "content": "飛"
+                      "content": ""
                     },
                     "f50Ie": {
                       "width": 60,
@@ -101702,7 +101696,17 @@
                     },
                     "Xezjo": {
                       "width": 60,
-                      "height": 66
+                      "height": 66,
+                      "variant": {
+                        "state": "piece"
+                      }
+                    },
+                    "Xezjo/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Xezjo/s05uov/FFjO2": {
+                      "content": "飛"
                     },
                     "yINEm": {
                       "width": 60,
