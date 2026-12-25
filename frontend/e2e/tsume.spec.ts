@@ -307,3 +307,22 @@ for (const { width, height, fits } of [
     if (fits) expect(over).toEqual({ x: 0, y: 0, panel: 0 })
   })
 }
+
+for (const width of [360, 390, 1280]) {
+  test(`幅 ${width}: 不正解の長い文言でも、画面からはみ出さない`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await openTsume(page)
+    for (const text of [
+      '王手になっていません。王手を続けて詰ませましょう。',
+      '△４一成銀引と合駒されて、詰みません。'
+    ]) {
+      const { left, right } = await page.evaluate((message) => {
+        document.querySelector('.turn-indicator__label')!.textContent = message
+        const box = document.querySelector('.turn-indicator')!.getBoundingClientRect()
+        return { left: box.left, right: box.right }
+      }, text)
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(right).toBeLessThanOrEqual(width)
+    }
+  })
+}
