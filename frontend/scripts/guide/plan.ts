@@ -4,6 +4,7 @@
  *
  * 使い方: npm run guide:plan [-- --github-output <ファイル>]
  *   画像は入力の指紋（fingerprint.ts）、動画は入力の指紋（video-manifest.ts）で、撮る数を数える。
+ *   戦法の動画は定義だけで決め、画面の変更では数えない（#150）。
  *   動画の指紋には読み上げのエンジンの版が入るので、エンジン（VOICEVOX_URL）が動いている必要がある
  */
 import { access, appendFile, readFile } from 'node:fs/promises'
@@ -15,6 +16,7 @@ import { PRONUNCIATION } from '../../src/guide/pronunciation'
 import { allGuideShots } from '../../src/guide/shots'
 import { normalizeReport } from './annotation-report'
 import { appFingerprint, planCapture, shotInputFingerprint } from './fingerprint'
+import { videoKindOf } from './encode'
 import { engineVersion, voicevoxUrl, waitForEngine } from './tts'
 import {
   canSkipRecording,
@@ -84,9 +86,12 @@ async function main(): Promise<void> {
       `${ROOT}scripts/guide/keyframes/${video.id}/manifest.json`,
       null
     )
+    const nextDefinition = definitionHash(video, environment)
     const skip = canSkipRecording({
+      kind: videoKindOf(video.id),
       previous,
-      nextInput: videoInputFingerprint(videoAppHash, definitionHash(video, environment)),
+      nextDefinition,
+      nextInput: videoInputFingerprint(videoAppHash, nextDefinition),
       videoExists: await exists(`${ROOT}public/guide/videos/${video.id}.mp4`),
       all: false
     })

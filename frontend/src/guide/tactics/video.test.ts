@@ -142,8 +142,8 @@ describe('tacticGame は 0 手目（初期配置）も作れる', () => {
 })
 
 describe('動画の一覧', () => {
-  it('試作は棒銀だけ', () => {
-    expect(TACTIC_VIDEO_IDS).toEqual(['bougin'])
+  it('動画があるのは、棒銀と、時間と容量の試作の 2 本', () => {
+    expect(TACTIC_VIDEO_IDS).toEqual(['bougin', 'gangi', 'funagakoi-kyusen'])
     expect(tacticVideoFor('bougin')?.id).toBe('tactic-bougin')
     expect(tacticVideoFor('yagura')).toBeUndefined()
   })
@@ -151,7 +151,7 @@ describe('動画の一覧', () => {
   it('遊び方の動画に続けて、戦法の動画が並ぶ。id は重ならない', () => {
     const ids = allGuideVideos().map((v) => v.id)
     expect(ids).toContain('start-and-move')
-    expect(ids.at(-1)).toBe('tactic-bougin')
+    expect(ids.slice(-3)).toEqual(['tactic-bougin', 'tactic-gangi', 'tactic-funagakoi-kyusen'])
     expect(new Set(ids).size).toBe(ids.length)
   })
 })

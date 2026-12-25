@@ -27,10 +27,17 @@ describe('canSkipRecording（録画せずに済むか）', () => {
     timeline: { chapters: [], steps: [] }
   }
 
+  const base = {
+    kind: 'operation' as const,
+    previous,
+    nextDefinition: 'def',
+    nextInput: 'fp',
+    videoExists: true,
+    all: false
+  }
+
   it('指紋が同じで動画もあれば録画しない', () => {
-    expect(canSkipRecording({ previous, nextInput: 'fp', videoExists: true, all: false })).toBe(
-      true
-    )
+    expect(canSkipRecording(base)).toBe(true)
   })
 
   it.each([
@@ -43,8 +50,23 @@ describe('canSkipRecording（録画せずに済むか）', () => {
     ['動画ファイルが無い', { videoExists: false }],
     ['--all', { all: true }]
   ])('%s なら録画する', (_, change) => {
-    expect(
-      canSkipRecording({ previous, nextInput: 'fp', videoExists: true, all: false, ...change })
-    ).toBe(false)
+    expect(canSkipRecording({ ...base, ...change })).toBe(false)
+  })
+
+  describe('戦法の動画（#150）', () => {
+    const tactic = { ...base, kind: 'tactic' as const }
+
+    it('画面が変わっても、定義（指し手・本文・読み上げの設定）が同じなら録画しない', () => {
+      expect(canSkipRecording({ ...tactic, nextInput: 'fp2' })).toBe(true)
+    })
+
+    it.each([
+      ['前回のマニフェストが無い', { previous: null }],
+      ['定義が変わった', { nextDefinition: 'def2' }],
+      ['動画ファイルが無い', { videoExists: false }],
+      ['--all', { all: true }]
+    ])('%s なら録画する', (_, change) => {
+      expect(canSkipRecording({ ...tactic, ...change })).toBe(false)
+    })
   })
 })
