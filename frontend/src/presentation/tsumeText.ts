@@ -2,8 +2,10 @@ import {
   countHints,
   currentHint,
   pendingReply,
+  shownRefutation,
   totalHints,
   type TsumeHint,
+  type TsumeRefutation,
   type TsumeSession
 } from '../application/tsumeSession'
 import { handPieceChar, kifuPieceName } from '../domain/shogi/pieces'
@@ -93,6 +95,20 @@ export function tsumeBestText(problem: TsumeProblem, best: TsumeSolve | undefine
   return best === undefined ? '記録なし' : solvedText(problem, best)
 }
 
+const REFUTED: Record<TsumeRefutation['kind'], string> = {
+  capture: '取られて',
+  escape: '逃げられて',
+  block: '合駒されて'
+}
+
+/** 詰まなかったわけ（例: △１二玉と逃げられて、詰みません。） */
+function incorrectText(session: TsumeSession): string {
+  const refutation = shownRefutation(session)
+  if (refutation) return `${refutation.notation}と${REFUTED[refutation.kind]}、詰みません。`
+  if (session.play.game.inCheck) return 'まだ相手の玉は詰んでいません。'
+  return '王手になっていません。王手を続けて詰ませましょう。'
+}
+
 /** 盤の上の状態の行（対局の手番の表示と同じ TurnIndicator に渡す）。improved は最短の記録になったか */
 export function tsumeStatusText(
   session: TsumeSession,
@@ -106,13 +122,8 @@ export function tsumeStatusText(
     const detail = `${solvedText(problem, { ms: solvedMs, hints: countHints(session) })}${improved ? '・最短記録' : ''}`
     return { state: 'finished', label: '正解！ 相手の玉が詰みました。', detail }
   }
-  const moves = problem.solution.length
-  if (status === 'incorrect') {
-    const label =
-      moves === 1 ? 'まだ相手の玉は詰んでいません。' : `その手では、${moves}手で詰みません。`
-    return { state: 'check', label, detail: null }
-  }
   if (pendingReply(session)) return { state: 'turn', label: '相手が指しています', detail: null }
+  if (status === 'incorrect') return { state: 'check', label: incorrectText(session), detail: null }
   const hint = currentHint(session)
   if (hint) return { state: 'turn', label: hintText(session, hint), detail: null }
   const reply = play.game.kifu.at(-1)

@@ -26,6 +26,11 @@
   box-shadow: inset 0 0 0 3px var(--ai);
 }
 
+/* 詰まない王手に、相手が受けた駒のマス */
+.board-cell[data-refuted] {
+  box-shadow: inset 0 0 0 3px var(--shu);
+}
+
 .board-cell:focus-visible {
   outline-offset: -2px;
 }

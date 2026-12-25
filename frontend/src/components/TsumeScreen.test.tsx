@@ -30,6 +30,9 @@ const status = () => screen.getByRole('status')
 /** 相手の駒が動き終わるのを待つ */
 const waitReply = () => screen.findByText(/^相手は/, undefined, { timeout: 3000 })
 
+/** 詰まない王手に、相手が受け終わるのを待つ */
+const waitRefuted = () => screen.findByText(/詰みません。$/, undefined, { timeout: 3000 })
+
 /** 開始のダイアログの「始める」を押す */
 const begin = (user: User) =>
   user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '始める' }))
@@ -91,7 +94,7 @@ describe('TsumeScreen', () => {
     const { user } = setup()
     await begin(user)
     await dropGold(user, '９九')
-    expect(status()).toHaveTextContent('まだ相手の玉は詰んでいません。')
+    expect(status()).toHaveTextContent('王手になっていません。王手を続けて詰ませましょう。')
     expect(button('次の問題')).toHaveAttribute('data-kind', 'secondary')
     expect(screen.getByText('1手詰 0 / 35問 正解')).toBeInTheDocument()
 
@@ -159,13 +162,61 @@ describe('TsumeScreen', () => {
     expect(button('２三 先手の歩')).toBeInTheDocument()
   })
 
-  it('3 手詰の初手を間違えると、3 手で詰まないと知らせる', async () => {
+  it('3 手詰の初手を間違えると、相手が受けて詰まないと知らせる', async () => {
     const { user } = setup()
     await openProblem(user, '3手詰 第1問')
     await user.click(button('銀 1枚'))
     await user.click(button('１二'))
-    expect(status()).toHaveTextContent('その手では、3手で詰みません。')
+    await waitRefuted()
+    expect(status()).toHaveTextContent('△同玉と取られて、詰みません。')
     expect(button('もう一度')).toBeInTheDocument()
+  })
+
+  describe('詰まない王手への、相手の受け', () => {
+    it('相手が指すまでは「もう一度」を出さず、受けた駒のマスを示す', async () => {
+      const { user } = setup()
+      await begin(user)
+      await dropGold(user, '３二')
+      expect(status()).toHaveTextContent('相手が指しています')
+      expect(queryButton('もう一度')).toBeNull()
+
+      await waitRefuted()
+      expect(status()).toHaveTextContent('△同玉と取られて、詰みません。')
+      expect(button('３二 後手の玉')).toHaveAttribute('data-refuted', 'true')
+
+      await user.click(button('もう一度'))
+      expect(button('３二')).not.toHaveAttribute('data-refuted')
+      expect(button('２一 後手の玉')).toBeInTheDocument()
+    })
+
+    it('玉が逃げる受け', async () => {
+      const { user } = setup()
+      await openProblem(user, '1手詰 第3問')
+      await user.click(button('銀 1枚'))
+      await user.click(button('２二'))
+      await waitRefuted()
+      expect(status()).toHaveTextContent('△４一玉と逃げられて、詰みません。')
+    })
+
+    it('持ち駒を打って合駒する受け', async () => {
+      const { user } = setup()
+      await openProblem(user, '1手詰 第30問')
+      await user.click(button('５二 先手の飛'))
+      await user.click(button('５一'))
+      await user.click(button('成る'))
+      await waitRefuted()
+      expect(status()).toHaveTextContent('△４一歩打と合駒されて、詰みません。')
+      expect(button('４一 後手の歩')).toHaveAttribute('data-refuted', 'true')
+    })
+
+    it('相手が受ける前に別の問題を開いても、その問題は動かない', async () => {
+      const { user } = setup()
+      await begin(user)
+      await dropGold(user, '３二')
+      await openProblem(user, '1手詰 第2問')
+      await new Promise((resolve) => setTimeout(resolve, REPLY_MS + 200))
+      expect(status()).toHaveTextContent('駒を選んで、行き先を押してください')
+    })
   })
 
   it('前の問題と次の問題へ移り、最初と最後では押せない', async () => {

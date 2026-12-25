@@ -9,6 +9,7 @@
 | `select` | 候補に点数を付け、似た問題を除き、厳密な検査を通ったものを手数・難易度ごとに選ぶ |
 | `check` | 問題を厳密に検査し、書いてある手順とも同じかを確かめる |
 | `export` | 問題の行を `composedProblems.ts` の形にする |
+| `refute` | 正解でない王手のそれぞれに、詰まなくなる受けを 1 つ選び、`refutations.ts` の中身の行を書き出す（#193） |
 | `theme-gen` | 手筋を決めて、その手筋が入る 2 手前の図を逆算する（#178 の試作） |
 | `theme-select` | 手筋の入った候補から、詰み上がりで玉の周りが空いているものを優先して選ぶ |
 | `measure` | 手数ごとに、手筋の数と指標の平均を出す |
@@ -38,6 +39,15 @@ nice -n 15 target/release/select work/existing.txt < work/cand.txt > work/new.tx
 # 4. 検査し、いまの問題と合わせて書き出す
 target/release/check < work/new.txt
 cat work/rows.txt work/new.txt | target/release/export $TS > work/composed.ts && cp work/composed.ts $TS
+```
+
+5 番目に、間違った王手への受けを書き出す（問題を足す・外す・並べ替えるたびに行う。忘れると `refutation.test.ts` が失敗する）。全問で約 40 秒。
+
+```bash
+sed -nE "s/^    '([^']+)',?$/\1/p" $TS > work/rows.txt
+OUT=../../frontend/src/domain/tsume/refutations.ts
+{ sed '/^export/q' $OUT; { cat data/hand-picked.txt work/rows.txt | target/release/refute | sed 's/$/,/'; }; echo '}'; } > work/refutations.ts && cp work/refutations.ts $OUT
+docker exec shogi-frontend npx prettier --write src/domain/tsume/refutations.ts
 ```
 
 - 選ぶ数は `src/bin/select.rs` の `quota`（手数ごとの、難易度別の数）で決める。**いまの値は 210 問を作ったときのもの**なので、足したい数に変えてから使う。
@@ -99,6 +109,6 @@ mv ../../frontend/zz-sfen.tsv work/positions.tsv && rm ../../frontend/src/zz-sfe
 nice -n 10 node compare/komoring.mjs work/positions.tsv <展開した実行ファイル> work/result.tsv
 ```
 
-正解以外の王手は、逃れる応手（`escape` の列）を見つけ、その後の局面も詰まないことまで確かめる。全問で約 2 分かかる。
+正解以外の王手は、アプリが見せる受け（`refutations.ts`）を指した後の局面も詰まないことまで確かめる。全問で約 2 分かかる。
 
 結果の `defense` は、玉方に同じ長さの別の応手があり、そこから先の手順だけが違うもの（誤りではない）。

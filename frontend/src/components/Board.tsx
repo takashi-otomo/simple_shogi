@@ -11,6 +11,8 @@ export interface BoardProps {
   checkSquare: Square | null
   /** ヒントで示すマス */
   hinted?: readonly Square[]
+  /** 詰まない王手に、相手が受けた駒のマス */
+  refuted?: Square
   /** 滑らせて動かす駒の、元のマスと行き先。盤の局面は、動き終わってから呼び出し側が進める */
   slide?: { from: Square; to: Square } | null
   /** マスごとに、先手と後手の利きの数を表示する */
@@ -27,6 +29,7 @@ export function Board({
   targets,
   checkSquare,
   hinted = [],
+  refuted,
   slide = null,
   showAttacks = false,
   onSquareClick
@@ -62,6 +65,7 @@ export function Board({
                   piece={piece}
                   highlight={highlightOf({ row, col })}
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
+                  refuted={refuted && sameSquare(refuted, { row, col })}
                   slide={slideOf({ row, col })}
                   attacks={attacks?.[row][col]}
                   onClick={onSquareClick}

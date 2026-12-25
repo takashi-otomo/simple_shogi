@@ -34,8 +34,14 @@ test('第 1 問を間違えてやり直し、正解して次の問題へ進む',
   const gold = page.getByRole('button', { name: '金 1枚' })
 
   await gold.click()
+  await press(page, '３二')
+  await expect(status).toHaveText('△同玉と取られて、詰みません。')
+  await expect(cell(page, '３二')).toHaveAttribute('data-refuted', 'true')
+
+  await page.getByRole('button', { name: 'もう一度' }).click()
+  await gold.click()
   await press(page, '３三')
-  await expect(status).toHaveText('まだ相手の玉は詰んでいません。')
+  await expect(status).toHaveText('王手になっていません。王手を続けて詰ませましょう。')
 
   await page.getByRole('button', { name: 'もう一度' }).click()
   await gold.click()

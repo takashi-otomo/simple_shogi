@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseSquare } from '../domain/shogi/square'
+import { ONE_MOVE_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeProblem } from '../domain/tsume/types'
 import {
   countHints,
@@ -7,6 +8,7 @@ import {
   currentHint,
   totalHints,
   pendingReply,
+  shownRefutation,
   tsumeSessionReducer,
   type TsumeSession,
   type TsumeSessionAction
@@ -155,6 +157,38 @@ describe('tsumeSession（3 手詰）', () => {
   it('もう一度で、相手が応じる前の初めの局面に戻る', () => {
     expect(reduce(replied(), { type: 'RETRY' })).toEqual(started(THREE))
     expect(reduce(promotePawn(), { type: 'RETRY' })).toEqual(started(THREE))
+  })
+})
+
+describe('tsumeSession（詰まない王手への受け）', () => {
+  const [first] = ONE_MOVE_PROBLEMS
+
+  it('受けを待つあいだも不正解のままで、応じると受けた手が分かる', () => {
+    const wrong = dropGold(started(first), '32')
+    expect(wrong.status).toBe('incorrect')
+    expect(shownRefutation(wrong)).toBeNull()
+    expect(pendingReply(wrong)).not.toBeNull()
+
+    const refuted = reduce(wrong, { type: 'REPLY' })
+    expect(refuted.status).toBe('incorrect')
+    expect(shownRefutation(refuted)).toEqual({
+      kind: 'capture',
+      to: parseSquare('32'),
+      notation: '△同玉'
+    })
+    expect(pendingReply(refuted)).toBeNull()
+    expect(square(refuted, '23')).toBe(refuted)
+    expect(reduce(refuted, { type: 'RETRY' })).toEqual(started(first))
+  })
+
+  it('王手でない手と、詰んだときは、受けない', () => {
+    const quiet = dropGold(started(first), '99')
+    expect(quiet.status).toBe('incorrect')
+    expect(reduce(quiet, { type: 'REPLY' })).toBe(quiet)
+    const solved = dropGold(started(first), '22')
+    expect(solved.status).toBe('correct')
+    expect(pendingReply(solved)).toBeNull()
+    expect(shownRefutation(solved)).toBeNull()
   })
 })
 

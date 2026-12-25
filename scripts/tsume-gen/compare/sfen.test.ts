@@ -9,7 +9,9 @@ import { isInCheck } from './domain/shogi/rules'
 import { squareCode } from './domain/shogi/square'
 import type { Hand, HandPieceType, Move, Piece, Position, Square } from './domain/shogi/types'
 import { TSUME_PROBLEMS } from './domain/tsume/problems'
+import { refutationOf } from './domain/tsume/refutation'
 import { tsumeGame } from './domain/tsume/tsume'
+import type { TsumeProblem } from './domain/tsume/types'
 import { allMoves } from './test/tsume'
 
 const LETTERS = {
@@ -51,13 +53,13 @@ function sfen({ board, hands, turn }: Position): string {
   return `${rows.join('/')} ${turn === 'sente' ? 'b' : 'w'} ${held || '-'} 1`
 }
 
-/** 玉方の応手と、その後の局面。「応手=局面」を | でつなぐ */
-function replies(game: Game): string {
-  return allMoves(game)
-    .map(
-      ({ game: { position, kifu } }) => `${usiMove(kifu[kifu.length - 1].move)}=${sfen(position)}`
-    )
-    .join('|')
+/** アプリが見せる受けと、その後の局面を「応手=局面」にする */
+function shownReply(problem: TsumeProblem, game: Game): string {
+  const code = refutationOf(problem, game)
+  const reply = allMoves(game).find((next) => next.code === code)
+  if (!reply) throw new Error(`受けがありません: ${problem.id}`)
+  const { position, kifu } = reply.game
+  return `${usiMove(kifu[kifu.length - 1].move)}=${sfen(position)}`
 }
 
 /** start: 問題の図。right: 正解の初手の後（詰むはず）。other: 正解以外の王手の後（詰まないはず） */
@@ -82,7 +84,7 @@ it('局面を書き出す', () => {
             continue
           const move = usiMove(kifu[kifu.length - 1].move)
           if (right) add('right', ply, move, position)
-          else add('other', ply, move, position, replies(next.game))
+          else add('other', ply, move, position, shownReply(problem, next.game))
         }
       }
       game = moves.find((next) => next.code === code)!.game
