@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 舟囲い急戦の流れ](../../../frontend/public/guide/images/funagakoi-kyusen-01.png)](../../../frontend/public/guide/videos/tactic-funagakoi-kyusen.mp4)
+▶ [動画で見る: 舟囲い急戦の流れ（MP4）](../../../frontend/public/guide/videos/tactic-funagakoi-kyusen.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 飛車先の歩を伸ばす ／ 0:21 銀を４八へ ／ 0:31 後手は四間飛車 ／ 0:42 ５六に歩を突く ／ 0:51 王を７八へ ／ 1:07 舟囲いの完成 ／ 1:19 銀を６八へ ／ 1:31 銀を５七へ（５七銀左）
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。
