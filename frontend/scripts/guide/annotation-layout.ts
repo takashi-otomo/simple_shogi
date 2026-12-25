@@ -12,7 +12,11 @@
  *   文字の位置を渡すと、そのうち文字との重なりがいちばん小さい場所（同じならこの順で先の場所）を選ぶ。
  */
 
-import { GUIDE_BADGE_POSITIONS, type GuideAnnotationAdjust, type GuideBadgePosition } from '../../src/guide/types'
+import {
+  GUIDE_BADGE_POSITIONS,
+  type GuideAnnotationAdjust,
+  type GuideBadgePosition
+} from '../../src/guide/types'
 
 export interface AnnotationItem {
   x: number

@@ -6,6 +6,7 @@ import { ACCENT_FIRST_HEADS } from '../../src/guide/pronunciation'
 import { CAMERA_DESIGN, type TimelineCamera } from './camera'
 import { CAPTION_DESIGN } from './caption'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
+import type { VideoKind } from './encode'
 import { TELOP_DESIGN } from './telop'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
@@ -152,20 +153,24 @@ export function videoInputFingerprint(appHash: string, definition: string): stri
     .digest('hex')
 }
 
-/** 録画せずに前回の動画を残せるか。指紋が同じで動画もあるときだけ（all なら必ず録画する） */
+/**
+ * 録画せずに前回の動画を残せるか。動画があり、入力の指紋が同じときだけ（all なら必ず録画する）。
+ * 戦法の動画は、画面が変わっても、定義（指し手・本文・読み上げの設定）が同じなら残す。
+ * 20 本を画面の変更のたびに録り直すと、CI が 30 分ほど延び、見た目が変わるたびに約 80MB 増えるため（#150）
+ */
 export function canSkipRecording(input: {
+  kind: VideoKind
   previous: Manifest | null
+  nextDefinition: string
   nextInput: string
   videoExists: boolean
   all: boolean
 }): boolean {
-  const { previous, nextInput, videoExists, all } = input
-  return (
-    !all &&
-    videoExists &&
-    previous?.inputFingerprint !== undefined &&
-    previous.inputFingerprint === nextInput
-  )
+  const { kind, previous, nextDefinition, nextInput, videoExists, all } = input
+  if (all || !videoExists || previous === null) return false
+  return kind === 'tactic'
+    ? previous.definitionHash === nextDefinition
+    : previous.inputFingerprint === nextInput
 }
 
 export function decideUpdate(input: {

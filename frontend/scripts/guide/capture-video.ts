@@ -1,8 +1,9 @@
 /**
  * 遊び方ガイドの操作動画を録画して MP4 にする。
  *
- * 使い方: npm run guide:video [-- --only <id> | --all] [-- --concurrency <本数>]
+ * 使い方: npm run guide:video [-- --only <id> | --all] [-- --kind operation|tactic] [-- --concurrency <本数>]
  *   既定では、入力の指紋（画面の指紋 ＋ 動画の定義）が前回と同じで動画もあれば録画しない。--all で全部録画する
+ *   戦法の動画（tactic）は、画面が変わっても定義が同じなら録画しない（#150）。まとめて録り直すのは --all --kind tactic
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
  * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
  * できないときは何も書き換えず、録画からやり直す案内を出して終了コード 1 にする。
@@ -666,12 +667,19 @@ async function writeTimelineJson(
 }
 
 async function main(): Promise<void> {
-  let values: { only?: string; all?: boolean; 'audio-only'?: boolean; concurrency?: string }
+  let values: {
+    only?: string
+    all?: boolean
+    kind?: string
+    'audio-only'?: boolean
+    concurrency?: string
+  }
   try {
     values = parseArgs({
       options: {
         only: { type: 'string' },
         all: { type: 'boolean' },
+        kind: { type: 'string' },
         'audio-only': { type: 'boolean' },
         concurrency: { type: 'string' }
       }
@@ -679,13 +687,20 @@ async function main(): Promise<void> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     throw new Error(
-      `${message}\n使い方: npm run guide:video [-- --only <id>] / npm run guide:audio [-- --only <id>]（--audio-only は録画せず読み上げと合成だけやり直す）`,
+      `${message}\n使い方: npm run guide:video [-- --only <id> | --all] [-- --kind operation|tactic] / npm run guide:audio [-- --only <id>]（--audio-only は録画せず読み上げと合成だけやり直す）`,
       { cause: error }
     )
   }
 
   const all = allGuideVideos()
-  const videos = all.filter((video) => values.only === undefined || video.id === values.only)
+  if (values.kind !== undefined && values.kind !== 'operation' && values.kind !== 'tactic') {
+    throw new Error(`--kind は operation か tactic で指定してください: ${values.kind}`)
+  }
+  const videos = all.filter(
+    (video) =>
+      (values.only === undefined || video.id === values.only) &&
+      (values.kind === undefined || videoKindOf(video.id) === values.kind)
+  )
   if (videos.length === 0) {
     throw new Error(
       values.only === undefined
@@ -735,9 +750,12 @@ async function main(): Promise<void> {
   const toRecord: GuideVideo[] = []
   for (const video of videos) {
     const previous = await readManifest(join(KEYFRAME_DIR, video.id, 'manifest.json'))
+    const nextDefinition = definitionHash(video, environment)
     const skip = canSkipRecording({
+      kind: videoKindOf(video.id),
       previous,
-      nextInput: videoInputFingerprint(appHash, definitionHash(video, environment)),
+      nextDefinition,
+      nextInput: videoInputFingerprint(appHash, nextDefinition),
       videoExists: await exists(join(VIDEO_DIR, `${video.id}.mp4`)),
       all: values.all === true || values.only !== undefined
     })

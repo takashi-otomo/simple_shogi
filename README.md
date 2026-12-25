@@ -177,7 +177,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 - Claude Code では Skill `generate-manual` が、画面の変更に合わせて内容定義の更新から撮影までを行います。
 - 撮影のたびに注釈（赤枠と丸数字）の品質を検査し、文字にかかるなどの問題がある画像を「要確認」として一覧にします（`frontend/scripts/guide/annotation-report.json`）。自動の配置で直しきれない注釈だけ、内容定義に `adjust`（丸数字の位置・赤枠の余白）を書いて手で直せます。値は `npm run guide:capture -- --only <id> --candidates` の候補の画像で選びます（詳しくは `frontend/scripts/guide/README.md`）。PR では `Update Guide` のジョブの概要に、要確認の画像（警告のある画像と、内容定義が変わった画像）と撮り直した画像の一覧が出ます。
 - 操作動画（3 本。字幕とチャプター付き。字幕は盤の上に重ねて、要点は「▶ ガイド」の札付きのテロップとして画面の左上に、どちらも動画に焼き込みます（GitHub で MP4 を開いても見えます）。細かい操作の場面では、カメラが寄って（ズームイン）全体に戻ります（ズームアウト）。読み上げ付き（VOICEVOX:冥鳴ひまり）。録画には VOICEVOX のエンジンが要るので、`guide` サービスと一緒に起動します）も同じ定義から録画します（`npm run guide:video`。FFmpeg が要るので `guide` サービスで実行）。動画はアプリの「遊び方」で再生でき、[docs/manual/README.md](docs/manual/README.md) ではサムネイル画像から MP4 へリンクします。
-- 戦法ガイド（20 戦法・236 場面。手順は戦法ごとに複数の出典で確かめ、構成案に出典の表があります）: 「遊び方」の「戦法」の章と `docs/manual/tactics/<id>.md`。アプリの目次は「戦法 → 各戦法 → 場面」の 3 層のツリーで、選んだ戦法だけが開きます。戦法を選ぶとその戦法の冒頭へ移り、場面の上に貼り付く「戦法一覧へ戻る」で一覧に戻れます。説明動画のある戦法（いまは棒銀）は、冒頭に場面ごとのチャプター付きの動画があり、その下に静止画の説明が続きます。動画は戦法の定義から自動で作ります（`frontend/src/guide/tactics/video.ts`）。場面は `frontend/src/guide/tactics/content.ts` に「戦法の指し手（`tactics/sequences.ts`）の何手目の局面か」と注釈（`[cell('７六', '先手の歩'), '７六の先手の歩', 'ポイント']` の形。3 番目は「その番号が何のために大事か」）で書きます。各場面は「説明 → ①②とポイント → 画像」の順に並びます。戦法の構成案は [docs/guide-tactics/](docs/guide-tactics/README.md)、100 枚以上での検証の進め方は [docs/guide-automation/verification/](docs/guide-automation/verification/README.md) にあります。
+- 戦法ガイド（20 戦法・236 場面。手順は戦法ごとに複数の出典で確かめ、構成案に出典の表があります）: 「遊び方」の「戦法」の章と `docs/manual/tactics/<id>.md`。アプリの目次は「戦法 → 各戦法 → 場面」の 3 層のツリーで、選んだ戦法だけが開きます。戦法を選ぶとその戦法の冒頭へ移り、場面の上に貼り付く「戦法一覧へ戻る」で一覧に戻れます。説明動画のある戦法（いまは棒銀・雁木・舟囲い急戦）は、冒頭に場面ごとのチャプター付きの動画があり、その下に静止画の説明が続きます。動画は戦法の定義から自動で作ります（`frontend/src/guide/tactics/video.ts`）。PR の CI は、指し手や本文を変えた戦法だけを録り直し、画面の見た目の変更では録り直しません。場面は `frontend/src/guide/tactics/content.ts` に「戦法の指し手（`tactics/sequences.ts`）の何手目の局面か」と注釈（`[cell('７六', '先手の歩'), '７六の先手の歩', 'ポイント']` の形。3 番目は「その番号が何のために大事か」）で書きます。各場面は「説明 → ①②とポイント → 画像」の順に並びます。戦法の構成案は [docs/guide-tactics/](docs/guide-tactics/README.md)、100 枚以上での検証の進め方は [docs/guide-automation/verification/](docs/guide-automation/verification/README.md) にあります。
 - 撮影のたびに、注釈の検査を層（配置・対象・見た目・変化）に分けて重ね、段階（エラー・警告・推奨）と優先度を付けます。PR のジョブの概要には、優先度の高い順にサムネイル付きで並び、警告のない画像から抜き出した確認用の画像も出ます。
 - 仕組み・導入手順・ハマりどころ・向き不向きは [docs/guide-automation/](docs/guide-automation/README.md) にまとめています。
 
@@ -257,7 +257,7 @@ git push -u origin feature/新機能名
 | 0 整理 | 詰みの判定（持ち駒の合駒）をテストで確かめる |
 | 1 棋譜 | 棋譜の正式な表記（右・左・上・引・寄・直）、KIF の書き出し、対局の再生 |
 | 2 対局の体験 | 音、持ち時間・秒読み・対局者名 |
-| 3 学ぶ機能 | 詰将棋モード、利きの表示、戦法の説明動画の残り 19 本 |
+| 3 学ぶ機能 | 詰将棋モード、利きの表示、戦法の説明動画の残り 17 本 |
 | 4 大きい機能 | 盤と駒のテーマ、AI との対局、オンライン対戦 |
 
 ## 📊 完了の定義（DoD）
