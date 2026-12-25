@@ -39,6 +39,12 @@ test('編集の依頼では execute と save を承認なしにする', () => {
   assert.ok(args.includes('mcp_servers.pencil.tools.save.approval_mode="approve"'))
 })
 
+test('Pencil の接続先を、その実行に限ってデスクトップ版の Pen.app にする', () => {
+  const args = buildCodexArgs({ id: 'CX-9', mode: 'read', model: 'm', root: '/r' })
+  assert.ok(args.some((a) => /^mcp_servers\.pencil\.command="\/Applications\/Pen\.app\//.test(a)))
+  assert.ok(args.includes('mcp_servers.pencil.args=["--app","desktop","--agent","codexCLI"]'))
+})
+
 test('全権限やサンドボックスを外すオプションは決して付けない', () => {
   for (const mode of ['read', 'edit']) {
     const args = buildCodexArgs({ id: 'CX-9', mode, model: 'm', root: '/r' })

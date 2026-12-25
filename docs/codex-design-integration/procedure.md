@@ -7,7 +7,7 @@
 | 項目 | 確かめ方 | 期待 |
 | --- | --- | --- |
 | Codex CLI | `codex --version` | `0.179.0` 以上。古い CLI ではアカウントのモデルが使えない（記録: [records/2026-12-19-a-launch.md](records/2026-12-19-a-launch.md)） |
-| Pencil の接続先 | `codex mcp list` の `pencil` の行 | Pen.app の実行ファイルと `--app desktop`。Claude と同じアプリ |
+| Pencil の接続先 | 道具の `--dry-run` の出力 | Pen.app の実行ファイルと `--app desktop`。Codex の設定が VS Code 版に書き換わっていても、道具がその実行だけ指定する（2026-12-25、CX-030 で判明） |
 | モデル | `~/.codex/models_cache.json` の一覧と、実際に起動できるか | 廉価な `gpt-6.2-sol` で起動できる（2026-12-19 時点）。一覧にあっても起動できないモデルがある |
 
 ## 1. 準備（Claude）
@@ -61,7 +61,7 @@ Codex の結果報告は自己申告として読み、次を Claude が自分で
 | --- | --- |
 | `model is not supported when using Codex with a ChatGPT account` | CLI が古いか、使えないモデル。`codex --version` を確かめる。モデルを推測で替えず、一覧と実際の起動で確かめる |
 | `MCP tool call cancelled: interactive approval is unavailable in exec mode` | 承認なしにしていないツールを呼んだ。依頼の範囲で必要なツールか確かめてから、道具のモードを見直す |
-| Codex が「No document is open」 | Pencil の接続先が違う（`codex mcp list`）か、対象を開いていない（`get_app_state`） |
+| Codex が「No document is open」 | Pencil の接続先が違う（道具の `--dry-run`）か、対象を開いていない（`get_app_state`） |
 | 本番の shogi.pen が変わった（終了コード 3） | すぐに Pen.app の中の状態を読み、意図しない変更なら利用者に報告する。Codex に再実行させない |
 | 結果報告がない・途中で止まった | ログの最後に成功した呼び出しを確かめ、反映済みの変更を読み取りで確かめてから再実行を判断する。同じ変更を再送しない |
 
