@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 鬼殺しの流れ](../../../frontend/public/guide/images/onigoroshi-01.png)](../../../frontend/public/guide/videos/tactic-onigoroshi.mp4)
+▶ [動画で見る: 鬼殺しの流れ（MP4）](../../../frontend/public/guide/videos/tactic-onigoroshi.mp4)
+
+チャプター: 0:00 ７六に歩を突く ／ 0:09 後手は角の道を開く ／ 0:20 桂を７七に跳ねる ／ 0:29 桂を６五に跳ねる ／ 0:41 正しい受けは金 ／ 0:53 桂が追われる ／ 1:09 角を５五に打つ
+
 ### ７六に歩を突く
 
 ７六に歩を突きます。７七のマスが空き、桂が跳ねる場所になります。

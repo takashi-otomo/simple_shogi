@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 早繰り銀の流れ](../../../frontend/public/guide/images/hayakurigin-01.png)](../../../frontend/public/guide/videos/tactic-hayakurigin.mp4)
+▶ [動画で見る: 早繰り銀の流れ（MP4）](../../../frontend/public/guide/videos/tactic-hayakurigin.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:10 金を７八に寄せる ／ 0:22 ３六に歩を突く ／ 0:34 銀を３八に上げる ／ 0:46 銀を３七に進める ／ 0:58 銀が４六に出る ／ 1:11 棒銀との違い ／ 1:24 歩を３五に進める ／ 1:34 歩を取られる ／ 1:44 銀で歩を取り返す ／ 1:54 銀が相手の陣に近づく
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の通り道を開きます。居飛車のよくある出だしです。

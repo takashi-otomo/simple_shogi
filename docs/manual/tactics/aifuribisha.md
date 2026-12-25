@@ -4,6 +4,11 @@
 
 [遊び方に戻る](../README.md)
 
+[![▶ 動画で見る: 相振り飛車の流れ](../../../frontend/public/guide/images/aifuribisha-01.png)](../../../frontend/public/guide/videos/tactic-aifuribisha.mp4)
+▶ [動画で見る: 相振り飛車の流れ（MP4）](../../../frontend/public/guide/videos/tactic-aifuribisha.mp4)
+
+チャプター: 0:00 角の道を開く ／ 0:07 飛車を７八に振る ／ 0:17 後手も飛車を振る ／ 0:27 王を４八へ ／ 0:38 王を３八へ ／ 0:46 王を２八に入れる ／ 0:57 後手の玉は反対側 ／ 1:07 銀を３八に上げる ／ 1:14 金を５八に寄せる ／ 1:28 飛車の前の歩を進める ／ 1:38 相手の玉の側を攻める ／ 1:50 飛車で歩を取る
+
 ### 角の道を開く
 
 ７六に歩を突いて、角の道を開きます。
