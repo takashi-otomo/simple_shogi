@@ -36,3 +36,17 @@
   color: var(--ink-3);
   font-size: 12px;
 }
+
+/* CPU の相手のひとこと */
+.game-result-comment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.game-result-comment p {
+  min-width: 0;
+  margin: 0;
+}

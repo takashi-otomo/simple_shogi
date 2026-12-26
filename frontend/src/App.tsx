@@ -7,6 +7,8 @@ import { AchievementsButton } from './components/AchievementsButton'
 import { AppHeader, type AppMode } from './components/AppHeader'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
+import { CpuAvatar } from './components/CpuAvatar'
+import { CpuCutIn } from './components/CpuCutIn'
 import { GameResultDialog } from './components/GameResultDialog'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog } from './components/GameStartDialog'
@@ -23,7 +25,6 @@ import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
 import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
-import { cpuShortName } from './domain/cpu/opponent'
 import { opponent } from './domain/shogi/pieces'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
@@ -38,6 +39,7 @@ import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
+import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
@@ -53,6 +55,7 @@ export function App({ services, initialSession }: AppProps) {
   const {
     session,
     status,
+    intro,
     watch,
     dispatch,
     start,
@@ -175,21 +178,20 @@ export function App({ services, initialSession }: AppProps) {
     />
   )
 
-  const cpuName = (owner: Player) => {
+  const plate = (owner: Player) => {
     const cpu = cpuOf(session.cpu, owner)
-    return cpu && cpuShortName(cpu)
+    return (
+      <PlayerPlate
+        owner={owner}
+        active={status === 'playing' && position.turn === owner}
+        totalSeconds={clock[owner]}
+        thinkSeconds={clock.currentThink}
+        name={cpu ? cpuPlateName(cpu) : displayName(players, owner, handicap)}
+        avatar={cpu?.style && <CpuAvatar character={cpu.style} />}
+        limit={clock.limits?.[owner] ?? null}
+      />
+    )
   }
-
-  const plate = (owner: Player) => (
-    <PlayerPlate
-      owner={owner}
-      active={status === 'playing' && position.turn === owner}
-      totalSeconds={clock[owner]}
-      thinkSeconds={clock.currentThink}
-      name={cpuName(owner) ?? displayName(players, owner, handicap)}
-      limit={clock.limits?.[owner] ?? null}
-    />
-  )
 
   const band = (owner: Player) => (
     <div className={`player-band player-band--${owner}`}>
@@ -253,6 +255,7 @@ export function App({ services, initialSession }: AppProps) {
                 handicap={handicap}
                 onSquareClick={selectSquare}
               />
+              <CpuCutIn cpu={intro} enabled={animatesMoves} />
             </div>
             {band(viewer)}
           </div>

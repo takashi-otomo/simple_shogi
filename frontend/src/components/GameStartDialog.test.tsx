@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
+import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
 import { GameStartDialog } from './GameStartDialog'
 
 const SETTINGS: GameSettings = {
@@ -348,5 +349,32 @@ describe('GameStartDialog', () => {
         }
       })
     })
+  })
+})
+
+describe('GameStartDialog の CPU の相手', () => {
+  const settings: GameSettings = { ...SETTINGS, opponent: 'cpu' }
+  const profile = () => screen.queryByTestId('cpu-profile')
+
+  it('戦法を選ぶと、アバター・名前・ひとことを出す', async () => {
+    renderDialog(true, settings)
+    await userEvent.selectOptions(screen.getByLabelText('CPU の戦法'), '矢倉')
+    expect(profile()).toHaveTextContent(`ヤグラ先生${CPU_CHARACTERS.yagura.choice}`)
+    expect(profile()!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('「おまかせ」では、だれが来るかを伏せる', () => {
+    renderDialog(true, settings)
+    expect(profile()).toHaveTextContent('だれが来るかは、始まってからのお楽しみ')
+    expect(profile()!.querySelector('svg')).not.toBeInTheDocument()
+  })
+
+  it('クセなし・人・観戦では出さない', async () => {
+    renderDialog(true, { ...settings, handicap: 'six' })
+    expect(profile()).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: '人' }))
+    expect(profile()).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
+    expect(profile()).not.toBeInTheDocument()
   })
 })
