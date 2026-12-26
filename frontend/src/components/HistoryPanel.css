@@ -54,7 +54,7 @@
 }
 
 /* 右の列（幅 286）では、見出しと 2 つのボタンを 1 行に収めるため、左右の余白を詰める */
-.app__records .history-panel__tools .button {
+.app__records .history-panel__tools > .button {
   padding-inline: 4px;
 }
 

@@ -794,3 +794,22 @@ test.describe('ダイアログのフォーカス', () => {
     await expect(reset).toBeFocused()
   })
 })
+
+for (const width of [1279, 1280]) {
+  test(`終局後も、ヘッダーの文字が折れたり切れたりしない（幅 ${width}）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await openFresh(page)
+    await startGame(page)
+    await headerButton(page, '投了').click()
+    await page.getByRole('dialog').getByRole('button', { name: '投了する' }).click()
+    await page.getByRole('button', { name: '盤面を見る' }).click()
+    await expect(headerButton(page, '新しい対局を始める')).toBeVisible()
+    const parts = header(page).locator(
+      '.app-header__modes, .app-header__time, .app-header__actions'
+    )
+    const broken = await parts.evaluateAll((els) =>
+      els.map((el) => el.scrollWidth > el.clientWidth || el.clientHeight > 40)
+    )
+    expect(broken).toEqual([false, false, false])
+  })
+}

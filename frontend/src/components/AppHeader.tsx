@@ -113,7 +113,11 @@ export function AppHeader({
             </div>
           </>
         )}
-        <div className="app-header__group" role="group" aria-label="補助の操作">
+        <div
+          className="app-header__group app-header__group--sub"
+          role="group"
+          aria-label="補助の操作"
+        >
           <Button
             kind="quiet"
             aria-label="利き"
