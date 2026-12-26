@@ -21,7 +21,7 @@ import { opponent } from '../domain/shogi/pieces'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { isCpuTurn } from './cpuOpponent'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
-import type { HandPieceType, KifuEntry, Player, Square } from '../domain/shogi/types'
+import type { HandPieceType, KifuEntry, Player, Square, Move } from '../domain/shogi/types'
 
 export type Selection =
   { kind: 'square'; square: Square } | { kind: 'hand'; pieceType: HandPieceType } | null
@@ -61,6 +61,8 @@ export interface GameSession {
   notice: Notice | null
   /** 相手の CPU。人どうしの対局では null */
   cpu: CpuOpponent | null
+  /** 直前に CPU が指した手。駒を動かして見せるために使う。対局が次に変わると null に戻る */
+  cpuMove: Move | null
 }
 
 export type GameSessionAction =
@@ -88,7 +90,15 @@ export function createGameSession(
   game: Game = createGame(),
   cpu: CpuOpponent | null = null
 ): GameSession {
-  return { game, selection: null, legalTargets: [], pendingPromotion: null, notice: null, cpu }
+  return {
+    game,
+    selection: null,
+    legalTargets: [],
+    pendingPromotion: null,
+    notice: null,
+    cpu,
+    cpuMove: null
+  }
 }
 
 function clearSelection(session: GameSession): GameSession {
@@ -200,11 +210,12 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       if (action.game !== game || !isCpuTurn(session)) return session
       const result = playInSession(session, action.command)
       if (!result.ok) return session
-      if (action.fallback) return { ...result.session, notice: { kind: 'cpuFallback' } }
+      const moved = { ...result.session, cpuMove: result.session.game.kifu.at(-1)?.move ?? null }
+      if (action.fallback) return { ...moved, notice: { kind: 'cpuFallback' } }
       // 振り駒の結果は、CPU がすぐに初手を指しても読めるように残す
-      return session.notice?.kind === 'furigoma' && result.session.notice === null
-        ? { ...result.session, notice: session.notice }
-        : result.session
+      return session.notice?.kind === 'furigoma' && moved.notice === null
+        ? { ...moved, notice: session.notice }
+        : moved
     }
     case 'SELECT_SQUARE':
       return selectable ? selectSquare(session, action.square) : session

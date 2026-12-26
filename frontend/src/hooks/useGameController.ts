@@ -8,19 +8,25 @@ import { startGame } from '../application/startGame'
 import { createCpuOpponent, playerNamesOf } from '../application/cpuOpponent'
 import type { GameRecord } from '../domain/record/types'
 import type { GameSettings } from '../domain/settings/types'
+import { ARRIVAL_MS, prefersReducedMotion } from './useArrival'
 import { useCpuTurn } from './useCpuTurn'
 import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
-export function useGameController(services: AppServices, initialSession?: GameSession) {
+export function useGameController(
+  services: AppServices,
+  initialSession?: GameSession,
+  /** CPU の駒を動かして見せるか。見せるなら、駒音は着いたときに鳴らす */
+  animatesMoves = false
+) {
   const [session, dispatch] = useReducer(
     gameSessionReducer,
     initialSession,
     (initial) => initial ?? createGameSession()
   )
-  const { game, cpu } = session
+  const { game, cpu, cpuMove } = session
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
   const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
@@ -60,8 +66,11 @@ export function useGameController(services: AppServices, initialSession?: GameSe
   useEffect(() => {
     const kind = soundForChange(lastGameRef.current, game)
     lastGameRef.current = game
-    if (kind) playSound(kind)
-  }, [game, playSound])
+    if (!kind) return
+    if (cpuMove && animatesMoves && !prefersReducedMotion()) {
+      setTimeout(() => playSound(kind), ARRIVAL_MS)
+    } else playSound(kind)
+  }, [game, cpuMove, animatesMoves, playSound])
 
   const start = useCallback(
     (chosen?: GameSettings) => {

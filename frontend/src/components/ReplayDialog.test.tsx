@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { squareName } from '../domain/shogi/square'
@@ -181,6 +181,43 @@ describe('ReplayDialog', () => {
       expect(within(records).getByRole('heading', { name: '棋譜' })).toBeInTheDocument()
       expect(within(records).getByRole('list', { name: '棋譜' })).toBeInTheDocument()
       expect(within(records).getByRole('button', { name: '書き出し' })).toBeInTheDocument()
+    })
+  })
+
+  describe('駒の動き', () => {
+    const arriving = () => document.querySelector('[data-arriving]')
+
+    it('1 手進めたときだけ動かす。戻して同じ手へ進めても、もう一度動かす', async () => {
+      const { user } = setup()
+      expect(arriving()).toBeNull()
+      await user.click(btn('1手戻る'))
+      expect(arriving()).toBeNull()
+      await user.click(btn('1手進む'))
+      expect(arriving()).toHaveAttribute('data-arriving', 'move')
+      await waitFor(() => expect(arriving()).toBeNull())
+      await user.click(btn('1手戻る'))
+      await user.click(btn('1手進む'))
+      expect(arriving()).not.toBeNull()
+      await user.click(btn('最初へ'))
+      expect(arriving()).toBeNull()
+      await user.click(btn('最後へ'))
+      expect(arriving()).toBeNull()
+    })
+
+    it('「なし」なら動かさない', async () => {
+      render(
+        <ReplayDialog
+          {...panel}
+          open
+          record={makeRecord()}
+          onClose={vi.fn()}
+          animatesMoves={false}
+        />
+      )
+      const user = userEvent.setup()
+      await user.click(btn('最初へ'))
+      await user.click(btn('1手進む'))
+      expect(arriving()).toBeNull()
     })
   })
 

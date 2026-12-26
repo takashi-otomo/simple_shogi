@@ -1,5 +1,5 @@
 /** CPU との対局（#200・#202・#208）の E2E テスト。CPU は本物の Web Worker で考える */
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const cells = (page: Page) => page.getByRole('grid', { name: '将棋盤' }).getByRole('button')
 const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRole('listitem')
@@ -94,3 +94,85 @@ test('最小の画面（1280×720）でも、CPU の設定と「対局を始め�
     ratio: 1
   })
 })
+
+const REPLAY_RECORD = {
+  id: 'game_1',
+  startedAt: '2026-12-26T01:00:00.000Z',
+  endedAt: '2026-12-26T01:05:00.000Z',
+  winner: 'sente',
+  endReason: 'resign',
+  elapsedSeconds: 300,
+  senteSeconds: 150,
+  goteSeconds: 150
+}
+
+/** 動いている駒の、動き始めの中心。止めて測る */
+const startOfMove = (page: Page) =>
+  page.locator('[data-arriving]').evaluate((el) => {
+    for (const animation of el.getAnimations()) {
+      animation.pause()
+      animation.currentTime = 0
+    }
+    const { x, y, width, height } = el.getBoundingClientRect()
+    return { x: x + width / 2, y: y + height / 2 }
+  })
+
+/** 履歴に 1 局を置き、再生の画面の 1 手前まで戻す */
+async function openReplay(page: Page, moves: string[]) {
+  await page.addInitScript(
+    ([record]) => localStorage.setItem('shogi_game_history_v2', JSON.stringify([record])),
+    [{ ...REPLAY_RECORD, moves, totalMoves: moves.length }]
+  )
+  await page.goto('/')
+  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: /を再生$/ }).click()
+  await page.getByRole('button', { name: '1手戻る' }).click()
+}
+
+const centerOf = async (locator: Locator) => {
+  const box = (await locator.boundingBox())!
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+}
+
+test('再生で 1 手進めると、盤上の駒は元のマスから動く', async ({ page }) => {
+  await openReplay(page, ['7776'])
+  const replay = page.getByRole('dialog', { name: '対局の再生' })
+  const from = await centerOf(replay.getByRole('button', { name: '７七 先手の歩' }))
+  await replay.getByRole('button', { name: '1手進む' }).click()
+  const start = await startOfMove(page)
+  expect(start.x).toBeCloseTo(from.x, 0)
+  expect(start.y).toBeCloseTo(from.y, 0)
+})
+
+test('再生で打った駒は、駒台のその駒の枠から動く', async ({ page }) => {
+  await openReplay(page, ['7776', '3334', '8822+', '3122', 'bishop*55'])
+  const replay = page.getByRole('dialog', { name: '対局の再生' })
+  const from = await centerOf(
+    replay.getByRole('region', { name: '先手の持ち駒' }).getByRole('button', { name: '角 1枚' })
+  )
+  await replay.getByRole('button', { name: '1手進む' }).click()
+  const start = await startOfMove(page)
+  expect(Math.abs(start.x - from.x)).toBeLessThan(2)
+  expect(Math.abs(start.y - from.y)).toBeLessThan(2)
+})
+
+for (const animates of [true, false]) {
+  test(`CPU の手が動く設定: ${animates}`, async ({ page }) => {
+    // 動いた駒が一度でも出たかを、画面の側で覚えておく
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        const piece = document.querySelector('.app__board [data-arriving]')
+        // 同じ値でも書き込むとまた呼ばれるので、一度だけ書く
+        if (piece && !document.documentElement.dataset.moved)
+          document.documentElement.dataset.moved = piece.getAttribute('data-owner')!
+      }).observe(document, { subtree: true, childList: true, attributes: true })
+    })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'キャンセル' }).click()
+    if (!animates) await page.getByRole('button', { name: '駒の動き' }).click()
+    await startCpuGame(page, '後手')
+    await expect(kifu(page)).toHaveCount(1)
+    await expect(page.locator('[data-arriving]')).toHaveCount(0)
+    expect(await page.locator('html').getAttribute('data-moved')).toBe(animates ? 'sente' : null)
+  })
+}

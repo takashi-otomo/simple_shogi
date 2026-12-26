@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
 import type { GameAnalysis } from '../domain/cpu/analysis'
 import { formatRecordDate } from '../presentation/format'
@@ -7,7 +7,8 @@ import { replayMoveCodes } from '../domain/game/replay'
 import { handicapName, sideTitle, type Handicap } from '../domain/shogi/handicap'
 import { opponent, playerMark } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
-import type { Player } from '../domain/shogi/types'
+import type { Move, Player } from '../domain/shogi/types'
+import { useArrival } from '../hooks/useArrival'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -25,6 +26,8 @@ export interface ReplayDialogProps {
   onAnalyzed: (analysis: GameAnalysis) => void
   /** 手前（下側）に置く側 */
   viewer?: Player
+  /** 1 手進めたときに、駒を動かして見せるか */
+  animatesMoves?: boolean
   /** 棋譜の書き出しボタンなどを差し込む場所 */
   extraActions?: ReactNode
 }
@@ -76,24 +79,43 @@ function ReplayView({
   analyst,
   onAnalyzed,
   viewer = 'sente',
+  animatesMoves = true,
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
   const { handicap } = record
   const last = entries.length
-  const [step, setStep] = useState(last)
+  /** move: 1 手進めて着いた手。戻したときと、離れた手へ移ったときは null */
+  const [{ step, move }, setShown] = useState<{ step: number; move: Move | null }>({
+    step: last,
+    move: null
+  })
+  const { arrival, areaRef } = useArrival(move, animatesMoves)
   const currentRef = useRef<HTMLButtonElement>(null)
 
-  const go = (next: number) => setStep(Math.min(last, Math.max(0, next)))
+  const show = useCallback(
+    (choose: (step: number) => number) =>
+      setShown((current) => {
+        const next = Math.min(last, Math.max(0, choose(current.step)))
+        if (next === current.step) return current
+        // 同じ手をもう一度見せるときも動くように、新しいオブジェクトにする
+        return {
+          step: next,
+          move: next === current.step + 1 ? { ...entries[next - 1].move } : null
+        }
+      }),
+    [entries, last]
+  )
+  const go = (next: number) => show(() => next)
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       event.preventDefault()
-      setStep((s) => Math.min(last, Math.max(0, s + (event.key === 'ArrowLeft' ? -1 : 1))))
+      show((s) => s + (event.key === 'ArrowLeft' ? -1 : 1))
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [last])
+  }, [show])
 
   useEffect(() => {
     currentRef.current?.scrollIntoView?.({ block: 'nearest' })
@@ -138,7 +160,7 @@ function ReplayView({
         <span>{resultLabel(record)}</span>
       </p>
       <div className="replay-dialog__body">
-        <div className="replay-dialog__main">
+        <div className="replay-dialog__main" ref={areaRef}>
           {band(opponent(viewer))}
           <div className="replay-dialog__board">
             <Board
@@ -146,6 +168,7 @@ function ReplayView({
               selected={entry ? entry.move.to : null}
               targets={[]}
               checkSquare={null}
+              arrival={arrival}
               viewer={viewer}
               handicap={handicap}
               onSquareClick={noop}

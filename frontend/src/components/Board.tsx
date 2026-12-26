@@ -1,7 +1,7 @@
 import { countAttacks } from '../domain/shogi/movement'
 import type { Handicap } from '../domain/shogi/handicap'
 import { sameSquare } from '../domain/shogi/square'
-import type { Board as BoardData, Player, Square } from '../domain/shogi/types'
+import type { Board as BoardData, Move, Player, Square } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
 import './Board.css'
 
@@ -16,6 +16,8 @@ export interface BoardProps {
   refuted?: Square
   /** 滑らせて動かす駒の、元のマスと行き先。盤の局面は、動き終わってから呼び出し側が進める */
   slide?: { from: Square; to: Square } | null
+  /** 指し終わった手。駒を、来た所から動かして見せる。盤の局面は、もう進んでいる */
+  arrival?: Move | null
   /** マスごとに、先手と後手の利きの数を表示する */
   showAttacks?: boolean
   /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
@@ -38,6 +40,7 @@ export function Board({
   hinted = [],
   refuted,
   slide = null,
+  arrival = null,
   showAttacks = false,
   viewer = 'sente',
   handicap,
@@ -62,6 +65,19 @@ export function Board({
         }
       : undefined
 
+  /** このマスに着いた駒が、どこから来たか */
+  const arrivalOf = (square: Square): BoardCellProps['arrival'] => {
+    if (!arrival || !sameSquare(arrival.to, square)) return undefined
+    if (arrival.kind === 'drop') return { kind: 'drop' }
+    return {
+      kind: 'move',
+      cols: (arrival.from.col - square.col) * forward,
+      rows: (arrival.from.row - square.row) * forward
+    }
+  }
+  const capturedAt = (square: Square) =>
+    arrival?.kind === 'move' && sameSquare(arrival.to, square) ? arrival.captured : null
+
   const attacks = showAttacks ? countAttacks(board) : null
 
   return (
@@ -85,6 +101,8 @@ export function Board({
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   refuted={refuted && sameSquare(refuted, { row, col })}
                   slide={slideOf({ row, col })}
+                  arrival={arrivalOf({ row, col })}
+                  captured={capturedAt({ row, col })}
                   attacks={attacks?.[row][col]}
                   onClick={onSquareClick}
                 />

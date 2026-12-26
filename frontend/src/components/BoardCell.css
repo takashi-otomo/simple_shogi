@@ -35,6 +35,21 @@
   outline-offset: -2px;
 }
 
+.board-cell__captured {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 動きを減らす設定では、駒が一度に着くので残さない */
+@media (prefers-reduced-motion: reduce) {
+  .board-cell__captured {
+    display: none;
+  }
+}
+
 .board-cell__dot {
   width: 14px;
   height: 14px;

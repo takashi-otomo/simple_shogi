@@ -28,6 +28,7 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
+import { useArrival } from './hooks/useArrival'
 import { useGameController } from './hooks/useGameController'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { noticeMessage } from './presentation/notices'
@@ -41,8 +42,10 @@ export interface AppProps {
 }
 
 export function App({ services, initialSession }: AppProps) {
+  const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
   const { session, dispatch, start, settings, players, clock, history, sound, ...kif } =
-    useGameController(services, initialSession)
+    useGameController(services, initialSession, animatesMoves)
+  const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
   const { status, position, inCheck, kifu, handicap } = game
   // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局では先手
@@ -109,6 +112,11 @@ export function App({ services, initialSession }: AppProps) {
   const toggleAttacks = () => {
     services.attackDisplay.save(!showAttacks)
     setShowAttacks(!showAttacks)
+  }
+
+  const toggleAnimation = () => {
+    services.moveAnimation.save(!animatesMoves)
+    setAnimatesMoves(!animatesMoves)
   }
 
   const closeConfirmation = () => setConfirmation(null)
@@ -179,6 +187,8 @@ export function App({ services, initialSession }: AppProps) {
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
         showAttacks={showAttacks}
         onToggleAttacks={toggleAttacks}
+        animatesMoves={animatesMoves}
+        onToggleAnimation={toggleAnimation}
         onOpenGuide={() => setGuideOpen(true)}
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
@@ -188,11 +198,12 @@ export function App({ services, initialSession }: AppProps) {
           clock={services.clock}
           bestTimeRepository={services.tsumeBestTimes}
           showAttacks={showAttacks}
+          animatesMoves={animatesMoves}
         />
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（相手の帯・状態の行・盤・手前の側の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
-          <div className="app__game">
+          <div className="app__game" ref={areaRef}>
             {band(opponent(viewer))}
             <div className="app__status">
               <TurnIndicator {...turnIndicator(game, session.cpu)} />
@@ -203,6 +214,7 @@ export function App({ services, initialSession }: AppProps) {
                 selected={selection?.kind === 'square' ? selection.square : null}
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
+                arrival={arrival}
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}
@@ -284,6 +296,7 @@ export function App({ services, initialSession }: AppProps) {
           open
           record={replayRecord}
           viewer={replayRecord.cpu && opponent(replayRecord.cpu.side)}
+          animatesMoves={animatesMoves}
           onClose={() => setReplayRecord(null)}
           analyst={services.analyst}
           onAnalyzed={(analysis) => {

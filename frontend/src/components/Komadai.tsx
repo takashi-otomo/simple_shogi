@@ -32,7 +32,11 @@ export function Komadai({
   const status = empty ? 'なし' : selectedType && hand[selectedType] > 0 ? '選択中' : ''
 
   return (
-    <section className="komadai" aria-label={`${sideTitle(owner, handicap)}の持ち駒`}>
+    <section
+      className="komadai"
+      data-owner={owner}
+      aria-label={`${sideTitle(owner, handicap)}の持ち駒`}
+    >
       <p className="komadai__label">
         持ち駒
         <span className="komadai__status">{status}</span>
@@ -44,6 +48,7 @@ export function Komadai({
             key={type}
             type="button"
             className="komadai__piece"
+            data-piece-type={type}
             aria-label={`${handPieceChar(type)} ${count}枚`}
             aria-pressed={selectedType === type}
             data-hinted={hintedType === type ? 'true' : undefined}
