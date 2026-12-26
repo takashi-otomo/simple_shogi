@@ -32,7 +32,8 @@ describe('GameResultDialog', () => {
     ['sente', 'checkmate', '先手の勝ち', '後手の玉が詰みました。'],
     ['gote', 'checkmate', '後手の勝ち', '先手の王が詰みました。'],
     ['sente', 'resign', '先手の勝ち', '後手が投了しました。'],
-    ['gote', 'resign', '後手の勝ち', '先手が投了しました。']
+    ['gote', 'resign', '後手の勝ち', '先手が投了しました。'],
+    ['sente', 'noMoves', '先手の勝ち', '後手の指せる手がなくなりました。']
   ] as const)('%s・%s のタイトルと本文', (winner, endReason, title, body) => {
     renderDialog({ winner, endReason })
     const dialog = screen.getByRole('dialog', { name: title })

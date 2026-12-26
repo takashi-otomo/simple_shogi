@@ -74,7 +74,9 @@ export function toKif(input: KifInput): string {
       case 'resign':
         lines.push(line(next, '投了'))
         break
+      // 指せる手がない負けは KIF に決まった書き方がないので、同じく手番の側が負ける「詰み」で書く
       case 'checkmate':
+      case 'noMoves':
         lines.push(line(next, '詰み'))
         break
       case 'repetition':

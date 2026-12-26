@@ -14,6 +14,7 @@ function isResult(winner: unknown, endReason: unknown): boolean {
   return (
     (winner === 'sente' || winner === 'gote') &&
     (endReason === 'checkmate' ||
+      endReason === 'noMoves' ||
       endReason === 'resign' ||
       endReason === 'perpetualCheck' ||
       endReason === 'timeout')

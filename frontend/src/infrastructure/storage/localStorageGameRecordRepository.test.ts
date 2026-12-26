@@ -93,11 +93,16 @@ describe('引き分けと連続王手の千日手の記録', () => {
     expect(load(lost)).toEqual([lost])
   })
 
+  it('指せる手がない負け（勝者あり）を読み込む', () => {
+    const stuck = record('a', { winner: 'sente', endReason: 'noMoves' })
+    expect(load(stuck)).toEqual([stuck])
+  })
+
   it('千日手なのに勝者がある記録は捨てる', () => {
     expect(load(record('a', { winner: 'sente', endReason: 'repetition' }))).toEqual([])
   })
 
-  it.each(['checkmate', 'resign', 'perpetualCheck', 'timeout'] as const)(
+  it.each(['checkmate', 'noMoves', 'resign', 'perpetualCheck', 'timeout'] as const)(
     '勝者がないのに %s の記録は捨てる',
     (endReason) => {
       expect(load(record('a', { winner: null, endReason }))).toEqual([])

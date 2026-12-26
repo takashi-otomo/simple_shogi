@@ -5,7 +5,7 @@
 import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { opponent } from '../shogi/pieces'
 import { judgeRepetition, positionKey } from '../shogi/repetition'
-import { isCheckmate, isInCheck } from '../shogi/rules'
+import { hasAnyLegalMove, isCheckmate, isInCheck } from '../shogi/rules'
 import type { MoveCommand } from '../shogi/moveCommand'
 import type { EndReason } from './types'
 import type { KifuEntry, Player, Position } from '../shogi/types'
@@ -74,7 +74,7 @@ export function startGame(game: Game): Game {
   return game.status === 'idle' ? { ...game, status: 'playing' } : game
 }
 
-/** 指した後の局面から終局かどうかを判定する。詰みは千日手より優先する */
+/** 指した後の局面から終局かどうかを判定する。詰みと、指せる手がない負けは、千日手より優先する */
 function judgeEnd(
   position: Position,
   mover: Player,
@@ -82,6 +82,7 @@ function judgeEnd(
   kifu: readonly KifuEntry[]
 ): GameResult | null {
   if (isCheckmate(position)) return { winner: mover, endReason: 'checkmate' }
+  if (!hasAnyLegalMove(position)) return { winner: mover, endReason: 'noMoves' }
   const repetition = judgeRepetition(positionHistory, kifu)
   switch (repetition.kind) {
     case 'none':

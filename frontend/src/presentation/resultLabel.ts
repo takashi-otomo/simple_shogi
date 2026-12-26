@@ -6,6 +6,7 @@ import type { GameRecord } from '../domain/record/types'
 
 const REASON_LABELS: Record<EndReason, string> = {
   checkmate: '詰み',
+  noMoves: '指せる手なし',
   resign: '投了',
   repetition: '千日手',
   perpetualCheck: '連続王手の千日手',
