@@ -139,7 +139,7 @@ PR を出すと、GitHub Actions が次を行います。
 | 全体がどうつながって動くか | [システムの全体像](docs/system-overview.md) |
 | 反則・詰み・千日手をどう判定するか | [将棋のルールの判定](docs/shogi-rules.md) |
 | CPU がどう考えるか、段階はどれだけ違うか | [CPU の思考の仕組み](docs/cpu-player.md)、[対局テスト](docs/cpu-test-cases.md) |
-| CPU の人物 19 人の背景・暮らし・つながり（案） | [CPU の人物の設定](docs/cpu-characters.md) |
+| CPU の人物 19 人の背景・暮らし・つながり（案） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |
