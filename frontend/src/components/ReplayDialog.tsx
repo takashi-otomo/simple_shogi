@@ -8,7 +8,8 @@ import { handicapName, sideTitle, type Handicap } from '../domain/shogi/handicap
 import { opponent, playerMark } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
 import type { Move, Player } from '../domain/shogi/types'
-import { useArrival } from '../hooks/useArrival'
+import { ARRIVAL_MS, useArrival } from '../hooks/useArrival'
+import { useFlip } from '../hooks/useFlip'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -90,6 +91,7 @@ function ReplayView({
     move: null
   })
   const { arrival, areaRef } = useArrival(move, animatesMoves)
+  const flip = useFlip(move, animatesMoves, ARRIVAL_MS)
   const currentRef = useRef<HTMLButtonElement>(null)
 
   const show = useCallback(
@@ -170,6 +172,7 @@ function ReplayView({
               checkSquare={null}
               lastMove={entry?.move}
               arrival={arrival}
+              flip={flip}
               viewer={viewer}
               handicap={handicap}
               onSquareClick={noop}

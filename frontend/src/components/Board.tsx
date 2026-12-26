@@ -22,6 +22,8 @@ export interface BoardProps {
   slide?: { from: Square; to: Square } | null
   /** 指し終わった手。駒を、来た所から動かして見せる。盤の局面は、もう進んでいる */
   arrival?: Move | null
+  /** 成ったばかりの駒を、裏返して見せる */
+  flip?: (NonNullable<BoardCellProps['flip']> & { square: Square }) | null
   /** マスごとに、先手と後手の利きの数を表示する */
   showAttacks?: boolean
   /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
@@ -47,6 +49,7 @@ export function Board({
   refuted,
   slide = null,
   arrival = null,
+  flip = null,
   showAttacks = false,
   viewer = 'sente',
   handicap,
@@ -122,6 +125,7 @@ export function Board({
                   slide={slideOf({ row, col })}
                   arrival={arrivalOf({ row, col })}
                   captured={capturedAt({ row, col })}
+                  flip={flip && sameSquare(flip.square, { row, col }) ? flip : undefined}
                   attacks={attacks?.[row][col]}
                   onClick={onSquareClick}
                 />

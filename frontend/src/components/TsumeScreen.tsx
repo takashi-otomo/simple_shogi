@@ -9,6 +9,7 @@ import { filterProblems, groupByMoves } from '../domain/tsume/problemFilter'
 import { TSUME_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
+import { useFlip, useLatestMove } from '../hooks/useFlip'
 import { useTsumeSession } from '../hooks/useTsumeSession'
 import { formatClock, formatSolvedTime } from '../presentation/format'
 import {
@@ -74,7 +75,8 @@ export function TsumeScreen({
     hint?.stage === 2 ? hint.command.to : null
   ].filter((square) => square !== null)
   const { selection, pendingPromotion, legalTargets } = play
-  const { position, inCheck } = play.game
+  const { position, inCheck, kifu } = play.game
+  const flip = useFlip(useLatestMove(kifu), animatesMoves, 0)
   const level = tsumeLevelText(problem.level)
   const group = GROUPS.find(({ problems }) => problems.includes(problem))!.problems
   const title = tsumeTitle(problem, group.indexOf(problem))
@@ -146,6 +148,7 @@ export function TsumeScreen({
             hinted={hintSquares}
             refuted={refutation?.to}
             slide={animatesMoves && reply?.kind === 'move' ? reply : null}
+            flip={flip}
             showAttacks={showAttacks}
             onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
           />

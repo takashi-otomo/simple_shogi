@@ -444,6 +444,21 @@ test.describe('直前の手と詰みの見せ場', () => {
     await expect(cell(page, '７七')).toHaveAttribute('data-last', 'from')
   })
 
+  test('成った駒は一度だけ裏返り、待ったでは裏返さない', async ({ page }) => {
+    await openWithPausedClock(page)
+    await move(page, '７七', '７六')
+    await move(page, '３三', '３四')
+    await move(page, '８八', '２二', true)
+    const flipping = page.locator('[data-flipping]')
+    await expect(flipping).toHaveCount(1)
+    await page.clock.runFor(1000)
+    await expect(flipping).toHaveCount(0)
+    await move(page, '３一', '２二')
+    await headerButton(page, '待った').click()
+    await expect(cell(page, '２二')).toHaveAttribute('data-last', 'to')
+    await expect(flipping).toHaveCount(0)
+  })
+
   test('詰みは 1 秒おいて結果を出す', async ({ page }) => {
     await openWithPausedClock(page)
     await playUntilMate(page)

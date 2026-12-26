@@ -91,10 +91,60 @@
   }
 }
 
+/* 成った駒を裏返す。横幅を 0 まで縮めて戻し、縮みきったところで字を入れ替える。
+   駒が着くのを待つ間（--flip-delay）は成る前の字を出しておく。長さは FLIP_MS（useFlip.ts）と同じにする */
+.piece[data-flipping] {
+  --flip-ms: 300ms;
+  animation: piece-flip var(--flip-ms) ease-in-out var(--flip-delay);
+}
+
+.piece[data-flipping][data-arriving] {
+  animation:
+    piece-arrive var(--arrival-ms) ease-in-out,
+    piece-flip var(--flip-ms) ease-in-out var(--flip-delay);
+}
+
+.piece__face[data-before] {
+  position: relative;
+}
+
+.piece__face[data-before]::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 4px;
+  background: var(--tsuge);
+  color: var(--piece-ink);
+  content: attr(data-before);
+  visibility: hidden;
+  animation: piece-before var(--flip-ms) step-end var(--flip-delay) backwards;
+}
+
+@keyframes piece-flip {
+  50% {
+    scale: 0 1;
+  }
+}
+
+@keyframes piece-before {
+  from {
+    visibility: visible;
+  }
+
+  50% {
+    visibility: hidden;
+  }
+}
+
 /* 動きを減らす設定では滑らせず、間を置いて行き先に出す */
 @media (prefers-reduced-motion: reduce) {
   .piece[data-sliding],
-  .piece[data-arriving] {
+  .piece[data-arriving],
+  .piece[data-flipping],
+  .piece[data-flipping][data-arriving],
+  .piece__face[data-before]::after {
     animation: none;
   }
 }
