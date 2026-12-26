@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppServices } from './application/appServices'
+import { isCpuTurn } from './application/cpuOpponent'
 import { canUndo, type GameSession } from './application/gameSession'
 import { AppHeader, type AppMode } from './components/AppHeader'
 import { Board } from './components/Board'
@@ -18,6 +19,7 @@ import { PromotionDialog } from './components/PromotionDialog'
 import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/shogi/board'
+import { opponent } from './domain/shogi/pieces'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
@@ -27,7 +29,7 @@ import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { useGameController } from './hooks/useGameController'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
-import { forcedPromotionMessage } from './presentation/notices'
+import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
 
@@ -128,7 +130,9 @@ export function App({ services, initialSession }: AppProps) {
       selectedType={
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
       }
-      selectable={status === 'playing' && position.turn === owner && !pendingPromotion}
+      selectable={
+        status === 'playing' && position.turn === owner && !pendingPromotion && !isCpuTurn(session)
+      }
       onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
     />
   )
@@ -221,7 +225,7 @@ export function App({ services, initialSession }: AppProps) {
       )}
 
       <NoticeToast
-        notice={session.notice && forcedPromotionMessage(session.notice)}
+        notice={session.notice && noticeMessage(session.notice)}
         onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
       />
 
@@ -267,7 +271,11 @@ export function App({ services, initialSession }: AppProps) {
       )}
 
       <ConfirmDialog
-        {...confirmationText(confirmation, position.turn, history.records.length)}
+        {...confirmationText(
+          confirmation,
+          session.cpu ? opponent(session.cpu.side) : position.turn,
+          history.records.length
+        )}
         open={confirmation !== null}
         danger
         onConfirm={confirm}

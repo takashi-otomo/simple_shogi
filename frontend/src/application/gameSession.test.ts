@@ -71,7 +71,8 @@ describe('createGameSession', () => {
       selection: null,
       legalTargets: [],
       pendingPromotion: null,
-      notice: null
+      notice: null,
+      cpu: null
     })
   })
 })

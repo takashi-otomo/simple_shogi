@@ -16,6 +16,8 @@ import {
   type PlayResult
 } from '../domain/game/game'
 import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
+import { opponent } from '../domain/shogi/pieces'
+import { isCpuTurn, type CpuOpponent } from './cpuOpponent'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
 import type { HandPieceType, KifuEntry, Player, Square } from '../domain/shogi/types'
 
@@ -35,7 +37,12 @@ export interface ForcedPromotionNotice {
   notation: string
 }
 
-export type Notice = ForcedPromotionNotice
+/** CPU の思考が動かず、簡単な読みで代わりに指したことの通知 */
+export interface CpuFallbackNotice {
+  kind: 'cpuFallback'
+}
+
+export type Notice = ForcedPromotionNotice | CpuFallbackNotice
 
 export interface GameSession {
   game: Game
@@ -44,10 +51,17 @@ export interface GameSession {
   legalTargets: readonly Square[]
   pendingPromotion: PendingPromotion | null
   notice: Notice | null
+  /** 相手の CPU。人どうしの対局では null */
+  cpu: CpuOpponent | null
 }
 
 export type GameSessionAction =
-  | { type: 'START' }
+  | { type: 'START'; cpu?: CpuOpponent }
+  /**
+   * CPU の手を指す。game は考え始めたときの対局で、いまの対局と違えば指さない
+   * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
+   */
+  | { type: 'CPU_MOVE'; game: Game; command: MoveCommand; fallback: boolean }
   | { type: 'SELECT_SQUARE'; square: Square }
   | { type: 'SELECT_HAND'; pieceType: HandPieceType }
   | { type: 'CLEAR_SELECTION' }
@@ -61,8 +75,11 @@ export type GameSessionAction =
   | { type: 'DISMISS_NOTICE' }
 
 /** 何も選んでいない状態で、対局を操作し始める */
-export function createGameSession(game: Game = createGame()): GameSession {
-  return { game, selection: null, legalTargets: [], pendingPromotion: null, notice: null }
+export function createGameSession(
+  game: Game = createGame(),
+  cpu: CpuOpponent | null = null
+): GameSession {
+  return { game, selection: null, legalTargets: [], pendingPromotion: null, notice: null, cpu }
 }
 
 function clearSelection(session: GameSession): GameSession {
@@ -85,7 +102,7 @@ export function playInSession(
   if (!result.ok) return result
   return {
     ok: true,
-    session: { ...createGameSession(result.game), notice: noticeOf(result.entry) }
+    session: { ...createGameSession(result.game, session.cpu), notice: noticeOf(result.entry) }
   }
 }
 
@@ -137,20 +154,37 @@ function selectHand(session: GameSession, pieceType: HandPieceType): GameSession
 
 /** 待ったができるか（成りの選択待ちの間はできない） */
 export function canUndo(session: GameSession): boolean {
-  return canUndoMove(session.game) && session.pendingPromotion === null
+  return undoneGame(session) !== session.game && session.pendingPromotion === null
+}
+
+/** 待ったで戻る対局。CPU との対局では、人が最後に指す前まで戻す。戻せなければ、いまの対局のまま */
+function undoneGame({ game, cpu }: GameSession): Game {
+  if (!canUndoMove(game)) return game
+  if (!cpu) return undoMove(game)
+  const count = game.position.turn === cpu.side ? 1 : 2
+  if (game.kifu.length < count) return game
+  return count === 1 ? undoMove(game) : undoMove(undoMove(game))
 }
 
 /** 対局の操作の結果を反映する。対局が変わらなければ、途中の状態もそのまま残す */
 function withGame(session: GameSession, game: Game): GameSession {
-  return game === session.game ? session : createGameSession(game)
+  return game === session.game ? session : createGameSession(game, session.cpu)
 }
 
 export function gameSessionReducer(session: GameSession, action: GameSessionAction): GameSession {
   const { game, pendingPromotion } = session
-  const selectable = game.status === 'playing' && pendingPromotion === null
+  const selectable = game.status === 'playing' && pendingPromotion === null && !isCpuTurn(session)
   switch (action.type) {
     case 'START':
-      return withGame(session, startGame(game))
+      return withGame({ ...session, cpu: action.cpu ?? null }, startGame(game))
+    case 'CPU_MOVE': {
+      if (action.game !== game || !isCpuTurn(session)) return session
+      const result = playInSession(session, action.command)
+      if (!result.ok) return session
+      return action.fallback
+        ? { ...result.session, notice: { kind: 'cpuFallback' } }
+        : result.session
+    }
     case 'SELECT_SQUARE':
       return selectable ? selectSquare(session, action.square) : session
     case 'SELECT_HAND':
@@ -161,13 +195,14 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       if (!pendingPromotion) return session
       return tryPlay(session, { kind: 'move', ...pendingPromotion, promote: action.promote })
     case 'RESIGN':
-      return withGame(session, resign(game))
+      // CPU が考えている間に投了しても、負けるのは人
+      return withGame(session, resign(game, session.cpu ? opponent(session.cpu.side) : undefined))
     case 'TIMEOUT':
       return withGame(session, timeout(game, action.loser))
     case 'RESET':
       return createGameSession()
     case 'UNDO':
-      return canUndo(session) ? withGame(session, undoMove(game)) : session
+      return canUndo(session) ? withGame(session, undoneGame(session)) : session
     case 'DISMISS_NOTICE':
       return { ...session, notice: null }
   }
