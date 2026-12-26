@@ -17,6 +17,19 @@
     "findings": [],
     "priority": 0
   },
+  "handicap": {
+    "definition": "81a3a9b90cfc",
+    "inputFingerprint": "3a24a16d73f2feb32c14d246074de0e8924fd8368141cb5dec712337733534dc",
+    "findings": [
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 1,
+        "message": "番号 1 の赤枠が文字「0:00」にかかっています"
+      }
+    ],
+    "priority": 60
+  },
   "time-control": {
     "definition": "f091a14bc83f",
     "inputFingerprint": "45289061ca3aedb6e66383918167e8d4222c8e581c68d9fa7fbd163a4dd417cf",

@@ -1,3 +1,8 @@
+/* 1 行に 4 欄を並べる幅（デザイン CX-034） */
+.dialog.game-start-dialog {
+  width: 640px;
+}
+
 .game-start-guide {
   display: flex;
   flex-direction: column;
@@ -57,6 +62,22 @@ p.game-start-guide {
   gap: 12px;
 }
 
+.game-start-settings__row--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.game-start-settings__row--four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* スマホの幅では 2 欄ずつに折り返す */
+@media (max-width: 599px) {
+  .game-start-settings__row--three,
+  .game-start-settings__row--four {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .game-start-settings__field {
   display: flex;
   flex-direction: column;
@@ -76,6 +97,10 @@ p.game-start-guide {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+}
+
+.game-start-settings__field select:disabled {
+  opacity: 0.6;
 }
 
 /* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
@@ -142,19 +167,4 @@ p.game-start-guide {
 
 .game-start-settings__level-text {
   color: var(--ink);
-}
-
-.game-start-settings__human {
-  grid-column: 1 / -1;
-}
-
-/* 高さの足りない画面（1280×720 など）では、欄を横 1 列にまとめ、ボタンまで見えるようにする */
-@media (max-height: 780px) and (min-width: 600px) {
-  .game-start-settings__cpu {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .game-start-settings__human {
-    grid-column: auto;
-  }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { GameStatus } from '../domain/game/types'
 import './MoveList.css'
 
@@ -6,9 +7,10 @@ export interface MoveListProps {
   entries: readonly string[]
   /** 対局の状態。0 手のときの案内を切り替える（対局前に駒を選ぶよう案内しない） */
   status: GameStatus
+  handicap?: Handicap | null
 }
 
-export function MoveList({ entries, status }: MoveListProps) {
+export function MoveList({ entries, status, handicap }: MoveListProps) {
   const lastRef = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export function MoveList({ entries, status }: MoveListProps) {
       return (
         <div className="move-list__empty">
           <p>対局はまだ始まっていません</p>
-          <p className="move-list__hint">「対局を始める」を押すと、先手から指せます</p>
+          <p className="move-list__hint">「対局を始める」を押すと、指せるようになります</p>
         </div>
       )
     }
@@ -28,7 +30,9 @@ export function MoveList({ entries, status }: MoveListProps) {
       <div className="move-list__empty">
         <p>まだ一手も指していません</p>
         {status === 'playing' && (
-          <p className="move-list__hint">先手の駒を選ぶと、動かせるマスが表示されます</p>
+          <p className="move-list__hint">
+            {`${sideTitle(handicap ? 'gote' : 'sente', handicap)}の駒を選ぶと、動かせるマスが表示されます`}
+          </p>
         )}
       </div>
     )

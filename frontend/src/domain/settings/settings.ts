@@ -1,7 +1,7 @@
 import { CPU_LEVELS } from '../cpu/levels'
 import { CPU_STYLES } from '../cpu/style'
 import type { TimeControl } from '../clock/types'
-import { playerName } from '../shogi/pieces'
+import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
 import type { GameSettings, PlayerNames } from './types'
 import type { Player } from '../shogi/types'
 
@@ -18,14 +18,19 @@ export const CONSIDERATION_OPTIONS = [0, 3, 5, 10] as const
 
 export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
+  handicap: null,
   players: { sente: '', gote: '' },
-  cpu: { level: 3, style: 'random', side: 'random', humanName: '' },
+  cpu: { level: 3, style: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
 
-/** 表示する名前。空なら「先手」「後手」 */
-export function displayName(names: PlayerNames, player: Player): string {
-  return names[player].trim() || playerName(player)
+/** 表示する名前。空なら「先手」「後手」（駒落ちでは「下手」「上手」） */
+export function displayName(
+  names: PlayerNames,
+  player: Player,
+  handicap: Handicap | null = null
+): string {
+  return names[player].trim() || sideTitle(player, handicap)
 }
 
 function cleanName(value: unknown): string {
@@ -60,11 +65,17 @@ export function normalizeSettings(value: unknown): GameSettings {
   const players = toObject(obj.players)
   return {
     opponent: pickOption(obj.opponent, ['human', 'cpu'], DEFAULT_SETTINGS.opponent),
+    handicap: pickOption(obj.handicap, [null, ...HANDICAPS], null),
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     cpu: {
       level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
       style: pickOption(cpu.style, ['random', ...CPU_STYLES], DEFAULT_SETTINGS.cpu.style),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
+      handicapSide: pickOption(
+        cpu.handicapSide,
+        ['cpu', 'human'],
+        DEFAULT_SETTINGS.cpu.handicapSide
+      ),
       humanName: cleanName(cpu.humanName)
     },
     timeControl: normalizeTimeControl(obj.timeControl)

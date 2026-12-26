@@ -24,6 +24,8 @@ export type GameProgress =
   | { readonly status: 'finished'; readonly result: GameResult }
 
 export type Game = GameProgress & {
+  /** 駒落ち。平手なら null */
+  readonly handicap: Handicap | null
   readonly position: Position
   /** 手番側が王手されているか */
   readonly inCheck: boolean
@@ -47,6 +49,7 @@ export function createGame(handicap: Handicap | null = null): Game {
   const position = handicapPosition(handicap)
   return {
     status: 'idle',
+    handicap,
     position,
     inCheck: false,
     kifu: [],
@@ -58,6 +61,7 @@ export function createGame(handicap: Handicap | null = null): Game {
 export function createGameFrom(position: Position): Game {
   return {
     status: 'playing',
+    handicap: null,
     position,
     inCheck: isInCheck(position.board, position.turn),
     kifu: [],
@@ -102,7 +106,14 @@ export function playMove(game: Game, command: MoveCommand): PlayResult {
   const progress: GameProgress = result ? { status: 'finished', result } : { status: 'playing' }
   return {
     ok: true,
-    game: { ...progress, position, inCheck: entry.check, kifu, positionHistory },
+    game: {
+      ...progress,
+      handicap: game.handicap,
+      position,
+      inCheck: entry.check,
+      kifu,
+      positionHistory
+    },
     entry
   }
 }

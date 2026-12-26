@@ -1,5 +1,6 @@
 /** CPU の戦法のクセ。序盤に、決まった駒組みの手順をたどる。説明は docs/cpu-player.md */
-import { cloneBoard, createInitialPosition } from '../shogi/board'
+import { cloneBoard, createInitialPosition, pieceAt } from '../shogi/board'
+import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { parseMoveCode } from '../shogi/moveCode'
 import type { MoveCommand } from '../shogi/moveCommand'
 import { sameSquare } from '../shogi/square'
@@ -57,6 +58,9 @@ interface PlannedMove {
   to: Square
 }
 
+/** 先手の飛車の初めの位置 */
+const ROOK_HOME: Square = { row: 7, col: 7 }
+
 const rotate = ({ row, col }: Square): Square => ({ row: 8 - row, col: 8 - col })
 
 /** 手順の各手に、動かす駒の種類を付ける。同じマスの間を別の駒が動く手を見分けるため */
@@ -80,6 +84,18 @@ const facing = (plan: readonly PlannedMove[], player: Player) =>
   player === 'sente'
     ? plan
     : plan.map((move) => ({ ...move, from: rotate(move.from), to: rotate(move.to) }))
+
+/** player が使える戦法。駒落ちで、飛車か手順で動かす駒を落としている戦法は除く */
+export function availableStyles(handicap: Handicap | null, player: Player): readonly CpuStyle[] {
+  const before = createInitialPosition().board
+  const { board } = handicapPosition(handicap)
+  const isMissing = (square: Square) => pieceAt(before, square) && !pieceAt(board, square)
+  const rook = player === 'sente' ? ROOK_HOME : rotate(ROOK_HOME)
+  if (isMissing(rook)) return []
+  return CPU_STYLES.filter(
+    (style) => !facing(PLANS[style], player).some(({ from }) => isMissing(from))
+  )
+}
 
 /** 手順のうち、まだ指していなくて、いま指せる最初の手。なければ null */
 export function plannedMove(

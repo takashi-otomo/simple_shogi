@@ -26,7 +26,7 @@ describe('MoveList', () => {
     render(<MoveList entries={[]} status="idle" />)
 
     expect(screen.getByText('対局はまだ始まっていません')).toBeInTheDocument()
-    expect(screen.getByText('「対局を始める」を押すと、先手から指せます')).toBeInTheDocument()
+    expect(screen.getByText('「対局を始める」を押すと、指せるようになります')).toBeInTheDocument()
     expect(
       screen.queryByText('先手の駒を選ぶと、動かせるマスが表示されます')
     ).not.toBeInTheDocument()
@@ -39,7 +39,9 @@ describe('MoveList', () => {
     expect(
       screen.queryByText('先手の駒を選ぶと、動かせるマスが表示されます')
     ).not.toBeInTheDocument()
-    expect(screen.queryByText('「対局を始める」を押すと、先手から指せます')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('「対局を始める」を押すと、指せるようになります')
+    ).not.toBeInTheDocument()
   })
 
   it('手があれば番号と表記を順に並べる', () => {

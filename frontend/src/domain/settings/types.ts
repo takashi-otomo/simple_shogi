@@ -2,6 +2,7 @@
 import type { TimeControl } from '../clock/types'
 import type { CpuLevel } from '../cpu/levels'
 import type { CpuStyle } from '../cpu/style'
+import type { Handicap } from '../shogi/handicap'
 import type { Player } from '../shogi/types'
 
 /** 対局者名。空欄なら画面では「先手」「後手」と表示する */
@@ -18,8 +19,10 @@ export interface CpuSettings {
   readonly level: CpuLevel
   /** random は「おまかせ」。対局を始めるたびに決める */
   readonly style: CpuStyle | 'random'
-  /** 人の手番 */
+  /** 人の手番。平手のときだけ使う */
   readonly side: SideChoice
+  /** 駒を落とす側。駒落ちのときだけ使う */
+  readonly handicapSide: 'cpu' | 'human'
   readonly humanName: string
 }
 
@@ -27,6 +30,8 @@ export interface CpuSettings {
 export interface GameSettings {
   /** 相手。human は 1 台を 2 人で使う */
   readonly opponent: 'human' | 'cpu'
+  /** 駒落ち。平手なら null */
+  readonly handicap: Handicap | null
   readonly players: PlayerNames
   readonly cpu: CpuSettings
   readonly timeControl: TimeControl

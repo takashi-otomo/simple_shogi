@@ -131,6 +131,33 @@ describe('PlayerPlate', () => {
       expect(container.querySelector('.player-plate')).toHaveAttribute('data-low-time', 'false')
     })
 
+    it('考慮時間が残っていれば、秒読みの残りが少なくても警告せず、残りの回数を出す', () => {
+      const { container } = renderPlate({
+        active: true,
+        limit: limit({
+          mainLeft: 0,
+          byoyomiLeft: 8,
+          inByoyomi: true,
+          consideration: { left: 10, active: false }
+        })
+      })
+      expect(container).toHaveTextContent('秒読み残り8秒考慮時間 あと 10回')
+      expect(container).not.toHaveTextContent('残り10秒以下')
+    })
+
+    it('最後の考慮時間を使っているときは、残りが少なければ警告する', () => {
+      const { container } = renderPlate({
+        active: true,
+        limit: limit({
+          mainLeft: 0,
+          byoyomiLeft: 8,
+          inByoyomi: true,
+          consideration: { left: 0, active: true }
+        })
+      })
+      expect(container).toHaveTextContent('考慮時間8秒あと 0回残り10秒以下')
+    })
+
     it('limit が無いときは data-low-time を持たない', () => {
       const { container } = renderPlate({ active: true })
       expect(container.querySelector('.player-plate')).not.toHaveAttribute('data-low-time')

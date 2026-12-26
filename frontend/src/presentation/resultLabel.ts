@@ -1,4 +1,4 @@
-import { playerName } from '../domain/shogi/pieces'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { Player } from '../domain/shogi/types'
 import type { EndReason } from '../domain/game/types'
@@ -13,20 +13,24 @@ const REASON_LABELS: Record<EndReason, string> = {
 }
 
 /**
- * 勝ち負けを伝えるときの呼び方。CPU との対局では「あなた」「CPU 」、人どうしでは「先手」「後手」。
+ * 勝ち負けを伝えるときの呼び方。CPU との対局では「あなた」「CPU 」、人どうしでは「先手」「後手」（駒落ちでは「下手」「上手」）。
  * 「の」「が」をそのまま続けて書けるように、CPU だけは後ろに空白を付ける
  */
-export function sideName(player: Player, cpu: CpuOpponent | null | undefined): string {
-  if (!cpu) return playerName(player)
+export function sideName(
+  player: Player,
+  cpu: CpuOpponent | null | undefined,
+  handicap: Handicap | null | undefined
+): string {
+  if (!cpu) return sideTitle(player, handicap)
   return player === cpu.side ? 'CPU ' : 'あなた'
 }
 
 /** 対局結果を「勝敗」と「終局理由」の文言に分ける */
-export function resultParts({ winner, endReason, cpu }: GameRecord): {
+export function resultParts({ winner, endReason, cpu, handicap }: GameRecord): {
   outcome: string
   reason: string
 } {
-  const outcome = winner === null ? '引き分け' : `${sideName(winner, cpu)}の勝ち`
+  const outcome = winner === null ? '引き分け' : `${sideName(winner, cpu, handicap)}の勝ち`
   return { outcome, reason: REASON_LABELS[endReason] }
 }
 

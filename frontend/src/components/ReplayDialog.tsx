@@ -4,7 +4,8 @@ import type { GameAnalysis } from '../domain/cpu/analysis'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/game/replay'
-import { opponent, playerMark, playerName } from '../domain/shogi/pieces'
+import { handicapName, sideTitle, type Handicap } from '../domain/shogi/handicap'
+import { opponent, playerMark } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
 import type { Player } from '../domain/shogi/types'
 import { Board } from './Board'
@@ -37,16 +38,19 @@ export function ReplayDialog({ open, record, ...rest }: ReplayDialogProps) {
 }
 
 /** 保存データが壊れていて指し直せないときは null */
-function safeReplay(moves: readonly string[]): ReturnType<typeof replayMoveCodes> | null {
+function safeReplay(
+  moves: readonly string[],
+  handicap: Handicap | undefined
+): ReturnType<typeof replayMoveCodes> | null {
   try {
-    return replayMoveCodes(moves)
+    return replayMoveCodes(moves, handicap)
   } catch {
     return null
   }
 }
 
 function ReplayBody({ record, onClose, ...rest }: Omit<ReplayDialogProps, 'open'>) {
-  const replay = useMemo(() => safeReplay(record.moves ?? []), [record])
+  const replay = useMemo(() => safeReplay(record.moves ?? [], record.handicap), [record])
   if (!replay) {
     return (
       <Dialog
@@ -74,6 +78,7 @@ function ReplayView({
   viewer = 'sente',
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
+  const { handicap } = record
   const last = entries.length
   const [step, setStep] = useState(last)
   const currentRef = useRef<HTMLButtonElement>(null)
@@ -100,9 +105,10 @@ function ReplayView({
 
   const band = (owner: Player) => (
     <div className={`player-band replay-dialog__band replay-dialog__band--${owner}`}>
-      <span className="replay-dialog__side">{`${playerMark(owner)}${playerName(owner)}`}</span>
+      <span className="replay-dialog__side">{`${playerMark(owner)}${sideTitle(owner, handicap)}`}</span>
       <Komadai
         owner={owner}
+        handicap={handicap}
         hand={position.hands[owner]}
         selectedType={null}
         selectable={false}
@@ -128,6 +134,7 @@ function ReplayView({
     >
       <p className="replay-dialog__summary">
         <span>{formatRecordDate(record.startedAt)}</span>
+        {handicap && <span>{handicapName(handicap)}</span>}
         <span>{resultLabel(record)}</span>
       </p>
       <div className="replay-dialog__body">
@@ -140,6 +147,7 @@ function ReplayView({
               targets={[]}
               checkSquare={null}
               viewer={viewer}
+              handicap={handicap}
               onSquareClick={noop}
             />
           </div>
@@ -174,6 +182,7 @@ function ReplayView({
         <div className="replay-dialog__side-column">
           <SituationPanel
             positions={positions}
+            handicap={handicap}
             analysis={record.analysis}
             analyst={analyst}
             onAnalyzed={onAnalyzed}

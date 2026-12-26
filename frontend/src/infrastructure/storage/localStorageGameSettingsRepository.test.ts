@@ -36,7 +36,7 @@ describe('loadSettings / saveSettings', () => {
     const settings: GameSettings = {
       ...DEFAULT_SETTINGS,
       opponent: 'cpu',
-      cpu: { level: 7, style: 'yagura', side: 'gote', humanName: '山田' }
+      cpu: { level: 7, style: 'yagura', side: 'gote', handicapSide: 'human', humanName: '山田' }
     }
     saveSettings(settings, localStorage)
     expect(loadSettings(localStorage)).toEqual(settings)

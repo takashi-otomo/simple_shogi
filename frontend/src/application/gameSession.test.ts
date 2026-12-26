@@ -59,6 +59,7 @@ describe('createGameSession', () => {
     expect(createGameSession()).toEqual({
       game: {
         status: 'idle',
+        handicap: null,
         position: {
           board: parseBoard(INITIAL_ROWS),
           hands: { sente: hand(), gote: hand() },

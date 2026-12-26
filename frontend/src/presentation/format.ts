@@ -36,6 +36,11 @@ export function formatMainTime(seconds: number): string {
   return `${seconds}秒`
 }
 
+/** 考慮時間の表示（0 → なし、10 → 1分×10回） */
+export function formatConsideration(count: number): string {
+  return count <= 0 ? 'なし' : `1分×${count}回`
+}
+
 /** 秒読みの表示（0 → なし、30 → 30秒） */
 export function formatByoyomi(seconds: number): string {
   return seconds <= 0 ? 'なし' : `${seconds}秒`

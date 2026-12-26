@@ -21,6 +21,7 @@ export type ScenarioName =
   | 'repetition'
   | 'history'
   | 'start-settings'
+  | 'handicap'
   | 'timed'
   | 'timeout'
   | 'cpu-settings'

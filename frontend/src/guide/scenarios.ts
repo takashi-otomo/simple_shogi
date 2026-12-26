@@ -54,18 +54,18 @@ const scene = (session: GameSession): ScenarioState => ({
   history: []
 })
 
-/** 持ち時間 10 分・秒読み 30 秒、対局者名ありの設定（対局の設定の説明に使う） */
+/** 持ち時間 10 分・秒読み 30 秒・考慮時間 10 回、対局者名ありの設定（対局の設定の説明に使う） */
 export const TIMED_SETTINGS: GameSettings = {
   ...DEFAULT_SETTINGS,
   players: { sente: '山田', gote: '佐藤' },
-  timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+  timeControl: { mainSeconds: 600, byoyomiSeconds: 30, considerationCount: 10 }
 }
 
 /** CPU と対局する設定 */
 const CPU_SETTINGS: GameSettings = {
   ...DEFAULT_SETTINGS,
   opponent: 'cpu',
-  cpu: { level: 3, style: 'random', side: 'random', humanName: '山田' }
+  cpu: { level: 3, style: 'random', side: 'random', handicapSide: 'cpu', humanName: '山田' }
 }
 
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
@@ -161,6 +161,9 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   history: () => ({ session: started(), history: historyRecords() }),
   // 開始のダイアログに、保存した設定（名前・持ち時間・秒読み）が入っている
   'start-settings': () => ({ ...scene(createGameSession()), settings: TIMED_SETTINGS }),
+  // 二枚落ちの対局の始め。上手の番
+  handicap: () =>
+    scene(gameSessionReducer(createGameSession(), { type: 'START', handicap: 'two' })),
   // 持ち時間と秒読みのある対局の途中
   timed: () => ({ ...scene(opening()), settings: TIMED_SETTINGS }),
   // 先手（山田）が持ち時間を使い切って終局した

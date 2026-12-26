@@ -1,7 +1,8 @@
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
-import { kingChar, opponent, playerName } from '../domain/shogi/pieces'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
+import { kingChar, opponent } from '../domain/shogi/pieces'
 import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
@@ -21,6 +22,8 @@ export interface GameResultDialogProps {
   goteSeconds: number
   /** 対局者名。名前のある側は「先手（山田）」と表示する */
   players?: PlayerNames
+  /** 駒落ち。平手なら null */
+  handicap?: Handicap | null
   /** 相手の CPU。CPU との対局では「あなた」「CPU」と表示する */
   cpu?: CpuOpponent | null
   onViewBoard: () => void
@@ -28,9 +31,14 @@ export interface GameResultDialogProps {
 }
 
 /** 「先手」、名前があれば「先手（山田）」 */
-function labelWith(players: PlayerNames | undefined, player: Player): string {
+function labelWith(
+  players: PlayerNames | undefined,
+  player: Player,
+  handicap: Handicap | null
+): string {
   const name = players?.[player].trim()
-  return name ? `${playerName(player)}（${name}）` : playerName(player)
+  const title = sideTitle(player, handicap)
+  return name ? `${title}（${name}）` : title
 }
 
 /** 終局の理由を説明する文 */
@@ -60,18 +68,20 @@ export function GameResultDialog({
   senteSeconds,
   goteSeconds,
   players,
+  handicap = null,
   cpu = null,
   onViewBoard,
   onNewGame
 }: GameResultDialogProps) {
-  const label = (player: Player) => (cpu ? sideName(player, cpu) : labelWith(players, player))
+  const label = (player: Player) =>
+    cpu ? sideName(player, cpu, handicap) : labelWith(players, player, handicap)
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],
-    [formatClock(senteSeconds), '先手の使用時間'],
-    [formatClock(goteSeconds), '後手の使用時間']
+    [formatClock(senteSeconds), `${sideTitle('sente', handicap)}の使用時間`],
+    [formatClock(goteSeconds), `${sideTitle('gote', handicap)}の使用時間`]
   ]
 
   return (

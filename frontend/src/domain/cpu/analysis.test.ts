@@ -30,22 +30,22 @@ describe('analyzePosition', () => {
 describe('turningPoints', () => {
   it('指した側が大きく損をした手だけを挙げる', () => {
     // 1 手目（先手）は変わらず、2 手目（後手）で先手に 900 点、3 手目（先手）は得なので挙げない
-    expect(turningPoints(points(0, 20, 920, 1300))).toEqual([{ ply: 2, kind: 'swing' }])
-    expect(turningPoints(points(0, -500))).toEqual([{ ply: 1, kind: 'swing' }])
+    expect(turningPoints(points(0, 20, 920, 1300), 'sente')).toEqual([{ ply: 2, kind: 'swing' }])
+    expect(turningPoints(points(0, -500), 'sente')).toEqual([{ ply: 1, kind: 'swing' }])
   })
 
   it('もう大差がついた後の動きは挙げない', () => {
-    expect(turningPoints(points(4000, 4000, 9000))).toEqual([])
-    expect(turningPoints(points(-6000, -9000))).toEqual([])
+    expect(turningPoints(points(4000, 4000, 9000), 'sente')).toEqual([])
+    expect(turningPoints(points(-6000, -9000), 'sente')).toEqual([])
   })
 
   it('自分の詰みを逃した手を挙げる。詰みを保った手は挙げない', () => {
     const missed: Evaluation[] = [{ score: 3000, mate: 'sente' }, { score: 3000 }]
-    expect(turningPoints(missed)).toEqual([{ ply: 1, kind: 'missedMate' }])
+    expect(turningPoints(missed, 'sente')).toEqual([{ ply: 1, kind: 'missedMate' }])
     const kept: Evaluation[] = [
       { score: 3000, mate: 'sente' },
       { score: 3000, mate: 'sente' }
     ]
-    expect(turningPoints(kept)).toEqual([])
+    expect(turningPoints(kept, 'sente')).toEqual([])
   })
 })

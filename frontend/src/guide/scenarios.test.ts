@@ -163,7 +163,8 @@ describe('設定を持つシナリオ', () => {
     expect(SCENARIOS.timed().session.game.status).toBe('playing')
     expect(SCENARIOS.timed().settings?.timeControl).toEqual({
       mainSeconds: 600,
-      byoyomiSeconds: 30
+      byoyomiSeconds: 30,
+      considerationCount: 10
     })
     expect(SCENARIOS.playing().settings).toBeUndefined()
   })

@@ -16,6 +16,7 @@ import {
   type PlayResult
 } from '../domain/game/game'
 import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
+import type { Handicap } from '../domain/shogi/handicap'
 import { opponent } from '../domain/shogi/pieces'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { isCpuTurn } from './cpuOpponent'
@@ -63,8 +64,8 @@ export interface GameSession {
 }
 
 export type GameSessionAction =
-  /** furigoma: 手番を振り駒で決めたので、結果を知らせる */
-  | { type: 'START'; cpu?: CpuOpponent; furigoma?: boolean }
+  /** handicap: 省略すると平手。furigoma: 手番を振り駒で決めたので、結果を知らせる */
+  | { type: 'START'; handicap?: Handicap | null; cpu?: CpuOpponent; furigoma?: boolean }
   /**
    * CPU の手を指す。game は考え始めたときの対局で、いまの対局と違えば指さない
    * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
@@ -186,7 +187,10 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
     case 'START':
       if (game.status !== 'idle') return session
       return {
-        ...createGameSession(startGame(game), action.cpu ?? null),
+        ...createGameSession(
+          startGame(action.handicap ? createGame(action.handicap) : game),
+          action.cpu ?? null
+        ),
         notice:
           action.cpu && action.furigoma
             ? { kind: 'furigoma', humanSide: opponent(action.cpu.side) }
