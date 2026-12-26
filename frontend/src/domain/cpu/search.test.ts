@@ -190,12 +190,16 @@ describe('search', () => {
 
 describe('詰将棋の 3 手詰', () => {
   // 王手でない手から始めても 3 手で詰む問題があるので、正解の初手が最善の候補に入ることを確かめる
-  it.each(THREE_MOVE_PROBLEMS.map((p) => [p.id, p] as const))('%s を解く', (_, problem) => {
-    const position = tsumePosition(problem)
-    const { candidates } = search(position, { depth: 3, quiescence: false })
-    expect(candidates[0].score).toBe(MATE_SCORE - 3)
-    expect(candidates.map(({ command }) => encodeMove(toMove(position, command)))).toContain(
-      problem.solution[0]
-    )
-  }, 30_000)
+  it.each(THREE_MOVE_PROBLEMS.map((p) => [p.id, p] as const))(
+    '%s を解く',
+    (_, problem) => {
+      const position = tsumePosition(problem)
+      const { candidates } = search(position, { depth: 3, quiescence: false })
+      expect(candidates[0].score).toBe(MATE_SCORE - 3)
+      expect(candidates.map(({ command }) => encodeMove(toMove(position, command)))).toContain(
+        problem.solution[0]
+      )
+    },
+    30_000
+  )
 })
