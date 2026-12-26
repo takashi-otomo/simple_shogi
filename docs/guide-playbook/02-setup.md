@@ -6,6 +6,8 @@
 
 ## Docker Compose のサービス
 
+![guide が frontend の画面を撮り、voicevox で読み上げを作り、リポジトリに書き出す](../images/guide-playbook/services.png)
+
 `docker-compose.yml` には、ガイドに関係する 3 つのサービスがあります。
 
 | サービス | 役割 | 起動のしかた |

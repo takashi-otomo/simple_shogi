@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">戦法のガイドを足す手順</title>
+<desc id="d">構成案、出典、指し手、場面、テスト、局面との突き合わせ、撮影、書き出し</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="620" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">戦法のガイドを足す手順</text>
+<rect x="30.0" y="100" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30.0" y="96" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="62.0" cy="130" r="19" fill="#27406b"/>
+<text x="62.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="92.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">構成案を書く</text>
+<text x="52.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">場面・手数・</text>
+<text x="52.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">見出し</text>
+<path d="M243.0 176.0H260.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="262.0" y="100" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="262.0" y="96" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="294.0" cy="130" r="19" fill="#27406b"/>
+<text x="294.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="324.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">出典で確かめる</text>
+<text x="284.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">3 つ以上の</text>
+<text x="284.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">資料で同じ形か</text>
+<path d="M475.0 176.0H492.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="494.0" y="100" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="494.0" y="96" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="526.0" cy="130" r="19" fill="#27406b"/>
+<text x="526.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="556.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">指し手を書く</text>
+<text x="516.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">sequences.ts に</text>
+<text x="516.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">1 手ずつ</text>
+<path d="M707.0 176.0H724.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="726.0" y="100" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="726.0" y="96" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="758.0" cy="130" r="19" fill="#27406b"/>
+<text x="758.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="788.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">場面を書く</text>
+<text x="748.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">content.ts に</text>
+<text x="748.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">文章と赤枠</text>
+<path d="M939.0 176.0H956.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="958.0" y="100" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="958.0" y="96" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="990.0" cy="130" r="19" fill="#1f6b45"/>
+<text x="990.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1020.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">テストする</text>
+<text x="980.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">指せるか、赤枠に</text>
+<text x="980.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">駒があるか</text>
+<path d="M1064.0 260V273H136.0V288" fill="none" stroke="#5b5852" stroke-width="3" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="30.0" y="294" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30.0" y="290" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="62.0" cy="324" r="19" fill="#1f6b45"/>
+<text x="62.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="92.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">局面と見比べる</text>
+<text x="52.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">ポイントの文が</text>
+<text x="52.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">盤と合うか</text>
+<path d="M243.0 370.0H260.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="262.0" y="294" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="262.0" y="290" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="294.0" cy="324" r="19" fill="#b8352a"/>
+<text x="294.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="324.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">画像を撮る</text>
+<text x="284.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">増えた画像だけ</text>
+<path d="M475.0 370.0H492.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="494.0" y="294" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="494.0" y="290" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="526.0" cy="324" r="19" fill="#b8352a"/>
+<text x="526.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="556.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">文書を作り直す</text>
+<text x="516.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">docs/manual/</text>
+<text x="516.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">tactics/</text>
+<path d="M707.0 370.0H724.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="726.0" y="294" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="726.0" y="290" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="758.0" cy="324" r="19" fill="#b8352a"/>
+<text x="758.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<text x="788.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">動画を録画する</text>
+<text x="748.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">手順は 05 章</text>
+<path d="M939.0 370.0H956.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="958.0" y="294" width="212.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="958.0" y="290" width="212.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="990.0" cy="324" r="19" fill="#1f6b45"/>
+<text x="990.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="1020.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">仕上げる</text>
+<text x="980.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">整形・リント・</text>
+<text x="980.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">テスト・記録</text>
+<rect x="30" y="484" width="1140" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="480" width="1140" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="544" font-size="20" font-weight="700" fill="#27406b" text-anchor="start">指し手の書き方</text>
+<text x="230" y="530" font-size="23" font-weight="700" fill="#1f1d1a" text-anchor="start">2726</text>
+<text x="230" y="564" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">２七から２六へ</text>
+<text x="465" y="530" font-size="23" font-weight="700" fill="#1f1d1a" text-anchor="start">2422+</text>
+<text x="465" y="564" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">成る</text>
+<text x="700" y="530" font-size="23" font-weight="700" fill="#1f1d1a" text-anchor="start">2422=</text>
+<text x="700" y="564" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">成らない</text>
+<text x="935" y="530" font-size="23" font-weight="700" fill="#1f1d1a" text-anchor="start">bishop*55</text>
+<text x="935" y="564" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">角を５五に打つ</text>
+</svg>
