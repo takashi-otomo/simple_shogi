@@ -50,9 +50,9 @@ describe('clockCue', () => {
     ])
   })
 
-  it('考慮時間: 使い切ったあとの秒読みは、秒読みと同じに鳴らす', () => {
+  it('考慮時間: 使い切ったあとの秒読みは、秒読みと同じに鳴らす（手番の始めの 10 秒は鳴らさない）', () => {
     const tc = { mainSeconds: 0, byoyomiSeconds: 10, considerationCount: 1 }
-    expect(cues(tc, ticks(10_000), 0, 1)).toEqual([[0, 'tenSeconds'], ...countdown(5000)])
+    expect(cues(tc, ticks(10_000), 0, 1)).toEqual(countdown(5000))
   })
 
   it('秒が飛んだら、今の秒の音だけを鳴らす', () => {

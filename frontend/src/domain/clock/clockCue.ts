@@ -35,6 +35,7 @@ export function clockCue(
 
   const left = secondsLeft(after)
   if (left === null || (before && left === secondsLeft(before))) return null
-  if (left === WARNING_SECONDS) return 'tenSeconds'
+  // 秒読み 10 秒の設定で、手番が来るたびに鳴らさない
+  if (left === WARNING_SECONDS) return before && 'tenSeconds'
   return left > 0 && left <= COUNTDOWN_SECONDS ? 'countdown' : null
 }

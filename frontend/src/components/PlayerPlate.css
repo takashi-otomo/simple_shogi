@@ -84,7 +84,7 @@
 
 /* 手番で残りが 5 秒以下。周りの配置がずれないように transform で大きくする */
 .player-plate[data-countdown='true'] .player-plate__total {
-  transform: scale(1.2);
+  transform: scale(1.15);
 }
 
 .player-plate__think {
