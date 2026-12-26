@@ -16,7 +16,9 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
   readonly mate?: MateLimits
 }
 
-/** 相手に詰みのある手を外して、読み直す回数の上限 */
+/** 選んだ手の後に、相手の詰みがないかを調べる回数の上限。1 手にかかる時間を抑えるため */
+const MAX_SAFETY_CHECKS = 20
+/** 候補がすべて詰まされる手だったときに、残りの手を読み直す回数の上限 */
 const MAX_RETRIES = 6
 
 /**
@@ -41,23 +43,18 @@ export function chooseMove(
     const shaken = moves.map(({ command, score }) => ({ command, score: score + random() * noise }))
     return shaken.reduce((best, move) => (move.score > best.score ? move : best)).command
   }
-  const isSafe = ({ command }: ScoredMove) =>
-    !mate || findMate(applyCommand(position, command), mate).kind !== 'mate'
 
   const dangerous: MoveCommand[] = []
-  let firstChoice: MoveCommand | null = null
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
-    const { candidates } = search(
-      position,
-      { ...thinking, margin: noise, exclude: dangerous },
-      past
-    )
-    if (candidates.length === 0) break
-    const safe = candidates.filter(isSafe)
-    if (safe.length > 0) return pick(safe)
-    firstChoice ??= pick(candidates)
-    dangerous.push(...candidates.map(({ command }) => command))
+    let { candidates } = search(position, { ...thinking, margin: noise, exclude: dangerous }, past)
+    while (candidates.length > 0) {
+      const command = pick(candidates)
+      if (!mate || dangerous.length >= MAX_SAFETY_CHECKS) return command
+      if (findMate(applyCommand(position, command), mate).kind !== 'mate') return command
+      dangerous.push(command)
+      candidates = candidates.filter((candidate) => candidate.command !== command)
+    }
   }
-  // どの手でも詰まされるなら、読みの点がいちばん高い手を指す
-  return firstChoice
+  // どの手でも詰まされるなら、読みの点がいちばん高かった手を指す。指せる手がなければ null
+  return dangerous[0] ?? null
 }
