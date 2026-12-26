@@ -2,7 +2,7 @@
  * 対局の集約。局面・棋譜・勝敗を持ち、指す・待った・投了・時間切れの決まりを守る。
  * 駒の選択など、画面で操作している途中の状態は application/gameSession.ts が持つ
  */
-import { createInitialPosition } from '../shogi/board'
+import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { opponent } from '../shogi/pieces'
 import { judgeRepetition, positionKey } from '../shogi/repetition'
 import { isCheckmate, isInCheck } from '../shogi/rules'
@@ -42,9 +42,9 @@ export type PlayResult =
       readonly reason: 'notPlaying' | 'illegal' | 'promotionChoiceRequired'
     }
 
-/** 対局前の、平手の初期局面 */
-export function createGame(): Game {
-  const position = createInitialPosition()
+/** 対局前の初期局面。handicap を省略すると平手 */
+export function createGame(handicap: Handicap | null = null): Game {
+  const position = handicapPosition(handicap)
   return {
     status: 'idle',
     position,
