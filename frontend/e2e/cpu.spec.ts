@@ -7,7 +7,7 @@ const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRol
 async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒') {
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
   await dialog.getByRole('radio', { name: '段階 3' }).check()
   await dialog.getByLabel('CPU の戦法').selectOption('棒銀')
   await dialog.getByLabel('あなたの手番').selectOption(side)
@@ -47,7 +47,7 @@ test('振り駒の結果を知らせる', async ({ page }) => {
 test('CPU が駒を落とすと、CPU が先に指す', async ({ page }) => {
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
   await dialog.getByLabel('手合割').selectOption('六枚落ち')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
   await expect(kifu(page)).toHaveCount(1)
@@ -70,7 +70,7 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
   const box = await dialog.getByRole('radio', { name: '段階 10' }).boundingBox()
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
@@ -88,7 +88,7 @@ test('最小の画面（1280×720）でも、CPU の設定と「対局を始め�
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
   await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
   await expect(dialog.getByRole('heading', { name: '対局を始めますか？' })).toBeInViewport({
     ratio: 1
@@ -176,3 +176,42 @@ for (const animates of [true, false]) {
     expect(await page.locator('html').getAttribute('data-moved')).toBe(animates ? 'sente' : null)
   })
 }
+
+test('観戦: CPU どうしが指し、一時停止して 1 手ずつ進められる。終えても履歴に残らない', async ({
+  page
+}) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU どうし（観戦）' }).check()
+  await dialog.getByRole('radio', { name: '速い（0.7 秒）' }).check()
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await expect(cells(page).first()).toHaveAccessibleName(/^９一/)
+  await expect(kifu(page).nth(1)).toBeVisible()
+
+  await page.getByRole('button', { name: '一時停止' }).click()
+  const count = await kifu(page).count()
+  await page.getByRole('button', { name: '1手進める' }).click()
+  await expect(kifu(page)).toHaveCount(count + 1)
+
+  await page.getByRole('button', { name: '観戦を終える' }).click()
+  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await expect(page.getByRole('region', { name: '対局履歴' }).getByText('0局')).toBeVisible()
+})
+
+test('最小の画面（1280×720）でも、観戦の設定と操作が画面に収まる', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU どうし（観戦）' }).check()
+  await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('heading', { name: '対局を始めますか？' })).toBeInViewport({
+    ratio: 1
+  })
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await expect(page.getByRole('group', { name: '観戦の操作' })).toBeInViewport({ ratio: 1 })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight
+    )
+  ).toBeLessThanOrEqual(0)
+})

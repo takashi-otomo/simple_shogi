@@ -5,14 +5,16 @@ import { exportGameKif, exportRecordKif, type KifFile } from '../application/kif
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import { startGame } from '../application/startGame'
-import { createCpuOpponent, playerNamesOf } from '../application/cpuOpponent'
+import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
+import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
 import type { GameRecord } from '../domain/record/types'
-import type { GameSettings } from '../domain/settings/types'
+import type { GameSettings, WatchSpeed } from '../domain/settings/types'
 import { ARRIVAL_MS, prefersReducedMotion } from './useArrival'
 import { useCpuTurn } from './useCpuTurn'
 import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
+import { useWatchPace } from './useWatchPace'
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(
@@ -31,7 +33,9 @@ export function useGameController(
   const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
   const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
-  const clock = useGameClock(game.status, game.position.turn, gameSettings.timeControl)
+  // 観戦を打ち切ったら、時計も止める
+  const status = isWatchOver(session) ? 'finished' : game.status
+  const clock = useGameClock(status, game.position.turn, gameSettings.timeControl)
   const { add: addRecord, ...history } = useGameHistory(services.records)
   const { play: playSound, ...sound } = useSound(services.soundPlayer, services.soundSetting)
 
@@ -60,7 +64,15 @@ export function useGameController(
     if (timedOut && game.status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
   }, [timedOut, game.status])
 
-  useCpuTurn(services.cpu, session, clock.limits, gameSettings.timeControl.counting, dispatch)
+  const { reset: resetPace, ...watch } = useWatchPace(game, settings.watch.speed)
+  useCpuTurn(
+    services.cpu,
+    session,
+    clock.limits,
+    gameSettings.timeControl.counting,
+    dispatch,
+    isWatch(cpu) ? watch : undefined
+  )
 
   const lastGameRef = useRef(game)
   useEffect(() => {
@@ -76,9 +88,15 @@ export function useGameController(
     (chosen?: GameSettings) => {
       const started = startGame(services, { current: settings, chosen })
       setSettings(started.settings)
-      setGameSettings(started.settings)
+      const inPlay = settingsInPlay(started.settings)
+      setGameSettings(inPlay)
       startedAtRef.current = started.startedAt
-      const { opponent, handicap, cpu: cpuSettings } = started.settings
+      resetPace()
+      const { opponent, handicap, cpu: cpuSettings } = inPlay
+      if (opponent === 'watch') {
+        dispatch({ type: 'START', cpu: createCpuWatch(inPlay.watch, services.random) })
+        return
+      }
       dispatch(
         opponent === 'cpu'
           ? {
@@ -90,8 +108,14 @@ export function useGameController(
           : { type: 'START', handicap }
       )
     },
-    [services, settings]
+    [services, settings, resetPace]
   )
+
+  const changeSpeed = (speed: WatchSpeed) => {
+    const changed = { ...settings, watch: { ...settings.watch, speed } }
+    setSettings(changed)
+    services.settings.save(changed)
+  }
 
   const gameKif = (): KifFile =>
     exportGameKif({ game, startedAt: startedAtRef.current, players }, services.clock.now())
@@ -101,6 +125,19 @@ export function useGameController(
 
   return {
     session,
+    /** 画面に出す対局の状態。観戦を打ち切った後は、終局と同じに扱う */
+    status,
+    /** 観戦の操作（WatchControls に渡す）。観戦でなければ null */
+    watch: isWatch(cpu)
+      ? {
+          paused: watch.paused,
+          stepping: watch.stepping,
+          onTogglePause: watch.togglePause,
+          onStep: watch.step,
+          speed: settings.watch.speed,
+          onChangeSpeed: changeSpeed
+        }
+      : null,
     dispatch,
     start,
     settings,

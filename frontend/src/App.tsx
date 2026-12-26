@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
+import { cpuOf, isWatch } from './application/cpuWatch'
 import { canUndo, type GameSession } from './application/gameSession'
 import { AppHeader, type AppMode } from './components/AppHeader'
 import { Board } from './components/Board'
@@ -18,6 +19,7 @@ import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
 import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
+import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
 import { cpuShortName } from './domain/cpu/opponent'
 import { opponent } from './domain/shogi/pieces'
@@ -45,13 +47,25 @@ export interface AppProps {
 
 export function App({ services, initialSession }: AppProps) {
   const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
-  const { session, dispatch, start, settings, players, clock, history, sound, playSound, ...kif } =
-    useGameController(services, initialSession, animatesMoves)
+  const {
+    session,
+    status,
+    watch,
+    dispatch,
+    start,
+    settings,
+    players,
+    clock,
+    history,
+    sound,
+    playSound,
+    ...kif
+  } = useGameController(services, initialSession, animatesMoves)
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
-  const { status, position, inCheck, kifu, handicap } = game
-  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局では先手
-  const viewer = session.cpu ? opponent(session.cpu.side) : 'sente'
+  const { position, inCheck, kifu, handicap } = game
+  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局と観戦では先手
+  const viewer = session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
@@ -152,17 +166,18 @@ export function App({ services, initialSession }: AppProps) {
     />
   )
 
+  const cpuName = (owner: Player) => {
+    const cpu = cpuOf(session.cpu, owner)
+    return cpu && cpuShortName(cpu)
+  }
+
   const plate = (owner: Player) => (
     <PlayerPlate
       owner={owner}
       active={status === 'playing' && position.turn === owner}
       totalSeconds={clock[owner]}
       thinkSeconds={clock.currentThink}
-      name={
-        session.cpu?.side === owner
-          ? cpuShortName(session.cpu)
-          : displayName(players, owner, handicap)
-      }
+      name={cpuName(owner) ?? displayName(players, owner, handicap)}
       limit={clock.limits?.[owner] ?? null}
     />
   )
@@ -185,6 +200,7 @@ export function App({ services, initialSession }: AppProps) {
         onStart={status === 'finished' ? newGame : () => startGame()}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
+        onEndWatch={watch && status === 'playing' ? newGame : undefined}
         onReset={() => setConfirmation({ kind: 'reset' })}
         soundEnabled={sound.enabled}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
@@ -210,6 +226,7 @@ export function App({ services, initialSession }: AppProps) {
             {band(opponent(viewer))}
             <div className="app__status">
               <TurnIndicator {...turnIndicator(game, session.cpu)} />
+              {watch && status === 'playing' && <WatchControls {...watch} />}
             </div>
             <div className="app__board">
               <Board

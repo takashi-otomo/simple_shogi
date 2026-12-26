@@ -26,13 +26,24 @@ export interface CpuSettings {
   readonly humanName: string
 }
 
+/** 観戦で 1 手ごとに空ける間の長さ */
+export type WatchSpeed = 'slow' | 'normal' | 'fast'
+
+/** CPU どうしの対局を観戦するときの設定 */
+export interface WatchSettings {
+  readonly sente: Pick<CpuSettings, 'level' | 'style'>
+  readonly gote: Pick<CpuSettings, 'level' | 'style'>
+  readonly speed: WatchSpeed
+}
+
 /** 対局の設定（開始のダイアログで選び、ブラウザに保存する） */
 export interface GameSettings {
-  /** 相手。human は 1 台を 2 人で使う */
-  readonly opponent: 'human' | 'cpu'
+  /** 相手。human は 1 台を 2 人で使う。watch は CPU どうしの対局の観戦 */
+  readonly opponent: 'human' | 'cpu' | 'watch'
   /** 駒落ち。平手なら null */
   readonly handicap: Handicap | null
   readonly players: PlayerNames
   readonly cpu: CpuSettings
+  readonly watch: WatchSettings
   readonly timeControl: TimeControl
 }

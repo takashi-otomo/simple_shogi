@@ -31,6 +31,8 @@ export interface AppHeaderProps {
   onStart: () => void
   onUndo: () => void
   onResign: () => void
+  /** 渡すと、「投了」の代わりに「観戦を終える」を出す */
+  onEndWatch?: () => void
   onReset: () => void
   onOpenGuide: () => void
 }
@@ -50,6 +52,7 @@ export function AppHeader({
   onStart,
   onUndo,
   onResign,
+  onEndWatch,
   onReset,
   onOpenGuide
 }: AppHeaderProps) {
@@ -97,9 +100,15 @@ export function AppHeader({
               <Button disabled={!canUndo} onClick={onUndo}>
                 待った
               </Button>
-              <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
-                投了
-              </Button>
+              {onEndWatch ? (
+                <Button kind="danger-outline" onClick={onEndWatch}>
+                  観戦を終える
+                </Button>
+              ) : (
+                <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
+                  投了
+                </Button>
+              )}
               <Button onClick={onReset}>初めからやり直す</Button>
             </div>
           </>

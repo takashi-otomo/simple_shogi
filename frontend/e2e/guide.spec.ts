@@ -530,7 +530,7 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   },
   'cpu-settings': async (page) => {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('radio', { name: 'CPU' })).toBeChecked()
+    await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
     await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeChecked()
   },
   'cpu-game': async (page) => {
