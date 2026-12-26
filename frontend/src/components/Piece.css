@@ -91,60 +91,92 @@
   }
 }
 
-/* 成った駒を裏返す。横幅を 0 まで縮めて戻し、縮みきったところで字を入れ替える。
-   駒が着くのを待つ間（--flip-delay）は成る前の字を出しておく。長さは FLIP_MS（useFlip.ts）と同じにする */
+/* 成った駒を、厚みのある立体として半回転させる。表が成る前の字、裏が成り駒の字。
+   切り抜いた要素の中では立体にならないので、回している間は外側を切り抜かず、中の板だけを切り抜く。
+   駒が着くのを待つ間（--flip-delay）は表のまま。長さは FLIP_MS（useFlip.ts）と同じにする */
 .piece[data-flipping] {
-  --flip-ms: 300ms;
-  animation: piece-flip var(--flip-ms) ease-in-out var(--flip-delay);
+  --flip-ms: 450ms;
+  --thickness: calc(var(--cell-w) * 11 / 54);
+  z-index: 3;
+  padding: 0;
+  background: none;
+  clip-path: none;
+  perspective: calc(var(--cell-w) * 7);
 }
 
-.piece[data-flipping][data-arriving] {
-  animation:
-    piece-arrive var(--arrival-ms) ease-in-out,
-    piece-flip var(--flip-ms) ease-in-out var(--flip-delay);
-}
-
-.piece__face[data-before] {
+.piece__solid {
   position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: piece-flip var(--flip-ms) ease-in-out var(--flip-delay) both;
 }
 
-.piece__face[data-before]::after {
+.piece__layer,
+.piece__side {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-top: 4px;
-  background: var(--tsuge);
-  color: var(--piece-ink);
-  content: attr(data-before);
-  visibility: hidden;
-  animation: piece-before var(--flip-ms) step-end var(--flip-delay) backwards;
+  clip-path: var(--piece-shape);
 }
 
+/* 側面。少しずつ奥へずらして重ねる */
+.piece__layer {
+  background: var(--tsuge-side);
+  transform: translateZ(calc(var(--thickness) * (0.5 - var(--layer))));
+}
+
+/* 真横を向いたときに板の間が抜けて見えないように、中を縦の板でふさぐ */
+.piece__core {
+  position: absolute;
+  top: 1.5%;
+  bottom: 1.5%;
+  left: calc(50% - var(--thickness) / 2);
+  width: var(--thickness);
+  background: var(--tsuge-side);
+  transform: rotateY(90deg);
+}
+
+.piece__side {
+  padding: 1.5px;
+  background: var(--tsuge-edge);
+  backface-visibility: hidden;
+}
+
+/* 板と重なってちらつかないように、わずかに外側へ置く */
+.piece__side--before {
+  transform: translateZ(calc(var(--thickness) / 2 + 0.3px));
+}
+
+.piece__side--after {
+  transform: rotateY(180deg) translateZ(calc(var(--thickness) / 2 + 0.3px));
+}
+
+.piece[data-flipping] .piece__side--before .piece__face {
+  color: var(--piece-ink);
+}
+
+/* 回しながら少し持ち上げる */
 @keyframes piece-flip {
   50% {
-    scale: 0 1;
-  }
-}
-
-@keyframes piece-before {
-  from {
-    visibility: visible;
+    scale: 1.15;
   }
 
-  50% {
-    visibility: hidden;
+  to {
+    transform: rotateY(180deg);
   }
 }
 
 /* 動きを減らす設定では滑らせず、間を置いて行き先に出す */
 @media (prefers-reduced-motion: reduce) {
   .piece[data-sliding],
-  .piece[data-arriving],
-  .piece[data-flipping],
-  .piece[data-flipping][data-arriving],
-  .piece__face[data-before]::after {
+  .piece[data-arriving] {
+    animation: none;
+  }
+
+  /* 裏の成り駒の字を見せておく */
+  .piece__solid {
+    transform: rotateY(180deg);
     animation: none;
   }
 }

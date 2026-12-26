@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { KifuEntry, Move } from '../domain/shogi/types'
 
 /** 成った駒が裏返る時間。Piece.css の --flip-ms と同じにする */
-export const FLIP_MS = 300
+export const FLIP_MS = 450
 
 /** 1 手だけ進んだときに、その手を返す。待った・初めからやり直したとき・最初の表示では null */
 export function useLatestMove(kifu: readonly KifuEntry[]): Move | null {

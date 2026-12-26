@@ -16,6 +16,9 @@ export interface PieceProps {
   flip?: { before: PieceData; delayMs: number }
 }
 
+/** 裏返すときに重ねて、駒の厚みに見せる板。0 が表、1 が裏 */
+const LAYERS = Array.from({ length: 13 }, (_, i) => i / 12)
+
 export function Piece({
   piece,
   size = 'board',
@@ -42,9 +45,27 @@ export function Piece({
       data-flipping={flip ? 'true' : undefined}
       style={style as CSSProperties}
     >
-      <span className="piece__face" data-before={flip && pieceChar(flip.before)}>
-        {pieceChar(piece)}
-      </span>
+      {flip ? (
+        <span className="piece__solid">
+          {LAYERS.map((layer) => (
+            <span
+              key={layer}
+              className="piece__layer"
+              style={{ '--layer': layer } as CSSProperties}
+              aria-hidden="true"
+            />
+          ))}
+          <span className="piece__core" aria-hidden="true" />
+          <span className="piece__side piece__side--before" aria-hidden="true">
+            <span className="piece__face">{pieceChar(flip.before)}</span>
+          </span>
+          <span className="piece__side piece__side--after">
+            <span className="piece__face">{pieceChar(piece)}</span>
+          </span>
+        </span>
+      ) : (
+        <span className="piece__face">{pieceChar(piece)}</span>
+      )}
     </span>
   )
 }
