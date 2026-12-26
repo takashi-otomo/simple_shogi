@@ -130,6 +130,17 @@ describe('カメラと赤枠（説明している手と、その周りに寄る�
     expect(marksOf('後手の玉に近い')).not.toContain('８二')
   })
 
+  it('「先手は飛車を…」のように指す側を言う文では、相手の飛車でなく、その側の飛車を囲う', () => {
+    const marksOf = (id: string, text: string) => {
+      const { chapters } = tacticVideo(GUIDE_TACTICS.find((t) => t.id === id)!)
+      return squaresOf(
+        chapters.flatMap((c) => c.steps).find((s) => s.narration?.startsWith(text))?.marks
+      )
+    }
+    expect(marksOf('hidari-mino', '先手は飛車を動かさず')).toEqual(['２八'])
+    expect(marksOf('ibisha-anaguma', '先手は居飛車のまま')).toEqual(['２八'])
+  })
+
   it('マスも駒の名前もない文では、赤枠もカメラも前の文のまま', () => {
     // 「右側の銀を３八に動かします。」「ここから２筋へ向かいます。」
     const [first, second] = spokenOf(tacticVideo(bougin).chapters[2].steps)

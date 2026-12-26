@@ -3,11 +3,13 @@
  * 場面ごとに 1 チャプターにし、前の場面からその場面までの指し手を盤のクリックで指してから、
  * 場面の本文を読み上げる。手で書かないので、場面や指し手を直せば動画の定義も追従する。
  */
+import { pieceAt } from '../../domain/shogi/board'
 import { ALL_SQUARES, BOARD_SIZE, squareName } from '../../domain/shogi/square'
 import { parseMoveCode } from '../../domain/shogi/moveCode'
 import { handPieceChar } from '../../domain/shogi/pieces'
 import type { Square } from '../../domain/shogi/types'
 import { GUIDE_CAMERA_MAX_ZOOM } from '../config'
+import { tacticGame } from '../scenarios'
 import { cell, hand } from '../targets'
 import type {
   GuideTactic,
@@ -105,13 +107,34 @@ function focusOn(names: readonly string[]): Focus | undefined {
 const squareOf = (name: string): Square => ALL_SQUARES.find((s) => squareName(s) === name)!
 
 /**
+ * 「先手は飛車を…」「先手は居飛車の…」のように、指す側から始まる飛車の話なら、その側の飛車のマス。
+ * 印の付いた駒だけで選ぶと、相手の飛車を囲ってしまうことがある
+ */
+function rookOfSpeaker(sentence: string, moves: readonly string[], ply: number): string[] {
+  const side = /^(先手|後手)は[^。]*飛車/.exec(sentence)?.[1]
+  if (!side) return []
+  const { board } = tacticGame(moves, ply).game.position
+  const owner = side === '先手' ? 'sente' : 'gote'
+  return ALL_SQUARES.filter((square) => {
+    const piece = pieceAt(board, square)
+    return piece?.owner === owner && piece.type === 'rook'
+  }).map(squareName)
+}
+
+/**
  * 1 文ごとの説明している場所。
  * - 文で触れたマス。5×5 に収まらなければ、そのうち場面の印が付いたマスだけにする
  * - 「持ち駒」の話で、先手の持ち駒に印があれば、全体を映して持ち駒を囲う
+ * - マスの名前がなく、「先手は飛車を…」のように指す側の飛車の話なら、その側の飛車
  * - マスの名前がなければ、文に出てくる駒のうち、印の付いた駒（「歩」「飛車」など。収まらなければ先に出てくる駒）
  * - どれもなければ前の文のまま。最初の文なら、場面の印（収まらなければ最後に動いた駒）
  */
-function focusesOf(scene: GuideTacticScene, sentences: string[], lastTo: string): Focus[] {
+function focusesOf(
+  scene: GuideTacticScene,
+  sentences: string[],
+  lastTo: string,
+  moves: readonly string[]
+): Focus[] {
   const targets = scene.highlights.map(({ target }) => ('css' in target ? target.css : ''))
   const marked = targets.flatMap((css) =>
     css.startsWith('.board') ? (css.match(SQUARE) ?? []) : []
@@ -140,6 +163,7 @@ function focusesOf(scene: GuideTacticScene, sentences: string[], lastTo: string)
       (said.length === 0 && handTarget && sentence.includes('持ち駒')
         ? { covers: () => true, marks: { css: handTarget } }
         : undefined) ??
+      focusOn(said.length === 0 ? rookOfSpeaker(sentence, moves, scene.ply) : []) ??
       focusOn(named) ??
       focusOn(named.slice(0, 1))
     focuses.push(spoken ?? focuses.at(-1) ?? focusOn(marked) ?? focusOn([lastTo])!)
@@ -166,7 +190,7 @@ export function tacticVideo(tactic: GuideTactic): GuideVideo {
   const chapters: GuideVideoChapter[] = tactic.scenes.map((scene) => {
     const sentences = sentencesOf(scene.body)
     const last = parseMoveCode(moves[scene.ply - 1])
-    const focuses = focusesOf(scene, sentences, squareName(last.to))
+    const focuses = focusesOf(scene, sentences, squareName(last.to), moves)
     const steps: GuideVideoStep[] = []
     for (; ply < scene.ply; ply++) {
       const zoomed =
