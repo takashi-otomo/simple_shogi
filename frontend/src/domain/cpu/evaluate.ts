@@ -42,8 +42,8 @@ export function evaluate(position: Position, player: Player): number {
   return score
 }
 
-/** その手で動く点（取った駒と、成りの得）。手を読む順番を決めるのに使う */
-export function materialGain(position: Position, command: MoveCommand): number {
+/** その手で動く点（取った駒と、成りの得） */
+function materialGain(position: Position, command: MoveCommand): number {
   if (command.kind === 'drop') return 0
   const captured = pieceAt(position.board, command.to)
   const moved = pieceAt(position.board, command.from)
@@ -53,4 +53,15 @@ export function materialGain(position: Position, command: MoveCommand): number {
   }
   if (command.promote && moved) gain += boardValue({ ...moved, promoted: true }) - boardValue(moved)
   return gain
+}
+
+/** 得の大きそうな手から読むと、読まずに済む手が増える */
+export function sortByGain(
+  position: Position,
+  commands: readonly MoveCommand[]
+): readonly MoveCommand[] {
+  return commands
+    .map((command) => ({ command, gain: materialGain(position, command) }))
+    .sort((a, b) => b.gain - a.gain)
+    .map(({ command }) => command)
 }

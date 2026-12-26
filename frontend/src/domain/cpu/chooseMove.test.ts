@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialPosition } from '../shogi/board'
+import { encodeMove } from '../shogi/moveCode'
 import { isCheckmate } from '../shogi/rules'
+import { THREE_MOVE_PROBLEMS } from '../tsume/problems'
+import { tsumePosition } from '../tsume/tsume'
 import { makePosition, sq } from '../../test/fixtures'
 import { chooseMove } from './chooseMove'
-import { applyCommand, listLegalMoves } from './legalMoves'
+import { applyCommand, listLegalMoves, toMove } from './legalMoves'
+import { findMate } from './mate'
 
 const EMPTY = '・ ・ ・ ・ ・ ・ ・ ・ ・'
 const first = () => 0
@@ -77,5 +81,41 @@ describe('chooseMove', () => {
     const position = makePosition({ rows: MATE_OR_ROOK, senteHand: { gold: 1 } })
     const mated = applyCommand(position, { kind: 'drop', pieceType: 'gold', to: sq('52') })
     expect(chooseMove(mated, first, ONE_PLY)).toBeNull()
+  })
+
+  describe('短い詰み', () => {
+    const mate = { plies: 3, maxNodes: 100_000 }
+
+    it('自分に詰みがあれば、駒得より優先して指す', () => {
+      const problem = THREE_MOVE_PROBLEMS[0]
+      const position = tsumePosition(problem)
+      const move = chooseMove(position, first, { ...ONE_PLY, mate })
+      expect(move && encodeMove(toMove(position, move))).toBe(problem.solution[0])
+    })
+
+    /** 後手は５八に金を打てば詰ませられる。先手は１九の飛車をただで取れる */
+    const THREATENED = makePosition({
+      rows: [
+        '・ ・ v王 ・ ・ ・ ・ ・ ・',
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        '・ ・ ・ ・ v歩 ・ ・ ・ ・',
+        '・ ・ ・ ・ ・ ・ ・ ・ ^金',
+        '^香 ^桂 ・ ・ ^王 ・ ・ ^桂 v銀'
+      ],
+      goteHand: { gold: 1 }
+    })
+
+    it('指した後に相手の詰みがある手は、駒得でも避ける', () => {
+      const greedy = chooseMove(THREATENED, first, ONE_PLY)!
+      expect(greedy).toMatchObject({ to: sq('19') })
+      expect(findMate(applyCommand(THREATENED, greedy), mate).kind).toBe('mate')
+
+      const careful = chooseMove(THREATENED, first, { ...ONE_PLY, mate })!
+      expect(findMate(applyCommand(THREATENED, careful), mate).kind).toBe('none')
+    })
   })
 })
