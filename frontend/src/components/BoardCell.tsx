@@ -26,6 +26,8 @@ export interface BoardCellProps {
   viewer?: Player
   /** 駒落ち。読み上げの呼び方に使う */
   handicap?: Handicap | null
+  /** 成ったばかりの駒を、裏返して見せる */
+  flip?: PieceProps['flip']
   /** 表示する利きの数。省略すると表示しない */
   attacks?: AttackCount
   onClick: (square: Square) => void
@@ -54,6 +56,7 @@ export function BoardCell({
   captured,
   viewer = 'sente',
   handicap,
+  flip,
   attacks,
   onClick
 }: BoardCellProps) {
@@ -87,7 +90,14 @@ export function BoardCell({
       )}
       {/* 続けて同じマスで取り合っても動きが始まるように、駒の持ち主が替わったら作り直す */}
       {piece && (
-        <Piece key={piece.owner} piece={piece} slide={slide} arrival={arrival} viewer={viewer} />
+        <Piece
+          key={piece.owner}
+          piece={piece}
+          slide={slide}
+          arrival={arrival}
+          flip={flip}
+          viewer={viewer}
+        />
       )}
       {flash && <span className="board-cell__flash" aria-hidden="true" />}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}

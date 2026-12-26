@@ -30,8 +30,9 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
-import { useArrival } from './hooks/useArrival'
+import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
+import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
@@ -64,6 +65,8 @@ export function App({ services, initialSession }: AppProps) {
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
   const { position, inCheck, kifu, handicap } = game
+  const latest = useLatestMove(kifu)
+  const flip = useFlip(latest, animatesMoves, latest === session.cpuMove ? ARRIVAL_MS : 0)
   // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局と観戦では先手
   const viewer = session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
@@ -235,6 +238,7 @@ export function App({ services, initialSession }: AppProps) {
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 arrival={arrival}
+                flip={flip}
                 lastMove={kifu.at(-1)?.move}
                 flashesCheck={animatesMoves}
                 showAttacks={showAttacks}

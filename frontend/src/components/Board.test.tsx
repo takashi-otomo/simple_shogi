@@ -265,6 +265,16 @@ describe('Board', () => {
     })
   })
 
+  it('成ったばかりの駒だけ、成る前の字から裏返す', () => {
+    const before = { type: 'pawn', owner: 'sente', promoted: false } as const
+    const { cell } = renderBoard({ flip: { square: sq('７七'), before, delayMs: 400 } })
+    const piece = within(cell('７七 先手の歩')).getByRole('img')
+    expect(piece.getAttribute('style')).toContain('--flip-delay: 400ms')
+    expect(piece.querySelector('.piece__side--before')).toHaveTextContent('歩')
+    expect(piece.querySelectorAll('.piece__side')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-flipping]')).toHaveLength(1)
+  })
+
   describe('王手の光', () => {
     const flashes = () => document.querySelectorAll('.board-cell__flash')
     const drop = { kind: 'drop', player: 'gote', pieceType: 'gold', to: sq('58') } as const
