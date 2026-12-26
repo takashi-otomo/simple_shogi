@@ -6,6 +6,8 @@
 - **CPU もブラウザの中で考えます。** LLM などの外部のサービスは使いません。
 - PC でもスマートフォンでも遊べます。
 
+![シンプル将棋の全体像。画面・操作の流れ・CPU・詰将棋・保存がブラウザの中にあり、同じ将棋のルールの上で動く](docs/images/system/overview.png)
+
 操作の仕方は [遊び方ガイド](docs/manual/README.md) を、動く仕組みは [システムの全体像](docs/system-overview.md) を見てください。
 
 ## できること
@@ -72,6 +74,9 @@ docker compose exec frontend npm run build       # 本番用のビルド
 
 # ブラウザでの E2E テスト（開発サーバーを動かした状態で）
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
+
+# 文書の図を作り直す（docs/images の SVG を直してから、PNG に書き出す）
+docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run docs:figures"
 
 # 遊び方ガイドの画像・動画・文書を作り直す
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run guide"

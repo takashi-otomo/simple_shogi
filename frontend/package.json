@@ -24,6 +24,7 @@
     "guide:plan": "tsx scripts/guide/plan.ts",
     "guide:readings": "tsx scripts/guide/check-readings.ts",
     "design:logo": "tsx scripts/design/render-logo.ts",
+    "docs:figures": "tsx scripts/design/render-figures.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "test:e2e": "playwright test"
   },
