@@ -69,3 +69,28 @@ describe('考慮時間と計り方の設定', () => {
     expect(timeOf({ ...byoyomi, considerationCount: 4, counting: 'other' })).toStrictEqual(byoyomi)
   })
 })
+
+describe('観戦の設定', () => {
+  it('前の保存データには無いので、既定の内容にする', () => {
+    expect(normalizeSettings({ opponent: 'cpu' }).watch).toEqual({
+      sente: { level: 3, style: 'random' },
+      gote: { level: 3, style: 'random' },
+      speed: 'normal'
+    })
+  })
+
+  it('選んだ内容はそのまま読み、選べない値は既定にする', () => {
+    const watch = {
+      sente: { level: 10, style: 'yagura' },
+      gote: { level: 1, style: 'bougin' },
+      speed: 'fast'
+    }
+    expect(normalizeSettings({ opponent: 'watch', watch })).toMatchObject({
+      opponent: 'watch',
+      watch
+    })
+    expect(
+      normalizeSettings({ watch: { sente: { level: 11 }, gote: 5, speed: 'x' } }).watch
+    ).toEqual(DEFAULT_SETTINGS.watch)
+  })
+})

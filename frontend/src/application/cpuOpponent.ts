@@ -3,10 +3,17 @@ import type { CpuOpponent } from '../domain/cpu/opponent'
 import { cpuFullName } from '../domain/cpu/opponent'
 import { availableStyles } from '../domain/cpu/style'
 import type { Game } from '../domain/game/game'
-import type { CpuSettings, GameSettings, PlayerNames, SideChoice } from '../domain/settings/types'
+import type {
+  CpuSettings,
+  GameSettings,
+  PlayerNames,
+  SideChoice,
+  WatchSettings
+} from '../domain/settings/types'
 import type { Handicap } from '../domain/shogi/handicap'
 import { opponent } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
+import { cpuOf, isWatch, isWatchOver, type CpuWatch, type SessionCpu } from './cpuWatch'
 
 /** @param random 0 以上 1 未満の乱数。振り駒のときだけ使う */
 export function decideHumanSide(choice: SideChoice, random: () => number): Player {
@@ -27,20 +34,45 @@ export function createCpuOpponent(
   const cpuSide = handicap
     ? cpuSideInHandicap(handicapSide)
     : opponent(decideHumanSide(side, random))
-  const styles = availableStyles(handicap, cpuSide)
-  // 選んだ戦法が駒落ちで使えなければ、おまかせと同じに決める
-  const chosen =
-    styles.find((available) => available === style) ?? styles[Math.floor(random() * styles.length)]
-  return { side: cpuSide, level, style: chosen ?? null }
+  return {
+    side: cpuSide,
+    level,
+    style: decideStyle(style, availableStyles(handicap, cpuSide), random)
+  }
 }
 
-export function isCpuTurn({ game, cpu }: { game: Game; cpu: CpuOpponent | null }): boolean {
-  return game.status === 'playing' && cpu?.side === game.position.turn
+/** 選んだ戦法が使えなければ（おまかせと駒落ち）、使える中から 1 つに決める。どれも使えなければ null */
+function decideStyle(
+  style: CpuSettings['style'],
+  styles: ReturnType<typeof availableStyles>,
+  random: () => number
+): CpuOpponent['style'] {
+  return (
+    styles.find((available) => available === style) ??
+    styles[Math.floor(random() * styles.length)] ??
+    null
+  )
+}
+
+/** 観戦の両方の CPU を決める（平手） */
+export function createCpuWatch({ sente, gote }: WatchSettings, random: () => number): CpuWatch {
+  const seat = (side: Player, { level, style }: WatchSettings['sente']) => ({
+    level,
+    style: decideStyle(style, availableStyles(null, side), random)
+  })
+  return { sente: seat('sente', sente), gote: seat('gote', gote) }
+}
+
+export function isCpuTurn(session: { game: Game; cpu: SessionCpu }): boolean {
+  const { game, cpu } = session
+  if (game.status !== 'playing' || isWatchOver(session)) return false
+  return cpuOf(cpu, game.position.turn) !== null
 }
 
 /** いまの対局の対局者名。CPU の側は CPU の名前にする */
-export function playerNamesOf(settings: GameSettings, cpu: CpuOpponent | null): PlayerNames {
+export function playerNamesOf(settings: GameSettings, cpu: SessionCpu): PlayerNames {
   if (!cpu) return settings.players
+  if (isWatch(cpu)) return { sente: cpuFullName(cpu.sente), gote: cpuFullName(cpu.gote) }
   const human = settings.cpu.humanName
   const name = cpuFullName(cpu)
   return cpu.side === 'sente' ? { sente: name, gote: human } : { sente: human, gote: name }
