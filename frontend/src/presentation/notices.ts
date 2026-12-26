@@ -1,5 +1,5 @@
 import type { ForcedPromotionNotice, Notice } from '../application/gameSession'
-import { handPieceChar, promotedName } from '../domain/shogi/pieces'
+import { handPieceChar, playerName, promotedName } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
 
 /** 行き所がなくなる段の言い方 */
@@ -16,6 +16,13 @@ interface NoticeMessage {
 
 export function noticeMessage(notice: Notice): NoticeMessage {
   if (notice.kind === 'forcedPromotion') return forcedPromotionMessage(notice)
+  if (notice.kind === 'furigoma') {
+    const first = notice.humanSide === 'sente' ? 'あなたから指します' : 'CPU から指します'
+    return {
+      title: '振り駒の結果',
+      body: `あなたは${playerName(notice.humanSide)}です。${first}。`
+    }
+  }
   return {
     title: 'CPU が簡単な読みで指しました',
     body: 'CPU の思考を動かせなかったため、いつもより弱い手になることがあります。ページを読み込み直すと直ることがあります。'

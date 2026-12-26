@@ -2,6 +2,7 @@ import { useEffect, type Dispatch } from 'react'
 import { isCpuTurn } from '../application/cpuOpponent'
 import type { GameSession, GameSessionAction } from '../application/gameSession'
 import type { CpuPlayer } from '../application/ports/cpuPlayer'
+import { thinkingOf } from '../domain/cpu/levels'
 import { chooseMove, type Thinking } from '../domain/cpu/chooseMove'
 
 /** CPU がすぐに指すと、どの駒が動いたか分かりにくいので、指すまでに最低これだけ待つ */
@@ -17,10 +18,10 @@ export function useCpuTurn(
   dispatch: Dispatch<GameSessionAction>
 ): void {
   const { game, cpu } = session
-  const thinking = isCpuTurn({ game, cpu }) ? cpu?.thinking : undefined
 
   useEffect(() => {
-    if (!thinking) return
+    if (!cpu || !isCpuTurn({ game, cpu })) return
+    const thinking: Thinking = { ...thinkingOf(cpu.level), style: cpu.style }
     const controller = new AbortController()
     const waited = new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, CPU_MIN_WAIT_MS)
@@ -43,5 +44,5 @@ export function useCpuTurn(
       dispatch({ type: 'CPU_MOVE', game, command: result.command, fallback: result.fallback })
     })
     return () => controller.abort()
-  }, [cpuPlayer, game, thinking, dispatch])
+  }, [cpuPlayer, game, cpu, dispatch])
 }

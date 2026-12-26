@@ -2,6 +2,8 @@
  * 保存データ（JSON の文字列）と GameRecord の変換。
  * 形の違う要素は捨てる。保存の形式の互換は、このファイルで守る
  */
+import { CPU_LEVELS } from '../../domain/cpu/levels'
+import { CPU_STYLES } from '../../domain/cpu/style'
 import type { GameRecord } from '../../domain/record/types'
 
 /** 勝者がないのは千日手の引き分けのときだけ */
@@ -30,6 +32,16 @@ function isTimeControl(value: unknown): boolean {
   )
 }
 
+function isCpuOpponent(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const c = value as Record<string, unknown>
+  return (
+    (c.side === 'sente' || c.side === 'gote') &&
+    CPU_LEVELS.some((level) => level === c.level) &&
+    CPU_STYLES.some((style) => style === c.style)
+  )
+}
+
 /** 保存データの要素が GameRecord の全フィールドを正しい型で持つか */
 function isGameRecord(value: unknown): value is GameRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -43,7 +55,8 @@ function isGameRecord(value: unknown): value is GameRecord {
     (r.moves === undefined ||
       (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string'))) &&
     (r.players === undefined || isPlayerNames(r.players)) &&
-    (r.timeControl === undefined || isTimeControl(r.timeControl))
+    (r.timeControl === undefined || isTimeControl(r.timeControl)) &&
+    (r.cpu === undefined || isCpuOpponent(r.cpu))
   )
 }
 

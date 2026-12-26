@@ -1,3 +1,5 @@
+import type { CpuOpponent } from '../domain/cpu/opponent'
+import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { kingChar, opponent, playerName } from '../domain/shogi/pieces'
 import { REPETITION_COUNT } from '../domain/shogi/repetition'
@@ -19,6 +21,8 @@ export interface GameResultDialogProps {
   goteSeconds: number
   /** 対局者名。名前のある側は「先手（山田）」と表示する */
   players?: PlayerNames
+  /** 相手の CPU。CPU との対局では「あなた」「CPU」と表示する */
+  cpu?: CpuOpponent | null
   onViewBoard: () => void
   onNewGame: () => void
 }
@@ -56,10 +60,11 @@ export function GameResultDialog({
   senteSeconds,
   goteSeconds,
   players,
+  cpu = null,
   onViewBoard,
   onNewGame
 }: GameResultDialogProps) {
-  const label = (player: Player) => labelWith(players, player)
+  const label = (player: Player) => (cpu ? sideName(player, cpu) : labelWith(players, player))
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
   const stats = [

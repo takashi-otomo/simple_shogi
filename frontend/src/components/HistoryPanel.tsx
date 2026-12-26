@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../presentation/format'
+import { cpuShortName } from '../domain/cpu/opponent'
 import { calculateStats } from '../domain/record/history'
 import { paginate } from '../presentation/paginate'
 import { resultLabel } from '../presentation/resultLabel'
@@ -115,6 +116,7 @@ export function HistoryPanel({
                   {result}
                 </span>
                 <div className="history-panel__meta">
+                  {record.cpu && <span>{cpuShortName(record.cpu)}</span>}
                   <span>{date}</span>
                   <span>{record.totalMoves}手</span>
                   <span>{formatDuration(record.elapsedSeconds)}</span>

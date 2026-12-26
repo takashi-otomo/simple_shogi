@@ -1,5 +1,6 @@
 /** 対局の記録と統計の型 */
 import type { TimeControl } from '../clock/types'
+import type { CpuOpponent } from '../cpu/opponent'
 import type { EndReason } from '../game/types'
 import type { PlayerNames } from '../settings/types'
 import type { Player } from '../shogi/types'
@@ -27,6 +28,8 @@ export interface GameRecord {
   readonly players?: PlayerNames
   /** 持ち時間の設定（2026-12-19 以降の記録） */
   readonly timeControl?: TimeControl
+  /** 相手の CPU（2026-12-26 以降の、CPU との対局の記録だけ） */
+  readonly cpu?: CpuOpponent
 }
 
 export interface HistoryStats {

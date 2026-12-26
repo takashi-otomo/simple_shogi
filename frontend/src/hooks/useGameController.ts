@@ -1,25 +1,17 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import type { AppServices } from '../application/appServices'
 import { createGameSession, gameSessionReducer, type GameSession } from '../application/gameSession'
 import { exportGameKif, exportRecordKif, type KifFile } from '../application/kifu/exportKif'
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import { startGame } from '../application/startGame'
-import { decideHumanSide, type SideChoice } from '../application/cpuOpponent'
-import type { Thinking } from '../domain/cpu/chooseMove'
+import { createCpuOpponent, playerNamesOf } from '../application/cpuOpponent'
 import type { GameRecord } from '../domain/record/types'
 import type { GameSettings } from '../domain/settings/types'
-import { opponent } from '../domain/shogi/pieces'
 import { useCpuTurn } from './useCpuTurn'
 import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
-
-/** CPU と対局するときに選ぶこと */
-export interface CpuChoice {
-  humanSide: SideChoice
-  thinking: Thinking
-}
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(services: AppServices, initialSession?: GameSession) {
@@ -28,10 +20,11 @@ export function useGameController(services: AppServices, initialSession?: GameSe
     initialSession,
     (initial) => initial ?? createGameSession()
   )
-  const { game } = session
+  const { game, cpu } = session
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
   const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
+  const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
   const clock = useGameClock(game.status, game.position.turn, gameSettings.timeControl)
   const { add: addRecord, ...history } = useGameHistory(services.records)
   const { play: playSound, ...sound } = useSound(services.soundPlayer, services.soundSetting)
@@ -51,9 +44,9 @@ export function useGameController(services: AppServices, initialSession?: GameSe
     savedRef.current = true
     recordFinishedGame(
       { records: { add: addRecord }, clock: services.clock },
-      { game, clock, startedAt: startedAtRef.current, settings: gameSettings }
+      { game, clock, startedAt: startedAtRef.current, settings: { ...gameSettings, players }, cpu }
     )
-  }, [game, clock, addRecord, services, gameSettings])
+  }, [game, clock, addRecord, services, gameSettings, players, cpu])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -71,27 +64,27 @@ export function useGameController(services: AppServices, initialSession?: GameSe
   }, [game, playSound])
 
   const start = useCallback(
-    (chosen?: GameSettings, cpu?: CpuChoice) => {
+    (chosen?: GameSettings) => {
       const started = startGame(services, { current: settings, chosen })
       setSettings(started.settings)
       setGameSettings(started.settings)
       startedAtRef.current = started.startedAt
-      dispatch({
-        type: 'START',
-        cpu: cpu && {
-          side: opponent(decideHumanSide(cpu.humanSide, services.random)),
-          thinking: cpu.thinking
-        }
-      })
+      const { opponent, cpu: cpuSettings } = started.settings
+      dispatch(
+        opponent === 'cpu'
+          ? {
+              type: 'START',
+              cpu: createCpuOpponent(cpuSettings, services.random),
+              furigoma: cpuSettings.side === 'random'
+            }
+          : { type: 'START' }
+      )
     },
     [services, settings]
   )
 
   const gameKif = (): KifFile =>
-    exportGameKif(
-      { game, startedAt: startedAtRef.current, players: gameSettings.players },
-      services.clock.now()
-    )
+    exportGameKif({ game, startedAt: startedAtRef.current, players }, services.clock.now())
   const recordKif = (record: GameRecord): KifFile => exportRecordKif(record, services.clock.now())
   const copyKif = async ({ text }: KifFile) => services.clipboard.write(text)
   const saveKif = ({ fileName, text }: KifFile) => services.fileSaver.save(fileName, text)
@@ -101,7 +94,7 @@ export function useGameController(services: AppServices, initialSession?: GameSe
     dispatch,
     start,
     settings,
-    players: gameSettings.players,
+    players,
     clock,
     history,
     sound,

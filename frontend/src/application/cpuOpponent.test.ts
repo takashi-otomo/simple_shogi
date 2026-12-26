@@ -5,10 +5,11 @@ import { makePosition } from '../test/fixtures'
 import { playingSession } from '../test/sessions'
 import { createGameSession, gameSessionReducer, canUndo, type GameSession } from './gameSession'
 import type { GameSessionAction } from './gameSession'
-import { decideHumanSide, isCpuTurn, type CpuOpponent } from './cpuOpponent'
+import type { CpuOpponent } from '../domain/cpu/opponent'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
+import { createCpuOpponent, decideHumanSide, isCpuTurn, playerNamesOf } from './cpuOpponent'
 
-const THINKING = { depth: 1, quiescence: false }
-const cpu = (side: 'sente' | 'gote'): CpuOpponent => ({ side, thinking: THINKING })
+const cpu = (side: 'sente' | 'gote'): CpuOpponent => ({ side, level: 3, style: 'bougin' })
 const run = (session: GameSession, ...actions: GameSessionAction[]) =>
   actions.reduce(gameSessionReducer, session)
 const started = (side: 'sente' | 'gote') =>
@@ -42,6 +43,48 @@ describe('decideHumanSide', () => {
     expect(decideHumanSide('random', () => 0)).toBe('sente')
     expect(decideHumanSide('random', () => 0.499)).toBe('sente')
     expect(decideHumanSide('random', () => 0.5)).toBe('gote')
+  })
+})
+
+describe('createCpuOpponent', () => {
+  const choice = { ...DEFAULT_SETTINGS.cpu, level: 7 } as const
+
+  it('人の手番の反対側が CPU になる', () => {
+    const fixed = { ...choice, style: 'yagura', side: 'sente' } as const
+    expect(createCpuOpponent(fixed, () => 0)).toEqual({ side: 'gote', level: 7, style: 'yagura' })
+  })
+
+  it('おまかせなら、4 つの戦法のどれかになる', () => {
+    const styles = [0, 0.3, 0.6, 0.999].map((value) => createCpuOpponent(choice, () => value).style)
+    expect(new Set(styles).size).toBe(4)
+  })
+})
+
+describe('playerNamesOf', () => {
+  it('CPU の側には、戦法と段階の入った名前が付く', () => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      players: { sente: 'A', gote: 'B' },
+      cpu: { ...DEFAULT_SETTINGS.cpu, humanName: '山田' }
+    }
+    expect(playerNamesOf(settings, null)).toEqual({ sente: 'A', gote: 'B' })
+    expect(playerNamesOf(settings, cpu('sente'))).toEqual({
+      sente: 'CPU（棒銀・段階 3）',
+      gote: '山田'
+    })
+  })
+})
+
+describe('振り駒の通知', () => {
+  const begin = (furigoma: boolean) =>
+    run(createGameSession(), { type: 'START', cpu: cpu('sente'), furigoma })
+
+  it('振り駒のときだけ知らせ、CPU が初手を指した後も残す', () => {
+    expect(begin(false).notice).toBeNull()
+    const notice = { kind: 'furigoma', humanSide: 'gote' }
+    const session = begin(true)
+    expect(session.notice).toEqual(notice)
+    expect(run(session, cpuMove(session)).notice).toEqual(notice)
   })
 })
 

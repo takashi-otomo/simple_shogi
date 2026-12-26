@@ -12,6 +12,7 @@ import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
 import type { EndReason } from '../domain/game/types'
 import type { GameRecord } from '../domain/record/types'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
@@ -54,6 +55,7 @@ const scene = (session: GameSession): ScenarioState => ({
 
 /** 持ち時間 10 分・秒読み 30 秒、対局者名ありの設定（対局の設定の説明に使う） */
 export const TIMED_SETTINGS: GameSettings = {
+  ...DEFAULT_SETTINGS,
   players: { sente: '山田', gote: '佐藤' },
   timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
 }
