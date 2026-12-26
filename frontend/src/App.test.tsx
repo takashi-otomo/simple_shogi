@@ -390,7 +390,12 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '金 1枚' }))
       await user.click(cell('５二'))
 
-      const result = dialog('先手の勝ち')
+      // 詰んだ形を見せてから出す。記録は、待たずに保存する
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(storedHistory()).toHaveLength(1)
+      expect(cell('５一 後手の玉').querySelector('.board-cell__flash')).not.toBeNull()
+
+      const result = await screen.findByRole('dialog', { name: '先手の勝ち' }, { timeout: 2000 })
       expect(result).toHaveTextContent('後手の玉が詰みました。結果を対局履歴に保存しました。')
       await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
 
@@ -401,6 +406,24 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(records).toHaveLength(1)
       expect(records[0]).toMatchObject({ winner: 'sente', endReason: 'checkmate', totalMoves: 1 })
       expect(Number.isNaN(Date.parse(records[0].startedAt))).toBe(false)
+    })
+  })
+
+  describe('直前の手の印', () => {
+    const marked = () =>
+      ['from', 'to'].map((v) =>
+        document.querySelector(`.board [data-last="${v}"]`)?.getAttribute('aria-label')
+      )
+
+    it('指した手の行き先と元のマスに印が付き、待ったで 1 つ前の手の印に戻る', async () => {
+      const user = await startGame()
+      expect(marked()).toEqual([undefined, undefined])
+
+      await playOpening(user)
+      expect(marked()).toEqual(['３三', '３四 後手の歩'])
+
+      await user.click(button('待った'))
+      expect(marked()).toEqual(['７七', '７六 先手の歩'])
     })
   })
 

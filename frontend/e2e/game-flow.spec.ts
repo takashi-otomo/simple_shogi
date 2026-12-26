@@ -432,6 +432,36 @@ test.describe('詰み', () => {
   })
 })
 
+test.describe('直前の手と詰みの見せ場', () => {
+  test('直前の手の行き先と元のマスに印が付き、待ったで 1 つ前の手に戻る', async ({ page }) => {
+    await openAndStart(page)
+    await openBishopLines(page)
+    await expect(cell(page, '３四')).toHaveAttribute('data-last', 'to')
+    await expect(cell(page, '３三')).toHaveAttribute('data-last', 'from')
+
+    await headerButton(page, '待った').click()
+    await expect(cell(page, '７六')).toHaveAttribute('data-last', 'to')
+    await expect(cell(page, '７七')).toHaveAttribute('data-last', 'from')
+  })
+
+  test('詰みは 1 秒おいて結果を出す', async ({ page }) => {
+    await openWithPausedClock(page)
+    await playUntilMate(page)
+    await expect(turnStatus(page)).toHaveText('先手の勝ちで終わりました')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.clock.runFor(1000)
+    await expect(dialogOf(page, '先手の勝ち')).toBeVisible()
+  })
+
+  test('詰みの結果は、待っている間のキー操作ですぐに出る', async ({ page }) => {
+    await openWithPausedClock(page)
+    await playUntilMate(page)
+    await page.keyboard.press('Enter')
+    await expect(dialogOf(page, '先手の勝ち')).toBeVisible()
+  })
+})
+
 test.describe('投了', () => {
   test.beforeEach(async ({ page }) => {
     await openAndStart(page)

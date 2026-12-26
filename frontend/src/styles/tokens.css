@@ -29,6 +29,9 @@
   --cell-capture: #27406b38;
   --cell-selected: #27406b52;
   --cell-check: #b8352a59;
+  /* 直前の手。盤の色より明るくして、色の違いが分からなくても明るさで見分けられるようにする */
+  --cell-last-to: #fff3a699;
+  --cell-last-from: #fff3a64d;
   --font-ui: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --font-piece: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
   --r-board: 2px;
@@ -63,5 +66,7 @@
     --cell-capture: #27406b59;
     --cell-selected: #27406b73;
     --cell-check: #b8352a73;
+    --cell-last-to: #fff3a666;
+    --cell-last-from: #fff3a633;
   }
 }

@@ -48,14 +48,26 @@ afterEach(() => {
 })
 
 describe('createWebAudioSoundPlayer', () => {
-  it.each(['move', 'check'] as const)('%s: play で音を鳴らす', (kind) => {
-    createWebAudioSoundPlayer().play(kind)
-    expect(start).toHaveBeenCalled()
-  })
+  it.each(['move', 'check', 'tenSeconds', 'countdown', 'consideration'] as const)(
+    '%s: play で音を鳴らす',
+    (kind) => {
+      createWebAudioSoundPlayer().play(kind)
+      expect(start).toHaveBeenCalled()
+    }
+  )
 
   it('check は move と違う音（2 音）', () => {
     createWebAudioSoundPlayer().play('check')
     expect(start).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    ['tenSeconds', 2],
+    ['countdown', 1],
+    ['consideration', 2]
+  ] as const)('時計の音 %s は %i 音', (kind, count) => {
+    createWebAudioSoundPlayer().play(kind)
+    expect(start).toHaveBeenCalledTimes(count)
   })
 
   it('AudioContext は最初の play まで作らず、使い回す', () => {
