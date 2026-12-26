@@ -218,4 +218,50 @@ describe('Board', () => {
       expect(near).toHaveAttribute('data-near', 'true')
     })
   })
+
+  describe('指し終わった手を動かして見せる', () => {
+    const board = parseBoard(INITIAL_ROWS)
+    const rook = { type: 'rook', owner: 'gote', promoted: false } as const
+    /** ３三から８二へ動いた飛 */
+    const moved = {
+      kind: 'move',
+      player: 'gote',
+      from: sq('３三'),
+      to: sq('８二'),
+      piece: rook,
+      promote: false,
+      captured: null
+    } as const
+    const styleOf = (cell: HTMLElement) => within(cell).getByRole('img').getAttribute('style')
+
+    it('盤上の駒は、元のマスからの距離だけずらした所から動く', () => {
+      const { cell } = renderBoard({ board, arrival: moved })
+      const piece = within(cell('８二 後手の飛')).getByRole('img')
+      expect(piece).toHaveAttribute('data-arriving', 'move')
+      // ３三は８二から見て、右へ 5、下へ 1
+      expect(piece.getAttribute('style')).toContain('--from-cols: 5')
+      expect(piece.getAttribute('style')).toContain('--from-rows: 1')
+    })
+
+    it('後手を手前にすると、向きも逆になる', () => {
+      const { cell } = renderBoard({ board, viewer: 'gote', arrival: moved })
+      expect(styleOf(cell('８二 後手の飛'))).toContain('--from-cols: -5')
+      expect(styleOf(cell('８二 後手の飛'))).toContain('--from-rows: -1')
+    })
+
+    it('取られた駒を、動いている間だけ残す。マスの名前は変えない', () => {
+      const captured = { type: 'pawn', owner: 'sente', promoted: false } as const
+      const { cell } = renderBoard({ board, arrival: { ...moved, captured } })
+      expect(cell('８二 後手の飛').querySelector('.board-cell__captured')).toHaveTextContent('歩')
+    })
+
+    it('打った駒は、持ち駒から来たことが分かる', () => {
+      const { cell } = renderBoard({
+        board,
+        arrival: { kind: 'drop', player: 'gote', pieceType: 'rook', to: sq('８二') }
+      })
+      const piece = within(cell('８二 後手の飛')).getByRole('img')
+      expect(piece).toHaveAttribute('data-arriving', 'drop')
+    })
+  })
 })

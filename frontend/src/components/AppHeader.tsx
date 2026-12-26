@@ -25,6 +25,9 @@ export interface AppHeaderProps {
   /** 盤に利きの数を表示しているか */
   showAttacks: boolean
   onToggleAttacks: () => void
+  /** 相手の駒や再生の駒を、動かして見せるか */
+  animatesMoves: boolean
+  onToggleAnimation: () => void
   onStart: () => void
   onUndo: () => void
   onResign: () => void
@@ -42,6 +45,8 @@ export function AppHeader({
   onToggleSound,
   showAttacks,
   onToggleAttacks,
+  animatesMoves,
+  onToggleAnimation,
   onStart,
   onUndo,
   onResign,
@@ -107,6 +112,14 @@ export function AppHeader({
             onClick={onToggleAttacks}
           >
             利き {showAttacks ? 'あり' : 'なし'}
+          </Button>
+          <Button
+            kind="quiet"
+            aria-label="駒の動き"
+            aria-pressed={animatesMoves}
+            onClick={onToggleAnimation}
+          >
+            動き {animatesMoves ? 'あり' : 'なし'}
           </Button>
           <Button kind="quiet" aria-label="音" aria-pressed={soundEnabled} onClick={onToggleSound}>
             音 {soundEnabled ? 'あり' : 'なし'}

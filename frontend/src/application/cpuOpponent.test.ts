@@ -181,3 +181,25 @@ describe('CPU との対局', () => {
     expect(run(started('gote'), { type: 'RESET' }).cpu).toBeNull()
   })
 })
+
+describe('CPU が最後に指した手', () => {
+  it('CPU の手だけを残し、駒の選択では消えず、人の手・待った・投了・はじめからで消える', () => {
+    const start = run(createGameSession(), {
+      type: 'START',
+      cpu: { side: 'gote', level: 1, style: null }
+    })
+    expect(start.cpuMove).toBeNull()
+    const waiting = humanMove(start)
+    expect(waiting.cpuMove).toBeNull()
+    const command = listLegalMoves(waiting.game.position)[0]
+    const moved = run(waiting, { type: 'CPU_MOVE', game: waiting.game, command, fallback: false })
+    expect(moved.cpuMove).toBe(moved.game.kifu.at(-1)?.move)
+    expect(moved.cpuMove).toMatchObject({ player: 'gote', to: command.to })
+    const selected = run(moved, { type: 'SELECT_SQUARE', square: { row: 6, col: 4 } })
+    expect(selected.selection).not.toBeNull()
+    expect(selected.cpuMove).toBe(moved.cpuMove)
+    for (const type of ['UNDO', 'RESIGN', 'RESET'] as const) {
+      expect(run(moved, { type }).cpuMove).toBeNull()
+    }
+  })
+})

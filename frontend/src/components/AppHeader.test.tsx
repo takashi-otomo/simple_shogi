@@ -13,6 +13,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     onToggleSound: vi.fn(),
     showAttacks: false,
     onToggleAttacks: vi.fn(),
+    animatesMoves: true,
+    onToggleAnimation: vi.fn(),
     onStart: vi.fn(),
     onUndo: vi.fn(),
     onResign: vi.fn(),
@@ -45,6 +47,8 @@ describe('AppHeader', () => {
         onToggleSound={vi.fn()}
         showAttacks={false}
         onToggleAttacks={vi.fn()}
+        animatesMoves
+        onToggleAnimation={vi.fn()}
         onStart={vi.fn()}
         onUndo={vi.fn()}
         onResign={vi.fn()}
@@ -103,12 +107,24 @@ describe('AppHeader', () => {
     }
   )
 
+  it.each([
+    [false, '動き なし'],
+    [true, '動き あり']
+  ])('駒の動きが %s なら「%s」と出し、押すと切り替えを呼ぶ', async (animatesMoves, text) => {
+    const props = renderHeader({ animatesMoves })
+    expect(button('駒の動き')).toHaveTextContent(text)
+    expect(button('駒の動き')).toHaveAttribute('aria-pressed', String(animatesMoves))
+    await userEvent.setup().click(button('駒の動き'))
+    expect(props.onToggleAnimation).toHaveBeenCalledOnce()
+  })
+
   it('詰将棋モードでは、対局の操作と経過時間を出さず、利き・音・遊び方を残す', () => {
     renderHeader({ mode: 'tsume', status: 'idle' })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual([
       '対局',
       '詰将棋',
       '利き なし',
+      '動き あり',
       '音 あり',
       '遊び方'
     ])
@@ -179,13 +195,24 @@ describe('AppHeader', () => {
         '投了',
         '初めからやり直す',
         '利き なし',
+        '動き あり',
         '音 あり',
         '遊び方'
       ]
     ],
     [
       'playing',
-      ['対局', '詰将棋', '待った', '投了', '初めからやり直す', '利き なし', '音 あり', '遊び方']
+      [
+        '対局',
+        '詰将棋',
+        '待った',
+        '投了',
+        '初めからやり直す',
+        '利き なし',
+        '動き あり',
+        '音 あり',
+        '遊び方'
+      ]
     ],
     [
       'finished',
@@ -197,6 +224,7 @@ describe('AppHeader', () => {
         '投了',
         '初めからやり直す',
         '利き なし',
+        '動き あり',
         '音 あり',
         '遊び方'
       ]

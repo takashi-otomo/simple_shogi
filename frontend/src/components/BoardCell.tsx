@@ -15,6 +15,9 @@ export interface BoardCellProps {
   /** 詰まない王手に、相手が受けた駒のマスか */
   refuted?: boolean
   slide?: PieceProps['slide']
+  arrival?: PieceProps['arrival']
+  /** 取られた駒。取った駒が着くまで残して見せる */
+  captured?: PieceData | null
   /** 手前（下側）に置く側。この側の駒が上を向く */
   viewer?: Player
   /** 駒落ち。読み上げの呼び方に使う */
@@ -39,6 +42,8 @@ export function BoardCell({
   hinted,
   refuted,
   slide,
+  arrival,
+  captured,
   viewer = 'sente',
   handicap,
   attacks,
@@ -64,7 +69,15 @@ export function BoardCell({
       data-refuted={refuted ? 'true' : undefined}
       onClick={() => onClick(square)}
     >
-      {piece && <Piece piece={piece} slide={slide} viewer={viewer} />}
+      {captured && (
+        <span className="board-cell__captured" aria-hidden="true">
+          <Piece piece={captured} viewer={viewer} />
+        </span>
+      )}
+      {/* 続けて同じマスで取り合っても動きが始まるように、駒の持ち主が替わったら作り直す */}
+      {piece && (
+        <Piece key={piece.owner} piece={piece} slide={slide} arrival={arrival} viewer={viewer} />
+      )}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}
       {attackers.map((player) => (
         <span

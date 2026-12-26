@@ -61,9 +61,40 @@
   }
 }
 
+/* 指し終わった手の駒を、来た所から行き先へ動かす。局面はもう進んでいる。長さは ARRIVAL_MS（useArrival.ts）と同じにする */
+.piece[data-arriving] {
+  --arrival-ms: 400ms;
+  z-index: 3;
+  animation: piece-arrive var(--arrival-ms) ease-in-out;
+}
+
+/* 盤の上の駒。1px はマスの間の線（Board.css） */
+.piece[data-arriving='move'] {
+  --from-x: calc(var(--from-cols) * (var(--cell-w) + 1px));
+  --from-y: calc(var(--from-rows) * (var(--cell-h) + 1px));
+}
+
+/* 打った駒は、駒台の小さな枠から大きくなりながら来る。来る所（--from-x・--from-y）は useArrival.ts が測る */
+.piece[data-arriving='drop'] {
+  animation-name: piece-arrive, piece-grow;
+}
+
+@keyframes piece-arrive {
+  from {
+    translate: var(--from-x, 0) var(--from-y, 0);
+  }
+}
+
+@keyframes piece-grow {
+  from {
+    scale: 0.6;
+  }
+}
+
 /* 動きを減らす設定では滑らせず、間を置いて行き先に出す */
 @media (prefers-reduced-motion: reduce) {
-  .piece[data-sliding] {
+  .piece[data-sliding],
+  .piece[data-arriving] {
     animation: none;
   }
 }
