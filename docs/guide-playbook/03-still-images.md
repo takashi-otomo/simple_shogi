@@ -101,7 +101,7 @@ docker-compose exec -T frontend npm run type-check
 
 既存のシナリオで足りるときは、この手順は飛ばします。
 
-1. `frontend/src/guide/types.ts` の `ScenarioName` に名前を足す（今ある名前は `start` `playing` `select-piece` `drop` `drop-ready` `check` `promotion` `forced-promotion` `checkmate` `resign-confirm` `repetition` `history`）。
+1. `frontend/src/guide/types.ts` の `ScenarioName` に名前を足す（今ある名前は `start` `playing` `select-piece` `drop` `drop-ready` `check` `promotion` `forced-promotion` `checkmate` `resign-confirm` `repetition` `history` `start-settings` `handicap` `timed` `timeout` `cpu-settings` `cpu-game`）。
 2. `frontend/src/guide/scenarios.ts` の `SCENARIOS`（`Record<ScenarioName, ...>`）に、同じ名前で局面を返す関数を足す。実際に指せる手順（`after('7776', '3334', ...)` のように指し手を並べる）で到達できる局面にする。
 3. `frontend/src/guide/scenarios.test.ts` と `content.test.ts` が通ることを確かめる。`content.test.ts` には「すべての shot の scenario が SCENARIOS にある」というテストがある。
 

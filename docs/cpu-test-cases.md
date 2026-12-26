@@ -12,16 +12,7 @@ CPU の強さ・駒落ち・持ち時間・戦法のクセを、**目的・前�
 
 ## 流れ
 
-```mermaid
-flowchart LR
-  A[目的・前提・基準<br>suites.ts] --> B[小さく分ける<br>plan.ts]
-  B --> C[並列に対局<br>playCase.ts]
-  C --> D[(1 個ずつ保存)]
-  D --> E[誤差を入れて判定<br>evaluate.ts]
-  E --> F[報告<br>report.md]
-  F -->|不合格| G[CPU の設定を直す]
-  F -->|判定できない| H[局数を増やす]
-```
+![目的と基準を決め、小さく分け、並列に対局し、誤差を入れて判定し、報告する。不合格なら CPU の設定を直し、判定できなければ局数を増やす](images/system/cpu-test-flow.png)
 
 ## 目的の一覧
 
