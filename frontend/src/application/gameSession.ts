@@ -73,6 +73,8 @@ export type GameSessionAction =
    * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
    */
   | { type: 'CPU_MOVE'; game: Game; command: MoveCommand; fallback: boolean }
+  /** CPU が投了する。考え始めたときの対局でなければ何もしない */
+  | { type: 'CPU_RESIGN'; game: Game }
   | { type: 'SELECT_SQUARE'; square: Square }
   | { type: 'SELECT_HAND'; pieceType: HandPieceType }
   | { type: 'CLEAR_SELECTION' }
@@ -217,6 +219,8 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
         ? { ...moved, notice: session.notice }
         : moved
     }
+    case 'CPU_RESIGN':
+      return action.game === game && isCpuTurn(session) ? withGame(session, resign(game)) : session
     case 'SELECT_SQUARE':
       return selectable ? selectSquare(session, action.square) : session
     case 'SELECT_HAND':

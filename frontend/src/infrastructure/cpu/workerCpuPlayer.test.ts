@@ -13,7 +13,8 @@ const game = createGame()
 const request = {
   position: game.position,
   past: game,
-  thinking: { depth: 1, quiescence: false }
+  thinking: { depth: 1, quiescence: false },
+  resign: { plies: 1, maxNodes: 1 }
 }
 const MOVE = { kind: 'drop', pieceType: 'gold', to: { row: 1, col: 1 } }
 
@@ -43,9 +44,16 @@ describe('createWorkerCpuPlayer', () => {
     expect(workers[0].postMessage).toHaveBeenLastCalledWith({
       position: game.position,
       past: { positionHistory: game.positionHistory, kifu: [] },
-      thinking: request.thinking
+      thinking: request.thinking,
+      resign: request.resign
     })
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('投了の答えも、そのまま返す', async () => {
+    const chosen = player().choose(request, new AbortController().signal)
+    workers[0].onmessage?.({ data: 'resign' })
+    await expect(chosen).resolves.toBe('resign')
   })
 
   it('中止すると Worker を捨て、次の依頼で作り直す', async () => {
