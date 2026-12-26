@@ -1,3 +1,5 @@
+import { analyzePosition } from '../domain/cpu/analysis'
+import { replayMoveCodes } from '../domain/game/replay'
 import { describe, expect, it } from 'vitest'
 import { pieceAt } from '../domain/shogi/board'
 import {
@@ -165,4 +167,10 @@ describe('設定を持つシナリオ', () => {
     })
     expect(SCENARIOS.playing().settings).toBeUndefined()
   })
+})
+
+it('履歴の見本の形勢は、いまの計算の結果と同じ', () => {
+  const [latest] = SCENARIOS.history().history
+  const { positions } = replayMoveCodes(latest.moves!)
+  expect(latest.analysis?.evaluations).toEqual(positions.map(analyzePosition))
 })

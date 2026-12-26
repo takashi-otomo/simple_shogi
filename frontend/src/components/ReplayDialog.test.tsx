@@ -28,10 +28,19 @@ function makeRecord(moves: string[] = MOVES, id = 'game_1'): GameRecord {
 function setup(record = makeRecord()) {
   const onClose = vi.fn()
   const view = render(
-    <ReplayDialog open record={record} onClose={onClose} extraActions={<button>書き出し</button>} />
+    <ReplayDialog
+      {...panel}
+      open
+      record={record}
+      onClose={onClose}
+      extraActions={<button>書き出し</button>}
+    />
   )
   return { onClose, view, user: userEvent.setup() }
 }
+
+/** 形勢の欄に渡すもの。欄の動きは SituationPanel.test.tsx で確かめる */
+const panel = { analyst: { analyze: vi.fn() }, onAnalyzed: vi.fn() }
 
 const { positions, entries } = replayMoveCodes(MOVES)
 const slider = () => screen.getByRole('slider', { name: '手数' }) as HTMLInputElement
@@ -52,7 +61,7 @@ describe('ReplayDialog', () => {
   })
 
   it('open が false なら何も出ない', () => {
-    render(<ReplayDialog open={false} record={makeRecord()} onClose={() => {}} />)
+    render(<ReplayDialog {...panel} open={false} record={makeRecord()} onClose={() => {}} />)
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -120,7 +129,12 @@ describe('ReplayDialog', () => {
     const { user, onClose, view } = setup()
     await user.click(btn('最初へ'))
     view.rerender(
-      <ReplayDialog open record={makeRecord(['7776', '3334'], 'game_2')} onClose={onClose} />
+      <ReplayDialog
+        {...panel}
+        open
+        record={makeRecord(['7776', '3334'], 'game_2')}
+        onClose={onClose}
+      />
     )
     expect(slider().value).toBe('2')
     await user.click(btn('閉じる'))
@@ -173,6 +187,7 @@ describe('ReplayDialog', () => {
   it('記録の指し手が壊れていて指し直せないときは、再生できないことを伝える', () => {
     render(
       <ReplayDialog
+        {...panel}
         open
         record={{ ...baseRecordForBrokenTest(), moves: ['7776', '7775'] }}
         onClose={() => {}}

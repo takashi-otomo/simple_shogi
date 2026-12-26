@@ -598,6 +598,26 @@ export const GUIDE: Guide = {
           }
         },
         {
+          title: '形勢のグラフを見る',
+          body: [
+            '再生の画面の「形勢を調べる」を押すと、CPU が 1 手ずつ形勢を調べ、折れ線のグラフにします。上へ行くほど先手（▲）、下へ行くほど後手（△）が有利です。手数の多い対局では時間がかかります。途中で「やめる」こともできます。',
+            '◆ は、指した側が大きく損をした手です。グラフや「大きく動いた手」の手数を押すと、その局面へ飛びます。調べた結果は記録に残り、次からはすぐに出ます。CPU の見方なので、正しいとは限りません。'
+          ],
+          shot: {
+            id: 'replay-situation',
+            scenario: 'history',
+            actions: [
+              { type: 'click', target: button('対局履歴を開く') },
+              { type: 'click', target: css('.history-panel__replay') }
+            ],
+            alt: '対局の再生の画面の右上に、形勢の折れ線グラフと、大きく動いた手の一覧がある',
+            highlights: marks(
+              [css('.situation__graph svg'), '1 手ごとの形勢（◆ は大きく動いた手）'],
+              [css('.situation__turns button:first-of-type'), '押すと、その手へ飛ぶ']
+            )
+          }
+        },
+        {
           title: '記録を削除する',
           body: [
             '各対局の「削除」でその 1 件を、「履歴をすべて削除」で全件を削除できます。どちらも確認してから削除し、元に戻せません。'

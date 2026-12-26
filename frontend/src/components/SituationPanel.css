@@ -1,0 +1,126 @@
+/* 対局の再生の「形勢」の欄（#207、デザイン 21d〜21f） */
+.situation {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  height: 210px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.situation__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.situation__title {
+  font-size: 14px;
+}
+
+.situation__note,
+.situation__side,
+.situation__axis,
+.situation__turns {
+  color: var(--ink-2);
+  font-size: 11px;
+}
+
+.situation__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 14px;
+  font-size: 13px;
+}
+
+.situation__body progress {
+  width: 100%;
+  accent-color: var(--ai);
+}
+
+.situation__graph {
+  position: relative;
+  margin-top: 4px;
+  line-height: 1.2;
+}
+
+/* グラフの左上と左下に重ねる */
+.situation__side {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.situation__side--gote {
+  top: auto;
+  bottom: 16px;
+}
+
+.situation__graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.situation__axis {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.situation__even {
+  stroke: var(--line);
+}
+
+.situation__now {
+  stroke: var(--ink-3);
+}
+
+.situation__line {
+  fill: none;
+  stroke: var(--ai);
+  stroke-width: 1.5;
+}
+
+.situation__dot {
+  fill: var(--ai);
+  stroke: var(--surface);
+}
+
+.situation__turn {
+  fill: var(--shu);
+}
+
+.situation__now-text {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 手が多いときは、この欄の中だけを動かす */
+.situation__turns {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 8px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.situation__turns button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ai);
+  font-weight: 700;
+  text-decoration: underline;
+}

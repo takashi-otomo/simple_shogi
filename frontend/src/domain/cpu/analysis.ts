@@ -5,6 +5,16 @@ import { listLegalMoves } from './legalMoves'
 import { findMate } from './mate'
 import { MATE_SCORE, search } from './search'
 
+/** 調べ方の版。読み方や点の付け方を変えたら上げる。前の版の結果は使わず、調べ直す */
+export const ANALYSIS_VERSION = 1
+
+/** 対局 1 局分の結果 */
+export interface GameAnalysis {
+  readonly version: number
+  /** 0 手目から最後までの形勢（手数 + 1 件） */
+  readonly evaluations: readonly Evaluation[]
+}
+
 /** 1 つの局面の形勢 */
 export interface Evaluation {
   /** 先手から見た点。歩 1 枚が 100。±EVALUATION_LIMIT で止める */
@@ -36,7 +46,8 @@ export function analyzePosition(position: Position): Evaluation {
   if (findMate(position, MATE_LIMITS).kind === 'mate') return mateFor(turn)
   const { score } = search(position, LIMITS).candidates[0]
   if (Math.abs(score) >= MATE_SCORE / 2) return mateFor(score > 0 ? turn : opponent(turn))
-  return { score: clamp(turn === 'sente' ? score : -score) }
+  // -0 を残さないよう、0 から引く
+  return { score: clamp(turn === 'sente' ? score : 0 - score) }
 }
 
 export interface TurningPoint {

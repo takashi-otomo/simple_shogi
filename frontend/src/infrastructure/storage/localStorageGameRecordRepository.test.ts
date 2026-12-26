@@ -372,3 +372,40 @@ describe('決まりに合わない保存済みの記録', () => {
     expect(ids(saveRecord(record('new'), storage))).toEqual(['new', 'a', 'b', 'c'])
   })
 })
+
+describe('形勢を調べた結果', () => {
+  const analysis = { version: 1, evaluations: [{ score: 0 }, { score: 3000, mate: 'sente' }] }
+  const base = {
+    id: 'a',
+    startedAt: '2026-12-26T00:00:00.000Z',
+    endedAt: '2026-12-26T00:10:00.000Z',
+    winner: 'sente',
+    endReason: 'resign',
+    totalMoves: 1,
+    elapsedSeconds: 600,
+    senteSeconds: 300,
+    goteSeconds: 300,
+    moves: ['7776']
+  } as const satisfies GameRecord
+
+  afterEach(() => localStorage.clear())
+
+  it('update で同じ id の記録だけに足し、読み直しても残る', () => {
+    const records = repository()
+    records.replaceAll([{ ...base, id: 'b' }, base])
+    const updated = { ...base, analysis } as GameRecord
+    expect(records.update(updated)).toEqual([{ ...base, id: 'b' }, updated])
+    expect(records.load()).toEqual([{ ...base, id: 'b' }, updated])
+    expect(records.update({ ...base, id: '無い' })).toHaveLength(2)
+  })
+
+  it.each([
+    ['前の版', { ...analysis, version: 0 }],
+    ['局面の数が合わない', { ...analysis, evaluations: [{ score: 0 }] }],
+    ['点が範囲の外', { ...analysis, evaluations: [{ score: 0 }, { score: 9999 }] }],
+    ['勝つ側がおかしい', { ...analysis, evaluations: [{ score: 0 }, { score: 0, mate: 'x' }] }]
+  ])('使えない結果は外し、記録は残す: %s', (_, broken) => {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([{ ...base, analysis: broken }]))
+    expect(repository().load()).toEqual([base])
+  })
+})

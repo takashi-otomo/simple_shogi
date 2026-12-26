@@ -216,6 +216,25 @@
     "findings": [],
     "priority": 0
   },
+  "replay-situation": {
+    "definition": "1ae0d3b687fe",
+    "inputFingerprint": "51a3a1c614555787cfbadae57abfb6a18ea344bddb27b8420c9397d884a48554",
+    "findings": [
+      {
+        "check": "badge-covers-text",
+        "level": "warning",
+        "label": 2,
+        "message": "丸数字 2 が文字「◆ 大きく動いた手:」にかかっています"
+      },
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 1,
+        "message": "番号 1 の赤枠が文字「0」にかかっています"
+      }
+    ],
+    "priority": 120
+  },
   "history-delete": {
     "definition": "7f08f78f6b38",
     "inputFingerprint": "bcbc549212bc6be0dd241b011455c04a14342eb5407ff7a12c865d8cbfb3490b",
