@@ -6,7 +6,13 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-const FIGURE_DIRS = ['system', 'tsume-verification']
+const FIGURE_DIRS = [
+  'system',
+  'tsume-verification',
+  'cpu-player',
+  'tsume-composition',
+  'architecture'
+]
 /** アプリの index.html と同じ書体 */
 const FONT_CSS =
   'https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=block'
