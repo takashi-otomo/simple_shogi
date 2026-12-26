@@ -611,10 +611,7 @@ export const GUIDE: Guide = {
               { type: 'click', target: css('.history-panel__replay') }
             ],
             alt: '対局の再生の画面の右上に、形勢の折れ線グラフと、大きく動いた手の一覧がある',
-            highlights: marks(
-              [css('.situation__graph svg'), '1 手ごとの形勢（◆ は大きく動いた手）'],
-              [css('.situation__turns button:first-of-type'), '押すと、その手へ飛ぶ']
-            )
+            highlights: marks([css('.situation'), '1 手ごとの形勢と、大きく動いた手'])
           }
         },
         {
