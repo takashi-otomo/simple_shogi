@@ -11,8 +11,8 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   1: { depth: 1, quiescence: false, noise: 2000 },
   2: { depth: 1, quiescence: false, noise: 700 },
   // 駒の取り合いを読む
-  3: { depth: 1, quiescence: true, noise: 2500, maxNodes: 5_000 },
-  4: { depth: 1, quiescence: true, noise: 1200, maxNodes: 5_000 },
+  3: { depth: 1, quiescence: true, noise: 1350, maxNodes: 5_000 },
+  4: { depth: 1, quiescence: true, noise: 850, maxNodes: 5_000 },
   5: { depth: 1, quiescence: true, noise: 500, maxNodes: 5_000 },
   6: { depth: 1, quiescence: true, noise: 80, maxNodes: 5_000 },
   // 相手の返し手まで読む

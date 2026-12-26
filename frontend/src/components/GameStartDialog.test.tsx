@@ -305,7 +305,7 @@ describe('GameStartDialog', () => {
 
     it('選んだ段階が、どんな相手かを出す', async () => {
       const { user } = await chooseCpu()
-      expect(screen.getByRole('status')).toHaveTextContent('取り合いは分かるが、大駒も捨てる')
+      expect(screen.getByRole('status')).toHaveTextContent('大駒は守るが、金銀を落とす')
       await user.click(screen.getByRole('radio', { name: '段階 10' }))
       expect(screen.getByRole('status')).toHaveTextContent('いちばん先まで読む')
     })

@@ -42,7 +42,7 @@
 <rect x="30" y="278" width="1140" height="66" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <rect x="30" y="278" width="76" height="66" rx="12" fill="#27406b"/>
 <text x="68" y="322" font-size="29" font-weight="700" fill="#fff" text-anchor="middle">3</text>
-<text x="130" y="319" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">取り合いは分かるが、大駒も捨てる</text>
+<text x="130" y="319" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">大駒は守るが、金銀を落とす</text>
 <rect x="560" y="297" width="28" height="28" rx="5" fill="#27406b" stroke="#27406b" stroke-width="2"/>
 <rect x="594" y="297" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
 <rect x="628" y="297" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
@@ -50,13 +50,13 @@
 <rect x="696" y="297" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
 <circle cx="800" cy="311" r="15" fill="#1f6b45"/><path d="M793.25 311.3L798.5 317.0L807.5 305.75" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="920" y="318" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
-<path d="M1010 300h84.0a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-84.0z" fill="#b4532a"/>
-<text x="1156" y="318" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="end">2,500</text>
+<path d="M1010 300h43.52a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-43.52z" fill="#b4532a"/>
+<text x="1156" y="318" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="end">1,350</text>
 <rect x="30" y="358" width="1140" height="66" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="30" y="354" width="1140" height="66" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <rect x="30" y="354" width="76" height="66" rx="12" fill="#27406b"/>
 <text x="68" y="398" font-size="29" font-weight="700" fill="#fff" text-anchor="middle">4</text>
-<text x="130" y="395" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">大駒は守るが、金銀を落とす</text>
+<text x="130" y="395" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">金銀は守るが、桂香を落とす</text>
 <rect x="560" y="373" width="28" height="28" rx="5" fill="#27406b" stroke="#27406b" stroke-width="2"/>
 <rect x="594" y="373" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
 <rect x="628" y="373" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
@@ -64,8 +64,8 @@
 <rect x="696" y="373" width="28" height="28" rx="5" fill="#fff" stroke="#d3d4cf" stroke-width="2"/>
 <circle cx="800" cy="387" r="15" fill="#1f6b45"/><path d="M793.25 387.3L798.5 393.0L807.5 381.75" fill="none" stroke="#fff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="920" y="394" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
-<path d="M1010 376h38.239999999999995a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-38.239999999999995z" fill="#b4532a"/>
-<text x="1156" y="394" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="end">1,200</text>
+<path d="M1010 376h25.92a4 4 0 0 1 4 4v14a4 4 0 0 1 -4 4h-25.92z" fill="#b4532a"/>
+<text x="1156" y="394" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="end">850</text>
 <rect x="30" y="434" width="1140" height="66" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="30" y="430" width="1140" height="66" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <rect x="30" y="430" width="76" height="66" rx="12" fill="#27406b"/>
@@ -154,5 +154,5 @@
 <rect x="1010" y="832" width="1.5" height="22" fill="#b4532a"/>
 <text x="1156" y="850" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="end">10</text>
 <text x="30" y="914" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">ゆらぎ: 点に足す乱数の上限。大きいほど、最善でない手を選びやすい（歩 1 枚が 100 点）</text>
-<text x="30" y="942" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">段階 3 からは取り合いを読む代わりに、ゆらぎを大きくしてある。値は、隣の段階と対局させて決めた</text>
+<text x="30" y="942" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">段階 3 からは取り合いを読む。ゆらぎの値は、隣の段階や、ほかの将棋ソフトと対局させて決めた</text>
 </svg>
