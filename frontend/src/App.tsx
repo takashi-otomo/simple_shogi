@@ -78,6 +78,7 @@ export function App({ services, initialSession }: AppProps) {
   const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
+  const [findsKeyMove, setFindsKeyMove] = useState(false)
   useClockSound(session, clock.limits, playSound, replayRecord === null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
@@ -87,6 +88,8 @@ export function App({ services, initialSession }: AppProps) {
   const historyOpen = historyChoice?.status === status ? historyChoice.open : status !== 'playing'
   const setHistoryOverride = (open: boolean) => setHistoryChoice({ status, open })
 
+  // 終わったばかりの対局の記録。観戦は残さない。1 手も指していなければ、見返す手がない
+  const finishedRecord = result && !watch && kifu.length > 0 ? history.records[0] : undefined
   const resultOpen = useResultReveal(resultClosed ? null : result, arrival !== null, animatesMoves)
   const dialogOpen =
     startOpen ||
@@ -313,6 +316,14 @@ export function App({ services, initialSession }: AppProps) {
           senteSeconds={clock.sente}
           goteSeconds={clock.gote}
           onViewBoard={() => setResultClosed(true)}
+          onViewKeyMove={
+            finishedRecord &&
+            (() => {
+              setResultClosed(true)
+              setFindsKeyMove(true)
+              setReplayRecord(finishedRecord)
+            })
+          }
           onNewGame={newGame}
         />
       )}
@@ -323,7 +334,11 @@ export function App({ services, initialSession }: AppProps) {
           record={replayRecord}
           viewer={replayRecord.cpu && opponent(replayRecord.cpu.side)}
           animatesMoves={animatesMoves}
-          onClose={() => setReplayRecord(null)}
+          onClose={() => {
+            setReplayRecord(null)
+            setFindsKeyMove(false)
+          }}
+          findsKeyMove={findsKeyMove}
           analyst={services.analyst}
           onAnalyzed={(analysis) => {
             const analyzed = { ...replayRecord, analysis }

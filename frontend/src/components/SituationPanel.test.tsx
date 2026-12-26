@@ -7,7 +7,7 @@ import { SituationPanel } from './SituationPanel'
 
 const { positions } = replayMoveCodes(['7776', '3334'])
 
-function setup(analysis?: GameAnalysis, step = 2) {
+function setup(analysis?: GameAnalysis, step = 2, findsKeyMove = false) {
   const answers: { resolve(e: Evaluation): void; reject(e: Error): void; signal: AbortSignal }[] =
     []
   const analyze = vi.fn(
@@ -24,6 +24,7 @@ function setup(analysis?: GameAnalysis, step = 2) {
       onAnalyzed={onAnalyzed}
       step={step}
       onSelect={onSelect}
+      findsKeyMove={findsKeyMove}
     />
   )
   const start = () => userEvent.click(screen.getByRole('button', { name: '形勢を調べる' }))
@@ -35,6 +36,27 @@ const analysis = (...evaluations: Evaluation[]): GameAnalysis => ({ version: 1, 
 describe('SituationPanel', () => {
   it('ボタンを押すまで調べない', () => {
     expect(setup().analyze).not.toHaveBeenCalled()
+  })
+
+  it('「この一手」から開くと、すぐに調べ始め、途中でやめられる', async () => {
+    const { answers } = setup(undefined, 2, true)
+    expect(screen.getByText('形勢を調べています（0 / 3）')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'やめる' }))
+    expect(answers[0].signal.aborted).toBe(true)
+  })
+
+  it.each<[string, Evaluation[], string]>([
+    [
+      '大きく損をした手',
+      [{ score: 0 }, { score: 0 }, { score: 900 }],
+      '2手目で形勢が大きく動きました'
+    ],
+    ['詰みを逃した手', [{ score: 3000, mate: 'sente' }, { score: 0 }], '1手目に詰みがありました'],
+    ['なし', [{ score: 0 }, { score: 0 }, { score: 0 }], '大きく動いた手はありません']
+  ])('いちばん大きく動いた手を説明する（%s）', (_name, evaluations, text) => {
+    const { analyze } = setup(analysis(...evaluations), 0, true)
+    expect(screen.getByRole('status')).toHaveTextContent(text)
+    expect(analyze).not.toHaveBeenCalled()
   })
 
   it('進み具合を出し、最後まで調べたら結果を渡す', async () => {

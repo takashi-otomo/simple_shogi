@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
-import type { GameAnalysis } from '../domain/cpu/analysis'
+import { keyMove, type GameAnalysis } from '../domain/cpu/analysis'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/game/replay'
@@ -29,6 +29,8 @@ export interface ReplayDialogProps {
   viewer?: Player
   /** 1 手進めたときに、駒を動かして見せるか */
   animatesMoves?: boolean
+  /** 開いたらすぐに形勢を調べ、いちばん大きく動いた手へ移るか */
+  findsKeyMove?: boolean
   /** 棋譜の書き出しボタンなどを差し込む場所 */
   extraActions?: ReactNode
 }
@@ -81,13 +83,17 @@ function ReplayView({
   onAnalyzed,
   viewer = 'sente',
   animatesMoves = true,
+  findsKeyMove = false,
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
   const { handicap } = record
   const last = entries.length
+  /** いちばん大きく動いた手。なければ最後の手 */
+  const keyStep = ({ evaluations }: GameAnalysis) =>
+    keyMove(evaluations, positions[0].turn)?.ply ?? last
   /** move: 1 手進めて着いた手。戻したときと、離れた手へ移ったときは null */
   const [{ step, move }, setShown] = useState<{ step: number; move: Move | null }>({
-    step: last,
+    step: findsKeyMove && record.analysis ? keyStep(record.analysis) : last,
     move: null
   })
   const { arrival, areaRef } = useArrival(move, animatesMoves)
@@ -212,7 +218,11 @@ function ReplayView({
             handicap={handicap}
             analysis={record.analysis}
             analyst={analyst}
-            onAnalyzed={onAnalyzed}
+            onAnalyzed={(analysis) => {
+              onAnalyzed(analysis)
+              if (findsKeyMove) go(keyStep(analysis))
+            }}
+            findsKeyMove={findsKeyMove}
             step={step}
             onSelect={go}
           />

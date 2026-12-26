@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { GameResultDialog, type GameResultDialogProps } from './GameResultDialog'
@@ -23,6 +23,16 @@ function renderDialog(overrides: Partial<GameResultDialogProps> = {}) {
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('GameResultDialog', () => {
+  it('記録が残る対局だけ「この一手を見る」を出す', async () => {
+    const onViewKeyMove = vi.fn()
+    renderDialog({ onViewKeyMove })
+    await userEvent.click(button('この一手を見る'))
+    expect(onViewKeyMove).toHaveBeenCalledOnce()
+    cleanup()
+    renderDialog()
+    expect(screen.queryByRole('button', { name: 'この一手を見る' })).not.toBeInTheDocument()
+  })
+
   it('open=false なら表示しない', () => {
     renderDialog({ open: false })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { analyzeGame } from '../application/analyzeGame'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
 import { ANALYSIS_VERSION, type GameAnalysis } from '../domain/cpu/analysis'
@@ -9,13 +9,16 @@ export type AnalysisState =
   | { readonly kind: 'running'; readonly done: number }
   | { readonly kind: 'failed' }
 
-/** 対局の形勢を調べる。start で始め、stop か画面を閉じたときに止める */
+/** 対局の形勢を調べる。start で始め（startsNow なら最初から始める）、stop か画面を閉じたときに止める */
 export function useGameAnalysis(
   positions: readonly Position[],
   analyst: PositionAnalyst,
-  onDone: (analysis: GameAnalysis) => void
+  onDone: (analysis: GameAnalysis) => void,
+  startsNow = false
 ): { state: AnalysisState; start(): void; stop(): void } {
-  const [state, setState] = useState<AnalysisState>({ kind: 'idle' })
+  const [state, setState] = useState<AnalysisState>(
+    startsNow ? { kind: 'running', done: 0 } : { kind: 'idle' }
+  )
   const running = useRef<AbortController | null>(null)
 
   const stop = useCallback(() => {
@@ -24,11 +27,10 @@ export function useGameAnalysis(
     setState({ kind: 'idle' })
   }, [])
 
-  const start = () => {
+  const run = () => {
     running.current?.abort()
     const controller = new AbortController()
     running.current = controller
-    setState({ kind: 'running', done: 0 })
     analyzeGame(positions, analyst, controller.signal, (done) =>
       setState({ kind: 'running', done })
     ).then(
@@ -42,7 +44,18 @@ export function useGameAnalysis(
     )
   }
 
-  useEffect(() => () => running.current?.abort(), [])
+  const start = () => {
+    setState({ kind: 'running', done: 0 })
+    run()
+  }
+
+  const runNow = useEffectEvent(() => {
+    if (startsNow) run()
+  })
+  useEffect(() => {
+    runNow()
+    return () => running.current?.abort()
+  }, [])
 
   return { state, start, stop }
 }

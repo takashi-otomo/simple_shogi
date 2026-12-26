@@ -57,6 +57,12 @@ export interface TurningPoint {
   readonly kind: 'swing' | 'missedMate'
 }
 
+/** 指した側が、その手で失った点 */
+const lossOf = (before: Evaluation, after: Evaluation, mover: Player) =>
+  (clamp(before.score) - clamp(after.score)) * (mover === 'sente' ? 1 : -1)
+
+const moverOf = (ply: number, first: Player): Player => (ply % 2 === 1 ? first : opponent(first))
+
 /** 流れが変わった手。evaluations は 0 手目から順に並べた形勢、first は 1 手目を指した側 */
 export function turningPoints(
   evaluations: readonly Evaluation[],
@@ -66,13 +72,22 @@ export function turningPoints(
   for (let ply = 1; ply < evaluations.length; ply += 1) {
     const before = evaluations[ply - 1]
     const after = evaluations[ply]
-    const mover: Player = ply % 2 === 1 ? first : opponent(first)
+    const mover = moverOf(ply, first)
     if (before.mate === mover) {
       if (after.mate !== mover) found.push({ ply, kind: 'missedMate' })
       continue
     }
-    const loss = (clamp(before.score) - clamp(after.score)) * (mover === 'sente' ? 1 : -1)
-    if (loss >= SWING) found.push({ ply, kind: 'swing' })
+    if (lossOf(before, after, mover) >= SWING) found.push({ ply, kind: 'swing' })
   }
   return found
+}
+
+/** 流れが変わった手のうち、指した側がいちばん大きく損をした手。なければ null */
+export function keyMove(evaluations: readonly Evaluation[], first: Player): TurningPoint | null {
+  const loss = ({ ply }: TurningPoint) =>
+    lossOf(evaluations[ply - 1], evaluations[ply], moverOf(ply, first))
+  return turningPoints(evaluations, first).reduce<TurningPoint | null>(
+    (best, point) => (best && loss(best) >= loss(point) ? best : point),
+    null
+  )
 }
