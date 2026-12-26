@@ -1,4 +1,6 @@
 /** 局面に点を付ける。いまは駒の損得だけを見る（点の決め方は docs/cpu-player.md） */
+import { pieceAt } from '../shogi/board'
+import type { MoveCommand } from '../shogi/moveCommand'
 import { HAND_ORDER, opponent } from '../shogi/pieces'
 import type { HandPieceType, Piece, Player, Position } from '../shogi/types'
 
@@ -38,4 +40,17 @@ export function evaluate(position: Position, player: Player): number {
   const other = position.hands[opponent(player)]
   for (const type of HAND_ORDER) score += (own[type] - other[type]) * PIECE_VALUES[type].hand
   return score
+}
+
+/** その手で動く点（取った駒と、成りの得）。手を読む順番を決めるのに使う */
+export function materialGain(position: Position, command: MoveCommand): number {
+  if (command.kind === 'drop') return 0
+  const captured = pieceAt(position.board, command.to)
+  const moved = pieceAt(position.board, command.from)
+  let gain = 0
+  if (captured && captured.type !== 'king') {
+    gain += boardValue(captured) + PIECE_VALUES[captured.type].hand
+  }
+  if (command.promote && moved) gain += boardValue({ ...moved, promoted: true }) - boardValue(moved)
+  return gain
 }

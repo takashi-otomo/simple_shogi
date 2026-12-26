@@ -289,8 +289,37 @@ describe('countAttacks: 盤全体の利きの数', () => {
     expect(at(board, '47').sente).toBe(1)
   })
 
-  it('数が 1 以上のマスは、isSquareAttackedBy が true のマスと同じ', () => {
-    const board = parseBoard(INITIAL_ROWS)
+  /** 成り駒も含む全種類の駒を、決まった乱数で並べた盤 */
+  const scattered = (seed: number, density: number): Board => {
+    let state = seed
+    const random = () => (state = (state * 16807) % 2147483647) / 2147483647
+    const types: PieceType[] = [
+      'king',
+      'rook',
+      'bishop',
+      'gold',
+      'silver',
+      'knight',
+      'lance',
+      'pawn'
+    ]
+    return parseBoard(EMPTY_ROWS).map((row) =>
+      row.map(() => {
+        if (random() >= density) return null
+        const type = types[Math.floor(random() * types.length)]
+        const promoted = type !== 'king' && type !== 'gold' && random() < 0.4
+        return { type, owner: random() < 0.5 ? 'sente' : 'gote', promoted }
+      })
+    )
+  }
+
+  it.each<[string, Board]>([
+    ['初期配置', parseBoard(INITIAL_ROWS)],
+    ...Array.from({ length: 60 }, (_, i): [string, Board] => [
+      `無作為な盤 ${i + 1}`,
+      scattered(i + 1, 0.1 + (i % 6) * 0.1)
+    ])
+  ])('数が 1 以上のマスは、isSquareAttackedBy が true のマスと同じ: %s', (_, board) => {
     const counts = countAttacks(board)
     for (const player of ['sente', 'gote'] as const) {
       for (const square of ALL_SQUARES) {

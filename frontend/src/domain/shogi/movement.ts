@@ -1,5 +1,5 @@
 import { pieceAt } from './board'
-import { ALL_SQUARES, isInside, sameSquare } from './square'
+import { ALL_SQUARES, isInside } from './square'
 import type { Board, Piece, Player, Square } from './types'
 
 /** [行の増分, 列の増分]。先手から見た向き（前 = 行が減る） */
@@ -24,13 +24,18 @@ const DIAGONAL: readonly Direction[] = [
   [1, -1],
   [1, 1]
 ]
+const ALL_DIRECTIONS: readonly Direction[] = [...ORTHOGONAL, ...DIAGONAL]
 const GOLD_STEPS: readonly Direction[] = [...ORTHOGONAL, [-1, -1], [-1, 1]]
 const SILVER_STEPS: readonly Direction[] = [...DIAGONAL, [-1, 0]]
+const KNIGHT_STEPS: readonly Direction[] = [
+  [-2, -1],
+  [-2, 1]
+]
 
 function movementOf(piece: Piece): Movement {
   switch (piece.type) {
     case 'king':
-      return { steps: [...ORTHOGONAL, ...DIAGONAL], slides: [] }
+      return { steps: ALL_DIRECTIONS, slides: [] }
     case 'rook':
       return { steps: piece.promoted ? DIAGONAL : [], slides: ORTHOGONAL }
     case 'bishop':
@@ -42,13 +47,7 @@ function movementOf(piece: Piece): Movement {
     case 'knight':
       return piece.promoted
         ? { steps: GOLD_STEPS, slides: [] }
-        : {
-            steps: [
-              [-2, -1],
-              [-2, 1]
-            ],
-            slides: []
-          }
+        : { steps: KNIGHT_STEPS, slides: [] }
     case 'lance':
       return piece.promoted ? { steps: GOLD_STEPS, slides: [] } : { steps: [], slides: [[-1, 0]] }
     case 'pawn':
@@ -89,15 +88,40 @@ export function getPseudoMoveTargets(board: Board, from: Square): readonly Squar
   return attackedSquares(board, from).filter((to) => pieceAt(board, to)?.owner !== owner)
 }
 
-/** sq が player の駒に利かされているか */
+const includesDirection = (directions: readonly Direction[], [dr, dc]: Direction): boolean =>
+  directions.some(([r, c]) => r === dr && c === dc)
+
+/**
+ * sq が player の駒に利かされているか。
+ * 王手の判定で何度も呼ぶので、すべての駒の利きを作らず、sq から逆向きにたどって最初に当たる駒だけを調べる
+ */
 export function isSquareAttackedBy(board: Board, sq: Square, player: Player): boolean {
-  return board.some((cells, row) =>
-    cells.some(
-      (piece, col) =>
-        piece?.owner === player &&
-        attackedSquares(board, { row, col }).some((to) => sameSquare(to, sq))
-    )
-  )
+  const forward = player === 'sente' ? 1 : -1
+  const isAttackedAlong = (direction: Direction): boolean => {
+    const dr = direction[0] * forward
+    const dc = direction[1]
+    let row = sq.row - dr
+    let col = sq.col - dc
+    for (let distance = 1; board[row]?.[col] !== undefined; distance += 1) {
+      const piece = board[row][col]
+      if (piece) {
+        if (piece.owner !== player) return false
+        const { steps, slides } = movementOf(piece)
+        return (
+          includesDirection(slides, direction) ||
+          (distance === 1 && includesDirection(steps, direction))
+        )
+      }
+      row -= dr
+      col -= dc
+    }
+    return false
+  }
+  const isAttackedByKnight = ([dr, dc]: Direction): boolean => {
+    const piece = board[sq.row - dr * forward]?.[sq.col - dc]
+    return piece?.type === 'knight' && piece.owner === player && !piece.promoted
+  }
+  return ALL_DIRECTIONS.some(isAttackedAlong) || KNIGHT_STEPS.some(isAttackedByKnight)
 }
 
 /** 1 マスに利いている駒の数 */
