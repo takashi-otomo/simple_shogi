@@ -1,5 +1,6 @@
 import { CPU_LEVELS } from '../cpu/levels'
 import { CPU_STYLES } from '../cpu/style'
+import type { TimeControl } from '../clock/types'
 import { playerName } from '../shogi/pieces'
 import type { GameSettings, PlayerNames } from './types'
 import type { Player } from '../shogi/types'
@@ -11,6 +12,9 @@ export const MAX_NAME_LENGTH = 20
 export const MAIN_TIME_OPTIONS = [0, 300, 600, 900, 1800, 3600] as const
 /** 秒読みとして選べる値（秒）。0 は秒読みなし */
 export const BYOYOMI_OPTIONS = [0, 10, 30, 60] as const
+
+/** 考慮時間（1 回 1 分）として選べる回数。0 は考慮時間なし */
+export const CONSIDERATION_OPTIONS = [0, 3, 5, 10] as const
 
 export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
@@ -35,12 +39,25 @@ function pickOption<T>(value: unknown, options: readonly T[], fallback: T): T {
 const toObject = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
 
+/** 使わない項目は省く。秒読みが無ければ、考慮時間は使えない */
+function normalizeTimeControl(value: unknown): TimeControl {
+  const time = toObject(value)
+  const byoyomiSeconds = pickOption(time.byoyomiSeconds, BYOYOMI_OPTIONS, 0)
+  const considerationCount =
+    byoyomiSeconds > 0 ? pickOption(time.considerationCount, CONSIDERATION_OPTIONS, 0) : 0
+  return {
+    mainSeconds: pickOption(time.mainSeconds, MAIN_TIME_OPTIONS, 0),
+    byoyomiSeconds,
+    ...(considerationCount > 0 ? { considerationCount } : {}),
+    ...(time.counting === 'stopwatch' ? { counting: 'stopwatch' } : {})
+  }
+}
+
 /** 外から来た値（保存データや入力）を、正しい形の設定にそろえる */
 export function normalizeSettings(value: unknown): GameSettings {
   const obj = toObject(value)
   const cpu = toObject(obj.cpu)
   const players = toObject(obj.players)
-  const time = toObject(obj.timeControl)
   return {
     opponent: pickOption(obj.opponent, ['human', 'cpu'], DEFAULT_SETTINGS.opponent),
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
@@ -50,9 +67,6 @@ export function normalizeSettings(value: unknown): GameSettings {
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
       humanName: cleanName(cpu.humanName)
     },
-    timeControl: {
-      mainSeconds: pickOption(time.mainSeconds, MAIN_TIME_OPTIONS, 0),
-      byoyomiSeconds: pickOption(time.byoyomiSeconds, BYOYOMI_OPTIONS, 0)
-    }
+    timeControl: normalizeTimeControl(obj.timeControl)
   }
 }

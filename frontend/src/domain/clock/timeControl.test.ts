@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clockLimit, isUnlimited } from './timeControl'
+import { clockLimit, isUnlimited, spend, UNSPENT } from './timeControl'
 
 describe('isUnlimited', () => {
   it('両方 0 なら時間制限なし', () => {
@@ -106,5 +106,84 @@ describe('clockLimit', () => {
 
   it('時間制限なしで呼ばれても時間切れにしない', () => {
     expect(clockLimit({ mainSeconds: 0, byoyomiSeconds: 0 }, 999_999, 999_999).timedOut).toBe(false)
+  })
+})
+
+describe('考慮時間', () => {
+  // 持ち時間 1 分、秒読み 30 秒、考慮時間 1 分 × 2 回
+  const tc = { mainSeconds: 60, byoyomiSeconds: 30, considerationCount: 2 }
+  const used = 60_000
+
+  it('秒読みの間は使わない', () => {
+    expect(clockLimit(tc, used, 29_999)).toMatchObject({
+      byoyomiLeft: 1,
+      consideration: { left: 2, active: false },
+      timedOut: false
+    })
+  })
+
+  it('秒読みを過ぎると 1 回使い、1 分ずつ次の回に進む', () => {
+    expect(clockLimit(tc, used, 30_000)).toMatchObject({
+      byoyomiLeft: 60,
+      consideration: { left: 1, active: true },
+      timedOut: false
+    })
+    expect(clockLimit(tc, used, 89_999)).toMatchObject({
+      byoyomiLeft: 1,
+      consideration: { left: 1, active: true }
+    })
+    expect(clockLimit(tc, used, 90_000)).toMatchObject({
+      byoyomiLeft: 60,
+      consideration: { left: 0, active: true },
+      timedOut: false
+    })
+  })
+
+  it('最後の回を使い切ると時間切れ', () => {
+    expect(clockLimit(tc, used, 149_999).timedOut).toBe(false)
+    expect(clockLimit(tc, used, 150_000)).toMatchObject({ byoyomiLeft: 0, timedOut: true })
+  })
+
+  it('前の手番までに使った回数を引く。使い切っていれば、秒読みだけになる', () => {
+    expect(clockLimit(tc, used, 30_000, 1)).toMatchObject({
+      consideration: { left: 0, active: true },
+      timedOut: false
+    })
+    expect(clockLimit(tc, used, 30_000, 2).timedOut).toBe(true)
+  })
+
+  it('秒読みがなければ、考慮時間は使えない', () => {
+    const limit = clockLimit({ ...tc, byoyomiSeconds: 0 }, used, 0)
+    expect(limit.timedOut).toBe(true)
+    expect(limit.consideration).toBeUndefined()
+  })
+
+  it('途中で指しても、使い始めた回は使ったことになる', () => {
+    expect(spend(tc, { chargedMs: used, considerations: 0 }, 29_999).considerations).toBe(0)
+    expect(spend(tc, { chargedMs: used, considerations: 0 }, 30_000).considerations).toBe(1)
+    expect(spend(tc, { chargedMs: used, considerations: 1 }, 40_000).considerations).toBe(2)
+  })
+
+  it('持ち時間の途中から考え続けたときは、持ち時間と秒読みを過ぎてから使う', () => {
+    expect(spend(tc, UNSPENT, 89_999).considerations).toBe(0)
+    expect(spend(tc, UNSPENT, 90_000).considerations).toBe(1)
+  })
+})
+
+describe('時間の計り方', () => {
+  const tc = { mainSeconds: 300, byoyomiSeconds: 30 }
+
+  it('チェスクロック方式は、使った時間をすべて引く', () => {
+    const once = spend(tc, UNSPENT, 30_500)
+    expect(spend(tc, once, 30_500).chargedMs).toBe(61_000)
+  })
+
+  it('ストップウォッチ方式は、1 手ごとに 1 分未満を切り捨てる', () => {
+    const stopwatch = { ...tc, counting: 'stopwatch' as const }
+    expect(spend(stopwatch, UNSPENT, 59_999).chargedMs).toBe(0)
+    expect(spend(stopwatch, UNSPENT, 60_000).chargedMs).toBe(60_000)
+    expect(spend(stopwatch, { chargedMs: 60_000, considerations: 0 }, 179_999).chargedMs).toBe(
+      180_000
+    )
   })
 })

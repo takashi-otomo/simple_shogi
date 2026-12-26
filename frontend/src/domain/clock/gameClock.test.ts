@@ -139,3 +139,34 @@ describe('時間切れ', () => {
     expect(read(clock, 10_000).timedOut).toBeNull()
   })
 })
+
+describe('考慮時間と計り方を、手番をまたいで反映する', () => {
+  it('ストップウォッチ方式では、残り時間は切り捨てて引き、消費時間はそのまま記録する', () => {
+    const clock = run(
+      { mainSeconds: 300, byoyomiSeconds: 30, counting: 'stopwatch' },
+      ['playing', 'sente', 0],
+      ['playing', 'gote', 59_000],
+      ['playing', 'sente', 149_000]
+    )
+    const state = read(clock, 149_000)
+    expect(state).toMatchObject({ sente: 59, gote: 90 })
+    expect(state.limits?.sente.mainLeft).toBe(300)
+    expect(state.limits?.gote.mainLeft).toBe(240)
+  })
+
+  it('使った考慮時間は、次の自分の番でも減ったまま。相手の回数は減らない', () => {
+    const clock = run(
+      { mainSeconds: 0, byoyomiSeconds: 30, considerationCount: 3 },
+      ['playing', 'sente', 0],
+      ['playing', 'gote', 45_000],
+      ['playing', 'sente', 50_000]
+    )
+    const { limits, timedOut } = read(clock, 50_000)
+    expect(limits?.sente).toMatchObject({
+      byoyomiLeft: 30,
+      consideration: { left: 2, active: false }
+    })
+    expect(limits?.gote.consideration).toEqual({ left: 3, active: false })
+    expect(timedOut).toBeNull()
+  })
+})

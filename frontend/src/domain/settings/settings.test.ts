@@ -43,3 +43,29 @@ describe('normalizeSettings', () => {
     })
   })
 })
+
+describe('考慮時間と計り方の設定', () => {
+  const timeOf = (timeControl: unknown) => normalizeSettings({ timeControl }).timeControl
+
+  it('選べる値はそのまま残す', () => {
+    const time = {
+      mainSeconds: 600,
+      byoyomiSeconds: 30,
+      considerationCount: 10,
+      counting: 'stopwatch'
+    }
+    expect(timeOf(time)).toEqual(time)
+  })
+
+  it('前の設定には無いので、省いたまま読む', () => {
+    const time = { mainSeconds: 600, byoyomiSeconds: 30 }
+    expect(timeOf(time)).toStrictEqual(time)
+  })
+
+  it('秒読みが無いとき・選べない値のときは、考慮時間を外す', () => {
+    const none = { mainSeconds: 600, byoyomiSeconds: 0 }
+    expect(timeOf({ ...none, considerationCount: 5 })).toStrictEqual(none)
+    const byoyomi = { mainSeconds: 600, byoyomiSeconds: 30 }
+    expect(timeOf({ ...byoyomi, considerationCount: 4, counting: 'other' })).toStrictEqual(byoyomi)
+  })
+})

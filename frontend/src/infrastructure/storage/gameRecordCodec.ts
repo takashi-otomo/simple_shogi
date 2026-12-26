@@ -28,8 +28,11 @@ function isPlayerNames(value: unknown): boolean {
 function isTimeControl(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false
   const t = value as Record<string, unknown>
-  return [t.mainSeconds, t.byoyomiSeconds].every(
-    (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+  return (
+    [t.mainSeconds, t.byoyomiSeconds, t.considerationCount ?? 0].every(
+      (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+    ) &&
+    (t.counting === undefined || t.counting === 'stopwatch')
   )
 }
 

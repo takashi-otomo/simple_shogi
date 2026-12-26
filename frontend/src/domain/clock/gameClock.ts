@@ -5,7 +5,7 @@
 import type { ClockState, TimeControl } from './types'
 import type { GameStatus } from '../game/types'
 import type { Player } from '../shogi/types'
-import { clockLimit, isUnlimited } from './timeControl'
+import { clockLimit, isUnlimited, spend, UNSPENT, type Spent } from './timeControl'
 
 export interface GameClock {
   readonly status: GameStatus
@@ -16,6 +16,8 @@ export interface GameClock {
   readonly turnStartedAt: number
   /** 完了した手番で使った時間の合計 */
   readonly usedMs: Readonly<Record<Player, number>>
+  /** 持ち時間から引く分。計り方によって usedMs と違う */
+  readonly spent: Readonly<Record<Player, Spent>>
   /** 持ち時間。時間制限なしなら null */
   readonly timeControl: TimeControl | null
 }
@@ -39,6 +41,7 @@ export function idleClock(): GameClock {
     startedAt: null,
     turnStartedAt: 0,
     usedMs: { sente: 0, gote: 0 },
+    spent: { sente: UNSPENT, gote: UNSPENT },
     timeControl: null
   }
 }
@@ -60,9 +63,13 @@ export function advanceClock(
   if (status === 'idle') return { ...idleClock(), turn, timeControl: clock.timeControl }
   if (clock.status === 'playing') {
     // 加算先は直前の手番。詰みでは手番交代と終局が同時に届く
-    const used = clock.usedMs[clock.turn] + now - clock.turnStartedAt
-    const usedMs = { ...clock.usedMs, [clock.turn]: used }
-    return { ...clock, status, turn, turnStartedAt: now, usedMs }
+    const thinkMs = now - clock.turnStartedAt
+    const usedMs = { ...clock.usedMs, [clock.turn]: clock.usedMs[clock.turn] + thinkMs }
+    const { timeControl } = clock
+    const spent = timeControl
+      ? { ...clock.spent, [clock.turn]: spend(timeControl, clock.spent[clock.turn], thinkMs) }
+      : clock.spent
+    return { ...clock, status, turn, turnStartedAt: now, usedMs, spent }
   }
   if (status === 'playing') {
     return {
@@ -71,7 +78,8 @@ export function advanceClock(
       turn,
       startedAt: now,
       turnStartedAt: now,
-      usedMs: { sente: 0, gote: 0 }
+      usedMs: { sente: 0, gote: 0 },
+      spent: { sente: UNSPENT, gote: UNSPENT }
     }
   }
   return { ...clock, status, turn }
@@ -79,7 +87,7 @@ export function advanceClock(
 
 /** 表示と記録に使う、秒の値にする */
 export function readClock(clock: GameClock, now: number): ClockState {
-  const { status, turn, startedAt, turnStartedAt, usedMs, timeControl } = clock
+  const { status, turn, startedAt, turnStartedAt, usedMs, spent, timeControl } = clock
   if (startedAt === null) return ZERO
   const playing = status === 'playing'
   // 終局後は、終局した時刻で止める
@@ -94,7 +102,12 @@ export function readClock(clock: GameClock, now: number): ClockState {
   if (timeControl === null) return { ...seconds, limits: null, timedOut: null }
 
   const limitOf = (player: Player) =>
-    clockLimit(timeControl, usedMs[player], player === turn ? thinkMs : 0)
+    clockLimit(
+      timeControl,
+      spent[player].chargedMs,
+      player === turn ? thinkMs : 0,
+      spent[player].considerations
+    )
   const { timedOut: senteOut, ...sente } = limitOf('sente')
   const { timedOut: goteOut, ...gote } = limitOf('gote')
   // 時間を使い切るのは手番の側だけ
