@@ -1,6 +1,6 @@
 import { countAttacks } from '../domain/shogi/movement'
 import { sameSquare } from '../domain/shogi/square'
-import type { Board as BoardData, Square } from '../domain/shogi/types'
+import type { Board as BoardData, Player, Square } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
 import './Board.css'
 
@@ -17,11 +17,15 @@ export interface BoardProps {
   slide?: { from: Square; to: Square } | null
   /** マスごとに、先手と後手の利きの数を表示する */
   showAttacks?: boolean
+  /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
+  viewer?: Player
   onSquareClick: (square: Square) => void
 }
 
 const FILE_LABELS = ['9', '8', '7', '6', '5', '4', '3', '2', '1']
 const RANK_LABELS = ['一', '二', '三', '四', '五', '六', '七', '八', '九']
+const INDEXES = FILE_LABELS.map((_, i) => i)
+const REVERSED_INDEXES = [...INDEXES].reverse()
 
 export function Board({
   board,
@@ -32,6 +36,7 @@ export function Board({
   refuted,
   slide = null,
   showAttacks = false,
+  viewer = 'sente',
   onSquareClick
 }: BoardProps) {
   const highlightOf = (square: Square): BoardCellProps['highlight'] => {
@@ -40,10 +45,17 @@ export function Board({
     return targets.some((target) => sameSquare(target, square)) ? 'hint' : 'none'
   }
 
-  /** このマスの駒を滑らせるなら、動くマスの数 */
+  /** 行と列を画面に並べる順（左上から）。後手から見るときは逆にする */
+  const order = viewer === 'sente' ? INDEXES : REVERSED_INDEXES
+  const forward = viewer === 'sente' ? 1 : -1
+
+  /** このマスの駒を滑らせるなら、画面の上で動くマスの数 */
   const slideOf = (square: Square) =>
     slide && sameSquare(slide.from, square)
-      ? { cols: slide.to.col - square.col, rows: slide.to.row - square.row }
+      ? {
+          cols: (slide.to.col - square.col) * forward,
+          rows: (slide.to.row - square.row) * forward
+        }
       : undefined
 
   const attacks = showAttacks ? countAttacks(board) : null
@@ -51,18 +63,19 @@ export function Board({
   return (
     <div className="board">
       <div className="board__files" aria-hidden="true">
-        {FILE_LABELS.map((label) => (
-          <span key={label}>{label}</span>
+        {order.map((col) => (
+          <span key={col}>{FILE_LABELS[col]}</span>
         ))}
       </div>
       <div className="board__grid" role="grid" aria-label="将棋盤">
-        {board.map((cells, row) => (
+        {order.map((row) => (
           <div className="board__row" role="row" key={row}>
-            {cells.map((piece, col) => (
+            {order.map((col) => (
               <div className="board__cell" role="gridcell" key={col}>
                 <BoardCell
                   square={{ row, col }}
-                  piece={piece}
+                  piece={board[row][col]}
+                  viewer={viewer}
                   highlight={highlightOf({ row, col })}
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   refuted={refuted && sameSquare(refuted, { row, col })}
@@ -76,8 +89,8 @@ export function Board({
         ))}
       </div>
       <div className="board__ranks" aria-hidden="true">
-        {RANK_LABELS.map((label) => (
-          <span key={label}>{label}</span>
+        {order.map((row) => (
+          <span key={row}>{RANK_LABELS[row]}</span>
         ))}
       </div>
     </div>
