@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { startGame } from './startGame'
 
 const now = new Date('2026-12-22T01:00:00.000Z')
 const clock = { now: () => now }
 const chosen = {
+  ...DEFAULT_SETTINGS,
   players: { sente: 'あ', gote: 'い' },
   timeControl: { mainSeconds: 600, byoyomiSeconds: 0 }
 }

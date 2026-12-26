@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { createGameSession, gameSessionReducer, type GameSession } from './application/gameSession'
+import type { CpuOpponent } from './domain/cpu/opponent'
 import type { GameRecord } from './domain/record/types'
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { makePosition, sq } from './test/fixtures'
@@ -846,7 +847,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
 
 describe('CPU との対局の見え方', () => {
   const render = (cpuSide: 'sente' | 'gote') => {
-    const cpu = { side: cpuSide, thinking: { depth: 1, quiescence: false } }
+    const cpu: CpuOpponent = { side: cpuSide, level: 3, style: 'bougin' }
     // CPU の思考は動かさない
     const services = { cpu: { choose: () => new Promise<never>(() => {}) } }
     renderApp({

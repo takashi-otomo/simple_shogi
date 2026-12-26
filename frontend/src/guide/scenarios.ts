@@ -12,6 +12,7 @@ import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
 import type { EndReason } from '../domain/game/types'
 import type { GameRecord } from '../domain/record/types'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 import { TACTIC_MOVES, type TacticId } from './tactics/sequences'
@@ -54,8 +55,16 @@ const scene = (session: GameSession): ScenarioState => ({
 
 /** 持ち時間 10 分・秒読み 30 秒、対局者名ありの設定（対局の設定の説明に使う） */
 export const TIMED_SETTINGS: GameSettings = {
+  ...DEFAULT_SETTINGS,
   players: { sente: '山田', gote: '佐藤' },
   timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+}
+
+/** CPU と対局する設定 */
+const CPU_SETTINGS: GameSettings = {
+  ...DEFAULT_SETTINGS,
+  opponent: 'cpu',
+  cpu: { level: 3, style: 'random', side: 'random', humanName: '山田' }
 }
 
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
@@ -142,6 +151,21 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   timeout: () => ({
     ...scene(gameSessionReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
     settings: TIMED_SETTINGS
+  }),
+  // 開始のダイアログで、相手に CPU を選んでいる
+  'cpu-settings': () => ({ ...scene(createGameSession()), settings: CPU_SETTINGS }),
+  // 自分が後手の CPU との対局。CPU が初手を指し、自分の番
+  'cpu-game': () => ({
+    ...scene(
+      play(
+        gameSessionReducer(createGameSession(), {
+          type: 'START',
+          cpu: { side: 'sente', level: 3, style: 'bougin' }
+        }),
+        '2726'
+      )
+    ),
+    settings: CPU_SETTINGS
   })
 }
 

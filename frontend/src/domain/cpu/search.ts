@@ -17,7 +17,10 @@ export interface SearchLimits {
   readonly depth: number
   /** 読み終わりの局面で、駒の取り合いが終わるまで読むか */
   readonly quiescence: boolean
-  /** 調べる局面の数の上限。深さ 1 だけは、上限を超えても最後まで読む */
+  /**
+   * 調べる局面の数の上限。深さ 1 だけは、上限を超えてもすべての手に点を付ける
+   * （超えた後は、駒の取り合いを読まない）
+   */
   readonly maxNodes?: number
   /** 最善の手との点の差がこの幅に入る手も、正しい点を付けて返す */
   readonly margin?: number
@@ -68,6 +71,8 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
   const margin = limits.margin ?? 0
   let nodes = 0
   let maxNodes = Infinity
+  /** これを超えたら、取り合いを読まずに点を付ける */
+  const quietAfter = limits.maxNodes ?? Infinity
 
   /** 取り合いが終わるまで読む。王手されているときは、逃げる手をすべて読む */
   function quiesce(p: Position, ply: number, rest: number, alpha: number, beta: number): number {
@@ -76,7 +81,7 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
     const evasions = inCheck ? listLegalMoves(p) : null
     if (evasions?.length === 0) return -(MATE_SCORE - ply)
     const stand = evaluate(p, p.turn)
-    if (rest === 0) return stand
+    if (rest === 0 || nodes > quietAfter) return stand
     // 王手されていなければ、駒を取らずに済ませることもできる
     let best = evasions ? -Infinity : stand
     if (best >= beta) return best

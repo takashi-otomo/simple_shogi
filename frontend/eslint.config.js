@@ -38,8 +38,8 @@ const DOMAIN_SECTIONS = {
   shogi: ['game', 'clock', 'record', 'settings', 'tsume', 'cpu'],
   game: ['clock', 'record', 'settings', 'tsume', 'cpu'],
   clock: ['record', 'settings', 'tsume', 'cpu'],
-  settings: ['game', 'record', 'tsume', 'cpu'],
-  record: ['tsume', 'cpu'],
+  settings: ['game', 'record', 'tsume'],
+  record: ['tsume'],
   tsume: ['clock', 'record', 'settings', 'cpu'],
   cpu: ['game', 'clock', 'record', 'settings', 'tsume']
 }

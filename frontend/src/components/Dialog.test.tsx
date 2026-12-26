@@ -110,6 +110,25 @@ describe('Dialog', () => {
     expect(button('進む')).toHaveFocus()
   })
 
+  it('先頭がラジオボタンの組なら、選ばれている 1 つだけを循環に含める', async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <button type="button">外側の前</button>
+        <Dialog {...makeProps()}>
+          <input type="radio" name="opponent" aria-label="人" />
+          <input type="radio" name="opponent" aria-label="CPU" defaultChecked />
+        </Dialog>
+        <button type="button">外側の後</button>
+      </>
+    )
+    const checked = screen.getByRole('radio', { name: 'CPU' })
+    await user.tab()
+    expect(checked).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(button('進む')).toHaveFocus()
+  })
+
   it('children 内のボタンも循環に含める', async () => {
     const user = userEvent.setup()
     render(

@@ -23,12 +23,38 @@ describe('loadSettings / saveSettings', () => {
 
   it('保存して読み出せる', () => {
     const settings = {
+      ...DEFAULT_SETTINGS,
       players: { sente: '山田', gote: '佐藤' },
       timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
     }
     saveSettings(settings, localStorage)
     expect(localStorage.getItem(SETTINGS_STORAGE_KEY)).not.toBeNull()
     expect(loadSettings(localStorage)).toEqual(settings)
+  })
+
+  it('CPU の設定も保存して読み出せる', () => {
+    const settings: GameSettings = {
+      ...DEFAULT_SETTINGS,
+      opponent: 'cpu',
+      cpu: { level: 7, style: 'yagura', side: 'gote', humanName: '山田' }
+    }
+    saveSettings(settings, localStorage)
+    expect(loadSettings(localStorage)).toEqual(settings)
+  })
+
+  it('CPU の設定の無い前の保存データは、相手を「人」として読む', () => {
+    const old = {
+      players: { sente: '山田', gote: '佐藤' },
+      timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+    }
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(old))
+    expect(loadSettings(localStorage)).toEqual({ ...DEFAULT_SETTINGS, ...old })
+  })
+
+  it('選べない難易度・戦法・手番は、既定値にする', () => {
+    const cpu = { level: 11, style: '鬼殺し', side: 'left', humanName: 5 }
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ opponent: '猫', cpu }))
+    expect(loadSettings(localStorage)).toEqual(DEFAULT_SETTINGS)
   })
 
   it('壊れた JSON は既定値', () => {
@@ -42,7 +68,7 @@ describe('loadSettings / saveSettings', () => {
       JSON.stringify({ players: { sente: 5 }, timeControl: { mainSeconds: 600 } })
     )
     expect(loadSettings(localStorage)).toEqual({
-      players: { sente: '', gote: '' },
+      ...DEFAULT_SETTINGS,
       timeControl: { mainSeconds: 600, byoyomiSeconds: 0 }
     })
   })
@@ -58,6 +84,7 @@ describe('loadSettings / saveSettings', () => {
   it('名前は前後の空白を除き 20 文字までにする', () => {
     saveSettings(
       {
+        ...DEFAULT_SETTINGS,
         players: { sente: `  ${'あ'.repeat(25)}  `, gote: ' 佐藤 ' },
         timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
       },

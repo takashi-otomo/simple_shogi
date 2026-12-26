@@ -2,9 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { GameStartDialog } from './GameStartDialog'
 
 const SETTINGS: GameSettings = {
+  ...DEFAULT_SETTINGS,
   players: { sente: '', gote: '' },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
@@ -127,6 +129,7 @@ describe('GameStartDialog', () => {
   describe('設定の入力', () => {
     it('名前・持ち時間・秒読みの欄を、props の設定で初期表示する', () => {
       renderDialog(true, {
+        ...DEFAULT_SETTINGS,
         players: { sente: '山田', gote: '佐藤' },
         timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
       })
@@ -151,6 +154,7 @@ describe('GameStartDialog', () => {
       await user.selectOptions(screen.getByLabelText('秒読み'), '30秒')
       await user.click(button('対局を始める'))
       expect(onStart).toHaveBeenCalledWith({
+        ...DEFAULT_SETTINGS,
         players: { sente: '山田', gote: '佐藤' },
         timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
       })
@@ -202,6 +206,45 @@ describe('GameStartDialog', () => {
         <GameStartDialog open settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
       )
       expect(screen.getByLabelText('先手の名前')).toHaveValue('')
+    })
+  })
+
+  describe('CPU と対局', () => {
+    const chooseCpu = async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.click(screen.getByRole('radio', { name: 'CPU' }))
+      return { user, onStart }
+    }
+
+    it('最初は「人」を選んでいて、CPU の欄は出さない', () => {
+      renderDialog()
+      expect(screen.getByRole('radio', { name: '人' })).toBeChecked()
+      expect(screen.queryByRole('radio', { name: '段階 1' })).not.toBeInTheDocument()
+    })
+
+    it('CPU を選ぶと、10 段階の難易度・戦法・手番・名前を選べる', async () => {
+      const { user, onStart } = await chooseCpu()
+      expect(screen.getAllByRole('radio', { name: /^段階/ })).toHaveLength(10)
+      expect(screen.queryByLabelText('先手の名前')).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('radio', { name: '段階 8' }))
+      await user.selectOptions(screen.getByLabelText('CPU の戦法'), '四間飛車')
+      await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
+      await user.type(screen.getByLabelText('あなたの名前'), '山田')
+      await user.click(screen.getByRole('button', { name: '対局を始める' }))
+      expect(onStart).toHaveBeenCalledWith({
+        ...DEFAULT_SETTINGS,
+        opponent: 'cpu',
+        cpu: { level: 8, style: 'shikenbisha', side: 'gote', humanName: '山田' }
+      })
+    })
+
+    it('手番の選び方に合わせて説明が変わる', async () => {
+      const { user } = await chooseCpu()
+      expect(screen.getByText(/振り駒で先手と後手を決めます/)).toBeInTheDocument()
+      await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
+      expect(screen.getByText(/CPU が先手で、最初に指します/)).toBeInTheDocument()
     })
   })
 })

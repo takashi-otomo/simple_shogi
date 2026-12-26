@@ -17,7 +17,8 @@ import {
 } from '../domain/game/game'
 import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
 import { opponent } from '../domain/shogi/pieces'
-import { isCpuTurn, type CpuOpponent } from './cpuOpponent'
+import type { CpuOpponent } from '../domain/cpu/opponent'
+import { isCpuTurn } from './cpuOpponent'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
 import type { HandPieceType, KifuEntry, Player, Square } from '../domain/shogi/types'
 
@@ -42,7 +43,13 @@ export interface CpuFallbackNotice {
   kind: 'cpuFallback'
 }
 
-export type Notice = ForcedPromotionNotice | CpuFallbackNotice
+/** 振り駒の結果の通知 */
+export interface FurigomaNotice {
+  kind: 'furigoma'
+  humanSide: Player
+}
+
+export type Notice = ForcedPromotionNotice | CpuFallbackNotice | FurigomaNotice
 
 export interface GameSession {
   game: Game
@@ -56,7 +63,8 @@ export interface GameSession {
 }
 
 export type GameSessionAction =
-  | { type: 'START'; cpu?: CpuOpponent }
+  /** furigoma: 手番を振り駒で決めたので、結果を知らせる */
+  | { type: 'START'; cpu?: CpuOpponent; furigoma?: boolean }
   /**
    * CPU の手を指す。game は考え始めたときの対局で、いまの対局と違えば指さない
    * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
@@ -176,13 +184,22 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
   const selectable = game.status === 'playing' && pendingPromotion === null && !isCpuTurn(session)
   switch (action.type) {
     case 'START':
-      return withGame({ ...session, cpu: action.cpu ?? null }, startGame(game))
+      if (game.status !== 'idle') return session
+      return {
+        ...createGameSession(startGame(game), action.cpu ?? null),
+        notice:
+          action.cpu && action.furigoma
+            ? { kind: 'furigoma', humanSide: opponent(action.cpu.side) }
+            : null
+      }
     case 'CPU_MOVE': {
       if (action.game !== game || !isCpuTurn(session)) return session
       const result = playInSession(session, action.command)
       if (!result.ok) return session
-      return action.fallback
-        ? { ...result.session, notice: { kind: 'cpuFallback' } }
+      if (action.fallback) return { ...result.session, notice: { kind: 'cpuFallback' } }
+      // 振り駒の結果は、CPU がすぐに初手を指しても読めるように残す
+      return session.notice?.kind === 'furigoma' && result.session.notice === null
+        ? { ...result.session, notice: session.notice }
         : result.session
     }
     case 'SELECT_SQUARE':

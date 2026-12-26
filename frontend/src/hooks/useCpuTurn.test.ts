@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
+import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
 import { CPU_MIN_WAIT_MS } from './useCpuTurn'
 import { useGameController } from './useGameController'
-
-const THINKING = { depth: 1, quiescence: false }
 
 /** 依頼を記録し、答えるときを試験の側で決める CPU */
 function fakeCpu() {
@@ -30,7 +29,8 @@ function renderController(humanSide: 'sente' | 'gote' | 'random', random = () =>
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
   const { result } = renderHook(() => useGameController(services))
-  act(() => result.current.start(undefined, { humanSide, thinking: THINKING }))
+  const cpu = { ...DEFAULT_SETTINGS.cpu, style: 'yagura', side: humanSide } as const
+  act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', cpu }))
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
   const firstMove = () => listLegalMoves(result.current.session.game.position)[0]
   const moves = () => result.current.session.game.kifu.length
@@ -63,6 +63,7 @@ describe('useCpuTurn', () => {
     play([6, 2], [5, 2])
     expect(calls).toHaveLength(1)
     expect(calls[0].request.past.kifu).toHaveLength(1)
+    expect(calls[0].request.thinking.style).toBe('yagura')
   })
 
   it('振り駒の結果で手番が決まる', () => {

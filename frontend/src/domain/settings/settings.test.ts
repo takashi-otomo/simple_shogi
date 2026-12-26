@@ -37,6 +37,7 @@ describe('normalizeSettings', () => {
         timeControl: { mainSeconds: 123, byoyomiSeconds: 30 }
       })
     ).toEqual({
+      ...DEFAULT_SETTINGS,
       players: { sente: 'あ'.repeat(20), gote: '' },
       timeControl: { mainSeconds: 0, byoyomiSeconds: 30 }
     })

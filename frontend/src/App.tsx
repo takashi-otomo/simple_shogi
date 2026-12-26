@@ -19,6 +19,7 @@ import { PromotionDialog } from './components/PromotionDialog'
 import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
 import { pieceAt } from './domain/shogi/board'
+import { cpuShortName } from './domain/cpu/opponent'
 import { opponent } from './domain/shogi/pieces'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
@@ -145,7 +146,7 @@ export function App({ services, initialSession }: AppProps) {
       active={status === 'playing' && position.turn === owner}
       totalSeconds={clock[owner]}
       thinkSeconds={clock.currentThink}
-      name={displayName(players, owner)}
+      name={session.cpu?.side === owner ? cpuShortName(session.cpu) : displayName(players, owner)}
       limit={clock.limits?.[owner] ?? null}
     />
   )
@@ -189,7 +190,7 @@ export function App({ services, initialSession }: AppProps) {
           <div className="app__game">
             {band(opponent(viewer))}
             <div className="app__status">
-              <TurnIndicator {...turnIndicator(game)} />
+              <TurnIndicator {...turnIndicator(game, session.cpu)} />
             </div>
             <div className="app__board">
               <Board
@@ -257,6 +258,7 @@ export function App({ services, initialSession }: AppProps) {
           winner={result.winner}
           endReason={result.endReason}
           players={players}
+          cpu={session.cpu}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
@@ -270,6 +272,7 @@ export function App({ services, initialSession }: AppProps) {
         <ReplayDialog
           open
           record={replayRecord}
+          viewer={replayRecord.cpu && opponent(replayRecord.cpu.side)}
           onClose={() => setReplayRecord(null)}
           extraActions={<KifuExport {...kif.recordKifOutput(replayRecord)} />}
         />

@@ -41,6 +41,7 @@ describe('GUIDE', () => {
   it('主な操作のセクションがそろっている', () => {
     expect(GUIDE.sections.map((section) => section.title)).toEqual([
       '対局を始める',
+      'CPU と対局する',
       '駒を動かす',
       '持ち駒を打つ',
       '成る',

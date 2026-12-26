@@ -15,6 +15,17 @@ export interface DialogProps {
 const FOCUSABLE =
   'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
+/** Tab で止まる要素。ラジオボタンの組は、選ばれている 1 つだけに止まる */
+function tabStops(dialog: HTMLElement): HTMLElement[] {
+  const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)]
+  const isRadio = (item: HTMLElement): item is HTMLInputElement =>
+    item instanceof HTMLInputElement && item.type === 'radio'
+  const checkedNames = new Set(
+    items.filter(isRadio).flatMap((radio) => (radio.checked ? [radio.name] : []))
+  )
+  return items.filter((item) => !isRadio(item) || item.checked || !checkedNames.has(item.name))
+}
+
 export function Dialog({
   open,
   title,
@@ -48,7 +59,7 @@ export function Dialog({
         return
       }
       if (event.key !== 'Tab' || !dialogRef.current) return
-      const items = [...dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      const items = tabStops(dialogRef.current)
       const index = items.indexOf(document.activeElement as HTMLElement)
       const leaving = event.shiftKey ? index <= 0 : index === -1 || index === items.length - 1
       if (!leaving) return

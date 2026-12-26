@@ -1,3 +1,4 @@
+import type { CpuOpponent } from '../cpu/opponent'
 import type { Game } from '../game/game'
 import { encodeMove } from '../shogi/moveCode'
 import type { ClockState } from '../clock/types'
@@ -17,14 +18,17 @@ export function createGameRecord({
   clock,
   startedAt,
   endedAt,
-  settings
+  settings,
+  cpu
 }: {
   readonly id: string
   readonly game: Game
   readonly clock: ClockState
   readonly startedAt: Date
   readonly endedAt: Date
-  readonly settings: GameSettings
+  readonly settings: Pick<GameSettings, 'players' | 'timeControl'>
+  /** 相手の CPU。人どうしの対局では null */
+  readonly cpu?: CpuOpponent | null
 }): GameRecord {
   if (game.status !== 'finished') throw new Error('終局していない対局は記録できません')
   const moves = game.kifu.map((entry) => encodeMove(entry.move))
@@ -40,7 +44,8 @@ export function createGameRecord({
     goteSeconds: toWholeSeconds(clock.gote),
     moves,
     players: settings.players,
-    timeControl: settings.timeControl
+    timeControl: settings.timeControl,
+    ...(cpu && { cpu })
   }
 }
 

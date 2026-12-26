@@ -1,0 +1,27 @@
+/** 対局の相手の CPU と、その呼び名 */
+import type { Player } from '../shogi/types'
+import type { CpuLevel } from './levels'
+import type { CpuStyle } from './style'
+
+export interface CpuOpponent {
+  /** CPU が指す側 */
+  readonly side: Player
+  readonly level: CpuLevel
+  readonly style: CpuStyle
+}
+
+const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {
+  bougin: '棒銀',
+  yagura: '矢倉',
+  shikenbisha: '四間飛車',
+  'ibisha-anaguma': '居飛車穴熊'
+}
+
+export const styleName = (style: CpuStyle): string => STYLE_NAMES[style]
+
+/** 「CPU 段階3」。帯や対局履歴のような狭い所で使う */
+export const cpuShortName = ({ level }: Pick<CpuOpponent, 'level'>): string => `CPU 段階${level}`
+
+/** 「CPU（棒銀・段階 3）」。棋譜の対局者名に使う */
+export const cpuFullName = ({ level, style }: Pick<CpuOpponent, 'level' | 'style'>): string =>
+  `CPU（${styleName(style)}・段階 ${level}）`
