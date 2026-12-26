@@ -158,6 +158,32 @@ describe('PlayerPlate', () => {
       expect(container).toHaveTextContent('考慮時間8秒あと 0回残り10秒以下')
     })
 
+    it('手番で残り 5 秒以下なら、数字を大きく見せる印を付ける', () => {
+      const plate = (props: Partial<PlayerPlateProps>) =>
+        renderPlate(props).container.querySelector('.player-plate')
+      expect(plate({ active: true, limit: limit({ mainLeft: 5 }) })).toHaveAttribute(
+        'data-countdown',
+        'true'
+      )
+      expect(plate({ active: true, limit: limit({ mainLeft: 6 }) })).not.toHaveAttribute(
+        'data-countdown'
+      )
+      expect(plate({ active: false, limit: limit({ mainLeft: 5 }) })).not.toHaveAttribute(
+        'data-countdown'
+      )
+    })
+
+    it('考慮時間の回数は、手番の側だけ読み上げの対象にする', () => {
+      const inByoyomi = limit({
+        mainLeft: 0,
+        byoyomiLeft: 50,
+        inByoyomi: true,
+        consideration: { left: 2, active: true }
+      })
+      renderPlate({ active: true, limit: inByoyomi })
+      expect(screen.getByText('あと 2回')).toHaveAttribute('aria-live', 'polite')
+    })
+
     it('limit が無いときは data-low-time を持たない', () => {
       const { container } = renderPlate({ active: true })
       expect(container.querySelector('.player-plate')).not.toHaveAttribute('data-low-time')

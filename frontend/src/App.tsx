@@ -29,6 +29,7 @@ import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { useArrival } from './hooks/useArrival'
+import { useClockSound } from './hooks/useClockSound'
 import { useGameController } from './hooks/useGameController'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
@@ -44,7 +45,7 @@ export interface AppProps {
 
 export function App({ services, initialSession }: AppProps) {
   const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
-  const { session, dispatch, start, settings, players, clock, history, sound, ...kif } =
+  const { session, dispatch, start, settings, players, clock, history, sound, playSound, ...kif } =
     useGameController(services, initialSession, animatesMoves)
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
@@ -60,6 +61,7 @@ export function App({ services, initialSession }: AppProps) {
   const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
+  useClockSound(session, clock.limits, playSound, replayRecord === null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
   const [historyChoice, setHistoryChoice] = useState<{ status: GameStatus; open: boolean } | null>(

@@ -108,6 +108,7 @@ export function useGameController(
     clock,
     history,
     sound,
+    playSound,
     /** 棋譜のコピーと保存の操作（KifuExport に渡す） */
     gameKifOutput: {
       onCopy: async () => copyKif(gameKif()),
