@@ -5,6 +5,7 @@ import { cpuOf, isWatch } from './application/cpuWatch'
 import { canUndo, type GameSession } from './application/gameSession'
 import { AchievementsButton } from './components/AchievementsButton'
 import { AppHeader, type AppMode } from './components/AppHeader'
+import { AppMenu } from './components/AppMenu'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { CpuAvatar } from './components/CpuAvatar'
@@ -21,6 +22,7 @@ import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
+import { RecordDialog } from './components/RecordDialog'
 import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
 import { WatchControls } from './components/WatchControls'
@@ -35,6 +37,7 @@ import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
+import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
 import { useResultReveal } from './hooks/useResultReveal'
@@ -43,6 +46,7 @@ import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
+import './App.compact.css'
 
 export interface AppProps {
   services: AppServices
@@ -85,6 +89,10 @@ export function App({ services, initialSession }: AppProps) {
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
   const [findsKeyMove, setFindsKeyMove] = useState(false)
+  // スマホでは、棋譜と対局履歴をページに置かず、「メニュー」から開く（#213）
+  const compact = useCompactLayout()
+  const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
+  const closeSheet = () => setSheet(null)
   useClockSound(session, clock.limits, playSound, replayRecord === null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
@@ -102,6 +110,7 @@ export function App({ services, initialSession }: AppProps) {
     resultOpen ||
     confirmation !== null ||
     pendingPromotion !== null ||
+    sheet !== null ||
     replayRecord !== null
 
   useEffect(() => {
@@ -200,8 +209,22 @@ export function App({ services, initialSession }: AppProps) {
     </div>
   )
 
+  const moveList = (
+    <MoveList entries={kifu.map((entry) => entry.notation)} status={status} handicap={handicap} />
+  )
+  const kifuExport = <KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />
+  const historyPanel = (
+    <HistoryPanel
+      records={history.records}
+      onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+      onReplay={setReplayRecord}
+      onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+      extraActions={<AchievementsButton repository={services.achievements} />}
+    />
+  )
+
   return (
-    <div className="app">
+    <div className="app" data-mode={mode}>
       <AppHeader
         mode={mode}
         onChangeMode={changeMode}
@@ -220,6 +243,7 @@ export function App({ services, initialSession }: AppProps) {
         animatesMoves={animatesMoves}
         onToggleAnimation={toggleAnimation}
         onOpenGuide={() => setGuideOpen(true)}
+        onOpenMenu={compact ? () => setSheet('menu') : undefined}
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
@@ -259,32 +283,23 @@ export function App({ services, initialSession }: AppProps) {
             </div>
             {band(viewer)}
           </div>
-          <div className="app__records">
-            <RecordPanel
-              title="棋譜"
-              meta={`${kifu.length}手`}
-              footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
-            >
-              <MoveList
-                entries={kifu.map((entry) => entry.notation)}
-                status={status}
-                handicap={handicap}
-              />
-            </RecordPanel>
-            <RecordPanel
-              title="対局履歴"
-              meta={`${history.records.length}局`}
-              collapsible={{ open: historyOpen, onToggle: () => setHistoryOverride(!historyOpen) }}
-            >
-              <HistoryPanel
-                records={history.records}
-                onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-                onReplay={setReplayRecord}
-                onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
-                extraActions={<AchievementsButton repository={services.achievements} />}
-              />
-            </RecordPanel>
-          </div>
+          {!compact && (
+            <div className="app__records">
+              <RecordPanel title="棋譜" meta={`${kifu.length}手`} footer={kifuExport}>
+                {moveList}
+              </RecordPanel>
+              <RecordPanel
+                title="対局履歴"
+                meta={`${history.records.length}局`}
+                collapsible={{
+                  open: historyOpen,
+                  onToggle: () => setHistoryOverride(!historyOpen)
+                }}
+              >
+                {historyPanel}
+              </RecordPanel>
+            </div>
+          )}
         </main>
       )}
 
@@ -292,6 +307,30 @@ export function App({ services, initialSession }: AppProps) {
         notice={session.notice && noticeMessage(session.notice)}
         onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
       />
+
+      {/* 対局の終わりや確認のダイアログが、これらより手前に出る順に置く */}
+      <AppMenu
+        open={sheet === 'menu'}
+        mode={mode}
+        showAttacks={showAttacks}
+        animatesMoves={animatesMoves}
+        soundEnabled={sound.enabled}
+        onClose={closeSheet}
+        onReset={() => setConfirmation({ kind: 'reset' })}
+        onOpenKifu={() => setSheet('kifu')}
+        onOpenHistory={() => setSheet('history')}
+        onToggleAttacks={toggleAttacks}
+        onToggleAnimation={toggleAnimation}
+        onToggleSound={() => sound.setEnabled(!sound.enabled)}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
+      <RecordDialog open={sheet === 'kifu'} title="棋譜" onClose={closeSheet}>
+        {moveList}
+        {kifuExport}
+      </RecordDialog>
+      <RecordDialog open={sheet === 'history'} title="対局履歴" onClose={closeSheet}>
+        {historyPanel}
+      </RecordDialog>
 
       <GameStartDialog
         open={startOpen}

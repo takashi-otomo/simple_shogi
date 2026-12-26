@@ -1,0 +1,66 @@
+/* 画面の下から出る枠（デザイン M4） */
+.dialog-scrim:has(> .app-menu) {
+  align-items: flex-end;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+
+.dialog.app-menu {
+  width: 100%;
+  gap: 0;
+  padding: 4px 16px calc(4px + env(safe-area-inset-bottom));
+  border-radius: var(--r-dialog) var(--r-dialog) 0 0;
+}
+
+/* 見出しは、読み上げだけに使う */
+.app-menu .dialog__title {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-menu__items {
+  display: grid;
+  flex-shrink: 0;
+}
+
+.app-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  font-weight: 700;
+  text-align: left;
+}
+
+.app-menu__item[data-kind='danger'] {
+  color: var(--shu);
+}
+
+.app-menu__state {
+  color: var(--ai);
+}
+
+.app-menu .dialog__actions {
+  flex-shrink: 0;
+  justify-content: stretch;
+}
+
+.app-menu .dialog__actions .button {
+  flex: 1;
+  min-height: 48px;
+}
+
+/* 低い画面では 2 列にして、動かさずに全部を見せる */
+@media (max-height: 500px) {
+  .app-menu__items {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+}
