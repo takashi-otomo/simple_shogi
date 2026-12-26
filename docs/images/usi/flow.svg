@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 930" width="1200" height="930" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">USI での 1 局のやり取り</title>
+<desc id="d">画面がusi、setoption、isready、usinewgameを送り、手番ごとにpositionとgoを送ってbestmoveを受け取り、最後にgameoverとquitを送る</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="930" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">USI での 1 局のやり取り</text>
+<rect x="150" y="96" width="260" height="54" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="150" y="92" width="260" height="54" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="280" y="127" font-size="21" font-weight="700" fill="#27406b" text-anchor="middle">画面の側（GUI）</text>
+<rect x="790" y="96" width="260" height="54" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="790" y="92" width="260" height="54" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="920" y="127" font-size="21" font-weight="700" fill="#1f6b45" text-anchor="middle">考えるソフト</text>
+<path d="M280 150V900M920 150V900" stroke="#d3d4cf" stroke-width="3" stroke-dasharray="4 7"/>
+<rect x="30" y="162" width="1140" height="232" rx="12" fill="#e3e9f3" opacity=".5"/>
+<text x="48" y="192" font-size="19" font-weight="700" fill="#27406b" text-anchor="start">準備</text>
+<path d="M286 210H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="200" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">usi</text>
+<text x="940" y="216" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">あなたは誰？</text>
+<path d="M914 256H290" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="600" y="246" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">id name … ／ option … ／ usiok</text>
+<text x="262" y="262" font-size="17" font-weight="500" fill="#5b5852" text-anchor="end">名前と設定の一覧</text>
+<path d="M286 302H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="292" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">setoption name … value …</text>
+<text x="940" y="308" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">設定を変える</text>
+<path d="M286 346H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="336" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">isready</text>
+<text x="940" y="352" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">準備して</text>
+<path d="M914 384H290" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="600" y="374" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">readyok</text>
+<text x="262" y="390" font-size="17" font-weight="500" fill="#5b5852" text-anchor="end">できた</text>
+<rect x="30" y="410" width="1140" height="262" rx="12" fill="#dff0e6" opacity=".5"/>
+<text x="48" y="440" font-size="19" font-weight="700" fill="#1f6b45" text-anchor="start">対局</text>
+<path d="M286 454H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="444" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">usinewgame</text>
+<text x="940" y="460" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">新しい対局</text>
+<path d="M286 504H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="494" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">position startpos moves 7g7f 3c3d</text>
+<text x="940" y="510" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">始めからの全部の手</text>
+<path d="M286 550H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="540" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">go btime 60000 wtime 60000 byoyomi 10000</text>
+<text x="940" y="556" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">考えて（残り時間）</text>
+<path d="M914 596H290" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="600" y="586" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">info depth 8 score cp 45 pv …</text>
+<text x="262" y="602" font-size="17" font-weight="500" fill="#5b5852" text-anchor="end">途中の読み</text>
+<path d="M914 642H290" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="600" y="632" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">bestmove 2g2f</text>
+<text x="262" y="648" font-size="17" font-weight="500" fill="#5b5852" text-anchor="end">この手を指す</text>
+<rect x="359.9" y="679.125" width="480.2" height="29.75" rx="14.875" fill="#ffffff" stroke="#b8352a" stroke-width="1.5"/>
+<text x="600" y="700.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">手番のたびに position から bestmove までを繰り返す</text>
+<rect x="30" y="716" width="1140" height="190" rx="12" fill="#f8e4e1" opacity=".5"/>
+<text x="48" y="746" font-size="19" font-weight="700" fill="#b8352a" text-anchor="start">終わり</text>
+<path d="M914 766H290" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="600" y="756" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">bestmove resign</text>
+<text x="262" y="772" font-size="17" font-weight="500" fill="#5b5852" text-anchor="end">投了するとき</text>
+<path d="M286 816H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="806" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">gameover win ／ lose ／ draw</text>
+<text x="940" y="822" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">結果を知らせる</text>
+<path d="M286 866H912" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="600" y="856" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">quit</text>
+<text x="940" y="872" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">終了して</text>
+</svg>
