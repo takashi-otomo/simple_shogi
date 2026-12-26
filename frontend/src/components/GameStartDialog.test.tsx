@@ -240,6 +240,13 @@ describe('GameStartDialog', () => {
       })
     })
 
+    it('選んだ段階が、どんな相手かを出す', async () => {
+      const { user } = await chooseCpu()
+      expect(screen.getByRole('status')).toHaveTextContent('取り合いは分かるが、大駒も捨てる')
+      await user.click(screen.getByRole('radio', { name: '段階 10' }))
+      expect(screen.getByRole('status')).toHaveTextContent('いちばん先まで読む')
+    })
+
     it('手番の選び方に合わせて説明が変わる', async () => {
       const { user } = await chooseCpu()
       expect(screen.getByText(/振り駒で先手と後手を決めます/)).toBeInTheDocument()

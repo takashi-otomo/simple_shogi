@@ -13,6 +13,7 @@ import { CPU_STYLES } from '../domain/cpu/style'
 import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { cpuLevelText } from '../presentation/cpuLevelText'
 import './GameStartDialog.css'
 
 const OPPONENTS = [
@@ -139,9 +140,12 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   </label>
                 ))}
               </div>
-              <div className="game-start-settings__scale" aria-hidden="true">
-                <span>弱い</span>
-                <span>強い</span>
+              <div className="game-start-settings__scale">
+                <span aria-hidden="true">弱い</span>
+                <span className="game-start-settings__level-text" role="status">
+                  {cpuLevelText(draft.cpu.level)}
+                </span>
+                <span aria-hidden="true">強い</span>
               </div>
             </fieldset>
             <div className="game-start-settings__row game-start-settings__cpu">
