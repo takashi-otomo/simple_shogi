@@ -30,6 +30,8 @@ export interface GameResultDialogProps {
   /** 統計の下に足して出すもの */
   extra?: ReactNode
   onViewBoard: () => void
+  /** 「この一手を見る」。記録を残さない対局では省く */
+  onViewKeyMove?: () => void
   onNewGame: () => void
 }
 
@@ -76,6 +78,7 @@ export function GameResultDialog({
   cpu = null,
   extra,
   onViewBoard,
+  onViewKeyMove,
   onNewGame
 }: GameResultDialogProps) {
   const label = (player: Player) =>
@@ -99,6 +102,7 @@ export function GameResultDialog({
       actions={
         <>
           <Button onClick={onViewBoard}>盤面を見る</Button>
+          {onViewKeyMove && <Button onClick={onViewKeyMove}>この一手を見る</Button>}
           <Button kind="primary" onClick={onNewGame}>
             新しい対局を始める
           </Button>

@@ -60,6 +60,30 @@ describe('ReplayDialog', () => {
     expect(screen.getByText(/12月10日 21:48/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['調べた後', undefined],
+    [
+      '前に調べてあれば、すぐに',
+      { version: 1, evaluations: [0, 0, 900, 900, 900].map((score) => ({ score })) }
+    ]
+  ])('「この一手」から開くと、%sいちばん大きく動いた手の局面に移る', async (_name, analysis) => {
+    const scores = [0, 0, 900, 900, 900]
+    const analyze = vi.fn(() => Promise.resolve({ score: scores.shift()! }))
+    const onAnalyzed = vi.fn()
+    render(
+      <ReplayDialog
+        open
+        findsKeyMove
+        record={{ ...makeRecord(), analysis }}
+        analyst={{ analyze }}
+        onAnalyzed={onAnalyzed}
+        onClose={() => {}}
+      />
+    )
+    await waitFor(() => expect(slider().value).toBe('2'))
+    expect(onAnalyzed).toHaveBeenCalledTimes(analysis ? 0 : 1)
+  })
+
   it('open が false なら何も出ない', () => {
     render(<ReplayDialog {...panel} open={false} record={makeRecord()} onClose={() => {}} />)
     expect(screen.queryByRole('dialog')).toBeNull()
