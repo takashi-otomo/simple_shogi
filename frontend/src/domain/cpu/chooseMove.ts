@@ -22,10 +22,15 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
 /** 戦法の手を指すために、最善の手より損をしてもよい点。歩 1 枚（100 点）より小さくする */
 const STYLE_TOLERANCE = 60
 
-/** 選んだ手の後に、相手の詰みがないかを調べる回数の上限。1 手にかかる時間を抑えるため */
-const MAX_SAFETY_CHECKS = 20
+/**
+ * 選んだ手の後に相手の詰みがないかを調べる量の合計を、詰み探し 1 回の上限の何倍までにするか。
+ * 詰まされそうな局面では何手も調べるので、1 手にかかる時間を抑えるため
+ */
+const SAFETY_BUDGET = 3
 /** 候補がすべて詰まされる手だったときに、残りの手を読み直す回数の上限 */
 const MAX_RETRIES = 6
+/** 読み直すときに調べる局面の数は、最初のこの分の 1 にする */
+const RETRY_SHARE = 6
 
 /**
  * 先を読んで、いちばん点の高い手を返す。指せる手がなければ null。
@@ -64,12 +69,21 @@ export function chooseMove(
   }
 
   const dangerous: MoveCommand[] = []
+  /** 相手の詰まし方の初手。危ない手は、同じ手で詰まされることが多い */
+  let threat: MoveCommand | undefined
+  let safetyNodes = (mate?.maxNodes ?? 0) * SAFETY_BUDGET
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
-    let { candidates } = search(position, { ...thinking, margin, exclude: dangerous }, past)
+    const maxNodes = thinking.maxNodes && Math.ceil(thinking.maxNodes / (i === 0 ? 1 : RETRY_SHARE))
+    const limits = { ...thinking, maxNodes, margin, exclude: dangerous }
+    let { candidates } = search(position, limits, past)
     while (candidates.length > 0) {
       const command = pick(candidates)
-      if (!mate || dangerous.length >= MAX_SAFETY_CHECKS) return command
-      if (findMate(applyCommand(position, command), mate).kind !== 'mate') return command
+      if (!mate || safetyNodes <= 0) return command
+      const maxNodes = Math.min(mate.maxNodes, safetyNodes)
+      const reply = findMate(applyCommand(position, command), { ...mate, maxNodes }, threat)
+      if (reply.kind !== 'mate') return command
+      safetyNodes -= reply.nodes
+      threat = reply.line[0]
       dangerous.push(command)
       candidates = candidates.filter((candidate) => candidate.command !== command)
     }
