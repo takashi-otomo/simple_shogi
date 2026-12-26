@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chooseMove } from '../../src/domain/cpu/chooseMove'
-import { thinkingOf } from '../../src/domain/cpu/levels'
+import { listLegalMoves } from '../../src/domain/cpu/legalMoves'
 import { createGame, playMove, startGame } from '../../src/domain/game/game'
 import { parseMoveCode } from '../../src/domain/shogi/moveCode'
 import { seededRandom } from './match'
@@ -40,14 +39,14 @@ describe('USI の指し手', () => {
     expect(usiPosition(play('7776', '3334'))).toBe('position startpos moves 7g7f 3c3d')
   })
 
-  it('CPU どうしの対局の全部の手を、書き出して読み直しても同じ局面になる', () => {
+  it('無作為に指した対局の全部の手を、書き出して読み直しても同じ局面になる', () => {
     const random = seededRandom(7)
     let game = startGame(createGame())
     let copy = game
     while (game.status === 'playing' && game.kifu.length < 120) {
-      const command = chooseMove(game.position, random, thinkingOf(3), game)
-      const next = command && playMove(game, command)
-      if (!next?.ok) throw new Error('指せない手')
+      const moves = listLegalMoves(game.position)
+      const next = playMove(game, moves[Math.floor(random() * moves.length)])
+      if (!next.ok) throw new Error('指せない手')
       game = next.game
       const read = parseUsiMove(toUsiMove(game.kifu[game.kifu.length - 1].move))
       const copied = read && playMove(copy, read)
@@ -55,6 +54,9 @@ describe('USI の指し手', () => {
       copy = copied.game
       expect(copy.position).toEqual(game.position)
     }
-    expect(game.kifu.length).toBeGreaterThan(40)
+    // 動かす手・成る手・打つ手のどれも通っている
+    const written = game.kifu.map(({ move }) => toUsiMove(move)).join(' ')
+    expect(written).toMatch(/\+/)
+    expect(written).toMatch(/\*/)
   })
 })
