@@ -5,7 +5,7 @@ export const GUIDE_PAD_MIN = -5
 export const GUIDE_PAD_MAX = 24
 
 /** カメラが寄る・戻るのにかける秒数 */
-export const GUIDE_CAMERA_MOVE_SECONDS = 0.8
+export const GUIDE_CAMERA_MOVE_SECONDS = 1.2
 
 /** カメラの倍率の上限（これより寄ると文字がぼやける） */
 export const GUIDE_CAMERA_MAX_ZOOM = 2

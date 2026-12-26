@@ -95,11 +95,22 @@ export function appFingerprintFiles(root: string, kind: FingerprintKind = 'image
   return files.sort()
 }
 
-/** 画面を作るファイルのパスと中身から作る指紋 */
-export function appFingerprint(root: string, kind: FingerprintKind = 'image'): string {
+/** 画面を作るファイルと、撮影の処理のパスと中身から作る指紋 */
+export const appFingerprint = (root: string, kind: FingerprintKind = 'image'): string =>
+  filesHash(root, kind, appFingerprintFiles(root, kind))
+
+/** 画面を作るファイルだけの指紋（撮影の処理は含めない）。録画中に画面が変わったかを確かめるのに使う */
+export const screenFingerprint = (root: string): string =>
+  filesHash(
+    root,
+    'screen',
+    appFingerprintFiles(root).filter((f) => !f.startsWith('scripts/'))
+  )
+
+function filesHash(root: string, label: string, files: string[]): string {
   const hash = createHash('sha256')
-  hash.update(`${kind}\0`)
-  for (const f of appFingerprintFiles(root, kind)) {
+  hash.update(`${label}\0`)
+  for (const f of files) {
     hash.update(`${f}\0`)
     hash.update(readFileSync(join(root, f)))
     hash.update('\0')

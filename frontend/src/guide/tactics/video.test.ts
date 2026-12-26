@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildScenario, tacticGame } from '../scenarios'
-import type { GuideVideoStep } from '../types'
+import type { GuideTarget, GuideVideo, GuideVideoStep } from '../types'
 import { allGuideVideos } from '../videos'
 import { GUIDE_TACTICS } from './content'
 import { TACTIC_MOVES } from './sequences'
@@ -64,59 +64,114 @@ describe('tacticVideo（戦法の定義から作る説明動画）', () => {
   })
 })
 
-describe('カメラ（指している間は全体、読み上げる間は赤枠の対象に寄る）', () => {
-  const video = tacticVideo(bougin)
+describe('カメラと赤枠（説明している手と、その周りに寄る。#196）', () => {
+  const spokenOf = (steps: GuideVideoStep[]) => steps.filter((s) => s.narration !== undefined)
+  const squaresOf = (target: GuideTarget | undefined): string[] =>
+    target && 'css' in target ? (target.css.match(/[１-９][一二三四五六七八九]/g) ?? []) : []
+  const file = (name: string) => '１２３４５６７８９'.indexOf(name[0])
+  const rank = (name: string) => '一二三四五六七八九'.indexOf(name[1])
+  /** 動画の手順を順にたどり、手順ごとの、寄っている範囲の隅（全体なら空）を返す */
+  const played = (video: GuideVideo) => {
+    let corners: string[] = []
+    return video.chapters.flatMap((c) =>
+      c.steps.map((step) => {
+        if (step.camera === 'reset') corners = []
+        else if (step.camera) corners = squaresOf(step.camera.target)
+        return { step, corners }
+      })
+    )
+  }
+  const inside = (name: string, [a, b]: string[]) =>
+    file(name) <= file(a) && file(name) >= file(b) && rank(name) >= rank(a) && rank(name) <= rank(b)
+  const all = GUIDE_TACTICS.map(tacticVideo)
 
-  const firstSpoken = (steps: GuideVideoStep[]) => steps.find((s) => s.narration !== undefined)!
+  it('寄るときはいつも 5×5 マスに 2 倍で寄る', () => {
+    for (const { step, corners } of all.flatMap(played)) {
+      if (step.camera === undefined || step.camera === 'reset') continue
+      expect(step.camera.zoom).toBe(2)
+      expect([file(corners[0]) - file(corners[1]), rank(corners[1]) - rank(corners[0])]).toEqual([
+        4, 4
+      ])
+    }
+  })
 
-  it('読み上げの最初の手順で、場面の赤枠の対象をまとめた範囲に寄る', () => {
-    for (const [i, chapter] of video.chapters.entries()) {
-      const last = firstSpoken(chapter.steps)
-      const scene = bougin.scenes[i]
-      if (scene.highlights.length === 0) {
-        expect(last.camera).toBeUndefined()
-        continue
-      }
-      expect(last.camera).not.toBe('reset')
-      const target = last.camera !== 'reset' && last.camera ? last.camera.target : undefined
-      expect(target && 'css' in target ? target.css.split(', ') : []).toHaveLength(
-        scene.highlights.length
+  it('読み上げる間は必ず赤枠があり、囲うマスは寄っている範囲の中にある', () => {
+    for (const { step, corners } of all.flatMap(played)) {
+      expect(step.marks !== undefined).toBe(step.narration !== undefined)
+      if (corners.length === 0) continue
+      for (const name of squaresOf(step.marks)) expect(inside(name, corners)).toBe(true)
+    }
+  })
+
+  it('文で触れたマスを囲い、文が別のマスの話に移れば赤枠とカメラも移る', () => {
+    // 「相手は３三に銀を上げて…」「銀を１五に出して、２四を攻める…」
+    const scene = tacticVideo(bougin).chapters[6]
+    const [first, second] = spokenOf(scene.steps)
+    expect(squaresOf(first.marks)).toEqual(['３三'])
+    expect(squaresOf(second.marks)).toEqual(['１五', '２四'])
+    expect(second.camera).toBeDefined()
+  })
+
+  it('マスの名前がない文では、文に出てくる駒を囲う。離れていれば先に出てくる駒に寄る', () => {
+    const { chapters } = tacticVideo(bougin)
+    // 「棒銀は、飛車の前の歩を突く…」「この歩が攻めの通り道に…」
+    const opening = spokenOf(chapters[0].steps).map((s) => squaresOf(s.marks))
+    expect(opening).toEqual([['２八', '２六'], ['２六']])
+    // 「相手が歩を打って飛車を追いました。」「飛車を２八に引いて…」
+    const last = spokenOf(chapters.at(-1)!.steps).map((s) => squaresOf(s.marks))
+    expect(last).toEqual([['２三'], ['２八']])
+  })
+
+  it('「飛車から遠く」「玉に近い」のような、場所を比べる相手の駒は囲わない', () => {
+    const { chapters } = tacticVideo(GUIDE_TACTICS.find((t) => t.id === 'aifuribisha')!)
+    const marksOf = (text: string) =>
+      squaresOf(chapters.flatMap((c) => c.steps).find((s) => s.narration?.startsWith(text))?.marks)
+    expect(marksOf('飛車から遠く')).toEqual(['２八'])
+    expect(marksOf('後手の玉に近い')).not.toContain('８二')
+  })
+
+  it('「先手は飛車を…」のように指す側を言う文では、相手の飛車でなく、その側の飛車を囲う', () => {
+    const marksOf = (id: string, text: string) => {
+      const { chapters } = tacticVideo(GUIDE_TACTICS.find((t) => t.id === id)!)
+      return squaresOf(
+        chapters.flatMap((c) => c.steps).find((s) => s.narration?.startsWith(text))?.marks
       )
     }
+    expect(marksOf('hidari-mino', '先手は飛車を動かさず')).toEqual(['２八'])
+    expect(marksOf('ibisha-anaguma', '先手は居飛車のまま')).toEqual(['２八'])
   })
 
-  it('後手の持ち駒には寄らない（盤の上に重ねる字幕の下になるため）。盤のマスには寄る', () => {
-    for (const tactic of GUIDE_TACTICS) {
-      for (const chapter of tacticVideo(tactic).chapters) {
-        const { camera } = firstSpoken(chapter.steps)
-        const target = camera !== undefined && camera !== 'reset' ? camera.target : undefined
-        if (target && 'css' in target) expect(target.css).not.toContain('後手の持ち駒')
-      }
-    }
-    const kakugawari = tacticVideo(GUIDE_TACTICS.find((t) => t.id === 'kakugawari')!)
-    const camera = firstSpoken(kakugawari.chapters[2].steps).camera
-    expect(camera).toMatchObject({ target: { css: expect.stringContaining('２二') } })
+  it('マスも駒の名前もない文では、赤枠もカメラも前の文のまま', () => {
+    // 「右側の銀を３八に動かします。」「ここから２筋へ向かいます。」
+    const [first, second] = spokenOf(tacticVideo(bougin).chapters[2].steps)
+    expect(squaresOf(first.marks)).toEqual(['３八'])
+    expect(second.marks).toEqual(first.marks)
+    expect(second.camera).toBeUndefined()
   })
 
-  it('次の場面の最初の手で全体に引く。最初の場面は全体から始まるので引かない', () => {
-    expect(video.chapters[0].steps[0].camera).toBeUndefined()
-    for (const [i, chapter] of video.chapters.entries()) {
-      if (i === 0 || chapter.steps[0].narration !== undefined) continue
-      const zoomedBefore = firstSpoken(video.chapters[i - 1].steps).camera !== undefined
-      expect(chapter.steps[0].camera).toBe(zoomedBefore ? 'reset' : undefined)
-    }
+  it('場面の最後の手は寄ってから指し、それより前の手は全体を映して指す', () => {
+    const video = tacticVideo(bougin)
+    const clicks = played(video).filter(({ step }) => step.action.type === 'click')
+    // 2 つ目の場面（２五歩）: 後手の手は全体、先手の手は寄って指す
+    expect(clicks.slice(2, 4).every((c) => c.corners.length === 0)).toBe(true)
+    expect(clicks.slice(4, 6).every((c) => c.corners.length === 2)).toBe(true)
   })
 
-  it('動画の最後は全体に引いて終わる', () => {
-    expect(video.chapters.at(-1)!.steps.at(-1)!.camera).toBe('reset')
+  it('持ち駒だけの話は、全体を映して持ち駒を囲う', () => {
+    const steps = all.flatMap(played)
+    const hands = steps.filter(({ step }) => {
+      const marks = step.marks
+      return marks && 'css' in marks && marks.css.includes('持ち駒')
+    })
+    expect(hands.length).toBeGreaterThan(0)
+    expect(hands.every((h) => h.corners.length === 0)).toBe(true)
   })
 
-  it('カメラが動くのは、場面の最初の手と、読み上げの最初の手順だけ（最後の引きを除く）', () => {
-    for (const chapter of video.chapters) {
-      const start = chapter.steps.indexOf(firstSpoken(chapter.steps))
-      const end = chapter === video.chapters.at(-1) ? chapter.steps.length - 1 : -1
-      const others = chapter.steps.filter((_, j) => j !== 0 && j !== start && j !== end)
-      expect(others.every((s) => s.camera === undefined)).toBe(true)
+  it('動画の最後は全体に戻り、赤枠も消えている', () => {
+    for (const video of all) {
+      const last = played(video).at(-1)!
+      expect(last.corners).toEqual([])
+      expect(last.step.marks).toBeUndefined()
     }
   })
 })

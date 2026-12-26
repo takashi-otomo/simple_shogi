@@ -20,22 +20,6 @@ const rect = (x: number, y: number, width: number, height: number): CameraRect =
 /** 中心 (640, 300) の 200×100 の対象 */
 const target = rect(540, 250, 200, 100)
 
-describe('defaultZoom: 盤の上端があるとき（字幕を盤の上に重ねる。#99）', () => {
-  it('盤の下の方に寄るときは、対象の下端（と余白）が画面に映る倍率に抑える', () => {
-    // 盤の上端 160、対象は下の方（y=640〜700）。上限なしなら 2 倍だが、盤の上端を保つと下にはみ出す
-    const target = rect(900, 640, 60, 60)
-    const zoom = defaultZoom(target, 160)
-    expect(zoom).toBeLessThan(GUIDE_CAMERA_MAX_ZOOM)
-    const shownBottom = (700 + 800 * 0.05 - 160 * (1 - 1 / zoom)) * zoom
-    expect(shownBottom).toBeLessThanOrEqual(800 + 1e-6)
-  })
-
-  it('対象が盤の上の方なら、上限に掛からず今までと同じ', () => {
-    const target = rect(900, 200, 60, 60)
-    expect(defaultZoom(target, 160)).toBe(defaultZoom(target))
-  })
-})
-
 describe('defaultZoom', () => {
   it('小さい対象は上限（2 倍）にする', () => {
     expect(defaultZoom(rect(0, 0, 100, 50))).toBe(GUIDE_CAMERA_MAX_ZOOM)
@@ -56,19 +40,17 @@ describe('defaultZoom', () => {
 describe('cameraStateAt', () => {
   const cameras: TimelineCamera[] = [{ startMs: 1000, target, zoom: 2 }]
 
-  it('最初は倍率 1・中心 (640, 400)・全体を映す', () => {
+  it('最初は倍率 1 で全体を映す', () => {
     const state = cameraStateAt(cameras, 0)
     expect(state.zoom).toBe(1)
-    expect(state.centerX).toBe(640)
-    expect(state.centerY).toBe(400)
     expect(state.crop).toEqual(rect(0, 0, 1280, 800))
   })
 
   it('動き終わりで目標の倍率と中心になる', () => {
     const state = cameraStateAt(cameras, 1 + MOVE)
     expect(state.zoom).toBeCloseTo(2, 9)
-    expect(state.centerX).toBeCloseTo(640, 9)
-    expect(state.centerY).toBeCloseTo(300, 9)
+    expect(state.crop.x + state.crop.width / 2).toBeCloseTo(640, 9)
+    expect(state.crop.y + state.crop.height / 2).toBeCloseTo(300, 9)
     expect(state.crop.width).toBeCloseTo(640, 9)
     expect(state.crop.height).toBeCloseTo(400, 9)
     expect(cameraStateAt(cameras, 10).zoom).toBeCloseTo(2, 9)
@@ -80,7 +62,7 @@ describe('cameraStateAt', () => {
     const endSpeed = Math.abs(
       cameraStateAt(cameras, 1 + MOVE).zoom - cameraStateAt(cameras, 1 + MOVE - h).zoom
     )
-    // 速さが一定（1/0.8 ≒ 1.25 /秒 → 1.25e-4）より 2 桁以上小さい
+    // 速さが一定（1/1.2 ≒ 0.83 /秒 → 0.83e-4）より 2 桁以上小さい
     expect(startSpeed).toBeLessThan(1e-6)
     expect(endSpeed).toBeLessThan(1e-6)
     const midSpeed = Math.abs(
@@ -98,13 +80,28 @@ describe('cameraStateAt', () => {
     }
   })
 
-  it("'reset' で倍率 1・中心 (640, 400) に戻る", () => {
+  it("'reset' で倍率 1・全体に戻る", () => {
     const withReset: TimelineCamera[] = [...cameras, { startMs: 4000, zoom: 1 }]
     const state = cameraStateAt(withReset, 4 + MOVE)
     expect(state.zoom).toBeCloseTo(1, 9)
-    expect(state.centerX).toBeCloseTo(640, 9)
-    expect(state.centerY).toBeCloseTo(400, 9)
+    expect(state.crop.x).toBeCloseTo(0, 9)
     expect(state.crop.y).toBeCloseTo(0, 9)
+  })
+
+  it('画面の端に寄るときも、途中で止まったり急に動き出したりしない（#196）', () => {
+    // 右下に寄る。拡大の中心（画面の同じ場所に映り続ける点）が、始めから終わりまで変わらない
+    const cams: TimelineCamera[] = [
+      { startMs: 0, target: rect(560, 420, 267, 294), zoom: 2, boardTop: 164 }
+    ]
+    const fixed = (t: number) => {
+      const { crop } = cameraStateAt(cams, t)
+      return [crop.x / (1280 - crop.width), crop.y / (800 - crop.height)]
+    }
+    const [x, y] = fixed(MOVE)
+    for (let t = 0.05; t < MOVE; t += 0.05) {
+      expect(fixed(t)[0]).toBeCloseTo(x, 6)
+      expect(fixed(t)[1]).toBeCloseTo(y, 6)
+    }
   })
 
   it('startMs が順不同でも、開始の順に扱う', () => {
@@ -134,31 +131,31 @@ describe('buildCameraFilter', () => {
   it('fps・scale・zoompan・出力の大きさを持つ形になる', () => {
     const filter = buildCameraFilter([{ startMs: 1000, target, zoom: 2 }])
     expect(filter).toMatch(
-      /^fps=25,scale=iw\*4:ih\*4:flags=bicubic,zoompan=z='.+':x='.+':y='.+':d=1:s=1280x800:fps=25$/
+      /^fps=25,scale=iw\*4:ih\*4:flags=bicubic,format=yuv444p,zoompan=z='.+':x='.+':y='.+':d=1:s=1280x800:fps=25$/
     )
   })
 
-  it('カメラ 1 つ: 開始時刻・動きの秒数・倍率・中心が式に入り、zoompan の入力時刻 it を使う', () => {
-    const filter = buildCameraFilter([{ startMs: 1500, target, zoom: 2 }])
-    expect(filter).toContain('it')
-    expect(filter).toContain('1.500')
-    expect(filter).toContain('0.800')
-    expect(filter).toContain('cos(PI*')
-    expect(filter).toContain('clip(')
-    // 倍率の差 2 - 1 = 1、中心 y の差 300 - 400 = -100（広げた分 ×4 は x・y の式側）
-    expect(filter).toContain('1.000*')
-    expect(filter).toContain('-100.000')
-  })
-
-  it('カメラ 2 つ: 2 つの開始時刻が式に入り、2 つめは直前との差を使う', () => {
-    const filter = buildCameraFilter([
-      { startMs: 1000, target, zoom: 2 },
-      { startMs: 4000, zoom: 1 }
-    ])
-    expect(filter).toContain('1.000')
-    expect(filter).toContain('4.000')
-    // 2 つめ（reset）の倍率の差は 1 - 2 = -1
-    expect(filter).toContain('-1.000')
+  it('式を計算すると、検査に使う cameraStateAt と同じ範囲になる', () => {
+    const cams: TimelineCamera[] = [
+      { startMs: 1000, target: rect(560, 420, 267, 294), zoom: 2, boardTop: 164 },
+      { startMs: 3000, target: rect(300, 164, 267, 294), zoom: 2, boardTop: 164 },
+      { startMs: 5000, zoom: 1 }
+    ]
+    const [, z, x, y] = buildCameraFilter(cams).match(/z='(.+)':x='(.+)':y='(.+)':d=/)!
+    const evaluate = (expression: string, it: number): number =>
+      new Function('it', 'clip', 'pow', 'cos', 'PI', `return ${expression}`)(
+        it,
+        (v: number, min: number, max: number) => Math.min(Math.max(v, min), max),
+        Math.pow,
+        Math.cos,
+        Math.PI
+      )
+    for (let t = 0; t < 7; t += 0.1) {
+      const { zoom, crop } = cameraStateAt(cams, t)
+      expect(evaluate(z, t)).toBeCloseTo(zoom, 3)
+      expect(evaluate(x, t)).toBeCloseTo(crop.x * 4, 1)
+      expect(evaluate(y, t)).toBeCloseTo(crop.y * 4, 1)
+    }
   })
 
   it('式はシングルクォートで囲まれ、引数に使う文字として安全（改行・二重引用符なし）', () => {
@@ -220,7 +217,8 @@ describe('checkCameraFraming', () => {
     )
     const hits = problems.filter((p) => p.includes('字幕'))
     expect(hits).toHaveLength(1)
-    expect(hits[0]).toContain('1.00')
+    // 動き終わった時刻（1 秒 + 1.2 秒）の、次のコマで見つける
+    expect(hits[0]).toMatch(/^2\.2\d 秒/)
   })
 
   it('字幕の下端は盤の上端から決まる値で判定する（下端より下なら通り、渡さなければ調べない）', () => {
@@ -271,56 +269,32 @@ describe('checkCameraFraming', () => {
   })
 })
 
-describe('盤の上端を字幕より下に保つ（boardTop。字幕を盤の上に重ねる。#99）', () => {
-  // 盤の上端 164、7七の歩（中心 542, 456.5）に 1.5 倍で寄る。字幕は盤の上端のすぐ上に置かれる
-  const pawn = rect(518, 430, 48, 53)
-  const withBoard: TimelineCamera[] = [
-    { startMs: 1000, target: pawn, zoom: 1.5, boardTop: 164 },
+describe('対象を字幕の下の場所の中央に映す（boardTop。#196）', () => {
+  // 盤の上端 164 → 字幕の下端 156。場所の中央は (156 + 800) / 2 = 478。5×5 マスは 267×294
+  const options = { durationSeconds: 9, telops: [], captionBottom: 156 }
+  const area = (y: number): CameraRect => rect(400, y, 267, 294)
+  const to = (y: number): TimelineCamera[] => [
+    { startMs: 1000, target: area(y), zoom: 2, boardTop: 164 },
     { startMs: 5000, zoom: 1 }
   ]
-  const settled = 1 + MOVE + 0.5
-  /** 盤の上端を記録していないカメラ */
-  const withoutBoard = (): TimelineCamera[] =>
-    withBoard.map((camera) => ({
-      startMs: camera.startMs,
-      target: camera.target,
-      zoom: camera.zoom
-    }))
 
-  it('寄ったとき、切り抜きの上端を「盤の上端 ×（1 − 1/倍率）」以下にし、拡大した盤の上端が元の位置に来る', () => {
-    const { crop, zoom } = cameraStateAt(withBoard, settled)
-    expect(zoom).toBeCloseTo(1.5, 6)
-    expect(crop.y).toBeCloseTo(164 * (1 - 1 / 1.5), 6)
-    expect((164 - crop.y) * (1280 / crop.width)).toBeCloseTo(164, 6)
+  it('盤の中ほどの対象は、中心が 478px の高さに来る', () => {
+    const { crop } = cameraStateAt(to(300), 3)
+    expect((300 + 147 - crop.y) * 2).toBeCloseTo(478, 6)
   })
 
-  it('動いている途中も、拡大した盤の上端が元の位置より上に出ない', () => {
-    for (let t = 1; t <= 1 + MOVE; t += 0.04) {
-      const { crop } = cameraStateAt(withBoard, t)
-      expect((164 - crop.y) * (1280 / crop.width)).toBeGreaterThanOrEqual(164 - 1e-6)
-    }
+  it('盤のいちばん上（164〜）でも下（〜692）でも、2 倍で対象の全体が字幕の下に映る', () => {
+    for (const y of [164, 398]) expect(checkCameraFraming(to(y), options)).toEqual([])
   })
 
-  it('boardTop がなければ、これまでどおり対象を中心にする', () => {
-    const plain = withoutBoard()
-    expect(cameraStateAt(plain, settled).crop.y).toBeCloseTo(456.5 - 800 / 1.5 / 2, 6)
-  })
-
-  it('FFmpeg の式にも同じ上限が入り、boardTop がなければ入らない', () => {
-    expect(buildCameraFilter(withBoard)).toContain('min(')
-    expect(buildCameraFilter(withBoard)).toContain(String((164 * 4).toFixed(3)))
-    expect(buildCameraFilter(withoutBoard())).not.toContain('min(')
-  })
-
-  it('検査も同じ切り抜きで行う（対象は画面の中に映り、字幕にもかからない）', () => {
-    expect(
-      checkCameraFraming(withBoard, { durationSeconds: 8, telops: [], captionBottom: 156 })
-    ).toEqual([])
+  it('寄ったまま別の対象へ動ける（動いているあいだは、次の対象が画面の外でもよい）', () => {
+    const pan = [...to(164).slice(0, 1), { ...to(398)[0], startMs: 3000 }, to(398)[1]]
+    expect(checkCameraFraming(pan, options)).toEqual([])
   })
 })
 
 describe('CAMERA_DESIGN', () => {
   it('計算方法の版を持つ（計算を変えたら上げ、カメラのある動画を作り直す）', () => {
-    expect(CAMERA_DESIGN.version).toBe(4)
+    expect(CAMERA_DESIGN.version).toBe(6)
   })
 })

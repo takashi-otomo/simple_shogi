@@ -125,6 +125,11 @@ export interface GuideVideoStep {
    * カメラが動くあいだ（GUIDE_CAMERA_MOVE_SECONDS）は、カーソルを動かさずに待つ
    */
   camera?: GuideVideoCamera
+  /**
+   * 説明している場所を囲う赤枠。当てはまる要素を 1 つずつ囲う。カメラが止まってから線を引くように現れ、
+   * 同じ指定が続くあいだは残る。省くと消える
+   */
+  marks?: GuideTarget
 }
 
 /**

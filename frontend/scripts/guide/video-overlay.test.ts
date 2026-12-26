@@ -5,6 +5,8 @@ import { CURSOR_MOVE_MS, OVERLAY_SCRIPT } from './video-overlay'
 type GuideWindow = Window & {
   __guideMoveCursor?: (x: number, y: number) => void
   __guideRipple?: (x: number, y: number) => void
+  __guideShowMarks?: (rects: { x: number; y: number; width: number; height: number }[]) => void
+  __guideHideMarks?: () => void
 }
 
 const run = () => new Function(OVERLAY_SCRIPT)()
@@ -44,6 +46,20 @@ describe('OVERLAY_SCRIPT', () => {
     const cursor = document.querySelector<HTMLElement>('[data-guide-cursor]')
     expect(cursor?.style.transform).toContain('100px')
     expect(cursor?.style.transform).toContain('200px')
+  })
+
+  it('赤枠は渡した数だけ出て、出し直すと入れ替わり、隠すと消える', () => {
+    run()
+    const w = window as GuideWindow
+    const marks = () => document.querySelectorAll<HTMLElement>('[data-guide-mark]')
+    const box = { x: 100, y: 200, width: 60, height: 66 }
+    w.__guideShowMarks?.([box, { ...box, x: 300 }])
+    expect(marks()).toHaveLength(2)
+    expect(marks()[0].style.pointerEvents).toBe('none')
+    w.__guideShowMarks?.([box])
+    expect(marks()).toHaveLength(1)
+    w.__guideHideMarks?.()
+    expect(marks()).toHaveLength(0)
   })
 
   it('波紋を出すと要素が増える', () => {
