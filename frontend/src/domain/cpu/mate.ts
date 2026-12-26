@@ -4,12 +4,15 @@ import { isInCheck } from '../shogi/rules'
 import type { Position } from '../shogi/types'
 import { applyCommand, listLegalMoves, sameCommand } from './legalMoves'
 import { sortByGain } from './evaluate'
+import { TIME_CHECK_INTERVAL } from './search'
 
 export interface MateLimits {
   /** 詰みまでの手数の上限（奇数） */
   readonly plies: number
   /** 調べる局面の数の上限 */
   readonly maxNodes: number
+  /** 時間切れか。時間切れなら「分からない」で終わる */
+  readonly isTimeUp?: () => boolean
 }
 
 export type MateResult = {
@@ -31,7 +34,7 @@ export type MateResult = {
  */
 export function findMate(
   position: Position,
-  { plies, maxNodes }: MateLimits,
+  { plies, maxNodes, isTimeUp }: MateLimits,
   hint?: MoveCommand
 ): MateResult {
   let nodes = 0
@@ -52,7 +55,7 @@ export function findMate(
   /** 王手された側の番で、どう受けても rest 手以内に詰むなら、いちばん長い手順。逃れられれば null */
   function defend(p: Position, rest: number): readonly MoveCommand[] | null {
     nodes += 1
-    if (nodes > maxNodes) {
+    if (nodes > maxNodes || (nodes % TIME_CHECK_INTERVAL === 1 && isTimeUp?.())) {
       exceeded = true
       return null
     }

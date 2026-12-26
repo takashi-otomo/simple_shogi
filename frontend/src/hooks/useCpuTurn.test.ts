@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
+import type { CpuLevel } from '../domain/cpu/levels'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
-import { CPU_MIN_WAIT_MS } from './useCpuTurn'
+import { CPU_MIN_WAIT_MS } from '../application/cpuTurnTime'
 import { useGameController } from './useGameController'
 
 /** 依頼を記録し、答えるときを試験の側で決める CPU */
@@ -25,12 +26,17 @@ function fakeCpu() {
   return { player, calls }
 }
 
-function renderController(humanSide: 'sente' | 'gote' | 'random', random = () => 0) {
+function renderController(
+  humanSide: 'sente' | 'gote' | 'random',
+  random = () => 0,
+  { level = 3, mainSeconds = 0 }: { level?: CpuLevel; mainSeconds?: number } = {}
+) {
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
   const { result } = renderHook(() => useGameController(services))
-  const cpu = { ...DEFAULT_SETTINGS.cpu, style: 'yagura', side: humanSide } as const
-  act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', cpu }))
+  const cpu = { ...DEFAULT_SETTINGS.cpu, level, style: 'yagura', side: humanSide } as const
+  const timeControl = { mainSeconds, byoyomiSeconds: 0 }
+  act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', cpu, timeControl }))
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
   const firstMove = () => listLegalMoves(result.current.session.game.position)[0]
   const moves = () => result.current.session.game.kifu.length
@@ -92,5 +98,28 @@ describe('useCpuTurn', () => {
     await wait(CPU_MIN_WAIT_MS)
     expect(moves()).toBe(1)
     expect(result.current.session.notice).toEqual({ kind: 'cpuFallback' })
+  })
+
+  it('強い段階には、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
+    const { calls, wait } = renderController('gote', () => 0, { level: 9, mainSeconds: 300 })
+    expect(calls[0].request.stopAfterMs).toBe(5970)
+    expect(calls[0].request.thinking.longer).toBeDefined()
+    await wait(3000)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('弱い段階が時間を使い切ると、人の勝ちで終わる', async () => {
+    const { result, calls, wait } = renderController('gote', () => 0, { mainSeconds: 300 })
+    expect(calls[0].request.stopAfterMs).toBeUndefined()
+    await wait(300_500)
+    expect(result.current.session.game).toMatchObject({
+      status: 'finished',
+      result: { winner: 'gote', endReason: 'timeout' }
+    })
+    expect(calls[0].signal.aborted).toBe(true)
+    expect(result.current.history.records[0]).toMatchObject({
+      winner: 'gote',
+      endReason: 'timeout'
+    })
   })
 })

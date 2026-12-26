@@ -13,6 +13,8 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
    * 最善との差が大きい手ほど選ばれにくく、差がこの値を超える手は選ばない
    */
   readonly noise?: number
+  /** 指定すると、候補の手が競っている難しい局面で、この深さと量まで読み直す */
+  readonly longer?: Pick<SearchLimits, 'depth' | 'maxNodes'>
   /** 指定すると、自分の短い詰みを探し、相手の短い詰みを避ける */
   readonly mate?: MateLimits
   /** 戦法のクセ。省略すると、クセなしで指す */
@@ -21,6 +23,9 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
 
 /** 戦法の手を指すために、最善の手より損をしてもよい点。歩 1 枚（100 点）より小さくする */
 const STYLE_TOLERANCE = 60
+
+/** 最善の手との差がこの点に入る手がほかにあれば、難しい局面とする（歩の半分） */
+const CLOSE_SCORE = 50
 
 /**
  * 選んだ手の後に相手の詰みがないかを調べる量の合計を、詰み探し 1 回の上限の何倍までにするか。
@@ -32,6 +37,10 @@ const MAX_RETRIES = 6
 /** 読み直すときに調べる局面の数は、最初のこの分の 1 にする */
 const RETRY_SHARE = 6
 
+/** 最善の手と、ほとんど差のない手がほかにあるか。moves は点の高い順 */
+const isClose = (moves: readonly ScoredMove[]): boolean =>
+  moves.length > 1 && moves[1].score >= moves[0].score - CLOSE_SCORE
+
 /**
  * 先を読んで、いちばん点の高い手を返す。指せる手がなければ null。
  * @param random 0 以上 1 未満の乱数。候補の手から 1 つを選ぶのに使う
@@ -42,7 +51,8 @@ export function chooseMove(
   thinking: Thinking,
   past?: Past
 ): MoveCommand | null {
-  const { mate, noise = 0, style } = thinking
+  const { noise = 0, style, isTimeUp, longer } = thinking
+  const mate = thinking.mate && { ...thinking.mate, isTimeUp }
   if (mate) {
     const own = findMate(position, mate)
     if (own.kind === 'mate') return own.line[0]
@@ -56,7 +66,7 @@ export function chooseMove(
   }
 
   const planned = style ? plannedMove(position, past?.kifu ?? [], style) : null
-  const margin = planned ? Math.max(noise, STYLE_TOLERANCE) : noise
+  const margin = Math.max(noise, planned ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
 
   /** 大きな損にならなければ戦法の手、そうでなければ点で選ぶ。moves は点の高い順 */
   const pick = (moves: readonly ScoredMove[]): MoveCommand => {
@@ -76,9 +86,12 @@ export function chooseMove(
     const maxNodes = thinking.maxNodes && Math.ceil(thinking.maxNodes / (i === 0 ? 1 : RETRY_SHARE))
     const limits = { ...thinking, maxNodes, margin, exclude: dangerous }
     let { candidates } = search(position, limits, past)
+    if (i === 0 && longer && isClose(candidates) && !isTimeUp?.()) {
+      candidates = search(position, { ...limits, ...longer }, past).candidates
+    }
     while (candidates.length > 0) {
       const command = pick(candidates)
-      if (!mate || safetyNodes <= 0) return command
+      if (!mate || safetyNodes <= 0 || isTimeUp?.()) return command
       const maxNodes = Math.min(mate.maxNodes, safetyNodes)
       const reply = findMate(applyCommand(position, command), { ...mate, maxNodes }, threat)
       if (reply.kind !== 'mate') return command

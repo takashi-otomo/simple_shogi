@@ -24,6 +24,8 @@ export interface SearchLimits {
   readonly maxNodes?: number
   /** 最善の手との点の差がこの幅に入る手も、正しい点を付けて返す */
   readonly margin?: number
+  /** 時間切れか。深さ 1 だけは、時間切れでもすべての手に点を付ける（駒の取り合いは読まない） */
+  readonly isTimeUp?: () => boolean
   /** 調べない手 */
   readonly exclude?: readonly MoveCommand[]
 }
@@ -49,8 +51,11 @@ export interface SearchResult {
   readonly nodes: number
 }
 
-/** 局面の数の上限に達した */
-class NodeLimitReached extends Error {}
+/** 局面の数の上限に達したか、時間切れになった */
+class LimitReached extends Error {}
+
+/** 時間切れかを、この数の局面ごとに調べる */
+export const TIME_CHECK_INTERVAL = 64
 
 /** 指すと千日手で終局する手の点。終局しなければ null */
 function repetitionScore(next: Position, command: MoveCommand, before: Position, past: Past) {
@@ -71,17 +76,26 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
   const margin = limits.margin ?? 0
   let nodes = 0
   let maxNodes = Infinity
+  let isLate = false
   /** これを超えたら、取り合いを読まずに点を付ける */
   const quietAfter = limits.maxNodes ?? Infinity
+  /** 深さ 1 を読み終えたか。終わるまでは、途中でやめない */
+  let canStop = false
+
+  function countNode(): void {
+    nodes += 1
+    if (nodes % TIME_CHECK_INTERVAL === 1 && limits.isTimeUp?.()) isLate = true
+    if (nodes > maxNodes || (isLate && canStop)) throw new LimitReached()
+  }
 
   /** 取り合いが終わるまで読む。王手されているときは、逃げる手をすべて読む */
   function quiesce(p: Position, ply: number, rest: number, alpha: number, beta: number): number {
-    if (++nodes > maxNodes) throw new NodeLimitReached()
+    countNode()
     const inCheck = isInCheck(p.board, p.turn)
     const evasions = inCheck ? listLegalMoves(p) : null
     if (evasions?.length === 0) return -(MATE_SCORE - ply)
     const stand = evaluate(p, p.turn)
-    if (rest === 0 || nodes > quietAfter) return stand
+    if (rest === 0 || nodes > quietAfter || isLate) return stand
     // 王手されていなければ、駒を取らずに済ませることもできる
     let best = evasions ? -Infinity : stand
     if (best >= beta) return best
@@ -99,7 +113,7 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
     if (depth === 0) {
       return quiesce(p, ply, limits.quiescence ? QUIESCENCE_PLIES : 0, alpha, beta)
     }
-    if (++nodes > maxNodes) throw new NodeLimitReached()
+    countNode()
     let best = -Infinity
     for (const command of sortByGain(p, listLegalMoves(p))) {
       const next = applyCommand(p, command)
@@ -135,14 +149,15 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
   let ranked = readRoots(roots, 1)
   let depth = 1
   maxNodes = limits.maxNodes ?? Infinity
+  canStop = true
   try {
     // 詰みが見つかったら、それ以上深く読んでも結果は変わらない
-    while (depth < limits.depth && Math.abs(ranked[0].score) < MATE_SCORE / 2) {
+    while (!isLate && depth < limits.depth && Math.abs(ranked[0].score) < MATE_SCORE / 2) {
       ranked = readRoots(ranked, depth + 1)
       depth += 1
     }
   } catch (error) {
-    if (!(error instanceof NodeLimitReached)) throw error
+    if (!(error instanceof LimitReached)) throw error
   }
   const candidates = ranked
     .filter(({ score }) => score >= ranked[0].score - margin)

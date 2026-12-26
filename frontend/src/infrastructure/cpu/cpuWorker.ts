@@ -3,5 +3,8 @@ import { chooseMove } from '../../domain/cpu/chooseMove'
 import type { CpuRequest } from '../../application/ports/cpuPlayer'
 
 self.onmessage = ({ data }: MessageEvent<CpuRequest>) => {
-  self.postMessage(chooseMove(data.position, Math.random, data.thinking, data.past))
+  const { position, thinking, past, stopAfterMs } = data
+  const deadline = stopAfterMs === undefined ? Infinity : performance.now() + stopAfterMs
+  const isTimeUp = () => performance.now() >= deadline
+  self.postMessage(chooseMove(position, Math.random, { ...thinking, isTimeUp }, past))
 }

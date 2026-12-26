@@ -13,12 +13,13 @@ export function createWorkerCpuPlayer(createWorker: () => Worker = createBrowser
   })
   return {
     // 対局の状態には Worker に渡さなくてよいものもあるので、要るものだけを送る
-    choose: ({ position, past, thinking }, signal) =>
+    choose: ({ position, past, thinking, stopAfterMs }, signal) =>
       ask(
         {
           position,
           past: { positionHistory: past.positionHistory, kifu: past.kifu },
-          thinking
+          thinking,
+          stopAfterMs
         },
         signal
       )
