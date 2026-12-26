@@ -199,3 +199,134 @@ p.game-start-guide {
   width: 28px;
   height: 28px;
 }
+
+/* PC とタブレットでは、包みがないのと同じに並べる */
+.game-start-dialog__body {
+  display: contents;
+}
+
+/* スマホ（デザイン M3）。画面いっぱいに開き、設定だけを動かす */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .dialog-scrim:has(> .game-start-dialog) {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .dialog.game-start-dialog {
+    width: 100%;
+    height: 100%;
+    gap: 8px;
+    overflow: hidden;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .game-start-dialog .dialog__title {
+    font-size: 20px;
+  }
+
+  .game-start-dialog .dialog__message {
+    font-size: 12px;
+  }
+
+  .game-start-dialog__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    text-align: left;
+  }
+
+  .game-start-dialog__body > * {
+    flex-shrink: 0;
+  }
+
+  .game-start-settings {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .game-start-settings__group legend {
+    margin-bottom: 4px;
+  }
+
+  .game-start-settings__row,
+  .game-start-settings__row--three,
+  .game-start-settings__row--four {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  /* 見出しを左、選ぶところを右に置く */
+  .game-start-settings__field {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .game-start-settings__field input,
+  .game-start-settings__field select,
+  .game-start-settings__choice span {
+    height: 44px;
+  }
+
+  /* 名前の欄は、文字の大きさが 16px 未満だと、iOS が画面を拡大する */
+  .game-start-settings__field input,
+  .game-start-settings__field select {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  /* 速さと相手は、1 行に並べる。相手は、長い名前の「観戦」を広くする */
+  .game-start-settings__row--three:has(.game-start-settings__choice) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game-start-settings__group:first-child .game-start-settings__row--three {
+    grid-template-columns: 1fr 1fr 2.2fr;
+  }
+
+  .game-start-settings__row--three .game-start-settings__choice span {
+    font-size: 12px;
+  }
+
+  .game-start-settings__levels {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .game-start-settings__scale {
+    white-space: normal;
+  }
+
+  .game-start-time-rule {
+    margin-top: 8px;
+  }
+
+  .game-start-dialog .dialog__actions {
+    flex-shrink: 0;
+  }
+
+  .game-start-dialog .dialog__actions .button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .game-start-dialog .dialog__actions .button[data-kind='primary'] {
+    flex: 2;
+  }
+}
+
+/* 横向きは幅があるので、欄を 2 列にする */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.game-start-dialog {
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .game-start-settings__row--three,
+  .game-start-settings__row--four {
+    grid-template-columns: 1fr 1fr;
+  }
+}

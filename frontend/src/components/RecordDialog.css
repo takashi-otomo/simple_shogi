@@ -1,0 +1,31 @@
+/* 画面いっぱいに開き、見出しと「閉じる」を固定して、中身だけを動かす */
+.dialog-scrim:has(> .record-dialog) {
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+.dialog.record-dialog {
+  width: 640px;
+  height: 100%;
+  gap: 8px;
+  overflow: hidden;
+  padding: 16px 12px 12px;
+}
+
+.record-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.record-dialog .record-dialog__body button,
+.record-dialog .dialog__actions button {
+  min-height: 44px;
+}
+
+.record-dialog__body .kifu-export {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}

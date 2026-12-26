@@ -35,6 +35,8 @@ export interface AppHeaderProps {
   onEndWatch?: () => void
   onReset: () => void
   onOpenGuide: () => void
+  /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
+  onOpenMenu?: () => void
 }
 
 export function AppHeader({
@@ -54,14 +56,38 @@ export function AppHeader({
   onResign,
   onEndWatch,
   onReset,
-  onOpenGuide
+  onOpenGuide,
+  onOpenMenu
 }: AppHeaderProps) {
+  const compact = onOpenMenu !== undefined
+  const start = status !== 'playing' && (
+    <Button kind="primary" onClick={onStart}>
+      {status === 'idle' ? '対局を始める' : '新しい対局を始める'}
+    </Button>
+  )
+  const undo = (
+    <Button disabled={!canUndo} onClick={onUndo}>
+      待った
+    </Button>
+  )
+  const endGame = onEndWatch ? (
+    <Button kind="danger-outline" onClick={onEndWatch}>
+      観戦を終える
+    </Button>
+  ) : (
+    <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
+      投了
+    </Button>
+  )
+
   return (
     <header className="app-header">
-      <div className="app-header__brand">
-        <Logo size={34} />
-        <span>シンプル将棋</span>
-      </div>
+      {!compact && (
+        <div className="app-header__brand">
+          <Logo size={34} />
+          <span>シンプル将棋</span>
+        </div>
+      )}
       <div className="app-header__modes" role="group" aria-label="モード">
         {MODES.map((item) => (
           <button
@@ -76,7 +102,20 @@ export function AppHeader({
         ))}
       </div>
       <div className="app-header__actions">
-        {mode === 'game' && (
+        {mode === 'game' && compact && (
+          <div className="app-header__group" role="group" aria-label="対局の操作">
+            {/* 観戦では「待った」を出さない。対局前と終局後は、始める操作だけ */}
+            {status !== 'playing' ? (
+              start
+            ) : (
+              <>
+                {!onEndWatch && undo}
+                {endGame}
+              </>
+            )}
+          </div>
+        )}
+        {mode === 'game' && !compact && (
           <>
             <div className="app-header__time">
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -92,55 +131,60 @@ export function AppHeader({
             </div>
             {/* 対局の操作と補助の操作を、間隔で分ける（リデザイン #99、デザイン CX-007） */}
             <div className="app-header__group" role="group" aria-label="対局の操作">
-              {status !== 'playing' && (
-                <Button kind="primary" onClick={onStart}>
-                  {status === 'idle' ? '対局を始める' : '新しい対局を始める'}
-                </Button>
-              )}
-              <Button disabled={!canUndo} onClick={onUndo}>
-                待った
-              </Button>
-              {onEndWatch ? (
-                <Button kind="danger-outline" onClick={onEndWatch}>
-                  観戦を終える
-                </Button>
-              ) : (
-                <Button kind="danger-outline" disabled={status !== 'playing'} onClick={onResign}>
-                  投了
-                </Button>
-              )}
+              {start}
+              {undo}
+              {endGame}
               <Button onClick={onReset}>初めからやり直す</Button>
             </div>
           </>
         )}
-        <div
-          className="app-header__group app-header__group--sub"
-          role="group"
-          aria-label="補助の操作"
-        >
-          <Button
-            kind="quiet"
-            aria-label="利き"
-            aria-pressed={showAttacks}
-            onClick={onToggleAttacks}
+        {compact ? (
+          <button
+            type="button"
+            className="app-header__menu"
+            aria-label="メニュー"
+            aria-haspopup="dialog"
+            onClick={onOpenMenu}
           >
-            利き {showAttacks ? 'あり' : 'なし'}
-          </Button>
-          <Button
-            kind="quiet"
-            aria-label="駒の動き"
-            aria-pressed={animatesMoves}
-            onClick={onToggleAnimation}
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" />
+            </svg>
+          </button>
+        ) : (
+          <div
+            className="app-header__group app-header__group--sub"
+            role="group"
+            aria-label="補助の操作"
           >
-            動き {animatesMoves ? 'あり' : 'なし'}
-          </Button>
-          <Button kind="quiet" aria-label="音" aria-pressed={soundEnabled} onClick={onToggleSound}>
-            音 {soundEnabled ? 'あり' : 'なし'}
-          </Button>
-          <Button kind="quiet" onClick={onOpenGuide}>
-            遊び方
-          </Button>
-        </div>
+            <Button
+              kind="quiet"
+              aria-label="利き"
+              aria-pressed={showAttacks}
+              onClick={onToggleAttacks}
+            >
+              利き {showAttacks ? 'あり' : 'なし'}
+            </Button>
+            <Button
+              kind="quiet"
+              aria-label="駒の動き"
+              aria-pressed={animatesMoves}
+              onClick={onToggleAnimation}
+            >
+              動き {animatesMoves ? 'あり' : 'なし'}
+            </Button>
+            <Button
+              kind="quiet"
+              aria-label="音"
+              aria-pressed={soundEnabled}
+              onClick={onToggleSound}
+            >
+              音 {soundEnabled ? 'あり' : 'なし'}
+            </Button>
+            <Button kind="quiet" onClick={onOpenGuide}>
+              遊び方
+            </Button>
+          </div>
+        )}
       </div>
     </header>
   )
