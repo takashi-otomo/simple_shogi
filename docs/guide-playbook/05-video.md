@@ -39,7 +39,7 @@
 
 ## いまある動画と完成基準
 
-動画は 4 本あります。`frontend/public/guide/videos/<id>.mp4` に置かれます（サイズは 2026-12-17 時点の実ファイル）。
+動画は 23 本あります（遊び方 3 本、戦法 20 本。2026-12-26 時点）。`frontend/public/guide/videos/<id>.mp4` に置かれます。次の表はそのうちの例です（長さとサイズは 2026-12-17 時点の実ファイル）。
 
 | id | 置き場所 | 長さ（`frontend/src/guide/videoTimeline.json`） | サイズ |
 | --- | --- | --- | --- |
@@ -55,7 +55,7 @@
 | 項目 | 遊び方の動画（operation） | 戦法の動画（tactic） | コード |
 | --- | --- | --- | --- |
 | 長さ | 3〜40 秒 | 3〜180 秒 | `MIN_SECONDS`=3、`MAX_SECONDS`=40、`TACTIC_MAX_SECONDS`=180 |
-| サイズ | 2,000,000 バイト以下 | 5,000,000 バイト以下 | `MAX_BYTES`、`TACTIC_MAX_BYTES` |
+| サイズ | 2,000,000 バイト以下 | 6,000,000 バイト以下 | `MAX_BYTES`、`TACTIC_MAX_BYTES` |
 | 映像 | h264・yuv420p・1280×800 | 同左 | `GUIDE_VIDEO_SIZE`（`types.ts`） |
 | 音声 | AAC | 同左 | |
 | 音量 | -16 LUFS（±1.5） | 同左 | `TARGET_LUFS`、`LUFS_TOLERANCE`（LUFS は音の大きさの単位） |
@@ -165,7 +165,7 @@
 
 手順の `narration` に書いた文が、字幕と読み上げの両方になります。
 
-1. 字幕は、その手順の開始から次の手順の開始まで、盤の下に焼き込まれます。
+1. 字幕は、その手順の開始から次の手順の開始まで、盤のすぐ上に焼き込まれます。
 2. 読み上げは、`frontend/scripts/guide/tts.ts` が VOICEVOX で作ります。読みは `applyPronunciation`（`frontend/src/guide/pronunciation.ts`）で直してから渡します。読みを直す手順は [06 読みの修正](06-readings.md) にあります。
 3. 手順の待ち時間は、字幕を読み終わるまでの時間（文字数 ÷ 6 を 0.1 秒単位で切り上げ）より短くなりません（`stepPauseSeconds`）。さらに録画では、読み上げが終わって 0.3 秒たつまで次へ進みません（`narration.ts` の `stepEndMs`）。
 
@@ -488,9 +488,11 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:pla
   - 動画ファイルがない
   - 動画の定義が変わった（`definitionHash` が違う。読み上げの設定・読みの辞書・VOICEVOX エンジンの版を含む）
   - キーフレームの枚数が変わった
-  - どれかのキーフレームで、違う画素が 100 個（`frontend/scripts/guide/compare.ts` の `NOISE_PIXELS`。`05-pitfalls.md` の 20 と `frontend/scripts/guide/README.md` は 300 と書いていますが、コードは 100 です）を超えた。このとき、R・G・B のどれも差が 2 以下（`CHANNEL_TOLERANCE`）の画素は数えない。
+  - どれかのキーフレームで、違う画素が 100 個（`frontend/scripts/guide/compare.ts` の `NOISE_PIXELS`）を超えた。このとき、R・G・B のどれも差が 2 以下（`CHANNEL_TOLERANCE`）の画素は数えない。
 - 録画の前に、入力の指紋（画面の指紋 ＋ 動画の定義のハッシュ。`videoInputFingerprint`）が前回と同じで MP4 もあれば、録画自体を省きます（`canSkipRecording`。`--only` と `--all` のときは省かない）。仕組みは [07 CI と自動更新](07-ci.md) と `frontend/scripts/guide/README.md` を見てください。
 - 録画の見た目や変換の設定を変えたら、`RECORDER_VERSION`（`video-manifest.ts`。現在 4）を上げます。すべての動画が作り直されます。
+
+**戦法の動画は扱いが違います**（#150）。画面が変わっても、動画の定義（指し手、場面の本文、読み上げや字幕の設定）が同じなら録画しません。盤や駒の見た目を変えたときは、`npm run guide:video -- --all --kind tactic` でまとめて録り直します。
 
 ログの理由と原因の対応:
 

@@ -1,5 +1,7 @@
 # React 版 実装設計
 
+> **過去の記録**（React へ移したときの設計）です。部品や画面の説明は当時のものです。いまは [architecture.md](architecture.md)、[feature-spec.md](feature-spec.md)、[system-overview.md](system-overview.md) を見てください。
+
 - 対象: `frontend/`（Vue 版を廃止し、React 19 + TypeScript で作り直す）
 - 画面仕様: `design/shogi.pen`（画面 01〜16）、機能仕様: `docs/feature-spec.md`
 - 型の契約: `frontend/src/domain/<区分>/types.ts`（区分は `docs/architecture.md`）。変更するときは、型を使う側と `docs/architecture.md` の用語集も同じ PR で直す

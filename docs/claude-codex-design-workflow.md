@@ -248,4 +248,4 @@ Codexのレビューには、対象画面、再現条件、期待状態、実際
 - [Codexの非対話実行](https://learn.chatgpt.com/docs/non-interactive-mode)：`codex exec`、出力、認証、MCPと権限の扱い。
 - [Codex MCP serverの削除と移行](https://learn.chatgpt.com/docs/mcp-server)：旧方式の削除、外部MCP接続との違い、App Serverの位置づけ。
 
-上記は2026-12-19に確認した資料に基づく。CLIやPencilの更新後は、初回接続検証を再実施し、変化した呼び出し方式を本書へ反映する。現時点ではこのルール文書のみを制定しており、呼び出しスクリプト、MCP設定、認証設定を新規構築したことは意味しない。
+上記は2026-12-19に確認した資料に基づく。CLIやPencilの更新後は、初回接続検証を再実施し、変化した呼び出し方式を本書へ反映する。呼び出しの道具は `scripts/codex/run-design-request.mjs` である（使い方は [codex-design-integration/procedure.md](codex-design-integration/procedure.md)）。本書はMCPの設定と認証の設定を構築するものではない。
