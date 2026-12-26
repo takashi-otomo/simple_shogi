@@ -11,7 +11,7 @@ import {
   getLegalMoveTargets,
   isInCheck
 } from '../shogi/rules'
-import { ALL_SQUARES } from '../shogi/square'
+import { ALL_SQUARES, sameSquare } from '../shogi/square'
 import type { Move, Piece, Position, Square } from '../shogi/types'
 
 /** その移動で選べる「成るか」の値。行き所のない駒になるなら、成る手だけ */
@@ -81,4 +81,13 @@ export function applyCommand(position: Position, command: MoveCommand): Position
 /** listLegalMoves が並べた手を、棋譜に残す形にする */
 export function toMove(position: Position, command: MoveCommand): Move {
   return play(position, command).move
+}
+
+/** listLegalMoves が並べた手どうしが同じか */
+export function sameCommand(a: MoveCommand, b: MoveCommand): boolean {
+  if (!sameSquare(a.to, b.to)) return false
+  if (a.kind === 'drop' || b.kind === 'drop') {
+    return a.kind === 'drop' && b.kind === 'drop' && a.pieceType === b.pieceType
+  }
+  return sameSquare(a.from, b.from) && a.promote === b.promote
 }

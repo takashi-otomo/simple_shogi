@@ -3,8 +3,8 @@ import type { MoveCommand } from '../shogi/moveCommand'
 import { judgeRepetition, positionKey } from '../shogi/repetition'
 import { isInCheck } from '../shogi/rules'
 import type { KifuEntry, Position } from '../shogi/types'
-import { evaluate, materialGain } from './evaluate'
-import { applyCommand, listCaptures, listLegalMoves, toMove } from './legalMoves'
+import { evaluate, sortByGain } from './evaluate'
+import { applyCommand, listCaptures, listLegalMoves, sameCommand, toMove } from './legalMoves'
 
 /** 詰みの点。詰むまでの手数を引くので、短い詰みほど高く、長く逃げるほど負けの点が小さい */
 export const MATE_SCORE = 1_000_000
@@ -21,6 +21,8 @@ export interface SearchLimits {
   readonly maxNodes?: number
   /** 最善の手との点の差がこの幅に入る手も、正しい点を付けて返す */
   readonly margin?: number
+  /** 調べない手 */
+  readonly exclude?: readonly MoveCommand[]
 }
 
 /** これまでの対局。千日手になる手を見分けるために使う */
@@ -46,14 +48,6 @@ export interface SearchResult {
 
 /** 局面の数の上限に達した */
 class NodeLimitReached extends Error {}
-
-/** 得の大きそうな手から読むと、読まずに済む手が増える */
-function sortByGain(position: Position, commands: readonly MoveCommand[]): readonly MoveCommand[] {
-  return commands
-    .map((command) => ({ command, gain: materialGain(position, command) }))
-    .sort((a, b) => b.gain - a.gain)
-    .map(({ command }) => command)
-}
 
 /** 指すと千日手で終局する手の点。終局しなければ null */
 function repetitionScore(next: Position, command: MoveCommand, before: Position, past: Past) {
@@ -111,7 +105,10 @@ export function search(position: Position, limits: SearchLimits, past?: Past): S
     return best === -Infinity ? -(MATE_SCORE - ply) : best
   }
 
-  const roots = sortByGain(position, listLegalMoves(position)).map((command) => {
+  const allowed = listLegalMoves(position).filter(
+    (command) => !limits.exclude?.some((excluded) => sameCommand(excluded, command))
+  )
+  const roots = sortByGain(position, allowed).map((command) => {
     const next = applyCommand(position, command)
     return { command, next, fixed: past ? repetitionScore(next, command, position, past) : null }
   })
