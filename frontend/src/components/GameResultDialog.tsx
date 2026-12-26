@@ -1,4 +1,4 @@
-import type { CpuOpponent } from '../domain/cpu/opponent'
+import { isWatch, type SessionCpu } from '../application/cpuWatch'
 import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
@@ -24,8 +24,8 @@ export interface GameResultDialogProps {
   players?: PlayerNames
   /** 駒落ち。平手なら null */
   handicap?: Handicap | null
-  /** 相手の CPU。CPU との対局では「あなた」「CPU」と表示する */
-  cpu?: CpuOpponent | null
+  /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
+  cpu?: SessionCpu
   onViewBoard: () => void
   onNewGame: () => void
 }
@@ -89,7 +89,7 @@ export function GameResultDialog({
     <Dialog
       open={open}
       title={title}
-      message={`${cause}結果を対局履歴に保存しました。`}
+      message={isWatch(cpu) ? cause : `${cause}結果を対局履歴に保存しました。`}
       className="game-result-dialog"
       onClose={onViewBoard}
       actions={

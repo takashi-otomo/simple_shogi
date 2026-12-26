@@ -125,4 +125,12 @@ describe('GameResultDialog', () => {
     expect(props.onViewBoard).toHaveBeenCalledTimes(1)
     expect(props.onNewGame).not.toHaveBeenCalled()
   })
+
+  it('観戦では、どちらが勝ったかだけを伝え、保存したとは書かない', () => {
+    const seat = { level: 3, style: null } as const
+    renderDialog({ winner: 'gote', cpu: { sente: seat, gote: seat } })
+    const dialog = screen.getByRole('dialog', { name: '後手の勝ち' })
+    expect(dialog).toHaveTextContent('先手の王が詰みました。')
+    expect(dialog).not.toHaveTextContent('保存しました')
+  })
 })

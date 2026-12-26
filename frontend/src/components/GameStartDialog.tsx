@@ -4,10 +4,16 @@ import {
   CONSIDERATION_OPTIONS,
   MAIN_TIME_OPTIONS,
   MAX_NAME_LENGTH,
-  normalizeSettings
+  normalizeSettings,
+  WATCH_SPEEDS
 } from '../domain/settings/settings'
-import { formatByoyomi, formatConsideration, formatMainTime } from '../presentation/format'
-import type { CpuSettings, GameSettings, SideChoice } from '../domain/settings/types'
+import {
+  formatByoyomi,
+  formatConsideration,
+  formatMainTime,
+  WATCH_SPEED_LABELS
+} from '../presentation/format'
+import type { CpuSettings, GameSettings, SideChoice, WatchSettings } from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import { styleName } from '../domain/cpu/opponent'
 import { availableStyles } from '../domain/cpu/style'
@@ -21,6 +27,7 @@ import {
 import { playerMark } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
 import { cpuSideInHandicap } from '../application/cpuOpponent'
+import { settingsInPlay, WATCH_MOVE_LIMIT } from '../application/cpuWatch'
 import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -29,7 +36,8 @@ import './GameStartDialog.css'
 
 const OPPONENTS = [
   { value: 'human', label: '人' },
-  { value: 'cpu', label: 'CPU' }
+  { value: 'cpu', label: 'CPU' },
+  { value: 'watch', label: 'CPU どうし（観戦）' }
 ] as const
 
 const PLAYERS: readonly Player[] = ['sente', 'gote']
@@ -118,8 +126,12 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
 
   const setCpu = (change: Partial<CpuSettings>) =>
     setDraft((d) => ({ ...d, cpu: { ...d.cpu, ...change } }))
+  const setWatch = (change: Partial<WatchSettings>) =>
+    setDraft((d) => ({ ...d, watch: { ...d.watch, ...change } }))
   const vsCpu = draft.opponent === 'cpu'
-  const { handicap, timeControl } = draft
+  const watching = draft.opponent === 'watch'
+  // 観戦では、選んであった手合割と持ち時間を使わない
+  const { handicap, timeControl } = settingsInPlay(draft)
   const styles = availableStyles(
     handicap,
     handicap ? cpuSideInHandicap(draft.cpu.handicapSide) : 'sente'
@@ -153,7 +165,11 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       open={open}
       title="対局を始めますか？"
       className="game-start-dialog"
-      message={`${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`}
+      message={
+        watching
+          ? '先手（手前側）から指します。「対局を始める」を押すと観戦が始まります。'
+          : `${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`
+      }
       onClose={onCancel}
       actions={
         <>
@@ -167,7 +183,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       <div className="game-start-settings">
         <fieldset className="game-start-settings__group">
           <legend>相手</legend>
-          <div className="game-start-settings__row">
+          <div className="game-start-settings__row game-start-settings__row--three">
             {OPPONENTS.map(({ value, label }) => (
               <label key={value} className="game-start-settings__choice">
                 <input
@@ -181,7 +197,73 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
             ))}
           </div>
         </fieldset>
-        {vsCpu ? (
+        {watching ? (
+          <>
+            {PLAYERS.map((player) => (
+              <fieldset key={player} className="game-start-settings__group">
+                <legend>{`${playerMark(player)} ${sideTitle(player, null)}の CPU`}</legend>
+                <div className="game-start-settings__row">
+                  <label className="game-start-settings__field" htmlFor={`${id}-${player}-level`}>
+                    <span>{sideTitle(player, null)}の難易度</span>
+                    <select
+                      id={`${id}-${player}-level`}
+                      value={draft.watch[player].level}
+                      onChange={(e) => {
+                        const level = Number(e.target.value) as CpuSettings['level']
+                        setWatch({ [player]: { ...draft.watch[player], level } })
+                      }}
+                    >
+                      {CPU_LEVELS.map((level) => (
+                        <option key={level} value={level}>
+                          段階 {level}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="game-start-settings__field" htmlFor={`${id}-${player}-style`}>
+                    <span>{sideTitle(player, null)}の戦法</span>
+                    <select
+                      id={`${id}-${player}-style`}
+                      value={draft.watch[player].style}
+                      onChange={(e) => {
+                        const style = e.target.value as CpuSettings['style']
+                        setWatch({ [player]: { ...draft.watch[player], style } })
+                      }}
+                    >
+                      <option value="random">おまかせ</option>
+                      {availableStyles(null, player).map((style) => (
+                        <option key={style} value={style}>
+                          {styleName(style)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="game-start-settings__scale">
+                  <span className="game-start-settings__level-text">
+                    {cpuLevelText(draft.watch[player].level)}
+                  </span>
+                </div>
+              </fieldset>
+            ))}
+            <fieldset className="game-start-settings__group">
+              <legend>速さ（1 手ごとの間）</legend>
+              <div className="game-start-settings__row game-start-settings__row--three">
+                {WATCH_SPEEDS.map((speed) => (
+                  <label key={speed} className="game-start-settings__choice">
+                    <input
+                      type="radio"
+                      name={`${id}-speed`}
+                      checked={draft.watch.speed === speed}
+                      onChange={() => setWatch({ speed })}
+                    />
+                    <span>{WATCH_SPEED_LABELS[speed]}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
+        ) : vsCpu ? (
           <>
             <fieldset className="game-start-settings__group">
               <legend>難易度</legend>
@@ -291,70 +373,78 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
             </div>
           </fieldset>
         )}
-        <fieldset className="game-start-settings__group">
-          <legend>持ち時間</legend>
-          <div className="game-start-settings__row game-start-settings__row--four">
-            <label className="game-start-settings__field" htmlFor={`${id}-main`}>
-              <span>持ち時間</span>
-              <select
-                id={`${id}-main`}
-                value={draft.timeControl.mainSeconds}
-                onChange={(e) => setTime({ mainSeconds: Number(e.target.value) })}
-              >
-                {MAIN_TIME_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {formatMainTime(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="game-start-settings__field" htmlFor={`${id}-byoyomi`}>
-              <span>秒読み</span>
-              <select
-                id={`${id}-byoyomi`}
-                value={draft.timeControl.byoyomiSeconds}
-                onChange={(e) => setTime({ byoyomiSeconds: Number(e.target.value) })}
-              >
-                {BYOYOMI_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {formatByoyomi(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="game-start-settings__field" htmlFor={`${id}-consideration`}>
-              <span>考慮時間</span>
-              <select
-                id={`${id}-consideration`}
-                disabled={timeControl.byoyomiSeconds === 0}
-                value={timeControl.byoyomiSeconds === 0 ? 0 : (timeControl.considerationCount ?? 0)}
-                onChange={(e) => setTime({ considerationCount: Number(e.target.value) })}
-              >
-                {CONSIDERATION_OPTIONS.map((count) => (
-                  <option key={count} value={count}>
-                    {formatConsideration(count)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="game-start-settings__field" htmlFor={`${id}-counting`}>
-              <span>計り方</span>
-              <select
-                id={`${id}-counting`}
-                disabled={timeControl.mainSeconds === 0}
-                value={timeControl.counting ?? 'chess'}
-                onChange={(e) =>
-                  setTime({ counting: e.target.value === 'stopwatch' ? 'stopwatch' : undefined })
-                }
-              >
-                <option value="chess">チェスクロック</option>
-                <option value="stopwatch">ストップウォッチ</option>
-              </select>
-            </label>
-          </div>
-        </fieldset>
+        {!watching && (
+          <fieldset className="game-start-settings__group">
+            <legend>持ち時間</legend>
+            <div className="game-start-settings__row game-start-settings__row--four">
+              <label className="game-start-settings__field" htmlFor={`${id}-main`}>
+                <span>持ち時間</span>
+                <select
+                  id={`${id}-main`}
+                  value={draft.timeControl.mainSeconds}
+                  onChange={(e) => setTime({ mainSeconds: Number(e.target.value) })}
+                >
+                  {MAIN_TIME_OPTIONS.map((s) => (
+                    <option key={s} value={s}>
+                      {formatMainTime(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="game-start-settings__field" htmlFor={`${id}-byoyomi`}>
+                <span>秒読み</span>
+                <select
+                  id={`${id}-byoyomi`}
+                  value={draft.timeControl.byoyomiSeconds}
+                  onChange={(e) => setTime({ byoyomiSeconds: Number(e.target.value) })}
+                >
+                  {BYOYOMI_OPTIONS.map((s) => (
+                    <option key={s} value={s}>
+                      {formatByoyomi(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="game-start-settings__field" htmlFor={`${id}-consideration`}>
+                <span>考慮時間</span>
+                <select
+                  id={`${id}-consideration`}
+                  disabled={timeControl.byoyomiSeconds === 0}
+                  value={
+                    timeControl.byoyomiSeconds === 0 ? 0 : (timeControl.considerationCount ?? 0)
+                  }
+                  onChange={(e) => setTime({ considerationCount: Number(e.target.value) })}
+                >
+                  {CONSIDERATION_OPTIONS.map((count) => (
+                    <option key={count} value={count}>
+                      {formatConsideration(count)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="game-start-settings__field" htmlFor={`${id}-counting`}>
+                <span>計り方</span>
+                <select
+                  id={`${id}-counting`}
+                  disabled={timeControl.mainSeconds === 0}
+                  value={timeControl.counting ?? 'chess'}
+                  onChange={(e) =>
+                    setTime({ counting: e.target.value === 'stopwatch' ? 'stopwatch' : undefined })
+                  }
+                >
+                  <option value="chess">チェスクロック</option>
+                  <option value="stopwatch">ストップウォッチ</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+        )}
       </div>
-      {vsCpu ? (
+      {watching ? (
+        <p className="game-start-guide">
+          {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
+        </p>
+      ) : vsCpu ? (
         <p className="game-start-guide">{cpuGuide(draft)}自分の駒は、いつも手前に置きます。</p>
       ) : (
         <dl className="game-start-guide">
@@ -366,7 +456,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
           ))}
         </dl>
       )}
-      <p className="game-start-time-rule">{timeGuide(timeControl)}</p>
+      {!watching && <p className="game-start-time-rule">{timeGuide(timeControl)}</p>}
     </Dialog>
   )
 }

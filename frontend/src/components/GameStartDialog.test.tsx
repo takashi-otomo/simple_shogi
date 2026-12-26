@@ -316,4 +316,37 @@ describe('GameStartDialog', () => {
       expect(screen.getByText(/CPU が先手で、最初に指します/)).toBeInTheDocument()
     })
   })
+
+  describe('CPU どうし（観戦）', () => {
+    const chooseWatch = async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
+      return { user, onStart }
+    }
+
+    it('先手と後手の難易度・戦法と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
+      const { user, onStart } = await chooseWatch()
+      for (const label of ['手合割', '持ち時間', 'あなたの手番', 'あなたの名前', '先手の名前']) {
+        expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
+      }
+      expect(screen.getByRole('radio', { name: 'ふつう（1.5 秒）' })).toBeChecked()
+
+      await user.selectOptions(screen.getByLabelText('先手の難易度'), '段階 8')
+      await user.selectOptions(screen.getByLabelText('先手の戦法'), '矢倉')
+      await user.selectOptions(screen.getByLabelText('後手の難易度'), '段階 2')
+      await user.selectOptions(screen.getByLabelText('後手の戦法'), '棒銀')
+      await user.click(screen.getByRole('radio', { name: 'ゆっくり（3 秒）' }))
+      await user.click(button('対局を始める'))
+      expect(onStart).toHaveBeenCalledWith({
+        ...DEFAULT_SETTINGS,
+        opponent: 'watch',
+        watch: {
+          sente: { level: 8, style: 'yagura' },
+          gote: { level: 2, style: 'bougin' },
+          speed: 'slow'
+        }
+      })
+    })
+  })
 })
