@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { COUNTDOWN_SECONDS, secondsLeft, WARNING_SECONDS } from '../domain/clock/clockCue'
 import { formatClock } from '../presentation/format'
 import { playerMark, playerName } from '../domain/shogi/pieces'
@@ -12,6 +13,8 @@ export interface PlayerPlateProps {
   thinkSeconds: number
   /** 表示名。省略時は「先手」「後手」 */
   name?: string
+  /** 名前の前に置く飾り（CPU の相手のアバター） */
+  avatar?: ReactNode
   /** 持ち時間があるときの残り時間。null や省略なら使った合計を大きく表示する */
   limit?: PlayerClockLimit | null
 }
@@ -22,6 +25,7 @@ export function PlayerPlate({
   totalSeconds,
   thinkSeconds,
   name,
+  avatar,
   limit
 }: PlayerPlateProps) {
   const label = name || playerName(owner)
@@ -57,6 +61,7 @@ export function PlayerPlate({
       <div className="player-plate__head">
         <span className="player-plate__name" title={label}>
           <span className="player-plate__mark">{playerMark(owner)}</span>
+          {avatar}
           <span className="player-plate__label">{label}</span>
         </span>
         {active && (

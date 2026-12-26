@@ -39,6 +39,13 @@
   flex: none;
 }
 
+/* 小さいアバター。名前の行の高さを変えない */
+.player-plate__name .cpu-avatar {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+}
+
 /* 長い名前は省略記号で切る */
 .player-plate__label {
   min-width: 0;

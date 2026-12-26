@@ -8,7 +8,9 @@ import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
+import { CPU_CHARACTERS, cpuComment } from '../presentation/cpuCharacters'
 import { Button } from './Button'
+import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
 import './GameResultDialog.css'
 
@@ -85,6 +87,8 @@ export function GameResultDialog({
     cpu ? sideName(player, cpu, handicap) : labelWith(players, player, handicap)
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
+  // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
+  const opposing = cpu && !isWatch(cpu) && cpu.style ? { ...cpu, style: cpu.style } : null
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],
@@ -109,6 +113,12 @@ export function GameResultDialog({
         </>
       }
     >
+      {opposing && (
+        <div className="game-result-comment">
+          <CpuAvatar character={opposing.style} />
+          <p>{`${CPU_CHARACTERS[opposing.style].name}「${cpuComment(opposing, winner)}」`}</p>
+        </div>
+      )}
       <ul className="game-result-stats">
         {stats.map(([value, label]) => (
           <li key={label}>

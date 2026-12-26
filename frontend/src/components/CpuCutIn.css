@@ -1,0 +1,60 @@
+/* 盤を囲む要素に重ね、帯がはみ出しても横スクロールを出さない */
+.cpu-cut-in {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cpu-cut-in__band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border-block: 3px solid var(--ai);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px var(--scrim);
+  animation: cpu-cut-in 1600ms ease-in-out both;
+}
+
+.cpu-cut-in__band .cpu-avatar {
+  width: 56px;
+  height: 56px;
+}
+
+.cpu-cut-in__band p {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.cpu-cut-in__band strong {
+  font-family: var(--font-piece);
+  font-size: 24px;
+}
+
+@keyframes cpu-cut-in {
+  0% {
+    transform: translateX(-100%);
+  }
+  15%,
+  85% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpu-cut-in {
+    display: none;
+  }
+}
