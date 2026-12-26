@@ -101,7 +101,13 @@ function hasPawnOnFile(board: Board, player: Player, col: number): boolean {
   })
 }
 
-function isLegalDrop(position: Position, pieceType: HandPieceType, to: Square): boolean {
+/** inCheck: 打つ前に手番側が王手されているか */
+function isLegalDrop(
+  position: Position,
+  pieceType: HandPieceType,
+  to: Square,
+  inCheck: boolean
+): boolean {
   const { board, turn } = position
   if (pieceAt(board, to)) return false
 
@@ -109,8 +115,10 @@ function isLegalDrop(position: Position, pieceType: HandPieceType, to: Square): 
   if (mustPromote(piece, to)) return false
   if (pieceType === 'pawn' && hasPawnOnFile(board, turn, to.col)) return false
 
+  // 駒を打っても自玉への利きは増えないので、王手されていなければ、歩のほかは調べなくてよい
+  if (!inCheck && pieceType !== 'pawn') return true
   const next = applyDrop(position, pieceType, to).position
-  if (isInCheck(next.board, turn)) return false
+  if (inCheck && isInCheck(next.board, turn)) return false
 
   // 打ち歩詰め: 歩の王手は隣接していて合駒できないので、盤上の駒の応手だけを調べればよい
   if (pieceType === 'pawn' && isInCheck(next.board, next.turn)) {
@@ -125,7 +133,10 @@ export function getLegalDropTargets(
   pieceType: HandPieceType
 ): readonly Square[] {
   if (position.hands[position.turn][pieceType] <= 0) return []
-  return ALL_SQUARES.filter((to) => isLegalDrop(position, pieceType, to)).map((to) => ({ ...to }))
+  const inCheck = isInCheck(position.board, position.turn)
+  return ALL_SQUARES.filter((to) => isLegalDrop(position, pieceType, to, inCheck)).map((to) => ({
+    ...to
+  }))
 }
 
 /** 手番側に合法手（移動・駒打ち）が 1 つでもあるか */

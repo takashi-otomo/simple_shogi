@@ -6,7 +6,7 @@ import { HAND_ORDER } from '../shogi/pieces'
 import { ALL_SQUARES, squareCode } from '../shogi/square'
 import type { Position } from '../shogi/types'
 import { makePosition } from '../../test/fixtures'
-import { applyCommand, listLegalMoves } from './legalMoves'
+import { applyCommand, listCaptures, listLegalMoves } from './legalMoves'
 
 const code = (m: MoveCommand) =>
   m.kind === 'drop'
@@ -107,5 +107,15 @@ describe('applyCommand', () => {
       const played = playMove(createGameFrom(position), command)
       expect(played.ok && played.game.position).toEqual(applyCommand(position, command))
     }
+  })
+})
+
+describe('listCaptures', () => {
+  it.each(['sente', 'gote'] as const)('合法手のうち、駒を取る手と一致する: %s', (turn) => {
+    const position = makePosition({ rows: MIXED, turn, senteHand: FULL_HAND })
+    const captures = listLegalMoves(position).filter(
+      (m) => m.kind === 'move' && position.board[m.to.row][m.to.col] !== null
+    )
+    expect(listCaptures(position)).toEqual(captures)
   })
 })
