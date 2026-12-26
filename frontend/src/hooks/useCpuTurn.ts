@@ -1,12 +1,12 @@
-import { useEffect, type Dispatch } from 'react'
+import { useEffect, useEffectEvent, type Dispatch } from 'react'
 import { isCpuTurn } from '../application/cpuOpponent'
+import { cpuTurnTime } from '../application/cpuTurnTime'
 import type { GameSession, GameSessionAction } from '../application/gameSession'
 import type { CpuPlayer } from '../application/ports/cpuPlayer'
-import { thinkingOf } from '../domain/cpu/levels'
+import type { CpuOpponent } from '../domain/cpu/opponent'
+import type { ClockState, TimeControl } from '../domain/clock/types'
+import { longThinkingOf, thinkingOf } from '../domain/cpu/levels'
 import { chooseMove, type Thinking } from '../domain/cpu/chooseMove'
-
-/** CPU がすぐに指すと、どの駒が動いたか分かりにくいので、指すまでに最低これだけ待つ */
-export const CPU_MIN_WAIT_MS = 700
 
 /** 思考が動かないときに、画面の側で代わりに使う読み。画面が固まらないように 1 手だけ読む */
 const FALLBACK: Thinking = { depth: 1, quiescence: true }
@@ -15,20 +15,30 @@ const FALLBACK: Thinking = { depth: 1, quiescence: true }
 export function useCpuTurn(
   cpuPlayer: CpuPlayer,
   session: GameSession,
+  limits: ClockState['limits'],
+  counting: TimeControl['counting'],
   dispatch: Dispatch<GameSessionAction>
 ): void {
   const { game, cpu } = session
+  // 手番の始めの残り時間だけを使う。時計が進むたびに考え直さない
+  const decideTime = useEffectEvent(({ level, side }: CpuOpponent) =>
+    cpuTurnTime(level, limits?.[side] ?? null, counting)
+  )
 
   useEffect(() => {
     if (!cpu || !isCpuTurn({ game, cpu })) return
-    const thinking: Thinking = { ...thinkingOf(cpu.level), style: cpu.style ?? undefined }
+    const { waitMs, stopAfterMs, thinksLonger } = decideTime(cpu)
+    const thinking: Thinking = {
+      ...(thinksLonger ? longThinkingOf : thinkingOf)(cpu.level),
+      style: cpu.style ?? undefined
+    }
     const controller = new AbortController()
     const waited = new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, CPU_MIN_WAIT_MS)
+      const timer = setTimeout(resolve, waitMs)
       controller.signal.addEventListener('abort', () => clearTimeout(timer))
     })
     const chosen = cpuPlayer
-      .choose({ position: game.position, past: game, thinking }, controller.signal)
+      .choose({ position: game.position, past: game, thinking, stopAfterMs }, controller.signal)
       .then(
         (command) => ({ command, fallback: false }),
         () =>

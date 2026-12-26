@@ -40,4 +40,19 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   }
 }
 
+/** 長く考えるときに、読む深さに足す手数と、調べる局面の数にかける倍率 */
+const LONGER = { depth: 1, nodes: 8 }
+
+/** 時間に余裕があるときの考え方。難しい局面だけ、もっと深く読む */
+export function longThinkingOf(level: CpuLevel): Thinking {
+  const thinking = THINKING[level]
+  return {
+    ...thinking,
+    longer: {
+      depth: thinking.depth + LONGER.depth,
+      maxNodes: thinking.maxNodes && thinking.maxNodes * LONGER.nodes
+    }
+  }
+}
+
 export const thinkingOf = (level: CpuLevel): Thinking => THINKING[level]

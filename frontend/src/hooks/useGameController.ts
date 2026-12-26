@@ -54,7 +54,7 @@ export function useGameController(services: AppServices, initialSession?: GameSe
     if (timedOut && game.status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
   }, [timedOut, game.status])
 
-  useCpuTurn(services.cpu, session, dispatch)
+  useCpuTurn(services.cpu, session, clock.limits, gameSettings.timeControl.counting, dispatch)
 
   const lastGameRef = useRef(game)
   useEffect(() => {
