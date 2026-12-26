@@ -14,6 +14,8 @@ docker-compose up -d
 
 ## 開発フローと規約
 
+![ブランチを切り、テストを先に書き、実装し、確かめ、PR にして CI が通ればマージする](docs/images/development/dev-flow.png)
+
 - `main` から `feature/*` のブランチを作り、テストを先に書いて（TDD、Vitest）実装します。手順は [CLAUDE.md](CLAUDE.md) にあります。
 - 画面は React + TypeScript です。`any` は避けます。ファイルの置き場所と依存の向きは [docs/architecture.md](docs/architecture.md) に従います。
 - push する前に、次を実行します。

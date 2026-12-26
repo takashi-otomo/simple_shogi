@@ -26,6 +26,8 @@ git log --oneline
 
 ## 全体の流れ
 
+![静止画、動画、品質、戦法、効率化、内容の確かさの順にできた年表](../images/guide-playbook/history.png)
+
 | 時期 | 段階 | 中身 |
 | --- | --- | --- |
 | 12-11 | 静止画の自動生成 | React へ移行し、内容定義から画像と Markdown を作る仕組み、E2E、CI を作った |

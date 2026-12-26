@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
 <title id="t">指せないようにしている手</title>
-<desc id="d">二歩、行き所のない駒、王手の放置、打ち歩詰めの例。×のマスには指せない</desc>
+<desc id="d">二歩、行き所のない駒、王手の放置、打ち歩詰めの例。反則になる駒に、赤い×を重ねている</desc>
 <defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
 <rect width="1200" height="560" rx="16" fill="#f4f2ec"/>
 <rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
@@ -20,12 +20,11 @@
 <path d="M65 272h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M65 322h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M65 372h200" stroke="#5e4123" stroke-width="1.5"/>
-<g transform="translate(140.0 297.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
-<path d="M125.0 182.0L155.0 212.0M155.0 182.0L125.0 212.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M125.0 182.0L155.0 212.0M155.0 182.0L125.0 212.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M125.0 232.0L155.0 262.0M155.0 232.0L125.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M125.0 232.0L155.0 262.0M155.0 232.0L125.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M125.0 332.0L155.0 362.0M155.0 332.0L125.0 362.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M125.0 332.0L155.0 362.0M155.0 332.0L125.0 362.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
+<g transform="translate(140.0 347.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
+<g transform="translate(140.0 247.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
 <text x="165" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">同じ筋に、自分の歩が</text>
-<text x="165" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">ある所へは打てない</text>
+<text x="165" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">2 枚になる</text>
+<path d="M120.0 227.0L160.0 267.0M160.0 227.0L120.0 267.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
 <rect x="320" y="100" width="270" height="420" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="320" y="96" width="270" height="420" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <path d="M320 142V108a12 12 0 0 1 12 -12H578a12 12 0 0 1 12 12V142Z" fill="#b8352a"/>
@@ -41,23 +40,21 @@
 <path d="M355 272h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M355 322h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M355 372h200" stroke="#5e4123" stroke-width="1.5"/>
-<g transform="translate(430.0 297.0)" opacity="0.6"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">桂</text></g></g>
-<path d="M365.0 182.0L395.0 212.0M395.0 182.0L365.0 212.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M365.0 182.0L395.0 212.0M395.0 182.0L365.0 212.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M415.0 182.0L445.0 212.0M445.0 182.0L415.0 212.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M415.0 182.0L445.0 212.0M445.0 182.0L415.0 212.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M465.0 182.0L495.0 212.0M495.0 182.0L465.0 212.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M465.0 182.0L495.0 212.0M495.0 182.0L465.0 212.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M515.0 182.0L545.0 212.0M545.0 182.0L515.0 212.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M515.0 182.0L545.0 212.0M545.0 182.0L515.0 212.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M365.0 232.0L395.0 262.0M395.0 232.0L365.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M365.0 232.0L395.0 262.0M395.0 232.0L365.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M415.0 232.0L445.0 262.0M445.0 232.0L415.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M415.0 232.0L445.0 262.0M445.0 232.0L415.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M465.0 232.0L495.0 262.0M495.0 232.0L465.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M465.0 232.0L495.0 262.0M495.0 232.0L465.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M515.0 232.0L545.0 262.0M545.0 232.0L515.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M515.0 232.0L545.0 262.0M545.0 232.0L515.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<text x="455" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">桂は奥の 2 段、</text>
-<text x="455" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">歩と香は奥の 1 段</text>
+<g transform="translate(380.0 197.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
+<g transform="translate(430.0 197.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">香</text></g></g>
+<g transform="translate(480.0 197.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">桂</text></g></g>
+<g transform="translate(530.0 247.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">桂</text></g></g>
+<text x="455" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">その先に動けるマスがない。</text>
+<text x="455" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">桂は 2 段目もだめ</text>
+<path d="M360.0 177.0L400.0 217.0M400.0 177.0L360.0 217.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
+<path d="M410.0 177.0L450.0 217.0M450.0 177.0L410.0 217.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
+<path d="M460.0 177.0L500.0 217.0M500.0 177.0L460.0 217.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
+<path d="M510.0 227.0L550.0 267.0M550.0 227.0L510.0 267.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
 <rect x="610" y="100" width="270" height="420" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="610" y="96" width="270" height="420" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <path d="M610 142V108a12 12 0 0 1 12 -12H868a12 12 0 0 1 12 12V142Z" fill="#b8352a"/>
 <text x="745.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">王手の放置</text>
 <rect x="638" y="169" width="214" height="214" rx="4" fill="#8f6a3c" opacity=".5"/><rect x="638" y="165" width="214" height="214" rx="4" fill="#d9b47a" stroke="#5e4123" stroke-width="1.5"/>
-<rect x="695" y="222" width="50" height="50" fill="#fff3a6"/>
 <rect x="695" y="272" width="50" height="50" fill="#8ea3c4"/>
 <path d="M645 172v200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M695 172v200" stroke="#5e4123" stroke-width="1.5"/>
@@ -69,16 +66,13 @@
 <path d="M645 272h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M645 322h200" stroke="#5e4123" stroke-width="1.5"/>
 <path d="M645 372h200" stroke="#5e4123" stroke-width="1.5"/>
-<circle cx="720.0" cy="247.0" r="8.0" fill="#27406b"/>
 <g transform="translate(720.0 197.0)" opacity="1"><g transform="rotate(180)"><polygon points="0.0,-24.8 14.4,-16.8 18.8,19.3 -18.8,19.3 -14.4,-16.8" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">飛</text></g></g>
-<g transform="translate(720.0 297.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">銀</text></g></g>
+<g transform="translate(720.0 297.0)" opacity="0.3"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">銀</text></g></g>
 <g transform="translate(720.0 347.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">王</text></g></g>
-<path d="M655.0 232.0L685.0 262.0M685.0 232.0L655.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M655.0 232.0L685.0 262.0M685.0 232.0L655.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M755.0 232.0L785.0 262.0M785.0 232.0L755.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M755.0 232.0L785.0 262.0M785.0 232.0L755.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M655.0 332.0L685.0 362.0M685.0 332.0L655.0 362.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M655.0 332.0L685.0 362.0M685.0 332.0L655.0 362.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<path d="M755.0 332.0L785.0 362.0M785.0 332.0L755.0 362.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M755.0 332.0L785.0 362.0M785.0 332.0L755.0 362.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<text x="745" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">玉をかばっている銀は、</text>
-<text x="745" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">筋から外れると反則</text>
+<g transform="translate(770.0 247.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">銀</text></g></g>
+<text x="745" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">銀が動くと、飛車の</text>
+<text x="745" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">王手が玉に当たる</text>
+<path d="M750.0 227.0L790.0 267.0M790.0 227.0L750.0 267.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
 <rect x="900" y="100" width="270" height="420" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="900" y="96" width="270" height="420" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <path d="M900 142V108a12 12 0 0 1 12 -12H1158a12 12 0 0 1 12 12V142Z" fill="#b8352a"/>
@@ -98,9 +92,10 @@
 <g transform="translate(1060.0 197.0)" opacity="1"><g transform="rotate(180)"><polygon points="0.0,-24.8 14.4,-16.8 18.8,19.3 -18.8,19.3 -14.4,-16.8" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">桂</text></g></g>
 <g transform="translate(1060.0 247.0)" opacity="1"><g transform="rotate(180)"><polygon points="0.0,-24.8 14.4,-16.8 18.8,19.3 -18.8,19.3 -14.4,-16.8" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">銀</text></g></g>
 <g transform="translate(1060.0 297.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">金</text></g></g>
-<path d="M1095.0 232.0L1125.0 262.0M1125.0 232.0L1095.0 262.0" stroke="#fff" stroke-width="11.25" stroke-linecap="round"/><path d="M1095.0 232.0L1125.0 262.0M1125.0 232.0L1095.0 262.0" stroke="#b8352a" stroke-width="6.75" stroke-linecap="round"/>
-<text x="1035" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">歩を打って詰ますのは</text>
-<text x="1035" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">反則。動かすのはよい</text>
-<rect x="983.0699999999999" y="35.125" width="173.86" height="29.75" rx="14.875" fill="#ffffff" stroke="#b8352a" stroke-width="1.5"/>
-<text x="1070" y="56.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">× は指せないマス</text>
+<g transform="translate(1110.0 247.0)" opacity="1"><g><polygon points="0.0,-19.3 14.4,-11.4 18.8,24.8 -18.8,24.8 -14.4,-11.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-22.0 14.4,-14.1 18.8,22.0 -18.8,22.0 -14.4,-14.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="12.7" font-size="24.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
+<text x="1035" y="430.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">持ち駒の歩を打って</text>
+<text x="1035" y="458.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="middle">詰ますのは反則</text>
+<path d="M1090.0 227.0L1130.0 267.0M1130.0 227.0L1090.0 267.0" stroke="#ff4a3a" stroke-width="7" stroke-linecap="round" style="mix-blend-mode:multiply"/>
+<rect x="974.5699999999999" y="35.125" width="190.86" height="29.75" rx="14.875" fill="#ffffff" stroke="#b8352a" stroke-width="1.5"/>
+<text x="1070" y="56.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">× の付いた駒が反則</text>
 </svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">デザインと実装の分担</title>
+<desc id="d">Claudeが依頼書を書き、CodexがPencilのデザインを直し、Claudeが確かめて実装する</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="540" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">デザインと実装の分担</text>
+<rect x="30" y="114" width="340" height="350" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="110" width="340" height="350" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="200" y="152" font-size="26" font-weight="700" fill="#27406b" text-anchor="middle">Claude</text>
+<text x="60" y="204.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">要件をまとめる</text>
+<text x="60" y="242.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">依頼書を書く</text>
+<text x="60" y="280.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">結果を自分で確かめる</text>
+<text x="60" y="318.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">アプリを実装する</text>
+<text x="60" y="356.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">コミット・PR</text>
+<rect x="830" y="114" width="340" height="350" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="830" y="110" width="340" height="350" rx="12" fill="#f8e8df" stroke="#b4532a" stroke-width="1.5"/>
+<text x="1000" y="152" font-size="26" font-weight="700" fill="#b4532a" text-anchor="middle">Codex</text>
+<text x="860" y="204.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">案を出す</text>
+<text x="860" y="242.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">配置・余白・配色を決める</text>
+<text x="860" y="280.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">Pencil で直して保存する</text>
+<text x="860" y="318.0" font-size="20" font-weight="500" fill="#1f1d1a" text-anchor="start">実装の見た目を見る</text>
+<path d="M376 190H822" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<rect x="450.0" y="175.6" width="300.0" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="600" y="196.48" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">依頼書（変更前の値・完了の条件）</text>
+<path d="M824 400H382" fill="none" stroke="#b4532a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab4532a)"/>
+<rect x="558.0" y="385.6" width="84.0" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="600" y="406.48" font-size="18" font-weight="700" fill="#b4532a" text-anchor="middle">結果報告</text>
+<rect x="470" y="244" width="260" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="470" y="240" width="260" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<rect x="490.0" y="269.92" width="76" height="50.160000000000004" rx="6" fill="#fff" stroke="#27406b" stroke-width="2.5"/><path d="M490.0 278.9488h76" stroke="#27406b" stroke-width="2"/><rect x="512.8" y="283.9648" width="30.400000000000002" height="30.096" fill="#d9b47a" stroke="#5e4123" stroke-width="1"/>
+<text x="646" y="288" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">shogi.pen</text>
+<text x="646" y="318" font-size="17" font-weight="500" fill="#5b5852" text-anchor="middle">デザイン</text>
+<path d="M826 295H738" fill="none" stroke="#b4532a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab4532a)"/>
+<text x="30" y="508" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">機能の追加や削除など、範囲を広げる判断は利用者がする</text>
+</svg>

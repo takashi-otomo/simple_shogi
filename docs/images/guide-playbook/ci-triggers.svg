@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">何を変えると、どの自動処理が動くか</title>
+<desc id="d">文書だけなら何も動かず、テストだけならCIだけ、画面のコードならCIとガイドの更新が動く</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="620" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">何を変えると、どの自動処理が動くか</text>
+<text x="560" y="116" font-size="21" font-weight="700" fill="#27406b" text-anchor="middle">CI</text>
+<text x="560" y="140" font-size="16" font-weight="500" fill="#5b5852" text-anchor="middle">テスト・ビルド・E2E</text>
+<text x="820" y="116" font-size="21" font-weight="700" fill="#b4532a" text-anchor="middle">Update Guide</text>
+<text x="820" y="140" font-size="16" font-weight="500" fill="#5b5852" text-anchor="middle">撮影・録画</text>
+<rect x="30" y="160" width="1140" height="72" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="156" width="1140" height="72" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="188" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">文書だけ</text>
+<text x="54" y="214" font-size="16" font-weight="500" fill="#5b5852" text-anchor="start">.md・docs/・.claude/</text>
+<text x="560" y="199" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
+<text x="820" y="199" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
+<text x="960" y="199" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">手で差分を見る</text>
+<rect x="30" y="242" width="1140" height="72" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="238" width="1140" height="72" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="270" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">テストだけ</text>
+<text x="54" y="296" font-size="16" font-weight="500" fill="#5b5852" text-anchor="start">*.test.ts など</text>
+<circle cx="560" cy="274" r="18" fill="#1f6b45"/><path d="M551.9 274.36L558.2 281.2L569.0 267.7" fill="none" stroke="#fff" stroke-width="3.96" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="820" y="281" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
+<text x="960" y="281" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">画像は変わらない</text>
+<rect x="30" y="324" width="1140" height="72" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="320" width="1140" height="72" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="352" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">画面のコード</text>
+<text x="54" y="378" font-size="16" font-weight="500" fill="#5b5852" text-anchor="start">frontend/src/</text>
+<circle cx="560" cy="356" r="18" fill="#1f6b45"/><path d="M551.9 356.36L558.2 363.2L569.0 349.7" fill="none" stroke="#fff" stroke-width="3.96" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="820" cy="356" r="18" fill="#1f6b45"/><path d="M811.9 356.36L818.2 363.2L829.0 349.7" fill="none" stroke="#fff" stroke-width="3.96" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="406" width="1140" height="72" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="402" width="1140" height="72" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="434" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">撮影の道具</text>
+<text x="54" y="460" font-size="16" font-weight="500" fill="#5b5852" text-anchor="start">frontend/scripts/guide/</text>
+<circle cx="560" cy="438" r="18" fill="#1f6b45"/><path d="M551.9 438.36L558.2 445.2L569.0 431.7" fill="none" stroke="#fff" stroke-width="3.96" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="820" cy="438" r="18" fill="#1f6b45"/><path d="M811.9 438.36L818.2 445.2L829.0 431.7" fill="none" stroke="#fff" stroke-width="3.96" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="488" width="1140" height="72" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="484" width="1140" height="72" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="516" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">自動処理のコミット</text>
+<text x="54" y="542" font-size="16" font-weight="500" fill="#5b5852" text-anchor="start">撮り直した画像</text>
+<text x="560" y="527" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
+<text x="820" y="527" font-size="22" font-weight="700" fill="#5b5852" text-anchor="middle">−</text>
+<text x="960" y="527" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">繰り返しを防ぐ</text>
+<text x="30" y="596" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">全数の撮り直しは、必要なときだけ手で始める</text>
+</svg>
