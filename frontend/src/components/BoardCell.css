@@ -9,6 +9,15 @@
   background: transparent;
 }
 
+/* 直前の手。選択・移動先・王手の色を優先するので、ほかに状態のないマスだけに色を付ける */
+.board-cell[data-last='to']:is([data-state='empty'], [data-state='piece']) {
+  background: var(--cell-last-to);
+}
+
+.board-cell[data-last='from']:is([data-state='empty'], [data-state='piece']) {
+  background: var(--cell-last-from);
+}
+
 .board-cell[data-state='capture'] {
   background: var(--cell-capture);
 }

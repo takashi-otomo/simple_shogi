@@ -10,6 +10,8 @@ export interface BoardCellProps {
   square: Square
   piece: PieceData | null
   highlight: 'none' | 'hint' | 'selected' | 'check'
+  /** 直前の手の行き先か、元のマスか */
+  lastMove?: 'from' | 'to'
   /** ヒントで示すマスか */
   hinted?: boolean
   /** 詰まない王手に、相手が受けた駒のマスか */
@@ -29,6 +31,8 @@ export interface BoardCellProps {
 
 const PLAYERS: readonly Player[] = ['sente', 'gote']
 
+const LAST_MOVE_DESCRIPTIONS = { from: '直前の手の元のマス', to: '直前の手の行き先' }
+
 function cellState(highlight: BoardCellProps['highlight'], hasPiece: boolean) {
   if (highlight === 'none') return hasPiece ? 'piece' : 'empty'
   if (highlight === 'hint') return hasPiece ? 'capture' : 'hint'
@@ -39,6 +43,7 @@ export function BoardCell({
   square,
   piece,
   highlight,
+  lastMove,
   hinted,
   refuted,
   slide,
@@ -64,7 +69,10 @@ export function BoardCell({
       type="button"
       className="board-cell"
       aria-label={label}
+      // 色だけに頼らない。アクセシブル名はマスの指定に使うので変えず、説明に足す
+      aria-description={lastMove && LAST_MOVE_DESCRIPTIONS[lastMove]}
       data-state={state}
+      data-last={lastMove}
       data-hinted={hinted ? 'true' : undefined}
       data-refuted={refuted ? 'true' : undefined}
       onClick={() => onClick(square)}

@@ -221,6 +221,18 @@ describe('ReplayDialog', () => {
     })
   })
 
+  it('直前の手の行き先と元のマスに印を付ける', async () => {
+    const { user } = setup()
+    const marks = () =>
+      ['from', 'to'].map((v) =>
+        document.querySelector(`[data-last="${v}"]`)?.getAttribute('aria-label')?.slice(0, 2)
+      )
+    // 4 手目は △２二銀（３一から）
+    expect(marks()).toEqual(['３一', '２二'])
+    await user.click(btn('最初へ'))
+    expect(marks()).toEqual([undefined, undefined])
+  })
+
   it('記録の指し手が壊れていて指し直せないときは、再生できないことを伝える', () => {
     render(
       <ReplayDialog

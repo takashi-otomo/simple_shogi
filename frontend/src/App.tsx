@@ -215,6 +215,7 @@ export function App({ services, initialSession }: AppProps) {
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 arrival={arrival}
+                lastMove={kifu.at(-1)?.move}
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}

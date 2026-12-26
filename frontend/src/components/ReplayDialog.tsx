@@ -168,6 +168,7 @@ function ReplayView({
               selected={entry ? entry.move.to : null}
               targets={[]}
               checkSquare={null}
+              lastMove={entry?.move}
               arrival={arrival}
               viewer={viewer}
               handicap={handicap}

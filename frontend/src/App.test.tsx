@@ -404,6 +404,24 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 
+  describe('直前の手の印', () => {
+    const marked = () =>
+      ['from', 'to'].map((v) =>
+        document.querySelector(`.board [data-last="${v}"]`)?.getAttribute('aria-label')
+      )
+
+    it('指した手の行き先と元のマスに印が付き、待ったで 1 つ前の手の印に戻る', async () => {
+      const user = await startGame()
+      expect(marked()).toEqual([undefined, undefined])
+
+      await playOpening(user)
+      expect(marked()).toEqual(['３三', '３四 後手の歩'])
+
+      await user.click(button('待った'))
+      expect(marked()).toEqual(['７七', '７六 先手の歩'])
+    })
+  })
+
   describe('千日手', () => {
     it('同じ局面が4回現れると引き分けのダイアログが出て、対局履歴に1件保存される', async () => {
       const user = userEvent.setup()

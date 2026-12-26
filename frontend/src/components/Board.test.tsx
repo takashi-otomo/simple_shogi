@@ -264,4 +264,43 @@ describe('Board', () => {
       expect(piece).toHaveAttribute('data-arriving', 'drop')
     })
   })
+
+  describe('直前の手の印', () => {
+    const marked = (value: string) =>
+      [...document.querySelectorAll(`[data-last="${value}"]`)].map((el) =>
+        el.getAttribute('aria-label')
+      )
+
+    it('盤の駒を動かした手は、行き先と元のマスに印を付ける', () => {
+      const pawn = { type: 'pawn', owner: 'sente', promoted: false } as const
+      renderBoard({
+        lastMove: {
+          kind: 'move',
+          player: 'sente',
+          piece: pawn,
+          from: sq('77'),
+          to: sq('76'),
+          captured: null,
+          promote: false
+        }
+      })
+      expect(marked('to')).toEqual(['７六'])
+      expect(marked('from')).toEqual(['７七 先手の歩'])
+    })
+
+    it('打った手は、行き先だけに印を付ける', () => {
+      renderBoard({ lastMove: { kind: 'drop', player: 'sente', pieceType: 'gold', to: sq('55') } })
+      expect(marked('to')).toEqual(['５五'])
+      expect(marked('from')).toEqual([])
+    })
+
+    it('王手・選択・移動先のマスは、その状態を保ったまま印の属性を持つ', () => {
+      const { cell } = renderBoard({
+        checkSquare: sq('59'),
+        lastMove: { kind: 'drop', player: 'gote', pieceType: 'gold', to: sq('59') }
+      })
+      expect(cell('５九 先手の王')).toHaveAttribute('data-state', 'check')
+      expect(cell('５九 先手の王')).toHaveAttribute('data-last', 'to')
+    })
+  })
 })
