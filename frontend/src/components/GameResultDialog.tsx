@@ -52,6 +52,7 @@ function causeText(
   }
   const loser = label(opponent(winner))
   if (endReason === 'timeout') return `${loser}の持ち時間が切れました。`
+  if (endReason === 'noMoves') return `${loser}の指せる手がなくなりました。`
   if (endReason === 'resign') return `${loser}が投了しました。`
   if (endReason === 'perpetualCheck') {
     return `${loser}が連続王手の千日手を指したため、反則負けになりました。`

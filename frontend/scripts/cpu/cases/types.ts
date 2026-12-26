@@ -47,7 +47,7 @@ export interface Suite {
 }
 
 export type GameEnd =
-  'checkmate' | 'repetition' | 'perpetualCheck' | 'timeout' | 'maxPlies' | 'error'
+  'checkmate' | 'noMoves' | 'repetition' | 'perpetualCheck' | 'timeout' | 'maxPlies' | 'error'
 
 export interface GameOutcome {
   /** 引き分けと、手数の上限・失敗は null */

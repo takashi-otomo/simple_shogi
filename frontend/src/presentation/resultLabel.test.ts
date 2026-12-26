@@ -26,7 +26,8 @@ describe('resultLabel', () => {
     [null, 'repetition', '引き分け（千日手）'],
     ['sente', 'perpetualCheck', '先手の勝ち（連続王手の千日手）'],
     ['gote', 'perpetualCheck', '後手の勝ち（連続王手の千日手）'],
-    ['gote', 'timeout', '後手の勝ち（時間切れ）']
+    ['gote', 'timeout', '後手の勝ち（時間切れ）'],
+    ['sente', 'noMoves', '先手の勝ち（指せる手なし）']
   ] as const)('%s / %s → %s', (winner, endReason, expected) => {
     expect(resultLabel(record('a', { winner, endReason }))).toBe(expected)
   })

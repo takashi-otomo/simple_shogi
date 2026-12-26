@@ -7,6 +7,8 @@ export type GameStatus = 'idle' | 'playing' | 'finished'
  * - checkmate: 詰み / resign: 投了
  * - repetition: 千日手（同一局面 4 回）で引き分け。winner は null
  * - perpetualCheck: 連続王手の千日手。王手をかけ続けた側の反則負け
+ * - noMoves: 王手ではないが、指せる手がない（駒落ちの上手で起きる）。指せない側の負け
  * - timeout: 時間切れ。持ち時間（と秒読み）を使い切った側の負け
  */
-export type EndReason = 'checkmate' | 'resign' | 'repetition' | 'perpetualCheck' | 'timeout'
+export type EndReason =
+  'checkmate' | 'noMoves' | 'resign' | 'repetition' | 'perpetualCheck' | 'timeout'

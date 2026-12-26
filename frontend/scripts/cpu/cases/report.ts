@@ -10,6 +10,7 @@ const VERDICTS: Readonly<Record<Verdict, string>> = {
 }
 const ENDS: Readonly<Record<GameEnd, string>> = {
   checkmate: '詰み',
+  noMoves: '指せる手なし',
   repetition: '千日手',
   perpetualCheck: '連続王手の千日手',
   timeout: '時間切れ',

@@ -85,6 +85,11 @@ describe('toKif', () => {
       expect(kif).toContain('まで0手で後手の勝ち')
     })
 
+    it('指せる手がない負け: 手番の側が負ける「詰み」と書く', () => {
+      const kif = toKif({ moves: base, result: { winner: 'gote', endReason: 'noMoves' } })
+      expect(tail(kif, 2)).toEqual(['   3 詰み', 'まで2手で後手の勝ち'])
+    })
+
     it('千日手', () => {
       const kif = toKif({ moves: base, result: { winner: null, endReason: 'repetition' } })
       expect(tail(kif, 2)).toEqual(['   3 千日手', 'まで2手で千日手'])
