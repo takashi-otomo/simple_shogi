@@ -1,0 +1,157 @@
+/** 対局テストの定義。目的ごとに、関係する条件だけを選んで総当たりにする */
+import type { TimeControl } from '../../../src/domain/clock/types'
+import { CPU_LEVELS, type CpuLevel } from '../../../src/domain/cpu/levels'
+import { styleName } from '../../../src/domain/cpu/opponent'
+import { CPU_STYLES } from '../../../src/domain/cpu/style'
+import { HANDICAPS, handicapName, type Handicap } from '../../../src/domain/shogi/handicap'
+import type { Suite } from './types'
+
+const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
+  { id: 'sudden5', label: '5分切れ負け', time: { mainSeconds: 300, byoyomiSeconds: 0 } },
+  { id: 'byoyomi10', label: '秒読み10秒だけ', time: { mainSeconds: 0, byoyomiSeconds: 10 } },
+  { id: 'main5-30', label: '5分・秒読み30秒', time: { mainSeconds: 300, byoyomiSeconds: 30 } },
+  {
+    id: 'consider3',
+    label: '秒読み10秒・考慮3回',
+    time: { mainSeconds: 0, byoyomiSeconds: 10, considerationCount: 3 }
+  },
+  {
+    id: 'stopwatch5',
+    label: '5分切れ負け・ストップウォッチ',
+    time: { mainSeconds: 300, byoyomiSeconds: 0, counting: 'stopwatch' }
+  }
+]
+/** この段階から上は、時間切れで負けないようにしている（application/cpuTurnTime.ts） */
+const FIRST_CAREFUL_LEVEL = 7
+
+/** 上の段階と下の段階の組 */
+const pairsOf = (accept: (gap: number) => boolean): { a: CpuLevel; b: CpuLevel }[] =>
+  CPU_LEVELS.flatMap((a) => CPU_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
+
+const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
+  id: `${a}-${b}-${handicap}`,
+  label: `上手 段階${a} 対 下手 段階${b}・${handicapName(handicap)}`,
+  conditions: { a, b, handicap }
+})
+
+const HANDICAP_LEVELS: readonly CpuLevel[] = [3, 6, 8]
+
+export const SUITES: readonly Suite[] = [
+  {
+    id: 'levels',
+    title: '段階の差',
+    purpose: '隣り合う段階に、はっきりした強さの差があるかを確かめる',
+    premise: '平手・時間制限なし。差が足りない段階は、読みの設定を見直す',
+    cases: pairsOf((gap) => gap === 1).map(({ a, b }) => ({
+      id: `${a}-${b}`,
+      label: `段階${a} 対 段階${b}`,
+      conditions: { a, b },
+      games: 200,
+      expect: [{ kind: 'rate', min: 0.6 }]
+    }))
+  },
+  {
+    id: 'ranking',
+    title: '段階の並び',
+    purpose: '離れた段階どうしでも、強さの順番が入れ替わらないかを総当たりで確かめる',
+    premise: '平手・時間制限なし。隣り合う組は「段階の差」で測る',
+    cases: pairsOf((gap) => gap >= 2).map(({ a, b }) => ({
+      id: `${a}-${b}`,
+      label: `段階${a} 対 段階${b}`,
+      conditions: { a, b },
+      games: 40,
+      expect: [{ kind: 'rate', min: 0.5 }]
+    }))
+  },
+  {
+    id: 'handicap',
+    title: '駒落ちの効き目',
+    purpose: '駒を多く落とすほど、上手が勝ちにくくなるかを確かめる',
+    premise: '両者は同じ段階・時間制限なし。勝率は上手のもの',
+    cases: HANDICAP_LEVELS.flatMap((level) =>
+      HANDICAPS.map((handicap) => ({
+        ...handicapCase(level, level, handicap),
+        games: 100,
+        // 香落ちは差が小さく、先に指す得もあるので、並びだけを見る
+        expect: handicap === 'lance' ? [] : [{ kind: 'rate', max: 0.5 }]
+      }))
+    ),
+    descending: HANDICAP_LEVELS.map((level) =>
+      HANDICAPS.map((handicap) => `${level}-${level}-${handicap}`)
+    )
+  },
+  {
+    id: 'balance',
+    title: '駒落ちのつり合い',
+    purpose: '段階の差がいくつのとき、どの駒落ちなら互角に近いかを調べる',
+    premise:
+      '時間制限なし。勝率は上手のもので、50% に近いほど互角。どの駒落ちをすすめるかの材料にする',
+    cases: ([5, 7, 9] as const).flatMap((a) =>
+      ([1, 2, 3] as const).flatMap((gap) =>
+        (['bishop', 'rook', 'two', 'four', 'six'] as const).map((handicap) => ({
+          ...handicapCase(a, (a - gap) as CpuLevel, handicap),
+          games: 40,
+          expect: []
+        }))
+      )
+    )
+  },
+  {
+    id: 'time',
+    title: '持ち時間',
+    purpose: `どの時間の設定でも、段階${FIRST_CAREFUL_LEVEL}以上が時間切れにならないかを確かめる`,
+    premise:
+      '平手で、両者は同じ段階。考えた時間に、画面での受け渡しの見込み 0.1 秒を足して時計から引く。段階6以下は、時間切れがあってもよいので観測だけにする',
+    cases: ([1, 4, 7, 8, 9, 10] as const).flatMap((level) =>
+      TIMES.map(({ id, label, time }) => ({
+        id: `${level}-${id}`,
+        label: `段階${level}・${label}`,
+        conditions: { a: level, b: level, time },
+        games: 20,
+        expect: level >= FIRST_CAREFUL_LEVEL ? [{ kind: 'noTimeout' }] : []
+      }))
+    )
+  },
+  {
+    id: 'long-thinking',
+    title: '長く考える効き目',
+    purpose: '持ち時間があるときの長考で、かえって弱くならないかを確かめる',
+    premise:
+      '平手で、同じ段階どうし。片方だけに 10 分・秒読み 30 秒を付ける。勝率は時間を付けた側のもの。効き目はコンピューターの速さで変わる',
+    cases: ([9, 10] as const).map((level) => ({
+      id: `${level}`,
+      label: `段階${level}（時間あり 対 時間なし）`,
+      conditions: {
+        a: level,
+        b: level,
+        time: { mainSeconds: 600, byoyomiSeconds: 30 },
+        timeFor: 'a'
+      },
+      games: 60,
+      expect: [{ kind: 'rate', min: 0.5 }, { kind: 'noTimeout' }]
+    }))
+  },
+  {
+    id: 'style',
+    title: '戦法のクセ',
+    purpose: '戦法のクセを付けても、段階の強さが大きく変わらないかを確かめる（#204）',
+    premise: '平手・時間制限なしで、相手は同じ段階のクセなし。勝率はクセを付けた側のもの',
+    cases: HANDICAP_LEVELS.flatMap((level) =>
+      CPU_STYLES.map((styleA) => ({
+        id: `${level}-${styleA}`,
+        label: `段階${level}・${styleName(styleA)}`,
+        conditions: { a: level, b: level, styleA },
+        games: 400,
+        expect: [{ kind: 'rate', min: 0.4, max: 0.6 }]
+      }))
+    )
+  }
+]
+
+export function findSuites(ids: readonly string[]): Suite[] {
+  return ids.map((id) => {
+    const suite = SUITES.find((s) => s.id === id)
+    if (!suite) throw new Error(`知らない目的: ${id}（${SUITES.map((s) => s.id).join('・')}）`)
+    return suite
+  })
+}
