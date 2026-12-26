@@ -1,0 +1,59 @@
+/** 対局テストを小さく分ける（副作用なし） */
+import type { Suite, TestCase } from './types'
+
+export interface Job {
+  readonly suite: Suite
+  readonly test: TestCase
+  readonly index: number
+  /** 対局の組の数。1 組 = 2 局 */
+  readonly pairs: number
+  readonly seed: number
+}
+
+/** 1 つのプロセスで続けて指す組の数。途中で切れたときに失う分を小さくする */
+const PAIRS_PER_JOB = 2
+
+/** 文字列から決まる種。ケースごとに違う対局になり、定義の並びを変えても同じ対局になる */
+function seedOf(text: string): number {
+  let hash = 2166136261
+  for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
+  return hash >>> 0
+}
+
+/** どのケースも最初の分から順に進む並びにする。早いうちに全体の様子と残りの時間が分かる */
+export function planJobs(suites: readonly Suite[], scale = 1): Job[] {
+  return suites
+    .flatMap((suite) =>
+      suite.cases.flatMap((test) => {
+        const pairs = Math.max(1, Math.round((test.games * scale) / 2))
+        return Array.from({ length: Math.ceil(pairs / PAIRS_PER_JOB) }, (_, index) => ({
+          suite,
+          test,
+          index,
+          pairs: Math.min(PAIRS_PER_JOB, pairs - index * PAIRS_PER_JOB),
+          seed: seedOf(`${suite.id}/${test.id}/${index}`)
+        }))
+      })
+    )
+    .sort((x, y) => x.index - y.index)
+}
+
+/** 残りの時間の見積もり。まだ 1 つも終わっていないケースがあれば null */
+export function remainingMs(
+  done: ReadonlyMap<Job, { readonly ms: number }>,
+  rest: readonly Job[],
+  workers: number
+): number | null {
+  const used = new Map<TestCase, { ms: number; pairs: number }>()
+  for (const [{ test, pairs }, { ms }] of done) {
+    const sum = used.get(test) ?? { ms: 0, pairs: 0 }
+    used.set(test, { ms: sum.ms + ms, pairs: sum.pairs + pairs })
+  }
+  let total = 0
+  for (const { test, pairs } of rest) {
+    const same = used.get(test)
+    if (!same) return null
+    total += (same.ms / same.pairs) * pairs
+  }
+  return total / workers
+}
