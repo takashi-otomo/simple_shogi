@@ -7,20 +7,22 @@
 
 強さは読む局面の数で区切っているので、どのコンピューターで動かしても勝率の意味は変わらない。**1 手にかかる時間は変わる**ので、`docs/cpu-player.md` に書く時間は手元で測る（`scripts/cpu/speed.ts`）。
 
-## ブラウザで動かす
+## 動かし方
 1. Colab の「ノートブックを開く」→ GitHub で `takashi-otomo/simple_shogi` の `notebooks/cpu-match.ipynb` を開く
-2. ランタイムのタイプは CPU にする。GPU は使わない
-3. 最初のセルで組み合わせと局数を決め、上から順に実行する
-4. 勝率の表が出たら、「ランタイムを接続解除して削除」で止める。止めるまでコンピュートユニットを使う
+2. ランタイムのタイプは CPU にする。GPU は使わない。ハイメモリを選べるなら、コア数が増えるかを 2 番のセルの表示で確かめる
+3. 最初のセルで組み合わせと局数を決め、「すべてのセルを実行」を押す
+4. Google ドライブの使用を許可する。人の操作はここまで
 
-長い測定では `SAVE_TO_DRIVE` を選ぶ。ランタイムが消えても結果が Google ドライブに残り、もう一度動かすと続きから進む。
+結果・途中の表示（`log-s1.txt`）・勝率のまとめ（`summary-s1.json`）は、Google ドライブの `cpu-match/<コミット>` に残る。終わるとランタイムを自動で止める。途中で切れたら、もう一度すべてのセルを実行すると続きから進む。失敗して止まったときは、原因を見られるようにランタイムを残すので、自分で止める。
 
-## CLI で動かす
-公式の [google-colab-cli](https://github.com/googlecolab/google-colab-cli) を使う。`SAVE_TO_DRIVE` は人の操作が要るので使えない。
+**ブラウザや PC を閉じても続くのは、バックグラウンド実行に対応したプランだけ。** 対応していないプランでは、タブを開いたままにする。
+
+## CLI で短く試す
+公式の [google-colab-cli](https://github.com/googlecolab/google-colab-cli) でも動く。ただし **接続を保つ信号を手元の PC から送り続ける**ので、PC を閉じると切れるおそれがあり、放置する測定には使わない。Google ドライブの許可もできないので、`SAVE_TO_DRIVE = False` にした複製を使う。
 
 ```sh
 colab new -s shogi-cpu
-colab exec -s shogi-cpu -f notebooks/cpu-match.ipynb --timeout 36000
+colab exec -s shogi-cpu -f <複製したノートブック> --timeout 3600
 colab download -s shogi-cpu /content/cpu-match/<コミット>/summary-s1.json summary.json
 colab stop -s shogi-cpu   # 必ず止める
 ```
