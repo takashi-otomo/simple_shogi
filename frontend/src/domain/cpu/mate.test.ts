@@ -87,3 +87,27 @@ describe('findMate', () => {
     expect(findMate(tsumePosition(problem), { ...LIMITS, plies: 1 }).kind).toBe('none')
   })
 })
+
+describe('findMate の hint', () => {
+  const problem = TSUME_PROBLEMS.find(({ solution }) => solution.length === 3)!
+  const position = tsumePosition(problem)
+  const limits = { plies: 3, maxNodes: 100_000 }
+  const full = findMate(position, limits)
+  const first = full.kind === 'mate' ? full.line[0] : undefined
+
+  it('詰む初手を渡すと、少ない量で詰みを見つける', () => {
+    const hinted = findMate(position, limits, first)
+    expect(hinted.kind).toBe('mate')
+    expect(hinted.nodes).toBeLessThan(full.nodes)
+  })
+
+  it('指せない手を渡しても、結果は変わらない', () => {
+    const illegal = {
+      kind: 'move',
+      from: { row: 4, col: 4 },
+      to: { row: 4, col: 4 },
+      promote: false
+    }
+    expect(findMate(position, limits, illegal as typeof first)).toEqual(full)
+  })
+})

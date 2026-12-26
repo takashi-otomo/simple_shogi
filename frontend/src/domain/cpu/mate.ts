@@ -2,7 +2,7 @@
 import type { MoveCommand } from '../shogi/moveCommand'
 import { isInCheck } from '../shogi/rules'
 import type { Position } from '../shogi/types'
-import { applyCommand, listLegalMoves } from './legalMoves'
+import { applyCommand, listLegalMoves, sameCommand } from './legalMoves'
 import { sortByGain } from './evaluate'
 
 export interface MateLimits {
@@ -12,16 +12,28 @@ export interface MateLimits {
   readonly maxNodes: number
 }
 
-export type MateResult =
+export type MateResult = {
+  /** 調べた局面の数 */
+  readonly nodes: number
+} &
   /** 詰む。line は詰みまでの手順で、受ける側は長く逃げる手を選ぶ */
-  | { readonly kind: 'mate'; readonly line: readonly MoveCommand[] }
-  /** plies 手以内には詰まない */
-  | { readonly kind: 'none' }
-  /** 上限に達したので分からない。「詰まない」と扱ってはいけない */
-  | { readonly kind: 'unknown' }
+  (
+    | { readonly kind: 'mate'; readonly line: readonly MoveCommand[] }
+    /** plies 手以内には詰まない */
+    | { readonly kind: 'none' }
+    /** 上限に達したので分からない。「詰まない」と扱ってはいけない */
+    | { readonly kind: 'unknown' }
+  )
 
-/** 手番側が、王手の連続で plies 手以内に詰ませられるかを調べる */
-export function findMate(position: Position, { plies, maxNodes }: MateLimits): MateResult {
+/**
+ * 手番側が、王手の連続で plies 手以内に詰ませられるかを調べる
+ * @param hint 詰みになりそうな初手。先に試し、詰めば手順の短さを比べずに返す
+ */
+export function findMate(
+  position: Position,
+  { plies, maxNodes }: MateLimits,
+  hint?: MoveCommand
+): MateResult {
   let nodes = 0
   let exceeded = false
 
@@ -56,11 +68,18 @@ export function findMate(position: Position, { plies, maxNodes }: MateLimits): M
     return longest
   }
 
+  if (hint && listLegalMoves(position).some((command) => sameCommand(command, hint))) {
+    const next = applyCommand(position, hint)
+    const line = isInCheck(next.board, next.turn) ? defend(next, plies - 1) : null
+    if (exceeded) return { kind: 'unknown', nodes }
+    if (line) return { kind: 'mate', line: [hint, ...line], nodes }
+  }
+
   // 1 手、3 手…と延ばすので、最初に見つかる詰みがいちばん短い
   for (let rest = 1; rest <= plies; rest += 2) {
     const line = attack(position, rest)
-    if (exceeded) return { kind: 'unknown' }
-    if (line) return { kind: 'mate', line }
+    if (exceeded) return { kind: 'unknown', nodes }
+    if (line) return { kind: 'mate', line, nodes }
   }
-  return { kind: 'none' }
+  return { kind: 'none', nodes }
 }
