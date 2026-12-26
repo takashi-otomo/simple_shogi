@@ -1,4 +1,4 @@
-import type { ForcedPromotionNotice } from '../application/gameSession'
+import type { ForcedPromotionNotice, Notice } from '../application/gameSession'
 import { handPieceChar, promotedName } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
 
@@ -9,10 +9,20 @@ const DEAD_RANKS: Record<ForcedPromotionNotice['pieceType'], Record<Player, stri
   knight: { sente: '一・二段目', gote: '八・九段目' }
 }
 
-export function forcedPromotionMessage(notice: ForcedPromotionNotice): {
+interface NoticeMessage {
   title: string
   body: string
-} {
+}
+
+export function noticeMessage(notice: Notice): NoticeMessage {
+  if (notice.kind === 'forcedPromotion') return forcedPromotionMessage(notice)
+  return {
+    title: 'CPU が簡単な読みで指しました',
+    body: 'CPU の思考を動かせなかったため、いつもより弱い手になることがあります。ページを読み込み直すと直ることがあります。'
+  }
+}
+
+export function forcedPromotionMessage(notice: ForcedPromotionNotice): NoticeMessage {
   const { owner, pieceType, notation } = notice
   return {
     title: '自動で成りました',

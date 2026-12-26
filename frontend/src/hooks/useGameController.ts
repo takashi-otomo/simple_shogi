@@ -5,11 +5,21 @@ import { exportGameKif, exportRecordKif, type KifFile } from '../application/kif
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import { startGame } from '../application/startGame'
+import { decideHumanSide, type SideChoice } from '../application/cpuOpponent'
+import type { Thinking } from '../domain/cpu/chooseMove'
 import type { GameRecord } from '../domain/record/types'
 import type { GameSettings } from '../domain/settings/types'
+import { opponent } from '../domain/shogi/pieces'
+import { useCpuTurn } from './useCpuTurn'
 import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
+
+/** CPU と対局するときに選ぶこと */
+export interface CpuChoice {
+  humanSide: SideChoice
+  thinking: Thinking
+}
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(services: AppServices, initialSession?: GameSession) {
@@ -51,6 +61,8 @@ export function useGameController(services: AppServices, initialSession?: GameSe
     if (timedOut && game.status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
   }, [timedOut, game.status])
 
+  useCpuTurn(services.cpu, session, dispatch)
+
   const lastGameRef = useRef(game)
   useEffect(() => {
     const kind = soundForChange(lastGameRef.current, game)
@@ -59,12 +71,18 @@ export function useGameController(services: AppServices, initialSession?: GameSe
   }, [game, playSound])
 
   const start = useCallback(
-    (chosen?: GameSettings) => {
+    (chosen?: GameSettings, cpu?: CpuChoice) => {
       const started = startGame(services, { current: settings, chosen })
       setSettings(started.settings)
       setGameSettings(started.settings)
       startedAtRef.current = started.startedAt
-      dispatch({ type: 'START' })
+      dispatch({
+        type: 'START',
+        cpu: cpu && {
+          side: opponent(decideHumanSide(cpu.humanSide, services.random)),
+          thinking: cpu.thinking
+        }
+      })
     },
     [services, settings]
   )

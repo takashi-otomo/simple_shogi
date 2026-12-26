@@ -3,6 +3,7 @@ import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepo
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
 import type { Clock } from './ports/clock'
+import type { CpuPlayer } from './ports/cpuPlayer'
 import type { ClipboardWriter, TextFileSaver } from './ports/kifuOutput'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
@@ -17,4 +18,7 @@ export interface AppServices {
   clock: Clock
   clipboard: ClipboardWriter
   fileSaver: TextFileSaver
+  cpu: CpuPlayer
+  /** 0 以上 1 未満の乱数。振り駒に使う */
+  random: () => number
 }

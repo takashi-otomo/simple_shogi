@@ -1,5 +1,6 @@
 import type { AppServices } from '../application/appServices'
 import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
+import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
@@ -18,6 +19,8 @@ export function createBrowserServices(): AppServices {
     attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
     clock: { now: () => new Date() },
     clipboard: createClipboardWriter(),
-    fileSaver: createBrowserFileSaver()
+    fileSaver: createBrowserFileSaver(),
+    cpu: createWorkerCpuPlayer(),
+    random: Math.random
   }
 }

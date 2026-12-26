@@ -126,10 +126,10 @@ export function undoMove(game: Game): Game {
   }
 }
 
-/** 手番の側が投了する。対局中でなければ何も変えない */
-export function resign(game: Game): Game {
+/** 投了する。負けるのは loser（省略すると手番の側）。対局中でなければ何も変えない */
+export function resign(game: Game, loser: Player = game.position.turn): Game {
   if (game.status !== 'playing') return game
-  const winner = opponent(game.position.turn)
+  const winner = opponent(loser)
   return { ...game, status: 'finished', result: { winner, endReason: 'resign' } }
 }
 

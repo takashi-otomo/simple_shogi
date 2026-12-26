@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest'
+import { createInitialPosition } from '../domain/shogi/board'
+import { listLegalMoves } from '../domain/cpu/legalMoves'
+import { makePosition } from '../test/fixtures'
+import { playingSession } from '../test/sessions'
+import { createGameSession, gameSessionReducer, canUndo, type GameSession } from './gameSession'
+import type { GameSessionAction } from './gameSession'
+import { decideHumanSide, isCpuTurn, type CpuOpponent } from './cpuOpponent'
+
+const THINKING = { depth: 1, quiescence: false }
+const cpu = (side: 'sente' | 'gote'): CpuOpponent => ({ side, thinking: THINKING })
+const run = (session: GameSession, ...actions: GameSessionAction[]) =>
+  actions.reduce(gameSessionReducer, session)
+const started = (side: 'sente' | 'gote') =>
+  run(createGameSession(), { type: 'START', cpu: cpu(side) })
+
+/** 手番側が、並べた手の最初の 1 手を CPU として指す */
+const cpuMove = (session: GameSession): GameSessionAction => ({
+  type: 'CPU_MOVE',
+  game: session.game,
+  command: listLegalMoves(session.game.position)[0],
+  fallback: false
+})
+/** 人が歩を 1 つ進める（先手は７七、後手は３三） */
+const humanMove = (session: GameSession): GameSession => {
+  const col = session.game.position.turn === 'sente' ? 2 : 6
+  const [from, to] = session.game.position.turn === 'sente' ? [6, 5] : [2, 3]
+  return run(
+    session,
+    { type: 'SELECT_SQUARE', square: { row: from, col } },
+    { type: 'SELECT_SQUARE', square: { row: to, col } }
+  )
+}
+
+describe('decideHumanSide', () => {
+  it('先手・後手を選んだら、そのまま', () => {
+    expect(decideHumanSide('sente', () => 0.9)).toBe('sente')
+    expect(decideHumanSide('gote', () => 0)).toBe('gote')
+  })
+
+  it('振り駒は 2 分の 1 で決まる', () => {
+    expect(decideHumanSide('random', () => 0)).toBe('sente')
+    expect(decideHumanSide('random', () => 0.499)).toBe('sente')
+    expect(decideHumanSide('random', () => 0.5)).toBe('gote')
+  })
+})
+
+describe('CPU との対局', () => {
+  it('人が先手なら人の番、後手なら CPU の番から始まる', () => {
+    expect(isCpuTurn(started('gote'))).toBe(false)
+    expect(isCpuTurn(started('sente'))).toBe(true)
+  })
+
+  it('人どうしの対局に CPU の番はない', () => {
+    expect(isCpuTurn(run(createGameSession(), { type: 'START' }))).toBe(false)
+  })
+
+  it('CPU の番の間は、盤も持ち駒も選べない', () => {
+    const board = started('sente')
+    expect(run(board, { type: 'SELECT_SQUARE', square: { row: 6, col: 2 } })).toBe(board)
+
+    const position = makePosition({
+      rows: [
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        ...Array.from({ length: 7 }, () => '・ ・ ・ ・ ・ ・ ・ ・ ・'),
+        '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+      ],
+      senteHand: { gold: 1 }
+    })
+    const hand = { ...playingSession(position), cpu: cpu('sente') }
+    expect(run(hand, { type: 'SELECT_HAND', pieceType: 'gold' })).toBe(hand)
+  })
+
+  it('CPU の手を指すと人の番になり、CPU の設定は残る', () => {
+    const before = started('sente')
+    const after = run(before, cpuMove(before))
+    expect(after.game.kifu).toHaveLength(1)
+    expect(after.cpu).toEqual(cpu('sente'))
+    expect(isCpuTurn(after)).toBe(false)
+  })
+
+  describe('遅れて届いた CPU の手は指さない', () => {
+    const thinking = humanMove(started('gote'))
+    const late = cpuMove(thinking)
+
+    it.each<[string, GameSessionAction]>([
+      ['投了', { type: 'RESIGN' }],
+      ['はじめから', { type: 'RESET' }],
+      ['待った', { type: 'UNDO' }],
+      ['時間切れ', { type: 'TIMEOUT', loser: 'gote' }],
+      ['CPU がすでに指した', late]
+    ])('%s の後', (_, action) => {
+      const after = run(thinking, action)
+      expect(after).not.toBe(thinking)
+      expect(run(after, late)).toBe(after)
+    })
+  })
+
+  it('CPU が考えている間に投了しても、負けるのは人', () => {
+    const session = run(humanMove(started('gote')), { type: 'RESIGN' })
+    expect(session.game).toMatchObject({ result: { winner: 'gote', endReason: 'resign' } })
+  })
+
+  it('簡単な読みで代わりに指したときは知らせる', () => {
+    const before = started('sente')
+    const action = { ...cpuMove(before), fallback: true } as GameSessionAction
+    expect(run(before, action).notice).toEqual({ kind: 'cpuFallback' })
+  })
+
+  describe('待った', () => {
+    it('自分の番なら、CPU の手と自分の手の 2 手を戻す', () => {
+      const mine = humanMove(started('gote'))
+      const back = run(run(mine, cpuMove(mine)), { type: 'UNDO' })
+      expect(back.game.position).toEqual(createInitialPosition())
+      expect(back.cpu).toEqual(cpu('gote'))
+    })
+
+    it('CPU が考えている間は、自分の手だけを戻す', () => {
+      const back = run(humanMove(started('gote')), { type: 'UNDO' })
+      expect(back.game.kifu).toHaveLength(0)
+      expect(isCpuTurn(back)).toBe(false)
+    })
+
+    it('人が後手のとき、CPU の初手だけなら戻せない', () => {
+      const first = started('sente')
+      const session = run(first, cpuMove(first))
+      expect(canUndo(session)).toBe(false)
+      expect(run(session, { type: 'UNDO' })).toBe(session)
+
+      const mine = humanMove(session)
+      const next = run(mine, cpuMove(mine))
+      expect(canUndo(next)).toBe(true)
+      expect(run(next, { type: 'UNDO' }).game.kifu).toHaveLength(1)
+    })
+  })
+
+  it('はじめからやり直すと、CPU の設定は消える', () => {
+    expect(run(started('gote'), { type: 'RESET' }).cpu).toBeNull()
+  })
+})

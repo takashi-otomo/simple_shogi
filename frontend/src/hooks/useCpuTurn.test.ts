@@ -1,0 +1,95 @@
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
+import { createBrowserServices } from '../composition/browserServices'
+import { listLegalMoves } from '../domain/cpu/legalMoves'
+import type { MoveCommand } from '../domain/shogi/moveCommand'
+import { CPU_MIN_WAIT_MS } from './useCpuTurn'
+import { useGameController } from './useGameController'
+
+const THINKING = { depth: 1, quiescence: false }
+
+/** 依頼を記録し、答えるときを試験の側で決める CPU */
+function fakeCpu() {
+  const calls: {
+    request: CpuRequest
+    signal: AbortSignal
+    answer(command: MoveCommand): void
+    fail(): void
+  }[] = []
+  const player: CpuPlayer = {
+    choose: (request, signal) =>
+      new Promise((resolve, reject) => {
+        calls.push({ request, signal, answer: resolve, fail: () => reject(new Error('失敗')) })
+      })
+  }
+  return { player, calls }
+}
+
+function renderController(humanSide: 'sente' | 'gote' | 'random', random = () => 0) {
+  const { player, calls } = fakeCpu()
+  const services = { ...createBrowserServices(), cpu: player, random }
+  const { result } = renderHook(() => useGameController(services))
+  act(() => result.current.start(undefined, { humanSide, thinking: THINKING }))
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+  const firstMove = () => listLegalMoves(result.current.session.game.position)[0]
+  const moves = () => result.current.session.game.kifu.length
+  const play = (from: [number, number], to: [number, number]) =>
+    act(() => {
+      result.current.dispatch({ type: 'SELECT_SQUARE', square: { row: from[0], col: from[1] } })
+      result.current.dispatch({ type: 'SELECT_SQUARE', square: { row: to[0], col: to[1] } })
+    })
+  return { result, calls, wait, firstMove, moves, play }
+}
+
+describe('useCpuTurn', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it('人が後手なら、始めるとすぐ CPU が考え、最短の間をおいて指す', async () => {
+    const { calls, wait, firstMove, moves } = renderController('gote')
+    expect(calls).toHaveLength(1)
+    calls[0].answer(firstMove())
+    await wait(CPU_MIN_WAIT_MS - 1)
+    expect(moves()).toBe(0)
+    await wait(1)
+    expect(moves()).toBe(1)
+    expect(calls).toHaveLength(1)
+  })
+
+  it('人が先手なら、人が指してから考える', () => {
+    const { calls, play } = renderController('sente')
+    expect(calls).toHaveLength(0)
+    play([6, 2], [5, 2])
+    expect(calls).toHaveLength(1)
+    expect(calls[0].request.past.kifu).toHaveLength(1)
+  })
+
+  it('振り駒の結果で手番が決まる', () => {
+    expect(renderController('random', () => 0.2).calls).toHaveLength(0)
+    expect(renderController('random', () => 0.8).calls).toHaveLength(1)
+  })
+
+  it.each(['RESIGN', 'RESET', 'UNDO'] as const)(
+    '考えている途中の %s で中止し、遅れて届いた手は指さない',
+    async (type) => {
+      const { result, calls, wait, firstMove, moves, play } = renderController('sente')
+      play([6, 2], [5, 2])
+      const late = firstMove()
+      act(() => result.current.dispatch({ type }))
+      expect(calls[0].signal.aborted).toBe(true)
+      const before = moves()
+      calls[0].answer(late)
+      await wait(CPU_MIN_WAIT_MS * 2)
+      expect(moves()).toBe(before)
+    }
+  )
+
+  it('思考が動かなければ、簡単な読みで代わりに指して知らせる', async () => {
+    const { result, calls, wait, moves } = renderController('gote')
+    calls[0].fail()
+    await wait(CPU_MIN_WAIT_MS)
+    expect(moves()).toBe(1)
+    expect(result.current.session.notice).toEqual({ kind: 'cpuFallback' })
+  })
+})

@@ -108,7 +108,10 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
-| 外部の機能 | `AppServices` | 保存・音・時刻・ファイル・クリップボードの一式。実装は `src/composition/` で選ぶ |
+| 相手の CPU | `CpuOpponent` | CPU が指す側と考え方の設定（`application/cpuOpponent.ts`）。人どうしの対局では `null` |
+| CPU の思考 | `CpuPlayer` | 局面を渡すと指し手が返る外部の機能。実装は Web Worker（`infrastructure/cpu/`） |
+| 振り駒 | `random`（`SideChoice`） | 人の手番を 2 分の 1 で決めること |
+| 外部の機能 | `AppServices` | 保存・音・時刻・ファイル・クリップボード・CPU の思考・乱数の一式。実装は `src/composition/` で選ぶ |
 
 ## 既知の逸脱
 
