@@ -22,7 +22,7 @@ const marks = (...items: [GuideTarget, string, GuideAnnotationAdjust?][]): Guide
 export const GUIDE: Guide = {
   title: 'シンプル将棋の遊び方',
   intro:
-    'シンプル将棋は、1 台の画面で先手と後手が交代しながら指す将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。',
+    'シンプル将棋は、1 台の画面で 2 人が交代しながら指すことも、CPU（コンピューター）と指すこともできる将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。',
   // 2026-12-13 の試聴で決定（docs/guide-video/05-phase0-findings.md の「話者の試聴」）
   voice: {
     engine: 'voicevox',
@@ -172,6 +172,46 @@ export const GUIDE: Guide = {
             scenario: 'playing',
             alt: 'ヘッダーの右側に「音 あり」のボタンがある',
             highlights: marks([button('音'), '音のあり・なしを切り替える'])
+          }
+        }
+      ]
+    },
+    {
+      id: 'cpu',
+      title: 'CPU と対局する',
+      steps: [
+        {
+          title: '相手と難易度を選ぶ',
+          body: [
+            '「対局を始めますか？」の「相手」で「CPU」を選びます。「難易度」は 1〜10 の 10 段階で、数字が大きいほど強くなります。',
+            '「CPU の戦法」で、棒銀・矢倉・四間飛車・居飛車穴熊のどれを指すかを選べます。「おまかせ」なら、対局のたびに変わります。「あなたの手番」は、先手・後手・振り駒から選びます。選んだ設定は保存され、次の対局でも使われます。'
+          ],
+          shot: {
+            id: 'cpu-settings',
+            scenario: 'cpu-settings',
+            alt: '対局を始めるダイアログ。相手に CPU を選び、難易度・CPU の戦法・あなたの手番を選ぶ欄がある',
+            highlights: marks(
+              [group('相手'), '「CPU」を選ぶ'],
+              [group('難易度'), '1（弱い）〜10（強い）'],
+              [css('.game-start-settings__cpu'), 'CPU の戦法と、あなたの手番・名前']
+            )
+          }
+        },
+        {
+          title: 'CPU と交代で指す',
+          body: [
+            '自分の駒はいつも手前に置かれ、下から上へ指します。後手のときは盤が回り、筋と段の数字の並びも逆になります。',
+            'CPU の番は「CPU が考えています」と表示され、駒は動かせません。「待った」を押すと、CPU の手と自分の手をまとめて戻します。'
+          ],
+          shot: {
+            id: 'cpu-game',
+            scenario: 'cpu-game',
+            alt: '自分が後手の CPU との対局。盤の下に自分の帯と駒、上に CPU の帯がある',
+            highlights: marks(
+              [css('.player-band--sente .player-plate'), '相手の CPU と段階'],
+              [css('.player-band--gote .player-plate'), '自分（いつも手前）'],
+              [css('.turn-indicator'), 'どちらの番か']
+            )
           }
         }
       ]

@@ -64,3 +64,14 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 })
+
+test('最小の画面（1280×720）でも、CPU の設定と「対局を始める」が画面に収まる', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('heading', { name: '対局を始めますか？' })).toBeInViewport({
+    ratio: 1
+  })
+})

@@ -80,7 +80,7 @@ frontend/src/
 │   ├── record/             # 対局の記録の生成・統計、対局履歴の Repository のインターフェースと件数の上限
 │   ├── settings/           # 対局の設定（対局者名・持ち時間）の決まりと、Repository のインターフェース
 │   ├── tsume/              # 詰将棋の問題（1〜13 手詰の 220 問）と、答えの判定
-│   └── cpu/                # CPU の思考（手を並べる・局面に点を付ける・手を選ぶ。まだ画面からは使えない）
+│   └── cpu/                # CPU の思考（手を並べる・先を読む・手を選ぶ・難易度・戦法のクセ）
 ├── application/
 │   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
 │   ├── startGame.ts, recordFinishedGame.ts, soundForChange.ts  # 開始・終局の記録・鳴らす音

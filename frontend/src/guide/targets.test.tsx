@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { HISTORY_STORAGE_KEY } from '../infrastructure/storage/localStorageGameRecordRepository'
+import { SETTINGS_STORAGE_KEY } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { renderApp } from '../test/renderApp'
 import { GUIDE } from './content'
 import { allGuideShots } from './shots'
@@ -22,8 +23,9 @@ describe('ガイドの操作対象と注釈対象', () => {
     '%s: どの対象も画面上の 1 つの要素に定まる',
     async (_, shot) => {
       const user = userEvent.setup()
-      const { session, history } = buildScenario(shot.scenario)
+      const { session, history, settings } = buildScenario(shot.scenario)
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history))
+      if (settings) localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings))
       renderApp({ initialSession: session })
 
       for (const action of shot.actions ?? []) {

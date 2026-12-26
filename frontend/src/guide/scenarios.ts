@@ -60,6 +60,13 @@ export const TIMED_SETTINGS: GameSettings = {
   timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
 }
 
+/** CPU と対局する設定 */
+const CPU_SETTINGS: GameSettings = {
+  ...DEFAULT_SETTINGS,
+  opponent: 'cpu',
+  cpu: { level: 3, style: 'random', side: 'random', humanName: '山田' }
+}
+
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
 const CHECKMATE_MOVES: MoveCode[] = ['7776', '7162', '8844', '5354', '4462=', '5152', 'silver*53']
 
@@ -144,6 +151,21 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   timeout: () => ({
     ...scene(gameSessionReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
     settings: TIMED_SETTINGS
+  }),
+  // 開始のダイアログで、相手に CPU を選んでいる
+  'cpu-settings': () => ({ ...scene(createGameSession()), settings: CPU_SETTINGS }),
+  // 自分が後手の CPU との対局。CPU が初手を指し、自分の番
+  'cpu-game': () => ({
+    ...scene(
+      play(
+        gameSessionReducer(createGameSession(), {
+          type: 'START',
+          cpu: { side: 'sente', level: 3, style: 'bougin' }
+        }),
+        '2726'
+      )
+    ),
+    settings: CPU_SETTINGS
   })
 }
 

@@ -7,6 +7,13 @@
   background: var(--surface-2);
 }
 
+/* CPU と対局するときの 1 行の説明 */
+p.game-start-guide {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
 .game-start-guide__row {
   display: grid;
   grid-template-columns: 64px 1fr;
@@ -129,4 +136,19 @@
   margin-top: 4px;
   font-size: 12px;
   color: var(--ink-2);
+}
+
+.game-start-settings__human {
+  grid-column: 1 / -1;
+}
+
+/* 高さの足りない画面（1280×720 など）では、欄を横 1 列にまとめ、ボタンまで見えるようにする */
+@media (max-height: 780px) and (min-width: 600px) {
+  .game-start-settings__cpu {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game-start-settings__human {
+    grid-column: auto;
+  }
 }

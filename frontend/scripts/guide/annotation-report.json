@@ -35,6 +35,32 @@
     "findings": [],
     "priority": 0
   },
+  "cpu-settings": {
+    "definition": "64d4c65685ad",
+    "inputFingerprint": "e6bc34608276c696817b4b55ec0500d3d6d7347c57fc6460858abd0034a65a23",
+    "findings": [
+      {
+        "check": "changed-without-definition",
+        "level": "recommend",
+        "message": "内容定義は前回と同じですが、画像の 6.5% が変わりました（変わった範囲: x 480〜960・y 0〜900。画面の実装の変更なら想定どおりです）",
+        "group": "region:0f00f00f00f00f00f00f00f0"
+      }
+    ],
+    "priority": 4
+  },
+  "cpu-game": {
+    "definition": "26b07ce690fb",
+    "inputFingerprint": "c4e6a19f0be11d42c5814aaa42a91179df450d0c7748bed70830a1373e5f3876",
+    "findings": [
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 1,
+        "message": "番号 1 の赤枠が文字「0:00」にかかっています"
+      }
+    ],
+    "priority": 60
+  },
   "move-select": {
     "definition": "b97fa17904ff",
     "inputFingerprint": "0813f860d9fb6eee90d9e6bd6798b90461713ef4b1e9d20a6714e9019f57f157",

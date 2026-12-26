@@ -11,6 +11,7 @@ import { cell, hand, kifu, openFresh, startGame } from './helpers'
 
 const SECTION_TITLES = [
   '対局を始める',
+  'CPU と対局する',
   '駒を動かす',
   '持ち駒を打つ',
   '成る',
@@ -522,6 +523,15 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await expect(dialog.getByLabel('先手の名前')).toHaveValue('山田')
     await expect(dialog.getByLabel('持ち時間')).toHaveValue('600')
+  },
+  'cpu-settings': async (page) => {
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(dialog.getByRole('radio', { name: 'CPU' })).toBeChecked()
+    await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeChecked()
+  },
+  'cpu-game': async (page) => {
+    await expect(page.getByText('CPU 段階3')).toBeVisible()
+    await expect(page.getByText('後手の番です')).toBeVisible()
   },
   timed: async (page) => {
     const sente = page.locator('.player-band--sente .player-plate')

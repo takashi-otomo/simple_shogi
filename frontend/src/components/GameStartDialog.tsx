@@ -144,7 +144,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 <span>強い</span>
               </div>
             </fieldset>
-            <div className="game-start-settings__row">
+            <div className="game-start-settings__row game-start-settings__cpu">
               <label className="game-start-settings__field" htmlFor={`${id}-style`}>
                 <span>CPU の戦法</span>
                 <select
@@ -172,18 +172,21 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   <option value="gote">後手</option>
                 </select>
               </label>
+              <label
+                className="game-start-settings__field game-start-settings__human"
+                htmlFor={`${id}-human`}
+              >
+                <span>あなたの名前</span>
+                <input
+                  id={`${id}-human`}
+                  type="text"
+                  maxLength={MAX_NAME_LENGTH}
+                  placeholder="あなた"
+                  value={draft.cpu.humanName}
+                  onChange={(e) => setCpu({ humanName: e.target.value })}
+                />
+              </label>
             </div>
-            <label className="game-start-settings__field" htmlFor={`${id}-human`}>
-              <span>あなたの名前</span>
-              <input
-                id={`${id}-human`}
-                type="text"
-                maxLength={MAX_NAME_LENGTH}
-                placeholder="あなた"
-                value={draft.cpu.humanName}
-                onChange={(e) => setCpu({ humanName: e.target.value })}
-              />
-            </label>
           </>
         ) : (
           <fieldset className="game-start-settings__group">
