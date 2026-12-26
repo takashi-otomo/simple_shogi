@@ -63,6 +63,14 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   const box = await dialog.getByRole('radio', { name: '段階 10' }).boundingBox()
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+
+  // どの段階の説明も 1 行で、「弱い」「強い」を押し出さない
+  for (let level = 1; level <= 10; level += 1) {
+    await dialog.getByRole('radio', { name: `段階 ${level}`, exact: true }).check()
+    const scale = dialog.locator('.game-start-settings__scale')
+    expect(await scale.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    expect((await scale.boundingBox())!.height).toBeLessThan(24)
+  }
 })
 
 test('最小の画面（1280×720）でも、CPU の設定と「対局を始める」が画面に収まる', async ({ page }) => {

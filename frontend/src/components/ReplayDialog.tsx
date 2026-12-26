@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { PositionAnalyst } from '../application/ports/positionAnalyst'
+import type { GameAnalysis } from '../domain/cpu/analysis'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/game/replay'
@@ -9,6 +11,7 @@ import { Board } from './Board'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { Komadai } from './Komadai'
+import { SituationPanel } from './SituationPanel'
 import './ReplayDialog.css'
 
 export interface ReplayDialogProps {
@@ -16,6 +19,9 @@ export interface ReplayDialogProps {
   /** moves があるもの */
   record: GameRecord
   onClose: () => void
+  analyst: PositionAnalyst
+  /** 形勢を調べ終わった */
+  onAnalyzed: (analysis: GameAnalysis) => void
   /** 手前（下側）に置く側 */
   viewer?: Player
   /** 棋譜の書き出しボタンなどを差し込む場所 */
@@ -63,6 +69,8 @@ function ReplayView({
   replay: { positions, entries },
   record,
   onClose,
+  analyst,
+  onAnalyzed,
   viewer = 'sente',
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
@@ -163,28 +171,38 @@ function ReplayView({
             />
           </div>
         </div>
-        <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
-          <h3 id="replay-kifu-title" className="replay-dialog__records-title">
-            棋譜
-          </h3>
-          <ol className="replay-dialog__kifu" aria-label="棋譜">
-            {entries.map((item, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  ref={i + 1 === step ? currentRef : undefined}
-                  className="replay-dialog__kifu-row"
-                  aria-current={i + 1 === step ? 'step' : undefined}
-                  onClick={() => go(i + 1)}
-                >
-                  <span className="replay-dialog__kifu-num">{i + 1}</span>
-                  {item.notation}
-                </button>
-              </li>
-            ))}
-          </ol>
-          {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
-        </section>
+        <div className="replay-dialog__side-column">
+          <SituationPanel
+            positions={positions}
+            analysis={record.analysis}
+            analyst={analyst}
+            onAnalyzed={onAnalyzed}
+            step={step}
+            onSelect={go}
+          />
+          <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
+            <h3 id="replay-kifu-title" className="replay-dialog__records-title">
+              棋譜
+            </h3>
+            <ol className="replay-dialog__kifu" aria-label="棋譜">
+              {entries.map((item, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    ref={i + 1 === step ? currentRef : undefined}
+                    className="replay-dialog__kifu-row"
+                    aria-current={i + 1 === step ? 'step' : undefined}
+                    onClick={() => go(i + 1)}
+                  >
+                    <span className="replay-dialog__kifu-num">{i + 1}</span>
+                    {item.notation}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
+          </section>
+        </div>
       </div>
     </Dialog>
   )

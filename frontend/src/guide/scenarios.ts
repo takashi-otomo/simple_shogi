@@ -8,6 +8,7 @@ import {
   playInSession,
   type GameSession
 } from '../application/gameSession'
+import { ANALYSIS_VERSION, type GameAnalysis } from '../domain/cpu/analysis'
 import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
 import type { EndReason } from '../domain/game/types'
@@ -73,6 +74,21 @@ const CHECKMATE_MOVES: MoveCode[] = ['7776', '7162', '8844', '5354', '4462=', '5
 /** 飛車を往復して初期局面に戻る 4 手 */
 const ROOK_SHUFFLE: MoveCode[] = ['2848', '8262', '4828', '6282']
 
+/** CHECKMATE_MOVES の対局の形勢（計算の結果と同じことをテストで確かめる） */
+const CHECKMATE_ANALYSIS: GameAnalysis = {
+  version: ANALYSIS_VERSION,
+  evaluations: [
+    { score: 0 },
+    { score: 0 },
+    { score: 0 },
+    { score: -1650 },
+    { score: 0 },
+    { score: -620 },
+    { score: 3000, mate: 'sente' },
+    { score: 3000, mate: 'sente' }
+  ]
+}
+
 type RecordRow = [day: number, Player | null, EndReason, moves: number, sente: number, gote: number]
 
 /** 新しい順 */
@@ -106,7 +122,7 @@ function historyRecords(): GameRecord[] {
       elapsedSeconds,
       senteSeconds,
       goteSeconds,
-      ...(day === 12 ? { moves: [...CHECKMATE_MOVES] } : {})
+      ...(day === 12 ? { moves: [...CHECKMATE_MOVES], analysis: CHECKMATE_ANALYSIS } : {})
     }
   })
 }

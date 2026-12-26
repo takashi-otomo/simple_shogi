@@ -1,5 +1,6 @@
 /** 対局の記録と統計の型 */
 import type { TimeControl } from '../clock/types'
+import type { GameAnalysis } from '../cpu/analysis'
 import type { CpuOpponent } from '../cpu/opponent'
 import type { EndReason } from '../game/types'
 import type { PlayerNames } from '../settings/types'
@@ -30,6 +31,8 @@ export interface GameRecord {
   readonly timeControl?: TimeControl
   /** 相手の CPU（2026-12-26 以降の、CPU との対局の記録だけ） */
   readonly cpu?: CpuOpponent
+  /** 形勢を調べた結果。調べていなければ無い */
+  readonly analysis?: GameAnalysis
 }
 
 export interface HistoryStats {

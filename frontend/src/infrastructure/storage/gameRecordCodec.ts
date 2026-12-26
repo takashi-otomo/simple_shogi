@@ -2,6 +2,7 @@
  * 保存データ（JSON の文字列）と GameRecord の変換。
  * 形の違う要素は捨てる。保存の形式の互換は、このファイルで守る
  */
+import { ANALYSIS_VERSION, EVALUATION_LIMIT } from '../../domain/cpu/analysis'
 import { CPU_LEVELS } from '../../domain/cpu/levels'
 import { CPU_STYLES } from '../../domain/cpu/style'
 import type { GameRecord } from '../../domain/record/types'
@@ -40,6 +41,32 @@ function isCpuOpponent(value: unknown): boolean {
     CPU_LEVELS.some((level) => level === c.level) &&
     CPU_STYLES.some((style) => style === c.style)
   )
+}
+
+/** いまの版の結果で、局面の数と合っているか */
+function isAnalysis(value: unknown, moves: GameRecord['moves']): boolean {
+  if (typeof value !== 'object' || value === null) return false
+  const { version, evaluations } = value as Record<string, unknown>
+  return (
+    version === ANALYSIS_VERSION &&
+    Array.isArray(evaluations) &&
+    evaluations.length === (moves?.length ?? 0) + 1 &&
+    evaluations.every(
+      (e: unknown) =>
+        typeof e === 'object' &&
+        e !== null &&
+        'score' in e &&
+        typeof e.score === 'number' &&
+        Math.abs(e.score) <= EVALUATION_LIMIT &&
+        (!('mate' in e) || e.mate === 'sente' || e.mate === 'gote')
+    )
+  )
+}
+
+/** 形勢の結果は調べ直せるので、使えないときは記録ごと捨てずに、結果だけを外す */
+function dropInvalidAnalysis(record: GameRecord): GameRecord {
+  if (record.analysis === undefined || isAnalysis(record.analysis, record.moves)) return record
+  return { ...record, analysis: undefined }
 }
 
 /** 保存データの要素が GameRecord の全フィールドを正しい型で持つか */
@@ -86,7 +113,7 @@ function parseArray(raw: string): unknown[] {
 
 /** 保存データを読む。壊れた JSON はエラー、配列でない値は [] */
 export function decodeRecords(raw: string): GameRecord[] {
-  return parseArray(raw).filter(isGameRecord)
+  return parseArray(raw).filter(isGameRecord).map(dropInvalidAnalysis)
 }
 
 /** 旧 Vue 版の保存データを読む */

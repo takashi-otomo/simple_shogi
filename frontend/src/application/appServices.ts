@@ -5,6 +5,7 @@ import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
 import type { Clock } from './ports/clock'
 import type { CpuPlayer } from './ports/cpuPlayer'
 import type { ClipboardWriter, TextFileSaver } from './ports/kifuOutput'
+import type { PositionAnalyst } from './ports/positionAnalyst'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
@@ -19,6 +20,7 @@ export interface AppServices {
   clipboard: ClipboardWriter
   fileSaver: TextFileSaver
   cpu: CpuPlayer
+  analyst: PositionAnalyst
   /** 0 以上 1 未満の乱数。振り駒に使う */
   random: () => number
 }

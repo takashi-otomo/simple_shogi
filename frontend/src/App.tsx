@@ -274,6 +274,12 @@ export function App({ services, initialSession }: AppProps) {
           record={replayRecord}
           viewer={replayRecord.cpu && opponent(replayRecord.cpu.side)}
           onClose={() => setReplayRecord(null)}
+          analyst={services.analyst}
+          onAnalyzed={(analysis) => {
+            const analyzed = { ...replayRecord, analysis }
+            history.update(analyzed)
+            setReplayRecord(analyzed)
+          }}
           extraActions={<KifuExport {...kif.recordKifOutput(replayRecord)} />}
         />
       )}
