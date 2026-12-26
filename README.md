@@ -78,6 +78,9 @@ docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 # 文書の図を作り直す（docs/images の SVG を直してから、PNG に書き出す）
 docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run docs:figures"
 
+# CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）
+docker compose exec frontend npm run usi:build
+
 # 遊び方ガイドの画像・動画・文書を作り直す
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ```
@@ -137,7 +140,7 @@ PR を出すと、GitHub Actions が次を行います。
 | 反則・詰み・千日手をどう判定するか | [将棋のルールの判定](docs/shogi-rules.md) |
 | CPU がどう考えるか、段階はどれだけ違うか | [CPU の思考の仕組み](docs/cpu-player.md)、[対局テスト](docs/cpu-test-cases.md) |
 | CPU の人物 19 人の背景・暮らし・つながり（案） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md) |
-| ほかの将棋ソフトとつなぐ決まりと、対応の状況 | [USI と CSA](docs/usi-protocol.md) |
+| 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |
 | 機能ごとの細かい動きと、デザインとの対応 | [機能仕様](docs/feature-spec.md) |
