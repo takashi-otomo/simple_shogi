@@ -1,7 +1,7 @@
 import { squareName } from '../domain/shogi/square'
 import { handPieceChar, promotedName } from '../domain/shogi/pieces'
 import { isInPromotionZone } from '../domain/shogi/promotion'
-import type { HandPieceType, Piece as PieceData, Square } from '../domain/shogi/types'
+import type { HandPieceType, Piece as PieceData, Player, Square } from '../domain/shogi/types'
 import { Dialog } from './Dialog'
 import { Piece } from './Piece'
 import './PromotionDialog.css'
@@ -13,12 +13,14 @@ export interface PromotionDialogProps {
   /** 動かす元のマス。敵陣から出る移動の文言に使う */
   from?: Square
   to: Square
+  /** 手前（下側）に置く側。この側の駒が上を向く */
+  viewer?: Player
   onChoose: (promote: boolean) => void
 }
 
 type PromotableType = Exclude<HandPieceType, 'gold'>
 
-export function PromotionDialog({ open, piece, from, to, onChoose }: PromotionDialogProps) {
+export function PromotionDialog({ open, piece, from, to, viewer, onChoose }: PromotionDialogProps) {
   if (!open) return null
 
   // このダイアログは成れる駒（王・金以外）に対してだけ開かれる
@@ -52,7 +54,7 @@ export function PromotionDialog({ open, piece, from, to, onChoose }: PromotionDi
           aria-label={label}
           onClick={() => onChoose(promote)}
         >
-          <Piece piece={{ ...piece, promoted: promote }} />
+          <Piece piece={{ ...piece, promoted: promote }} viewer={viewer} />
           <span className="promotion-choice__text">
             <span className="promotion-choice__label">{label}</span>
             <span className="promotion-choice__detail">{detail}</span>

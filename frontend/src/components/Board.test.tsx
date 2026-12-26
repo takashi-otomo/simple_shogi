@@ -154,4 +154,68 @@ describe('Board', () => {
       expect(cell('７七 先手の歩 先手の利き2')).toBeInTheDocument()
     })
   })
+
+  describe('後手から見た盤', () => {
+    it('左上が１九、右下が９一になる', () => {
+      const { grid } = renderBoard({ viewer: 'gote' })
+      const cells = within(grid).getAllByRole('button')
+      expect(cells[0]).toHaveAccessibleName('１九 先手の香')
+      expect(cells[8]).toHaveAccessibleName('９九 先手の香')
+      expect(cells[80]).toHaveAccessibleName('９一 後手の香')
+    })
+
+    it('筋と段の数字も逆に並ぶ', () => {
+      const { container } = render(
+        <Board
+          board={parseBoard(INITIAL_ROWS)}
+          selected={null}
+          targets={[]}
+          checkSquare={null}
+          viewer="gote"
+          onSquareClick={vi.fn()}
+        />
+      )
+      expect(container.querySelector('.board__files')).toHaveTextContent('123456789')
+      expect(container.querySelector('.board__ranks')).toHaveTextContent('九八七六五四三二一')
+    })
+
+    it('後手の駒が上を、先手の駒が下を向く', () => {
+      const { cell } = renderBoard({ viewer: 'gote' })
+      const facing = (name: string) =>
+        within(cell(name)).getByRole('img').getAttribute('data-facing')
+      expect(facing('５一 後手の玉')).toBe('up')
+      expect(facing('５九 先手の王')).toBe('down')
+    })
+
+    it('押したマスと、選択・動けるマス・王手の表示は、盤を回しても同じマスになる', async () => {
+      const { cell, onSquareClick } = renderBoard({
+        viewer: 'gote',
+        selected: sq('３三'),
+        targets: [sq('３四')],
+        checkSquare: sq('５一')
+      })
+      await userEvent.click(cell('３四'))
+      expect(onSquareClick).toHaveBeenCalledWith(sq('３四'))
+      expect(cell('３三 後手の歩')).toHaveAttribute('data-state', 'selected')
+      expect(cell('３四')).toHaveAttribute('data-state', 'hint')
+      expect(cell('５一 後手の玉')).toHaveAttribute('data-state', 'check')
+    })
+
+    it('駒を滑らせる向きも逆になる', () => {
+      const slide = { from: sq('３三'), to: sq('２四') }
+      const slideStyle = () =>
+        within(screen.getByRole('button', { name: '３三 後手の歩' }))
+          .getByRole('img')
+          .getAttribute('style')
+      renderBoard({ viewer: 'gote', slide })
+      expect(slideStyle()).toContain('--slide-cols: -1')
+      expect(slideStyle()).toContain('--slide-rows: -1')
+    })
+
+    it('利きの札は、手前の側を左下に置く', () => {
+      const { cell } = renderBoard({ viewer: 'gote', showAttacks: true })
+      const near = cell('３四 後手の利き1').querySelector('[data-attack]')
+      expect(near).toHaveAttribute('data-near', 'true')
+    })
+  })
 })

@@ -42,7 +42,7 @@
   background: var(--cell-hint);
 }
 
-/* 利きの数。先手は左下の濃い札、後手は右上の淡い札にし、色だけに頼らず位置と記号でも見分ける */
+/* 利きの数。先手は濃い札、後手は淡い札。手前の側を左下、相手を右上に置き、色だけに頼らず位置と記号でも見分ける */
 .board-cell__attack {
   position: absolute;
   z-index: 2;
@@ -57,16 +57,22 @@
   pointer-events: none;
 }
 
-.board-cell__attack[data-attack='sente'] {
+.board-cell__attack[data-near='true'] {
   bottom: 0;
   left: 0;
+}
+
+.board-cell__attack[data-near='false'] {
+  top: 0;
+  right: 0;
+}
+
+.board-cell__attack[data-attack='sente'] {
   background: var(--ink);
   color: var(--surface);
 }
 
 .board-cell__attack[data-attack='gote'] {
-  top: 0;
-  right: 0;
   background: var(--surface);
   color: var(--ink);
 }

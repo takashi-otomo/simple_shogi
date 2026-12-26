@@ -44,6 +44,8 @@ export function App({ services, initialSession }: AppProps) {
     useGameController(services, initialSession)
   const { game, selection, pendingPromotion } = session
   const { status, position, inCheck, kifu } = game
+  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局では先手
+  const viewer = session.cpu ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
@@ -148,6 +150,13 @@ export function App({ services, initialSession }: AppProps) {
     />
   )
 
+  const band = (owner: Player) => (
+    <div className={`player-band player-band--${owner}`}>
+      {plate(owner)}
+      {komadai(owner)}
+    </div>
+  )
+
   return (
     <div className="app">
       <AppHeader
@@ -176,12 +185,9 @@ export function App({ services, initialSession }: AppProps) {
         />
       ) : (
         <main className="app__main">
-          {/* 中央に対局の列（後手の帯・状態の行・盤・先手の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
+          {/* 中央に対局の列（相手の帯・状態の行・盤・手前の側の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
           <div className="app__game">
-            <div className="player-band player-band--gote">
-              {plate('gote')}
-              {komadai('gote')}
-            </div>
+            {band(opponent(viewer))}
             <div className="app__status">
               <TurnIndicator {...turnIndicator(game)} />
             </div>
@@ -192,13 +198,11 @@ export function App({ services, initialSession }: AppProps) {
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 showAttacks={showAttacks}
+                viewer={viewer}
                 onSquareClick={selectSquare}
               />
             </div>
-            <div className="player-band player-band--sente">
-              {plate('sente')}
-              {komadai('sente')}
-            </div>
+            {band(viewer)}
           </div>
           <div className="app__records">
             <RecordPanel
@@ -242,6 +246,7 @@ export function App({ services, initialSession }: AppProps) {
           piece={promotingPiece}
           from={pendingPromotion.from}
           to={pendingPromotion.to}
+          viewer={viewer}
           onChoose={(promote) => dispatch({ type: 'CHOOSE_PROMOTION', promote })}
         />
       )}
@@ -273,7 +278,7 @@ export function App({ services, initialSession }: AppProps) {
       <ConfirmDialog
         {...confirmationText(
           confirmation,
-          session.cpu ? opponent(session.cpu.side) : position.turn,
+          session.cpu ? viewer : position.turn,
           history.records.length
         )}
         open={confirmation !== null}

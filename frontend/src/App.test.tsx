@@ -843,3 +843,38 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
   })
 })
+
+describe('CPU との対局の見え方', () => {
+  const render = (cpuSide: 'sente' | 'gote') => {
+    const cpu = { side: cpuSide, thinking: { depth: 1, quiescence: false } }
+    // CPU の思考は動かさない
+    const services = { cpu: { choose: () => new Promise<never>(() => {}) } }
+    renderApp({
+      initialSession: gameSessionReducer(createGameSession(), { type: 'START', cpu }),
+      services
+    })
+  }
+  const isAbove = (a: HTMLElement, b: HTMLElement) =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  const corner = () =>
+    within(screen.getByRole('grid', { name: '将棋盤' })).getAllByRole('button')[0]
+
+  it('自分が後手なら、後手の駒台と盤の向きが手前になる', () => {
+    render('sente')
+    expect(corner()).toHaveAccessibleName('１九 先手の香')
+    expect(isAbove(komadai('先手の持ち駒'), komadai('後手の持ち駒'))).toBe(true)
+  })
+
+  it('自分が先手なら、いままでと同じ向き', () => {
+    render('gote')
+    expect(corner()).toHaveAccessibleName('９一 後手の香')
+    expect(isAbove(komadai('後手の持ち駒'), komadai('先手の持ち駒'))).toBe(true)
+  })
+
+  it('CPU の番に投了しても、投了するのは自分と案内する', async () => {
+    render('sente')
+    const user = userEvent.setup()
+    await user.click(button('投了'))
+    expect(dialog('後手が投了しますか？')).toBeInTheDocument()
+  })
+})

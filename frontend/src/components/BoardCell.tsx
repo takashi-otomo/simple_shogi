@@ -14,6 +14,8 @@ export interface BoardCellProps {
   /** 詰まない王手に、相手が受けた駒のマスか */
   refuted?: boolean
   slide?: PieceProps['slide']
+  /** 手前（下側）に置く側。この側の駒が上を向く */
+  viewer?: Player
   /** 表示する利きの数。省略すると表示しない */
   attacks?: AttackCount
   onClick: (square: Square) => void
@@ -34,6 +36,7 @@ export function BoardCell({
   hinted,
   refuted,
   slide,
+  viewer = 'sente',
   attacks,
   onClick
 }: BoardCellProps) {
@@ -57,10 +60,16 @@ export function BoardCell({
       data-refuted={refuted ? 'true' : undefined}
       onClick={() => onClick(square)}
     >
-      {piece && <Piece piece={piece} slide={slide} />}
+      {piece && <Piece piece={piece} slide={slide} viewer={viewer} />}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}
       {attackers.map((player) => (
-        <span key={player} className="board-cell__attack" data-attack={player} aria-hidden="true">
+        <span
+          key={player}
+          className="board-cell__attack"
+          data-attack={player}
+          data-near={player === viewer}
+          aria-hidden="true"
+        >
           <span className="board-cell__attack-mark">{playerMark(player)}</span>
           {attacks?.[player]}
         </span>

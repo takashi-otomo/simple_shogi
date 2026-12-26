@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/game/replay'
-import { playerMark, playerName } from '../domain/shogi/pieces'
+import { opponent, playerMark, playerName } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
+import type { Player } from '../domain/shogi/types'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -15,18 +16,18 @@ export interface ReplayDialogProps {
   /** moves があるもの */
   record: GameRecord
   onClose: () => void
+  /** 手前（下側）に置く側 */
+  viewer?: Player
   /** 棋譜の書き出しボタンなどを差し込む場所 */
   extraActions?: ReactNode
 }
 
 const noop = () => {}
 
-export function ReplayDialog({ open, record, onClose, extraActions }: ReplayDialogProps) {
+export function ReplayDialog({ open, record, ...rest }: ReplayDialogProps) {
   if (!open) return null
   // 別の対局を開いたときは最後の局面から始め直す
-  return (
-    <ReplayBody key={record.id} record={record} onClose={onClose} extraActions={extraActions} />
-  )
+  return <ReplayBody key={record.id} record={record} {...rest} />
 }
 
 /** 保存データが壊れていて指し直せないときは null */
@@ -38,7 +39,7 @@ function safeReplay(moves: readonly string[]): ReturnType<typeof replayMoveCodes
   }
 }
 
-function ReplayBody({ record, onClose, extraActions }: Omit<ReplayDialogProps, 'open'>) {
+function ReplayBody({ record, onClose, ...rest }: Omit<ReplayDialogProps, 'open'>) {
   const replay = useMemo(() => safeReplay(record.moves ?? []), [record])
   if (!replay) {
     return (
@@ -55,15 +56,14 @@ function ReplayBody({ record, onClose, extraActions }: Omit<ReplayDialogProps, '
       />
     )
   }
-  return (
-    <ReplayView replay={replay} record={record} onClose={onClose} extraActions={extraActions} />
-  )
+  return <ReplayView replay={replay} record={record} onClose={onClose} {...rest} />
 }
 
 function ReplayView({
   replay: { positions, entries },
   record,
   onClose,
+  viewer = 'sente',
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
   const last = entries.length
@@ -90,7 +90,7 @@ function ReplayView({
   const entry = step > 0 ? entries[step - 1] : null
   const label = entry ? `${step}手目 ${entry.notation}` : '開始局面'
 
-  const band = (owner: 'sente' | 'gote') => (
+  const band = (owner: Player) => (
     <div className={`player-band replay-dialog__band replay-dialog__band--${owner}`}>
       <span className="replay-dialog__side">{`${playerMark(owner)}${playerName(owner)}`}</span>
       <Komadai
@@ -103,7 +103,7 @@ function ReplayView({
     </div>
   )
 
-  // 対局と同じ配置（リデザイン #101、デザイン 21）: 左の列に後手の帯・盤・先手の帯と操作、右の列に棋譜と書き出し。
+  // 対局と同じ配置（リデザイン #101、デザイン 21）: 左の列に相手の帯・盤・手前の側の帯と操作、右の列に棋譜と書き出し。
   // 「閉じる」はダイアログの操作の欄に置き、CSS で見出しの右に寄せる
   return (
     <Dialog
@@ -124,17 +124,18 @@ function ReplayView({
       </p>
       <div className="replay-dialog__body">
         <div className="replay-dialog__main">
-          {band('gote')}
+          {band(opponent(viewer))}
           <div className="replay-dialog__board">
             <Board
               board={position.board}
               selected={entry ? entry.move.to : null}
               targets={[]}
               checkSquare={null}
+              viewer={viewer}
               onSquareClick={noop}
             />
           </div>
-          {band('sente')}
+          {band(viewer)}
           <p className="replay-dialog__label" aria-live="polite">
             {label}
           </p>
