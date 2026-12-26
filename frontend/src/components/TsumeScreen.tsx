@@ -5,6 +5,7 @@ import { countHints, currentHint, shownRefutation } from '../application/tsumeSe
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
 import { playerMark } from '../domain/shogi/pieces'
 import { findKing } from '../domain/shogi/rules'
+import type { AchievementRepository } from '../domain/record/achievementRepository'
 import { filterProblems, groupByMoves } from '../domain/tsume/problemFilter'
 import { TSUME_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
@@ -22,6 +23,7 @@ import {
 } from '../presentation/tsumeText'
 import { Board } from './Board'
 import { Button } from './Button'
+import { EarnedAchievements } from './EarnedAchievements'
 import { Komadai } from './Komadai'
 import { PromotionDialog } from './PromotionDialog'
 import { RecordPanel } from './RecordPanel'
@@ -35,6 +37,8 @@ const GROUPS = groupByMoves(TSUME_PROBLEMS)
 export interface TsumeScreenProps {
   clock: Clock
   bestTimeRepository: TsumeBestTimeRepository
+  /** 渡すと、解いた数の達成を記録して知らせる */
+  achievementRepository?: AchievementRepository
   /** 盤に利きの数を表示する */
   showAttacks?: boolean
   /** 相手の駒を、滑らせて動かすか */
@@ -51,13 +55,15 @@ const EMPTY_HAND = emptyHand()
 export function TsumeScreen({
   clock,
   bestTimeRepository,
+  achievementRepository,
   showAttacks = false,
   animatesMoves = true
 }: TsumeScreenProps) {
-  const { session, reply, dispatch, bestTimes, improved, elapsedMs } = useTsumeSession(
+  const { session, reply, dispatch, bestTimes, improved, earned, elapsedMs } = useTsumeSession(
     TSUME_PROBLEMS[0],
     clock,
-    bestTimeRepository
+    bestTimeRepository,
+    achievementRepository
   )
   const [startOpen, setStartOpen] = useState(true)
   const [listOpen, setListOpen] = useState(false)
@@ -137,6 +143,7 @@ export function TsumeScreen({
         </div>
         <div className="app__status">
           <TurnIndicator {...tsumeStatusText(session, improved)} />
+          <EarnedAchievements ids={earned} />
         </div>
         <div className="app__board">
           <Board

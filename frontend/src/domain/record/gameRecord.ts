@@ -19,7 +19,8 @@ export function createGameRecord({
   startedAt,
   endedAt,
   settings,
-  cpu
+  cpu,
+  usedUndo
 }: {
   readonly id: string
   readonly game: Game
@@ -29,6 +30,7 @@ export function createGameRecord({
   readonly settings: Pick<GameSettings, 'players' | 'timeControl'>
   /** 相手の CPU。人どうしの対局では null */
   readonly cpu?: CpuOpponent | null
+  readonly usedUndo?: boolean
 }): GameRecord {
   if (game.status !== 'finished') throw new Error('終局していない対局は記録できません')
   const moves = game.kifu.map((entry) => encodeMove(entry.move))
@@ -46,7 +48,8 @@ export function createGameRecord({
     players: settings.players,
     timeControl: settings.timeControl,
     ...(game.handicap && { handicap: game.handicap }),
-    ...(cpu && { cpu })
+    ...(cpu && { cpu }),
+    ...(usedUndo && { usedUndo })
   }
 }
 

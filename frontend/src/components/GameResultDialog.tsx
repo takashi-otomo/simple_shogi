@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { isWatch, type SessionCpu } from '../application/cpuWatch'
 import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
@@ -26,6 +27,8 @@ export interface GameResultDialogProps {
   handicap?: Handicap | null
   /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
   cpu?: SessionCpu
+  /** 統計の下に足して出すもの */
+  extra?: ReactNode
   onViewBoard: () => void
   onNewGame: () => void
 }
@@ -71,6 +74,7 @@ export function GameResultDialog({
   players,
   handicap = null,
   cpu = null,
+  extra,
   onViewBoard,
   onNewGame
 }: GameResultDialogProps) {
@@ -109,6 +113,7 @@ export function GameResultDialog({
           </li>
         ))}
       </ul>
+      {extra}
     </Dialog>
   )
 }

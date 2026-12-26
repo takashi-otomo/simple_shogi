@@ -1,3 +1,4 @@
+import { cpuRecord } from '../../test/records'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { GameRecord } from '../../domain/record/types'
 import { memoryStorage } from '../../test/memoryStorage'
@@ -414,5 +415,14 @@ describe('形勢を調べた結果', () => {
   ])('使えない結果は外し、記録は残す: %s', (_, broken) => {
     localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([{ ...base, analysis: broken }]))
     expect(repository().load()).toEqual([base])
+  })
+})
+
+describe('待ったの有無の保存', () => {
+  it('usedUndo の無い前の記録も、ある記録も読める', () => {
+    const storage = memoryStorage()
+    const history = repository(storage)
+    history.replaceAll([cpuRecord({ usedUndo: true }), cpuRecord()])
+    expect(history.load().map((record) => record.usedUndo)).toEqual([true, undefined])
   })
 })

@@ -68,6 +68,8 @@ export interface GameSession {
   cpu: SessionCpu
   /** 直前に CPU が指した手。駒を動かして見せるために使う。対局が次に変わると null に戻る */
   cpuMove: Move | null
+  /** この対局で待ったを使った。記録と達成に残す */
+  usedUndo: boolean
 }
 
 export type GameSessionAction =
@@ -93,7 +95,11 @@ export type GameSessionAction =
   | { type: 'DISMISS_NOTICE' }
 
 /** 何も選んでいない状態で、対局を操作し始める */
-export function createGameSession(game: Game = createGame(), cpu: SessionCpu = null): GameSession {
+export function createGameSession(
+  game: Game = createGame(),
+  cpu: SessionCpu = null,
+  usedUndo = false
+): GameSession {
   return {
     game,
     selection: null,
@@ -101,7 +107,8 @@ export function createGameSession(game: Game = createGame(), cpu: SessionCpu = n
     pendingPromotion: null,
     notice: null,
     cpu,
-    cpuMove: null
+    cpuMove: null,
+    usedUndo
   }
 }
 
@@ -125,7 +132,10 @@ export function playInSession(
   if (!result.ok) return result
   return {
     ok: true,
-    session: { ...createGameSession(result.game, session.cpu), notice: noticeOf(result.entry) }
+    session: {
+      ...createGameSession(result.game, session.cpu, session.usedUndo),
+      notice: noticeOf(result.entry)
+    }
   }
 }
 
@@ -191,7 +201,7 @@ function undoneGame({ game, cpu }: GameSession): Game {
 
 /** 対局の操作の結果を反映する。対局が変わらなければ、途中の状態もそのまま残す */
 function withGame(session: GameSession, game: Game): GameSession {
-  return game === session.game ? session : createGameSession(game, session.cpu)
+  return game === session.game ? session : createGameSession(game, session.cpu, session.usedUndo)
 }
 
 export function gameSessionReducer(session: GameSession, action: GameSessionAction): GameSession {
@@ -246,7 +256,9 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
     case 'RESET':
       return createGameSession()
     case 'UNDO':
-      return canUndo(session) ? withGame(session, undoneGame(session)) : session
+      return canUndo(session)
+        ? { ...withGame(session, undoneGame(session)), usedUndo: true }
+        : session
     case 'DISMISS_NOTICE':
       return { ...session, notice: null }
   }

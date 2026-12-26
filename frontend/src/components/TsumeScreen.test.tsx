@@ -7,6 +7,8 @@ import { parseMoveCode } from '../domain/shogi/moveCode'
 import { handPieceChar } from '../domain/shogi/pieces'
 import { squareName } from '../domain/shogi/square'
 import { ONE_MOVE_PROBLEMS } from '../domain/tsume/problems'
+import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
+import { memoryStorage } from '../test/memoryStorage'
 import { TsumeScreen } from './TsumeScreen'
 
 /** 進めた時刻だけを返す時計と、保存した値を覚える保存先を渡して描画する */
@@ -49,6 +51,30 @@ const dropGold = async (user: User, square: string) => {
   await user.click(button('金 1枚'))
   await user.click(button(square))
 }
+
+describe('TsumeScreen の達成', () => {
+  it('10 問目を解くと、結果の近くに達成を出し、保存する', async () => {
+    const solved = Object.fromEntries(
+      ONE_MOVE_PROBLEMS.slice(1, 10).map(({ id }) => [id, { ms: 1, hints: 0 }])
+    )
+    const achievements = createLocalStorageAchievementRepository(memoryStorage())
+    const user = userEvent.setup()
+    render(
+      <TsumeScreen
+        clock={{ now: () => new Date(0) }}
+        bestTimeRepository={{ load: () => solved, save: () => {} }}
+        achievementRepository={achievements}
+      />
+    )
+    await begin(user)
+    await dropGold(user, '２二')
+    expect(screen.getByText('達成: 詰将棋を 10 問解く')).toBeInTheDocument()
+    expect(achievements.load()?.achieved['tsume-10']).toBeDefined()
+
+    await user.click(button('次の問題'))
+    expect(screen.queryByText(/^達成:/)).not.toBeInTheDocument()
+  })
+})
 
 describe('TsumeScreen', () => {
   it('始めると第 1 問の局面と、解き方の説明が出る', async () => {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { awardTsume } from '../application/achievements'
 import type { Clock } from '../application/ports/clock'
 import {
   countHints,
@@ -7,6 +8,8 @@ import {
   tsumeSessionReducer,
   type TsumeSessionAction
 } from '../application/tsumeSession'
+import type { AchievementRepository } from '../domain/record/achievementRepository'
+import type { AchievementId } from '../domain/record/types'
 import { addSolvedTime } from '../domain/tsume/bestTimes'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { TsumeProblem } from '../domain/tsume/types'
@@ -18,12 +21,15 @@ export const REPLY_MS = 800
 export function useTsumeSession(
   firstProblem: TsumeProblem,
   clock: Clock,
-  repository: TsumeBestTimeRepository
+  repository: TsumeBestTimeRepository,
+  achievements?: AchievementRepository
 ) {
   const [session, setSession] = useState(() => createTsumeSession(firstProblem))
   const [bestTimes, setBestTimes] = useState(() => repository.load())
   /** いま解いた時間が、最短の記録になったか */
   const [improved, setImproved] = useState(false)
+  /** いま解いて、新しく達成したもの */
+  const [earned, setEarned] = useState<readonly AchievementId[]>([])
   const [now, setNow] = useState(0)
 
   const { startedAt, solvedMs } = session
@@ -60,11 +66,21 @@ export function useTsumeSession(
       setBestTimes(result.best)
       setImproved(result.improved)
       if (result.improved) repository.save(result.best)
+      const solvedCount = Object.keys(result.best).length
+      setEarned(achievements ? awardTsume(achievements, solvedCount, clock.now()) : [])
     }
   }
 
   /** 始めてからの時間（ミリ秒）。始める前は 0、詰んだあとは止まった時間 */
   const elapsedMs = solvedMs ?? (startedAt === null ? 0 : Math.max(0, now - startedAt))
 
-  return { session, reply, dispatch, bestTimes, improved, elapsedMs }
+  return {
+    session,
+    reply,
+    dispatch,
+    bestTimes,
+    improved,
+    earned: solvedMs === null ? [] : earned,
+    elapsedMs
+  }
 }

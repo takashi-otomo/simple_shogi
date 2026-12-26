@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../presentation/format'
 import { handicapName } from '../domain/shogi/handicap'
 import { cpuShortName } from '../domain/cpu/opponent'
@@ -16,13 +16,16 @@ export interface HistoryPanelProps {
   onRequestClearAll: () => void
   /** 渡すと、moves のある記録に「再生」ボタンが出る */
   onReplay?: (record: GameRecord) => void
+  /** 見出しの行に置く操作。記録が無いときも出す */
+  extraActions?: ReactNode
 }
 
 export function HistoryPanel({
   records,
   onRequestDelete,
   onRequestClearAll,
-  onReplay
+  onReplay,
+  extraActions
 }: HistoryPanelProps) {
   const [showStats, setShowStats] = useState(true)
   const [requestedPage, setRequestedPage] = useState(1)
@@ -32,6 +35,7 @@ export function HistoryPanel({
       <div className="history-panel__empty">
         <p>まだ対局の記録がありません</p>
         <p className="history-panel__hint">対局が終わると、結果と統計がここに表示されます</p>
+        {extraActions}
       </div>
     )
   }
@@ -73,9 +77,12 @@ export function HistoryPanel({
     <div className="history-panel">
       <div className="history-panel__header">
         <h2 className="history-panel__title">これまでの{records.length}局</h2>
-        <Button kind="quiet" size="sm" onClick={() => setShowStats((shown) => !shown)}>
-          {showStats ? '統計を隠す' : '統計を表示'}
-        </Button>
+        <div className="history-panel__tools">
+          {extraActions}
+          <Button kind="quiet" size="sm" onClick={() => setShowStats((shown) => !shown)}>
+            {showStats ? '統計を隠す' : '統計を表示'}
+          </Button>
+        </div>
       </div>
 
       {showStats && (
