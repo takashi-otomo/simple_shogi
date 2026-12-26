@@ -1,5 +1,9 @@
 /** スマートフォンの画面（#213）。対局の画面を、動かさずに操作できることを確かめる */
 import { expect, test, type Page } from '@playwright/test'
+import { parseMoveCode } from '../src/domain/shogi/moveCode'
+import { handPieceChar } from '../src/domain/shogi/pieces'
+import { squareName } from '../src/domain/shogi/square'
+import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
 import { cell, move, openFresh, startGame } from './helpers'
 
 const VIEWPORTS = [
@@ -298,3 +302,235 @@ test('画面を回しても、対局と開いているダイアログが残る',
   await expect(cell(page, '７六')).toHaveAccessibleName('７六 先手の歩')
   await expectOneScreen(page)
 })
+
+/** 詰将棋の画面の部品がすべて画面の中にあり、ページが動かないこと */
+async function expectTsumeOneScreen(page: Page): Promise<void> {
+  const result = await page.evaluate(() => {
+    const root = document.documentElement
+    const parts = document.querySelectorAll(
+      '.app__game .player-band, .app__game .komadai__piece, .app__game .board-cell, .app__game .turn-indicator > span, .tsume-info > *, .tsume-actions button, .tsume-actions p, .app-header button, .player-band--sente [role="timer"], .tsume__hints'
+    )
+    return {
+      scroll: [
+        root.scrollWidth - root.clientWidth,
+        root.scrollHeight - root.clientHeight,
+        scrollX,
+        scrollY
+      ],
+      cells: document.querySelectorAll('.app__game .board-cell').length,
+      held: document.querySelectorAll('.app__game .komadai__piece').length,
+      outside: [...parts]
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          return (
+            r.width === 0 ||
+            r.left < -0.5 ||
+            r.top < -0.5 ||
+            r.right > innerWidth + 0.5 ||
+            r.bottom > innerHeight + 0.5
+          )
+        })
+        .map((el) => el.getAttribute('aria-label') ?? el.textContent)
+    }
+  })
+  expect(result).toEqual({ scroll: [0, 0, 0, 0], cells: 81, held: 7, outside: [] })
+}
+
+/** 開いているダイアログの下の操作が、動かさずに全部見え、44 以上で押せること */
+async function expectDialogActions(page: Page, name: string): Promise<void> {
+  const dialog = page.getByRole('dialog', { name })
+  await expect(dialog).toBeVisible()
+  const buttons = dialog.locator('> .dialog__actions button')
+  expect(await buttons.count()).toBeGreaterThan(0)
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 })
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+  }
+}
+
+const boardBox = (page: Page) => page.locator('.app__game .board__grid').boundingBox()
+
+async function openTsume(page: Page) {
+  await openFresh(page)
+  await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await page.getByRole('button', { name: '始める', exact: true }).click()
+}
+
+async function openProblem(page: Page, moves: number, number: number) {
+  await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+  await page.getByRole('button', { name: new RegExp(`^${moves}手詰 \\d+問中`) }).click()
+  await page.getByRole('button', { name: new RegExp(`^${moves}手詰 第${number}問`) }).click()
+  await page.getByRole('button', { name: '始める', exact: true }).click()
+}
+
+/** 正解の手順を指す。途中の局面ごとに check を呼ぶ */
+async function solve(page: Page, id: string, check: () => Promise<void>) {
+  const { solution } = TSUME_PROBLEMS.find((problem) => problem.id === id)!
+  for (let i = 0; i < solution.length; i += 2) {
+    const next = parseMoveCode(solution[i])
+    if (next.kind === 'drop') {
+      const name = new RegExp(`^${handPieceChar(next.pieceType)} \\d枚`)
+      await page.getByRole('button', { name }).click()
+    } else {
+      await cell(page, squareName(next.from)).click()
+    }
+    await cell(page, squareName(next.to)).click()
+    if (next.kind === 'move' && next.promote !== undefined) {
+      await page
+        .getByRole('dialog', { name: '成りますか？' })
+        .getByRole('button', { name: next.promote ? '成る' : '成らない', exact: true })
+        .click()
+    }
+    if (i + 1 < solution.length) {
+      await expect(page.locator('.app__status').getByRole('status')).toContainText('相手は')
+      await check()
+    }
+  }
+}
+
+for (const viewport of VIEWPORTS) {
+  test.describe(`詰将棋とダイアログ ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test('詰将棋は、不正解・やり直し・ヒント・利き・正解まで 1 画面に収まる', async ({ page }) => {
+      await openTsume(page)
+      await expectTsumeOneScreen(page)
+      await expectTallTargets(page)
+      const before = await boardBox(page)
+      const unchanged = async () => {
+        await expectTsumeOneScreen(page)
+        expect(await boardBox(page)).toEqual(before)
+      }
+      const status = page.locator('.app__status').getByRole('status')
+      const gold = page.getByRole('button', { name: '金 1枚' })
+
+      await gold.click()
+      await cell(page, '３二').click()
+      await expect(status).toContainText('詰みません')
+      await unchanged()
+      await page.getByRole('button', { name: 'もう一度' }).click()
+
+      await page.getByRole('button', { name: 'ヒントを見る' }).click()
+      await unchanged()
+      await page.getByRole('button', { name: '行き先も見る' }).click()
+      await unchanged()
+
+      const menu = await openMenu(page)
+      await menu.getByRole('button', { name: '利き' }).click()
+      await menu.getByRole('button', { name: '閉じる' }).click()
+      await unchanged()
+
+      await gold.click()
+      await cell(page, '２二').click()
+      await expect(status).toContainText('正解！')
+      await unchanged()
+      await expectTallTargets(page)
+      await page.getByRole('button', { name: '次の問題' }).click()
+      await expectDialogActions(page, '1手詰 第2問')
+      await page.getByRole('button', { name: 'キャンセル' }).click()
+      await expect(page.getByRole('button', { name: '始める', exact: true })).toBeVisible()
+      await expectTsumeOneScreen(page)
+      await page.getByRole('button', { name: '前の問題' }).click()
+      await expectDialogActions(page, '1手詰 第1問')
+    })
+
+    test('13 手詰の長い文と、最後の問題の正解も収まる', async ({ page }) => {
+      await openTsume(page)
+      await openProblem(page, 13, 30)
+      const before = await boardBox(page)
+      const check = async () => {
+        await expectTsumeOneScreen(page)
+        expect(await boardBox(page)).toEqual(before)
+      }
+      await check()
+      for (let i = 0; i < 2; i += 1) {
+        await page.getByRole('button', { name: /^(ヒントを見る|行き先も見る)$/ }).click()
+        await check()
+      }
+      await solve(page, TSUME_PROBLEMS.at(-1)!.id, check)
+      await expect(page.locator('.app__status')).toContainText('正解！')
+      await expect(page.getByText('これが最後の問題です。')).toBeVisible()
+      await check()
+    })
+
+    test('問題の一覧は、「閉じる」が見えたまま中だけが動く', async ({ page }) => {
+      await openTsume(page)
+      await page.getByRole('button', { name: '一覧から選ぶ' }).click()
+      await expectDialogActions(page, '問題を選ぶ')
+      await expectTallTargets(page, '.tsume-list')
+      await page.getByRole('combobox', { name: '難易度' }).selectOption({ index: 2 })
+      await expectDialogActions(page, '問題を選ぶ')
+      const last = page.locator('.tsume-list__number').last()
+      await last.scrollIntoViewIfNeeded()
+      await expect(last).toBeInViewport({ ratio: 0.98 })
+      await expectDialogActions(page, '問題を選ぶ')
+      expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0])
+    })
+
+    test('結果・成り・確認・達成・遊び方の操作が、いつも見える', async ({ page }) => {
+      await page.goto('/?scenario=checkmate')
+      const result = page.getByRole('dialog')
+      await expect(result).toBeVisible()
+      const name = (await result.locator('h2').textContent())!
+      await expectDialogActions(page, name)
+      // 結果のボタンは、縦に 3 つ並ぶ
+      const tops = await result
+        .locator('.dialog__actions button')
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
+      expect(new Set(tops).size).toBe(3)
+
+      await page.goto('/?scenario=promotion')
+      await expectDialogActions(page, '成りますか？')
+
+      await page.goto('/?scenario=playing')
+      await page.getByRole('button', { name: '投了' }).click()
+      await expectDialogActions(page, '先手が投了しますか？')
+
+      await page.goto('/?scenario=history')
+      let menu = await openMenu(page)
+      await menu.getByRole('button', { name: '対局履歴' }).click()
+      await page.getByRole('button', { name: '達成を見る' }).click()
+      await expectDialogActions(page, '達成')
+      const lastRow = page.locator('.achievements-list li').last()
+      await lastRow.scrollIntoViewIfNeeded()
+      await expectDialogActions(page, '達成')
+
+      await page.goto('/?scenario=playing')
+      menu = await openMenu(page)
+      await menu.getByRole('button', { name: '遊び方' }).click()
+      await expectDialogActions(page, '遊び方')
+      // 目次が長くても、本文を読める高さを残す
+      const body = (await page.locator('.guide__body').boundingBox())!
+      expect(body.height).toBeGreaterThanOrEqual(viewport.height * 0.3)
+    })
+
+    test('再生は、盤と前後の移動が、動かさずに同時に見える', async ({ page }) => {
+      await page.goto('/?scenario=checkmate')
+      await page.getByRole('button', { name: 'この一手を見る' }).click()
+      const dialog = page.getByRole('dialog', { name: '対局の再生' })
+      await expectDialogActions(page, '対局の再生')
+      const names = ['最初へ', '1手戻る', '1手進む', '最後へ']
+      const together = async () => {
+        await expect(dialog.locator('.board__grid')).toBeInViewport({ ratio: 1 })
+        for (const name of names) {
+          const button = dialog.getByRole('button', { name, exact: true })
+          await expect(button).toBeInViewport({ ratio: 1 })
+          expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+        }
+      }
+      await expect(dialog.locator('.situation__key')).toBeVisible()
+      await together()
+      for (const name of ['最初へ', '1手進む', '最後へ', '1手戻る']) {
+        await dialog.getByRole('button', { name, exact: true }).click()
+        await together()
+      }
+      // 棋譜と形勢は、下へ動かして見る
+      const row = dialog.locator('.replay-dialog__kifu-row').last()
+      await row.scrollIntoViewIfNeeded()
+      await expect(row).toBeInViewport({ ratio: 1 })
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.5)
+      await expectDialogActions(page, '対局の再生')
+    })
+  })
+}

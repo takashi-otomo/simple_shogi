@@ -61,4 +61,17 @@ describe('スマホの画面', () => {
     expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'やり直す' })).toBeInTheDocument()
   })
+
+  it('詰将棋は、「一覧」をヘッダーに置き、問題の情報と下の操作を置く', async () => {
+    renderApp()
+    await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
+    await userEvent.click(screen.getByRole('button', { name: '詰将棋' }))
+    await userEvent.click(screen.getByRole('button', { name: '始める' }))
+    const info = screen.getByRole('region', { name: '詰将棋' })
+    expect(info).toHaveTextContent('1手詰 第1問')
+    expect(info).toHaveTextContent('最短 記録なし')
+    expect(screen.getByRole('button', { name: 'ヒントを見る' })).toBeInTheDocument()
+    await userEvent.click(banner().getByRole('button', { name: '一覧から選ぶ' }))
+    expect(screen.getByRole('dialog', { name: '問題を選ぶ' })).toBeInTheDocument()
+  })
 })

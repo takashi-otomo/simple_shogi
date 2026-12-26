@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import type { Clock } from '../application/ports/clock'
 import { countHints, currentHint, shownRefutation } from '../application/tsumeSession'
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
@@ -43,6 +43,10 @@ export interface TsumeScreenProps {
   showAttacks?: boolean
   /** 相手の駒を、滑らせて動かすか */
   animatesMoves?: boolean
+  /** スマホの画面の形にする（#213） */
+  compact?: boolean
+  /** スマホで「一覧から選ぶ」を置く、ヘッダーの場所 */
+  headerSlot?: HTMLElement | null
 }
 
 const EMPTY_BOARD = createEmptyBoard()
@@ -57,7 +61,9 @@ export function TsumeScreen({
   bestTimeRepository,
   achievementRepository,
   showAttacks = false,
-  animatesMoves = true
+  animatesMoves = true,
+  compact = false,
+  headerSlot = null
 }: TsumeScreenProps) {
   const { session, reply, dispatch, bestTimes, improved, earned, elapsedMs } = useTsumeSession(
     TSUME_PROBLEMS[0],
@@ -134,122 +140,198 @@ export function TsumeScreen({
     listButtonRef.current?.focus()
   }
 
+  // 画面の部品。並べ方は PC とスマホで違うので、ここで作って下で置く
+  const problemTitle = <h3 className="tsume__problem">{title}</h3>
+  const levelText = (
+    <p>
+      難易度 {/* 星は飾り。読み上げでは段階の名前で伝える */}
+      <span className="tsume__stars" aria-hidden="true">
+        {level.stars}
+      </span>{' '}
+      {level.name}
+    </p>
+  )
+  const levelGuide = <p className="tsume__guide">{level.guide}</p>
+  const goal = <p>{tsumeGoal(problem)}</p>
+  const bestTime = (
+    <p className="tsume__guide tsume__best">最短 {tsumeBestText(problem, bestTimes[problem.id])}</p>
+  )
+  const solved = (
+    <p>
+      {problem.solution.length}手詰 {solvedCount} / {group.length}問 正解
+    </p>
+  )
+  const filtered = levelFilter && (
+    <p>
+      ★{levelFilter} {tsumeLevelText(levelFilter).name} だけを出題中
+    </p>
+  )
+  const startButton = !started && !startOpen && (
+    <Button kind="primary" onClick={() => setStartOpen(true)}>
+      始める
+    </Button>
+  )
+  const hintButton = started && status === 'solving' && !reply && hint?.stage !== 2 && (
+    <Button onClick={showHint}>{hint ? '行き先も見る' : 'ヒントを見る'}</Button>
+  )
+  const retryButton = status === 'incorrect' && !reply && (
+    <Button kind="primary" onClick={retry}>
+      もう一度
+    </Button>
+  )
+  const lastProblem = status === 'correct' && !next && <p>これが最後の問題です。</p>
+  const hintCount = started && (
+    <p className="tsume__guide tsume__hints">{tsumeHintCount(problem, countHints(session))}</p>
+  )
+  const previousButton = (
+    <Button disabled={!previous} onClick={() => previous && open(previous)}>
+      前の問題
+    </Button>
+  )
+  const nextButton = (
+    <Button
+      kind={status === 'correct' && next ? 'primary' : 'secondary'}
+      disabled={!next}
+      onClick={() => next && open(next)}
+    >
+      次の問題
+    </Button>
+  )
+  const listButton = (
+    <Button
+      ref={listButtonRef}
+      aria-label={compact ? '一覧から選ぶ' : undefined}
+      onClick={() => setListOpen(true)}
+    >
+      {compact ? '一覧' : '一覧から選ぶ'}
+    </Button>
+  )
+
+  const opponentBand = (
+    <div className="player-band player-band--gote">
+      <span className="tsume__side">{playerMark('gote')} 相手</span>
+      <span className="tsume__rest">持ち駒：残り全部</span>
+    </div>
+  )
+  const statusLine = (
+    <div className="app__status">
+      <TurnIndicator {...tsumeStatusText(session, improved)} />
+      {!compact && <EarnedAchievements ids={earned} />}
+    </div>
+  )
+  const board = (
+    <div className="app__board">
+      <Board
+        // 先に考えられないように、始めるまで駒を出さない
+        board={started ? position.board : EMPTY_BOARD}
+        selected={selection?.kind === 'square' ? selection.square : null}
+        targets={legalTargets}
+        checkSquare={inCheck ? findKing(position.board, position.turn) : null}
+        hinted={hintSquares}
+        refuted={refutation?.to}
+        slide={animatesMoves && reply?.kind === 'move' ? reply : null}
+        flip={flip}
+        showAttacks={showAttacks}
+        onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
+      />
+      {/* スマホでは行を増やせないので、盤の空いている下の段に重ねる */}
+      {compact && <EarnedAchievements ids={earned} />}
+    </div>
+  )
+  const solverBand = (
+    <div className="player-band player-band--sente">
+      <div className="tsume__you">
+        <span className="tsume__side">{playerMark('sente')} あなた</span>
+        <span className="player-plate__meaning">経過時間</span>
+        <span className="tsume__time" role="timer" aria-label="経過時間">
+          {solvedMs === null
+            ? formatClock(Math.floor(elapsedMs / 1000))
+            : formatSolvedTime(solvedMs)}
+        </span>
+        {compact && hintCount}
+      </div>
+      <Komadai
+        owner="sente"
+        hand={started ? position.hands.sente : EMPTY_HAND}
+        selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
+        selectable={started && status === 'solving' && !pendingPromotion && !reply}
+        hintedType={command?.kind === 'drop' ? command.pieceType : null}
+        onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
+      />
+    </div>
+  )
+
   return (
     <main className="app__main">
-      <div className="app__game">
-        <div className="player-band player-band--gote">
-          <span className="tsume__side">{playerMark('gote')} 相手</span>
-          <span className="tsume__rest">持ち駒：残り全部</span>
-        </div>
-        <div className="app__status">
-          <TurnIndicator {...tsumeStatusText(session, improved)} />
-          <EarnedAchievements ids={earned} />
-        </div>
-        <div className="app__board">
-          <Board
-            // 先に考えられないように、始めるまで駒を出さない
-            board={started ? position.board : EMPTY_BOARD}
-            selected={selection?.kind === 'square' ? selection.square : null}
-            targets={legalTargets}
-            checkSquare={inCheck ? findKing(position.board, position.turn) : null}
-            hinted={hintSquares}
-            refuted={refutation?.to}
-            slide={animatesMoves && reply?.kind === 'move' ? reply : null}
-            flip={flip}
-            showAttacks={showAttacks}
-            onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
-          />
-        </div>
-        <div className="player-band player-band--sente">
-          <div className="tsume__you">
-            <span className="tsume__side">{playerMark('sente')} あなた</span>
-            <span className="player-plate__meaning">経過時間</span>
-            <span className="tsume__time" role="timer" aria-label="経過時間">
-              {solvedMs === null
-                ? formatClock(Math.floor(elapsedMs / 1000))
-                : formatSolvedTime(solvedMs)}
-            </span>
+      {compact ? (
+        <div className="app__game">
+          {opponentBand}
+          <section className="tsume-info" aria-label="詰将棋">
+            {problemTitle}
+            {levelText}
+            {levelGuide}
+            {goal}
+            {solved}
+            {filtered}
+            {bestTime}
+          </section>
+          {statusLine}
+          {board}
+          {solverBand}
+          <div className="tsume-actions">
+            {previousButton}
+            <div className="tsume-actions__main">
+              {startButton}
+              {hintButton}
+              {retryButton}
+              {lastProblem}
+            </div>
+            {nextButton}
           </div>
-          <Komadai
-            owner="sente"
-            hand={started ? position.hands.sente : EMPTY_HAND}
-            selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
-            selectable={started && status === 'solving' && !pendingPromotion && !reply}
-            hintedType={command?.kind === 'drop' ? command.pieceType : null}
-            onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
-          />
+          {headerSlot && createPortal(listButton, headerSlot)}
         </div>
-      </div>
-      <div className="app__records">
-        <RecordPanel title="詰将棋">
-          <div className="tsume">
-            <h3 className="tsume__problem">{title}</h3>
-            <div className="tsume__level">
-              <p>
-                難易度 {/* 星は飾り。読み上げでは段階の名前で伝える */}
-                <span className="tsume__stars" aria-hidden="true">
-                  {level.stars}
-                </span>{' '}
-                {level.name}
-              </p>
-              <p className="tsume__guide">{level.guide}</p>
-            </div>
-            <div className="tsume__goal">
-              <p>{tsumeGoal(problem)}</p>
-              <p className="tsume__guide tsume__best">
-                最短 {tsumeBestText(problem, bestTimes[problem.id])}
-              </p>
-            </div>
-            <div className="tsume__next">
-              {!started && !startOpen && (
-                <Button kind="primary" onClick={() => setStartOpen(true)}>
-                  始める
-                </Button>
-              )}
-              {started && status === 'solving' && !reply && hint?.stage !== 2 && (
-                <Button onClick={showHint}>{hint ? '行き先も見る' : 'ヒントを見る'}</Button>
-              )}
-              {status === 'incorrect' && !reply && (
-                <Button kind="primary" onClick={retry}>
-                  もう一度
-                </Button>
-              )}
-              {status === 'correct' && !next && <p>これが最後の問題です。</p>}
-              {started && (
-                <p className="tsume__guide tsume__hints">
-                  {tsumeHintCount(problem, countHints(session))}
-                </p>
-              )}
-            </div>
-            <h3 className="tsume__choose">問題を選ぶ</h3>
-            <div className="tsume__guide">
-              <p>
-                {problem.solution.length}手詰 {solvedCount} / {group.length}問 正解
-              </p>
-              {levelFilter && (
-                <p>
-                  ★{levelFilter} {tsumeLevelText(levelFilter).name} だけを出題中
-                </p>
-              )}
-            </div>
-            <div className="tsume__move">
-              <Button disabled={!previous} onClick={() => previous && open(previous)}>
-                前の問題
-              </Button>
-              <Button
-                kind={status === 'correct' && next ? 'primary' : 'secondary'}
-                disabled={!next}
-                onClick={() => next && open(next)}
-              >
-                次の問題
-              </Button>
-              <Button ref={listButtonRef} onClick={() => setListOpen(true)}>
-                一覧から選ぶ
-              </Button>
-            </div>
+      ) : (
+        <>
+          <div className="app__game">
+            {opponentBand}
+            {statusLine}
+            {board}
+            {solverBand}
           </div>
-        </RecordPanel>
-      </div>
+          <div className="app__records">
+            <RecordPanel title="詰将棋">
+              <div className="tsume">
+                {problemTitle}
+                <div className="tsume__level">
+                  {levelText}
+                  {levelGuide}
+                </div>
+                <div className="tsume__goal">
+                  {goal}
+                  {bestTime}
+                </div>
+                <div className="tsume__next">
+                  {startButton}
+                  {hintButton}
+                  {retryButton}
+                  {lastProblem}
+                  {hintCount}
+                </div>
+                <h3 className="tsume__choose">問題を選ぶ</h3>
+                <div className="tsume__guide">
+                  {solved}
+                  {filtered}
+                </div>
+                <div className="tsume__move">
+                  {previousButton}
+                  {nextButton}
+                  {listButton}
+                </div>
+              </div>
+            </RecordPanel>
+          </div>
+        </>
+      )}
       {listOpen && (
         <TsumeListDialog
           groups={GROUPS}

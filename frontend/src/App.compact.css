@@ -57,7 +57,7 @@
   }
 
   /* 帯は 2 段。上に名前と時間、下に持ち駒 7 種類 */
-  .app[data-mode='game'] .app__game .player-band {
+  .app[data-mode] .app__game .player-band {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -67,7 +67,7 @@
     padding: 1px 4px;
   }
 
-  .app[data-mode='game'] .app__game .player-band .player-plate {
+  .app[data-mode] .app__game .player-band .player-plate {
     flex-direction: row;
     align-items: center;
     gap: 6px;
@@ -76,29 +76,29 @@
     padding: 0 2px;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__head {
+  .app[data-mode] .app__game .player-plate__head {
     flex: 1;
     min-width: 0;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__name {
+  .app[data-mode] .app__game .player-plate__name {
     align-items: center;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__label {
+  .app[data-mode] .app__game .player-plate__label {
     white-space: nowrap;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__status {
+  .app[data-mode] .app__game .player-plate__status {
     flex: none;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__think {
+  .app[data-mode] .app__game .player-plate__think {
     display: none;
   }
 
   /* 残り時間・秒読み・考慮時間がそろうと 1 行に入らないので、2 行まで折り返す */
-  .app[data-mode='game'] .app__game .player-plate__main {
+  .app[data-mode] .app__game .player-plate__main {
     flex-wrap: wrap;
     flex: none;
     justify-content: flex-end;
@@ -107,19 +107,19 @@
     line-height: 13px;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__meaning,
-  .app[data-mode='game'] .app__game .player-plate__sub,
-  .app[data-mode='game'] .app__game .player-plate__warning {
-    font-size: 10px;
+  .app[data-mode] .app__game .player-plate__meaning,
+  .app[data-mode] .app__game .player-plate__sub,
+  .app[data-mode] .app__game .player-plate__warning {
+    font-size: 11px;
     line-height: 13px;
   }
 
-  .app[data-mode='game'] .app__game .player-band .player-plate__total {
+  .app[data-mode] .app__game .player-band .player-plate__total {
     font-size: 16px;
     line-height: 13px;
   }
 
-  .app[data-mode='game'] .app__game .player-band .komadai {
+  .app[data-mode] .app__game .player-band .komadai {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;
@@ -131,7 +131,7 @@
   }
 
   /* 「持ち駒」の文字は、読み上げだけに使う */
-  .app[data-mode='game'] .app__game .komadai__label {
+  .app[data-mode] .app__game .komadai__label {
     position: absolute;
     overflow: hidden;
     width: 1px;
@@ -140,7 +140,7 @@
     white-space: nowrap;
   }
 
-  .app[data-mode='game'] .app__game .komadai__piece {
+  .app[data-mode] .app__game .komadai__piece {
     align-items: center;
     width: auto;
     height: 44px;
@@ -151,52 +151,52 @@
    * 盤。マスの幅と高さは、画面の幅と高さの両方に収まる最大にする。
    * --fit-w と --fit-h は、向きごとに下で決める
    */
-  .app[data-mode='game'] .app__game {
+  .app[data-mode] .app__game {
     --cell-w: min(var(--fit-w), var(--fit-h));
     --cell-h: min(calc(var(--cell-w) * 60 / 54), var(--fit-h));
   }
 
-  .app[data-mode='game'] .app__main {
+  .app[data-mode] .app__main {
     justify-content: flex-start;
     align-items: stretch;
     min-width: 0;
   }
 
-  .app[data-mode='game'] .app__game .board {
+  .app[data-mode] .app__game .board {
     grid-template-columns: 0 auto 12px;
     column-gap: 2px;
     row-gap: 2px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
-  .app[data-mode='game'] .app__game .board__files {
+  .app[data-mode] .app__game .board__files {
     line-height: 12px;
   }
 
-  .app[data-mode='game'] .app__game .turn-indicator {
+  .app[data-mode] .app__game .turn-indicator {
     min-width: 0;
     height: 28px;
   }
 
   /* 観戦の操作は、状態の下の行に置く */
-  .app[data-mode='game'] .app__game .app__status:has(.watch-controls) {
+  .app[data-mode] .app__game .app__status:has(.watch-controls) {
     flex-direction: column;
     gap: 4px;
   }
 
-  .app[data-mode='game'] .app__game .watch-controls {
+  .app[data-mode] .app__game .watch-controls {
     justify-content: center;
     gap: 6px;
     margin: 0;
   }
 
-  .app[data-mode='game'] .app__game .watch-controls .button,
-  .app[data-mode='game'] .app__game .watch-controls__speed select {
+  .app[data-mode] .app__game .watch-controls .button,
+  .app[data-mode] .app__game .watch-controls__speed select {
     min-height: 44px;
     height: 44px;
   }
 
-  .app[data-mode='game'] .app__game .watch-controls__speed select {
+  .app[data-mode] .app__game .watch-controls__speed select {
     font-size: 16px;
   }
 
@@ -209,13 +209,13 @@
 
 /* 縦向き: ヘッダー・相手の帯・状態の行・盤・自分の帯 */
 @media (max-width: 599px) and (orientation: portrait), (max-width: 599px) and (min-height: 501px) {
-  .app[data-mode='game'] .app__main {
+  .app[data-mode] .app__main {
     display: flex;
     flex-direction: column;
     padding: 4px calc(8px + var(--safe-right)) var(--safe-bottom) calc(8px + var(--safe-left));
   }
 
-  .app[data-mode='game'] .app__game {
+  .app[data-mode] .app__game {
     /* 盤の外の幅: 左右の余白 16、段の数字と間 14、盤の枠と線 12 */
     --fit-w: calc((100vw - 42px - var(--safe-left) - var(--safe-right)) / 9);
     /* 盤の外の高さ: ヘッダー 48、帯 76×2、状態の行 28、間 4×4、筋の数字 14、盤の枠と線 12、下の余白 4 */
@@ -224,16 +224,16 @@
     gap: 4px;
   }
 
-  .app[data-mode='game'] .app__game:has(.watch-controls) {
+  .app[data-mode] .app__game:has(.watch-controls) {
     --outside-h: 324px;
   }
 
-  .app[data-mode='game'] .app__game .app__status {
+  .app[data-mode] .app__game .app__status {
     justify-content: center;
     min-height: 28px;
   }
 
-  .app[data-mode='game'] .app__game .app__board {
+  .app[data-mode] .app__game .app__board {
     justify-content: center;
   }
 }
@@ -243,11 +243,11 @@
  * ヘッダーは左右の列の上に重ねる
  */
 @media (max-height: 500px) and (orientation: landscape) {
-  .app[data-mode='game'] {
+  .app[data-mode] {
     position: relative;
   }
 
-  .app[data-mode='game'] .app-header {
+  .app[data-mode] .app-header {
     position: absolute;
     top: 0;
     right: 0;
@@ -257,24 +257,24 @@
     pointer-events: none;
   }
 
-  .app[data-mode='game'] .app-header__modes,
-  .app[data-mode='game'] .app-header__actions {
+  .app[data-mode] .app-header__modes,
+  .app[data-mode] .app-header__actions {
     background: var(--surface);
     pointer-events: auto;
   }
 
-  .app[data-mode='game'] .app-header__actions {
+  .app[data-mode] .app-header__actions {
     background: transparent;
   }
 
-  .app[data-mode='game'] .app__main {
+  .app[data-mode] .app__main {
     display: flex;
     flex-direction: column;
     padding: calc(4px + var(--safe-top)) calc(8px + var(--safe-right)) var(--safe-bottom)
       calc(8px + var(--safe-left));
   }
 
-  .app[data-mode='game'] .app__game {
+  .app[data-mode] .app__game {
     /* 左右の列に残す幅 */
     --side-w: clamp(160px, 26vw, 232px);
     --fit-h: calc((var(--screen-h) - 34px - var(--safe-top) - var(--safe-bottom)) / 9);
@@ -295,7 +295,7 @@
   }
 
   /* 盤の上の帯（相手）を左へ、下の帯（手前の側）を右へ置く。手前が後手のこともある */
-  .app[data-mode='game'] .app__game > .player-band:first-child {
+  .app[data-mode] .app__game > .player-band:first-child {
     grid-area: gote;
     margin-top: 4px;
   }
@@ -304,37 +304,37 @@
     grid-area: sente;
   }
 
-  .app[data-mode='game'] .app__game .app__status {
+  .app[data-mode] .app__game .app__status {
     grid-area: status;
     justify-content: center;
     min-height: 28px;
     margin-top: 4px;
   }
 
-  .app[data-mode='game'] .app__game .app__board {
+  .app[data-mode] .app__game .app__board {
     grid-area: board;
   }
 
   /* 名前の行と時間の行を分け、持ち駒は 4 + 3 の 2 段 */
-  .app[data-mode='game'] .app__game .player-band .player-plate {
+  .app[data-mode] .app__game .player-band .player-plate {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
     height: auto;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__head {
+  .app[data-mode] .app__game .player-plate__head {
     flex: none;
     height: 24px;
   }
 
-  .app[data-mode='game'] .app__game .player-plate__main {
+  .app[data-mode] .app__game .player-plate__main {
     max-width: 100%;
     min-height: 16px;
     padding-bottom: 2px;
   }
 
-  .app[data-mode='game'] .app__game .player-band .komadai {
+  .app[data-mode] .app__game .player-band .komadai {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 

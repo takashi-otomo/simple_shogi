@@ -9,6 +9,7 @@ import { opponent, playerMark } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
 import type { Move, Player } from '../domain/shogi/types'
 import { ARRIVAL_MS, useArrival } from '../hooks/useArrival'
+import { useCompactLayout } from '../hooks/useCompactLayout'
 import { useFlip } from '../hooks/useFlip'
 import { Board } from './Board'
 import { Button } from './Button'
@@ -99,6 +100,7 @@ function ReplayView({
   const { arrival, areaRef } = useArrival(move, animatesMoves)
   const flip = useFlip(move, animatesMoves, ARRIVAL_MS)
   const currentRef = useRef<HTMLButtonElement>(null)
+  const compact = useCompactLayout()
 
   const show = useCallback(
     (choose: (step: number) => number) =>
@@ -126,8 +128,10 @@ function ReplayView({
   }, [show])
 
   useEffect(() => {
+    // スマホでは棋譜も盤も同じところを動かすので、合わせると盤が画面から出る（#213）
+    if (compact) return
     currentRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [step])
+  }, [step, compact])
 
   const position = positions[step]
   const entry = step > 0 ? entries[step - 1] : null
