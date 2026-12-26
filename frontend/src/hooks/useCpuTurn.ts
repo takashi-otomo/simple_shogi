@@ -1,13 +1,12 @@
 import { useEffect, useEffectEvent, type Dispatch } from 'react'
 import { isCpuTurn } from '../application/cpuOpponent'
+import { cpuRequestOf } from '../application/cpuThinking'
 import { cpuTurnTime } from '../application/cpuTurnTime'
 import { cpuOf } from '../application/cpuWatch'
 import type { GameSession, GameSessionAction } from '../application/gameSession'
 import type { CpuPlayer } from '../application/ports/cpuPlayer'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { ClockState, TimeControl } from '../domain/clock/types'
-import { longThinkingOf, thinkingOf } from '../domain/cpu/levels'
-import { resignLimitsOf } from '../domain/cpu/resign'
 import { chooseMove, type Thinking } from '../domain/cpu/chooseMove'
 
 /** 思考が動かないときに、画面の側で代わりに使う読み。画面が固まらないように 1 手だけ読む */
@@ -43,37 +42,22 @@ export function useCpuTurn(
   useEffect(() => {
     const seat = isCpuTurn({ game, cpu }) ? cpuOf(cpu, game.position.turn) : null
     if (!running || !seat) return
-    const { waitMs, stopAfterMs, thinksLonger } = decideTime(seat)
-    const thinking: Thinking = {
-      ...(thinksLonger ? longThinkingOf : thinkingOf)(seat.level),
-      style: seat.style ?? undefined
-    }
+    const time = decideTime(seat)
     const controller = new AbortController()
     const waited = new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, waitMs)
+      const timer = setTimeout(resolve, time.waitMs)
       controller.signal.addEventListener('abort', () => clearTimeout(timer))
     })
-    const chosen = cpuPlayer
-      .choose(
-        {
-          position: game.position,
-          past: game,
-          thinking,
-          resign: resignLimitsOf(seat.level),
-          stopAfterMs
-        },
-        controller.signal
-      )
-      .then(
-        (command) => ({ command, fallback: false }),
-        () =>
-          controller.signal.aborted
-            ? null
-            : {
-                command: chooseMove(game.position, Math.random, FALLBACK, game),
-                fallback: true
-              }
-      )
+    const chosen = cpuPlayer.choose(cpuRequestOf(game, seat, time), controller.signal).then(
+      (command) => ({ command, fallback: false }),
+      () =>
+        controller.signal.aborted
+          ? null
+          : {
+              command: chooseMove(game.position, Math.random, FALLBACK, game),
+              fallback: true
+            }
+    )
     void Promise.all([chosen, waited]).then(([result]) => {
       if (controller.signal.aborted || !result?.command) return
       if (result.command === 'resign') {

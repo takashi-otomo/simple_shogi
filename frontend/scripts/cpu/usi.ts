@@ -24,7 +24,7 @@ function toUsiSquare(square: Square): string {
 const parseUsiSquare = (text: string): Square =>
   parseSquare(`${text[0]}${RANKS.indexOf(text[1]) + 1}`)
 
-export function toUsiMove(move: Move): string {
+export function toUsiMove(move: Move | MoveCommand): string {
   if (move.kind === 'drop') return `${LETTERS[move.pieceType]}*${toUsiSquare(move.to)}`
   return `${toUsiSquare(move.from)}${toUsiSquare(move.to)}${move.promote ? '+' : ''}`
 }

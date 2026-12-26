@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
-<title id="t">このリポジトリの USI への対応（2026-12-26）</title>
-<desc id="d">アプリの画面は未対応。測定の道具と詰将棋の照合の道具が、画面の側の一部だけに対応している</desc>
+<title id="t">このリポジトリの USI への対応（2026-12-27）</title>
+<desc id="d">アプリの画面は未対応。CPU は USI のソフトとして動かせる。測定の道具と詰将棋の照合の道具が、画面の側の一部だけに対応している</desc>
 <defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
 <rect width="1200" height="600" rx="16" fill="#f4f2ec"/>
 <rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
-<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">このリポジトリの USI への対応（2026-12-26）</text>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">このリポジトリの USI への対応（2026-12-27）</text>
 <rect x="30" y="100" width="366" height="330" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="30" y="96" width="366" height="330" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <path d="M30 142V108a12 12 0 0 1 12 -12H384a12 12 0 0 1 12 12V142Z" fill="#b8352a"/>
@@ -13,8 +13,7 @@
 <rect x="132.5" y="199.375" width="161.0" height="33.25" rx="16.625" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
 <text x="213" y="222.84" font-size="19" font-weight="700" fill="#b8352a" text-anchor="middle">対応していない</text>
 <text x="62" y="274" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="start">× ほかのソフトを呼べない</text>
-<text x="62" y="318" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="start">× ほかの画面からも呼べない</text>
-<text x="62" y="362" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="start">・CPU は自前の考え方で指す</text>
+<text x="62" y="318" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="start">・CPU は自前の考え方で指す</text>
 <rect x="417" y="100" width="366" height="330" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="417" y="96" width="366" height="330" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <path d="M417 142V108a12 12 0 0 1 12 -12H771a12 12 0 0 1 12 12V142Z" fill="#27406b"/>
@@ -38,7 +37,7 @@
 <rect x="30" y="452" width="560" height="112" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="30" y="448" width="560" height="112" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <text x="56" y="488" font-size="20" font-weight="700" fill="#b8352a" text-anchor="start">CPU を USI のソフトとして動かす側</text>
-<text x="56" y="526" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="start">まだない。将棋所などからは呼び出せない</text>
+<text x="56" y="526" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="start">平手・時計・段階・投了に対応。駒落ちと info はまだ</text>
 <rect x="610" y="452" width="560" height="112" rx="12" fill="#1f1d1a" opacity=".09"/>
 <rect x="610" y="448" width="560" height="112" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
 <text x="636" y="488" font-size="20" font-weight="700" fill="#b8352a" text-anchor="start">CSA サーバプロトコル</text>
