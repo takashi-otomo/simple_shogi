@@ -1,16 +1,18 @@
 /**
  * CPU どうしを対局させて、勝率を出す。強さを測るときだけ手元で使う。
- * 使い方: npx tsx scripts/cpu/match.ts '<A の設定 JSON>' '<B の設定 JSON>' <組の数> [乱数の種]
+ * 使い方: npx tsx scripts/cpu/match.ts <A> <B> <組の数> [乱数の種]
+ * A と B は、段階の番号（1〜10）か、考え方の設定の JSON
  * 1 組 = 同じ出だしから、先手と後手を入れ替えた 2 局
  */
 import { chooseMove, type Thinking } from '../../src/domain/cpu/chooseMove'
+import { thinkingOf, type CpuLevel } from '../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, type Game } from '../../src/domain/game/game'
 
 /** これを超えたら引き分けにする */
 const MAX_PLIES = 256
 /** 出だしの手数。偏りのない対局を集めるため、ここだけは弱い読みで無作為に指す */
 const OPENING_PLIES = 8
-const OPENING: Thinking = { depth: 1, quiescence: true, margin: 50 }
+const OPENING: Thinking = { depth: 1, quiescence: true, noise: 50 }
 
 /** 種から決まる乱数（mulberry32） */
 export function seededRandom(seed: number): () => number {
@@ -88,6 +90,8 @@ export function winRate({ points, games }: MatchStats): { rate: number; error: n
 
 if (process.argv[1]?.endsWith('match.ts')) {
   const [a, b, pairs, seed = '1'] = process.argv.slice(2)
-  const stats = playMatch(JSON.parse(a), JSON.parse(b), Number(pairs), Number(seed))
-  console.log(JSON.stringify(stats))
+  const parse = (text: string): Thinking =>
+    /^\d+$/.test(text) ? thinkingOf(Number(text) as CpuLevel) : JSON.parse(text)
+  const stats = playMatch(parse(a), parse(b), Number(pairs), Number(seed))
+  console.log(JSON.stringify({ a, b, ...winRate(stats), ...stats }))
 }

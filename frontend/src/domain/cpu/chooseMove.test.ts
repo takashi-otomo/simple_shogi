@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialPosition } from '../shogi/board'
+import type { MoveCommand } from '../shogi/moveCommand'
+import { sameSquare } from '../shogi/square'
 import { encodeMove } from '../shogi/moveCode'
 import { isCheckmate } from '../shogi/rules'
 import { THREE_MOVE_PROBLEMS } from '../tsume/problems'
@@ -75,6 +77,25 @@ describe('chooseMove', () => {
       chooseMove(position, () => (i + 0.5) / moves.length, ONE_PLY)
     )
     expect(new Set(chosen.map((m) => JSON.stringify(m))).size).toBe(moves.length)
+  })
+
+  describe('ゆらぎ', () => {
+    const position = makePosition({ rows: MATE_OR_ROOK })
+    /** 0 以上 1 未満に散らばる、決まった順の乱数で 60 回選ぶ */
+    const chosen = (noise: number) => {
+      let i = 0
+      const random = () => ((i++ * 61) % 97) / 97
+      return Array.from({ length: 60 }, () => chooseMove(position, random, { ...ONE_PLY, noise }))
+    }
+    const takesRook = (move: MoveCommand | null) => move !== null && sameSquare(move.to, sq('19'))
+
+    it('飛車を取る得より小さければ、必ず取る', () => {
+      expect(chosen(1500).every(takesRook)).toBe(true)
+    })
+
+    it('大きければ、取らない手も選ぶ', () => {
+      expect(chosen(6000).some((move) => !takesRook(move))).toBe(true)
+    })
   })
 
   it('指せる手がなければ null', () => {
