@@ -6,12 +6,13 @@ import type { CpuPlayer } from '../application/ports/cpuPlayer'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { ClockState, TimeControl } from '../domain/clock/types'
 import { longThinkingOf, thinkingOf } from '../domain/cpu/levels'
+import { resignLimitsOf } from '../domain/cpu/resign'
 import { chooseMove, type Thinking } from '../domain/cpu/chooseMove'
 
 /** 思考が動かないときに、画面の側で代わりに使う読み。画面が固まらないように 1 手だけ読む */
 const FALLBACK: Thinking = { depth: 1, quiescence: true }
 
-/** CPU の番になったら考えさせ、指す。対局の状態が変わったら、考えるのを止める */
+/** CPU の番になったら考えさせ、指すか投了する。対局の状態が変わったら、考えるのを止める */
 export function useCpuTurn(
   cpuPlayer: CpuPlayer,
   session: GameSession,
@@ -38,7 +39,16 @@ export function useCpuTurn(
       controller.signal.addEventListener('abort', () => clearTimeout(timer))
     })
     const chosen = cpuPlayer
-      .choose({ position: game.position, past: game, thinking, stopAfterMs }, controller.signal)
+      .choose(
+        {
+          position: game.position,
+          past: game,
+          thinking,
+          resign: resignLimitsOf(cpu.level),
+          stopAfterMs
+        },
+        controller.signal
+      )
       .then(
         (command) => ({ command, fallback: false }),
         () =>
@@ -51,6 +61,10 @@ export function useCpuTurn(
       )
     void Promise.all([chosen, waited]).then(([result]) => {
       if (controller.signal.aborted || !result?.command) return
+      if (result.command === 'resign') {
+        dispatch({ type: 'CPU_RESIGN', game })
+        return
+      }
       dispatch({ type: 'CPU_MOVE', game, command: result.command, fallback: result.fallback })
     })
     return () => controller.abort()
