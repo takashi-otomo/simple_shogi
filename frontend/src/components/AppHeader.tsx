@@ -37,6 +37,8 @@ export interface AppHeaderProps {
   onOpenGuide: () => void
   /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
   onOpenMenu?: () => void
+  /** スマホの詰将棋で、画面の操作を差し込む場所を受け取る */
+  slotRef?: (element: HTMLElement | null) => void
 }
 
 export function AppHeader({
@@ -57,7 +59,8 @@ export function AppHeader({
   onEndWatch,
   onReset,
   onOpenGuide,
-  onOpenMenu
+  onOpenMenu,
+  slotRef
 }: AppHeaderProps) {
   const compact = onOpenMenu !== undefined
   const start = status !== 'playing' && (
@@ -138,6 +141,7 @@ export function AppHeader({
             </div>
           </>
         )}
+        {compact && mode === 'tsume' && <div className="app-header__group" ref={slotRef} />}
         {compact ? (
           <button
             type="button"

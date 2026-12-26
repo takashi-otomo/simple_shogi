@@ -47,6 +47,7 @@ import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
 import './App.compact.css'
+import './App.compact.tsume.css'
 
 export interface AppProps {
   services: AppServices
@@ -93,6 +94,7 @@ export function App({ services, initialSession }: AppProps) {
   const compact = useCompactLayout()
   const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
   const closeSheet = () => setSheet(null)
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
   useClockSound(session, clock.limits, playSound, replayRecord === null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
@@ -244,6 +246,7 @@ export function App({ services, initialSession }: AppProps) {
         onToggleAnimation={toggleAnimation}
         onOpenGuide={() => setGuideOpen(true)}
         onOpenMenu={compact ? () => setSheet('menu') : undefined}
+        slotRef={setHeaderSlot}
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
@@ -254,6 +257,8 @@ export function App({ services, initialSession }: AppProps) {
           achievementRepository={services.achievements}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
+          compact={compact}
+          headerSlot={headerSlot}
         />
       ) : (
         <main className="app__main">

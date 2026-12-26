@@ -50,3 +50,34 @@
   min-width: 0;
   margin: 0;
 }
+
+/* スマホ（デザイン M6）。ボタンは縦に並べる */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .dialog.game-result-dialog .dialog__title {
+    font-size: 28px;
+  }
+
+  .game-result-dialog .dialog__actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .game-result-stats__label {
+    font-size: 11px;
+  }
+}
+
+/* 横向きは低いので、間を詰めて、読める中身を増やす */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.game-result-dialog {
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .game-result-dialog .dialog__actions {
+    gap: 4px;
+    padding: 4px 0 8px;
+  }
+}
