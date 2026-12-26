@@ -1,9 +1,10 @@
 /** CPU の指し手を選ぶ */
 import type { MoveCommand } from '../shogi/moveCommand'
 import type { Position } from '../shogi/types'
-import { applyCommand } from './legalMoves'
+import { applyCommand, sameCommand } from './legalMoves'
 import { findMate, type MateLimits } from './mate'
 import { search, type Past, type ScoredMove, type SearchLimits } from './search'
+import { plannedMove, type CpuStyle } from './style'
 
 /** 考え方の設定 */
 export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
@@ -14,7 +15,12 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
   readonly noise?: number
   /** 指定すると、自分の短い詰みを探し、相手の短い詰みを避ける */
   readonly mate?: MateLimits
+  /** 戦法のクセ。省略すると、クセなしで指す */
+  readonly style?: CpuStyle
 }
+
+/** 戦法の手を指すために、最善の手より損をしてもよい点。歩 1 枚（100 点）より小さくする */
+const STYLE_TOLERANCE = 60
 
 /** 選んだ手の後に、相手の詰みがないかを調べる回数の上限。1 手にかかる時間を抑えるため */
 const MAX_SAFETY_CHECKS = 20
@@ -31,22 +37,35 @@ export function chooseMove(
   thinking: Thinking,
   past?: Past
 ): MoveCommand | null {
-  const { mate, noise = 0 } = thinking
+  const { mate, noise = 0, style } = thinking
   if (mate) {
     const own = findMate(position, mate)
     if (own.kind === 'mate') return own.line[0]
   }
 
   /** 点に乱数を足して、いちばん高い手を選ぶ。noise が 0 なら、同じ点の手から等しい割合で選ぶ */
-  const pick = (moves: readonly ScoredMove[]): MoveCommand => {
+  const pickByScore = (moves: readonly ScoredMove[]): MoveCommand => {
     if (noise === 0) return moves[Math.floor(random() * moves.length)].command
     const shaken = moves.map(({ command, score }) => ({ command, score: score + random() * noise }))
     return shaken.reduce((best, move) => (move.score > best.score ? move : best)).command
   }
 
+  const planned = style ? plannedMove(position, past?.kifu ?? [], style) : null
+  const margin = planned ? Math.max(noise, STYLE_TOLERANCE) : noise
+
+  /** 大きな損にならなければ戦法の手、そうでなければ点で選ぶ。moves は点の高い順 */
+  const pick = (moves: readonly ScoredMove[]): MoveCommand => {
+    const best = moves[0].score
+    const inStyle = moves.find(
+      ({ command, score }) =>
+        planned && sameCommand(command, planned) && score >= best - STYLE_TOLERANCE
+    )
+    return inStyle?.command ?? pickByScore(moves.filter(({ score }) => score >= best - noise))
+  }
+
   const dangerous: MoveCommand[] = []
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
-    let { candidates } = search(position, { ...thinking, margin: noise, exclude: dangerous }, past)
+    let { candidates } = search(position, { ...thinking, margin, exclude: dangerous }, past)
     while (candidates.length > 0) {
       const command = pick(candidates)
       if (!mate || dangerous.length >= MAX_SAFETY_CHECKS) return command
