@@ -27,7 +27,7 @@
 | `shogi` | 盤・駒・マス・利き・成り・合法手・千日手・棋譜の表記 |
 | `game` | 対局の集約（局面・棋譜・勝敗）と、指す・待った・投了・時間切れ |
 | `clock` | 消費時間・持ち時間・秒読み |
-| `record` | 終局した対局の記録と統計、その Repository |
+| `record` | 終局した対局の記録と統計、達成と次の相手のすすめ、その Repository |
 | `settings` | 対局の設定（対局者名・持ち時間）、その Repository |
 | `tsume` | 詰将棋の問題と、答えの判定、最短の時間とその Repository |
 | `cpu` | CPU の思考（手を並べる・局面に点を付ける・手を選ぶ）。仕組みは `docs/cpu-player.md` |
@@ -98,6 +98,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 千日手 | `repetition` | 同一局面が 4 回現れて引き分け |
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
+| 達成 | `AchievementProgress` | 目標の達成と、戦法ごとの途中経過。保存先は `AchievementRepository`。対局履歴を消しても残る |
 | 対局の設定 | `GameSettings` | 対局者名と持ち時間 |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
 | 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |

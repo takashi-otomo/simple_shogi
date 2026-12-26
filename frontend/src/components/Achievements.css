@@ -1,0 +1,49 @@
+/* 達成の知らせと一覧 */
+.earned-achievements {
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ai);
+}
+
+/* 詰将棋の状態の行では、手番の表示の右に置き、狭ければ折り返す */
+.app__status:has(.earned-achievements) {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.next-opponent {
+  font-size: 13px;
+}
+
+.achievements-button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+
+.achievements-list {
+  list-style: none;
+  font-size: 13px;
+}
+
+.achievements-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.achievements-list__state {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.achievements-list li[data-achieved='true'] {
+  font-weight: 700;
+}
+
+.achievements-list li[data-achieved='false'] {
+  color: var(--ink-3);
+}

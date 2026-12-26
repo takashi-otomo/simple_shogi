@@ -3,10 +3,12 @@ import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
 import { cpuOf, isWatch } from './application/cpuWatch'
 import { canUndo, type GameSession } from './application/gameSession'
+import { AchievementsButton } from './components/AchievementsButton'
 import { AppHeader, type AppMode } from './components/AppHeader'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { GameResultDialog } from './components/GameResultDialog'
+import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
 import { KifuExport } from './components/KifuExport'
@@ -58,6 +60,7 @@ export function App({ services, initialSession }: AppProps) {
     players,
     clock,
     history,
+    reward,
     sound,
     playSound,
     ...kif
@@ -222,6 +225,7 @@ export function App({ services, initialSession }: AppProps) {
         <TsumeScreen
           clock={services.clock}
           bestTimeRepository={services.tsumeBestTimes}
+          achievementRepository={services.achievements}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
         />
@@ -274,6 +278,7 @@ export function App({ services, initialSession }: AppProps) {
                 onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
                 onReplay={setReplayRecord}
                 onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+                extraActions={<AchievementsButton repository={services.achievements} />}
               />
             </RecordPanel>
           </div>
@@ -311,6 +316,7 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
+          extra={reward && <GameResultExtra {...reward} />}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}

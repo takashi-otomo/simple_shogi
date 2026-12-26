@@ -89,7 +89,8 @@ function isGameRecord(value: unknown): value is GameRecord {
     (r.players === undefined || isPlayerNames(r.players)) &&
     (r.timeControl === undefined || isTimeControl(r.timeControl)) &&
     (r.handicap === undefined || isHandicap(r.handicap)) &&
-    (r.cpu === undefined || isCpuOpponent(r.cpu))
+    (r.cpu === undefined || isCpuOpponent(r.cpu)) &&
+    (r.usedUndo === undefined || typeof r.usedUndo === 'boolean')
   )
 }
 

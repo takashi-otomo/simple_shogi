@@ -7,7 +7,7 @@ import type { GameSettings } from '../domain/settings/types'
 import { isWatch, type SessionCpu } from './cpuWatch'
 import type { Clock } from './ports/clock'
 
-/** 終局した対局の記録を作り、対局履歴に足す。観戦の対局は、履歴にも統計にも入れない */
+/** 終局した対局の記録を作り、対局履歴に足して返す。観戦の対局は、履歴にも統計にも入れず null */
 export function recordFinishedGame(
   { records, clock }: { records: { add(record: GameRecord): unknown }; clock: Clock },
   finished: {
@@ -16,10 +16,13 @@ export function recordFinishedGame(
     startedAt: Date
     settings: Pick<GameSettings, 'players' | 'timeControl'>
     cpu?: SessionCpu
+    usedUndo?: boolean
   }
-): void {
+): GameRecord | null {
   const { cpu } = finished
-  if (isWatch(cpu)) return
+  if (isWatch(cpu)) return null
   const endedAt = clock.now()
-  records.add(createGameRecord({ ...finished, cpu, id: createRecordId(endedAt), endedAt }))
+  const record = createGameRecord({ ...finished, cpu, id: createRecordId(endedAt), endedAt })
+  records.add(record)
+  return record
 }

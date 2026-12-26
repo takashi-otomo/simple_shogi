@@ -96,3 +96,10 @@ describe('isReplayable', () => {
     expect(isReplayable({ ...record, moves: undefined })).toBe(false)
   })
 })
+
+describe('createGameRecord の待った', () => {
+  it('待ったを使った対局だけ、usedUndo を残す', () => {
+    expect(create({ usedUndo: true }).usedUndo).toBe(true)
+    expect(create({ usedUndo: false })).not.toHaveProperty('usedUndo')
+  })
+})

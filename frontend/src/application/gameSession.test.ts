@@ -74,7 +74,8 @@ describe('createGameSession', () => {
       pendingPromotion: null,
       notice: null,
       cpu: null,
-      cpuMove: null
+      cpuMove: null,
+      usedUndo: false
     })
   })
 })
@@ -762,9 +763,17 @@ describe('連続王手の千日手', () => {
 const undo: GameSessionAction = { type: 'UNDO' }
 
 describe('待った（UNDO）', () => {
+  it('待ったを使ったことは、その後に指しても覚えていて、次の対局では消える', () => {
+    const undone = run(move(started(), '77', '76'), undo)
+    expect(move(started(), '77', '76').usedUndo).toBe(false)
+    expect(move(undone, '77', '76').usedUndo).toBe(true)
+    expect(run(undone, { type: 'RESIGN' }).usedUndo).toBe(true)
+    expect(run(undone, { type: 'RESET' }, { type: 'START' }).usedUndo).toBe(false)
+  })
+
   it('1 手指して待ったすると、対局開始直後の状態に戻る', () => {
     const state = run(move(started(), '77', '76'), undo)
-    expect(state).toEqual(started())
+    expect(state).toEqual({ ...started(), usedUndo: true })
     expect(state.game.position.turn).toBe('sente')
     expect(state.game.kifu).toEqual([])
     expect(state.game.positionHistory).toHaveLength(1)
@@ -772,12 +781,12 @@ describe('待った（UNDO）', () => {
 
   it('選択中の駒があれば選択も消える', () => {
     const state = run(move(started(), '77', '76'), select('33'), undo)
-    expect(state).toEqual(started())
+    expect(state).toEqual({ ...started(), usedUndo: true })
   })
 
   it('駒を取った手を戻すと、取った駒が盤に戻り持ち駒から消える', () => {
     const state = run(pendingBishop(), choose(true), undo)
-    expect(state).toEqual(afterOpening())
+    expect(state).toEqual({ ...afterOpening(), usedUndo: true })
     expect(state.game.position.board[7][1]).toEqual({
       type: 'bishop',
       owner: 'sente',
@@ -792,13 +801,13 @@ describe('待った（UNDO）', () => {
   })
 
   it('不成の手を戻せる', () => {
-    expect(run(pendingBishop(), choose(false), undo)).toEqual(afterOpening())
+    expect(run(pendingBishop(), choose(false), undo)).toEqual({ ...afterOpening(), usedUndo: true })
   })
 
   it('成り駒を取った手を戻すと、成り駒のまま盤に戻る', () => {
     const before = run(pendingBishop(), choose(true))
     const state = run(move(before, '31', '22'), undo)
-    expect(state).toEqual(before)
+    expect(state).toEqual({ ...before, usedUndo: true })
     expect(state.game.position.board[1][7]).toEqual({
       type: 'bishop',
       owner: 'sente',
@@ -825,12 +834,12 @@ describe('待った（UNDO）', () => {
     )
     const forced = move(start, '92', '91')
     expect(forced.notice).not.toBeNull()
-    expect(run(forced, undo)).toEqual(start)
+    expect(run(forced, undo)).toEqual({ ...start, usedUndo: true })
   })
 
   it('駒打ちを戻すと持ち駒に戻る', () => {
     const state = run(afterExchange(), selectHand('bishop'), select('55'), undo)
-    expect(state).toEqual(afterExchange())
+    expect(state).toEqual({ ...afterExchange(), usedUndo: true })
     expect(state.game.position.board[4][4]).toBeNull()
     expect(state.game.position.hands.sente).toEqual(hand({ bishop: 1 }))
   })
@@ -838,17 +847,17 @@ describe('待った（UNDO）', () => {
   it('王手をかけた手を戻すと inCheck が下りる', () => {
     const state = run(checking(), undo)
     expect(state.game.inCheck).toBe(false)
-    expect(state).toEqual(afterExchange())
+    expect(state).toEqual({ ...afterExchange(), usedUndo: true })
   })
 
   it('王手を解除した手を戻すと inCheck が立つ', () => {
     const state = run(move(checking(), '21', '33'), undo)
     expect(state.game.inCheck).toBe(true)
-    expect(state).toEqual(checking())
+    expect(state).toEqual({ ...checking(), usedUndo: true })
   })
 
   it('2 回続けて待ったすると 2 手前の状態になる', () => {
-    expect(run(afterExchange(), undo, undo)).toEqual(afterOpening())
+    expect(run(afterExchange(), undo, undo)).toEqual({ ...afterOpening(), usedUndo: true })
   })
 
   it('待ったの後に別の手を指せる', () => {

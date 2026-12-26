@@ -1,3 +1,4 @@
+import type { AchievementRepository } from '../domain/record/achievementRepository'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
 import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepository'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
@@ -12,6 +13,7 @@ import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
 export interface AppServices {
   records: GameRecordRepository
+  achievements: AchievementRepository
   settings: GameSettingsRepository
   tsumeBestTimes: TsumeBestTimeRepository
   soundPlayer: SoundPlayer

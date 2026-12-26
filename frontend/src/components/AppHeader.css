@@ -59,8 +59,18 @@
   gap: 8px;
 }
 
+/* 補助の操作は枠のないボタンなので、余白を詰めて 1280px でも 1 段に収める */
+.app-header__group--sub {
+  gap: 0;
+}
+
+.app-header__group--sub .button {
+  padding: 0 10px;
+}
+
 .app-header__time-label {
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .app-header__time {
@@ -73,8 +83,8 @@
 }
 
 /* 狭い画面: 1 段目にロゴと手番表示、2 段目に時間と操作を置き、横にはみ出さないようにする */
-/* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1230px 必要）では、ヘッダーを 2 段にする */
-@media (max-width: 1239px) {
+/* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1270px 必要）では、ヘッダーを 2 段にする */
+@media (max-width: 1279px) {
   .app-header {
     grid-template-columns: auto 1fr;
     grid-template-areas:

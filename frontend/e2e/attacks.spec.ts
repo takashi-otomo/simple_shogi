@@ -74,7 +74,7 @@ test('表示の設定は、詰将棋に切り替えても、再読み込みし�
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true')
 })
 
-for (const width of [1240, 1239]) {
+for (const width of [1280, 1279]) {
   test(`幅 ${width} の終局後（ボタンが最も多い）でも、ヘッダーが横にはみ出さない`, async ({
     page
   }) => {
