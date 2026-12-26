@@ -390,7 +390,12 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '金 1枚' }))
       await user.click(cell('５二'))
 
-      const result = dialog('先手の勝ち')
+      // 詰んだ形を見せてから出す。記録は、待たずに保存する
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(storedHistory()).toHaveLength(1)
+      expect(cell('５一 後手の玉').querySelector('.board-cell__flash')).not.toBeNull()
+
+      const result = await screen.findByRole('dialog', { name: '先手の勝ち' }, { timeout: 2000 })
       expect(result).toHaveTextContent('後手の玉が詰みました。結果を対局履歴に保存しました。')
       await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
 

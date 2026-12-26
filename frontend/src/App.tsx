@@ -30,6 +30,7 @@ import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { useArrival } from './hooks/useArrival'
 import { useGameController } from './hooks/useGameController'
+import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
@@ -67,7 +68,7 @@ export function App({ services, initialSession }: AppProps) {
   const historyOpen = historyChoice?.status === status ? historyChoice.open : status !== 'playing'
   const setHistoryOverride = (open: boolean) => setHistoryChoice({ status, open })
 
-  const resultOpen = status === 'finished' && !resultClosed
+  const resultOpen = useResultReveal(resultClosed ? null : result, arrival !== null, animatesMoves)
   const dialogOpen =
     startOpen ||
     resultOpen ||
@@ -216,6 +217,7 @@ export function App({ services, initialSession }: AppProps) {
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 arrival={arrival}
                 lastMove={kifu.at(-1)?.move}
+                flashesCheck={animatesMoves}
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}

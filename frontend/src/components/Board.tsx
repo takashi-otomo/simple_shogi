@@ -10,6 +10,8 @@ export interface BoardProps {
   selected: Square | null
   targets: readonly Square[]
   checkSquare: Square | null
+  /** 王手の玉のマスを、駒が着いた後に一度だけ光らせるか */
+  flashesCheck?: boolean
   /** 直前の手。行き先と、盤の駒を動かした手は元のマスに印を付ける */
   lastMove?: Move | null
   /** ヒントで示すマス */
@@ -40,6 +42,7 @@ export function Board({
   targets,
   checkSquare,
   lastMove = null,
+  flashesCheck = false,
   hinted = [],
   refuted,
   slide = null,
@@ -108,6 +111,12 @@ export function Board({
                   handicap={handicap}
                   highlight={highlightOf({ row, col })}
                   lastMove={lastMoveOf({ row, col })}
+                  flash={
+                    flashesCheck &&
+                    !arrival &&
+                    checkSquare !== null &&
+                    sameSquare(checkSquare, { row, col })
+                  }
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   refuted={refuted && sameSquare(refuted, { row, col })}
                   slide={slideOf({ row, col })}

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HISTORY_STORAGE_KEY } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { SETTINGS_STORAGE_KEY } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { renderApp } from '../test/renderApp'
@@ -10,6 +10,14 @@ import { buildScenario } from './scenarios'
 import type { GuideTarget } from './types'
 
 const shots = allGuideShots()
+
+// 撮影と同じく「動きを減らす」設定にする（詰みの結果が、間を置かずに出る）
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }))
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 /** 撮影スクリプトと同じ指定で、画面の要素を探す */
 function find(target: GuideTarget): Element[] {

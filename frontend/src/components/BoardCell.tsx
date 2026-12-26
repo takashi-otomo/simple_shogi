@@ -12,6 +12,8 @@ export interface BoardCellProps {
   highlight: 'none' | 'hint' | 'selected' | 'check'
   /** 直前の手の行き先か、元のマスか */
   lastMove?: 'from' | 'to'
+  /** 王手を知らせる光を、一度だけ出す */
+  flash?: boolean
   /** ヒントで示すマスか */
   hinted?: boolean
   /** 詰まない王手に、相手が受けた駒のマスか */
@@ -44,6 +46,7 @@ export function BoardCell({
   piece,
   highlight,
   lastMove,
+  flash,
   hinted,
   refuted,
   slide,
@@ -86,6 +89,7 @@ export function BoardCell({
       {piece && (
         <Piece key={piece.owner} piece={piece} slide={slide} arrival={arrival} viewer={viewer} />
       )}
+      {flash && <span className="board-cell__flash" aria-hidden="true" />}
       {state === 'hint' && <span className="board-cell__dot" aria-hidden="true" />}
       {attackers.map((player) => (
         <span

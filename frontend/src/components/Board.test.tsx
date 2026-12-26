@@ -265,6 +265,30 @@ describe('Board', () => {
     })
   })
 
+  describe('王手の光', () => {
+    const flashes = () => document.querySelectorAll('.board-cell__flash')
+    const drop = { kind: 'drop', player: 'gote', pieceType: 'gold', to: sq('58') } as const
+
+    it('王手なら、玉のマスを光らせる。選んでいても作り直さない', () => {
+      const { cell } = renderBoard({
+        checkSquare: sq('59'),
+        selected: sq('59'),
+        flashesCheck: true
+      })
+      expect(flashes()).toHaveLength(1)
+      expect(cell('５九 先手の王')).toContainElement(flashes()[0] as HTMLElement)
+    })
+
+    it.each<[string, Partial<BoardProps>]>([
+      ['王手でない', { flashesCheck: true }],
+      ['駒が着くまで', { flashesCheck: true, checkSquare: sq('59'), arrival: drop }],
+      ['動きがなし', { checkSquare: sq('59') }]
+    ])('%sときは光らせない', (_name, props) => {
+      renderBoard(props)
+      expect(flashes()).toHaveLength(0)
+    })
+  })
+
   describe('直前の手の印', () => {
     const marked = (value: string) =>
       [...document.querySelectorAll(`[data-last="${value}"]`)].map((el) =>
