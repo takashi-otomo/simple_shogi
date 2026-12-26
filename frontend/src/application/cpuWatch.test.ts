@@ -56,6 +56,15 @@ describe('観戦の対局', () => {
     })
   })
 
+  it('手番の CPU が投了すると、相手の CPU の勝ちで終わる', () => {
+    const session = started()
+    const resigned = gameSessionReducer(session, { type: 'CPU_RESIGN', game: session.game })
+    expect(resigned.game).toMatchObject({
+      status: 'finished',
+      result: { winner: 'gote', endReason: 'resign' }
+    })
+  })
+
   it('人は駒を選べず、待ったも投了もできない', () => {
     const session = started()
     const select = gameSessionReducer(session, {

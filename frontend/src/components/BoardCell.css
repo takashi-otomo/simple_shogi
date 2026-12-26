@@ -9,6 +9,15 @@
   background: transparent;
 }
 
+/* 直前の手。選択・移動先・王手の色を優先するので、ほかに状態のないマスだけに色を付ける */
+.board-cell[data-last='to']:is([data-state='empty'], [data-state='piece']) {
+  background: var(--cell-last-to);
+}
+
+.board-cell[data-last='from']:is([data-state='empty'], [data-state='piece']) {
+  background: var(--cell-last-from);
+}
+
 .board-cell[data-state='capture'] {
   background: var(--cell-capture);
 }
@@ -29,6 +38,29 @@
 /* 詰まない王手に、相手が受けた駒のマス */
 .board-cell[data-refuted] {
   box-shadow: inset 0 0 0 3px var(--shu);
+}
+
+/* 王手の光。現れたときに一度だけ光り、繰り返さない */
+.board-cell__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle, transparent 30%, var(--shu) 100%);
+  opacity: 0;
+  pointer-events: none;
+  animation: board-cell-flash 700ms ease-out;
+}
+
+@keyframes board-cell-flash {
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-cell__flash {
+    display: none;
+  }
 }
 
 .board-cell:focus-visible {

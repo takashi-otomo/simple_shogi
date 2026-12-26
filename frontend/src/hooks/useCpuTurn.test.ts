@@ -1,11 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
+import type { CpuChoice, CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
 import type { CpuLevel } from '../domain/cpu/levels'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
-import type { MoveCommand } from '../domain/shogi/moveCommand'
 import { CPU_MIN_WAIT_MS } from '../application/cpuTurnTime'
 import { useGameController } from './useGameController'
 
@@ -14,7 +13,7 @@ function fakeCpu() {
   const calls: {
     request: CpuRequest
     signal: AbortSignal
-    answer(command: MoveCommand): void
+    answer(choice: CpuChoice): void
     fail(): void
   }[] = []
   const player: CpuPlayer = {
@@ -75,6 +74,19 @@ describe('useCpuTurn', () => {
   it('振り駒の結果で手番が決まる', () => {
     expect(renderController('random', () => 0.2).calls).toHaveLength(0)
     expect(renderController('random', () => 0.8).calls).toHaveLength(1)
+  })
+
+  it('CPU が投了したら、最短の間をおいて人の勝ちで終わる', async () => {
+    const { result, calls, wait, play } = renderController('sente')
+    play([6, 2], [5, 2])
+    calls[0].answer('resign')
+    await wait(CPU_MIN_WAIT_MS - 1)
+    expect(result.current.session.game.status).toBe('playing')
+    await wait(1)
+    expect(result.current.session.game).toMatchObject({
+      status: 'finished',
+      result: { winner: 'sente', endReason: 'resign' }
+    })
   })
 
   it.each(['RESIGN', 'RESET', 'UNDO'] as const)(
