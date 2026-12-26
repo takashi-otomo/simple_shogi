@@ -19,6 +19,16 @@ describe('難易度', () => {
     30_000
   )
 
+  it('わざと損をする幅は、説明のとおりの駒までにする', () => {
+    // 駒をただで取られると、自分の点が減って相手の持ち駒が増える: 角 1,650、金 1,130、銀 1,030、桂 720
+    const { noise: level3 = 0 } = thinkingOf(3)
+    expect(level3).toBeGreaterThan(1130)
+    expect(level3).toBeLessThan(1650)
+    const { noise: level4 = 0 } = thinkingOf(4)
+    expect(level4).toBeGreaterThan(720)
+    expect(level4).toBeLessThan(1030)
+  })
+
   it('段階が上がると、読む手数と調べる局面の数は減らない', () => {
     const settings = CPU_LEVELS.map(thinkingOf)
     settings.slice(1).forEach((next, i) => {
