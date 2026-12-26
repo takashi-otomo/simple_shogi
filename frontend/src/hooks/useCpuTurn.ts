@@ -21,7 +21,7 @@ export function useCpuTurn(
 
   useEffect(() => {
     if (!cpu || !isCpuTurn({ game, cpu })) return
-    const thinking: Thinking = { ...thinkingOf(cpu.level), style: cpu.style }
+    const thinking: Thinking = { ...thinkingOf(cpu.level), style: cpu.style ?? undefined }
     const controller = new AbortController()
     const waited = new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, CPU_MIN_WAIT_MS)

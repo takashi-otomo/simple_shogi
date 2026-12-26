@@ -2,7 +2,7 @@
  * 対局の集約。局面・棋譜・勝敗を持ち、指す・待った・投了・時間切れの決まりを守る。
  * 駒の選択など、画面で操作している途中の状態は application/gameSession.ts が持つ
  */
-import { createInitialPosition } from '../shogi/board'
+import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { opponent } from '../shogi/pieces'
 import { judgeRepetition, positionKey } from '../shogi/repetition'
 import { isCheckmate, isInCheck } from '../shogi/rules'
@@ -24,6 +24,8 @@ export type GameProgress =
   | { readonly status: 'finished'; readonly result: GameResult }
 
 export type Game = GameProgress & {
+  /** 駒落ち。平手なら null */
+  readonly handicap: Handicap | null
   readonly position: Position
   /** 手番側が王手されているか */
   readonly inCheck: boolean
@@ -42,11 +44,12 @@ export type PlayResult =
       readonly reason: 'notPlaying' | 'illegal' | 'promotionChoiceRequired'
     }
 
-/** 対局前の、平手の初期局面 */
-export function createGame(): Game {
-  const position = createInitialPosition()
+/** 対局前の初期局面。handicap を省略すると平手 */
+export function createGame(handicap: Handicap | null = null): Game {
+  const position = handicapPosition(handicap)
   return {
     status: 'idle',
+    handicap,
     position,
     inCheck: false,
     kifu: [],
@@ -58,6 +61,7 @@ export function createGame(): Game {
 export function createGameFrom(position: Position): Game {
   return {
     status: 'playing',
+    handicap: null,
     position,
     inCheck: isInCheck(position.board, position.turn),
     kifu: [],
@@ -102,7 +106,14 @@ export function playMove(game: Game, command: MoveCommand): PlayResult {
   const progress: GameProgress = result ? { status: 'finished', result } : { status: 'playing' }
   return {
     ok: true,
-    game: { ...progress, position, inCheck: entry.check, kifu, positionHistory },
+    game: {
+      ...progress,
+      handicap: game.handicap,
+      position,
+      inCheck: entry.check,
+      kifu,
+      positionHistory
+    },
     entry
   }
 }

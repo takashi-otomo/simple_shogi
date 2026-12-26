@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
 import { EVALUATION_LIMIT, turningPoints, type GameAnalysis } from '../domain/cpu/analysis'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { Position } from '../domain/shogi/types'
 import { useGameAnalysis } from '../hooks/useGameAnalysis'
 import { situationText } from '../presentation/situationText'
@@ -10,6 +11,7 @@ import './SituationPanel.css'
 export interface SituationPanelProps {
   /** 0 手目から最後までの局面 */
   positions: readonly Position[]
+  handicap?: Handicap
   analysis?: GameAnalysis
   analyst: PositionAnalyst
   onAnalyzed: (analysis: GameAnalysis) => void
@@ -61,13 +63,15 @@ const PAD = 5
 const yOf = (score: number) => HEIGHT / 2 - (score / EVALUATION_LIMIT) * (HEIGHT / 2 - PAD)
 
 function Graph({
+  positions,
+  handicap,
   analysis: { evaluations },
   step,
   onSelect
 }: SituationPanelProps & { analysis: GameAnalysis }) {
   const last = evaluations.length - 1
   const xOf = (ply: number) => PAD + (last === 0 ? 0 : (ply / last) * (WIDTH - PAD * 2))
-  const turns = turningPoints(evaluations)
+  const turns = turningPoints(evaluations, positions[0].turn)
   const current = evaluations[step]
 
   const selectNearest = (event: MouseEvent<SVGSVGElement>) => {
@@ -85,7 +89,7 @@ function Graph({
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
-          aria-label="形勢のグラフ。上が先手の有利、下が後手の有利"
+          aria-label={`形勢のグラフ。上が${sideTitle('sente', handicap)}の有利、下が${sideTitle('gote', handicap)}の有利`}
           onClick={selectNearest}
         >
           <line className="situation__even" x1="0" x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} />

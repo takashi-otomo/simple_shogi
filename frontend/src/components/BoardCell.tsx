@@ -1,6 +1,7 @@
 import type { AttackCount } from '../domain/shogi/movement'
 import { squareName } from '../domain/shogi/square'
-import { pieceLabel, playerMark, playerName } from '../domain/shogi/pieces'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
+import { kifuPieceName, playerMark } from '../domain/shogi/pieces'
 import type { Piece as PieceData, Player, Square } from '../domain/shogi/types'
 import { Piece, type PieceProps } from './Piece'
 import './BoardCell.css'
@@ -16,6 +17,8 @@ export interface BoardCellProps {
   slide?: PieceProps['slide']
   /** 手前（下側）に置く側。この側の駒が上を向く */
   viewer?: Player
+  /** 駒落ち。読み上げの呼び方に使う */
+  handicap?: Handicap | null
   /** 表示する利きの数。省略すると表示しない */
   attacks?: AttackCount
   onClick: (square: Square) => void
@@ -37,6 +40,7 @@ export function BoardCell({
   refuted,
   slide,
   viewer = 'sente',
+  handicap,
   attacks,
   onClick
 }: BoardCellProps) {
@@ -44,8 +48,8 @@ export function BoardCell({
   const attackers = attacks ? PLAYERS.filter((player) => attacks[player] > 0) : []
   const label = [
     squareName(square),
-    piece && pieceLabel(piece),
-    attackers.map((player) => `${playerName(player)}の利き${attacks?.[player]}`).join('、')
+    piece && `${sideTitle(piece.owner, handicap)}の${kifuPieceName(piece)}`,
+    attackers.map((player) => `${sideTitle(player, handicap)}の利き${attacks?.[player]}`).join('、')
   ]
     .filter(Boolean)
     .join(' ')

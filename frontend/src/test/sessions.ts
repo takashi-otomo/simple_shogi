@@ -9,6 +9,7 @@ import type { Position } from '../domain/shogi/types'
 export function playingGame(position: Position): Game {
   return {
     status: 'playing',
+    handicap: null,
     position,
     inCheck: isInCheck(position.board, position.turn),
     kifu: [],

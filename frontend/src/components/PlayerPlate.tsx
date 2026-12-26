@@ -33,13 +33,15 @@ export function PlayerPlate({
   let meaning = '消費時間'
   let sub: string | null = null
   let warning = false
+  const consideration = limit?.inByoyomi ? limit.consideration : undefined
   if (limit) {
     meaning = '残り時間'
     if (limit.inByoyomi) {
       big = String(limit.byoyomiLeft ?? 0)
-      meaning = '秒読み残り'
+      meaning = consideration?.active ? '考慮時間' : '秒読み残り'
       sub = '秒'
-      warning = (limit.byoyomiLeft ?? 0) <= WARNING_SECONDS
+      // 考慮時間が残っていれば、0 秒になっても負けない
+      warning = !consideration?.left && (limit.byoyomiLeft ?? 0) <= WARNING_SECONDS
     } else {
       big = formatClock(limit.mainLeft)
       if (limit.byoyomiLeft !== null) sub = `秒読み ${limit.byoyomiLeft}秒`
@@ -70,6 +72,11 @@ export function PlayerPlate({
         <span className="player-plate__meaning">{meaning}</span>
         <span className="player-plate__total">{big}</span>
         {sub && <span className="player-plate__sub">{sub}</span>}
+        {consideration && (
+          <span className="player-plate__sub">
+            {`${consideration.active ? '' : '考慮時間 '}あと ${consideration.left}回`}
+          </span>
+        )}
         {limit && active && warning && (
           <span className="player-plate__warning">{`残り${WARNING_SECONDS}秒以下`}</span>
         )}

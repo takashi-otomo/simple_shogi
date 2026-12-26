@@ -5,6 +5,7 @@
 import { ANALYSIS_VERSION, EVALUATION_LIMIT } from '../../domain/cpu/analysis'
 import { CPU_LEVELS } from '../../domain/cpu/levels'
 import { CPU_STYLES } from '../../domain/cpu/style'
+import { isHandicap } from '../../domain/shogi/handicap'
 import type { GameRecord } from '../../domain/record/types'
 
 /** 勝者がないのは千日手の引き分けのときだけ */
@@ -28,8 +29,11 @@ function isPlayerNames(value: unknown): boolean {
 function isTimeControl(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false
   const t = value as Record<string, unknown>
-  return [t.mainSeconds, t.byoyomiSeconds].every(
-    (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+  return (
+    [t.mainSeconds, t.byoyomiSeconds, t.considerationCount ?? 0].every(
+      (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+    ) &&
+    (t.counting === undefined || t.counting === 'stopwatch')
   )
 }
 
@@ -39,7 +43,7 @@ function isCpuOpponent(value: unknown): boolean {
   return (
     (c.side === 'sente' || c.side === 'gote') &&
     CPU_LEVELS.some((level) => level === c.level) &&
-    CPU_STYLES.some((style) => style === c.style)
+    (c.style === null || CPU_STYLES.some((style) => style === c.style))
   )
 }
 
@@ -83,6 +87,7 @@ function isGameRecord(value: unknown): value is GameRecord {
       (Array.isArray(r.moves) && r.moves.every((m) => typeof m === 'string'))) &&
     (r.players === undefined || isPlayerNames(r.players)) &&
     (r.timeControl === undefined || isTimeControl(r.timeControl)) &&
+    (r.handicap === undefined || isHandicap(r.handicap)) &&
     (r.cpu === undefined || isCpuOpponent(r.cpu))
   )
 }

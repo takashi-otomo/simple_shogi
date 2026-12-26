@@ -1,4 +1,5 @@
-import { opponent, playerName } from '../domain/shogi/pieces'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
+import { opponent } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
 import type { Player } from '../domain/shogi/types'
 import { formatRecordDate } from './format'
@@ -15,13 +16,14 @@ export type Confirmation =
 export function confirmationText(
   confirmation: Confirmation | null,
   turn: Player,
-  recordCount: number
+  recordCount: number,
+  handicap: Handicap | null = null
 ): { title: string; message: string; confirmLabel: string; cancelLabel?: string } {
   switch (confirmation?.kind) {
     case 'resign':
       return {
-        title: `${playerName(turn)}が投了しますか？`,
-        message: `投了すると${playerName(opponent(turn))}の勝ちで対局が終わり、結果が対局履歴に保存されます。`,
+        title: `${sideTitle(turn, handicap)}が投了しますか？`,
+        message: `投了すると${sideTitle(opponent(turn), handicap)}の勝ちで対局が終わり、結果が対局履歴に保存されます。`,
         confirmLabel: '投了する',
         cancelLabel: '対局を続ける'
       }

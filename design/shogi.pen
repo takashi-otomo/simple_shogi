@@ -65437,7 +65437,7 @@
                   "type": "frame",
                   "id": "Zjo15",
                   "name": "Start Dialog",
-                  "width": 480,
+                  "width": 640,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -65684,6 +65684,65 @@
                                       ]
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "dxXEx",
+                                  "name": "Field 手合割",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "mWyD8",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "手合割"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "HuRLW",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "PFf84",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "平手"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "FwhLR",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -65831,6 +65890,124 @@
                                       ]
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UlOql",
+                                  "name": "Field 考慮時間",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "f4GWq",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "考慮時間"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "BfEBw",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "AEoE8",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "1分×10回"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "DmpHz",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "uN489",
+                                  "name": "Field 計り方",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "K220R",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "計り方"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "yEMGh",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "wBVdW",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "チェスクロック"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "E8oYP",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -65926,7 +66103,7 @@
                       "fontFamily": "$font-ui",
                       "fontSize": 13,
                       "fontWeight": "normal",
-                      "content": "持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）",
+                      "content": "持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）。考慮時間 1 分×10 回",
                       "textGrowth": "fixed-width"
                     },
                     {
@@ -66554,6 +66731,239 @@
                           "fontWeight": "normal",
                           "lineHeight": 1.6,
                           "content": "残り時間だけを表示し、この手・指す番は出さない",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qnzze",
+                  "name": "考慮時間の状態",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oA851",
+                      "name": "State 秒読み中（考慮時間あり）",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gEVnR",
+                          "name": "Name",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "秒読み中（考慮時間あり）"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Zt7Ve",
+                          "name": "対局者の帯・時計の例",
+                          "width": 384,
+                          "height": 92,
+                          "stroke": "#A0907E",
+                          "strokeWidth": 1,
+                          "fill": "#FFFCF6",
+                          "cornerRadius": 8,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f9PHxi",
+                              "x": 12,
+                              "y": 12,
+                              "name": "側と名前",
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "content": "▲ 山田"
+                            },
+                            {
+                              "type": "text",
+                              "id": "lSpEj",
+                              "x": 12,
+                              "y": 38,
+                              "name": "手番と警告",
+                              "fill": "#69430D",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "bold",
+                              "content": "指す番"
+                            },
+                            {
+                              "type": "text",
+                              "id": "L6rN7",
+                              "x": 160,
+                              "y": 8,
+                              "name": "時計の意味",
+                              "fill": "#665648",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "秒読み残り"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NgbOg",
+                              "x": 160,
+                              "y": 27,
+                              "name": "時計",
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 25,
+                              "fontWeight": "bold",
+                              "content": "28秒"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z8gpL",
+                              "x": 160,
+                              "y": 67,
+                              "name": "補足時間",
+                              "fill": "#665648",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "考慮時間 あと 10回"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "yNHND",
+                          "name": "Note",
+                          "width": "fill_container",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "秒読みの残り秒数と、使える考慮時間の回数を表示",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vizld",
+                      "name": "State 考慮時間を使っている",
+                      "width": "fill_container",
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": "$r-control",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "C0qBg",
+                          "name": "Name",
+                          "fill": "$ink",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "考慮時間を使っている"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pfQpQ",
+                          "name": "対局者の帯・時計の例",
+                          "width": 384,
+                          "height": 92,
+                          "stroke": "#A0907E",
+                          "strokeWidth": 1,
+                          "fill": "#FFFCF6",
+                          "cornerRadius": 8,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kNtLx",
+                              "x": 12,
+                              "y": 12,
+                              "name": "側と名前",
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "content": "▲ 山田"
+                            },
+                            {
+                              "type": "text",
+                              "id": "odWTv",
+                              "x": 12,
+                              "y": 38,
+                              "name": "手番と警告",
+                              "fill": "#69430D",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "bold",
+                              "content": "指す番"
+                            },
+                            {
+                              "type": "text",
+                              "id": "a6pY4",
+                              "x": 160,
+                              "y": 8,
+                              "name": "時計の意味",
+                              "fill": "#665648",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "考慮時間"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tDAqe",
+                              "x": 160,
+                              "y": 27,
+                              "name": "時計",
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 25,
+                              "fontWeight": "bold",
+                              "content": "45秒"
+                            },
+                            {
+                              "type": "text",
+                              "id": "NlXFh",
+                              "x": 160,
+                              "y": 67,
+                              "name": "補足時間",
+                              "fill": "#665648",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "あと 9回"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "d6tRp",
+                          "name": "Note",
+                          "width": "fill_container",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.6,
+                          "content": "使用中の考慮時間の残り秒数と、次に使える回数を表示",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -105398,7 +105808,7 @@
                   "type": "frame",
                   "id": "r9qsmM",
                   "name": "Start Dialog",
-                  "width": 480,
+                  "width": 640,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -105912,6 +106322,65 @@
                             },
                             {
                               "type": "frame",
+                              "id": "EVdk5",
+                              "name": "Field 手合割",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FKNpm",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "手合割"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YrWb7",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "rg9jD",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "平手"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "IziK5",
+                                      "name": "Caret",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "▾"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
                               "id": "DoUgF",
                               "name": "あなたの手番",
                               "width": "fill_container",
@@ -105968,52 +106437,52 @@
                                   ]
                                 }
                               ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "K6SDpQ",
-                          "name": "あなたの名前",
-                          "width": "fill_container",
-                          "layout": "vertical",
-                          "gap": 4,
-                          "children": [
-                            {
-                              "type": "text",
-                              "id": "HG84X",
-                              "name": "Label",
-                              "fill": "$ink-2",
-                              "fontFamily": "$font-ui",
-                              "fontSize": 12,
-                              "fontWeight": "normal",
-                              "content": "あなたの名前"
                             },
                             {
                               "type": "frame",
-                              "id": "OGnAU",
-                              "name": "Input",
+                              "id": "K6SDpQ",
+                              "name": "あなたの名前",
                               "width": "fill_container",
-                              "height": 34,
-                              "stroke": "$line",
-                              "strokeWidth": 1,
-                              "fill": "$surface",
-                              "cornerRadius": "$r-control",
-                              "padding": [
-                                0,
-                                10
-                              ],
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 4,
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "UFGqS",
-                                  "name": "Value",
-                                  "fill": "$ink",
+                                  "id": "HG84X",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
                                   "fontFamily": "$font-ui",
-                                  "fontSize": 13,
+                                  "fontSize": 12,
                                   "fontWeight": "normal",
-                                  "content": "山田"
+                                  "content": "あなたの名前"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "OGnAU",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "UFGqS",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "山田"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -106161,6 +106630,124 @@
                                       ]
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "VEF0O",
+                                  "name": "Field 考慮時間",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "HoLKg",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "考慮時間"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "eeZ4y",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bDTJ0",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "1分×10回"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "G8LA2a",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BfieV",
+                                  "name": "Field 計り方",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "aCHXO",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "計り方"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "j5nZf",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IP6ES",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "チェスクロック"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "E7OECv",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -106202,7 +106789,7 @@
                       "fontFamily": "$font-ui",
                       "fontSize": 13,
                       "fontWeight": "normal",
-                      "content": "持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）",
+                      "content": "持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）。考慮時間 1 分×10 回",
                       "textGrowth": "fixed-width"
                     },
                     {
@@ -126950,6 +127537,3979 @@
                           "content": "閉じる"
                         }
                       }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dcGWb",
+          "x": 22940,
+          "y": 140,
+          "name": "02d 開始ダイアログ：CPU と駒落ち",
+          "theme": {
+            "mode": "light"
+          },
+          "width": 1440,
+          "height": 900,
+          "fill": "$bg",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "x7t1V",
+              "name": "App Header",
+              "width": 1440,
+              "height": 64,
+              "stroke": "#A0907E",
+              "strokeWidth": 1,
+              "fill": "#FFFCF6",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "hvmLE",
+                  "x": 24,
+                  "y": 20,
+                  "name": "App Title",
+                  "fill": "#2C2118",
+                  "fontFamily": "Noto Sans JP",
+                  "fontSize": 17,
+                  "fontWeight": "bold",
+                  "content": "シンプル将棋"
+                },
+                {
+                  "type": "text",
+                  "id": "EJLDG",
+                  "x": 282,
+                  "y": 22,
+                  "name": "Game elapsed",
+                  "fill": "#665648",
+                  "fontFamily": "Noto Sans JP",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "⌛ 対局経過 0:00"
+                },
+                {
+                  "type": "frame",
+                  "id": "n6SzlN",
+                  "x": 718,
+                  "y": 12,
+                  "name": "対局を始める",
+                  "width": 120,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#EEE0C9",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "C7UpM",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#665648",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "対局を始める"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xhGnn",
+                  "x": 846,
+                  "y": 12,
+                  "name": "待った",
+                  "opacity": 0.4,
+                  "width": 70,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "M0HMo",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "待った"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wh1TM",
+                  "x": 924,
+                  "y": 12,
+                  "name": "投了",
+                  "opacity": 0.4,
+                  "width": 64,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h1bpJ",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#8A2E25",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "投了"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Xt7i1",
+                  "x": 996,
+                  "y": 12,
+                  "name": "初めからやり直す",
+                  "width": 144,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Faiga",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "初めからやり直す"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JEDGg",
+                  "x": 1152,
+                  "y": 19,
+                  "name": "区切り",
+                  "width": 1,
+                  "height": 26,
+                  "fill": "#A0907E",
+                  "layout": "none"
+                },
+                {
+                  "type": "frame",
+                  "id": "NkriH",
+                  "x": 1260,
+                  "y": 12,
+                  "name": "音 あり",
+                  "width": 76,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "qeF92",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "音 あり"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vzhv6",
+                  "x": 1344,
+                  "y": 12,
+                  "name": "遊び方",
+                  "width": 72,
+                  "height": 40,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#F6EFE4",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bW7vZ",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "遊び方"
+                    }
+                  ]
+                },
+                {
+                  "id": "WaQZv",
+                  "type": "ref",
+                  "ref": "st0Iq",
+                  "name": "Mode Switch",
+                  "x": 142,
+                  "y": 15
+                },
+                {
+                  "type": "frame",
+                  "id": "elzAT",
+                  "x": 1164,
+                  "y": 12,
+                  "name": "利き なし",
+                  "width": 88,
+                  "height": 40,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kVItf",
+                      "x": 12,
+                      "y": 10,
+                      "name": "操作ラベル",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "利き なし"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "VAUZM",
+              "name": "Game Body",
+              "width": 1440,
+              "height": 836,
+              "layout": "none",
+              "children": [
+                {
+                  "id": "GHd5a",
+                  "type": "ref",
+                  "ref": "pnhd7",
+                  "name": "Board",
+                  "x": 271,
+                  "y": 110,
+                  "descendants": {
+                    "AyR1c/x9BE5J": {
+                      "width": 60
+                    },
+                    "AyR1c/M7GfNL": {
+                      "width": 60
+                    },
+                    "AyR1c/zZ4m1": {
+                      "width": 60
+                    },
+                    "AyR1c/Yzepn": {
+                      "width": 60
+                    },
+                    "AyR1c/W4x3aC": {
+                      "width": 60
+                    },
+                    "AyR1c/hmHaZ": {
+                      "width": 60
+                    },
+                    "AyR1c/qvHu5": {
+                      "width": 60
+                    },
+                    "AyR1c/m5kGjL": {
+                      "width": 60
+                    },
+                    "AyR1c/uehVd": {
+                      "width": 60
+                    },
+                    "yhbSN": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "yhbSN/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "yhbSN/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "yhbSN/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "dqcl8": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "dqcl8/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "dqcl8/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "dqcl8/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "gJS4K": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "gJS4K/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "gJS4K/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "gJS4K/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "K2w8n": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "K2w8n/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "K2w8n/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "K2w8n/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "FZckO": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "FZckO/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "FZckO/s05uov/FFjO2": {
+                      "content": "玉"
+                    },
+                    "FZckO/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "a30rb": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "a30rb/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "a30rb/s05uov/FFjO2": {
+                      "content": "金"
+                    },
+                    "a30rb/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "I9UaTC": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "I9UaTC/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "I9UaTC/s05uov/FFjO2": {
+                      "content": "銀"
+                    },
+                    "I9UaTC/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "MeKIu": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "MeKIu/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "MeKIu/s05uov/FFjO2": {
+                      "content": "桂"
+                    },
+                    "MeKIu/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "hOKQW": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "hOKQW/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "hOKQW/s05uov/FFjO2": {
+                      "content": "香"
+                    },
+                    "hOKQW/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "oTz1M": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "oTz1M/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "oTz1M/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Y88Wq": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Y88Wq/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Y88Wq/s05uov/FFjO2": {
+                      "content": "飛"
+                    },
+                    "Y88Wq/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "M03qYd": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "M03qYd/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "M03qYd/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "e8j2OZ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "e8j2OZ/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "e8j2OZ/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "U8YWU": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "U8YWU/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "U8YWU/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "k4toj": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "k4toj/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "k4toj/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "C20oCS": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "C20oCS/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "C20oCS/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "NuYOc": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "NuYOc/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "NuYOc/s05uov/FFjO2": {
+                      "content": "角"
+                    },
+                    "NuYOc/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "l0IAlU": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "l0IAlU/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "l0IAlU/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "goaPG": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "goaPG/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "goaPG/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "FT4mM": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "FT4mM/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "FT4mM/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "YpUOf": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "YpUOf/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "YpUOf/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "TA0kr": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "TA0kr/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "TA0kr/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "pBKnJ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "pBKnJ/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "pBKnJ/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "TGY5O": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "TGY5O/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "TGY5O/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "uoThb": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "uoThb/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "uoThb/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "ehgO3": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "ehgO3/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "ehgO3/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "YLkCf": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "YLkCf/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "YLkCf/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "V1tRgk": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "V1tRgk/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "V1tRgk/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "FfzPu": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "FfzPu/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "FfzPu/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "e9dUmv": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "e9dUmv/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "e9dUmv/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "j3YF0x": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j3YF0x/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "j3YF0x/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "f50Ie": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "f50Ie/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "f50Ie/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "T7chI": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "T7chI/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "T7chI/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "y5XvB": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "y5XvB/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "y5XvB/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "ZgVwn": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "ZgVwn/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "ZgVwn/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "sXXey": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "sXXey/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "sXXey/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "j7jfS": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j7jfS/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "j7jfS/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "E7KWb": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "E7KWb/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "E7KWb/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Xhy4z": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Xhy4z/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Xhy4z/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "UtuEY": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "UtuEY/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "UtuEY/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "VyVUI": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "VyVUI/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "VyVUI/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Du0NP": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Du0NP/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Du0NP/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "DmFBd": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "DmFBd/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "DmFBd/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Xezjo": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Xezjo/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Xezjo/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "yINEm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "yINEm/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "yINEm/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "VMmc2": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "VMmc2/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "VMmc2/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "lwiF8": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "lwiF8/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "lwiF8/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "j83RY": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "j83RY/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "j83RY/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "mYbcm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "mYbcm/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "mYbcm/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "noEhN": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "noEhN/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "noEhN/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "vOpDX": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "vOpDX/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "vOpDX/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "q2X5J": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "q2X5J/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "q2X5J/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "yloAL": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "yloAL/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "yloAL/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "N64O5G": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "N64O5G/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "N64O5G/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "LNWvD": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "LNWvD/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "LNWvD/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "dbR6d": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "dbR6d/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "dbR6d/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "bx0cZ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "bx0cZ/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "bx0cZ/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "O3S0l": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "O3S0l/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "O3S0l/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "SXJes": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "SXJes/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "SXJes/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "bajzw": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "bajzw/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "bajzw/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "vTEU2": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "vTEU2/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "vTEU2/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "H7c6SD": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "H7c6SD/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "H7c6SD/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "eWHY7": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "eWHY7/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "eWHY7/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "jEI6D": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "jEI6D/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "jEI6D/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "XVDbj": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "XVDbj/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "XVDbj/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "W26jm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "W26jm/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "W26jm/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "frRfL": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "frRfL/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "frRfL/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "UZqpJ": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "UZqpJ/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "UZqpJ/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "pZBwh": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "pZBwh/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "pZBwh/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "WqHv9": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "WqHv9/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "WqHv9/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "F77Cl": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "F77Cl/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "F77Cl/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "jjV4J": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "jjV4J/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "jjV4J/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "pgwG7": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "pgwG7/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "pgwG7/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "q88Az": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "q88Az/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "q88Az/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Uaqpo": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Uaqpo/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Uaqpo/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "YCfFs": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "YCfFs/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "YCfFs/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "bUPXy": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "bUPXy/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "bUPXy/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "mJs2s": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "mJs2s/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "mJs2s/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "h5C1gu": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "h5C1gu/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "h5C1gu/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "fKqYO": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "fKqYO/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "fKqYO/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "Z6fcm": {
+                      "width": 60,
+                      "height": 66
+                    },
+                    "Z6fcm/s05uov": {
+                      "x": 8,
+                      "y": 8
+                    },
+                    "Z6fcm/z0DGb": {
+                      "x": 23,
+                      "y": 26
+                    },
+                    "y2bir4/IrcIw": {
+                      "height": 66
+                    },
+                    "y2bir4/j40mEn": {
+                      "height": 66
+                    },
+                    "y2bir4/ZhAiw": {
+                      "height": 66
+                    },
+                    "y2bir4/L89BN": {
+                      "height": 66
+                    },
+                    "y2bir4/CfbAl": {
+                      "height": 66
+                    },
+                    "y2bir4/v4FiN": {
+                      "height": 66
+                    },
+                    "y2bir4/gScfM": {
+                      "height": 66
+                    },
+                    "y2bir4/fHCiT": {
+                      "height": 66
+                    },
+                    "y2bir4/U8Ag8": {
+                      "height": 66
+                    }
+                  }
+                },
+                {
+                  "id": "bkPNm",
+                  "type": "ref",
+                  "ref": "I9M6d6",
+                  "name": "Kifu Panel",
+                  "width": 286,
+                  "height": 258,
+                  "x": 949,
+                  "y": 12,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "descendants": {
+                    "B4xF0": {
+                      "content": "棋譜"
+                    },
+                    "YXXlR": {
+                      "content": "0手"
+                    },
+                    "xCOH3": {
+                      "content": "対局はまだ始まっていません"
+                    },
+                    "faICc": {
+                      "content": "「対局を始める」を押すと、先手から指せます"
+                    },
+                    "glmBw": {
+                      "enabled": true
+                    },
+                    "N1mmX": {
+                      "opacity": 0.4
+                    },
+                    "lSYwR": {
+                      "opacity": 0.4
+                    }
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "yJCXu",
+                  "x": 205,
+                  "y": 82,
+                  "name": "盤面の状態",
+                  "width": 720,
+                  "height": 24,
+                  "fill": "#FFFCF6",
+                  "cornerRadius": 4,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hMOqT",
+                      "x": 10,
+                      "y": 2,
+                      "name": "状態メッセージ",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "bold",
+                      "content": "対局前です"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gFhQ9",
+                  "x": 205,
+                  "y": 12,
+                  "name": "後手の帯",
+                  "width": 720,
+                  "height": 64,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#FFFCF6",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "X9Tqp",
+                      "x": 12,
+                      "y": 9,
+                      "name": "側と名前",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "bold",
+                      "content": "△ 後手"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ku1dH",
+                      "x": 120,
+                      "y": 6,
+                      "name": "時計の意味",
+                      "fill": "#665648",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "消費時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "intfD",
+                      "x": 120,
+                      "y": 24,
+                      "name": "時計",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:00"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ezH5m",
+                      "x": 308,
+                      "y": 8,
+                      "name": "持ち駒の固定枠",
+                      "width": 400,
+                      "height": 48,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface-2",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jE3p0",
+                          "x": 7,
+                          "y": 4,
+                          "name": "持ち駒ラベル",
+                          "fill": "#665648",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "持ち駒"
+                        },
+                        {
+                          "type": "text",
+                          "id": "aZ9R3",
+                          "x": 7,
+                          "y": 25,
+                          "name": "空の表示",
+                          "fill": "#665648",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "なし"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UHaBW",
+                          "x": 52,
+                          "y": 5,
+                          "name": "持ち駒 飛",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s5EpAU",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "飛"
+                            },
+                            {
+                              "type": "text",
+                              "id": "yQ8OZ",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n2zyD",
+                          "x": 100,
+                          "y": 5,
+                          "name": "持ち駒 角",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "WQZoO",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "角"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zDEne",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Nx7qc",
+                          "x": 148,
+                          "y": 5,
+                          "name": "持ち駒 金",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DRYBB",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "金"
+                            },
+                            {
+                              "type": "text",
+                              "id": "L8lhn",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oi78e",
+                          "x": 196,
+                          "y": 5,
+                          "name": "持ち駒 銀",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tLNEF",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "銀"
+                            },
+                            {
+                              "type": "text",
+                              "id": "w2xohc",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "amdb2",
+                          "x": 244,
+                          "y": 5,
+                          "name": "持ち駒 桂",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Sf6NU",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "桂"
+                            },
+                            {
+                              "type": "text",
+                              "id": "gyUpH",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J8mLjh",
+                          "x": 292,
+                          "y": 5,
+                          "name": "持ち駒 香",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Juub7",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "香"
+                            },
+                            {
+                              "type": "text",
+                              "id": "u16hM",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "l5gQw",
+                          "x": 340,
+                          "y": 5,
+                          "name": "持ち駒 歩",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bMV0s",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "歩"
+                            },
+                            {
+                              "type": "text",
+                              "id": "W7ZFd",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fynlq",
+                  "x": 205,
+                  "y": 733,
+                  "name": "先手の帯",
+                  "width": 720,
+                  "height": 64,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#FFFCF6",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "R3fQw",
+                      "x": 12,
+                      "y": 9,
+                      "name": "側と名前",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 14,
+                      "fontWeight": "bold",
+                      "content": "▲ 先手"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hwCVt",
+                      "x": 120,
+                      "y": 6,
+                      "name": "時計の意味",
+                      "fill": "#665648",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "消費時間"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jbz06",
+                      "x": 120,
+                      "y": 24,
+                      "name": "時計",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 23,
+                      "fontWeight": "bold",
+                      "content": "0:00"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oxvLO",
+                      "x": 308,
+                      "y": 8,
+                      "name": "持ち駒の固定枠",
+                      "width": 400,
+                      "height": 48,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface-2",
+                      "cornerRadius": "$r-control",
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kkoRq",
+                          "x": 7,
+                          "y": 4,
+                          "name": "持ち駒ラベル",
+                          "fill": "#665648",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "持ち駒"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zlpAK",
+                          "x": 7,
+                          "y": 25,
+                          "name": "空の表示",
+                          "fill": "#665648",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "なし"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e3Tyk",
+                          "x": 52,
+                          "y": 5,
+                          "name": "持ち駒 飛",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ZQ5Ie",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "飛"
+                            },
+                            {
+                              "type": "text",
+                              "id": "pZsYR",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jdcbS",
+                          "x": 100,
+                          "y": 5,
+                          "name": "持ち駒 角",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iAvMG",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "角"
+                            },
+                            {
+                              "type": "text",
+                              "id": "QXcqz",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gvSZm",
+                          "x": 148,
+                          "y": 5,
+                          "name": "持ち駒 金",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vD7gM",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "金"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UlWpC",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s3pyX",
+                          "x": 196,
+                          "y": 5,
+                          "name": "持ち駒 銀",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "S8R8x",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "銀"
+                            },
+                            {
+                              "type": "text",
+                              "id": "i5mEvg",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LVsPX",
+                          "x": 244,
+                          "y": 5,
+                          "name": "持ち駒 桂",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "zTUCV",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "桂"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qgIcH",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "B6xBj0",
+                          "x": 292,
+                          "y": 5,
+                          "name": "持ち駒 香",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "U2JRN6",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "香"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UWOX4",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "vEvYl",
+                          "x": 340,
+                          "y": 5,
+                          "name": "持ち駒 歩",
+                          "width": 44,
+                          "height": 38,
+                          "stroke": "#D2C4B2",
+                          "strokeWidth": 1,
+                          "cornerRadius": 4,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "m2xMqL",
+                              "x": 5,
+                              "y": 8,
+                              "name": "駒種",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "歩"
+                            },
+                            {
+                              "type": "text",
+                              "id": "O5WquY",
+                              "x": 24,
+                              "y": 15,
+                              "name": "枚数",
+                              "fill": "#665648",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uLYde",
+                  "x": 949,
+                  "y": 282,
+                  "name": "対局履歴（開）",
+                  "width": 286,
+                  "height": 412,
+                  "stroke": "#A0907E",
+                  "strokeWidth": 1,
+                  "fill": "#FFFCF6",
+                  "cornerRadius": 8,
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JMKU3",
+                      "x": 12,
+                      "y": 12,
+                      "name": "対局履歴",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 15,
+                      "fontWeight": "bold",
+                      "content": "対局履歴"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ze1mO",
+                      "x": 190,
+                      "y": 15,
+                      "name": "12局",
+                      "fill": "#675748",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "content": "12局"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AWWao",
+                      "x": 225,
+                      "y": 7,
+                      "name": "閉じる ボタン",
+                      "width": 51,
+                      "height": 28,
+                      "stroke": "#D9CCBB",
+                      "strokeWidth": 1,
+                      "fill": "#F6EFE4",
+                      "cornerRadius": 5,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "S9IGU",
+                          "x": 9,
+                          "y": 6,
+                          "name": "閉じる",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "閉じる"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "r7ea7m",
+                      "x": 1,
+                      "y": 42,
+                      "name": "見出しの区切り",
+                      "width": 284,
+                      "height": 1,
+                      "fill": "#D9CCBB"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kx9ZF",
+                      "x": 12,
+                      "y": 50,
+                      "name": "これまでの12局",
+                      "fill": "#2C2118",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 12,
+                      "fontWeight": "bold",
+                      "content": "これまでの12局"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "amLkL",
+                      "x": 199,
+                      "y": 46,
+                      "name": "統計を隠す ボタン",
+                      "width": 77,
+                      "height": 24,
+                      "stroke": "#D9CCBB",
+                      "strokeWidth": 1,
+                      "fill": "#F6EFE4",
+                      "cornerRadius": 5,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OlkWq",
+                          "x": 11,
+                          "y": 4,
+                          "name": "統計を隠す",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "統計を隠す"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pebf5",
+                      "x": 10,
+                      "y": 76,
+                      "name": "統計",
+                      "width": 266,
+                      "height": 102,
+                      "fill": "#F6EFE4",
+                      "cornerRadius": 6,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "I9dxzf",
+                          "x": 6,
+                          "y": 7,
+                          "name": "勝敗",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "勝敗"
+                        },
+                        {
+                          "type": "text",
+                          "id": "OpA07",
+                          "x": 6,
+                          "y": 25,
+                          "name": "先手の勝率",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "先手の勝率"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cEJ2w",
+                          "x": 65,
+                          "y": 24,
+                          "name": "50%",
+                          "width": 27,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "50%",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "e8P18J",
+                          "x": 6,
+                          "y": 42,
+                          "name": "後手の勝率",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "後手の勝率"
+                        },
+                        {
+                          "type": "text",
+                          "id": "kDSBA",
+                          "x": 65,
+                          "y": 41,
+                          "name": "42%",
+                          "width": 27,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "42%",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "G3Q8Gv",
+                          "x": 6,
+                          "y": 59,
+                          "name": "引き分け",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "引き分け"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vDqOb",
+                          "x": 72,
+                          "y": 58,
+                          "name": "1局",
+                          "width": 20,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "1局",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "t0hC5",
+                          "x": 95,
+                          "y": 7,
+                          "name": "終局の理由",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "終局の理由"
+                        },
+                        {
+                          "type": "text",
+                          "id": "YUllV",
+                          "x": 95,
+                          "y": 25,
+                          "name": "詰み",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "詰み"
+                        },
+                        {
+                          "type": "text",
+                          "id": "rTgG2",
+                          "x": 155,
+                          "y": 24,
+                          "name": "6局",
+                          "width": 20,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "6局",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DhKGi",
+                          "x": 95,
+                          "y": 42,
+                          "name": "投了",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "投了"
+                        },
+                        {
+                          "type": "text",
+                          "id": "n6MY0",
+                          "x": 155,
+                          "y": 41,
+                          "name": "4局",
+                          "width": 20,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "4局",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zyAzN",
+                          "x": 95,
+                          "y": 59,
+                          "name": "連続王手",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "連続王手"
+                        },
+                        {
+                          "type": "text",
+                          "id": "i2IxEX",
+                          "x": 155,
+                          "y": 58,
+                          "name": "1局",
+                          "width": 20,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "1局",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xPhj1",
+                          "x": 95,
+                          "y": 76,
+                          "name": "時間切れ",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "時間切れ"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fdp3H",
+                          "x": 155,
+                          "y": 75,
+                          "name": "0局",
+                          "width": 20,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "0局",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "JvdVe",
+                          "x": 178,
+                          "y": 7,
+                          "name": "平均",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "平均"
+                        },
+                        {
+                          "type": "text",
+                          "id": "irq9D",
+                          "x": 178,
+                          "y": 25,
+                          "name": "平均手数",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "平均手数"
+                        },
+                        {
+                          "type": "text",
+                          "id": "N2mGo",
+                          "x": 233,
+                          "y": 24,
+                          "name": "75手",
+                          "width": 27,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "75手",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "i7S2H",
+                          "x": 178,
+                          "y": 42,
+                          "name": "平均対局時間",
+                          "fill": "#675748",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 9,
+                          "fontWeight": "normal",
+                          "content": "平均対局時間"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XE5cb",
+                          "x": 233,
+                          "y": 41,
+                          "name": "18分",
+                          "width": 27,
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 10,
+                          "fontWeight": "bold",
+                          "textAlign": "right",
+                          "content": "18分",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OnfpG",
+                      "x": 10,
+                      "y": 184,
+                      "name": "記録の一覧",
+                      "width": 266,
+                      "height": 174,
+                      "layout": "none",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XiLCZ",
+                          "x": 0,
+                          "y": 0,
+                          "name": "対局記録 1",
+                          "width": 266,
+                          "height": 58,
+                          "stroke": "#D9CCBB",
+                          "strokeWidth": 1,
+                          "fill": "#FFFCF6",
+                          "cornerRadius": 5,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gSfqw",
+                              "x": 8,
+                              "y": 7,
+                              "name": "先手の勝ち（詰み）",
+                              "width": 173,
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "bold",
+                              "content": "先手の勝ち（詰み）",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ALL3p",
+                              "x": 8,
+                              "y": 32,
+                              "name": "12月10日 21:48 · 92手 · 24分10秒",
+                              "fill": "#675748",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "12月10日 21:48 · 92手 · 24分10秒"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TxVxT",
+                              "x": 184,
+                              "y": 6,
+                              "name": "再生 ボタン",
+                              "width": 36,
+                              "height": 25,
+                              "stroke": "#D9CCBB",
+                              "strokeWidth": 1,
+                              "fill": "#F6EFE4",
+                              "cornerRadius": 5,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "AK1St",
+                                  "x": 7,
+                                  "y": 5,
+                                  "name": "再生",
+                                  "fill": "#2C2118",
+                                  "fontFamily": "Noto Sans JP",
+                                  "fontSize": 11,
+                                  "fontWeight": "bold",
+                                  "content": "再生"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "u1i3mS",
+                              "x": 224,
+                              "y": 6,
+                              "name": "削除 ボタン",
+                              "width": 36,
+                              "height": 25,
+                              "stroke": "#D9CCBB",
+                              "strokeWidth": 1,
+                              "fill": "#F6EFE4",
+                              "cornerRadius": 5,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mTkQJ",
+                                  "x": 7,
+                                  "y": 5,
+                                  "name": "削除",
+                                  "fill": "#A0322C",
+                                  "fontFamily": "Noto Sans JP",
+                                  "fontSize": 11,
+                                  "fontWeight": "bold",
+                                  "content": "削除"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LpXxd",
+                          "x": 0,
+                          "y": 58,
+                          "name": "対局記録 2",
+                          "width": 266,
+                          "height": 58,
+                          "stroke": "#D9CCBB",
+                          "strokeWidth": 1,
+                          "fill": "#F6EFE4",
+                          "cornerRadius": 5,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "g6boS",
+                              "x": 8,
+                              "y": 7,
+                              "name": "後手の勝ち（連続王手の千日…",
+                              "width": 173,
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 10,
+                              "fontWeight": "bold",
+                              "content": "後手の勝ち（連続王手の千日…",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Zhde8",
+                              "x": 8,
+                              "y": 32,
+                              "name": "12月10日 20:55 · 61手 · 15分32秒",
+                              "fill": "#675748",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "12月10日 20:55 · 61手 · 15分32秒"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TuhpO",
+                              "x": 184,
+                              "y": 6,
+                              "name": "再生 ボタン",
+                              "width": 36,
+                              "height": 25,
+                              "stroke": "#D9CCBB",
+                              "strokeWidth": 1,
+                              "fill": "#F6EFE4",
+                              "cornerRadius": 5,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "iqSzU",
+                                  "x": 7,
+                                  "y": 5,
+                                  "name": "再生",
+                                  "fill": "#2C2118",
+                                  "fontFamily": "Noto Sans JP",
+                                  "fontSize": 11,
+                                  "fontWeight": "bold",
+                                  "content": "再生"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GXyY0",
+                              "x": 224,
+                              "y": 6,
+                              "name": "削除 ボタン",
+                              "width": 36,
+                              "height": 25,
+                              "stroke": "#D9CCBB",
+                              "strokeWidth": 1,
+                              "fill": "#F6EFE4",
+                              "cornerRadius": 5,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rJsYi",
+                                  "x": 7,
+                                  "y": 5,
+                                  "name": "削除",
+                                  "fill": "#A0322C",
+                                  "fontFamily": "Noto Sans JP",
+                                  "fontSize": 11,
+                                  "fontWeight": "bold",
+                                  "content": "削除"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "D0AXJ",
+                          "x": 0,
+                          "y": 116,
+                          "name": "対局記録 3",
+                          "width": 266,
+                          "height": 58,
+                          "stroke": "#D9CCBB",
+                          "strokeWidth": 1,
+                          "fill": "#FFFCF6",
+                          "cornerRadius": 5,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "r0FxxK",
+                              "x": 8,
+                              "y": 7,
+                              "name": "先手の勝ち（詰み）",
+                              "width": 173,
+                              "fill": "#2C2118",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 12,
+                              "fontWeight": "bold",
+                              "content": "先手の勝ち（詰み）",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Dmi1J",
+                              "x": 8,
+                              "y": 32,
+                              "name": "12月9日 22:14 · 104手 · 31分05秒",
+                              "fill": "#675748",
+                              "fontFamily": "Noto Sans JP",
+                              "fontSize": 11,
+                              "fontWeight": "normal",
+                              "content": "12月9日 22:14 · 104手 · 31分05秒"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yYATE",
+                              "x": 224,
+                              "y": 6,
+                              "name": "削除 ボタン",
+                              "width": 36,
+                              "height": 25,
+                              "stroke": "#D9CCBB",
+                              "strokeWidth": 1,
+                              "fill": "#F6EFE4",
+                              "cornerRadius": 5,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JpJY5",
+                                  "x": 7,
+                                  "y": 5,
+                                  "name": "削除",
+                                  "fill": "#A0322C",
+                                  "fontFamily": "Noto Sans JP",
+                                  "fontSize": 11,
+                                  "fontWeight": "bold",
+                                  "content": "削除"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xabvm",
+                      "x": 10,
+                      "y": 370,
+                      "name": "前へ ボタン",
+                      "width": 40,
+                      "height": 30,
+                      "stroke": "#D9CCBB",
+                      "strokeWidth": 1,
+                      "fill": "#FFFCF6",
+                      "cornerRadius": 5,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "w8EqD",
+                          "x": 9,
+                          "y": 7,
+                          "name": "前へ",
+                          "fill": "#817469",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "前へ"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Kykyp",
+                      "x": 57,
+                      "y": 378,
+                      "name": "1 / 2 ページ",
+                      "fill": "#675748",
+                      "fontFamily": "Noto Sans JP",
+                      "fontSize": 10,
+                      "fontWeight": "normal",
+                      "content": "1 / 2 ページ"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jZGnr",
+                      "x": 120,
+                      "y": 370,
+                      "name": "次へ ボタン",
+                      "width": 40,
+                      "height": 30,
+                      "stroke": "#D9CCBB",
+                      "strokeWidth": 1,
+                      "fill": "#F6EFE4",
+                      "cornerRadius": 5,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MMmhU",
+                          "x": 9,
+                          "y": 7,
+                          "name": "次へ",
+                          "fill": "#2C2118",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "次へ"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JzzJe",
+                      "x": 167,
+                      "y": 370,
+                      "name": "履歴をすべて削除 ボタン",
+                      "width": 109,
+                      "height": 30,
+                      "stroke": "#D9CCBB",
+                      "strokeWidth": 1,
+                      "fill": "#F6EFE4",
+                      "cornerRadius": 5,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NB7ar",
+                          "x": 11,
+                          "y": 7,
+                          "name": "履歴をすべて削除",
+                          "fill": "#A0322C",
+                          "fontFamily": "Noto Sans JP",
+                          "fontSize": 11,
+                          "fontWeight": "bold",
+                          "content": "履歴をすべて削除"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "P4dpeM",
+              "x": 0,
+              "y": 0,
+              "name": "Scrim",
+              "layoutPosition": "absolute",
+              "width": 1440,
+              "height": 900,
+              "fill": "$scrim",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "UONBo",
+                  "name": "Start Dialog",
+                  "width": 640,
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$scrim",
+                    "offset": {
+                      "x": 0,
+                      "y": 16
+                    },
+                    "blur": 40
+                  },
+                  "fill": "$surface",
+                  "cornerRadius": "$r-dialog",
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 24,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vklGY",
+                      "name": "Title",
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "対局を始めますか？"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UI44P",
+                      "name": "Message",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.7,
+                      "content": "「対局を始める」を押すと時計が動き出します。",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "smZYF",
+                      "name": "Settings",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "k8e8Gx",
+                          "name": "相手 Group",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CJ6GU",
+                              "name": "相手",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "相手"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jkL8A",
+                              "name": "選択",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "BS9vS",
+                                  "name": "人",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "vbf5c",
+                                      "name": "人",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "人"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lQOak",
+                                  "name": "CPU",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$ai",
+                                  "strokeWidth": 1,
+                                  "fill": "$ai",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WcNzJ",
+                                      "name": "CPU",
+                                      "fill": "$on-ai",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "CPU"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Fiowk",
+                          "name": "難易度 Group",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cc154",
+                              "name": "難易度",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "難易度"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Lc8C1",
+                              "name": "選択",
+                              "width": "fill_container",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "o9Bba3",
+                                  "name": "1",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lpbF5",
+                                      "name": "1",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "1"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Lrktn",
+                                  "name": "2",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "x2CmOq",
+                                      "name": "2",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "n5n8T",
+                                  "name": "3",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$ai",
+                                  "strokeWidth": 1,
+                                  "fill": "$ai",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "F9rVm",
+                                      "name": "3",
+                                      "fill": "$on-ai",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "qTsxl",
+                                  "name": "4",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "hXTMm",
+                                      "name": "4",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "4"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RI0qh",
+                                  "name": "5",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "PZbba",
+                                      "name": "5",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "5"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "FymXp",
+                                  "name": "6",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Cbtze",
+                                      "name": "6",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "6"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "pJyuB",
+                                  "name": "7",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TgvQN",
+                                      "name": "7",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "7"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SE2l3",
+                                  "name": "8",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TzcUp",
+                                      "name": "8",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "8"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "s25uE",
+                                  "name": "9",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "UDEkv",
+                                      "name": "9",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "9"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "e5J2vI",
+                                  "name": "10",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "kzmWT",
+                                      "name": "10",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "bold",
+                                      "content": "10"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Ko9xu",
+                              "name": "強さ",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "justifyContent": "space_between",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Q0Z9o",
+                                  "name": "弱い",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "弱い"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "x6Yhy",
+                                  "name": "難易度3の説明",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "取り合いは分かるが、大駒も捨てる"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "M5KYr",
+                                  "name": "強い",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "強い"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hOsH7",
+                          "name": "戦法と手番",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VLXqq",
+                              "name": "CPU の戦法",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OUz1f",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "CPU の戦法"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TyJcw",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "x6STtr",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "おまかせ"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "f1Dx2",
+                                      "name": "Caret",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "▾"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UPiif",
+                              "name": "Field 手合割",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Lq2g5",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "手合割"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TWNoc",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "K0FyQ",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "二枚落ち"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Xb0XV",
+                                      "name": "Caret",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "▾"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wIn0j",
+                              "name": "あなたの手番",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "G5kj4h",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "駒を落とす側"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "F5JEtj",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "jd9Ee",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "CPU"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZUva0",
+                                      "name": "Caret",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "▾"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pd8mo",
+                              "name": "あなたの名前",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 4,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "UFqYZ",
+                                  "name": "Label",
+                                  "fill": "$ink-2",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "あなたの名前"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "z88pu",
+                                  "name": "Input",
+                                  "width": "fill_container",
+                                  "height": 34,
+                                  "stroke": "$line",
+                                  "strokeWidth": 1,
+                                  "fill": "$surface",
+                                  "cornerRadius": "$r-control",
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lS6AX",
+                                      "name": "Value",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "山田"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "G3Y0KR",
+                          "name": "Time Controls Group",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oQoTJ",
+                              "name": "持ち時間",
+                              "fill": "$ink",
+                              "fontFamily": "$font-ui",
+                              "fontSize": 14,
+                              "fontWeight": "700",
+                              "content": "持ち時間"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rqsc5",
+                              "name": "Times",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "mCXA9",
+                                  "name": "Field 持ち時間",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RuB4L",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "持ち時間"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Xhxlz",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "d5ZZQd",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "10分"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "VwJA0",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "eEMgV",
+                                  "name": "Field 秒読み",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "oWe1T",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "秒読み"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "l6ul3",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "YSxSZ",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "30秒"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Q8gmP",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hOfeR",
+                                  "name": "Field 考慮時間",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "RFrGc",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "考慮時間"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "i5XYac",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "nX6L6",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "1分×10回"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "wSqQm",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Se42j",
+                                  "name": "Field 計り方",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 4,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "EXe5G",
+                                      "name": "Label",
+                                      "fill": "$ink-2",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal",
+                                      "content": "計り方"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "oHj15",
+                                      "name": "Input",
+                                      "width": "fill_container",
+                                      "height": 34,
+                                      "stroke": "$line",
+                                      "strokeWidth": 1,
+                                      "fill": "$surface",
+                                      "cornerRadius": "$r-control",
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "jwDpf",
+                                          "name": "Value",
+                                          "fill": "$ink",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "チェスクロック"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "t5fqAd",
+                                          "name": "Caret",
+                                          "fill": "$ink-2",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "▾"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s00Dci",
+                      "name": "Guide",
+                      "width": "fill_container",
+                      "fill": "$surface-2",
+                      "cornerRadius": 8,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fAhgS",
+                          "name": "振り駒の説明",
+                          "width": "fill_container",
+                          "fill": "$ink-2",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "CPU が飛車と角を落とし、先に指します。自分の駒は、いつも手前に置きます。",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Iv6Zu",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "持ち時間 10分、使い切ったら 1 手 30 秒以内（秒読み）。考慮時間 1 分×10 回",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qXxUo",
+                      "name": "Actions",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "id": "WP3ZS",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Cancel",
+                          "variant": {
+                            "kind": "secondary",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "キャンセル"
+                            }
+                          }
+                        },
+                        {
+                          "id": "rYrrj",
+                          "type": "ref",
+                          "ref": "cTdfk",
+                          "name": "Start",
+                          "variant": {
+                            "kind": "primary",
+                            "size": "md"
+                          },
+                          "descendants": {
+                            "c5f6g": {
+                              "content": "対局を始める"
+                            }
+                          }
+                        }
+                      ]
                     }
                   ]
                 }

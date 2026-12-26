@@ -131,7 +131,9 @@ describe('時間切れ・対局者名・持ち時間の記録', () => {
     { players: 'x' },
     { timeControl: { mainSeconds: -1, byoyomiSeconds: 0 } },
     { timeControl: { mainSeconds: 60 } },
-    { timeControl: { mainSeconds: '60', byoyomiSeconds: 0 } }
+    { timeControl: { mainSeconds: '60', byoyomiSeconds: 0 } },
+    { timeControl: { mainSeconds: 60, byoyomiSeconds: 30, considerationCount: -1 } },
+    { timeControl: { mainSeconds: 60, byoyomiSeconds: 30, counting: 'x' } }
   ])('型の合わない設定の記録は捨てる %j', (bad) => {
     expect(load({ ...record('a'), ...bad })).toEqual([])
   })

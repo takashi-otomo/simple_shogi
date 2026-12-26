@@ -44,6 +44,17 @@ test('振り駒の結果を知らせる', async ({ page }) => {
   await expect(page.getByText(/あなたは(先手|後手)です/)).toBeVisible()
 })
 
+test('CPU が駒を落とすと、CPU が先に指す', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU' }).check()
+  await dialog.getByLabel('手合割').selectOption('六枚落ち')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await expect(kifu(page)).toHaveCount(1)
+  await expect(cells(page).first()).toHaveAccessibleName(/^９一/)
+  await expect(page.getByText('下手の番です')).toBeVisible()
+})
+
 test('投了すると CPU の勝ちになり、履歴に CPU の段階が残る', async ({ page }) => {
   await startCpuGame(page, '先手')
   await page.getByRole('button', { name: '投了' }).click()

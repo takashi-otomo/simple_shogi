@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatDuration, formatMinutes, formatRecordDate } from '../presentation/format'
+import { handicapName } from '../domain/shogi/handicap'
 import { cpuShortName } from '../domain/cpu/opponent'
 import { calculateStats } from '../domain/record/history'
 import { paginate } from '../presentation/paginate'
@@ -116,6 +117,7 @@ export function HistoryPanel({
                   {result}
                 </span>
                 <div className="history-panel__meta">
+                  {record.handicap && <span>{handicapName(record.handicap)}</span>}
                   {record.cpu && <span>{cpuShortName(record.cpu)}</span>}
                   <span>{date}</span>
                   <span>{record.totalMoves}手</span>

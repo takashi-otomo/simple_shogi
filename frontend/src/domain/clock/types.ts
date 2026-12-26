@@ -9,16 +9,30 @@ import type { Player } from '../shogi/types'
 export interface TimeControl {
   readonly mainSeconds: number
   readonly byoyomiSeconds: number
+  /** 考慮時間（1 回 1 分）の回数。秒読みを過ぎると自動で使う。省略すると無し。秒読みが無ければ使えない */
+  readonly considerationCount?: number
+  /**
+   * 持ち時間の引き方。省略するとチェスクロック方式（使った時間をすべて引く）。
+   * stopwatch はストップウォッチ方式（1 手ごとに 1 分未満を切り捨てて引く）
+   */
+  readonly counting?: 'stopwatch'
 }
 
 /** 持ち時間があるときの、1 人分の残り時間の表示（秒、切り上げ） */
 export interface PlayerClockLimit {
   /** 持ち時間の残り。使い切ったら 0 */
   readonly mainLeft: number
-  /** 秒読みの残り。秒読みが無い設定なら null。持ち時間が残っている間は byoyomiSeconds（満タン） */
+  /** 秒読みの残り。考慮時間を使っている間は、その 1 分の残り。秒読みが無い設定なら null。持ち時間が残っている間は byoyomiSeconds（満タン） */
   readonly byoyomiLeft: number | null
   /** 持ち時間を使い切って秒読みに入っているか */
   readonly inByoyomi: boolean
+  /** 考慮時間。無い設定なら省く */
+  readonly consideration?: {
+    /** まだ使い始めていない回数 */
+    readonly left: number
+    /** いま使っているか */
+    readonly active: boolean
+  }
 }
 
 export interface ClockState {

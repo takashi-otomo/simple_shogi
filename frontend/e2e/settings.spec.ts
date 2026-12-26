@@ -45,6 +45,42 @@ test('切れ負けで持ち時間を使い切ると、時間切れで終局し�
   await expect(page.getByText('後手の勝ち（時間切れ）')).toBeVisible()
 })
 
+test('秒読みを過ぎると考慮時間を使い、使い切ると時間切れになる', async ({ page }) => {
+  await page.clock.install()
+  await openFresh(page)
+  const dialog = startDialog(page)
+  await dialog.getByLabel('秒読み').selectOption('10')
+  await dialog.getByLabel('考慮時間').selectOption('3')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+
+  await page.clock.runFor(1_000)
+  await expect(plate(page, 'sente')).toContainText('考慮時間 あと 3回')
+  await page.clock.runFor(20_000)
+  await expect(plate(page, 'sente')).toContainText('考慮時間')
+  await expect(plate(page, 'sente')).toContainText('あと 2回')
+  await page.clock.runFor(180_000)
+  await expect(page.getByRole('dialog', { name: '後手の勝ち' })).toBeVisible()
+})
+
+test('二枚落ちは上手から指し、記録と再生でも駒落ちになる', async ({ page }) => {
+  await openFresh(page)
+  await startDialog(page).getByLabel('手合割').selectOption('二枚落ち')
+  await startDialog(page).getByRole('button', { name: '対局を始める' }).click()
+  await expect(page.getByText('上手の番です')).toBeVisible()
+  await page.getByRole('button', { name: '３三 上手の歩' }).click()
+  await page.getByRole('button', { name: '３四', exact: true }).click()
+  await expect(page.getByText('下手の番です')).toBeVisible()
+  await page.getByRole('button', { name: '投了' }).click()
+  await page.getByRole('button', { name: '投了する' }).click()
+  await page.getByRole('dialog', { name: '上手の勝ち' }).getByText('盤面を見る').click()
+  const history = page.getByRole('region', { name: '対局履歴' })
+  await expect(history.getByText('二枚落ち')).toBeVisible()
+  await history.getByRole('button', { name: /を再生$/ }).click()
+  const replay = page.getByRole('dialog', { name: '対局の再生' })
+  await expect(replay.getByRole('button', { name: '３四 上手の歩' })).toBeVisible()
+  await expect(replay.getByRole('button', { name: '８二', exact: true })).toBeVisible()
+})
+
 test('ヘッダーの「音」で切り替えると、再読み込みしても残る', async ({ page }) => {
   await openFresh(page)
   await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()

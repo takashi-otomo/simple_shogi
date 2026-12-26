@@ -1,14 +1,17 @@
-import { createInitialPosition } from '../shogi/board'
+import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { parseMoveCode } from '../shogi/moveCode'
 import type { KifuEntry, Position } from '../shogi/types'
 import { advance } from './advance'
 
-/** 初期配置から指し手の列を順に指す。positions は 0 手目から最後までの局面（手数 + 1 件） */
-export function replayMoveCodes(codes: readonly string[]): {
+/** 初期配置（handicap を省略すると平手）から指し手の列を順に指す。positions は 0 手目から最後までの局面（手数 + 1 件） */
+export function replayMoveCodes(
+  codes: readonly string[],
+  handicap: Handicap | null = null
+): {
   readonly positions: readonly Position[]
   readonly entries: readonly KifuEntry[]
 } {
-  const positions: Position[] = [createInitialPosition()]
+  const positions: Position[] = [handicapPosition(handicap)]
   const entries: KifuEntry[] = []
   for (const code of codes) {
     const command = parseMoveCode(code)

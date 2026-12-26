@@ -4,6 +4,7 @@ import type { GameAnalysis } from '../cpu/analysis'
 import type { CpuOpponent } from '../cpu/opponent'
 import type { EndReason } from '../game/types'
 import type { PlayerNames } from '../settings/types'
+import type { Handicap } from '../shogi/handicap'
 import type { Player } from '../shogi/types'
 
 /** 対局履歴の 1 件 */
@@ -29,6 +30,8 @@ export interface GameRecord {
   readonly players?: PlayerNames
   /** 持ち時間の設定（2026-12-19 以降の記録） */
   readonly timeControl?: TimeControl
+  /** 駒落ち。平手なら省く */
+  readonly handicap?: Handicap
   /** 相手の CPU（2026-12-26 以降の、CPU との対局の記録だけ） */
   readonly cpu?: CpuOpponent
   /** 形勢を調べた結果。調べていなければ無い */
@@ -39,7 +42,7 @@ export interface HistoryStats {
   readonly total: number
   readonly senteWins: number
   readonly goteWins: number
-  /** 0〜100 の整数（四捨五入）。対局 0 件なら 0 */
+  /** 平手の対局だけで数えた勝率。0〜100 の整数（四捨五入）。対局 0 件なら 0 */
   readonly senteWinRate: number
   readonly goteWinRate: number
   /** 引き分け（千日手）の局数 */

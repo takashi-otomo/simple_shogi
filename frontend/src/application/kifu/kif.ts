@@ -2,7 +2,8 @@
  * 棋譜を KIF 形式（UTF-8）の文字列にする。
  * 盤の座標は domain/shogi/square.ts の冒頭を参照（col 0 = ９筋、row 0 = 一段目）。
  */
-import { handPieceChar, kifuPieceName, playerName } from '../../domain/shogi/pieces'
+import { handicapName, sideTitle, type Handicap } from '../../domain/shogi/handicap'
+import { handPieceChar, kifuPieceName } from '../../domain/shogi/pieces'
 import { canPromote } from '../../domain/shogi/promotion'
 import { sameSquare, squareCode, squareName } from '../../domain/shogi/square'
 import type { EndReason } from '../../domain/game/types'
@@ -14,7 +15,9 @@ export interface KifInput {
   /** ISO 8601 */
   startedAt?: string
   endedAt?: string
-  /** 省略時は「先手」「後手」 */
+  /** 駒落ち。null や省略なら平手 */
+  handicap?: Handicap | null
+  /** 省略時は「先手」「後手」（駒落ちでは「下手」「上手」） */
   players?: { sente: string; gote: string }
   /** 対局中なら省略 */
   result?: { winner: Player | null; endReason: EndReason }
@@ -47,15 +50,16 @@ function moveText(move: Move, prev: Move | null): string {
 const line = (n: number, text: string): string => `${String(n).padStart(4, ' ')} ${text}`
 
 export function toKif(input: KifInput): string {
-  const { moves, startedAt, endedAt, players, result } = input
+  const { moves, startedAt, endedAt, handicap = null, players, result } = input
+  const title = (player: Player) => sideTitle(player, handicap)
   const lines = ['# ---- シンプル将棋 棋譜ファイル ----']
   const start = startedAt ? formatDateTime(startedAt) : null
   const end = endedAt ? formatDateTime(endedAt) : null
   if (start) lines.push(`開始日時：${start}`)
   if (end) lines.push(`終了日時：${end}`)
-  lines.push('手合割：平手')
+  lines.push(`手合割：${handicap ? handicapName(handicap) : '平手'}`)
   for (const player of ['sente', 'gote'] as const) {
-    lines.push(`${playerName(player)}：${players?.[player] ?? playerName(player)}`)
+    lines.push(`${title(player)}：${players?.[player] ?? title(player)}`)
   }
   lines.push('手数----指手---------消費時間--')
 
@@ -63,8 +67,9 @@ export function toKif(input: KifInput): string {
 
   if (result) {
     const next = moves.length + 1
-    // 次に指す側（平手なので先手から交互）
-    const mover: Player = moves.length % 2 === 0 ? 'sente' : 'gote'
+    // 次に指す側（平手は先手から、駒落ちは上手から交互）
+    const sentesTurn = (moves.length % 2 === 0) === (handicap === null)
+    const mover: Player = sentesTurn ? 'sente' : 'gote'
     switch (result.endReason) {
       case 'resign':
         lines.push(line(next, '投了'))
@@ -86,7 +91,7 @@ export function toKif(input: KifInput): string {
     }
     lines.push(
       result.winner
-        ? `まで${moves.length}手で${playerName(result.winner)}の勝ち`
+        ? `まで${moves.length}手で${title(result.winner)}の勝ち`
         : `まで${moves.length}手で千日手`
     )
   }

@@ -44,7 +44,7 @@ export function App({ services, initialSession }: AppProps) {
   const { session, dispatch, start, settings, players, clock, history, sound, ...kif } =
     useGameController(services, initialSession)
   const { game, selection, pendingPromotion } = session
-  const { status, position, inCheck, kifu } = game
+  const { status, position, inCheck, kifu, handicap } = game
   // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局では先手
   const viewer = session.cpu ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
@@ -129,6 +129,7 @@ export function App({ services, initialSession }: AppProps) {
   const komadai = (owner: Player) => (
     <Komadai
       owner={owner}
+      handicap={handicap}
       hand={position.hands[owner]}
       selectedType={
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
@@ -146,7 +147,11 @@ export function App({ services, initialSession }: AppProps) {
       active={status === 'playing' && position.turn === owner}
       totalSeconds={clock[owner]}
       thinkSeconds={clock.currentThink}
-      name={session.cpu?.side === owner ? cpuShortName(session.cpu) : displayName(players, owner)}
+      name={
+        session.cpu?.side === owner
+          ? cpuShortName(session.cpu)
+          : displayName(players, owner, handicap)
+      }
       limit={clock.limits?.[owner] ?? null}
     />
   )
@@ -200,6 +205,7 @@ export function App({ services, initialSession }: AppProps) {
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 showAttacks={showAttacks}
                 viewer={viewer}
+                handicap={handicap}
                 onSquareClick={selectSquare}
               />
             </div>
@@ -211,7 +217,11 @@ export function App({ services, initialSession }: AppProps) {
               meta={`${kifu.length}手`}
               footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
             >
-              <MoveList entries={kifu.map((entry) => entry.notation)} status={status} />
+              <MoveList
+                entries={kifu.map((entry) => entry.notation)}
+                status={status}
+                handicap={handicap}
+              />
             </RecordPanel>
             <RecordPanel
               title="対局履歴"
@@ -258,6 +268,7 @@ export function App({ services, initialSession }: AppProps) {
           winner={result.winner}
           endReason={result.endReason}
           players={players}
+          handicap={handicap}
           cpu={session.cpu}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
@@ -288,7 +299,8 @@ export function App({ services, initialSession }: AppProps) {
         {...confirmationText(
           confirmation,
           session.cpu ? viewer : position.turn,
-          history.records.length
+          history.records.length,
+          handicap
         )}
         open={confirmation !== null}
         danger

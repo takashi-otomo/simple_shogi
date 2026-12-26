@@ -57,13 +57,16 @@ export interface TurningPoint {
   readonly kind: 'swing' | 'missedMate'
 }
 
-/** 流れが変わった手。evaluations は 0 手目から順に並べた形勢 */
-export function turningPoints(evaluations: readonly Evaluation[]): readonly TurningPoint[] {
+/** 流れが変わった手。evaluations は 0 手目から順に並べた形勢、first は 1 手目を指した側 */
+export function turningPoints(
+  evaluations: readonly Evaluation[],
+  first: Player
+): readonly TurningPoint[] {
   const found: TurningPoint[] = []
   for (let ply = 1; ply < evaluations.length; ply += 1) {
     const before = evaluations[ply - 1]
     const after = evaluations[ply]
-    const mover: Player = ply % 2 === 1 ? 'sente' : 'gote'
+    const mover: Player = ply % 2 === 1 ? first : opponent(first)
     if (before.mate === mover) {
       if (after.mate !== mover) found.push({ ply, kind: 'missedMate' })
       continue

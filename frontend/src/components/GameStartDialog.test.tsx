@@ -186,6 +186,32 @@ describe('GameStartDialog', () => {
       expect(screen.getByRole('dialog')).toHaveTextContent(text)
     })
 
+    it('考慮時間と計り方を選んで始められ、説明にも出る', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog(true, {
+        ...SETTINGS,
+        timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
+      })
+      await user.selectOptions(screen.getByLabelText('考慮時間'), '1分×10回')
+      await user.selectOptions(screen.getByLabelText('計り方'), 'ストップウォッチ')
+      expect(screen.getByRole('dialog')).toHaveTextContent(
+        '1 手 30 秒以内（秒読み）。考慮時間 1 分×10 回。1 手ごとに 1 分未満は切り捨て'
+      )
+      await user.click(button('対局を始める'))
+      expect(onStart.mock.calls[0][0].timeControl).toEqual({
+        mainSeconds: 600,
+        byoyomiSeconds: 30,
+        considerationCount: 10,
+        counting: 'stopwatch'
+      })
+    })
+
+    it('秒読みがなければ考慮時間は選べず、持ち時間がなければ計り方は選べない', () => {
+      renderDialog()
+      expect(screen.getByLabelText('考慮時間')).toBeDisabled()
+      expect(screen.getByLabelText('計り方')).toBeDisabled()
+    })
+
     it('選び直すと「時間」の説明が変わる', async () => {
       const user = userEvent.setup()
       renderDialog()
@@ -206,6 +232,36 @@ describe('GameStartDialog', () => {
         <GameStartDialog open settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
       )
       expect(screen.getByLabelText('先手の名前')).toHaveValue('')
+    })
+  })
+
+  describe('駒落ち', () => {
+    it('手合割を選ぶと、呼び方と説明が下手・上手に変わる', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.selectOptions(screen.getByLabelText('手合割'), '二枚落ち')
+      const dialog = screen.getByRole('dialog')
+      expect(dialog).toHaveTextContent('上手（奥側）から指します。')
+      expect(dialog).toHaveTextContent('△ 上手奥側。飛車と角を落とし、最初に指します')
+      expect(screen.getByLabelText('上手の名前')).toBeInTheDocument()
+      await user.click(button('対局を始める'))
+      expect(onStart.mock.calls[0][0].handicap).toBe('two')
+    })
+
+    it('CPU とは、手番の代わりに駒を落とす側を選ぶ', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog(true, { ...SETTINGS, opponent: 'cpu', handicap: 'two' })
+      expect(screen.queryByLabelText('あなたの手番')).not.toBeInTheDocument()
+      expect(screen.getByText(/CPU が飛車と角を落とし、先に指します/)).toBeInTheDocument()
+      // 飛車のない CPU に使える戦法はない
+      expect(screen.getByLabelText('CPU の戦法')).toBeDisabled()
+      expect(screen.getByLabelText('CPU の戦法')).toHaveDisplayValue('クセなし')
+
+      await user.selectOptions(screen.getByLabelText('駒を落とす側'), 'あなた')
+      expect(screen.getByText(/あなたが飛車と角を落とし、先に指します/)).toBeInTheDocument()
+      expect(screen.getByLabelText('CPU の戦法')).toBeEnabled()
+      await user.click(button('対局を始める'))
+      expect(onStart.mock.calls[0][0].cpu.handicapSide).toBe('human')
     })
   })
 
@@ -236,7 +292,13 @@ describe('GameStartDialog', () => {
       expect(onStart).toHaveBeenCalledWith({
         ...DEFAULT_SETTINGS,
         opponent: 'cpu',
-        cpu: { level: 8, style: 'shikenbisha', side: 'gote', humanName: '山田' }
+        cpu: {
+          level: 8,
+          style: 'shikenbisha',
+          side: 'gote',
+          handicapSide: 'cpu',
+          humanName: '山田'
+        }
       })
     })
 

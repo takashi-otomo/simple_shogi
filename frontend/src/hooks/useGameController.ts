@@ -69,15 +69,16 @@ export function useGameController(services: AppServices, initialSession?: GameSe
       setSettings(started.settings)
       setGameSettings(started.settings)
       startedAtRef.current = started.startedAt
-      const { opponent, cpu: cpuSettings } = started.settings
+      const { opponent, handicap, cpu: cpuSettings } = started.settings
       dispatch(
         opponent === 'cpu'
           ? {
               type: 'START',
-              cpu: createCpuOpponent(cpuSettings, services.random),
-              furigoma: cpuSettings.side === 'random'
+              handicap,
+              cpu: createCpuOpponent(cpuSettings, services.random, handicap),
+              furigoma: handicap === null && cpuSettings.side === 'random'
             }
-          : { type: 'START' }
+          : { type: 'START', handicap }
       )
     },
     [services, settings]

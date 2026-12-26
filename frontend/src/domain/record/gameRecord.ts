@@ -45,6 +45,7 @@ export function createGameRecord({
     moves,
     players: settings.players,
     timeControl: settings.timeControl,
+    ...(game.handicap && { handicap: game.handicap }),
     ...(cpu && { cpu })
   }
 }

@@ -1,9 +1,12 @@
-import { HAND_ORDER, handPieceChar, playerName } from '../domain/shogi/pieces'
+import { sideTitle, type Handicap } from '../domain/shogi/handicap'
+import { HAND_ORDER, handPieceChar } from '../domain/shogi/pieces'
 import type { Hand, HandPieceType, Player } from '../domain/shogi/types'
 import './Komadai.css'
 
 export interface KomadaiProps {
   owner: Player
+  /** 駒落ち。読み上げの呼び方に使う */
+  handicap?: Handicap | null
   hand: Hand
   selectedType: HandPieceType | null
   selectable: boolean
@@ -18,6 +21,7 @@ export interface KomadaiProps {
  */
 export function Komadai({
   owner,
+  handicap,
   hand,
   selectedType,
   selectable,
@@ -28,7 +32,7 @@ export function Komadai({
   const status = empty ? 'なし' : selectedType && hand[selectedType] > 0 ? '選択中' : ''
 
   return (
-    <section className="komadai" aria-label={`${playerName(owner)}の持ち駒`}>
+    <section className="komadai" aria-label={`${sideTitle(owner, handicap)}の持ち駒`}>
       <p className="komadai__label">
         持ち駒
         <span className="komadai__status">{status}</span>

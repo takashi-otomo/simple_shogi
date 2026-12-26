@@ -519,6 +519,10 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     await page.getByRole('button', { name: '対局履歴を開く' }).click()
     await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
   },
+  handicap: async (page) => {
+    await expect(page.getByText('上手の番です')).toBeVisible()
+    await expect(cell(page, '８二')).toHaveAccessibleName('８二')
+  },
   'start-settings': async (page) => {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await expect(dialog.getByLabel('先手の名前')).toHaveValue('山田')

@@ -1,4 +1,5 @@
 import { countAttacks } from '../domain/shogi/movement'
+import type { Handicap } from '../domain/shogi/handicap'
 import { sameSquare } from '../domain/shogi/square'
 import type { Board as BoardData, Player, Square } from '../domain/shogi/types'
 import { BoardCell, type BoardCellProps } from './BoardCell'
@@ -19,6 +20,8 @@ export interface BoardProps {
   showAttacks?: boolean
   /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
   viewer?: Player
+  /** 駒落ち。読み上げの呼び方に使う */
+  handicap?: Handicap | null
   onSquareClick: (square: Square) => void
 }
 
@@ -37,6 +40,7 @@ export function Board({
   slide = null,
   showAttacks = false,
   viewer = 'sente',
+  handicap,
   onSquareClick
 }: BoardProps) {
   const highlightOf = (square: Square): BoardCellProps['highlight'] => {
@@ -76,6 +80,7 @@ export function Board({
                   square={{ row, col }}
                   piece={board[row][col]}
                   viewer={viewer}
+                  handicap={handicap}
                   highlight={highlightOf({ row, col })}
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   refuted={refuted && sameSquare(refuted, { row, col })}

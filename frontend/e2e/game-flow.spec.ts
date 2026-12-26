@@ -688,12 +688,13 @@ test.describe('ダイアログのフォーカス', () => {
 
   test('開始ダイアログ', async ({ page }) => {
     await openFresh(page)
-    // 対局の設定の欄（相手・名前 2 つ・持ち時間・秒読み）と 2 つのボタンを、Tab で順に巡る
+    // 対局の設定の欄（相手・名前 2 つ・手合割・持ち時間・秒読み。最初は使えない欄を除く）と 2 つのボタンを、Tab で順に巡る
     const dialog = startDialog(page)
     const order = [
       dialog.getByRole('radio', { name: '人' }),
       dialog.getByLabel('先手の名前'),
       dialog.getByLabel('後手の名前'),
+      dialog.getByLabel('手合割'),
       dialog.getByLabel('持ち時間'),
       dialog.getByLabel('秒読み'),
       dialogButton(dialog, 'キャンセル'),
