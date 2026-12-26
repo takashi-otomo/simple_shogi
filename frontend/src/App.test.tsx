@@ -368,6 +368,37 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(screen.queryByText('自動で成りました')).not.toBeInTheDocument()
     })
 
+    it('結果から「この一手」を見返せる。閉じると終局の盤に戻り、履歴からは調べ直さない', async () => {
+      const user = userEvent.setup()
+      const scores = [0, 0, 900]
+      const analyze = vi.fn(() => Promise.resolve({ score: scores.shift()! }))
+      renderApp({ services: { analyst: { analyze } } })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await playOpening(user)
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      await clickInDialog(user, '後手の勝ち', 'この一手を見る')
+
+      const replay = dialog('対局の再生')
+      expect(await within(replay).findByText('2手目で形勢が大きく動きました')).toBeInTheDocument()
+      expect(storedHistory()[0].analysis?.evaluations).toHaveLength(3)
+      await user.click(within(replay).getByRole('button', { name: '閉じる' }))
+      expect(queryDialog()).not.toBeInTheDocument()
+
+      await user.click(within(historyRegion()).getByRole('button', { name: /再生/ }))
+      expect(screen.queryByText('2手目で形勢が大きく動きました')).not.toBeInTheDocument()
+      expect(analyze).toHaveBeenCalledTimes(3)
+    })
+
+    it('1 手も指さずに終わったら「この一手を見る」を出さない', async () => {
+      const user = await startGame()
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      expect(
+        within(dialog('後手の勝ち')).queryByRole('button', { name: 'この一手を見る' })
+      ).not.toBeInTheDocument()
+    })
+
     it('頭金で詰ますと結果ダイアログが出て、詰みとして保存される', async () => {
       const user = userEvent.setup()
       renderApp({

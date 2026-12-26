@@ -27,6 +27,8 @@ export interface GameResultDialogProps {
   /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
   cpu?: SessionCpu
   onViewBoard: () => void
+  /** 「この一手を見る」。記録を残さない対局では省く */
+  onViewKeyMove?: () => void
   onNewGame: () => void
 }
 
@@ -72,6 +74,7 @@ export function GameResultDialog({
   handicap = null,
   cpu = null,
   onViewBoard,
+  onViewKeyMove,
   onNewGame
 }: GameResultDialogProps) {
   const label = (player: Player) =>
@@ -95,6 +98,7 @@ export function GameResultDialog({
       actions={
         <>
           <Button onClick={onViewBoard}>盤面を見る</Button>
+          {onViewKeyMove && <Button onClick={onViewKeyMove}>この一手を見る</Button>}
           <Button kind="primary" onClick={onNewGame}>
             新しい対局を始める
           </Button>
