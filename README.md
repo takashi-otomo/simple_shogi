@@ -19,6 +19,7 @@
 - 詰将棋の作り方（調査の記録と、このアプリの問題の条件）: `docs/tsume-composition.md`
 - 詰将棋の問題の検証の図解（Rust・C++・アプリで何を確かめたか）: `docs/tsume-verification.md`
 - 詰将棋の難易度の決め方（5 段階のルールと、世の中の目安の出典）: `docs/tsume-difficulty.md`
+- CPU の思考の仕組みと出典: `docs/cpu-player.md`
 - AEL の導入の検討（未導入。効果・変わること・試した結果）: `docs/ael-adoption.md`、手元での試用の記録: `docs/ael-trial-log.md`
 
 ## 🎮 機能
@@ -78,7 +79,8 @@ frontend/src/
 │   ├── clock/              # 消費時間の積算・残り時間・時間切れの判定
 │   ├── record/             # 対局の記録の生成・統計、対局履歴の Repository のインターフェースと件数の上限
 │   ├── settings/           # 対局の設定（対局者名・持ち時間）の決まりと、Repository のインターフェース
-│   └── tsume/              # 詰将棋の問題（1〜13 手詰の 220 問）と、答えの判定
+│   ├── tsume/              # 詰将棋の問題（1〜13 手詰の 220 問）と、答えの判定
+│   └── cpu/                # CPU の思考（手を並べる・局面に点を付ける・手を選ぶ。まだ画面からは使えない）
 ├── application/
 │   ├── gameSession.ts      # 対局の操作の状態（駒の選択・成りの選択待ち・通知。useReducer 用 reducer）
 │   ├── startGame.ts, recordFinishedGame.ts, soundForChange.ts  # 開始・終局の記録・鳴らす音
@@ -258,7 +260,7 @@ git push -u origin feature/新機能名
 | 1 棋譜 | 棋譜の正式な表記（右・左・上・引・寄・直）、KIF の書き出し、対局の再生 |
 | 2 対局の体験 | 音、持ち時間・秒読み・対局者名 |
 | 3 学ぶ機能 | 詰将棋モード、利きの表示、戦法の説明動画（20 戦法すべて。完了） |
-| 4 大きい機能 | 盤と駒のテーマ、AI との対局、オンライン対戦 |
+| 4 大きい機能 | 盤と駒のテーマ、CPU との対局（作成中）、オンライン対戦 |
 
 ## 📊 完了の定義（DoD）
 
