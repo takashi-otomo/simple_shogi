@@ -1,5 +1,7 @@
 # Docker環境セットアップガイド
 
+![ブラウザは 8080 番でコンテナの開発サーバーにつながり、手元のコードの変更がすぐ映る](images/development/docker.png)
+
 ## 前提条件
 
 - Docker Desktop（またはDocker Engine）がインストールされていること

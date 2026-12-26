@@ -15,6 +15,8 @@
 - 注釈: 画像に重ねる赤枠と丸数字。内容定義では `highlights` と書く。
 - 指紋: 撮影の入力（画面のコード・定義・局面）から作るハッシュ値。前回と同じなら撮り直さない（[07 CI と自動更新](07-ci.md)）。
 
+![静止画の直し方。変わった所を調べ、内容を直し、テスト、撮影、画像の選択、確認へ進む](../images/guide-playbook/still-steps.png)
+
 ## 手順 1. 変わった画面を把握する
 
 画面の文言・ボタン・配置・操作を変えたあと、ガイドに影響する差分を確かめます。
@@ -255,6 +257,8 @@ docker-compose exec -T frontend npm run type-check
 期待する結果: どちらもエラーなく終わる。
 
 ## 手順 10. 報告を読む
+
+![注釈の検査の 4 つの層（配置・対象・見た目・変化）と、エラー・警告・推奨の扱い](../images/guide-playbook/check-layers.png)
 
 撮影の最後に、次の形で報告が出ます（`formatConsoleReport`。`annotation-report.ts`）。
 
