@@ -32,6 +32,8 @@ import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { cpuLevelText } from '../presentation/cpuLevelText'
+import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
+import { CpuAvatar } from './CpuAvatar'
 import './GameStartDialog.css'
 
 const OPPONENTS = [
@@ -136,6 +138,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
     handicap,
     handicap ? cpuSideInHandicap(draft.cpu.handicapSide) : 'sente'
   )
+
+  // 選んである戦法の相手。「おまかせ」なら、始まるまで伏せる
+  const chosenStyle = styles.find((style) => style === draft.cpu.style)
 
   const handicapField = (
     <label className="game-start-settings__field" htmlFor={`${id}-handicap`}>
@@ -295,7 +300,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 <select
                   id={`${id}-style`}
                   disabled={styles.length === 0}
-                  value={styles.find((style) => style === draft.cpu.style) ?? 'random'}
+                  value={chosenStyle ?? 'random'}
                   onChange={(e) => setCpu({ style: e.target.value as CpuSettings['style'] })}
                 >
                   <option value="random">{styles.length === 0 ? 'クセなし' : 'おまかせ'}</option>
@@ -347,6 +352,21 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 />
               </label>
             </div>
+            {styles.length > 0 && (
+              <div className="game-start-cpu-profile" data-testid="cpu-profile">
+                {chosenStyle ? (
+                  <>
+                    <CpuAvatar character={chosenStyle} />
+                    <p>
+                      <strong>{CPU_CHARACTERS[chosenStyle].name}</strong>
+                      <span>{CPU_CHARACTERS[chosenStyle].choice}</span>
+                    </p>
+                  </>
+                ) : (
+                  <p>だれが来るかは、始まってからのお楽しみ</p>
+                )}
+              </div>
+            )}
           </>
         ) : (
           <fieldset className="game-start-settings__group">
