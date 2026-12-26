@@ -40,6 +40,8 @@ services:
     # Chromium を安定して動かすための Playwright 推奨設定
     init: true
     ipc: host
+    # 録画と変換で PC 全体が重くならないよう、CPU 3 個分までにする（録画のルール。docs/guide-playbook/05-video.md）
+    cpus: 3
     command: sh -c "npm ci && npm run guide"
 
   # 操作動画の読み上げ用の VOICEVOX エンジン（`guide` サービスと一緒に起動する）

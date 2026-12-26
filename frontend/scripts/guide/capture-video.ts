@@ -3,6 +3,7 @@
  *
  * 使い方: npm run guide:video [-- --only <id> | --all] [-- --kind operation|tactic] [-- --concurrency <本数>]
  *   既定では、入力の指紋（画面の指紋 ＋ 動画の定義）が前回と同じで動画もあれば録画しない。--all で全部録画する
+ *   失敗が続くと中止してアラートを出す（recording-guard.ts）。3 回失敗した動画は --reset-failures を付けるまで録画しない
  *   戦法の動画（tactic）は、画面が変わっても定義が同じなら録画しない（#150）。まとめて録り直すのは --all --kind tactic
  *         npm run guide:audio [-- --only <id>]（= --audio-only。録画せず、読み上げと合成だけやり直す）
  * --audio-only は、操作・間・テロップ（structureHash）が変わっておらず、新しい読み上げが各手順に収まるときだけできる。
@@ -37,7 +38,8 @@ import { runAudioOnly } from './audio-only'
 import { type CameraTelop, checkCameraFraming, defaultZoom, type TimelineCamera } from './camera'
 import { countDifferentPixels } from './compare'
 import { mapWithConcurrency, resolveConcurrency } from './concurrency'
-import { appFingerprint } from './fingerprint'
+import { appFingerprint, screenFingerprint } from './fingerprint'
+import { createRecordingGuard, formatAlert, maxConcurrency } from './recording-guard'
 import {
   buildMixInputs,
   checkVideoSpec,
@@ -111,25 +113,26 @@ const exists = (path: string) =>
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-/**
- * 対象に当てはまるすべての要素を囲む範囲（画面の座標）。1 つも無ければ null。
- * 戦法の動画は、場面の赤枠の対象（複数）をまとめて 1 つのカメラの対象にする（#70）
- */
-async function unionBox(
-  locator: Locator
-): Promise<{ x: number; y: number; width: number; height: number } | null> {
-  const rects = await locator.evaluateAll((elements) =>
+type Box = { x: number; y: number; width: number; height: number }
+
+/** 対象に当てはまるすべての要素の範囲（画面の座標） */
+const elementRects = (locator: Locator): Promise<Box[]> =>
+  locator.evaluateAll((elements) =>
     elements.map((element) => {
-      const r = element.getBoundingClientRect()
-      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+      const { x, y, width, height } = element.getBoundingClientRect()
+      return { x, y, width, height }
     })
   )
+
+/** 対象に当てはまるすべての要素を囲む範囲（画面の座標）。1 つも無ければ null */
+async function unionBox(locator: Locator): Promise<Box | null> {
+  const rects = await elementRects(locator)
   if (rects.length === 0) return null
-  const left = Math.min(...rects.map((r) => r.left))
-  const top = Math.min(...rects.map((r) => r.top))
-  const right = Math.max(...rects.map((r) => r.right))
-  const bottom = Math.max(...rects.map((r) => r.bottom))
-  return { x: left, y: top, width: right - left, height: bottom - top }
+  const x = Math.min(...rects.map((r) => r.x))
+  const y = Math.min(...rects.map((r) => r.y))
+  const right = Math.max(...rects.map((r) => r.x + r.width))
+  const bottom = Math.max(...rects.map((r) => r.y + r.height))
+  return { x, y, width: right - x, height: bottom - y }
 }
 
 function toLocator(page: Page, target: GuideTarget): Locator {
@@ -259,6 +262,8 @@ async function record(
       }
     }
 
+    /** いま出ている赤枠の指定 */
+    let shownMarks: string | undefined
     for (const [chapterIndex, chapter] of video.chapters.entries()) {
       result.chapters.push({ title: chapter.title, startMs: Date.now() - t0 })
       for (const [stepIndex, step] of chapter.steps.entries()) {
@@ -268,6 +273,11 @@ async function record(
           const { action } = step
           // カメラの動きを記録する（対象の位置は、スクロールせずに今の画面で測る）
           let camera: TimelineCamera | undefined
+          // 赤枠は、前の手順と同じ指定なら残し、違えばカメラが動く前に消す
+          const marks = JSON.stringify(step.marks)
+          const newMarks = marks !== shownMarks
+          if (newMarks && shownMarks !== undefined) await page.evaluate('window.__guideHideMarks()')
+          shownMarks = marks
           if (step.camera === 'reset') {
             camera = { startMs, zoom: 1 }
           } else if (step.camera) {
@@ -280,13 +290,13 @@ async function record(
               width: box.width * scale,
               height: box.height * scale
             }
-            // 盤の上端も記録する（寄っても、盤のすぐ上に重ねる字幕に盤がかからないようにするため）
+            // 盤の上端も記録する（寄った対象を、盤のすぐ上に重ねる字幕の下に映すため）
             const board = await page.locator('.board').first().boundingBox()
             const boardTop = board ? board.y * scale : undefined
             camera = {
               startMs,
               target,
-              zoom: step.camera.zoom ?? defaultZoom(target, boardTop),
+              zoom: step.camera.zoom ?? defaultZoom(target),
               ...(boardTop !== undefined && { boardTop })
             }
           }
@@ -315,6 +325,11 @@ async function record(
           }
           // カメラが動くあいだは、カーソルを動かさずに待つ
           if (camera) await sleep(GUIDE_CAMERA_MOVE_SECONDS * 1000)
+          if (step.marks && newMarks) {
+            const boxes = await elementRects(toLocator(page, step.marks))
+            if (boxes.length === 0) throw new Error('赤枠の対象が見つかりません')
+            await page.evaluate(`window.__guideShowMarks(${JSON.stringify(boxes)})`)
+          }
           let actionMs: number
           let actionDurationMs = 0
           if (action.type === 'click') {
@@ -387,12 +402,14 @@ async function processVideo(
   video: GuideVideo,
   environment: HashEnvironment,
   voiceUrl: string,
-  appHash: string
+  appHash: string,
+  checkScreen: () => void
 ): Promise<Manifest> {
   const tmp = await mkdtemp(join(tmpdir(), `guide-video-${video.id}-`))
   try {
     const narrations = await synthesizeNarrations(video, voiceUrl, tmp)
     const recording = await record(browser, video, tmp, narrations)
+    checkScreen()
 
     const keyframeDir = join(KEYFRAME_DIR, video.id)
     const manifestPath = join(keyframeDir, 'manifest.json')
@@ -440,7 +457,9 @@ async function processVideo(
     const { readyMs } = recording
     const detectedMs = await detectMarker(recording.webm)
     if (detectedMs === null) {
-      console.warn(`警告 ${video.id}: 録画にマーカーが写っていません。ずれを 0 として扱います`)
+      throw new Error(
+        '録画にマーカーが写っていないため、映像と音声・字幕のずれを直せません。負荷を下げて録画し直してください'
+      )
     }
     const { offsetMs, startSeconds } = startSecondsFor({
       readyMs,
@@ -681,6 +700,7 @@ async function main(): Promise<void> {
     kind?: string
     'audio-only'?: boolean
     concurrency?: string
+    'reset-failures'?: boolean
   }
   try {
     values = parseArgs({
@@ -689,7 +709,8 @@ async function main(): Promise<void> {
         all: { type: 'boolean' },
         kind: { type: 'string' },
         'audio-only': { type: 'boolean' },
-        concurrency: { type: 'string' }
+        concurrency: { type: 'string' },
+        'reset-failures': { type: 'boolean' }
       }
     }).values
   } catch (error) {
@@ -751,10 +772,22 @@ async function main(): Promise<void> {
     envName: 'GUIDE_VIDEO_CONCURRENCY',
     fallback: 1
   })
+  const ci = process.env.GITHUB_ACTIONS === 'true'
+  if (concurrency > maxConcurrency(ci)) {
+    throw new Error(
+      `同時に録画できるのは ${maxConcurrency(ci)} 本までです（指定は ${concurrency} 本）。CPU が混むと、こま落ちや時刻のずれが出ます`
+    )
+  }
+  const root = fileURLToPath(new URL('../../', import.meta.url))
+  const guard = createRecordingGuard({
+    historyPath: join(root, 'scripts/guide/.recording-failures.json'),
+    screenHash: () => screenFingerprint(root)
+  })
+  if (values['reset-failures']) guard.reset(videos.map((video) => video.id))
   const failed: string[] = []
   const manifests = new Map<string, Manifest>()
   // 入力の指紋が前回と同じで動画もあるものは、録画せずに前回のまま残す（--only と --all は必ず録画する）
-  const appHash = appFingerprint(fileURLToPath(new URL('../../', import.meta.url)), 'video')
+  const appHash = appFingerprint(root, 'video')
   const toRecord: GuideVideo[] = []
   for (const video of videos) {
     const previous = await readManifest(join(KEYFRAME_DIR, video.id, 'manifest.json'))
@@ -778,7 +811,9 @@ async function main(): Promise<void> {
   try {
     const settled = browser
       ? await mapWithConcurrency(toRecord, concurrency, (video) =>
-          processVideo(browser, video, environment, voiceUrl, appHash)
+          guard.run(video.id, (checkScreen) =>
+            processVideo(browser, video, environment, voiceUrl, appHash, checkScreen)
+          )
         )
       : []
     for (const [i, outcome] of settled.entries()) {
@@ -793,7 +828,8 @@ async function main(): Promise<void> {
       }
     }
   } finally {
-    await browser?.close()
+    // 中止したときは、固まったブラウザを待たずに終わる（下の process.exit で一緒に終わる）
+    if (guard.alert() === null) await browser?.close()
   }
 
   // 全動画の長さとチャプターの時刻を、アプリが読む JSON に書き出す（--only のときは他の動画も既存のマニフェストから）
@@ -805,6 +841,11 @@ async function main(): Promise<void> {
   if (failed.length > 0) {
     console.error(`録画に失敗した動画:\n${failed.map((f) => `  - ${f}`).join('\n')}`)
     process.exitCode = 1
+  }
+  const alert = guard.alert()
+  if (alert !== null) {
+    console.error(formatAlert(alert, ci))
+    process.exit(1)
   }
 }
 

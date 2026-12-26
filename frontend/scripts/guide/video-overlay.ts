@@ -7,6 +7,12 @@
 /** カーソルが目標へ動くのにかける時間（ミリ秒）。script 内の transition と合わせる */
 export const CURSOR_MOVE_MS = 600
 
+/** 赤枠の線を引き終わるまでの時間（ミリ秒） */
+export const MARK_DRAW_MS = 500
+
+/** 赤枠の見た目の版。変えたら上げる（赤枠のある動画を作り直す） */
+export const MARK_DESIGN = { version: 1, drawMs: MARK_DRAW_MS }
+
 export const OVERLAY_SCRIPT = `(() => {
   const install = () => {
     if (document.querySelector('[data-guide-cursor]')) return
@@ -46,6 +52,36 @@ export const OVERLAY_SCRIPT = `(() => {
       { duration: 500, easing: 'ease-out', fill: 'forwards' }
     )
     animation.onfinish = () => ripple.remove()
+  }
+
+  window.__guideHideMarks = () =>
+    document.querySelectorAll('[data-guide-mark]').forEach((mark) => mark.remove())
+
+  // 要素を囲う赤枠。白い縁を付け、線を引くように現れる。枠は要素の少し外側に置く
+  window.__guideShowMarks = (rects) => {
+    window.__guideHideMarks()
+    for (const { x, y, width, height } of rects) {
+      const mark = document.createElement('div')
+      mark.setAttribute('data-guide-mark', '')
+      mark.setAttribute('aria-hidden', 'true')
+      mark.style.cssText =
+        'position:fixed;pointer-events:none;z-index:2147483645;left:' + (x - 5) + 'px;top:' + (y - 5) + 'px;' +
+        'width:' + (width + 10) + 'px;height:' + (height + 10) + 'px'
+      const line = (color, thickness) =>
+        '<rect x="3" y="3" width="' + (width + 4) + '" height="' + (height + 4) + '" rx="6" fill="none" ' +
+        'pathLength="1" stroke-dasharray="1" stroke="' + color + '" stroke-width="' + thickness + '"/>'
+      mark.innerHTML =
+        '<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' +
+        line('#fff', 6) + line('#EF4444', 4) + '</svg>'
+      document.body.appendChild(mark)
+      mark.querySelectorAll('rect').forEach((rect) =>
+        rect.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+          duration: ${MARK_DRAW_MS},
+          easing: 'ease-in-out',
+          fill: 'forwards'
+        })
+      )
+    }
   }
 
   if (document.readyState === 'loading') {

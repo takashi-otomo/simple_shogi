@@ -498,13 +498,13 @@ describe('checkVideoSpec', () => {
     expect(checkVideoSpec({ ...ok, durationSeconds: 40 })).toEqual([])
   })
 
-  it('戦法の動画（id が tactic-）は、長さ 3 分・5MB まで（#70）', () => {
+  it('戦法の動画（id が tactic-）は、長さ 3 分・6MB まで（#70、#196）', () => {
     const tactic = { kind: 'tactic' as const }
-    expect(checkVideoSpec({ ...ok, durationSeconds: 180, sizeBytes: 5_000_000 }, tactic)).toEqual(
+    expect(checkVideoSpec({ ...ok, durationSeconds: 180, sizeBytes: 6_000_000 }, tactic)).toEqual(
       []
     )
     expect(checkVideoSpec({ ...ok, durationSeconds: 181 }, tactic)).toHaveLength(1)
-    expect(checkVideoSpec({ ...ok, sizeBytes: 5_000_001 }, tactic)).toHaveLength(1)
+    expect(checkVideoSpec({ ...ok, sizeBytes: 6_000_001 }, tactic)).toHaveLength(1)
     // 遊び方の動画の基準は今までどおり
     expect(checkVideoSpec({ ...ok, durationSeconds: 137 })).toHaveLength(1)
   })

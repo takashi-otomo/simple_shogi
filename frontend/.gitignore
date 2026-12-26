@@ -31,3 +31,6 @@ playwright-report
 
 # 注釈の置き場所の候補を描いた確認用の画像（npm run guide:capture -- --only <id> --candidates）
 scripts/guide/candidates/
+
+# 録画の失敗の回数（scripts/guide/recording-guard.ts。手元だけで使う）
+scripts/guide/.recording-failures.json

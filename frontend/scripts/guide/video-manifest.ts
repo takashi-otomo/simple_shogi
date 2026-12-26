@@ -8,6 +8,7 @@ import { CAPTION_DESIGN } from './caption'
 import { CHANNEL_TOLERANCE, NOISE_PIXELS } from './compare'
 import type { VideoKind } from './encode'
 import { TELOP_DESIGN } from './telop'
+import { MARK_DESIGN } from './video-overlay'
 
 /** 録画の見た目や変換の設定を変えたら上げる */
 export const RECORDER_VERSION = 4
@@ -69,6 +70,10 @@ const hasCaption = (video: GuideVideo) =>
 const hasCamera = (video: GuideVideo) =>
   video.chapters.some((chapter) => chapter.steps.some((step) => step.camera !== undefined))
 
+/** 赤枠を 1 つでも使う動画か */
+const hasMarks = (video: GuideVideo) =>
+  video.chapters.some((chapter) => chapter.steps.some((step) => step.marks !== undefined))
+
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical)
   if (value !== null && typeof value === 'object') {
@@ -104,6 +109,7 @@ export function definitionHash(
       telopDesign: hasTelop(video) ? telopDesign : undefined,
       cameraDesign: hasCamera(video) ? cameraDesign : undefined,
       captionDesign: hasCaption(video) ? captionDesign : undefined,
+      markDesign: hasMarks(video) ? MARK_DESIGN : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,
@@ -137,6 +143,7 @@ export function structureHash(
       telopDesign: hasTelop(video) ? telopDesign : undefined,
       cameraDesign: hasCamera(video) ? cameraDesign : undefined,
       captionDesign: hasCaption(video) ? captionDesign : undefined,
+      markDesign: hasMarks(video) ? MARK_DESIGN : undefined,
       recorderVersion: RECORDER_VERSION,
       stepPause: GUIDE_VIDEO_STEP_PAUSE,
       size: GUIDE_VIDEO_SIZE,

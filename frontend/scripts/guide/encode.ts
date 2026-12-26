@@ -17,7 +17,7 @@ export const MAX_SECONDS = 40
 export const MAX_BYTES = 2_000_000
 /** 戦法の動画（場面の本文を読み上げるので長い）の基準（#70。画質は保ち、長さと容量を広げる） */
 export const TACTIC_MAX_SECONDS = 180
-export const TACTIC_MAX_BYTES = 5_000_000
+export const TACTIC_MAX_BYTES = 6_000_000
 
 /** 動画の種類。戦法の動画は id が tactic- で始まる */
 export type VideoKind = 'operation' | 'tactic'
