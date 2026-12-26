@@ -168,3 +168,34 @@ p.game-start-guide {
 .game-start-settings__level-text {
   color: var(--ink);
 }
+
+/*
+ * 選んだ戦法の相手。「おまかせ」と入れ替えても、高さが変わらないようにする。
+ * 1280×720 でダイアログがスクロールしないように、低くして上の欄に寄せる
+ */
+.game-start-cpu-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+  margin-top: -12px;
+  font-size: 13px;
+}
+
+.game-start-cpu-profile p {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.game-start-cpu-profile strong {
+  color: var(--ink);
+}
+
+.game-start-cpu-profile .cpu-avatar {
+  width: 28px;
+  height: 28px;
+}

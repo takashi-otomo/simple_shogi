@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
 import { GameResultDialog, type GameResultDialogProps } from './GameResultDialog'
 
 function renderDialog(overrides: Partial<GameResultDialogProps> = {}) {
@@ -142,5 +143,29 @@ describe('GameResultDialog', () => {
     const dialog = screen.getByRole('dialog', { name: '後手の勝ち' })
     expect(dialog).toHaveTextContent('先手の王が詰みました。')
     expect(dialog).not.toHaveTextContent('保存しました')
+  })
+})
+
+describe('GameResultDialog の CPU のひとこと', () => {
+  const cpu = { side: 'gote', level: 3, style: 'yagura' } as const
+  const { win, lose, draw } = CPU_CHARACTERS.yagura
+
+  it.each([
+    ['gote', 'resign', win],
+    ['sente', 'resign', lose],
+    [null, 'repetition', draw]
+  ] as const)('勝者 %s のひとことを、アバターと出す', (winner, endReason, text) => {
+    renderDialog({ cpu, winner, endReason })
+    const comment = screen.getByText(`ヤグラ先生「${text}」`)
+    expect(comment.parentElement!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it.each([
+    ['クセなし', { ...cpu, style: null }],
+    ['観戦', { sente: cpu, gote: cpu }],
+    ['人どうし', null]
+  ])('%sでは出さない', (_, value) => {
+    renderDialog({ cpu: value })
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('「')
   })
 })

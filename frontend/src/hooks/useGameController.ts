@@ -8,6 +8,7 @@ import { soundForChange } from '../application/soundForChange'
 import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
 import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
+import type { CpuOpponent } from '../domain/cpu/opponent'
 import { suggestNextOpponent, type NextOpponent } from '../domain/record/nextOpponent'
 import type { AchievementId, GameRecord } from '../domain/record/types'
 import type { Game } from '../domain/game/game'
@@ -50,6 +51,9 @@ export function useGameController(
     earned: readonly AchievementId[]
     suggestion: NextOpponent | null
   } | null>(null)
+
+  /** この画面で始めたばかりの、CPU との対局の相手。途中の状態から表示した対局では名乗らない */
+  const [intro, setIntro] = useState<CpuOpponent | null>(null)
 
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => services.clock.now())
@@ -123,16 +127,18 @@ export function useGameController(
         dispatch({ type: 'START', cpu: createCpuWatch(inPlay.watch, services.random) })
         return
       }
-      dispatch(
-        opponent === 'cpu'
-          ? {
-              type: 'START',
-              handicap,
-              cpu: createCpuOpponent(cpuSettings, services.random, handicap),
-              furigoma: handicap === null && cpuSettings.side === 'random'
-            }
-          : { type: 'START', handicap }
-      )
+      if (opponent !== 'cpu') {
+        dispatch({ type: 'START', handicap })
+        return
+      }
+      const chosenCpu = createCpuOpponent(cpuSettings, services.random, handicap)
+      setIntro(chosenCpu)
+      dispatch({
+        type: 'START',
+        handicap,
+        cpu: chosenCpu,
+        furigoma: handicap === null && cpuSettings.side === 'random'
+      })
     },
     [services, settings, resetPace]
   )
@@ -153,6 +159,8 @@ export function useGameController(
     session,
     /** 画面に出す対局の状態。観戦を打ち切った後は、終局と同じに扱う */
     status,
+    /** 始めの名乗りを出す相手。その対局が進行中でなければ null */
+    intro: intro && intro === session.cpu && status === 'playing' ? intro : null,
     /** 観戦の操作（WatchControls に渡す）。観戦でなければ null */
     watch: isWatch(cpu)
       ? {

@@ -16,7 +16,7 @@ async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒')
 
 test('先手で指すと、CPU が考えて指し返す', async ({ page }) => {
   await startCpuGame(page, '先手')
-  await expect(page.getByText('CPU 段階3')).toBeVisible()
+  await expect(page.getByText('ギンタ（段階3）')).toBeVisible()
   await page.getByRole('button', { name: '７七 先手の歩' }).click()
   await page.getByRole('button', { name: '７六', exact: true }).click()
   await expect(page.getByText('CPU が考えています')).toBeVisible()
@@ -214,4 +214,28 @@ test('最小の画面（1280×720）でも、観戦の設定と操作が画面�
       () => document.documentElement.scrollHeight - document.documentElement.clientHeight
     )
   ).toBeLessThanOrEqual(0)
+})
+
+test('始めの名乗りの帯が出ていても盤を押せて、帯は消える', async ({ page }) => {
+  await startCpuGame(page, '先手')
+  const band = page.getByTestId('cpu-cut-in')
+  await expect(band).toContainText('キツネのギンタだ！')
+  await page.getByRole('button', { name: '５七 先手の歩' }).click()
+  await page.getByRole('button', { name: '５六', exact: true }).click()
+  await expect(kifu(page).first()).toContainText('５六歩')
+  await expect(band).toHaveCount(0)
+})
+
+test('スマホ幅でも、相手のひとことがある結果のダイアログのボタンが画面に収まる', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await startCpuGame(page, '先手')
+  await page.getByRole('button', { name: '投了' }).click()
+  await page.getByRole('button', { name: '投了する' }).click()
+  const dialog = page.getByRole('dialog', { name: 'CPU の勝ち' })
+  await expect(dialog).toContainText('ギンタ「')
+  for (const name of ['盤面を見る', '新しい対局を始める']) {
+    await expect(dialog.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+  }
 })
