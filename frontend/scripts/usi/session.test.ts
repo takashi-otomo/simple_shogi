@@ -40,7 +40,7 @@ describe('USI のソフトとしての受け答え', () => {
   it('usi に、名前・設定・usiok を返す', () => {
     const { sent, say } = setup()
     say('usi')
-    expect(sent).toContain('option name Level type spin default 5 min 1 max 10')
+    expect(sent).toContain('option name Level type spin default 5 min 1 max 20')
     expect(sent[0]).toMatch(/^id name /)
     expect(sent.at(-1)).toBe('usiok')
   })
@@ -82,7 +82,7 @@ describe('USI のソフトとしての受け答え', () => {
     const { requests, notes, say, reply } = setup()
     say('setoption name Level value 8', 'go')
     await reply('resign')
-    say('setoption name Level value 11', 'go')
+    say('setoption name Level value 21', 'go')
     expect(requests.map(({ level }) => level)).toEqual([8, 8])
     expect(notes).toHaveLength(1)
   })

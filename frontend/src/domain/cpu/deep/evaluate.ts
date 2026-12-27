@@ -12,6 +12,7 @@ import {
   rowOf,
   type DeepBoard
 } from './board'
+import type { DeepTrial } from './trials'
 
 /** 駒の番号で引く点。歩を 100 とする */
 //                       歩   香   桂   銀   金   角   飛   玉  と  成香 成桂 成銀  -   馬    龍
@@ -34,6 +35,44 @@ const GOLD_NEAR_KING = [0, 28, 20, 8, 0, -6, -10, -14, -16]
 /** 手番の点 */
 const TEMPO = 30
 
+/** 攻める側の持ち駒 1 枚ごとに、玉の危なさを 16 分のいくつ増やすか。駒の番号で引く */
+const HAND_THREAT = [0, 0, 1, 1, 3, 3, 2, 4]
+/** 持ち駒で増やす危なさの上限（16 分の） */
+const MAX_HAND_THREAT = 16
+/** 攻められている玉が逃げられるマスの数で引く点 */
+const FEW_ESCAPES = [70, 36, 14, 0, 0, 0, 0, 0, 0]
+/** 終盤とみる度合いの上限 */
+const LAST_PHASE = 16
+
+/** 駒の位置の点。自陣の奥から数えた段と、端から数えた筋で引く。ない駒は 0 */
+const PLACE_BY_ROW: Readonly<Record<number, readonly number[]>> = {
+  1: [0, 0, 0, 2, 4, 8, 0, 0, 0],
+  3: [0, 0, 4, 2, -6, -4, 0, 0, 0],
+  4: [-6, 0, 4, 8, 10, 8, 6, 4, 0],
+  5: [0, 4, 4, 0, -2, 0, 2, 2, 0]
+}
+const PLACE_BY_EDGE: Readonly<Record<number, readonly number[]>> = {
+  3: [-4, 0, 0, 0, 0],
+  4: [-6, -2, 0, 2, 3]
+}
+
+/** 点の付け方のうち、試している変更を使うか */
+export interface Terms {
+  readonly hands: boolean
+  readonly generals: boolean
+  readonly escape: boolean
+  readonly place: boolean
+  readonly phase: boolean
+}
+export const termsOf = (trials: readonly DeepTrial[]): Terms => ({
+  hands: trials.includes('hands'),
+  generals: trials.includes('generals'),
+  escape: trials.includes('escape'),
+  place: trials.includes('place'),
+  phase: trials.includes('phase')
+})
+const STANDARD = termsOf([])
+
 /** 2 マスの距離 */
 const DISTANCE = new Uint8Array(CELLS * CELLS)
 for (const a of SQUARES) {
@@ -51,15 +90,26 @@ for (const sq of SQUARES) {
     [0, 6, -20, -60, -90, -110, -110, -110, -110][fromBack] + [10, 30, 30, 8, -20][fromEdge]
 }
 
+/** 先手の駒の位置の点。駒の番号 * CELLS + マスで引く */
+const PLACE = new Int8Array(16 * CELLS)
+for (let type = 1; type < 16; type += 1) {
+  for (const sq of SQUARES) {
+    const fromEdge = Math.min(colOf(sq), 8 - colOf(sq))
+    PLACE[type * CELLS + sq] =
+      (PLACE_BY_ROW[type]?.[8 - rowOf(sq)] ?? 0) + (PLACE_BY_EDGE[type]?.[fromEdge] ?? 0)
+  }
+}
+
 const attacks = [new Uint8Array(CELLS), new Uint8Array(CELLS)]
 
 /** 手番側から見た点 */
-export function evaluateDeep(board: DeepBoard): number {
+export function evaluateDeep(board: DeepBoard, terms: Terms = STANDARD): number {
   const { cells, hands, kings } = board
   const [senteKing, goteKing] = kings
   attacks[0].fill(0)
   attacks[1].fill(0)
   let score = 0
+  const phase = terms.phase ? phaseOf(board) : 0
   for (let type = 1; type <= 7; type += 1) {
     score += (hands[type] - hands[8 + type]) * HAND_VALUES[type]
   }
@@ -74,8 +124,12 @@ export function evaluateDeep(board: DeepBoard): number {
     const map = attacks[side === 1 ? 0 : 1]
     let value = BOARD_VALUES[type]
     if (type === 5 || type === 4 || (type > 8 && type < 13)) {
-      if (own) value += GOLD_NEAR_KING[DISTANCE[own * CELLS + from]]
+      if (own) {
+        const near = GOLD_NEAR_KING[DISTANCE[own * CELLS + from]]
+        value += terms.generals && type !== 5 ? Math.max(0, near) : near
+      }
     }
+    if (terms.place) value += PLACE[type * CELLS + (side === 1 ? from : 142 - from)]
     if (type === KNIGHT) {
       const ahead = from - 22 * side
       for (let to = ahead - 1; to <= ahead + 1; to += 2) {
@@ -88,7 +142,9 @@ export function evaluateDeep(board: DeepBoard): number {
       }
     } else if (type === KING) {
       // 玉の利きは、守りに数えない
-      value += KING_PLACE[side === 1 ? from : 142 - from]
+      const place = KING_PLACE[side === 1 ? from : 142 - from]
+      // 終盤は、位置の点を半分まで軽くする
+      value += phase ? Math.trunc((place * (LAST_PHASE * 2 - phase)) / (LAST_PHASE * 2)) : place
     } else {
       const steps = STEPS[code + 16]
       const slides = SLIDES[code + 16]
@@ -110,9 +166,33 @@ export function evaluateDeep(board: DeepBoard): number {
     }
     score += value * side
   }
-  if (senteKing) score -= danger(cells, senteKing, attacks[0], attacks[1], 1)
-  if (goteKing) score += danger(cells, goteKing, attacks[1], attacks[0], -1)
+  if (senteKing) score -= weigh(danger(cells, senteKing, attacks[0], attacks[1], 1, terms), 8)
+  if (goteKing) score += weigh(danger(cells, goteKing, attacks[1], attacks[0], -1, terms), 0)
   return score * board.turn + TEMPO
+
+  /** 持ち駒と、序盤か終盤かで、危なさの重みを変える。attacker は攻める側の持ち駒の始まりの位置 */
+  function weigh(total: number, attacker: number): number {
+    let weighed = total
+    if (terms.hands && total > 0) {
+      let threat = 0
+      for (let type = 2; type <= 7; type += 1) threat += hands[attacker + type] * HAND_THREAT[type]
+      weighed += Math.trunc((total * Math.min(MAX_HAND_THREAT, threat)) / 16)
+    }
+    // 序盤は 4 分の 3、終盤は 4 分の 5
+    if (terms.phase) weighed = Math.trunc((weighed * (24 + phase)) / 32)
+    return weighed
+  }
+}
+
+/** どれだけ終盤に近いか（0〜LAST_PHASE）。歩を除く持ち駒と、成った駒の数で決める */
+function phaseOf({ cells, hands }: DeepBoard): number {
+  let count = 0
+  for (let type = 2; type <= 7; type += 1) count += hands[type] + hands[8 + type]
+  for (let i = 0; i < 81; i += 1) {
+    const code = cells[SQUARES[i]]
+    if (code > KING || code < -KING) count += 1
+  }
+  return Math.min(LAST_PHASE, count * 2)
 }
 
 /** 玉の隣の 8 マスの危なさ */
@@ -121,15 +201,22 @@ function danger(
   king: number,
   own: Uint8Array,
   other: Uint8Array,
-  side: number
+  side: number,
+  terms: Terms
 ): number {
   let total = 0
+  let escapes = 0
   for (let d = 0; d < 8; d += 1) {
     const sq = king + DIRECTIONS[d]
-    if (cells[sq] === 99 || other[sq] === 0) continue
+    if (cells[sq] === 99) continue
+    if (other[sq] === 0) {
+      if (cells[sq] * side <= 0) escapes += 1
+      continue
+    }
     if (other[sq] > own[sq]) total += WEAK_SQUARE
     if (cells[sq] * side <= 0) total += OPEN_SQUARE
   }
+  if (terms.escape && total > 0) total += FEW_ESCAPES[escapes]
   // 危ないマスが重なるほど、急に寄せられやすくなる
   return total + Math.trunc((total * total) / 256)
 }

@@ -8,6 +8,7 @@
  */
 import { chooseMove, type Thinking } from '../../src/domain/cpu/chooseMove'
 import { deepThinking, thinkingOf, type CpuLevel } from '../../src/domain/cpu/levels'
+import { SearchMemory } from '../../src/domain/cpu/deep/memory'
 import { isDeepTrial } from '../../src/domain/cpu/deep/trials'
 import type { CpuStyle } from '../../src/domain/cpu/style'
 import { createGame, playMove, startGame, type Game } from '../../src/domain/game/game'
@@ -50,8 +51,15 @@ function step(game: Game, random: () => number, thinking: Thinking): Game {
   return result.game
 }
 
+/** CPU ごとに分けた、読んだ局面の表。対局が変わるたびに消して使い回す */
+export const createMemories = (): Record<'a' | 'b', SearchMemory> => ({
+  a: new SearchMemory(),
+  b: new SearchMemory()
+})
+
 export function playMatch(a: Thinking, b: Thinking, pairs: number, seed: number): MatchStats {
   const random = seededRandom(seed)
+  const memories = createMemories()
   const stats: MatchStats = {
     games: 0,
     points: 0,
@@ -68,10 +76,12 @@ export function playMatch(a: Thinking, b: Thinking, pairs: number, seed: number)
     }
     for (const sideOfA of ['sente', 'gote'] as const) {
       let game = opening
+      memories.a.clear()
+      memories.b.clear()
       while (game.status === 'playing' && game.kifu.length < MAX_PLIES) {
         const who = game.position.turn === sideOfA ? 'a' : 'b'
         const started = performance.now()
-        game = step(game, random, who === 'a' ? a : b)
+        game = step(game, random, { ...(who === 'a' ? a : b), memory: memories[who] })
         const ms = performance.now() - started
         stats.slowest[who] = Math.max(stats.slowest[who], ms)
         stats.thinkingMs[who] += ms

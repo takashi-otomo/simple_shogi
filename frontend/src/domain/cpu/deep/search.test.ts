@@ -7,7 +7,8 @@ import type { Position } from '../../shogi/types'
 import { applyCommand, listLegalMoves } from '../legalMoves'
 import { MATE_SCORE } from '../search'
 import { DeepBoard } from './board'
-import { evaluateDeep } from './evaluate'
+import { evaluateDeep, termsOf } from './evaluate'
+import { SearchMemory } from './memory'
 import { searchDeep } from './search'
 import { DEEP_TRIALS } from './trials'
 
@@ -31,17 +32,21 @@ function flip({ board, hands, turn }: Position): Position {
 }
 
 describe('evaluateDeep', () => {
-  it('先手と後手を入れ替えても、手番側から見た点は同じ', () => {
-    let position = createInitialPosition()
-    for (let i = 0; i < 60; i += 1) {
-      expect(evaluateDeep(new DeepBoard(position))).toBe(
-        evaluateDeep(new DeepBoard(flip(position)))
-      )
-      const moves = listLegalMoves(position)
-      if (moves.length === 0) break
-      position = applyCommand(position, moves[(i * 37 + 11) % moves.length])
+  it.each([[], ...DEEP_TRIALS.map((trial) => [trial]), DEEP_TRIALS])(
+    '先手と後手を入れ替えても、手番側から見た点は同じ（%s）',
+    (...trials) => {
+      const terms = termsOf(trials)
+      let position = createInitialPosition()
+      for (let i = 0; i < 60; i += 1) {
+        expect(evaluateDeep(new DeepBoard(position), terms)).toBe(
+          evaluateDeep(new DeepBoard(flip(position)), terms)
+        )
+        const moves = listLegalMoves(position)
+        if (moves.length === 0) break
+        position = applyCommand(position, moves[(i * 37 + 11) % moves.length])
+      }
     }
-  })
+  )
 
   it('玉の周りに相手の利きが集まるほど、点が下がる', () => {
     const rows = (gold: string) => [
@@ -183,6 +188,40 @@ describe('試している変更', () => {
 
     it('2 度出ていれば、引き分けとみなす', () => {
       expect(scoreOfReturn(twice, ['repetition'])).toBe(0)
+    })
+  })
+
+  describe('読んだ局面の表の使い回し', () => {
+    const position = createInitialPosition()
+    const read = (limits: Partial<Parameters<typeof searchDeep>[1]>) =>
+      searchDeep(position, { ...LIMITS, depth: 5, maxNodes: 500_000, ...limits })
+
+    it('retry: 同じ局面の読み直しは、少ない局面の数で同じ深さまで読める', () => {
+      const memory = new SearchMemory()
+      const first = read({ memory, trials: ['retry'] })
+      expect(read({ memory, trials: ['retry'], continues: true }).nodes).toBeLessThan(
+        first.nodes / 2
+      )
+      expect(read({ memory, trials: ['retry'] })).toEqual(first)
+      expect(read({ memory, continues: true })).toEqual(first)
+    })
+
+    it('carry: 次の手番でも、前の手番の読みを使う', () => {
+      const memory = new SearchMemory()
+      const first = read({ memory, trials: ['carry'] })
+      expect(read({ memory, trials: ['carry'] }).nodes).toBeLessThan(first.nodes / 2)
+      expect(read({ memory })).toEqual(first)
+    })
+
+    it('carry: 渡した表がなければ、ほかの対局の読みと混ざらないように、毎回消す', () => {
+      expect(read({ trials: ['carry'] })).toEqual(read({ trials: ['carry'] }))
+    })
+
+    it('carry: 表を消せば、前の対局の読みは残らない', () => {
+      const memory = new SearchMemory()
+      const first = read({ memory, trials: ['carry'] })
+      memory.clear()
+      expect(read({ memory, trials: ['carry'] })).toEqual(first)
     })
   })
 })

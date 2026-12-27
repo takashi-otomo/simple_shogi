@@ -22,7 +22,7 @@ export interface Reading {
 }
 
 /** 考え方の設定 */
-export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
+export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude' | 'continues'> {
   /**
    * わざと最善でない手も選ぶ幅。候補の手の点に、0 からこの値までの乱数を足して選ぶ。
    * 最善との差が大きい手ほど選ばれにくく、差がこの値を超える手は選ばない
@@ -127,7 +127,7 @@ export function chooseMove(
   let safetyNodes = (mate?.maxNodes ?? 0) * SAFETY_BUDGET
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
     const maxNodes = thinking.maxNodes && Math.ceil(thinking.maxNodes / (i === 0 ? 1 : RETRY_SHARE))
-    const limits = { ...thinking, maxNodes, margin, exclude: dangerous }
+    const limits = { ...thinking, maxNodes, margin, exclude: dangerous, continues: i > 0 }
     let result = read(position, limits, past)
     nodes += result.nodes
     if (i === 0 && longer && isClose(result.candidates) && !isTimeUp?.()) {

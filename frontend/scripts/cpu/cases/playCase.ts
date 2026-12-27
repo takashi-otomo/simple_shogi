@@ -9,7 +9,7 @@ import { chooseMove, type Thinking } from '../../../src/domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf } from '../../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, timeout, type Game } from '../../../src/domain/game/game'
 import type { Player } from '../../../src/domain/shogi/types'
-import { parseThinking, seededRandom } from '../match'
+import { createMemories, parseThinking, seededRandom } from '../match'
 import type { Conditions, Contender, GameOutcome } from './types'
 
 type Name = 'a' | 'b'
@@ -46,6 +46,7 @@ function thinkingFor(
 }
 
 function playGame(
+  memories: ReturnType<typeof createMemories>,
   opening: Game,
   sideOfA: Player,
   conditions: Conditions,
@@ -55,6 +56,8 @@ function playGame(
   const spent: Record<Name, Spent> = { a: UNSPENT, b: UNSPENT }
   const nameOf = (player: Player): Name => (player === sideOfA ? 'a' : 'b')
   let game = opening
+  memories.a.clear()
+  memories.b.clear()
   try {
     while (game.status === 'playing' && game.kifu.length < MAX_PLIES) {
       const side = game.position.turn
@@ -67,6 +70,7 @@ function playGame(
       const deadline = started + (stopAfterMs ?? Infinity)
       const next = step(game, random, {
         ...thinking,
+        memory: memories[name],
         style: name === 'a' ? conditions.styleA : undefined,
         isTimeUp: () => performance.now() >= deadline
       })
@@ -101,6 +105,7 @@ function playGame(
 /** 1 組 = 2 局。平手は同じ出だしから先手と後手を入れ替え、駒落ちは出だしを変えて 2 局指す */
 export function playCase(conditions: Conditions, pairs: number, seed: number): GameOutcome[] {
   const random = seededRandom(seed)
+  const memories = createMemories()
   const plies = conditions.styleA ? STYLE_OPENING_PLIES : OPENING_PLIES
   const createOpening = (): Game => {
     let game = startGame(createGame(conditions.handicap ?? null))
@@ -111,9 +116,13 @@ export function playCase(conditions: Conditions, pairs: number, seed: number): G
     const opening = createOpening()
     // A は上手（後手の側）
     if (conditions.handicap) {
-      return [opening, createOpening()].map((game) => playGame(game, 'gote', conditions, random))
+      return [opening, createOpening()].map((game) =>
+        playGame(memories, game, 'gote', conditions, random)
+      )
     }
-    return (['sente', 'gote'] as const).map((side) => playGame(opening, side, conditions, random))
+    return (['sente', 'gote'] as const).map((side) =>
+      playGame(memories, opening, side, conditions, random)
+    )
   }).flat()
 }
 

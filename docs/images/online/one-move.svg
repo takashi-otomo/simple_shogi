@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">1 手が相手に届くまで</title>
+<desc id="d">指した側が手の番号と指し手を送り、部屋が手番、合法手、残り時間を確かめて保存し、両者に確定した手と残り時間を送る</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="760" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">1 手が相手に届くまで</text>
+<rect x="80" y="100" width="220" height="54" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="80" y="96" width="220" height="54" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="190" y="131" font-size="21" font-weight="700" fill="#27406b" text-anchor="middle">指した人</text>
+<rect x="490" y="100" width="220" height="54" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="490" y="96" width="220" height="54" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="600" y="131" font-size="21" font-weight="700" fill="#1f6b45" text-anchor="middle">部屋</text>
+<rect x="900" y="100" width="220" height="54" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="900" y="96" width="220" height="54" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="1010" y="131" font-size="21" font-weight="700" fill="#27406b" text-anchor="middle">相手</text>
+<path d="M190 154V715M600 154V715M1010 154V715" stroke="#d3d4cf" stroke-width="3" stroke-dasharray="4 7"/>
+<path d="M196 212H592" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<rect x="297.02" y="175.6" width="195.96" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="395" y="196.48" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">13 手目 7776 を指す</text>
+<rect x="410" y="244" width="380" height="216" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="410" y="240" width="380" height="216" rx="12" fill="#ffffff" stroke="#1f6b45" stroke-width="1.5"/>
+<circle cx="440" cy="272" r="12" fill="#1f6b45"/><path d="M434.6 272.24L438.8 276.8L446.0 267.8" fill="none" stroke="#fff" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="464" y="279" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">この人の手番か</text>
+<circle cx="440" cy="308" r="12" fill="#1f6b45"/><path d="M434.6 308.24L438.8 312.8L446.0 303.8" fill="none" stroke="#fff" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="464" y="315" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">番号が次の手か</text>
+<circle cx="440" cy="344" r="12" fill="#1f6b45"/><path d="M434.6 344.24L438.8 348.8L446.0 339.8" fill="none" stroke="#fff" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="464" y="351" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">指せる手か（二歩・王手放置など）</text>
+<circle cx="440" cy="380" r="12" fill="#1f6b45"/><path d="M434.6 380.24L438.8 384.8L446.0 375.8" fill="none" stroke="#fff" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="464" y="387" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">時間は残っているか</text>
+<text x="600" y="434" font-size="18" font-weight="700" fill="#1f6b45" text-anchor="middle">よければ保存し、時計を切り替える</text>
+<path d="M592 506H198" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<rect x="288.56" y="469.6" width="212.88" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="395" y="490.48" font-size="18" font-weight="700" fill="#1f6b45" text-anchor="middle">確定 ＋ 両者の残り時間</text>
+<path d="M608 506H1002" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<rect x="680.56" y="469.6" width="248.88" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="805" y="490.48" font-size="18" font-weight="700" fill="#1f6b45" text-anchor="middle">相手の手 ＋ 両者の残り時間</text>
+<rect x="410" y="540" width="380" height="70" rx="12" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
+<text x="600" y="583" font-size="18" font-weight="700" fill="#b8352a" text-anchor="middle">だめなら断り、正しい局面を送る</text>
+<path d="M402 575H198" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab8352a)"/>
+<text x="300" y="640" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">元の局面に戻す</text>
+<text x="1010" y="583" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">何も届かない</text>
+<text x="600" y="672" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">時間は部屋の時計だけで計る。ブラウザの時計は表示用</text>
+</svg>

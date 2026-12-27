@@ -25,9 +25,12 @@ const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
 /** この段階から上は、時間切れで負けないようにしている（application/cpuTurnTime.ts） */
 const FIRST_CAREFUL_LEVEL = 7
 
+/** 段階 11 からは「単純な強さ」で測るので、ほかの目的は段階 10 までにする */
+const BASIC_LEVELS = CPU_LEVELS.slice(0, 10)
+
 /** 上の段階と下の段階の組 */
 const pairsOf = (accept: (gap: number) => boolean): { a: CpuLevel; b: CpuLevel }[] =>
-  CPU_LEVELS.flatMap((a) => CPU_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
+  BASIC_LEVELS.flatMap((a) => BASIC_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
 
 const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
   id: `${a}-${b}-${handicap}`,
@@ -59,14 +62,17 @@ const FIRST_CONTENDER_LEVEL = 10
 const TRIAL_BASE = 'deep-64000'
 /** 試している変更と、その組み合わせ（src/domain/cpu/deep/trials.ts） */
 const TRIALS: readonly { id: string; label: string; trials: readonly DeepTrial[] }[] = [
-  { id: 'repetition', label: '千日手の判定', trials: ['repetition'] },
-  { id: 'history', label: '読んだ手だけ減点', trials: ['history'] },
-  { id: 'exchange', label: '取り合いの順番', trials: ['exchange'] },
   {
-    id: 'repetition-exchange',
-    label: '千日手の判定と取り合いの順番',
-    trials: ['repetition', 'exchange']
-  }
+    id: 'fixes',
+    label: '誤りの修正 3 つ（千日手・減点・取り合い）',
+    trials: ['repetition', 'history', 'exchange']
+  },
+  { id: 'carry', label: '次の手番に読みを引き継ぐ', trials: ['carry'] },
+  { id: 'hands', label: '相手の持ち駒で玉の危なさを増やす', trials: ['hands'] },
+  { id: 'generals', label: '遠くの銀と成駒を減点しない', trials: ['generals'] },
+  { id: 'escape', label: '玉の逃げ道', trials: ['escape'] },
+  { id: 'place', label: '駒の位置', trials: ['place'] },
+  { id: 'phase', label: '序盤と終盤の重み', trials: ['phase'] }
 ]
 /** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる */
 const strengthGames = (gap: number): number => (gap === 1 ? 200 : gap === 2 ? 60 : 20)
@@ -77,7 +83,7 @@ export const SUITES: readonly Suite[] = [
     title: '強くする変更',
     purpose: '読み方の変更を 1 つずつ入れて、前の読み方より強くなるかを確かめる（#203）',
     premise:
-      '平手・時間制限なし・クセなし。どちらも 1 手 6.4 万局面で、変更だけが違う。勝率は変更した側のもの。どれも誤りの修正なので、弱くなったと言えなければ残す',
+      '平手・時間制限なし・クセなし。どちらも 1 手 6.4 万局面で、変更だけが違う。勝率は変更した側のもの。誤りの修正は弱くなったと言えなければ残し、ほかは 55% 以上で残す',
     cases: TRIALS.map(({ id, label, trials }) => ({
       id,
       label: `${label} 対 いまの読み`,

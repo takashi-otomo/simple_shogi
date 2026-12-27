@@ -96,13 +96,13 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  const box = await dialog.getByRole('radio', { name: '段階 10' }).boundingBox()
+  const box = await dialog.getByRole('radio', { name: '段階 20' }).boundingBox()
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 
   await chooseGinta(page)
   // どの段階の説明も 1 行で、「弱い」「強い」を押し出さない
-  for (let level = 1; level <= 10; level += 1) {
+  for (let level = 1; level <= 20; level += 1) {
     await dialog.getByRole('radio', { name: `段階 ${level}`, exact: true }).check()
     const scale = dialog.locator('.game-start-settings__scale')
     expect(await scale.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
