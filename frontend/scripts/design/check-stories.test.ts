@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { CpuLevel } from '../../src/domain/cpu/levels'
 import {
   checkApp,
   checkRoster,
   checkStory,
+  emptyLevels,
   parseMember,
   parseRelations,
   type Story
@@ -208,4 +210,9 @@ describe('checkApp', () => {
     expect(checkApp([member], [], () => lines)).toEqual(['ao: シートがあるのに、アプリにいない'])
     expect(checkApp([], [app], () => lines)).toEqual(['ao: アプリにいるのに、シートがない'])
   })
+})
+
+it('emptyLevels は、人物がいないレベルを返す', () => {
+  const levels = Array.from({ length: 18 }, (_, i) => ({ level: (i + 1) as CpuLevel }))
+  expect(emptyLevels(levels)).toEqual([19, 20])
 })
