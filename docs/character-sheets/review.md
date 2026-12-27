@@ -1,19 +1,30 @@
 # 人物の絵のレビュー
 
-Codex で作った人物の絵（[指示書](README.md)）を、アプリに使う前に確かめる手順。5 人の専門の担当が別々に見て、チーフがまとめて判断する。
+人物の絵（[指示書](README.md)）を、作る前と作った後の 2 回確かめる手順。作る前は、設計の担当が文字の設計を 5 つの視点で確かめる。作った後は、5 人の専門の担当が別々に見て、チーフがまとめて判断する。
 
 ## 担当
 
 | 担当 | 見ること | 定義 |
 |---|---|---|
+| キャラクター設計 | 絵を描く前に姿を文字で決め、5 つの視点で確かめる | [`character-designer`](../../.claude/agents/character-designer.md) |
 | 権利 | 既存のキャラクターとの重なり、侵害のおそれ | [`character-rights-reviewer`](../../.claude/agents/character-rights-reviewer.md) |
-| 設計 | 設定と指示書のとおりの姿か | [`character-concept-reviewer`](../../.claude/agents/character-concept-reviewer.md) |
+| 設計の照合 | 設定と指示書のとおりの姿か | [`character-concept-reviewer`](../../.claude/agents/character-concept-reviewer.md) |
 | 画面 | ライトとダークの配色、実際の大きさで見えるか | [`character-ui-reviewer`](../../.claude/agents/character-ui-reviewer.md) |
 | 作画 | 顔・体・衣装・小物の破綻、絵どうしの食い違い | [`character-anatomy-reviewer`](../../.claude/agents/character-anatomy-reviewer.md) |
 | 親しみ | 親しみやすさ、覚えやすさ | [`character-appeal-reviewer`](../../.claude/agents/character-appeal-reviewer.md) |
 | チーフ | 指摘を確かめてまとめ、対立を調停し、最終判断をする | [`character-chief`](../../.claude/agents/character-chief.md) |
 
-## 流れ
+## 設計の関門（絵を作る前）
+
+最初の 4 人の絵で必須になった指摘の多くは、名前の重なり・普段の顔・小物を持つ手のような、文字の段階で決められることだった。そこで、絵を作る前に次を通す。
+
+1. **キャラクター設計の担当が、姿を文字で決める。** 普段の顔、服、持つ手、三面図での見え方、喜怒哀楽、近づけない特徴まで書く
+2. **同じ担当が、5 つの視点（権利・設計・画面・作画・親しみ）で確かめる。** 問題があれば設計を直し、もう一度確かめる
+3. **「作図に進める」と判定した人物だけを、Codex に渡す。** 決まった設計は、設定シートの「見た目」に入れる。名前の変更のように利用者が決めることは、決まるまで待つ
+
+結果は、その人物の Issue にコメントで残す。
+
+## 流れ（絵を作った後）
 
 1. **材料をそろえる。** 絵 3 枚のほかに、部位の拡大と、アプリの画面・配色（ライトとダーク）にはめ込んだ画像を作る
 2. **5 人が同時に、別々に見る。** ほかの担当の結果や、作った側の自己確認の結果は渡さない。先に読むと、同じ見落としをするため
