@@ -55,6 +55,19 @@ describe('evaluateCase', () => {
     expect(rate).toBe(0.75)
   })
 
+  it('同じ出だしの 2 局の結果がそろうほど、独立な局が少ないとみて幅を広げる', () => {
+    const width = (outcomes: GameOutcome[]) => {
+      const { range } = evaluateCase(caseOf('x'), outcomes)
+      return range.high - range.low
+    }
+    const pairs = (...results: ('a' | 'b')[][]) =>
+      Array.from({ length: 25 }, () => results.flat().map((winner) => game(winner))).flat()
+    const split = pairs(['a', 'b'], ['b', 'a'])
+    const same = pairs(['a', 'a'], ['b', 'b'])
+    expect(width(split)).toBeCloseTo(wilson(50, 100).high - wilson(50, 100).low)
+    expect(width(same)).toBeCloseTo(wilson(25, 50).high - wilson(25, 50).low, 2)
+  })
+
   it('時間切れは 1 局でもあれば不合格', () => {
     const none: Expectation = { kind: 'noTimeout' }
     expect(verdictOf(games(5, 5), none)).toBe('pass')

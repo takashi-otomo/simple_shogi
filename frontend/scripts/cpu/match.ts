@@ -2,13 +2,16 @@
  * CPU どうしを対局させて、勝率を出す。強さを測るときだけ手元で使う。
  * 使い方: npx tsx scripts/cpu/match.ts <A> <B> <組の数> [乱数の種]
  * A と B は、段階の番号（1〜10）、deep-<調べる局面の数>（遠くまで読む考え方）、考え方の設定の JSON。
+ * deep-64000+checks のように、試している変更（src/domain/cpu/deep/trials.ts）を後ろに付けられる。
  * 段階の後に戦法も付けられる（例: 7:bougin）
  * 1 組 = 同じ出だしから、先手と後手を入れ替えた 2 局
  */
 import { chooseMove, type Thinking } from '../../src/domain/cpu/chooseMove'
 import { deepThinking, thinkingOf, type CpuLevel } from '../../src/domain/cpu/levels'
+import { isDeepTrial } from '../../src/domain/cpu/deep/trials'
 import type { CpuStyle } from '../../src/domain/cpu/style'
 import { createGame, playMove, startGame, type Game } from '../../src/domain/game/game'
+import { wilson, type Range } from './cases/evaluate'
 
 /** これを超えたら引き分けにする */
 const MAX_PLIES = 256
@@ -84,16 +87,25 @@ export function playMatch(a: Thinking, b: Thinking, pairs: number, seed: number)
   return stats
 }
 
-/** 勝率と、95% の誤差の幅（引き分けは 0.5 勝として数える） */
-export function winRate({ points, games }: MatchStats): { rate: number; error: number } {
-  const rate = points / games
-  return { rate, error: 1.96 * Math.sqrt((rate * (1 - rate)) / games) }
-}
+/** 勝率と、その 95% の幅（引き分けは 0.5 勝として数える） */
+export const winRate = ({
+  points,
+  games
+}: Pick<MatchStats, 'points' | 'games'>): { rate: number; range: Range } => ({
+  rate: points / games,
+  range: wilson(points, games)
+})
 
 /** 対局の道具で使う、考え方の書き方を読む */
 export function parseThinking(text: string): Thinking {
-  const [, nodes] = /^deep-(\d+)$/.exec(text) ?? []
-  if (nodes) return deepThinking(Number(nodes))
+  const [, nodes, added] = /^deep-(\d+)((?:\+[a-z]+)*)$/.exec(text) ?? []
+  if (nodes) {
+    const names = added.split('+').slice(1)
+    const unknown = names.filter((name) => !isDeepTrial(name))
+    if (unknown.length > 0) throw new Error(`知らない変更: ${unknown.join('・')}`)
+    const thinking = deepThinking(Number(nodes))
+    return names.length > 0 ? { ...thinking, trials: names.filter(isDeepTrial) } : thinking
+  }
   const [, level, style] = /^(\d+)(?::([a-z-]+))?$/.exec(text) ?? []
   if (!level) return JSON.parse(text)
   return { ...thinkingOf(Number(level) as CpuLevel), style: style as CpuStyle | undefined }

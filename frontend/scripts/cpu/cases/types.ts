@@ -4,8 +4,8 @@ import type { CpuLevel } from '../../../src/domain/cpu/levels'
 import type { CpuStyle } from '../../../src/domain/cpu/style'
 import type { Handicap } from '../../../src/domain/shogi/handicap'
 
-/** 段階の番号か、遠くまで読む考え方の候補（deep-<調べる局面の数>。まだ画面からは選べない） */
-export type Contender = CpuLevel | `deep-${number}`
+/** 段階の番号か、遠くまで読む考え方の候補（deep-<調べる局面の数>+<試す変更>。まだ画面からは選べない） */
+export type Contender = CpuLevel | `deep-${number}` | `deep-${number}+${string}`
 
 /** 1 つのケースの前提。A の勝率を測る */
 export interface Conditions {
