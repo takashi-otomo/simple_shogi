@@ -2,7 +2,7 @@
 
 落ち着いていて、ていねい。教えるより先に、よく聞く。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#290](https://github.com/takashi-otomo/simple_shogi/issues/290)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 

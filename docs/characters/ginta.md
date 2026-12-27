@@ -2,7 +2,7 @@
 
 せっかちで攻めたがる。考えるより先に足が出る。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#284](https://github.com/takashi-otomo/simple_shogi/issues/284)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -56,7 +56,7 @@
 
 ### 絵
 
-試作をレビューしている。決まるまで、ここには置かない。作り方は[絵の指示書](../character-sheets/README.md)にある。
+レビューで必須の指摘はなくなり、利用者の決定を待っている。作り方は[絵の指示書](../character-sheets/README.md)にある。
 
 ## 口上
 
