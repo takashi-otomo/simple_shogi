@@ -72,3 +72,13 @@
 | 勝ったとき | フウタの勝ちだよ！ ねえねえ、もう 1 回する？ |
 | 負けたとき | 負けちゃったよ。どうしてそんなに強いの？ |
 | 引き分け | 引き分けなの？ じゃあ、おそろいだよ！ |
+
+### 絵（2026-12-27）
+
+直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/fuuta/turnaround.webp)
+
+![バストアップ](../../design/characters/fuuta/bust.webp)
+
+![喜怒哀楽](../../design/characters/fuuta/emotions.webp)
