@@ -135,7 +135,6 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   const tries = (trial: DeepTrial): boolean => limits.trials?.includes(trial) ?? false
   const allowsOneReturn = tries('repetition')
   const punishesOnlyTried = tries('history')
-  const extendsFewerChecks = tries('checks')
   const exchangeGain = tries('exchange') ? exchangeGainInOrder : exchangeGainAtOnce
   let nodes = 0
   let isLate = false
@@ -334,7 +333,7 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
       else orderBuffer[i] = history[historyKey(move)]
     }
 
-    const hasOneReply = extendsFewerChecks && inCheck && countReplies(start, end, ply) === 1
+    const hasOneReply = inCheck && countReplies(start, end, ply) === 1
     let best = -Infinity
     let bestMove = 0
     let searched = 0
@@ -352,7 +351,7 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
       // ただで取られる所へ打つ・動かす手は、浅い読みでは試さない
       if (canSkip && isQuiet && depth <= 3 && exchangeGain(board, move) < 0) continue
       const key = historyKey(move)
-      const extendsCheck = check && (!extendsFewerChecks || exchangeGain(board, move) >= 0)
+      const extendsCheck = check && exchangeGain(board, move) >= 0
       board.make(move)
       if (board.wasIllegal(move, moveBuffer, (ply + 1) * MOVES_PER_PLY)) {
         board.unmake(move)
