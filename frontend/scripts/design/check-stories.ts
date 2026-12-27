@@ -80,7 +80,7 @@ export function parseMember(id: string, text: string): Member {
     name: bare(parts.at(-1)!),
     surname: parts.length > 1 ? parts[0] : '',
     fullName: `${heading}（${reading}）`,
-    level: number(field('レベル') || field('レベル・クセ') || field('本来の段階')),
+    level: number(field('レベル') || field('レベル・クセ') || field('本来のレベル')),
     age: age.includes('ひみつ') ? null : number(age),
     links: linksOf(text),
     text

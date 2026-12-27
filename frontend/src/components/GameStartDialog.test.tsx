@@ -280,18 +280,18 @@ describe('GameStartDialog', () => {
     it('最初は「人」を選んでいて、CPU の欄は出さない', () => {
       renderDialog()
       expect(screen.getByRole('radio', { name: '人' })).toBeChecked()
-      expect(screen.queryByRole('radio', { name: '段階 1' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('radio', { name: 'レベル 1' })).not.toBeInTheDocument()
     })
 
-    it('CPU を選ぶと、人物・20 段階の難易度・手番・名前を選べる', async () => {
+    it('CPU を選ぶと、人物・20 レベルの強さ・手番・名前を選べる', async () => {
       const { user, onStart } = await chooseCpu()
-      expect(screen.getAllByRole('radio', { name: /^段階/ })).toHaveLength(20)
+      expect(screen.getAllByRole('radio', { name: /^レベル/ })).toHaveLength(20)
       expect(screen.queryByLabelText('先手の名前')).not.toBeInTheDocument()
 
       await user.click(button('相手を変える'))
       await user.click(screen.getByRole('button', { name: /フリ子/ }))
-      expect(screen.getByRole('radio', { name: '段階 4' })).toBeChecked()
-      await user.click(screen.getByRole('radio', { name: '段階 8' }))
+      expect(screen.getByRole('radio', { name: 'レベル 4' })).toBeChecked()
+      await user.click(screen.getByRole('radio', { name: 'レベル 8' }))
       await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
       await user.type(screen.getByLabelText('あなたの名前'), '山田')
       await user.click(screen.getByRole('button', { name: '対局を始める' }))
@@ -308,12 +308,12 @@ describe('GameStartDialog', () => {
       })
     })
 
-    it('選んだ段階が、どんな相手かを出す', async () => {
+    it('選んだレベルが、どんな相手かを出す', async () => {
       const { user } = await chooseCpu()
       await user.click(button('相手を変える'))
       await user.click(screen.getByRole('button', { name: /ギンタ/ }))
       expect(screen.getByRole('status')).toHaveTextContent('金銀は守るが、桂香を落とす')
-      await user.click(screen.getByRole('radio', { name: '段階 10' }))
+      await user.click(screen.getByRole('radio', { name: 'レベル 10' }))
       expect(screen.getByRole('status')).toHaveTextContent('5手先まで読む')
     })
 
@@ -333,20 +333,20 @@ describe('GameStartDialog', () => {
       return { user, onStart }
     }
 
-    it('先手と後手の難易度・人物と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
+    it('先手と後手の強さ・人物と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
       const { user, onStart } = await chooseWatch()
       for (const label of ['手合割', '持ち時間', 'あなたの手番', 'あなたの名前', '先手の名前']) {
         expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
       }
       expect(screen.getByRole('radio', { name: 'ふつう（1.5 秒）' })).toBeChecked()
 
-      expect(screen.getByLabelText('先手の難易度')).toBeDisabled()
-      expect(screen.getByLabelText('先手の難易度')).toHaveDisplayValue('おまかせ')
+      expect(screen.getByLabelText('先手の強さ')).toBeDisabled()
+      expect(screen.getByLabelText('先手の強さ')).toHaveDisplayValue('おまかせ')
       await user.selectOptions(screen.getByLabelText('先手の相手'), 'ヤグラ先生（矢倉）')
-      expect(screen.getByLabelText('先手の難易度')).toHaveDisplayValue('段階 7')
-      await user.selectOptions(screen.getByLabelText('先手の難易度'), '段階 8')
+      expect(screen.getByLabelText('先手の強さ')).toHaveDisplayValue('レベル 7')
+      await user.selectOptions(screen.getByLabelText('先手の強さ'), 'レベル 8')
       await user.selectOptions(screen.getByLabelText('後手の相手'), 'ギンタ（棒銀）')
-      await user.selectOptions(screen.getByLabelText('後手の難易度'), '段階 2')
+      await user.selectOptions(screen.getByLabelText('後手の強さ'), 'レベル 2')
       await user.click(screen.getByRole('radio', { name: 'ゆっくり（3 秒）' }))
       await user.click(button('対局を始める'))
       expect(onStart).toHaveBeenCalledWith({
@@ -371,14 +371,14 @@ describe('GameStartDialog の CPU の相手', () => {
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
   }
 
-  it('人物を選ぶと、絵・名前・本来の段階と戦法・ひとことを出し、難易度を合わせる', async () => {
+  it('人物を選ぶと、絵・名前・本来のレベルと戦法・ひとことを出し、強さを合わせる', async () => {
     renderDialog(true, settings)
     await pick(/ヤグラ先生/)
     expect(profile()).toHaveTextContent(
-      `ヤグラ先生段階 7・矢倉${KOMOREBI_TEXT.characters.yagura.choice}`
+      `ヤグラ先生レベル 7・矢倉${KOMOREBI_TEXT.characters.yagura.choice}`
     )
     expect(profile()!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
-    expect(screen.getByRole('radio', { name: '段階 7' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'レベル 7' })).toBeChecked()
   })
 
   it('一覧は選んだ人物を示し、「戻る」と Esc では変えずに戻る。Enter で対局を始めない', async () => {
@@ -386,7 +386,7 @@ describe('GameStartDialog の CPU の相手', () => {
     await pick(/クマ吉/)
     await userEvent.click(button('相手を変える'))
     expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('クマ吉段階 9')
+    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('クマ吉レベル 9')
     await userEvent.click(button('戻る'))
     expect(profile()).toHaveTextContent('クマ吉')
     await userEvent.click(button('相手を変える'))
@@ -397,15 +397,15 @@ describe('GameStartDialog の CPU の相手', () => {
     expect(onCancel).not.toHaveBeenCalled()
   })
 
-  it('「おまかせ」では、だれが来るかを伏せ、難易度は来た相手の段階になる', async () => {
+  it('「おまかせ」では、だれが来るかを伏せ、強さは来た相手のレベルになる', async () => {
     renderDialog(true, settings)
     expect(profile()).toHaveTextContent('だれが来るかは、始まってからのお楽しみ')
     expect(profile()!.querySelector('img')).not.toBeInTheDocument()
     await pick(/ヤグラ先生/)
-    expect(screen.getByRole('radio', { name: '段階 7' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'レベル 7' })).toBeEnabled()
     await pick(/おまかせ/)
-    expect(screen.getByRole('status')).toHaveTextContent('来た相手の段階になります')
-    for (const level of screen.getAllByRole('radio', { name: /^段階/ })) {
+    expect(screen.getByRole('status')).toHaveTextContent('来た相手のレベルになります')
+    for (const level of screen.getAllByRole('radio', { name: /^レベル/ })) {
       expect(level).toBeDisabled()
       expect(level).not.toBeChecked()
     }

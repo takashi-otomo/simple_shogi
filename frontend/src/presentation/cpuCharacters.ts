@@ -24,10 +24,10 @@ const TASTE_TEXT: Readonly<Record<CpuTaste, string>> = {
   knight: '桂馬が好き'
 }
 
-/** 本来の段階と、得意の戦法か好きな手。「段階 7・矢倉」「段階 1・歩が好き」 */
+/** 本来のレベルと、得意の戦法か好きな手。「レベル 7・矢倉」「レベル 1・歩が好き」 */
 export function profileText({ level, style, taste, anyStyle }: CpuCharacter): string {
   const habit = style ? styleName(style) : taste ? TASTE_TEXT[taste] : anyStyle && '何でも指す'
-  return `段階 ${level}${habit ? `・${habit}` : ''}`
+  return `レベル ${level}${habit ? `・${habit}` : ''}`
 }
 
 /** 対局の始めの名乗り。何でも指す人物は、この対局の戦法を告げる */
@@ -36,9 +36,9 @@ export function greetingOf(character: CpuCharacter, style: CpuStyle | null): str
   return greetingWith && style ? greetingWith(styleName(style)) : greeting
 }
 
-/** 対局者の欄の「クマ吉（段階3）」。人物がいなければ「CPU 段階3」 */
+/** 対局者の欄の「クマ吉（レベル 3）」。人物がいなければ「CPU レベル 3」 */
 export const cpuPlateName = (cpu: Pick<CpuOpponent, 'level' | 'character'>): string =>
-  cpu.character ? `${characterText(cpu.character).name}（段階${cpu.level}）` : cpuShortName(cpu)
+  cpu.character ? `${characterText(cpu.character).name}（レベル ${cpu.level}）` : cpuShortName(cpu)
 
 /** 結果のひとこと。人物がいなければ null */
 export function cpuComment(

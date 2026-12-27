@@ -32,7 +32,7 @@ Claude Code では `/check-character <id>` で、この手順を始められる�
 | 姿 | 動物か人間。いまいる人物と、動物・色・目印が重ならないものにする |
 | 年齢 | 人間に換算したおおよその数。小学生の年ごろなら、こもれび小学校に入れる |
 | 出身・仕事 | 国や地域の決め付けで選ばない。ゴリラとサルの人物には、外国の出身を付けない |
-| 段階とクセ | [段階ごとの幅](../cpu-characters.md#指し方のクセ)に合わせ、戦法・主に指すこと・弱点を書く。戦法がなくても「主に指すこと」は書く |
+| レベルとクセ | [レベルごとの幅](../cpu-characters.md#指し方のクセ)に合わせ、戦法・主に指すこと・弱点を書く。戦法がなくても「主に指すこと」は書く |
 | 関係 | なくてよい。付けるなら、家族・師弟・ライバル・仲間のような、ひと目で分かる言葉で、3 つまで。**相手のシートにも書く** |
 | 口上 | 5 つの場面。[使うときの決まり](../cpu-characters.md#使うときの決まり)に従う |
 
@@ -52,7 +52,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:characters
 
 絵が決まったら、次の 4 つを足す。「こもれび町」の人物の場合で書く。
 
-1. `frontend/src/domain/cpu/stories/komorebi.ts`: 人物の id、本来の段階、得意の戦法（なければ `null` にして、好きな手 `taste` か、対局ごとに戦法を選ぶ `anyStyle` を付ける）。並びは段階の低い順。新しいクセは、`scripts/cpu/tastes.ts` で強さが大きく変わらないかを測る
+1. `frontend/src/domain/cpu/stories/komorebi.ts`: 人物の id、本来のレベル、得意の戦法（なければ `null` にして、好きな手 `taste` か、対局ごとに戦法を選ぶ `anyStyle` を付ける）。並びはレベルの低い順。新しいクセは、`scripts/cpu/tastes.ts` で強さが大きく変わらないかを測る
 2. `frontend/src/presentation/stories/komorebi.ts`: 呼び名と、設定シートの口上。何でも指す人物には、戦法の名前を入れる名乗り `greetingWith` も書く
 3. `frontend/scripts/design/avatars.ts` の `FACE_CROPS`: 顔だけを切り出す範囲。足したら guide サービスで `npm run design:avatars` を実行する
 4. 画面で確かめる: 一覧（64px）・開始のダイアログとカットイン（56px）・結果（40px）・対局者の欄（22px）で、耳や頭が丸から欠けず、表情が読めるか
@@ -62,7 +62,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:characters
 | 変えたもの | やり直す段 |
 |---|---|
 | 口上・くせ・好きなもの | 2 |
-| 名前・読み・関係・年齢・段階・クセ | 2。名前なら、3 の「権利」も |
+| 名前・読み・関係・年齢・レベル・クセ | 2。名前なら、3 の「権利」も |
 | 性別・仕事 | 2 と 3 |
 | 姿（動物・人間）・服・色・小物 | 2〜6 |
 | 絵だけ | 5 と 6（必須を出した担当だけでよい） |

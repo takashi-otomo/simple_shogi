@@ -115,9 +115,9 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
-| 相手の CPU | `CpuOpponent` | CPU が指す側・段階・戦法・人物（`domain/cpu/opponent.ts`）。人どうしの対局では `null` |
+| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。人どうしの対局では `null` |
 | ストーリー | `Story` | 全員がまとめて入れ替わる、CPU の人物の組（`domain/cpu/story.ts`）。人物は `domain/cpu/stories/<ストーリー>.ts`、名前・口上・絵の背景の色は `presentation/stories/<ストーリー>.ts`、絵は `assets/characters/<ストーリー>/` |
-| CPU の人物 | `CpuCharacter` | 本来の段階と、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。ストーリーの id と人物の id で区別する。思考には、人物ではなく段階とクセだけを渡す |
+| CPU の人物 | `CpuCharacter` | 本来のレベルと、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。ストーリーの id と人物の id で区別する。思考には、人物ではなくレベルとクセだけを渡す |
 | CPU の思考 | `CpuPlayer` | 局面を渡すと指し手が返る外部の機能。実装は Web Worker（`infrastructure/cpu/`） |
 | 振り駒 | `random`（`SideChoice`） | 人の手番を 2 分の 1 で決めること |
 | 外部の機能 | `AppServices` | 保存・音・時刻・ファイル・クリップボード・CPU の思考・乱数の一式。実装は `src/composition/` で選ぶ |

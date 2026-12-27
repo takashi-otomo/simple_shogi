@@ -26,7 +26,7 @@ describe('ACHIEVEMENT_IDS', () => {
 })
 
 describe('addGame', () => {
-  it('平手で CPU に勝つと、その段階の初勝利になる', () => {
+  it('平手で CPU に勝つと、そのレベルの初勝利になる', () => {
     const record = cpuRecord({ level: 3 })
     const { progress, earned } = addGame(emptyProgress, record)
     expect(earned).toEqual(['win-level-3'])
@@ -46,7 +46,7 @@ describe('addGame', () => {
     }
   })
 
-  it('駒落ちは段階の達成にせず、人が落とす側か落とされる側かで分ける', () => {
+  it('駒落ちはレベルの達成にせず、人が落とす側か落とされる側かで分ける', () => {
     // CPU が後手（上手）なら、人は下手
     expect(addGame(emptyProgress, cpuRecord({ handicap: 'two', side: 'gote' })).earned).toEqual([
       'win-handicap-receiver'

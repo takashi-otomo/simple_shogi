@@ -61,7 +61,7 @@ describe('createCpuOpponent', () => {
     })
   })
 
-  it('おまかせなら、来た人物の本来の段階になる。選んであった段階は使わない', () => {
+  it('おまかせなら、来た人物の本来のレベルになる。選んであったレベルは使わない', () => {
     const drawn = [0, 0.35, 0.999].map((value) =>
       createCpuOpponent(STORIES.komorebi, choice, () => value)
     )
@@ -72,7 +72,7 @@ describe('createCpuOpponent', () => {
     ])
   })
 
-  it('駒落ちで、選んだ人物が使えなければ来た人物の段階にする', () => {
+  it('駒落ちで、選んだ人物が使えなければ来た人物のレベルにする', () => {
     const yagura = { ...choice, level: 2, character: 'yagura' } as const
     expect(createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'bishop')).toMatchObject({
       character: { story: 'komorebi', id: 'fuuta' },
@@ -84,7 +84,7 @@ describe('createCpuOpponent', () => {
 })
 
 describe('playerNamesOf', () => {
-  it('CPU の側には、戦法と段階の入った名前が付く', () => {
+  it('CPU の側には、戦法とレベルの入った名前が付く', () => {
     const settings = {
       ...DEFAULT_SETTINGS,
       players: { sente: 'A', gote: 'B' },
@@ -92,7 +92,7 @@ describe('playerNamesOf', () => {
     }
     expect(playerNamesOf(settings, null)).toEqual({ sente: 'A', gote: 'B' })
     expect(playerNamesOf(settings, cpu('sente'))).toEqual({
-      sente: 'CPU（棒銀・段階 3）',
+      sente: 'CPU（棒銀・レベル 3）',
       gote: '山田'
     })
   })

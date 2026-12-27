@@ -14,26 +14,26 @@ describe('GameResultExtra', () => {
         story={story}
       />
     )
-    expect(screen.getByText('達成: 段階 3 に初勝利')).toBeInTheDocument()
+    expect(screen.getByText('達成: レベル 3 に初勝利')).toBeInTheDocument()
     expect(screen.getByText('達成: 駒を落とす側（上手）で勝利')).toBeInTheDocument()
     expect(
-      screen.getByText('次は段階 4 のギンタかフリ子に挑戦してみませんか。')
+      screen.getByText('次はレベル 4 のギンタかフリ子に挑戦してみませんか。')
     ).toBeInTheDocument()
   })
 
-  it('その段階の人物が 1 人なら、その名前だけを出す', () => {
+  it('そのレベルの人物が 1 人なら、その名前だけを出す', () => {
     render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 10 }} story={story} />)
-    expect(screen.getByText('次は段階 10 の千代に挑戦してみませんか。')).toBeInTheDocument()
+    expect(screen.getByText('次はレベル 10 の千代に挑戦してみませんか。')).toBeInTheDocument()
     cleanup()
-    // 段階 11 からは、まだ人物がいない
+    // レベル 11 からは、まだ人物がいない
     render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 11 }} story={story} />)
-    expect(screen.getByText('次は段階 11 の CPU に挑戦してみませんか。')).toBeInTheDocument()
+    expect(screen.getByText('次はレベル 11 の CPU に挑戦してみませんか。')).toBeInTheDocument()
   })
 
-  it('その段階の人物がいないストーリーでは、CPU と書く', () => {
+  it('そのレベルの人物がいないストーリーでは、CPU と書く', () => {
     const empty = { ...story, members: [] }
     render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 4 }} story={empty} />)
-    expect(screen.getByText('次は段階 4 の CPU に挑戦してみませんか。')).toBeInTheDocument()
+    expect(screen.getByText('次はレベル 4 の CPU に挑戦してみませんか。')).toBeInTheDocument()
   })
 
   it('駒落ちのすすめ', () => {

@@ -55,7 +55,7 @@ describe('対局の開始', () => {
     const cpu = createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'rook')
     expect(cpu).toMatchObject({ character: { id: 'fuuta' }, style: null })
     const names = playerNamesOf({ ...DEFAULT_SETTINGS, handicap: 'rook' }, cpu)
-    expect(names.gote).toBe('CPU（段階 1）')
+    expect(names.gote).toBe('CPU（レベル 1）')
   })
 })
 

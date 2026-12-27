@@ -34,9 +34,9 @@ const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {
 
 export const styleName = (style: CpuStyle): string => STYLE_NAMES[style]
 
-/** 「CPU 段階3」。帯や対局履歴のような狭い所で使う */
-export const cpuShortName = ({ level }: Pick<CpuOpponent, 'level'>): string => `CPU 段階${level}`
+/** 「CPU レベル 3」。帯や対局履歴のような狭い所で使う */
+export const cpuShortName = ({ level }: Pick<CpuOpponent, 'level'>): string => `CPU レベル ${level}`
 
-/** 「CPU（棒銀・段階 3）」、クセがなければ「CPU（段階 3）」。棋譜の対局者名に使う */
+/** 「CPU（棒銀・レベル 3）」、クセがなければ「CPU（レベル 3）」。棋譜の対局者名に使う */
 export const cpuFullName = ({ level, style }: Pick<CpuOpponent, 'level' | 'style'>): string =>
-  `CPU（${style ? `${styleName(style)}・` : ''}段階 ${level}）`
+  `CPU（${style ? `${styleName(style)}・` : ''}レベル ${level}）`

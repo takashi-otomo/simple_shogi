@@ -109,7 +109,7 @@ p.game-start-guide {
   color: var(--ink-2);
 }
 
-/* 1 つを選ぶボタン（相手・難易度）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
+/* 1 つを選ぶボタン（相手・強さ）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
 .game-start-settings__choice {
   position: relative;
   min-width: 0;
@@ -148,7 +148,7 @@ p.game-start-guide {
   outline-offset: 2px;
 }
 
-/* 「おまかせ」の間は、難易度を選べない（デザイン CX-042） */
+/* 「おまかせ」の間は、強さを選べない（デザイン CX-042） */
 fieldset:disabled .game-start-settings__levels {
   opacity: 0.5;
 }

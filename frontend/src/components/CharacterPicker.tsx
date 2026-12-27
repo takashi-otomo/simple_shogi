@@ -16,7 +16,7 @@ export interface CharacterPickerProps {
   onBack: () => void
 }
 
-/** 「段階 8・角交換四間飛車」。入りきらないときは、段階と戦法の間で折り返す */
+/** 「レベル 8・角交換四間飛車」。入りきらないときは、レベルと戦法の間で折り返す */
 function ProfileLine({ text }: { text: string }) {
   const at = text.indexOf('・') + 1
   return (
@@ -45,7 +45,7 @@ export function CharacterPicker({
       message={
         isLimited
           ? 'この手合割で得意な指し方ができない相手は、選べません。'
-          : '選ぶと、その人の段階になります。段階は後から変えられます。'
+          : '選ぶと、その人のレベルになります。レベルは後から変えられます。'
       }
       onClose={onBack}
       actions={<Button onClick={onBack}>戻る</Button>}

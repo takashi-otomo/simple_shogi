@@ -9,7 +9,7 @@ import type { Position } from '../domain/shogi/types'
 import type { CpuTurnTime } from './cpuTurnTime'
 import type { CpuChoice, CpuRequest } from './ports/cpuPlayer'
 
-/** 手番の CPU の段階と、使ってよい時間から、思考への依頼を作る */
+/** 手番の CPU のレベルと、使ってよい時間から、思考への依頼を作る */
 export function cpuRequestOf(
   game: Past & { readonly position: Position },
   {
