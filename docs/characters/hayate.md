@@ -2,7 +2,7 @@
 
 鋭く、まじめ。冗談に気づくのが少し遅い。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#292](https://github.com/takashi-otomo/simple_shogi/issues/292)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 

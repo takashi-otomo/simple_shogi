@@ -2,7 +2,7 @@
 
 せっかちな働き者。片付けていないと落ち着かない。
 
-**案。** まだアプリにはいない（[#266](https://github.com/takashi-otomo/simple_shogi/issues/266) で作る）。設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**案。** まだアプリにはいない（[#266](https://github.com/takashi-otomo/simple_shogi/issues/266) で作る）。進み具合とレビューの結果は [#281](https://github.com/takashi-otomo/simple_shogi/issues/281)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
