@@ -70,7 +70,13 @@
 
 ### 絵
 
-まだない。作り方は[絵の指示書](../character-sheets/README.md)にある。
+2026-12-27 に登録した。直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/kurumi/turnaround.webp)
+
+![バストアップ](../../design/characters/kurumi/bust.webp)
+
+![喜怒哀楽](../../design/characters/kurumi/emotions.webp)
 
 ## 口上
 
