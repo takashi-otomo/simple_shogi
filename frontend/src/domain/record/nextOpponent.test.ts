@@ -36,8 +36,8 @@ describe('suggestNextOpponent', () => {
     expect(suggestNextOpponent([loss(), loss(), draw, loss()])).toBeNull()
   })
 
-  it('段階 10 の連勝では何もすすめない', () => {
-    const top = () => cpuRecord({ level: 10 })
+  it('段階 20 の連勝では何もすすめない', () => {
+    const top = () => cpuRecord({ level: 20 })
     expect(suggestNextOpponent([top(), top()])).toBeNull()
   })
 

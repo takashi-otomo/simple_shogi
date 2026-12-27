@@ -37,6 +37,23 @@ const pointOf = ({ winner }: GameOutcome): number =>
   winner === null ? 0.5 : winner === 'a' ? 1 : 0
 const sum = (values: readonly number[]): number => values.reduce((total, v) => total + v, 0)
 
+/**
+ * 勝率の 95% の幅。同じ出だしの 2 局（1 組）の結果がそろうときは、独立な局数が少ないとみて広げる。
+ * 組が少ないと偶然そろうだけのこともあるので、狭めることはしない
+ */
+export function rangeOf(outcomes: readonly GameOutcome[], isPaired: boolean): Range {
+  const games = outcomes.length
+  const points = outcomes.map(pointOf)
+  const total = sum(points)
+  const pairs = Math.floor(games / 2)
+  const rate = total / games
+  if (!isPaired || pairs < 2 || rate === 0 || rate === 1) return wilson(total, games)
+  const means = Array.from({ length: pairs }, (_, i) => (points[i * 2] + points[i * 2 + 1]) / 2)
+  const spread = sum(means.map((mean) => (mean - rate) ** 2)) / (pairs - 1)
+  const inflation = Math.max(1, (2 * spread) / (rate * (1 - rate)))
+  return wilson(total / inflation, games / inflation)
+}
+
 function judge(expectation: Expectation, range: Range, timeouts: number, enough: boolean): Verdict {
   if (expectation.kind === 'noTimeout') {
     if (timeouts > 0) return 'fail'
@@ -50,7 +67,7 @@ function judge(expectation: Expectation, range: Range, timeouts: number, enough:
 export function evaluateCase(test: TestCase, outcomes: readonly GameOutcome[]): CaseResult {
   const games = outcomes.length
   const points = sum(outcomes.map(pointOf))
-  const range = wilson(points, games)
+  const range = rangeOf(outcomes, !test.conditions.handicap)
   const ends: Partial<Record<GameEnd, number>> = {}
   for (const { end } of outcomes) ends[end] = (ends[end] ?? 0) + 1
   const verdicts = test.expect.map((e) => judge(e, range, ends.timeout ?? 0, games >= test.games))

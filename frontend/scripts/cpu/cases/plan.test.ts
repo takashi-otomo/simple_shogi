@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { availableStyles } from '../../../src/domain/cpu/style'
 import { evaluateCase } from './evaluate'
-import { planJobs, remainingMs } from './plan'
+import { planJobs, remainingMs, shareOf } from './plan'
 import { playCase } from './playCase'
 import { reportText } from './report'
-import { findSuites, SUITES } from './suites'
+import { findSuites, parseLevels, SUITES, withinLevels } from './suites'
 
 describe('テストケースの定義', () => {
   it('id は重ならず、ファイルの名前に使える', () => {
@@ -24,6 +24,33 @@ describe('テストケースの定義', () => {
     for (const { conditions } of findSuites(['style'])[0].cases) {
       expect(availableStyles(null, 'sente')).toContain(conditions.styleA)
     }
+  })
+
+  it('単純な強さは、段階 10〜20 の総当たり', () => {
+    expect(findSuites(['strength'])[0].cases).toHaveLength(55)
+  })
+
+  it('段階の範囲を自由に選べる。端の段階だけを共有すれば、同じ組は重ならない', () => {
+    const idsIn = (text: string) =>
+      withinLevels(findSuites(['strength']), parseLevels(text))[0].cases.map((c) => c.id)
+    const parts = [idsIn('11-14'), idsIn('14-17'), idsIn('17-20')]
+    expect(parts.map((ids) => ids.length)).toEqual([6, 6, 6])
+    expect(new Set(parts.flat()).size).toBe(18)
+    expect(idsIn('11-14, 17-20')).toHaveLength(12)
+    expect(idsIn('11-13,12-14')).toHaveLength(5)
+    expect(idsIn('')).toEqual(findSuites(['strength'])[0].cases.map((c) => c.id))
+  })
+
+  it('段階の範囲は、ほかの目的には影響しない', () => {
+    const suites = findSuites(['levels', 'style'])
+    expect(withinLevels(suites, parseLevels('11-14'))).toEqual(suites)
+  })
+
+  it('読めない範囲と、ない段階は断る', () => {
+    for (const text of ['11', '14-11', '11-14-17', 'a-b']) {
+      expect(() => parseLevels(text)).toThrow('11-14')
+    }
+    expect(() => withinLevels(findSuites(['strength']), [[19, 99]])).toThrow('ない段階: 99')
   })
 
   it('知らない目的は、使える名前を示して断る', () => {
@@ -48,6 +75,26 @@ describe('planJobs', () => {
     for (const job of planJobs(suites)) expect(more).toContain(key(job))
   })
 
+  it('何回目かを変えると、すべて違う対局になる。1 回目は省略したときと同じ', () => {
+    const seeds = (round?: number) => planJobs(suites, 1, round).map((job) => job.seed)
+    expect(seeds(1)).toEqual(seeds())
+    expect(new Set([...seeds(1), ...seeds(2), ...seeds(3)]).size).toBe(seeds().length * 3)
+  })
+
+  it.each([2, 3, 4, 7, 9])(
+    '%i 台で手分けすると、重なりも漏れもなく、ケースごとの数もほぼ同じ',
+    (total) => {
+      const jobs = planJobs(suites)
+      const parts = Array.from({ length: total }, (_, i) => shareOf(jobs, i + 1, total))
+      expect(parts.flat()).toHaveLength(jobs.length)
+      expect(new Set(parts.flat()).size).toBe(jobs.length)
+      for (const test of suites.flatMap((s) => s.cases)) {
+        const counts = parts.map((part) => part.filter((job) => job.test === test).length)
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1)
+      }
+    }
+  )
+
   it('残りの時間は、同じケースの実績から見積もる', () => {
     const jobs = planJobs(findSuites(['levels']), 0.04)
     const [first, ...rest] = jobs
@@ -58,6 +105,17 @@ describe('planJobs', () => {
 })
 
 describe('playCase', () => {
+  it('段階と、遠くまで読む候補を対局させられる', () => {
+    const [outcome] = playCase({ a: 'deep-300', b: 1 }, 1, 1)
+    expect(outcome.end).not.toBe('error')
+    expect(outcome.winner).toBe('a')
+  })
+
+  it('候補には持ち時間を付けられない', () => {
+    const time = { mainSeconds: 60, byoyomiSeconds: 0 }
+    expect(playCase({ a: 'deep-300', b: 1, time }, 1, 1)[0]).toMatchObject({ end: 'error' })
+  })
+
   it('同じ種なら同じ結果になり、駒落ち・持ち時間・クセを付けて最後まで指せる', () => {
     const outline = (seed: number) =>
       playCase({ a: 1, b: 1 }, 1, seed).map(({ winner, end, plies }) => [winner, end, plies])

@@ -118,7 +118,7 @@ CPU を、USI の考えるソフトとして動かせます（`frontend/scripts/
 3. 将棋所の「対局」→「エンジン管理」→「追加」で、起動用のファイルを選びます。
    - **Windows:** `shogi-cpu.cmd`（将棋所 5.0.1 以上）
    - **Mac:** `shogi-cpu.sh`。止められたら、[将棋所 Mac の説明](https://shogidokoro2.stars.ne.jp/mac/registerengine.html)のとおりに許可します。
-4. エンジンの設定で、強さの段階 `Level`（1〜10）と、戦法のクセ `Style`（`none` はクセなし）を選びます。
+4. エンジンの設定で、強さの段階 `Level`（1〜20）と、戦法のクセ `Style`（`none` はクセなし）を選びます。
 
 将棋所の画面での確認は、まだしていません。自動の確認では、Windows と Mac で起動して 1 手を返すところまでを見ています。
 

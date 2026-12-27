@@ -1,10 +1,11 @@
 /** 対局テストの定義。目的ごとに、関係する条件だけを選んで総当たりにする */
 import type { TimeControl } from '../../../src/domain/clock/types'
 import { CPU_LEVELS, type CpuLevel } from '../../../src/domain/cpu/levels'
+import type { DeepTrial } from '../../../src/domain/cpu/deep/trials'
 import { styleName } from '../../../src/domain/cpu/opponent'
 import { CPU_STYLES } from '../../../src/domain/cpu/style'
 import { HANDICAPS, handicapName, type Handicap } from '../../../src/domain/shogi/handicap'
-import type { Suite } from './types'
+import type { Contender, Suite } from './types'
 
 const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
   { id: 'sudden5', label: '5分切れ負け', time: { mainSeconds: 300, byoyomiSeconds: 0 } },
@@ -24,9 +25,12 @@ const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
 /** この段階から上は、時間切れで負けないようにしている（application/cpuTurnTime.ts） */
 const FIRST_CAREFUL_LEVEL = 7
 
+/** 段階 11 からは「単純な強さ」で測るので、ほかの目的は段階 10 までにする */
+const BASIC_LEVELS = CPU_LEVELS.slice(0, 10)
+
 /** 上の段階と下の段階の組 */
 const pairsOf = (accept: (gap: number) => boolean): { a: CpuLevel; b: CpuLevel }[] =>
-  CPU_LEVELS.flatMap((a) => CPU_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
+  BASIC_LEVELS.flatMap((a) => BASIC_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
 
 const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
   id: `${a}-${b}-${handicap}`,
@@ -36,7 +40,75 @@ const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
 
 const HANDICAP_LEVELS: readonly CpuLevel[] = [3, 6, 8]
 
+/**
+ * 単純な強さを比べる相手。弱いはずの順。段階 10 と、段階 11 からの案（読む量を約 2 倍ずつ増やす）。
+ * 後ろに足せば、段階 21 以上もそのまま総当たりと手分けに入る
+ */
+const CONTENDERS: readonly Contender[] = [
+  10,
+  'deep-2000',
+  'deep-4000',
+  'deep-8000',
+  'deep-16000',
+  'deep-32000',
+  'deep-64000',
+  'deep-125000',
+  'deep-250000',
+  'deep-500000',
+  'deep-1000000'
+]
+const FIRST_CONTENDER_LEVEL = 10
+/** 試している変更を比べるときの、1 手で調べる局面の数 */
+const TRIAL_BASE = 'deep-64000'
+/** 試している変更と、その組み合わせ（src/domain/cpu/deep/trials.ts） */
+const TRIALS: readonly { id: string; label: string; trials: readonly DeepTrial[] }[] = [
+  {
+    id: 'fixes',
+    label: '誤りの修正 3 つ（千日手・減点・取り合い）',
+    trials: ['repetition', 'history', 'exchange']
+  },
+  { id: 'carry', label: '次の手番に読みを引き継ぐ', trials: ['carry'] },
+  { id: 'hands', label: '相手の持ち駒で玉の危なさを増やす', trials: ['hands'] },
+  { id: 'generals', label: '遠くの銀と成駒を減点しない', trials: ['generals'] },
+  { id: 'escape', label: '玉の逃げ道', trials: ['escape'] },
+  { id: 'place', label: '駒の位置', trials: ['place'] },
+  { id: 'phase', label: '序盤と終盤の重み', trials: ['phase'] }
+]
+/** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる */
+const strengthGames = (gap: number): number => (gap === 1 ? 200 : gap === 2 ? 60 : 20)
+
 export const SUITES: readonly Suite[] = [
+  {
+    id: 'improve',
+    title: '強くする変更',
+    purpose: '読み方の変更を 1 つずつ入れて、前の読み方より強くなるかを確かめる（#203）',
+    premise:
+      '平手・時間制限なし・クセなし。どちらも 1 手 6.4 万局面で、変更だけが違う。勝率は変更した側のもの。誤りの修正は弱くなったと言えなければ残し、ほかは 55% 以上で残す',
+    cases: TRIALS.map(({ id, label, trials }) => ({
+      id,
+      label: `${label} 対 いまの読み`,
+      conditions: { a: `${TRIAL_BASE}+${trials.join('+')}` as const, b: TRIAL_BASE },
+      games: 200,
+      expect: [{ kind: 'rate', min: 0.5 }]
+    }))
+  },
+  {
+    id: 'strength',
+    title: '単純な強さ',
+    purpose: '段階10 より強い CPU の候補が、どれだけ強いかを平手だけで確かめる（#203）',
+    premise:
+      '平手・時間制限なし・クセなしの総当たり。段階11〜20 は案で、1 手で調べる局面の数だけが違う（2千・4千・8千・1.6万・3.2万・6.4万・12.5万・25万・50万・100万）。勝率は上の段階のもの',
+    cases: CONTENDERS.flatMap((a, high) =>
+      CONTENDERS.slice(0, high).map((b, low) => ({
+        id: `${a}-${b}`,
+        label: `段階${high + FIRST_CONTENDER_LEVEL} 対 段階${low + FIRST_CONTENDER_LEVEL}`,
+        conditions: { a, b },
+        levels: [low + FIRST_CONTENDER_LEVEL, high + FIRST_CONTENDER_LEVEL] as const,
+        games: strengthGames(high - low),
+        expect: [{ kind: 'rate' as const, min: 0.6 }]
+      }))
+    )
+  },
   {
     id: 'levels',
     title: '段階の差',
@@ -154,4 +226,37 @@ export function findSuites(ids: readonly string[]): Suite[] {
     if (!suite) throw new Error(`知らない目的: ${id}（${SUITES.map((s) => s.id).join('・')}）`)
     return suite
   })
+}
+
+export type LevelRange = readonly [low: number, high: number]
+
+/** 「11-14, 17-20」のような段階の範囲を読む。空なら null（すべて） */
+export function parseLevels(text: string): readonly LevelRange[] | null {
+  if (text.trim() === '') return null
+  return text.split(',').map((part) => {
+    const [, low, high] = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(part) ?? []
+    if (!(Number(low) < Number(high))) throw new Error(`段階の範囲は 11-14 のように書く: ${part}`)
+    return [Number(low), Number(high)] as const
+  })
+}
+
+/** 両方の段階が、どれか 1 つの範囲に入る組だけを残す。段階を持たないケースは、そのまま残す */
+export function withinLevels(
+  suites: readonly Suite[],
+  ranges: readonly LevelRange[] | null
+): readonly Suite[] {
+  if (!ranges) return suites
+  const known = suites.flatMap((suite) => suite.cases.flatMap(({ levels }) => levels ?? []))
+  const outside = ranges.flat().filter((level) => known.length > 0 && !known.includes(level))
+  if (outside.length > 0) {
+    throw new Error(
+      `ない段階: ${outside.join('・')}（使えるのは ${Math.min(...known)}〜${Math.max(...known)}）`
+    )
+  }
+  return suites.map((suite) => ({
+    ...suite,
+    cases: suite.cases.filter(
+      ({ levels }) => !levels || ranges.some(([low, high]) => levels[0] >= low && levels[1] <= high)
+    )
+  }))
 }

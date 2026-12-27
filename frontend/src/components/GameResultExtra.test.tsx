@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { GameResultExtra } from './GameResultExtra'
 
@@ -20,6 +20,10 @@ describe('GameResultExtra', () => {
   it('その段階の人物が 1 人なら、その名前だけを出す', () => {
     render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 10 }} />)
     expect(screen.getByText('次は段階 10 の千代に挑戦してみませんか。')).toBeInTheDocument()
+    cleanup()
+    // 段階 11 からは、まだ人物がいない
+    render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 11 }} />)
+    expect(screen.getByText('次は段階 11 の CPU に挑戦してみませんか。')).toBeInTheDocument()
   })
 
   it('駒落ちのすすめ', () => {

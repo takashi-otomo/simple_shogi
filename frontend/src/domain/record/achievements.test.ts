@@ -12,9 +12,9 @@ import { CPU_STYLES } from '../cpu/style'
 const later = '2026-12-27T00:00:00.000Z'
 
 describe('ACHIEVEMENT_IDS', () => {
-  it('16 個ある（id は保存に残るので、後から変えない）', () => {
+  it('26 個ある（id は保存に残るので、後から変えない）', () => {
     expect(ACHIEVEMENT_IDS).toEqual([
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((level) => `win-level-${level}`),
+      ...Array.from({ length: 20 }, (_, i) => i + 1).map((level) => `win-level-${level}`),
       'win-handicap-giver',
       'win-handicap-receiver',
       'win-all-styles',

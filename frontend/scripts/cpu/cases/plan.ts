@@ -20,8 +20,12 @@ function seedOf(text: string): number {
   return hash >>> 0
 }
 
-/** どのケースも最初の分から順に進む並びにする。早いうちに全体の様子と残りの時間が分かる */
-export function planJobs(suites: readonly Suite[], scale = 1): Job[] {
+/**
+ * どのケースも最初の分から順に進む並びにする。早いうちに全体の様子と残りの時間が分かる
+ * @param round 何回目の測定か。変えると、同じケースでも違う対局になる
+ */
+export function planJobs(suites: readonly Suite[], scale = 1, round = 1): Job[] {
+  const suffix = round === 1 ? '' : `/round${round}`
   return suites
     .flatMap((suite) =>
       suite.cases.flatMap((test) => {
@@ -31,11 +35,20 @@ export function planJobs(suites: readonly Suite[], scale = 1): Job[] {
           test,
           index,
           pairs: Math.min(PAIRS_PER_JOB, pairs - index * PAIRS_PER_JOB),
-          seed: seedOf(`${suite.id}/${test.id}/${index}`)
+          seed: seedOf(`${suite.id}/${test.id}/${index}${suffix}`)
         }))
       })
     )
     .sort((x, y) => x.index - y.index)
+}
+
+/**
+ * 何台かで手分けするときの、part 番目（1 から）の分。
+ * どのケースも、全員がほぼ同じ数を受け持つ。重いケースが 1 台に偏らないようにするため
+ */
+export function shareOf(jobs: readonly Job[], part: number, total: number): Job[] {
+  const cases = [...new Set(jobs.map((job) => job.test))]
+  return jobs.filter((job) => (cases.indexOf(job.test) + job.index) % total === part - 1)
 }
 
 /** 残りの時間の見積もり。まだ 1 つも終わっていないケースがあれば null */
