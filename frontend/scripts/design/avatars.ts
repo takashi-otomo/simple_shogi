@@ -1,10 +1,12 @@
 /**
- * CPU の人物の絵（design/characters/<id>/bust.webp）から、アプリで使う 2 種類を切り出す。
+ * CPU の人物の絵（bust.webp）から、アプリで使う 2 種類を切り出す。
  * full は胸まで（56px 以上で使う）、face は顔だけ（40px 以下で使う）。
- * 元の絵か切り出す範囲を直したら実行し直す（guide サービスで `npm run design:avatars`）
+ * 元の絵か切り出す範囲を直したら実行し直す（guide サービスで `npm run design:avatars`）。
+ * ストーリーの id を付けると、そのストーリーだけを切り出す（`npm run design:avatars -- apartment`）
  */
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import type { StoryId } from '../../src/domain/cpu/character'
 import type { KomorebiId } from '../../src/domain/cpu/stories/komorebi'
 
 /** 切り出す正方形。元の絵（1024px 四方）の左・上・一辺。負の値は余白を足す */
@@ -13,8 +15,7 @@ export type Crop = readonly [left: number, top: number, size: number]
 /** 丸で切り抜いても、耳や頭が欠けない範囲 */
 export const FULL_CROP: Crop = [-90, -150, 1204]
 
-/** 顔だけの範囲。人物を足すときは、ここに 1 行足す */
-export const FACE_CROPS: Readonly<Record<KomorebiId, Crop>> = {
+const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
   fuuta: [80, -50, 860],
   nodoka: [90, -50, 880],
   kakurou: [90, -50, 860],
@@ -36,6 +37,26 @@ export const FACE_CROPS: Readonly<Record<KomorebiId, Crop>> = {
   chiyo: [80, -70, 860]
 }
 
+/** 顔だけの範囲。絵ができた人物から、ここに 1 行ずつ足す */
+export const FACE_CROPS: Readonly<Record<StoryId, Readonly<Record<string, Crop>>>> = {
+  komorebi: KOMOREBI,
+  'girls-school': {},
+  apartment: {}
+}
+
+/** 元の絵の場所。こもれび町は、デザインのファイルから参照しているので、はじめの場所のまま */
+export const sourceOf = (story: StoryId, id: string): string =>
+  `design/${story === 'komorebi' ? 'characters' : `stories/${story}`}/${id}/bust.webp`
+
+/** 切り出すストーリー。指定がなければ全部 */
+export function storiesToCut(wanted: readonly string[]): StoryId[] {
+  const all = Object.keys(FACE_CROPS) as StoryId[]
+  const unknown = wanted.filter((id) => !all.some((story) => story === id))
+  if (unknown.length)
+    throw new Error(`知らないストーリー: ${unknown.join('、')}（${all.join('・')}）`)
+  return wanted.length ? all.filter((story) => wanted.includes(story)) : all
+}
+
 /** 書き出す一辺。高精細の画面でもぼやけないよう、表示の 3 倍ほどにする */
 const SIZES = { full: 192, face: 120 } as const
 
@@ -46,8 +67,12 @@ async function main() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
-    for (const [id, face] of Object.entries(FACE_CROPS)) {
-      const source = await readFile(root(`design/characters/${id}/bust.webp`), 'base64')
+    const people = storiesToCut(process.argv.slice(2)).flatMap((story) =>
+      Object.entries(FACE_CROPS[story]).map(([id, face]) => ({ story, id, face }))
+    )
+    for (const { story, id, face } of people) {
+      await mkdir(root(`frontend/src/assets/characters/${story}`), { recursive: true })
+      const source = await readFile(root(sourceOf(story, id)), 'base64')
       for (const [kind, crop] of [
         ['full', FULL_CROP],
         ['face', face]
@@ -76,7 +101,7 @@ async function main() {
           { source, crop, px: SIZES[kind] }
         )
         await writeFile(
-          root(`frontend/src/assets/characters/komorebi/${id}-${kind}.webp`),
+          root(`frontend/src/assets/characters/${story}/${id}-${kind}.webp`),
           Buffer.from(webp, 'base64')
         )
         console.log(`書き出し ${id}-${kind}`)

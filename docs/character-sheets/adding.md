@@ -22,7 +22,7 @@ Claude Code では `/check-character <id>` で、この手順を始められる�
 
 ## 1. 決めること
 
-[設定シート](../characters/ginta.md)を見本に `docs/characters/<id>.md` を作り、[一覧](../cpu-characters.md#一覧)に 1 行足す。
+[設定シート](../characters/ginta.md)を見本に `docs/characters/<id>.md`（ほかのストーリーの置き場所は[表](../stories/README.md#5-ストーリーごとの決まり)）を作り、[一覧](../cpu-characters.md#一覧)に 1 行足す。
 
 | 項目 | 決まり |
 |---|---|

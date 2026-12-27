@@ -108,16 +108,26 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 - 実在の人に似せない。実在の人の写真を見本にしない
 - 実在の学校の名前・制服・校章に似せない
 
-## 5. いまの道具で足りない所
+## 5. ストーリーごとの決まり
 
-どれも [#334](https://github.com/takashi-otomo/simple_shogi/issues/334) で直す。直すまでは、こもれび町以外のシートと絵は、ここにある決まりを手で確かめながら作る。
+人物のエージェントは、仕事の前に、頼まれたストーリーの列を読む。
 
-| 道具 | こもれび町の決まりが入っている所 |
-|---|---|
-| 絵の指示書 | 太い線のマスコット風、和装、ギンタを画風の見本にする |
-| `docs:characters` の検査 | こもれび町だけを調べる。ほかのストーリーは `docs:stories` で見る。女性の割合（6〜8 割の外で注意）、関係の数に入れない「学校」 |
-| 設定シート | 「姿」「年齢（人間換算）」「仕事」の欄。学年や部活の欄はない |
-| 絵の担当のエージェント | 「何の動物に見えるか」「和風の将棋の町」「ほかの 18 人」「背景の緑」 |
+| 項目 | こもれび町 | 女子高校の文化祭 | 古いアパートの将棋大会 |
+|---|---|---|---|
+| id | `komorebi` | `girls-school` | `apartment` |
+| 一覧（舞台とつながり） | [cpu-characters.md](../cpu-characters.md) | [girls-school.md](girls-school.md) | [apartment.md](apartment.md) |
+| 設定シート | `docs/characters/` | `docs/stories/girls-school/` | `docs/stories/apartment/` |
+| 決まった絵 | `design/characters/<人物>/` | `design/stories/girls-school/<人物>/` | `design/stories/apartment/<人物>/` |
+| 姿 | 動物と人間 | 人間だけ | 人間だけ |
+| 画風 | 太い線のマスコット風（[指示書](../character-sheets/README.md)） | 実写風 | 実写風（[写真の撮り方](apartment/photo-style.md)） |
+| 絵の背景 | `#cfe3d4` | `#c9d3df`（仮） | `#a9bcbc`（仮） |
+| 性別の割合 | 女性が 7 割ほど | 男性は数名 | 女性が 8 割ほど。住人は全員女性 |
+| 特に守ること | 訛り・民族衣装・料理だけで出身を表さない | 4 章の、未成年の人物の決まり | 全員 20 歳以上。手描き・手書きの物を入れない |
+
+- **どのストーリーでも同じ**: 権利の確認、口上の決まり、関係の名前、設定と絵のレビューの順番（[人物を足すときの手順](../character-sheets/adding.md)）
+- こもれび町のシートと絵だけ、置き場所の形が違う。デザインのファイルと多くの文書から参照しているので、動かさない
+- 絵の切り出しは、どのストーリーも `frontend/scripts/design/avatars.ts` で行う。1 つのストーリーだけなら、`npm run design:avatars -- apartment` のように id を付ける
+- `docs:characters` はこもれび町だけを、`docs:stories` は 3 つとも調べる。アプリにあるレベルで、人物がいないものは「注意」として出る
 
 ## アプリに入れる
 
@@ -128,4 +138,4 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 5. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
 6. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる
 
-絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。
+絵ができたら、上の表の場所に `bust.webp`（1024px 四方、背景は透明）を置き、`avatars.ts` の `FACE_CROPS` に顔の範囲を足して切り出す。絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。

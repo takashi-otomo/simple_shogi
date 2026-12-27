@@ -5,6 +5,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { CpuCharacter, StoryId } from '../../src/domain/cpu/character'
+import { CPU_LEVELS, type CpuLevel } from '../../src/domain/cpu/levels'
 import { styleName } from '../../src/domain/cpu/opponent'
 import { STORIES as APP_STORIES } from '../../src/domain/cpu/story'
 import { characterText } from '../../src/presentation/cpuCharacters'
@@ -292,6 +293,10 @@ export function checkApp(
   return errors
 }
 
+/** アプリにあるレベルのうち、人物がいないもの。順番を詰めて遊べるので、直す所には数えない */
+export const emptyLevels = (characters: readonly Pick<CpuCharacter, 'level'>[]): CpuLevel[] =>
+  CPU_LEVELS.filter((level) => !characters.some((character) => character.level === level))
+
 const STORIES: readonly {
   id: StoryId
   title: string
@@ -355,6 +360,8 @@ async function main() {
       ...checkRoster(members, roster, title, COUNTS, ownList ? moved : undefined),
       ...checkApp(members, APP_STORIES[storyId].members)
     ]
+    const empty = emptyLevels(APP_STORIES[storyId].members)
+    if (empty.length) console.log(`注意 ${title}: レベル ${empty.join('・')} に人物がいない`)
     for (const error of errors) console.error(`直す ${title} ${error}`)
     console.log(`${title}: ${members.length} 人を調べた。直す所は ${errors.length} 件`)
     total += errors.length
