@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">オンライン対戦の全体の形</title>
+<desc id="d">2人のブラウザがWorkerを通り、対局ごとのDurable Objectにつながる。Durable Objectが将棋の決まりと時計で判定し、SQLiteに保存する</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="700" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">オンライン対戦の全体の形</text>
+<rect x="40" y="124" width="270" height="190" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="40" y="120" width="270" height="190" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="175" cy="164.9" r="15.959999999999999" fill="#27406b"/><path d="M144.6 214.3a30.400000000000002 30.400000000000002 0 0 1 60.800000000000004 0Z" fill="#27406b"/>
+<text x="175" y="248" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">先手のブラウザ</text>
+<text x="175" y="280" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">盤の表示と操作</text>
+<rect x="40" y="424" width="270" height="190" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="40" y="420" width="270" height="190" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="175" cy="464.9" r="15.959999999999999" fill="#27406b"/><path d="M144.6 514.3a30.400000000000002 30.400000000000002 0 0 1 60.800000000000004 0Z" fill="#27406b"/>
+<text x="175" y="548" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">後手のブラウザ</text>
+<text x="175" y="580" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">盤の表示と操作</text>
+<rect x="430" y="100" width="730" height="560" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="430" y="96" width="730" height="560" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="456" y="136" font-size="23" font-weight="700" fill="#27406b" text-anchor="start">Cloudflare</text>
+<rect x="460" y="174" width="210" height="440" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="460" y="170" width="210" height="440" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="565" y="212" font-size="22" font-weight="700" fill="#27406b" text-anchor="middle">Worker</text>
+<text x="565" y="256.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">画面の配信</text>
+<text x="565" y="286.6" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">部屋を作る</text>
+<text x="565" y="317.2" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">部屋へ案内する</text>
+<text x="565" y="400" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">入口。1 つだけ</text>
+<rect x="770" y="174" width="360" height="440" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="770" y="170" width="360" height="440" rx="12" fill="#ffffff" stroke="#1f6b45" stroke-width="2.5"/>
+<text x="950" y="210" font-size="22" font-weight="700" fill="#1f6b45" text-anchor="middle">部屋（Durable Object）</text>
+<text x="950" y="240" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">1 局に 1 つ</text>
+<rect x="795" y="262" width="310" height="92" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="950" y="298" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">将棋の決まりと時計</text>
+<text x="950" y="328" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="middle">アプリと同じコード</text>
+<circle cx="845" cy="410" r="30" fill="#fff" stroke="#27406b" stroke-width="3.9000000000000004"/><path d="M845 410V386.0A24.0 24.0 0 0 1 869.0 410.0Z" fill="#27406b" opacity=".3"/><path d="M845 389.0V410L869.0 410.0" fill="none" stroke="#27406b" stroke-width="3.3" stroke-linecap="round"/>
+<text x="892" y="405" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">時間切れの予約</text>
+<text x="892" y="431" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">（アラーム）</text>
+<path d="M808.0 489.0v62a37.0 11.84 0 0 0 74 0v-62" fill="#e3e9f3" stroke="#1f6b45" stroke-width="3"/><ellipse cx="845" cy="489.0" rx="37.0" ry="11.84" fill="#fff" stroke="#1f6b45" stroke-width="3"/>
+<text x="905" y="512" font-size="18" font-weight="700" fill="#1f1d1a" text-anchor="start">指し手と時計を保存</text>
+<text x="905" y="540" font-size="17" font-weight="500" fill="#5b5852" text-anchor="start">（SQLite）</text>
+<path d="M316 215H452" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)" marker-start="url(#a27406b)"/>
+<path d="M316 515H452" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)" marker-start="url(#a27406b)"/>
+<path d="M676 390H762" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)" marker-start="url(#a1f6b45)"/>
+<rect x="687.5" y="348.4" width="63.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="719" y="368.12" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="middle">つなぐ</text>
+<text x="600" y="684" font-size="18" font-weight="700" fill="#5b5852" text-anchor="middle">指し手はすべて部屋が確かめる。ブラウザどうしは直接つながらない</text>
+</svg>
