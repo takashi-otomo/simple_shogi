@@ -198,7 +198,7 @@ export function App({ services, initialSession }: AppProps) {
         totalSeconds={clock[owner]}
         thinkSeconds={clock.currentThink}
         name={cpu ? cpuPlateName(cpu) : displayName(players, owner, handicap)}
-        avatar={cpu?.style && <CpuAvatar character={cpu.style} />}
+        avatar={cpu?.character && <CpuAvatar character={cpu.character} />}
         limit={clock.limits?.[owner] ?? null}
       />
     )

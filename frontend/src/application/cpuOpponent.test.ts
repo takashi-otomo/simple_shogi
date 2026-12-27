@@ -50,8 +50,13 @@ describe('createCpuOpponent', () => {
   const choice = { ...DEFAULT_SETTINGS.cpu, level: 7 } as const
 
   it('人の手番の反対側が CPU になる', () => {
-    const fixed = { ...choice, style: 'yagura', side: 'sente' } as const
-    expect(createCpuOpponent(fixed, () => 0)).toEqual({ side: 'gote', level: 7, style: 'yagura' })
+    const fixed = { ...choice, character: 'yagura', side: 'sente' } as const
+    expect(createCpuOpponent(fixed, () => 0)).toEqual({
+      side: 'gote',
+      level: 7,
+      character: 'yagura',
+      style: 'yagura'
+    })
   })
 
   it('おまかせなら、4 つの戦法のどれかになる', () => {

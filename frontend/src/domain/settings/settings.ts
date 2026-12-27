@@ -1,8 +1,9 @@
+import { characterOfStyle, CPU_CHARACTER_IDS } from '../cpu/character'
 import { CPU_LEVELS } from '../cpu/levels'
 import { CPU_STYLES } from '../cpu/style'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
-import type { GameSettings, PlayerNames, WatchSettings } from './types'
+import type { CpuSettings, GameSettings, PlayerNames, WatchSettings } from './types'
 import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
@@ -20,10 +21,10 @@ export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
   handicap: null,
   players: { sente: '', gote: '' },
-  cpu: { level: 3, style: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
+  cpu: { level: 3, character: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
   watch: {
-    sente: { level: 3, style: 'random' },
-    gote: { level: 3, style: 'random' },
+    sente: { level: 3, character: 'random' },
+    gote: { level: 3, character: 'random' },
     speed: 'normal'
   },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
@@ -65,11 +66,21 @@ function normalizeTimeControl(value: unknown): TimeControl {
   }
 }
 
+/** 人物を選べるようになる前（#265）に保存した戦法を、その戦法の人物に読み替える */
+function characterOfSaved(savedStyle: unknown): CpuSettings['character'] {
+  const style = CPU_STYLES.find((value) => value === savedStyle)
+  return style ? characterOfStyle(style) : DEFAULT_SETTINGS.cpu.character
+}
+
 function normalizeStrength(value: unknown): WatchSettings['sente'] {
   const cpu = toObject(value)
   return {
     level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
-    style: pickOption(cpu.style, ['random', ...CPU_STYLES], DEFAULT_SETTINGS.cpu.style)
+    character: pickOption(
+      cpu.character,
+      ['random', ...CPU_CHARACTER_IDS],
+      characterOfSaved(cpu.style)
+    )
   }
 }
 

@@ -8,8 +8,14 @@ async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒')
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await dialog.getByRole('button', { name: '相手を変える' }).click()
+  await page
+    .getByRole('dialog', { name: '相手を選ぶ' })
+    .getByRole('button', { name: /ギンタ/ })
+    .click()
+  // 人物の本来の段階になり、後から変えられる
+  await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
   await dialog.getByRole('radio', { name: '段階 3' }).check()
-  await dialog.getByLabel('CPU の戦法').selectOption('棒銀')
   await dialog.getByLabel('あなたの手番').selectOption(side)
   await dialog.getByRole('button', { name: '対局を始める' }).click()
 }

@@ -48,7 +48,8 @@ export function createGameRecord({
     players: settings.players,
     timeControl: settings.timeControl,
     ...(game.handicap && { handicap: game.handicap }),
-    ...(cpu && { cpu }),
+    // 人物は画面に出すだけなので、記録には残さない
+    ...(cpu && { cpu: { side: cpu.side, level: cpu.level, style: cpu.style } }),
     ...(usedUndo && { usedUndo })
   }
 }

@@ -5,7 +5,7 @@ import type { GameSettings, WatchSpeed } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 
 /** 観戦の両方の CPU。指す側は欄の名前で決まるので、持たない */
-export type CpuWatch = Readonly<Record<Player, Pick<CpuOpponent, 'level' | 'style'>>>
+export type CpuWatch = Readonly<Record<Player, Pick<CpuOpponent, 'level' | 'style' | 'character'>>>
 
 /** 対局の CPU。人と指す相手、観戦の両方、人どうし（null）のどれか 1 つ */
 export type SessionCpu = CpuOpponent | CpuWatch | null

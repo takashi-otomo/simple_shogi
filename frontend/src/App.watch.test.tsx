@@ -6,8 +6,8 @@ import { listLegalMoves } from './domain/cpu/legalMoves'
 import { renderApp } from './test/renderApp'
 
 const watch: CpuWatch = {
-  sente: { level: 2, style: 'bougin' },
-  gote: { level: 8, style: 'yagura' }
+  sente: { level: 2, character: 'ginta', style: 'bougin' },
+  gote: { level: 8, character: 'yagura', style: 'yagura' }
 }
 const button = (name: string) => screen.getByRole('button', { name })
 const session = () => gameSessionReducer(createGameSession(), { type: 'START', cpu: watch })

@@ -1,5 +1,6 @@
-/* 1 行に 4 欄を並べる幅（デザイン CX-034） */
+/* 1 行に 4 欄を並べる幅（デザイン CX-034）。1280×720 でスクロールしないように、間を詰める（CX-041） */
 .dialog.game-start-dialog {
+  gap: 10px;
   width: 640px;
 }
 
@@ -36,8 +37,7 @@ p.game-start-guide {
 .game-start-settings {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 10px;
 }
 
 /* 設定を「対局者」「持ち時間」の 2 組にまとめる（リデザイン #98、デザイン CX-006） */
@@ -105,7 +105,6 @@ p.game-start-guide {
 
 /* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
 .game-start-time-rule {
-  margin-top: 16px;
   font-size: 13px;
   color: var(--ink-2);
 }
@@ -169,22 +168,23 @@ p.game-start-guide {
   color: var(--ink);
 }
 
-/*
- * 選んだ戦法の相手。「おまかせ」と入れ替えても、高さが変わらないようにする。
- * 1280×720 でダイアログがスクロールしないように、低くして上の欄に寄せる
- */
+/* 選んだ人物。「おまかせ」と入れ替えても、高さが変わらないようにする */
 .game-start-cpu-profile {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 28px;
-  margin-top: -12px;
+  min-height: 72px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
   font-size: 13px;
 }
 
 .game-start-cpu-profile p {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
+  align-items: baseline;
   column-gap: 8px;
   min-width: 0;
   margin: 0;
@@ -193,11 +193,24 @@ p.game-start-guide {
 
 .game-start-cpu-profile strong {
   color: var(--ink);
+  font-size: 16px;
+}
+
+.game-start-cpu-profile small {
+  font-size: 12px;
+}
+
+.game-start-cpu-profile p > span {
+  flex-basis: 100%;
 }
 
 .game-start-cpu-profile .cpu-avatar {
-  width: 28px;
-  height: 28px;
+  width: 56px;
+  height: 56px;
+}
+
+.game-start-cpu-profile .button {
+  flex: none;
 }
 
 /* PC とタブレットでは、包みがないのと同じに並べる */
@@ -315,6 +328,23 @@ p.game-start-guide {
 
   .game-start-dialog .dialog__actions .button[data-kind='primary'] {
     flex: 2;
+  }
+}
+
+@media (max-width: 599px) {
+  /* ひとことを 1 行で読めるように、ボタンは下に置く */
+  .game-start-cpu-profile {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+  }
+
+  .game-start-cpu-profile p {
+    flex-basis: calc(100% - 68px);
+  }
+
+  .game-start-cpu-profile .button {
+    min-height: 44px;
   }
 }
 

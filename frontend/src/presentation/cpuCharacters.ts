@@ -1,11 +1,11 @@
-/** 戦法ごとの CPU の相手の名前と口上（#244）。画面に出すだけで、記録・棋譜・履歴には入れない */
-import { cpuShortName, type CpuOpponent } from '../domain/cpu/opponent'
-import type { CpuStyle } from '../domain/cpu/style'
+/** CPU の人物の名前と口上（#244・#265）。設定は docs/characters。画面に出すだけで、記録・棋譜・履歴には入れない */
+import { CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
+import { cpuShortName, styleName, type CpuOpponent } from '../domain/cpu/opponent'
 import type { Player } from '../domain/shogi/types'
 
 export interface CpuCharacter {
   readonly name: string
-  /** 開始のダイアログで戦法を選んだときのひとこと */
+  /** 開始のダイアログで人物を選んだときのひとこと */
   readonly choice: string
   /** 対局の始めの名乗りと、戦法のひとこと */
   readonly greeting: string
@@ -15,8 +15,8 @@ export interface CpuCharacter {
   readonly draw: string
 }
 
-export const CPU_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacter>> = {
-  bougin: {
+export const CPU_CHARACTERS: Readonly<Record<CpuCharacterId, CpuCharacter>> = {
+  ginta: {
     name: 'ギンタ',
     choice: '早く指そうよ！ 銀をどんどん前に出すぞ。',
     greeting: 'キツネのギンタだ！ 棒銀で、さっそく攻めるよ！',
@@ -32,7 +32,7 @@ export const CPU_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacter>> = {
     lose: 'お見事です。私の負けですね。ありがとうございました。',
     draw: '引き分けですね。よい勝負をありがとうございました。'
   },
-  shikenbisha: {
+  furiko: {
     name: 'フリ子',
     choice: '飛車をひらりと振って、楽しく指すよ。',
     greeting: 'ツバメのフリ子だよ！ 四間飛車で、軽やかにいくね。',
@@ -40,7 +40,7 @@ export const CPU_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacter>> = {
     lose: 'あらら、負けちゃった！ おめでとう！',
     draw: '引き分けだね！ また飛んでくるよ。'
   },
-  'ibisha-anaguma': {
+  kumakichi: {
     name: 'クマ吉',
     choice: '穴熊にこもって、のんびり待つよ。',
     greeting: 'クマ吉だよ。穴熊で、のんびりいこうね。',
@@ -50,17 +50,23 @@ export const CPU_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacter>> = {
   }
 }
 
-/** 対局者の欄の「クマ吉（段階3）」。戦法がなければ「CPU 段階3」 */
-export const cpuPlateName = (cpu: Pick<CpuOpponent, 'level' | 'style'>): string =>
-  cpu.style ? `${CPU_CHARACTERS[cpu.style].name}（段階${cpu.level}）` : cpuShortName(cpu)
+/** 本来の段階と得意の戦法。「段階 7・矢倉」 */
+export function profileText(id: CpuCharacterId): string {
+  const { level, style } = CPU_PROFILES[id]
+  return `段階 ${level}${style ? `・${styleName(style)}` : ''}`
+}
 
-/** 結果のひとこと。戦法がなければ null */
+/** 対局者の欄の「クマ吉（段階3）」。人物がいなければ「CPU 段階3」 */
+export const cpuPlateName = (cpu: Pick<CpuOpponent, 'level' | 'character'>): string =>
+  cpu.character ? `${CPU_CHARACTERS[cpu.character].name}（段階${cpu.level}）` : cpuShortName(cpu)
+
+/** 結果のひとこと。人物がいなければ null */
 export function cpuComment(
-  { side, style }: Pick<CpuOpponent, 'side' | 'style'>,
+  { side, character }: Pick<CpuOpponent, 'side' | 'character'>,
   winner: Player | null
 ): string | null {
-  if (!style) return null
-  const { win, lose, draw } = CPU_CHARACTERS[style]
+  if (!character) return null
+  const { win, lose, draw } = CPU_CHARACTERS[character]
   if (winner === null) return draw
   return winner === side ? win : lose
 }
