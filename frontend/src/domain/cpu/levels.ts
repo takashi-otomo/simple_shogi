@@ -40,6 +40,15 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   }
 }
 
+/** 遠くまで読む考え方（deep/）。強さは、調べる局面の数だけで決める */
+export const deepThinking = (maxNodes: number): Thinking => ({
+  depth: 40,
+  quiescence: true,
+  maxNodes,
+  deep: true,
+  mate: { plies: 7, maxNodes: Math.ceil(maxNodes / 4) }
+})
+
 /** 長く考えるときに、読む深さに足す手数と、調べる局面の数にかける倍率 */
 const LONGER = { depth: 1, nodes: 8 }
 

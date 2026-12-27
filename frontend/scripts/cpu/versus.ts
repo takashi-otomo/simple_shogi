@@ -1,15 +1,15 @@
 /**
  * CPU を、USI に対応したほかの将棋ソフトと対局させて、勝率を出す（#205）。手元で測るときだけ使う。
  * 使い方: npx tsx scripts/cpu/versus.ts <ソフトの場所> <段階> <Skill Level> <組の数> [乱数の種] [1 手で調べる局面の数]
+ * 段階の代わりに、match.ts と同じ書き方（例: deep-60000）も使える。
  * 1 組 = 同じ出だしから、先手と後手を入れ替えた 2 局。勝率は CPU の側から見た値。
  * ソフトの側の乱数は時刻で決まるので、同じ種でも結果は同じにならない。
  */
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { chooseMove, type Thinking } from '../../src/domain/cpu/chooseMove'
-import { thinkingOf, type CpuLevel } from '../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, type Game } from '../../src/domain/game/game'
-import { seededRandom, winRate, type MatchStats } from './match'
+import { parseThinking, seededRandom, winRate, type MatchStats } from './match'
 import { parseUsiMove, usiPosition } from './usi'
 
 const MAX_PLIES = 256
@@ -147,13 +147,11 @@ if (/versus\.[cm]?[jt]s$/.test(process.argv[1] ?? '')) {
   const [path, level, skill, pairs, seed = '1', nodes = '100000'] = process.argv.slice(2)
   const stats = await playVersus(
     path,
-    thinkingOf(Number(level) as CpuLevel),
+    parseThinking(level),
     Number(skill),
     Number(pairs),
     Number(seed),
     Number(nodes)
   )
-  console.log(
-    JSON.stringify({ level: +level, skill: +skill, nodes: +nodes, ...winRate(stats), ...stats })
-  )
+  console.log(JSON.stringify({ level, skill: +skill, nodes: +nodes, ...winRate(stats), ...stats }))
 }

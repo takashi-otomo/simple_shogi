@@ -3,13 +3,14 @@
  * 使い方: npx tsx scripts/cpu/cases/playCase.ts <前提の JSON> <組の数> <乱数の種>
  */
 import { cpuTurnTime } from '../../../src/application/cpuTurnTime'
+import type { TimeControl } from '../../../src/domain/clock/types'
 import { clockLimit, spend, UNSPENT, type Spent } from '../../../src/domain/clock/timeControl'
 import { chooseMove, type Thinking } from '../../../src/domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf } from '../../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, timeout, type Game } from '../../../src/domain/game/game'
 import type { Player } from '../../../src/domain/shogi/types'
-import { seededRandom } from '../match'
-import type { Conditions, GameOutcome } from './types'
+import { parseThinking, seededRandom } from '../match'
+import type { Conditions, Contender, GameOutcome } from './types'
 
 type Name = 'a' | 'b'
 
@@ -30,6 +31,20 @@ function step(game: Game, random: () => number, thinking: Thinking): Game {
   return result.game
 }
 
+/** その手番に使う考え方と、考えるのをやめる時間 */
+function thinkingFor(
+  who: Contender,
+  limit: ReturnType<typeof clockLimit> | null,
+  time?: TimeControl
+) {
+  if (typeof who === 'string') {
+    if (time) throw new Error(`${who} には持ち時間を付けられない`)
+    return { thinking: parseThinking(who), waitMs: 0 }
+  }
+  const { waitMs, stopAfterMs, thinksLonger } = cpuTurnTime(who, limit, time?.counting)
+  return { thinking: (thinksLonger ? longThinkingOf : thinkingOf)(who), waitMs, stopAfterMs }
+}
+
 function playGame(
   opening: Game,
   sideOfA: Player,
@@ -44,15 +59,14 @@ function playGame(
     while (game.status === 'playing' && game.kifu.length < MAX_PLIES) {
       const side = game.position.turn
       const name = nameOf(side)
-      const level = conditions[name]
       const time = conditions.timeFor && conditions.timeFor !== name ? undefined : conditions.time
       const limitAt = (thinkMs: number) =>
         time ? clockLimit(time, spent[name].chargedMs, thinkMs, spent[name].considerations) : null
-      const { waitMs, stopAfterMs, thinksLonger } = cpuTurnTime(level, limitAt(0), time?.counting)
+      const { thinking, waitMs, stopAfterMs } = thinkingFor(conditions[name], limitAt(0), time)
       const started = performance.now()
       const deadline = started + (stopAfterMs ?? Infinity)
       const next = step(game, random, {
-        ...(thinksLonger ? longThinkingOf : thinkingOf)(level),
+        ...thinking,
         style: name === 'a' ? conditions.styleA : undefined,
         isTimeUp: () => performance.now() >= deadline
       })

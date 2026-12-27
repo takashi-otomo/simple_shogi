@@ -58,6 +58,17 @@ describe('planJobs', () => {
 })
 
 describe('playCase', () => {
+  it('段階と、遠くまで読む候補を対局させられる', () => {
+    const [outcome] = playCase({ a: 'deep-300', b: 1 }, 1, 1)
+    expect(outcome.end).not.toBe('error')
+    expect(outcome.winner).toBe('a')
+  })
+
+  it('候補には持ち時間を付けられない', () => {
+    const time = { mainSeconds: 60, byoyomiSeconds: 0 }
+    expect(playCase({ a: 'deep-300', b: 1, time }, 1, 1)[0]).toMatchObject({ end: 'error' })
+  })
+
   it('同じ種なら同じ結果になり、駒落ち・持ち時間・クセを付けて最後まで指せる', () => {
     const outline = (seed: number) =>
       playCase({ a: 1, b: 1 }, 1, seed).map(({ winner, end, plies }) => [winner, end, plies])

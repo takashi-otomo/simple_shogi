@@ -4,7 +4,7 @@ import { CPU_LEVELS, type CpuLevel } from '../../../src/domain/cpu/levels'
 import { styleName } from '../../../src/domain/cpu/opponent'
 import { CPU_STYLES } from '../../../src/domain/cpu/style'
 import { HANDICAPS, handicapName, type Handicap } from '../../../src/domain/shogi/handicap'
-import type { Suite } from './types'
+import type { Contender, Suite } from './types'
 
 const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
   { id: 'sudden5', label: '5分切れ負け', time: { mainSeconds: 300, byoyomiSeconds: 0 } },
@@ -36,7 +36,35 @@ const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
 
 const HANDICAP_LEVELS: readonly CpuLevel[] = [3, 6, 8]
 
+/** 単純な強さを比べる相手。弱いはずの順 */
+const CONTENDERS: readonly Contender[] = [
+  10,
+  'deep-5000',
+  'deep-20000',
+  'deep-80000',
+  'deep-300000',
+  'deep-1000000'
+]
+const contenderName = (who: Contender): string =>
+  typeof who === 'number' ? `段階${who}` : `${Number(who.slice('deep-'.length)) / 10_000}万局面`
+
 export const SUITES: readonly Suite[] = [
+  {
+    id: 'strength',
+    title: '単純な強さ',
+    purpose: '段階10 より強い CPU の候補が、どれだけ強いかを平手だけで確かめる（#203）',
+    premise:
+      '平手・時間制限なし・クセなし。候補は、1 手で調べる局面の数だけが違う。勝率は、数の多いほうのもの',
+    cases: [1, 2].flatMap((gap) =>
+      CONTENDERS.slice(gap).map((a, i) => ({
+        id: `${a}-${CONTENDERS[i]}`,
+        label: `${contenderName(a)} 対 ${contenderName(CONTENDERS[i])}`,
+        conditions: { a, b: CONTENDERS[i] },
+        games: gap === 1 ? 200 : 60,
+        expect: [{ kind: 'rate' as const, min: 0.6 }]
+      }))
+    )
+  },
   {
     id: 'levels',
     title: '段階の差',
