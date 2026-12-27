@@ -2,7 +2,7 @@
 
 CPU の対局相手 19 人の、舞台・つながり・共通の決まり。1 人ずつの設定は、一覧の名前から**設定シート**（1 人 1 ファイル）を開く。絵・口上・画面の文を作るときは、この資料に合わせる。
 
-**状態: 決定（2026-12-27）。** 画面に出ているのは、段階 1〜3 の 6 人と、ギンタ・フリ子・ヤグラ先生・クマ吉の 10 人。ほかの人物は、[#264](https://github.com/takashi-otomo/simple_shogi/issues/264) の子の Issue で順に作る。強さと指し方の決まりは [`cpu-player.md`](cpu-player.md) にある。
+**状態: 決定（2026-12-27）。** 画面に出ているのは、千代を除く 18 人。千代は、[#268](https://github.com/takashi-otomo/simple_shogi/issues/268) で作る。強さと指し方の決まりは [`cpu-player.md`](cpu-player.md) にある。
 
 ## 舞台: こもれび町の将棋道場
 
@@ -52,7 +52,7 @@ CPU の対局相手 19 人の、舞台・つながり・共通の決まり。1 �
 | 7〜9 | 得意戦法と、条件が合わないときの 2 つ目の戦法（ナディデとムジナは、もう 1 つも使い分ける。ミハルは戦法を 1 つに絞り、代わりに守りの囲いまで決めている） |
 | 10 | 相手に合わせて選ぶ |
 
-- いまアプリで使えるのは、棒銀・矢倉・四間飛車・居飛車穴熊の序盤だけ。残りは [#266](https://github.com/takashi-otomo/simple_shogi/issues/266)・[#267](https://github.com/takashi-otomo/simple_shogi/issues/267)・[#268](https://github.com/takashi-otomo/simple_shogi/issues/268) で作る
+- いまアプリで使えるのは、18 人の得意戦法の序盤と、段階 1〜3 の好きな手。2 つ目の戦法と、相手に合わせる千代の指し方は、まだない（[#268](https://github.com/takashi-otomo/simple_shogi/issues/268)）
 - 大きく損をする手では、クセより損得を優先する。「弱点」は指し方から自然に出るもので、わざと悪い手を指させない
 
 ## 相関図

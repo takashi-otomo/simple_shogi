@@ -18,7 +18,15 @@ const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {
   bougin: '棒銀',
   yagura: '矢倉',
   shikenbisha: '四間飛車',
-  'ibisha-anaguma': '居飛車穴熊'
+  'ibisha-anaguma': '居飛車穴熊',
+  gangi: '雁木',
+  sangenbisha: '三間飛車',
+  hayakurigin: '早繰り銀',
+  mukaibisha: '向かい飛車',
+  'gokigen-nakabisha': 'ゴキゲン中飛車',
+  migishikenbisha: '右四間飛車',
+  'kakukoukan-shikenbisha': '角交換四間飛車',
+  'shikenbisha-anaguma': '四間飛車穴熊'
 }
 
 export const styleName = (style: CpuStyle): string => STYLE_NAMES[style]

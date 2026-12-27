@@ -47,6 +47,11 @@
   height: 64px;
 }
 
+/* 折り返すのは <wbr> の所だけにする */
+.character-card__profile {
+  word-break: keep-all;
+}
+
 /* 太くした枠の分だけ、中身がずれないようにする */
 .character-card[aria-pressed='true'] {
   border-color: var(--ai);

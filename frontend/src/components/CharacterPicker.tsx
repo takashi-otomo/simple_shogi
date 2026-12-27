@@ -14,6 +14,18 @@ export interface CharacterPickerProps {
   onBack: () => void
 }
 
+/** 「段階 8・角交換四間飛車」。入りきらないときは、段階と戦法の間で折り返す */
+function ProfileLine({ text }: { text: string }) {
+  const at = text.indexOf('・') + 1
+  return (
+    <span className="character-card__profile">
+      {text.slice(0, at)}
+      <wbr />
+      {text.slice(at)}
+    </span>
+  )
+}
+
 /** 相手の人物の一覧。開始のダイアログと入れ替えて出す（デザイン 02f・M3b） */
 export function CharacterPicker({ selected, available, onSelect, onBack }: CharacterPickerProps) {
   const isLimited = available.length < CPU_CHARACTER_IDS.length
@@ -55,7 +67,7 @@ export function CharacterPicker({ selected, available, onSelect, onBack }: Chara
             >
               <CpuAvatar character={id} kind="full" />
               <strong>{CPU_CHARACTERS[id].name}</strong>
-              <span>{profileText(id)}</span>
+              <ProfileLine text={profileText(id)} />
             </button>
           </li>
         ))}

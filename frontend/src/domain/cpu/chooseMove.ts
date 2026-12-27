@@ -4,7 +4,7 @@ import type { Position } from '../shogi/types'
 import { applyCommand, sameCommand } from './legalMoves'
 import { findMate, type MateLimits } from './mate'
 import { search, type Past, type ScoredMove, type SearchLimits } from './search'
-import { plannedMove, type CpuStyle } from './style'
+import { plannedMoves, type CpuStyle } from './style'
 import { TASTE_NOISE, tasteOf, type CpuTaste } from './taste'
 
 /** 考え方の設定 */
@@ -80,19 +80,17 @@ export function chooseMove(
     return shaken.reduce((best, move) => (move.score > best.score ? move : best)).command
   }
 
-  const planned = style ? plannedMove(position, past?.kifu ?? [], style) : null
+  const planned = style ? plannedMoves(position, past?.kifu ?? [], style) : []
   /** 最善の手との差がこれを超える手は、乱数と好みを足しても選ばない */
   const range = Math.max(noise, tasteBonus)
-  const margin = Math.max(range, planned ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
+  const margin = Math.max(range, planned.length > 0 ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
 
-  /** 大きな損にならなければ戦法の手、そうでなければ点で選ぶ。moves は点の高い順 */
+  /** 戦法の手順のうち、大きな損にならない最初の手。なければ、そうでなければ点で選ぶ。moves は点の高い順 */
   const pick = (moves: readonly ScoredMove[]): MoveCommand => {
     const best = moves[0].score
-    const inStyle = moves.find(
-      ({ command, score }) =>
-        planned && sameCommand(command, planned) && score >= best - STYLE_TOLERANCE
-    )
-    return inStyle?.command ?? pickByScore(moves.filter(({ score }) => score >= best - range))
+    const small = moves.filter(({ score }) => score >= best - STYLE_TOLERANCE)
+    const inStyle = planned.find((move) => small.some(({ command }) => sameCommand(command, move)))
+    return inStyle ?? pickByScore(moves.filter(({ score }) => score >= best - range))
   }
 
   const dangerous: MoveCommand[] = []

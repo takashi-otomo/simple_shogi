@@ -24,7 +24,15 @@ export const FACE_CROPS: Readonly<Record<CpuCharacterId, Crop>> = {
   ginta: [10, -90, 1000],
   furiko: [85, -20, 800],
   yagura: [82, -40, 780],
-  kumakichi: [80, -70, 880]
+  kumakichi: [80, -70, 880],
+  sylvie: [110, -110, 930],
+  mimi: [100, -80, 880],
+  boan: [80, -60, 860],
+  kaname: [10, -110, 1000],
+  daigo: [65, -60, 880],
+  miharu: [90, -30, 870],
+  nadide: [40, -100, 960],
+  mujina: [70, -80, 900]
 }
 
 /** 書き出す一辺。高精細の画面でもぼやけないよう、表示の 3 倍ほどにする */

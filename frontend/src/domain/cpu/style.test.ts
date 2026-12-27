@@ -3,7 +3,7 @@ import { TACTIC_MOVES } from '../../guide/tactics/sequences'
 import { createGame, playMove, startGame, type Game } from '../game/game'
 import { parseMoveCode } from '../shogi/moveCode'
 import { chooseMove, type Thinking } from './chooseMove'
-import { CPU_STYLES, STYLE_MOVES, plannedMove, type CpuStyle } from './style'
+import { CPU_STYLES, STYLE_MOVES, plannedMoves, type CpuStyle } from './style'
 
 const play = (codes: readonly string[]): Game =>
   codes.reduce((game, code) => {
@@ -14,7 +14,7 @@ const play = (codes: readonly string[]): Game =>
 
 const planned = (style: CpuStyle, codes: readonly string[]) => {
   const game = play(codes)
-  return plannedMove(game.position, game.kifu, style)
+  return plannedMoves(game.position, game.kifu, style)[0]
 }
 
 describe('戦法のクセ', () => {
@@ -51,7 +51,7 @@ describe('戦法のクセ', () => {
     // 千日手にならないよう、履歴の長さだけを見る
     const game = play(codes.slice(0, 4))
     const kifu = Array.from({ length: 52 }, (_, i) => game.kifu[i % 4])
-    expect(plannedMove(game.position, kifu, 'bougin')).toBeNull()
+    expect(plannedMoves(game.position, kifu, 'bougin')).toEqual([])
   })
 })
 
@@ -65,6 +65,13 @@ describe('chooseMove とクセ', () => {
   it('損をしないなら、戦法の手を指す。ゆらぎが大きくても指す', () => {
     expect(choose([], 'shikenbisha')).toMatchObject(parseMoveCode('7776'))
     expect(choose([], 'shikenbisha', 2000)).toMatchObject(parseMoveCode('7776'))
+  })
+
+  it('次の手順が損なら飛ばして、その先の手順を指す', () => {
+    // ４四歩と３三角がいるので、▲４五歩は歩を損する。▲３六歩から桂馬の準備に進む
+    const codes = '7776 3334 2848 4344 4746 2233 3938 8242 3847 5162'.split(' ')
+    expect(planned('migishikenbisha', codes)).toMatchObject(parseMoveCode('4645'))
+    expect(choose(codes, 'migishikenbisha')).toMatchObject(parseMoveCode('3736'))
   })
 
   it('駒をただで取られるときは、戦法の手より損得を優先する', () => {

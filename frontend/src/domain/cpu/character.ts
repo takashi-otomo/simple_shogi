@@ -16,6 +16,14 @@ export type CpuCharacterId =
   | 'furiko'
   | 'yagura'
   | 'kumakichi'
+  | 'sylvie'
+  | 'mimi'
+  | 'boan'
+  | 'kaname'
+  | 'daigo'
+  | 'miharu'
+  | 'nadide'
+  | 'mujina'
 
 export interface CpuProfile {
   /** 本来の段階。選んだときの初めの値で、後から変えられる */
@@ -35,8 +43,16 @@ export const CPU_PROFILES: Readonly<Record<CpuCharacterId, CpuProfile>> = {
   iara: { level: 3, style: null, taste: 'knight' },
   ginta: { level: 4, style: 'bougin' },
   furiko: { level: 4, style: 'shikenbisha' },
+  sylvie: { level: 5, style: 'gangi' },
+  mimi: { level: 5, style: 'sangenbisha' },
+  boan: { level: 6, style: 'hayakurigin' },
+  kaname: { level: 6, style: 'mukaibisha' },
   yagura: { level: 7, style: 'yagura' },
-  kumakichi: { level: 9, style: 'ibisha-anaguma' }
+  daigo: { level: 7, style: 'gokigen-nakabisha' },
+  miharu: { level: 8, style: 'migishikenbisha' },
+  nadide: { level: 8, style: 'kakukoukan-shikenbisha' },
+  kumakichi: { level: 9, style: 'ibisha-anaguma' },
+  mujina: { level: 9, style: 'shikenbisha-anaguma' }
 }
 
 /** 本来の段階の低い順 */
@@ -49,8 +65,16 @@ export const CPU_CHARACTER_IDS: readonly CpuCharacterId[] = [
   'iara',
   'ginta',
   'furiko',
+  'sylvie',
+  'mimi',
+  'boan',
+  'kaname',
   'yagura',
-  'kumakichi'
+  'daigo',
+  'miharu',
+  'nadide',
+  'kumakichi',
+  'mujina'
 ]
 
 /** 人物を選べるようになる前の設定を読み替えるための、戦法の人物 */
@@ -58,7 +82,15 @@ const STYLE_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacterId>> = {
   bougin: 'ginta',
   shikenbisha: 'furiko',
   yagura: 'yagura',
-  'ibisha-anaguma': 'kumakichi'
+  'ibisha-anaguma': 'kumakichi',
+  gangi: 'sylvie',
+  sangenbisha: 'mimi',
+  hayakurigin: 'boan',
+  mukaibisha: 'kaname',
+  'gokigen-nakabisha': 'daigo',
+  migishikenbisha: 'miharu',
+  'kakukoukan-shikenbisha': 'nadide',
+  'shikenbisha-anaguma': 'mujina'
 }
 
 export const characterOfStyle = (style: CpuStyle): CpuCharacterId => STYLE_CHARACTERS[style]

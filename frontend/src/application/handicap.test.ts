@@ -1,7 +1,7 @@
 /** 駒落ち（#217）の対局の開始・記録・棋譜・形勢 */
 import { describe, expect, it } from 'vitest'
 import { turningPoints } from '../domain/cpu/analysis'
-import { availableStyles } from '../domain/cpu/style'
+import { availableStyles, CPU_STYLES, type CpuStyle } from '../domain/cpu/style'
 import { calculateStats } from '../domain/record/history'
 import type { GameRecord } from '../domain/record/types'
 import { DEFAULT_SETTINGS, displayName, normalizeSettings } from '../domain/settings/settings'
@@ -40,10 +40,15 @@ describe('対局の開始', () => {
   })
 
   it('落とした駒を使う戦法は選ばず、選んだ戦法が使えなければおまかせにする', () => {
-    expect(availableStyles(null, 'gote')).toHaveLength(4)
-    expect(availableStyles('two', 'sente')).toHaveLength(4)
-    expect(availableStyles('bishop', 'gote')).toEqual(['bougin', 'shikenbisha'])
-    expect(availableStyles('lance', 'gote')).toEqual(['bougin', 'yagura', 'shikenbisha'])
+    expect(availableStyles(null, 'gote')).toEqual(CPU_STYLES)
+    expect(availableStyles('two', 'sente')).toEqual(CPU_STYLES)
+    const without = (...missing: CpuStyle[]) =>
+      CPU_STYLES.filter((style) => !missing.includes(style))
+    // 角を動かす手順のある戦法
+    expect(availableStyles('bishop', 'gote')).toEqual(
+      without('yagura', 'ibisha-anaguma', 'mukaibisha', 'kakukoukan-shikenbisha')
+    )
+    expect(availableStyles('lance', 'gote')).toEqual(without('ibisha-anaguma'))
     expect(availableStyles('rook', 'gote')).toEqual([])
     const yagura = { ...DEFAULT_SETTINGS.cpu, character: 'yagura' } as const
     const cpu = createCpuOpponent(yagura, () => 0, 'rook')

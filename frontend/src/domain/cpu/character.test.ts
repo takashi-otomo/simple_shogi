@@ -18,8 +18,16 @@ describe('CPU の人物', () => {
       ['iara', 3, 'knight'],
       ['ginta', 4, 'bougin'],
       ['furiko', 4, 'shikenbisha'],
+      ['sylvie', 5, 'gangi'],
+      ['mimi', 5, 'sangenbisha'],
+      ['boan', 6, 'hayakurigin'],
+      ['kaname', 6, 'mukaibisha'],
       ['yagura', 7, 'yagura'],
-      ['kumakichi', 9, 'ibisha-anaguma']
+      ['daigo', 7, 'gokigen-nakabisha'],
+      ['miharu', 8, 'migishikenbisha'],
+      ['nadide', 8, 'kakukoukan-shikenbisha'],
+      ['kumakichi', 9, 'ibisha-anaguma'],
+      ['mujina', 9, 'shikenbisha-anaguma']
     ])
   })
 
@@ -29,14 +37,13 @@ describe('CPU の人物', () => {
 
   it('駒落ちでは、得意の戦法や好きな手を指せる人物だけを選べる', () => {
     expect(availableCharacters(null, 'gote')).toEqual(CPU_CHARACTER_IDS)
-    expect(availableCharacters('bishop', 'gote')).toEqual([
-      'fuuta',
-      'nodoka',
-      'kurumi',
-      'nao',
-      'iara',
-      'ginta',
-      'furiko'
+    const withoutBishop = availableCharacters('bishop', 'gote')
+    expect(CPU_CHARACTER_IDS.filter((id) => !withoutBishop.includes(id))).toEqual([
+      'kakurou',
+      'kaname',
+      'yagura',
+      'nadide',
+      'kumakichi'
     ])
     expect(availableCharacters('ten', 'gote')).toEqual(['fuuta', 'nodoka', 'kurumi'])
     expect(availableCharacters('two', 'sente')).toEqual(CPU_CHARACTER_IDS)
