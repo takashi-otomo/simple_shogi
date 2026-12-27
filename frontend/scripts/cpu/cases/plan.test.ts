@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { availableStyles } from '../../../src/domain/cpu/style'
 import { evaluateCase } from './evaluate'
-import { planJobs, remainingMs } from './plan'
+import { planJobs, remainingMs, shareOf } from './plan'
 import { playCase } from './playCase'
 import { reportText } from './report'
 import { findSuites, SUITES } from './suites'
@@ -53,6 +53,20 @@ describe('planJobs', () => {
     expect(seeds(1)).toEqual(seeds())
     expect(new Set([...seeds(1), ...seeds(2), ...seeds(3)]).size).toBe(seeds().length * 3)
   })
+
+  it.each([2, 3, 4, 7, 9])(
+    '%i 台で手分けすると、重なりも漏れもなく、ケースごとの数もほぼ同じ',
+    (total) => {
+      const jobs = planJobs(suites)
+      const parts = Array.from({ length: total }, (_, i) => shareOf(jobs, i + 1, total))
+      expect(parts.flat()).toHaveLength(jobs.length)
+      expect(new Set(parts.flat()).size).toBe(jobs.length)
+      for (const test of suites.flatMap((s) => s.cases)) {
+        const counts = parts.map((part) => part.filter((job) => job.test === test).length)
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1)
+      }
+    }
+  )
 
   it('残りの時間は、同じケースの実績から見積もる', () => {
     const jobs = planJobs(findSuites(['levels']), 0.04)
