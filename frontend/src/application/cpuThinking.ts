@@ -1,9 +1,9 @@
 /** CPU の 1 手の考え方。アプリ（Web Worker）と、USI のソフト（scripts/usi）で同じものを使う */
-import { CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
 import { chooseMove, type Reading } from '../domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf, type CpuLevel } from '../domain/cpu/levels'
 import { isHopeless, resignLimitsOf } from '../domain/cpu/resign'
 import type { CpuStyle } from '../domain/cpu/style'
+import type { CpuTaste } from '../domain/cpu/taste'
 import type { Past } from '../domain/cpu/search'
 import type { Position } from '../domain/shogi/types'
 import type { CpuTurnTime } from './cpuTurnTime'
@@ -15,11 +15,11 @@ export function cpuRequestOf(
   {
     level,
     style,
-    character
+    taste
   }: {
     readonly level: CpuLevel
     readonly style: CpuStyle | null
-    readonly character?: CpuCharacterId | null
+    readonly taste?: CpuTaste
   },
   { stopAfterMs, thinksLonger }: Omit<CpuTurnTime, 'waitMs'>
 ): CpuRequest {
@@ -29,8 +29,7 @@ export function cpuRequestOf(
     thinking: {
       ...(thinksLonger ? longThinkingOf : thinkingOf)(level),
       style: style ?? undefined,
-      // 段階を変えても、好きな手は変わらない
-      taste: character ? CPU_PROFILES[character].taste : undefined
+      taste
     },
     resign: resignLimitsOf(level),
     stopAfterMs

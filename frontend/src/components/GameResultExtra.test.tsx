@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { GameResultExtra } from './GameResultExtra'
+import { STORIES } from '../domain/cpu/story'
+
+const story = STORIES.komorebi
 
 describe('GameResultExtra', () => {
   it('新しい達成と、次の相手のすすめを出す', () => {
@@ -8,6 +11,7 @@ describe('GameResultExtra', () => {
       <GameResultExtra
         earned={['win-level-3', 'win-handicap-giver']}
         suggestion={{ kind: 'level', level: 4 }}
+        story={story}
       />
     )
     expect(screen.getByText('達成: 段階 3 に初勝利')).toBeInTheDocument()
@@ -18,17 +22,23 @@ describe('GameResultExtra', () => {
   })
 
   it('その段階の人物が 1 人なら、その名前だけを出す', () => {
-    render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 10 }} />)
+    render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 10 }} story={story} />)
     expect(screen.getByText('次は段階 10 の千代に挑戦してみませんか。')).toBeInTheDocument()
   })
 
+  it('その段階の人物がいないストーリーでは、CPU と書く', () => {
+    const empty = { ...story, members: [] }
+    render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 4 }} story={empty} />)
+    expect(screen.getByText('次は段階 4 の CPU に挑戦してみませんか。')).toBeInTheDocument()
+  })
+
   it('駒落ちのすすめ', () => {
-    render(<GameResultExtra earned={[]} suggestion={{ kind: 'handicap', handicap: 'two' }} />)
+    render(<GameResultExtra earned={[]} suggestion={{ kind: 'handicap', handicap: 'two' }} story={story} />)
     expect(screen.getByText('次は二枚落ち（CPU が駒を落とす）で指してみませんか。')).toBeVisible()
   })
 
   it('出すものがなければ、何も描かない', () => {
-    const { container } = render(<GameResultExtra earned={[]} suggestion={null} />)
+    const { container } = render(<GameResultExtra earned={[]} suggestion={null} story={story} />)
     expect(container).toBeEmptyDOMElement()
   })
 })

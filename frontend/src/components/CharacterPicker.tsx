@@ -1,6 +1,6 @@
-import { availableCharacters, CPU_CHARACTER_IDS } from '../domain/cpu/character'
+import type { CpuCharacter } from '../domain/cpu/character'
 import type { CpuSettings } from '../domain/settings/types'
-import { CPU_CHARACTERS, profileText } from '../presentation/cpuCharacters'
+import { characterText, profileText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -8,8 +8,10 @@ import './CharacterPicker.css'
 
 export interface CharacterPickerProps {
   selected: CpuSettings['character']
+  /** ストーリーの全員 */
+  members: readonly CpuCharacter[]
   /** 選べる人物。駒落ちでは、得意の戦法や好きな手を指せない人物を選べない */
-  available: ReturnType<typeof availableCharacters>
+  available: readonly CpuCharacter[]
   onSelect: (character: CpuSettings['character']) => void
   onBack: () => void
 }
@@ -27,8 +29,8 @@ function ProfileLine({ text }: { text: string }) {
 }
 
 /** 相手の人物の一覧。開始のダイアログと入れ替えて出す（デザイン 02f・M3b） */
-export function CharacterPicker({ selected, available, onSelect, onBack }: CharacterPickerProps) {
-  const isLimited = available.length < CPU_CHARACTER_IDS.length
+export function CharacterPicker({ selected, members, available, onSelect, onBack }: CharacterPickerProps) {
+  const isLimited = available.length < members.length
   return (
     <Dialog
       open
@@ -56,18 +58,18 @@ export function CharacterPicker({ selected, available, onSelect, onBack }: Chara
             <strong>おまかせ</strong>
           </button>
         </li>
-        {CPU_CHARACTER_IDS.map((id) => (
-          <li key={id}>
+        {members.map((member) => (
+          <li key={member.id}>
             <button
               type="button"
               className="character-card"
-              aria-pressed={selected === id}
-              disabled={!available.includes(id)}
-              onClick={() => onSelect(id)}
+              aria-pressed={selected === member.id}
+              disabled={!available.includes(member)}
+              onClick={() => onSelect(member.id)}
             >
-              <CpuAvatar character={id} kind="full" />
-              <strong>{CPU_CHARACTERS[id].name}</strong>
-              <ProfileLine text={profileText(id)} />
+              <CpuAvatar character={member} kind="full" />
+              <strong>{characterText(member).name}</strong>
+              <ProfileLine text={profileText(member)} />
             </button>
           </li>
         ))}

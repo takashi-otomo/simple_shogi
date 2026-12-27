@@ -76,7 +76,7 @@
 
 ## 口上
 
-アプリに入っている文。直すときは `frontend/src/presentation/cpuCharacters.ts` と一緒に直す。
+アプリに入っている文。直すときは `frontend/src/presentation/stories/komorebi.ts` と一緒に直す。
 
 | 場面 | 文 |
 |---|---|

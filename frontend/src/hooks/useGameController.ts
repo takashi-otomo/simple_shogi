@@ -9,6 +9,7 @@ import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
 import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
+import { STORIES } from '../domain/cpu/story'
 import { suggestNextOpponent, type NextOpponent } from '../domain/record/nextOpponent'
 import type { AchievementId, GameRecord } from '../domain/record/types'
 import type { Game } from '../domain/game/game'
@@ -124,14 +125,14 @@ export function useGameController(
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
       if (opponent === 'watch') {
-        dispatch({ type: 'START', cpu: createCpuWatch(inPlay.watch, services.random) })
+        dispatch({ type: 'START', cpu: createCpuWatch(STORIES[inPlay.story], inPlay.watch, services.random) })
         return
       }
       if (opponent !== 'cpu') {
         dispatch({ type: 'START', handicap })
         return
       }
-      const chosenCpu = createCpuOpponent(cpuSettings, services.random, handicap)
+      const chosenCpu = createCpuOpponent(STORIES[inPlay.story], cpuSettings, services.random, handicap)
       setIntro(chosenCpu)
       dispatch({
         type: 'START',

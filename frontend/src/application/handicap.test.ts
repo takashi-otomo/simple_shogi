@@ -10,6 +10,7 @@ import { decodeRecords, encodeRecords } from '../infrastructure/storage/gameReco
 import { createCpuOpponent, playerNamesOf } from './cpuOpponent'
 import { createGameSession, gameSessionReducer } from './gameSession'
 import { exportRecordKif } from './kifu/exportKif'
+import { STORIES } from '../domain/cpu/story'
 
 const record: GameRecord = {
   id: 'game_1',
@@ -35,7 +36,7 @@ describe('対局の開始', () => {
   it('CPU が落とすなら CPU が上手、自分が落とすなら CPU が下手になる', () => {
     const choice = { ...DEFAULT_SETTINGS.cpu, side: 'sente' } as const
     const sideOf = (handicapSide: 'cpu' | 'human') =>
-      createCpuOpponent({ ...choice, handicapSide }, () => 0, 'two').side
+      createCpuOpponent(STORIES.komorebi, { ...choice, handicapSide }, () => 0, 'two').side
     expect([sideOf('cpu'), sideOf('human')]).toEqual(['gote', 'sente'])
   })
 
@@ -51,8 +52,8 @@ describe('対局の開始', () => {
     expect(availableStyles('lance', 'gote')).toEqual(without('ibisha-anaguma'))
     expect(availableStyles('rook', 'gote')).toEqual([])
     const yagura = { ...DEFAULT_SETTINGS.cpu, character: 'yagura' } as const
-    const cpu = createCpuOpponent(yagura, () => 0, 'rook')
-    expect(cpu).toMatchObject({ character: 'fuuta', style: null })
+    const cpu = createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'rook')
+    expect(cpu).toMatchObject({ character: { id: 'fuuta' }, style: null })
     const names = playerNamesOf({ ...DEFAULT_SETTINGS, handicap: 'rook' }, cpu)
     expect(names.gote).toBe('CPU（段階 1）')
   })

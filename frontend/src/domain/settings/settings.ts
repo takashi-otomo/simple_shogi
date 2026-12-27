@@ -1,6 +1,5 @@
-import { characterOfStyle, CPU_CHARACTER_IDS } from '../cpu/character'
 import { CPU_LEVELS } from '../cpu/levels'
-import { CPU_STYLES } from '../cpu/style'
+import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../cpu/story'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
 import type { CpuSettings, GameSettings, PlayerNames, WatchSettings } from './types'
@@ -21,6 +20,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
   handicap: null,
   players: { sente: '', gote: '' },
+  story: DEFAULT_STORY,
   cpu: { level: 3, character: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
   watch: {
     sente: { level: 3, character: 'random' },
@@ -68,17 +68,18 @@ function normalizeTimeControl(value: unknown): TimeControl {
 
 /** 人物を選べるようになる前（#265）に保存した戦法を、その戦法の人物に読み替える */
 function characterOfSaved(savedStyle: unknown): CpuSettings['character'] {
-  const style = CPU_STYLES.find((value) => value === savedStyle)
-  return style ? characterOfStyle(style) : DEFAULT_SETTINGS.cpu.character
+  const { members } = STORIES[DEFAULT_STORY]
+  const member = members.find(({ style }) => style !== null && style === savedStyle)
+  return member?.id ?? DEFAULT_SETTINGS.cpu.character
 }
 
-function normalizeStrength(value: unknown): WatchSettings['sente'] {
+function normalizeStrength(value: unknown, { members }: Story): WatchSettings['sente'] {
   const cpu = toObject(value)
   return {
     level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
     character: pickOption(
       cpu.character,
-      ['random', ...CPU_CHARACTER_IDS],
+      ['random', ...members.map(({ id }) => id)],
       characterOfSaved(cpu.style)
     )
   }
@@ -90,12 +91,14 @@ export function normalizeSettings(value: unknown): GameSettings {
   const cpu = toObject(obj.cpu)
   const players = toObject(obj.players)
   const watch = toObject(obj.watch)
+  const story = pickOption(obj.story, STORY_IDS, DEFAULT_STORY)
   return {
     opponent: pickOption(obj.opponent, ['human', 'cpu', 'watch'], DEFAULT_SETTINGS.opponent),
     handicap: pickOption(obj.handicap, [null, ...HANDICAPS], null),
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
+    story,
     cpu: {
-      ...normalizeStrength(cpu),
+      ...normalizeStrength(cpu, STORIES[story]),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
       handicapSide: pickOption(
         cpu.handicapSide,
@@ -105,8 +108,8 @@ export function normalizeSettings(value: unknown): GameSettings {
       humanName: cleanName(cpu.humanName)
     },
     watch: {
-      sente: normalizeStrength(watch.sente),
-      gote: normalizeStrength(watch.gote),
+      sente: normalizeStrength(watch.sente, STORIES[story]),
+      gote: normalizeStrength(watch.gote, STORIES[story]),
       speed: pickOption(watch.speed, WATCH_SPEEDS, DEFAULT_SETTINGS.watch.speed)
     },
     timeControl: normalizeTimeControl(obj.timeControl)

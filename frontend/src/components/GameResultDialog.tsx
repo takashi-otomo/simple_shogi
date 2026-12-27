@@ -8,7 +8,7 @@ import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
-import { CPU_CHARACTERS, cpuComment } from '../presentation/cpuCharacters'
+import { characterText, cpuComment } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -117,7 +117,7 @@ export function GameResultDialog({
       {opposing && (
         <div className="game-result-comment">
           <CpuAvatar character={opposing.character} />
-          <p>{`${CPU_CHARACTERS[opposing.character].name}「${cpuComment(opposing, winner)}」`}</p>
+          <p>{`${characterText(opposing.character).name}「${cpuComment(opposing, winner)}」`}</p>
         </div>
       )}
       <ul className="game-result-stats">
