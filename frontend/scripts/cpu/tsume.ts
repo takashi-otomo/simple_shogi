@@ -1,7 +1,7 @@
 /**
  * 対局と同じ探索で、アプリの詰将棋（5〜13 手詰の 150 問）がいくつ解けるかを数える。
  * 読み方を変えたとき、時間のかかる対局の前に、大きく弱くなっていないかを見る。
- * 使い方: npx tsx scripts/cpu/tsume.ts <考え方> ...（例: deep-64000 deep-64000+checks）
+ * 使い方: npx tsx scripts/cpu/tsume.ts <考え方> ...（例: deep-64000 deep-64000+exchange）
  */
 import { searchDeep } from '../../src/domain/cpu/deep/search'
 import { MATE_SCORE } from '../../src/domain/cpu/search'

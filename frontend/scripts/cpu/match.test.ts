@@ -5,14 +5,14 @@ import { parseThinking, winRate } from './match'
 describe('parseThinking', () => {
   it('調べる局面の数の後に、試す変更を付けられる', () => {
     expect(parseThinking('deep-64000')).toEqual(deepThinking(64_000))
-    expect(parseThinking('deep-64000+checks+history')).toEqual({
+    expect(parseThinking('deep-64000+exchange+history')).toEqual({
       ...deepThinking(64_000),
-      trials: ['checks', 'history']
+      trials: ['exchange', 'history']
     })
   })
 
   it('知らない変更は、測定の前に知らせる', () => {
-    expect(() => parseThinking('deep-64000+check')).toThrow('知らない変更: check')
+    expect(() => parseThinking('deep-64000+unknown')).toThrow('知らない変更: unknown')
   })
 })
 

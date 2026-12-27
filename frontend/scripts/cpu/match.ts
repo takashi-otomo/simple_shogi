@@ -2,7 +2,7 @@
  * CPU どうしを対局させて、勝率を出す。強さを測るときだけ手元で使う。
  * 使い方: npx tsx scripts/cpu/match.ts <A> <B> <組の数> [乱数の種]
  * A と B は、段階の番号（1〜10）、deep-<調べる局面の数>（遠くまで読む考え方）、考え方の設定の JSON。
- * deep-64000+checks のように、試している変更（src/domain/cpu/deep/trials.ts）を後ろに付けられる。
+ * deep-64000+exchange のように、試している変更（src/domain/cpu/deep/trials.ts）を後ろに付けられる。
  * 段階の後に戦法も付けられる（例: 7:bougin）
  * 1 組 = 同じ出だしから、先手と後手を入れ替えた 2 局
  */

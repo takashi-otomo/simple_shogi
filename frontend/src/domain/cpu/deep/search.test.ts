@@ -127,9 +127,17 @@ describe('searchDeep', () => {
   })
 })
 
-describe('試している変更', () => {
-  const problemOf = (id: string) => TSUME_PROBLEMS.find((problem) => problem.id === id)!
+describe('王手の延長', () => {
+  // 損をする王手まで延ばすと、この局面の数では読み切れない
+  it('限られた局面の数で、13 手詰を読み切る', () => {
+    const problem = TSUME_PROBLEMS.find(({ id }) => id === 'thirteen-move-01')!
+    const limits = { ...LIMITS, depth: 40, maxNodes: 64_000 }
+    const { candidates } = searchDeep(tsumePosition(problem), limits)
+    expect(candidates[0].score).toBeGreaterThan(MATE_SCORE / 2)
+  })
+})
 
+describe('試している変更', () => {
   it.each(DEEP_TRIALS)('%s を入れても、3 手詰を読み切る', (trial) => {
     for (const problem of TSUME_PROBLEMS.filter(({ solution }) => solution.length === 3)) {
       const limits = { ...LIMITS, maxNodes: 200_000, trials: [trial] }
@@ -176,13 +184,5 @@ describe('試している変更', () => {
     it('2 度出ていれば、引き分けとみなす', () => {
       expect(scoreOfReturn(twice, ['repetition'])).toBe(0)
     })
-  })
-
-  it('checks: 同じ局面の数で、長い詰みを読み切れる', () => {
-    const position = tsumePosition(problemOf('thirteen-move-01'))
-    const scoreWith = (trials: readonly (typeof DEEP_TRIALS)[number][]) =>
-      searchDeep(position, { ...LIMITS, depth: 40, maxNodes: 64_000, trials }).candidates[0].score
-    expect(scoreWith([])).toBeLessThan(MATE_SCORE / 2)
-    expect(scoreWith(['checks'])).toBeGreaterThan(MATE_SCORE / 2)
   })
 })
