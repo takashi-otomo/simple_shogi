@@ -132866,6 +132866,7 @@
                               "type": "frame",
                               "id": "Lc8C1",
                               "name": "選択",
+                              "opacity": 0.5,
                               "width": "fill_container",
                               "gap": 4,
                               "children": [
@@ -132925,9 +132926,9 @@
                                   "name": "3",
                                   "width": "fill_container",
                                   "height": 34,
-                                  "stroke": "$ai",
+                                  "stroke": "$line",
                                   "strokeWidth": 1,
-                                  "fill": "$ai",
+                                  "fill": "$surface",
                                   "cornerRadius": "$r-control",
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -132936,7 +132937,7 @@
                                       "type": "text",
                                       "id": "F9rVm",
                                       "name": "3",
-                                      "fill": "$on-ai",
+                                      "fill": "$ink",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 13,
                                       "fontWeight": "bold",
@@ -133147,7 +133148,7 @@
                                   "fontFamily": "$font-ui",
                                   "fontSize": 12,
                                   "fontWeight": "normal",
-                                  "content": "大駒は守るが、金銀を落とす"
+                                  "content": "来た相手の段階になります"
                                 },
                                 {
                                   "type": "text",
