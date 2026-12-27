@@ -1,6 +1,6 @@
 # 自由対戦の開始画面の設計
 
-> **案。まだ実装していない。** 決まりは [#392](https://github.com/takashi-otomo/simple_shogi/issues/392)、ストーリーとの関係は[ストーリーを増やすときの観点](stories/README.md)にある。画像は、いまの画面の部品と CSS で組んだ見本で、`design/shogi.pen` にはまだ入れていない。
+> **案。まだ実装していない。** 決まりは [#392](https://github.com/takashi-otomo/simple_shogi/issues/392)、ストーリーとの関係は[ストーリーを増やすときの観点](stories/README.md)にある。画像は、いまの画面の部品と CSS で組んだ見本。デザインは `design/shogi.pen` の 02g（ストーリー）・02h（自由対戦）・02i（戦法を選べないとき）・02j（観戦の自由対戦）・M3c（スマホの自由対戦）にある（[CX-043](design-handoffs/CX-043-result.md)）。
 
 ## 考え方
 
@@ -67,4 +67,4 @@
 - [ ] 幅 360 と 390 のスマホ、横向き、明るい画面と暗い画面で崩れない
 - [ ] キーボードだけで、切り替えから開始までできる。切り替えたことと、戦法が「おまかせ」に戻ったことが読み上げで伝わる
 - [ ] レベル 11〜20 の説明文を足す（強さが決まってから、[#203](https://github.com/takashi-otomo/simple_shogi/issues/203)）
-- [ ] Codex が使えるようになったら、この設計を依頼書にして `design/shogi.pen` に入れる
+- [x] この設計を依頼書にして `design/shogi.pen` に入れる（CX-043）
