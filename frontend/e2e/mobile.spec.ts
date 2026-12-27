@@ -192,8 +192,14 @@ for (const viewport of VIEWPORTS) {
         await dialog.getByRole('radio', { name, exact: true }).check()
         await check()
       }
-      // 駒落ちと持ち時間を足した、いちばん長い設定
       await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+      // 相手の一覧も、見出しと「戻る」が画面に収まる
+      await dialog.getByRole('button', { name: '相手を変える' }).click()
+      const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
+      await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
+      await expectTallTargets(page, '.character-picker')
+      await picker.getByRole('button', { name: /クマ吉/ }).click()
+      // 駒落ちと持ち時間を足した、いちばん長い設定
       await dialog.getByLabel('手合割').selectOption({ index: 1 })
       await dialog.getByLabel('秒読み').selectOption({ index: 2 })
       await dialog.getByLabel('考慮時間').selectOption({ index: 1 })

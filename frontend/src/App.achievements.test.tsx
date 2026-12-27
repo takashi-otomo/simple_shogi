@@ -45,7 +45,7 @@ describe('結果のダイアログ', () => {
   const playAndResignAsCpu = async (cpu: CpuPlayer) => {
     localStorage.setItem(
       'shogi_game_settings_v1',
-      JSON.stringify({ opponent: 'cpu', cpu: { level: 3, side: 'sente' } })
+      JSON.stringify({ opponent: 'cpu', cpu: { level: 3, side: 'sente', character: 'ginta' } })
     )
     renderApp({ services: { cpu } })
     await userEvent.click(

@@ -319,6 +319,10 @@ fieldset:disabled .game-start-settings__choice input {
     grid-template-columns: repeat(5, 1fr);
   }
 
+  .game-start-cpu-profile .button {
+    min-height: 44px;
+  }
+
   .game-start-settings__scale {
     white-space: normal;
   }
@@ -351,10 +355,6 @@ fieldset:disabled .game-start-settings__choice input {
 
   .game-start-cpu-profile p {
     flex-basis: calc(100% - 68px);
-  }
-
-  .game-start-cpu-profile .button {
-    min-height: 44px;
   }
 }
 

@@ -4,15 +4,19 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const cells = (page: Page) => page.getByRole('grid', { name: '将棋盤' }).getByRole('button')
 const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRole('listitem')
 
-async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒') {
-  await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  await dialog.getByRole('button', { name: '相手を変える' }).click()
+async function chooseGinta(page: Page) {
+  await page.getByRole('button', { name: '相手を変える' }).click()
   await page
     .getByRole('dialog', { name: '相手を選ぶ' })
     .getByRole('button', { name: /ギンタ/ })
     .click()
+}
+
+async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒') {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await chooseGinta(page)
   // 人物の本来の段階になり、後から変えられる
   await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
   await dialog.getByRole('radio', { name: '段階 3' }).check()
@@ -93,6 +97,7 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 
+  await chooseGinta(page)
   // どの段階の説明も 1 行で、「弱い」「強い」を押し出さない
   for (let level = 1; level <= 10; level += 1) {
     await dialog.getByRole('radio', { name: `段階 ${level}`, exact: true }).check()
