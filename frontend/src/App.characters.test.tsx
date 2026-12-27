@@ -46,10 +46,10 @@ describe('CPU の相手', () => {
 
   it('「おまかせ」は、始まった対局の相手を、その人の段階で出す', async () => {
     useSettings(vsCpu('random'))
-    renderApp({ services: { cpu: idleCpu, random: () => 0.99 } })
+    renderApp({ services: { cpu: idleCpu, random: () => 0 } })
     await start()
-    expect(screen.getByText('クマ吉（段階9）')).toBeInTheDocument()
-    expect(band()).toHaveTextContent('クマ吉')
+    expect(screen.getByText('フウタ（段階1）')).toBeInTheDocument()
+    expect(band()).toHaveTextContent('フウタ')
   })
 
   it('「動き なし」では名乗りを出さない', async () => {
