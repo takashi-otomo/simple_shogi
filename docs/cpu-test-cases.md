@@ -51,7 +51,16 @@ CPU の強さ・駒落ち・持ち時間・戦法のクセを、**目的・前�
 - **時間を使うケースは、コンピューターの速さで結果が変わる。** `time` と `long-thinking` の結果には、報告の並列の数とコア数を一緒に残す。ほかの目的は局面の数で区切るので、勝率の意味は変わらない。
 
 ## Colab で動かす
-1. Colab の「ノートブックを開く」→ GitHub で `takashi-otomo/simple_shogi` の `notebooks/cpu-test-cases.ipynb` を開く
+
+**Colab は main ではなく、検証用のブランチ `verify/cpu-cases` で動かす。** main に入れる前の CPU も測るため。ノートブックが取得するプログラムも、このブランチのもの。
+
+1. 測りたい変更を `verify/cpu-cases` に取り込んで push する
+2. Colab で測る
+3. 結果を見て直し、検証が終わったら PR で main に入れる
+4. main を `verify/cpu-cases` に取り込み、中身をそろえる
+
+### 手順
+1. [検証用のブランチのノートブック](https://colab.research.google.com/github/takashi-otomo/simple_shogi/blob/verify/cpu-cases/notebooks/cpu-test-cases.ipynb)を開く
 2. ランタイムのタイプは CPU にする。ハイメモリを選べるなら、同時に進む対局が増える
 3. 目的と局数の倍率を選び、「すべてのセルを実行」を押す。初めてなら、倍率 0.05 で短く試す
 4. Google ドライブの使用を許可する。人の操作はここまで
