@@ -15,8 +15,8 @@ import {
 } from '../presentation/format'
 import type { CpuSettings, GameSettings, SideChoice, WatchSettings } from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
+import { availableCharacters, CPU_PROFILES } from '../domain/cpu/character'
 import { styleName } from '../domain/cpu/opponent'
-import { availableStyles } from '../domain/cpu/style'
 import {
   HANDICAPS,
   handicapName,
@@ -32,7 +32,8 @@ import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { cpuLevelText } from '../presentation/cpuLevelText'
-import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
+import { CPU_CHARACTERS, profileText } from '../presentation/cpuCharacters'
+import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
 import './GameStartDialog.css'
 
@@ -99,13 +100,33 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
+/** 「おまかせ」のときの、難易度の説明 */
+const LEVEL_FOLLOWS_TEXT = '来た相手の段階になります'
+
+/** 人物を選んだときの設定。段階は、その人の本来の段階にする。「おまかせ」では始まるときに決まる */
+const strengthOf = (
+  character: CpuSettings['character'],
+  level: CpuSettings['level']
+): Pick<CpuSettings, 'level' | 'character'> => ({
+  character,
+  level: character === 'random' ? level : CPU_PROFILES[character].level
+})
+
+/** 観戦の選択肢。「ギンタ（棒銀）」 */
+function characterOption(id: ReturnType<typeof availableCharacters>[number]): string {
+  const { style } = CPU_PROFILES[id]
+  return `${CPU_CHARACTERS[id].name}${style ? `（${styleName(style)}）` : ''}`
+}
+
 function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() => normalizeSettings(settings))
+  const [picking, setPicking] = useState(false)
   const id = useId()
 
   const start = () => onStart(normalizeSettings(draft))
 
   useEffect(() => {
+    if (picking) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || event.repeat) return
       // 名前の変換を確定する Enter では開始しない
@@ -119,7 +140,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [draft, onStart])
+  }, [draft, onStart, picking])
 
   const setName = (player: 'sente' | 'gote', value: string) =>
     setDraft((d) => ({ ...d, players: { ...d.players, [player]: value } }))
@@ -134,13 +155,16 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   const watching = draft.opponent === 'watch'
   // 観戦では、選んであった手合割と持ち時間を使わない
   const { handicap, timeControl } = settingsInPlay(draft)
-  const styles = availableStyles(
+  const characters = availableCharacters(
     handicap,
     handicap ? cpuSideInHandicap(draft.cpu.handicapSide) : 'sente'
   )
 
-  // 選んである戦法の相手。「おまかせ」なら、始まるまで伏せる
-  const chosenStyle = styles.find((style) => style === draft.cpu.style)
+  // 選んである人物。「おまかせ」と、この手合割で選べない人物では、始まるまで伏せる
+  const chosen = characters.find((character) => character === draft.cpu.character)
+
+  // おまかせの難易度は、来た人物の段階になるので、選べなくする
+  const levelFollowsCharacter = !chosen && characters.length > 0
 
   const handicapField = (
     <label className="game-start-settings__field" htmlFor={`${id}-handicap`}>
@@ -164,6 +188,20 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       </select>
     </label>
   )
+
+  if (picking) {
+    return (
+      <CharacterPicker
+        selected={chosen ?? 'random'}
+        available={characters}
+        onSelect={(character) => {
+          setCpu(strengthOf(character, draft.cpu.level))
+          setPicking(false)
+        }}
+        onBack={() => setPicking(false)}
+      />
+    )
+  }
 
   return (
     <Dialog
@@ -214,12 +252,20 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                       <span>{sideTitle(player, null)}の難易度</span>
                       <select
                         id={`${id}-${player}-level`}
-                        value={draft.watch[player].level}
+                        disabled={draft.watch[player].character === 'random'}
+                        value={
+                          draft.watch[player].character === 'random'
+                            ? ''
+                            : draft.watch[player].level
+                        }
                         onChange={(e) => {
                           const level = Number(e.target.value) as CpuSettings['level']
                           setWatch({ [player]: { ...draft.watch[player], level } })
                         }}
                       >
+                        {draft.watch[player].character === 'random' && (
+                          <option value="">おまかせ</option>
+                        )}
                         {CPU_LEVELS.map((level) => (
                           <option key={level} value={level}>
                             段階 {level}
@@ -227,20 +273,23 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         ))}
                       </select>
                     </label>
-                    <label className="game-start-settings__field" htmlFor={`${id}-${player}-style`}>
-                      <span>{sideTitle(player, null)}の戦法</span>
+                    <label
+                      className="game-start-settings__field"
+                      htmlFor={`${id}-${player}-character`}
+                    >
+                      <span>{sideTitle(player, null)}の相手</span>
                       <select
-                        id={`${id}-${player}-style`}
-                        value={draft.watch[player].style}
+                        id={`${id}-${player}-character`}
+                        value={draft.watch[player].character}
                         onChange={(e) => {
-                          const style = e.target.value as CpuSettings['style']
-                          setWatch({ [player]: { ...draft.watch[player], style } })
+                          const character = e.target.value as CpuSettings['character']
+                          setWatch({ [player]: strengthOf(character, draft.watch[player].level) })
                         }}
                       >
                         <option value="random">おまかせ</option>
-                        {availableStyles(null, player).map((style) => (
-                          <option key={style} value={style}>
-                            {styleName(style)}
+                        {availableCharacters(null, player).map((character) => (
+                          <option key={character} value={character}>
+                            {characterOption(character)}
                           </option>
                         ))}
                       </select>
@@ -248,7 +297,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   </div>
                   <div className="game-start-settings__scale">
                     <span className="game-start-settings__level-text">
-                      {cpuLevelText(draft.watch[player].level)}
+                      {draft.watch[player].character === 'random'
+                        ? LEVEL_FOLLOWS_TEXT
+                        : cpuLevelText(draft.watch[player].level)}
                     </span>
                   </div>
                 </fieldset>
@@ -272,7 +323,36 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
             </>
           ) : vsCpu ? (
             <>
-              <fieldset className="game-start-settings__group">
+              <div className="game-start-cpu-profile" data-testid="cpu-profile">
+                {chosen ? (
+                  <CpuAvatar character={chosen} kind="full" />
+                ) : (
+                  <span className="character-card__unknown" aria-hidden="true">
+                    ？
+                  </span>
+                )}
+                <p>
+                  <strong>
+                    {chosen
+                      ? CPU_CHARACTERS[chosen].name
+                      : characters.length > 0
+                        ? 'おまかせ'
+                        : 'CPU'}
+                  </strong>
+                  {chosen && <small>{profileText(chosen)}</small>}
+                  <span>
+                    {chosen
+                      ? CPU_CHARACTERS[chosen].choice
+                      : characters.length > 0
+                        ? 'だれが来るかは、始まってからのお楽しみ'
+                        : 'この手合割で選べる相手は、まだいません'}
+                  </span>
+                </p>
+                <Button disabled={characters.length === 0} onClick={() => setPicking(true)}>
+                  相手を変える
+                </Button>
+              </div>
+              <fieldset className="game-start-settings__group" disabled={levelFollowsCharacter}>
                 <legend>難易度</legend>
                 <div className="game-start-settings__levels">
                   {CPU_LEVELS.map((level) => (
@@ -281,7 +361,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         type="radio"
                         name={`${id}-level`}
                         aria-label={`段階 ${level}`}
-                        checked={draft.cpu.level === level}
+                        checked={!levelFollowsCharacter && draft.cpu.level === level}
                         onChange={() => setCpu({ level })}
                       />
                       <span>{level}</span>
@@ -291,28 +371,12 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 <div className="game-start-settings__scale">
                   <span aria-hidden="true">弱い</span>
                   <span className="game-start-settings__level-text" role="status">
-                    {cpuLevelText(draft.cpu.level)}
+                    {levelFollowsCharacter ? LEVEL_FOLLOWS_TEXT : cpuLevelText(draft.cpu.level)}
                   </span>
                   <span aria-hidden="true">強い</span>
                 </div>
               </fieldset>
-              <div className="game-start-settings__row game-start-settings__row--four game-start-settings__cpu">
-                <label className="game-start-settings__field" htmlFor={`${id}-style`}>
-                  <span>CPU の戦法</span>
-                  <select
-                    id={`${id}-style`}
-                    disabled={styles.length === 0}
-                    value={chosenStyle ?? 'random'}
-                    onChange={(e) => setCpu({ style: e.target.value as CpuSettings['style'] })}
-                  >
-                    <option value="random">{styles.length === 0 ? 'クセなし' : 'おまかせ'}</option>
-                    {styles.map((style) => (
-                      <option key={style} value={style}>
-                        {styleName(style)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <div className="game-start-settings__row game-start-settings__row--three game-start-settings__cpu">
                 {handicapField}
                 {handicap ? (
                   <label className="game-start-settings__field" htmlFor={`${id}-handicap-side`}>
@@ -354,21 +418,6 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   />
                 </label>
               </div>
-              {styles.length > 0 && (
-                <div className="game-start-cpu-profile" data-testid="cpu-profile">
-                  {chosenStyle ? (
-                    <>
-                      <CpuAvatar character={chosenStyle} />
-                      <p>
-                        <strong>{CPU_CHARACTERS[chosenStyle].name}</strong>
-                        <span>{CPU_CHARACTERS[chosenStyle].choice}</span>
-                      </p>
-                    </>
-                  ) : (
-                    <p>だれが来るかは、始まってからのお楽しみ</p>
-                  )}
-                </div>
-              )}
             </>
           ) : (
             <fieldset className="game-start-settings__group">

@@ -73,16 +73,16 @@ describe('考慮時間と計り方の設定', () => {
 describe('観戦の設定', () => {
   it('前の保存データには無いので、既定の内容にする', () => {
     expect(normalizeSettings({ opponent: 'cpu' }).watch).toEqual({
-      sente: { level: 3, style: 'random' },
-      gote: { level: 3, style: 'random' },
+      sente: { level: 3, character: 'random' },
+      gote: { level: 3, character: 'random' },
       speed: 'normal'
     })
   })
 
   it('選んだ内容はそのまま読み、選べない値は既定にする', () => {
     const watch = {
-      sente: { level: 10, style: 'yagura' },
-      gote: { level: 1, style: 'bougin' },
+      sente: { level: 10, character: 'yagura' },
+      gote: { level: 1, character: 'ginta' },
       speed: 'fast'
     }
     expect(normalizeSettings({ opponent: 'watch', watch })).toMatchObject({
@@ -92,5 +92,25 @@ describe('観戦の設定', () => {
     expect(
       normalizeSettings({ watch: { sente: { level: 11 }, gote: 5, speed: 'x' } }).watch
     ).toEqual(DEFAULT_SETTINGS.watch)
+  })
+})
+
+describe('CPU の人物', () => {
+  const characterOf = (cpu: object) => normalizeSettings({ cpu }).cpu
+
+  it('人物を選べるようになる前の設定は、戦法の人物に読み替え、段階はそのままにする', () => {
+    expect(characterOf({ level: 3, style: 'ibisha-anaguma' })).toMatchObject({
+      level: 3,
+      character: 'kumakichi'
+    })
+    expect(characterOf({ style: 'random' }).character).toBe('random')
+    expect(
+      normalizeSettings({ watch: { gote: { level: 2, style: 'shikenbisha' } } }).watch.gote
+    ).toEqual({ level: 2, character: 'furiko' })
+  })
+
+  it('保存した人物を読む。いない人物は「おまかせ」にする', () => {
+    expect(characterOf({ character: 'yagura', style: 'bougin' }).character).toBe('yagura')
+    expect(characterOf({ character: 'nobody' }).character).toBe('random')
   })
 })

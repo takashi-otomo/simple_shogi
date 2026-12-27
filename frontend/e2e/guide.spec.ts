@@ -531,10 +531,10 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   'cpu-settings': async (page) => {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
-    await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeChecked()
+    await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
   },
   'cpu-game': async (page) => {
-    await expect(page.getByText('ギンタ（段階3）')).toBeVisible()
+    await expect(page.getByText('ギンタ（段階4）')).toBeVisible()
     await expect(page.getByText('後手の番です')).toBeVisible()
   },
   timed: async (page) => {

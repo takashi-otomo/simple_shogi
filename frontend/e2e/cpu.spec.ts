@@ -4,12 +4,22 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 const cells = (page: Page) => page.getByRole('grid', { name: '将棋盤' }).getByRole('button')
 const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRole('listitem')
 
+async function chooseGinta(page: Page) {
+  await page.getByRole('button', { name: '相手を変える' }).click()
+  await page
+    .getByRole('dialog', { name: '相手を選ぶ' })
+    .getByRole('button', { name: /ギンタ/ })
+    .click()
+}
+
 async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒') {
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await chooseGinta(page)
+  // 人物の本来の段階になり、後から変えられる
+  await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
   await dialog.getByRole('radio', { name: '段階 3' }).check()
-  await dialog.getByLabel('CPU の戦法').selectOption('棒銀')
   await dialog.getByLabel('あなたの手番').selectOption(side)
   await dialog.getByRole('button', { name: '対局を始める' }).click()
 }
@@ -36,6 +46,18 @@ test('後手なら CPU から指し、盤は自分の駒が手前になる。下
   await from.click()
   await to.click()
   await expect(kifu(page)).toHaveCount(3)
+})
+
+test('「おまかせ」では難易度を選べず、来た人物の段階で始まる', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeDisabled()
+  await expect(dialog.getByRole('status')).toHaveText('来た相手の段階になります')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await expect(
+    page.getByText(/^(ギンタ（段階4）|フリ子（段階4）|ヤグラ先生（段階7）|クマ吉（段階9）)$/)
+  ).toBeVisible()
 })
 
 test('振り駒の結果を知らせる', async ({ page }) => {
@@ -75,6 +97,7 @@ test('スマホ幅でも、開始ダイアログの難易度が横にはみ出�
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 
+  await chooseGinta(page)
   // どの段階の説明も 1 行で、「弱い」「強い」を押し出さない
   for (let level = 1; level <= 10; level += 1) {
     await dialog.getByRole('radio', { name: `段階 ${level}`, exact: true }).check()

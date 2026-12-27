@@ -29,12 +29,12 @@ export function CpuCutIn({ cpu, enabled }: CpuCutInProps) {
     return () => clearTimeout(timer)
   }, [cpu])
 
-  if (!cpu?.style || cpu === done || !enabled || prefersReducedMotion()) return null
-  const { name, greeting } = CPU_CHARACTERS[cpu.style]
+  if (!cpu?.character || cpu === done || !enabled || prefersReducedMotion()) return null
+  const { name, greeting } = CPU_CHARACTERS[cpu.character]
   return (
     <div className="cpu-cut-in" data-testid="cpu-cut-in" aria-hidden="true">
       <div className="cpu-cut-in__band">
-        <CpuAvatar character={cpu.style} />
+        <CpuAvatar character={cpu.character} kind="full" />
         <p>
           <strong>{name}</strong>
           <span>{greeting}</span>

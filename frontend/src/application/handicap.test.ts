@@ -45,7 +45,7 @@ describe('対局の開始', () => {
     expect(availableStyles('bishop', 'gote')).toEqual(['bougin', 'shikenbisha'])
     expect(availableStyles('lance', 'gote')).toEqual(['bougin', 'yagura', 'shikenbisha'])
     expect(availableStyles('rook', 'gote')).toEqual([])
-    const yagura = { ...DEFAULT_SETTINGS.cpu, style: 'yagura' } as const
+    const yagura = { ...DEFAULT_SETTINGS.cpu, character: 'yagura' } as const
     expect(createCpuOpponent(yagura, () => 0, 'bishop').style).toBe('bougin')
     const cpu = createCpuOpponent(yagura, () => 0, 'rook')
     expect(cpu.style).toBeNull()

@@ -88,7 +88,8 @@ export function GameResultDialog({
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
-  const opposing = cpu && !isWatch(cpu) && cpu.style ? { ...cpu, style: cpu.style } : null
+  const opposing =
+    cpu && !isWatch(cpu) && cpu.character ? { ...cpu, character: cpu.character } : null
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],
@@ -115,8 +116,8 @@ export function GameResultDialog({
     >
       {opposing && (
         <div className="game-result-comment">
-          <CpuAvatar character={opposing.style} />
-          <p>{`${CPU_CHARACTERS[opposing.style].name}「${cpuComment(opposing, winner)}」`}</p>
+          <CpuAvatar character={opposing.character} />
+          <p>{`${CPU_CHARACTERS[opposing.character].name}「${cpuComment(opposing, winner)}」`}</p>
         </div>
       )}
       <ul className="game-result-stats">

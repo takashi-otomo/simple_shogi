@@ -1,7 +1,7 @@
 /** 対局の設定の型 */
 import type { TimeControl } from '../clock/types'
 import type { CpuLevel } from '../cpu/levels'
-import type { CpuStyle } from '../cpu/style'
+import type { CpuCharacterId } from '../cpu/character'
 import type { Handicap } from '../shogi/handicap'
 import type { Player } from '../shogi/types'
 
@@ -18,7 +18,7 @@ export type SideChoice = Player | 'random'
 export interface CpuSettings {
   readonly level: CpuLevel
   /** random は「おまかせ」。対局を始めるたびに決める */
-  readonly style: CpuStyle | 'random'
+  readonly character: CpuCharacterId | 'random'
   /** 人の手番。平手のときだけ使う */
   readonly side: SideChoice
   /** 駒を落とす側。駒落ちのときだけ使う */
@@ -31,8 +31,8 @@ export type WatchSpeed = 'slow' | 'normal' | 'fast'
 
 /** CPU どうしの対局を観戦するときの設定 */
 export interface WatchSettings {
-  readonly sente: Pick<CpuSettings, 'level' | 'style'>
-  readonly gote: Pick<CpuSettings, 'level' | 'style'>
+  readonly sente: Pick<CpuSettings, 'level' | 'character'>
+  readonly gote: Pick<CpuSettings, 'level' | 'character'>
   readonly speed: WatchSpeed
 }
 

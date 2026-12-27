@@ -1,0 +1,85 @@
+/* 見出しとボタンを固定し、人物が増えたら一覧の中だけを動かす（デザイン 02f） */
+.dialog.character-picker {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.character-picker__list {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(5, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.character-card strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.character-card .cpu-avatar,
+.character-card .character-card__unknown {
+  width: 64px;
+  height: 64px;
+}
+
+/* 太くした枠の分だけ、中身がずれないようにする */
+.character-card[aria-pressed='true'] {
+  border-color: var(--ai);
+  box-shadow: inset 0 0 0 1px var(--ai);
+}
+
+.character-card:focus-visible {
+  outline: 2px solid var(--ai);
+  outline-offset: 2px;
+}
+
+.character-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 「おまかせ」の、だれか分からない相手 */
+.character-card__unknown {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #cfe3d4;
+  color: #1f2a24;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .character-picker__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

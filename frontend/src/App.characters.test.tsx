@@ -18,19 +18,22 @@ const start = () =>
   userEvent.click(within(startDialog()).getByRole('button', { name: '対局を始める' }))
 const useSettings = (settings: object) =>
   localStorage.setItem('shogi_game_settings_v1', JSON.stringify(settings))
-const vsCpu = (style: string) => ({ opponent: 'cpu', cpu: { level: 3, side: 'sente', style } })
+const vsCpu = (character: string) => ({
+  opponent: 'cpu',
+  cpu: { level: 3, side: 'sente', character }
+})
 
 describe('CPU の相手', () => {
   afterEach(() => localStorage.clear())
 
   it('対局者の欄に名前とアバターを出し、始めに名乗る。やり直すと出し直す', async () => {
-    useSettings(vsCpu('ibisha-anaguma'))
+    useSettings(vsCpu('kumakichi'))
     const { container } = renderApp({ services: { cpu: idleCpu } })
     await start()
     const plate = container.querySelector('.player-band--gote .player-plate')!
     expect(plate).toHaveTextContent('クマ吉（段階3）')
-    expect(plate.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
-    expect(band()).toHaveTextContent(CPU_CHARACTERS['ibisha-anaguma'].greeting)
+    expect(plate.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
+    expect(band()).toHaveTextContent(CPU_CHARACTERS.kumakichi.greeting)
 
     await userEvent.click(button('初めからやり直す'))
     await userEvent.click(
@@ -41,15 +44,15 @@ describe('CPU の相手', () => {
     expect(band()).toBeInTheDocument()
   })
 
-  it('「おまかせ」は、始まった対局の戦法の相手を出す', async () => {
+  it('「おまかせ」は、始まった対局の相手を、その人の段階で出す', async () => {
     useSettings(vsCpu('random'))
     renderApp({ services: { cpu: idleCpu, random: () => 0.99 } })
     await start()
-    expect(screen.getByText('クマ吉（段階3）')).toBeInTheDocument()
+    expect(screen.getByText('クマ吉（段階9）')).toBeInTheDocument()
     expect(band()).toHaveTextContent('クマ吉')
   })
 
-  it('戦法がなければ（駒落ち）、今までどおりで名乗らない', async () => {
+  it('選べる人物がいなければ（駒落ち）、今までどおりで名乗らない', async () => {
     useSettings({ ...vsCpu('random'), handicap: 'six' })
     renderApp({ services: { cpu: idleCpu } })
     await start()
@@ -58,7 +61,7 @@ describe('CPU の相手', () => {
   })
 
   it('「動き なし」では名乗りを出さない', async () => {
-    useSettings(vsCpu('bougin'))
+    useSettings(vsCpu('ginta'))
     renderApp({ services: { cpu: idleCpu } })
     await userEvent.click(within(startDialog()).getByRole('button', { name: 'キャンセル' }))
     await userEvent.click(screen.getByRole('button', { name: /^駒の動き/ }))
@@ -69,8 +72,8 @@ describe('CPU の相手', () => {
 
   it('観戦は対局者の欄だけに出し、名乗らない', async () => {
     const watch: CpuWatch = {
-      sente: { level: 2, style: 'shikenbisha' },
-      gote: { level: 8, style: 'yagura' }
+      sente: { level: 2, character: 'furiko', style: 'shikenbisha' },
+      gote: { level: 8, character: 'yagura', style: 'yagura' }
     }
     renderApp({
       initialSession: gameSessionReducer(createGameSession(), { type: 'START', cpu: watch }),
@@ -90,7 +93,7 @@ describe('CPU の相手', () => {
   })
 
   it('結果にひとことを出す。保存する記録・履歴・棋譜には名前を入れない', async () => {
-    useSettings(vsCpu('bougin'))
+    useSettings(vsCpu('ginta'))
     let copied = ''
     renderApp({
       services: {
@@ -102,7 +105,7 @@ describe('CPU の相手', () => {
     await userEvent.click(screen.getByRole('button', { name: /７七/ }))
     await userEvent.click(screen.getByRole('button', { name: /^７六/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
-    expect(dialog).toHaveTextContent(`ギンタ「${CPU_CHARACTERS.bougin.lose}」`)
+    expect(dialog).toHaveTextContent(`ギンタ「${CPU_CHARACTERS.ginta.lose}」`)
 
     await userEvent.click(within(dialog).getByRole('button', { name: '盤面を見る' }))
     await userEvent.click(button('棋譜をコピー'))
@@ -111,6 +114,7 @@ describe('CPU の相手', () => {
     const saved = localStorage.getItem('shogi_game_history_v2')!
     expect(saved).toContain('CPU（棒銀・段階 3）')
     expect(saved).not.toContain('ギンタ')
+    expect(saved).not.toContain('ginta')
     const history = screen.getByRole('region', { name: '対局履歴' })
     expect(history).toHaveTextContent('CPU 段階3')
     expect(history).not.toHaveTextContent('ギンタ')

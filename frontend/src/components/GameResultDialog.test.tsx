@@ -147,7 +147,7 @@ describe('GameResultDialog', () => {
 })
 
 describe('GameResultDialog の CPU のひとこと', () => {
-  const cpu = { side: 'gote', level: 3, style: 'yagura' } as const
+  const cpu = { side: 'gote', level: 3, character: 'yagura', style: 'yagura' } as const
   const { win, lose, draw } = CPU_CHARACTERS.yagura
 
   it.each([
@@ -157,11 +157,11 @@ describe('GameResultDialog の CPU のひとこと', () => {
   ] as const)('勝者 %s のひとことを、アバターと出す', (winner, endReason, text) => {
     renderDialog({ cpu, winner, endReason })
     const comment = screen.getByText(`ヤグラ先生「${text}」`)
-    expect(comment.parentElement!.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(comment.parentElement!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it.each([
-    ['クセなし', { ...cpu, style: null }],
+    ['人物なし', { ...cpu, character: null }],
     ['観戦', { sente: cpu, gote: cpu }],
     ['人どうし', null]
   ])('%sでは出さない', (_, value) => {
