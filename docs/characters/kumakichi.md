@@ -66,7 +66,13 @@
 
 ### 絵
 
-まだない。作り方は[絵の指示書](../character-sheets/README.md)にある。
+2026-12-27 に登録した。直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/kumakichi/turnaround.webp)
+
+![バストアップ](../../design/characters/kumakichi/bust.webp)
+
+![喜怒哀楽](../../design/characters/kumakichi/emotions.webp)
 
 ## 口上
 
@@ -79,13 +85,3 @@
 | 勝ったとき | ぼくの勝ちだね。ゆっくり休んで、また指そう。 |
 | 負けたとき | 負けちゃったなあ。きみは強いね。 |
 | 引き分け | 引き分けだねえ。のんびり、もう 1 局どう？ |
-
-### 絵（2026-12-27）
-
-直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
-
-![三面図（正面・側面・背面）](../../design/characters/kumakichi/turnaround.webp)
-
-![バストアップ](../../design/characters/kumakichi/bust.webp)
-
-![喜怒哀楽](../../design/characters/kumakichi/emotions.webp)

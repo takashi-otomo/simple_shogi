@@ -25,6 +25,7 @@
     "guide:readings": "tsx scripts/guide/check-readings.ts",
     "design:logo": "tsx scripts/design/render-logo.ts",
     "docs:figures": "tsx scripts/design/render-figures.ts",
+    "docs:characters": "tsx scripts/design/check-characters.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "usi:build": "tsx scripts/usi/build.ts",
     "usi:smoke": "node scripts/usi/smoke.ts",
