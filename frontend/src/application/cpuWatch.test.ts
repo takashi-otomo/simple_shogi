@@ -105,7 +105,11 @@ describe('観戦の対局', () => {
   })
 
   it('人と指す対局は、手数で打ち切らない', () => {
-    const cpu = createCpuOpponent(STORIES.komorebi, { ...DEFAULT_SETTINGS.cpu, side: 'gote' }, () => 0)
+    const cpu = createCpuOpponent(
+      STORIES.komorebi,
+      { ...DEFAULT_SETTINGS.cpu, side: 'gote' },
+      () => 0
+    )
     const session = gameSessionReducer(createGameSession(), { type: 'START', cpu })
     expect(isWatchOver(withMoves(session, WATCH_MOVE_LIMIT))).toBe(false)
   })

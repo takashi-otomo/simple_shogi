@@ -62,7 +62,9 @@ describe('createCpuOpponent', () => {
   })
 
   it('おまかせなら、来た人物の本来の段階になる。選んであった段階は使わない', () => {
-    const drawn = [0, 0.35, 0.999].map((value) => createCpuOpponent(STORIES.komorebi, choice, () => value))
+    const drawn = [0, 0.35, 0.999].map((value) =>
+      createCpuOpponent(STORIES.komorebi, choice, () => value)
+    )
     expect(drawn.map(({ character, level }) => [character?.id, level])).toEqual([
       ['fuuta', 1],
       ['ginta', 4],

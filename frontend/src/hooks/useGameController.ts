@@ -125,14 +125,22 @@ export function useGameController(
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
       if (opponent === 'watch') {
-        dispatch({ type: 'START', cpu: createCpuWatch(STORIES[inPlay.story], inPlay.watch, services.random) })
+        dispatch({
+          type: 'START',
+          cpu: createCpuWatch(STORIES[inPlay.story], inPlay.watch, services.random)
+        })
         return
       }
       if (opponent !== 'cpu') {
         dispatch({ type: 'START', handicap })
         return
       }
-      const chosenCpu = createCpuOpponent(STORIES[inPlay.story], cpuSettings, services.random, handicap)
+      const chosenCpu = createCpuOpponent(
+        STORIES[inPlay.story],
+        cpuSettings,
+        services.random,
+        handicap
+      )
       setIntro(chosenCpu)
       dispatch({
         type: 'START',

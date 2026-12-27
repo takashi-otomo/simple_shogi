@@ -45,7 +45,9 @@ describe('CPU の人物', () => {
   })
 
   it('どの戦法にも、指す人物がいる', () => {
-    expect(KOMOREBI_MEMBERS.flatMap(({ style }) => style ?? []).sort()).toEqual([...CPU_STYLES].sort())
+    expect(KOMOREBI_MEMBERS.flatMap(({ style }) => style ?? []).sort()).toEqual(
+      [...CPU_STYLES].sort()
+    )
   })
 
   it('駒落ちでは、得意の戦法や好きな手を指せる人物だけを選べる', () => {
