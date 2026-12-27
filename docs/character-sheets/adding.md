@@ -2,7 +2,7 @@
 
 CPU の人物を新しく足すとき、または改名・性別・姿・年齢・関係・クセを変えるときの手順。19 人を作ったときに実際に行ったチェックを、次からも同じように行えるようにまとめた。
 
-Claude Code では `/check-character <id>` で、この手順を始められる。世界観ごとまとめて新しく作るときは、先に[人物のパッケージを増やすときの観点](../character-packages/README.md)を読む。
+Claude Code では `/check-character <id>` で、この手順を始められる。世界観ごとまとめて新しく作るときは、先に[ストーリーを増やすときの観点](../stories/README.md)を読む。
 
 ![人物を足すときの流れ。設定を書く、設定のチェック、姿の設計、絵を作る、絵のレビュー、利用者が決める、の 6 段。どの段も、通らなければ前に戻る](../images/characters/adding-flow.png)
 
@@ -43,6 +43,8 @@ Claude Code では `/check-character <id>` で、この手順を始められる�
 ```sh
 docker compose --profile guide run --rm --no-deps guide npm run docs:characters
 ```
+
+ほかのストーリーの人物は `npm run docs:stories` で調べる。[ストーリー全体の検査](../stories/README.md#整合性の検査)も行う。
 
 文書だけの変更では CI が動かないので、**コミットの前に手元で実行する**。そのあと、設定の担当に全員分のシートを読ませる。1 人を足しただけでも、相手側のシートや仕事の重なりに影響するため。
 

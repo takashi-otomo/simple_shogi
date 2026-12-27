@@ -17,7 +17,7 @@
 | 機能 | 内容 |
 |---|---|
 | 相手 | 人どうし、CPU、CPU どうしの観戦 |
-| CPU の難易度 | 10 段階。どんな相手かを、選ぶときにひとことで示す |
+| CPU の難易度 | 20 段階。どんな相手かを、選ぶときにひとことで示す |
 | CPU の相手 | 人物の一覧から選ぶ。人物ごとに、本来の段階と得意の戦法（棒銀・四間飛車・雁木・三間飛車・矢倉・居飛車穴熊など 12 種類）か、好きな手（歩・駒取り・角・持ち駒・飛車・桂馬）がある |
 | 手番 | 先手・後手・振り駒。自分の駒はいつも手前に置く |
 | 駒落ち | 香落ちから十枚落ちまでの 9 種類。CPU とも指せる |
@@ -142,8 +142,10 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU の強さのロジックとコードの対応、外部の検査への依頼 | [CPU の強さのロジック](docs/cpu-strength-review.md) |
 | CPU をさらに強くする順番と、3 つのモデルの助言を確かめた結果 | [CPU をさらに強くする計画](docs/cpu-strength-plan.md) |
 | CPU の人物 19 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
-| CPU の人物をパッケージ（世界観ごとの組）で増やすときの観点と、2 つ目の「女子高校の文化祭」の案 | [人物のパッケージ](docs/character-packages/README.md) |
+| CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「女子高校の文化祭」「古いアパートの将棋大会」の案、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
+| ストーリーを切り替え、順番に相手を開いていく仕様（案） | [ストーリーの切り替え](docs/story-switching.md) |
+| 自由対戦の開始画面（案） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
 | オンライン対戦をどう作るか（案） | [オンライン対戦の設計](docs/online-play.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |

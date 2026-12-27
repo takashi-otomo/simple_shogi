@@ -2,7 +2,7 @@
 
 無口で頑固。認めた相手には、とことん親切。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#295](https://github.com/takashi-otomo/simple_shogi/issues/295)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#295](https://github.com/takashi-otomo/simple_shogi/issues/295)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -41,8 +41,8 @@
 ## つながり
 
 - **師弟**: [フリ子](furiko.md)の師匠
-- **仲間**: [クマ吉](kumakichi.md)と、穴熊を研究している
-- **なぞ**: [ヤグラ先生](yagura.md)と、昔、何かがあった。くわしくは[人物の設定](../cpu-characters.md)
+- **仲間**: [クマ吉](kumakichi.md)と、穴熊を研究している。強さは離れているが、クマ吉のがまん強さを認めている
+- **なぞ**: [ヤグラ先生](yagura.md)とは、昔は互角だった。いまは、2 人が指す姿をだれも見たことがない。くわしくは[人物の設定](../cpu-characters.md)
 
 ## 見た目
 
@@ -80,7 +80,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/cpuCharacters.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|
