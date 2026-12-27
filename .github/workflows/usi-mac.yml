@@ -1,0 +1,45 @@
+name: USI on Mac
+
+# 将棋所などに登録するソフト（scripts/usi）が、Mac で起動して 1 手を返すことを確かめる。
+# GitHub の Mac の実行環境は空きがなく打ち切られることがあるので、PR を止めないよう CI と分け、
+# main に入ったあと、USI か CPU の思考が変わったときだけ動かす。失敗したら理由を見て、空き不足なら再実行する。
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'frontend/scripts/usi/**'
+      - 'frontend/scripts/cpu/usi.ts'
+      - 'frontend/src/domain/cpu/**'
+      - 'frontend/src/application/cpuThinking.ts'
+      - 'frontend/package-lock.json'
+      - '.github/workflows/usi-mac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  usi:
+    name: usi (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 10
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '26.15.0'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install dependencies
+      working-directory: ./frontend
+      run: npm ci
+
+    - name: Build the USI engine and play a move
+      working-directory: ./frontend
+      run: |
+        npm run usi:build
+        npm run usi:smoke
