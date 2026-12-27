@@ -1,6 +1,6 @@
 # 自由対戦の開始画面の設計
 
-> **案。まだ実装していない。** 決まりは [#392](https://github.com/takashi-otomo/simple_shogi/issues/392)、パッケージとの関係は[人物のパッケージ](character-packages/README.md)にある。画像は、いまの画面の部品と CSS で組んだ見本で、`design/shogi.pen` にはまだ入れていない。
+> **案。まだ実装していない。** 決まりは [#392](https://github.com/takashi-otomo/simple_shogi/issues/392)、ストーリーとの関係は[ストーリーを増やすときの観点](stories/README.md)にある。画像は、いまの画面の部品と CSS で組んだ見本で、`design/shogi.pen` にはまだ入れていない。
 
 ## 考え方
 
@@ -17,7 +17,7 @@
 
 - 「対局のしかた」は、相手が「CPU」と「CPU どうし（観戦）」のときに出す。「人」のときは出さず、いまの画面のまま
 - 「人物と対局」という言葉は、すぐ上の「人」と紛らわしく、観戦にも合わないので使わない
-- パッケージの切り替え（[#333](https://github.com/takashi-otomo/simple_shogi/issues/333)）は「キャラクター」の側に置く。パッケージが増えても、この切り替えは 2 つのまま
+- ストーリーの切り替え（[#333](https://github.com/takashi-otomo/simple_shogi/issues/333)）は「キャラクター」の側に置く。ストーリーが増えても、この切り替えは 2 つのまま
 
 ## 欄の動き
 
