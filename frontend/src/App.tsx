@@ -350,6 +350,7 @@ export function App({ services, initialSession }: AppProps) {
         open={startOpen}
         settings={settings}
         wins={wins}
+        stories={services.stories}
         onStart={startGame}
         onCancel={() => setStartOpen(false)}
       />

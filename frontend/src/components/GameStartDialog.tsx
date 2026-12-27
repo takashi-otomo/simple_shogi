@@ -7,6 +7,7 @@ import {
   cpuSideInHandicap,
   normalizeSettings,
   settleStyles,
+  switchStory,
   WATCH_SPEEDS
 } from '../domain/settings/settings'
 import {
@@ -24,6 +25,7 @@ import type {
 } from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import type { CpuLevel } from '../domain/cpu/levels'
+import type { StoryId } from '../domain/cpu/character'
 import type { StoryWins } from '../domain/record/storyProgress'
 import { STORIES } from '../domain/cpu/story'
 import { styleChoices } from '../domain/cpu/style'
@@ -42,9 +44,10 @@ import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { cpuLevelText } from '../presentation/cpuLevelText'
-import { characterText, profileText } from '../presentation/cpuCharacters'
+import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
+import { StoryPicker } from './StoryPicker'
 import { ChoiceRow, SelectField, StyleField } from './GameStartFields'
 import './GameStartDialog.css'
 
@@ -82,6 +85,8 @@ export interface GameStartDialogProps {
   settings: GameSettings
   /** ストーリーごとの、勝った人物。開いていない人物は選べない */
   wins: StoryWins
+  /** 選べるストーリー。1 つだけなら、ストーリーの欄を出さない */
+  stories: readonly StoryId[]
   onStart: (settings: GameSettings) => void
   onCancel: () => void
 }
@@ -120,11 +125,18 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
-function GameStartContent({ open, settings, wins, onStart, onCancel }: GameStartDialogProps) {
+function GameStartContent({
+  open,
+  settings,
+  wins,
+  stories,
+  onStart,
+  onCancel
+}: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
     settleCharacters(normalizeSettings(settings), wins)
   )
-  const [picking, setPicking] = useState(false)
+  const [picking, setPicking] = useState<'story' | 'character' | null>(null)
   /** 直前の操作で、選んだ戦法が使えなくなったか */
   const [styleReset, setStyleReset] = useState(false)
   const id = useId()
@@ -193,17 +205,48 @@ function GameStartContent({ open, settings, wins, onStart, onCancel }: GameStart
     </SelectField>
   )
 
-  if (picking) {
+  const { name: storyName, description } = storyText(draft.story)
+  const choosesStory = stories.length > 1
+
+  /** ストーリーの名前と、変えるボタン（デザイン 02l・02n・M3e） */
+  const storyRow = choosesStory && (
+    <div className="game-start-story">
+      <p>
+        <small>ストーリー</small>
+        <strong>{storyName}</strong>
+        <span>{description}</span>
+      </p>
+      <Button onClick={() => setPicking('story')}>ストーリーを変える</Button>
+    </div>
+  )
+
+  if (picking === 'story') {
+    return (
+      <StoryPicker
+        stories={stories}
+        selected={draft.story}
+        wins={wins}
+        onSelect={(story) => {
+          change((d) => settleCharacters(switchStory(d, story), wins))
+          setPicking(null)
+        }}
+        onBack={() => setPicking(null)}
+      />
+    )
+  }
+
+  if (picking === 'character') {
     return (
       <CharacterPicker
         selected={chosen?.id ?? 'random'}
         story={STORIES[draft.story]}
+        storyName={choosesStory ? storyName : undefined}
         beaten={wins[draft.story] ?? []}
         onSelect={(character) => {
           setCpu({ character })
-          setPicking(false)
+          setPicking(null)
         }}
-        onBack={() => setPicking(false)}
+        onBack={() => setPicking(null)}
       />
     )
   }
@@ -249,6 +292,7 @@ function GameStartContent({ open, settings, wins, onStart, onCancel }: GameStart
           )}
           {watching ? (
             <>
+              {!isFree && storyRow && <div className="game-start-cpu">{storyRow}</div>}
               {PLAYERS.map((player) => {
                 const side = sideTitle(player, null)
                 const choice = draft.watch[player]
@@ -340,24 +384,27 @@ function GameStartContent({ open, settings, wins, onStart, onCancel }: GameStart
                   </div>
                 </fieldset>
               ) : (
-                <div className="game-start-cpu-profile" data-testid="cpu-profile">
-                  {chosen ? (
-                    <CpuAvatar character={chosen} kind="full" />
-                  ) : (
-                    <span className="character-card__unknown" aria-hidden="true">
-                      ？
-                    </span>
-                  )}
-                  <p>
-                    <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
-                    <small>{chosen ? `${profileText(chosen)}・平手` : '平手'}</small>
-                    <span>
-                      {chosen
-                        ? characterText(chosen).choice
-                        : '開いた相手から。だれが来るかは、始まってからのお楽しみ'}
-                    </span>
-                  </p>
-                  <Button onClick={() => setPicking(true)}>相手を変える</Button>
+                <div className="game-start-cpu">
+                  {storyRow}
+                  <div className="game-start-cpu-profile" data-testid="cpu-profile">
+                    {chosen ? (
+                      <CpuAvatar character={chosen} kind="full" />
+                    ) : (
+                      <span className="character-card__unknown" aria-hidden="true">
+                        ？
+                      </span>
+                    )}
+                    <p>
+                      <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
+                      <small>{chosen ? `${profileText(chosen)}・平手` : '平手'}</small>
+                      <span>
+                        {chosen
+                          ? characterText(chosen).choice
+                          : '開いた相手から。だれが来るかは、始まってからのお楽しみ'}
+                      </span>
+                    </p>
+                    <Button onClick={() => setPicking('character')}>相手を変える</Button>
+                  </div>
                 </div>
               )}
               <div

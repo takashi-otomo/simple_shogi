@@ -50,6 +50,13 @@ export interface WatchSettings {
   readonly speed: WatchSpeed
 }
 
+/** 1 つのストーリーで選んだ人物の id */
+export interface StoryChoice {
+  readonly cpu: string
+  readonly sente: string
+  readonly gote: string
+}
+
 /** 対局の設定（開始のダイアログで選び、ブラウザに保存する） */
 export interface GameSettings {
   /** 相手。human は 1 台を 2 人で使う。watch は CPU どうしの対局の観戦 */
@@ -61,6 +68,8 @@ export interface GameSettings {
   readonly players: PlayerNames
   /** CPU の人物のストーリー。対局と観戦で共通 */
   readonly story: StoryId
+  /** いま選んでいないストーリーで、前に選んだ人物。戻したときに使う */
+  readonly otherStories: Readonly<Partial<Record<StoryId, StoryChoice>>>
   readonly cpu: CpuSettings
   readonly watch: WatchSettings
   readonly timeControl: TimeControl

@@ -1,6 +1,7 @@
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
 import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
+import type { StoryId } from '../domain/cpu/character'
 import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepository'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
@@ -16,6 +17,8 @@ export interface AppServices {
   records: GameRecordRepository
   achievements: AchievementRepository
   storyProgress: StoryProgressRepository
+  /** 選べるストーリー。準備中のものは、開発用の画面でだけ入れる */
+  stories: readonly StoryId[]
   settings: GameSettingsRepository
   tsumeBestTimes: TsumeBestTimeRepository
   soundPlayer: SoundPlayer

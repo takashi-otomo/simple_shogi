@@ -10,7 +10,8 @@ import {
   loadStoryWins,
   openStory,
   selectNextOpponent,
-  settleCharacters
+  settleCharacters,
+  settleStory
 } from '../application/storyProgress'
 import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
@@ -46,7 +47,9 @@ export function useGameController(
   )
   const { game, cpu, cpuMove, usedUndo } = session
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
-  const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
+  const [settings, setSettings] = useState<GameSettings>(() =>
+    settleStory(services.settings.load(), services.stories)
+  )
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
   const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
   // 観戦を打ち切ったら、時計も止める

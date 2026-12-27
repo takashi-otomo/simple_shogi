@@ -118,3 +118,14 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 | `docs:characters` の検査 | こもれび町だけを調べる。ほかのストーリーは `docs:stories` で見る。女性の割合（6〜8 割の外で注意）、関係の数に入れない「学校」 |
 | 設定シート | 「姿」「年齢（人間換算）」「仕事」の欄。学年や部活の欄はない |
 | 絵の担当のエージェント | 「何の動物に見えるか」「和風の将棋の町」「ほかの 18 人」「背景の緑」 |
+
+## アプリに入れる
+
+1. `frontend/src/domain/cpu/character.ts` の `StoryId` に id を足す
+2. `frontend/src/domain/cpu/stories/<ストーリー>.ts` に、人物のレベルとクセを、レベルの低い順に書く
+3. `frontend/src/presentation/stories/<ストーリー>.ts` に、ストーリーの名前・ひとことの説明・絵の背景の色と、人物の名前・口上を書く
+4. `frontend/src/domain/cpu/story.ts` に、代表の 3 人と `status: 'draft'`（準備中）を付けて足す
+5. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
+6. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる
+
+絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。

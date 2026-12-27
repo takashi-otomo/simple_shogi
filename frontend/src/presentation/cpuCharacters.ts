@@ -1,18 +1,35 @@
 /** CPU の人物の名前と口上を、画面に出す形にする（#244・#265）。画面に出すだけで、記録・棋譜・履歴には入れない */
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { cpuShortName, styleName, type CpuOpponent } from '../domain/cpu/opponent'
+import type { Story } from '../domain/cpu/story'
 import type { CpuStyle } from '../domain/cpu/style'
 import type { CpuTaste } from '../domain/cpu/taste'
 import type { Player } from '../domain/shogi/types'
+import { APARTMENT_TEXT } from './stories/apartment'
+import { GIRLS_SCHOOL_TEXT } from './stories/girlsSchool'
 import { KOMOREBI_TEXT } from './stories/komorebi'
 import type { CharacterText, StoryText } from './stories/types'
 
-const STORY_TEXTS: Readonly<Record<StoryId, StoryText>> = { komorebi: KOMOREBI_TEXT }
+const STORY_TEXTS: Readonly<Record<StoryId, StoryText>> = {
+  komorebi: KOMOREBI_TEXT,
+  'girls-school': GIRLS_SCHOOL_TEXT,
+  apartment: APARTMENT_TEXT
+}
+
+export const storyText = (story: StoryId): StoryText => STORY_TEXTS[story]
 
 export const characterText = ({ story, id }: Pick<CpuCharacter, 'story' | 'id'>): CharacterText =>
   STORY_TEXTS[story].characters[id]
 
-export const avatarBackgroundOf = (story: StoryId): string => STORY_TEXTS[story].avatarBackground
+/** 「レベル 1〜20・20 人のうち 3 人に勝ちました」 */
+export function storyProgressText({ members }: Pick<Story, 'members'>, beaten: readonly string[]) {
+  const count = members.filter(({ id }) => beaten.includes(id)).length
+  const range = `レベル ${members[0].level}〜${members[members.length - 1].level}・${members.length} 人`
+  if (count === 0) return `${range}・これから`
+  return count === members.length
+    ? `${range}の全員に勝ちました`
+    : `${range}のうち ${count} 人に勝ちました`
+}
 
 /** 好きな手のクセを、一覧に出す短い言葉にしたもの */
 const TASTE_TEXT: Readonly<Record<CpuTaste, string>> = {

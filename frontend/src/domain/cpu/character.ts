@@ -3,7 +3,7 @@ import type { CpuLevel } from './levels'
 import type { CpuStyle } from './style'
 import type { CpuTaste } from './taste'
 
-export type StoryId = 'komorebi'
+export type StoryId = 'komorebi' | 'girls-school' | 'apartment'
 
 /** 指し方のクセ。思考には、人物ではなくこれを渡す */
 export interface CpuHabit {
