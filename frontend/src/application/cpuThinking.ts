@@ -1,0 +1,43 @@
+/** CPU の 1 手の考え方。アプリ（Web Worker）と、USI のソフト（scripts/usi）で同じものを使う */
+import { chooseMove } from '../domain/cpu/chooseMove'
+import { longThinkingOf, thinkingOf, type CpuLevel } from '../domain/cpu/levels'
+import { isHopeless, resignLimitsOf } from '../domain/cpu/resign'
+import type { CpuStyle } from '../domain/cpu/style'
+import type { Past } from '../domain/cpu/search'
+import type { Position } from '../domain/shogi/types'
+import type { CpuTurnTime } from './cpuTurnTime'
+import type { CpuChoice, CpuRequest } from './ports/cpuPlayer'
+
+/** 手番の CPU の段階と、使ってよい時間から、思考への依頼を作る */
+export function cpuRequestOf(
+  game: Past & { readonly position: Position },
+  { level, style }: { readonly level: CpuLevel; readonly style: CpuStyle | null },
+  { stopAfterMs, thinksLonger }: Omit<CpuTurnTime, 'waitMs'>
+): CpuRequest {
+  return {
+    position: game.position,
+    past: game,
+    thinking: {
+      ...(thinksLonger ? longThinkingOf : thinkingOf)(level),
+      style: style ?? undefined
+    },
+    resign: resignLimitsOf(level),
+    stopAfterMs
+  }
+}
+
+/**
+ * 指し手か投了を選ぶ。指せる手がなければ null
+ * @param isStopped 外から止められたか。止められたら、その時の手で終える
+ */
+export function answerCpuRequest(
+  { position, thinking, past, resign, stopAfterMs = Infinity }: CpuRequest,
+  random: () => number,
+  isStopped: () => boolean = () => false
+): CpuChoice | null {
+  const deadline = performance.now() + stopAfterMs
+  const isTimeUp = () => performance.now() >= deadline || isStopped()
+  const command = chooseMove(position, random, { ...thinking, isTimeUp }, past)
+  if (command && isHopeless(position, command, { ...resign, isTimeUp })) return 'resign'
+  return command
+}
