@@ -53,9 +53,8 @@ function decideStrength(
   const selected = characters.find((available) => available === chosen)
   if (selected) return { level, character: selected, style: CPU_PROFILES[selected].style }
   const drawn = characters[Math.floor(random() * characters.length)]
-  return drawn
-    ? { ...CPU_PROFILES[drawn], character: drawn }
-    : { level, character: null, style: null }
+  const { level: ownLevel, style } = CPU_PROFILES[drawn]
+  return { level: ownLevel, character: drawn, style }
 }
 
 /** 観戦の両方の CPU を決める（平手） */

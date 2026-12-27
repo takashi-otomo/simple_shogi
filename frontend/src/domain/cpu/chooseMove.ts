@@ -5,6 +5,7 @@ import { applyCommand, sameCommand } from './legalMoves'
 import { findMate, type MateLimits } from './mate'
 import { search, type Past, type ScoredMove, type SearchLimits } from './search'
 import { plannedMove, type CpuStyle } from './style'
+import { TASTE_NOISE, tasteOf, type CpuTaste } from './taste'
 
 /** 考え方の設定 */
 export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
@@ -19,10 +20,16 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
   readonly mate?: MateLimits
   /** 戦法のクセ。省略すると、クセなしで指す */
   readonly style?: CpuStyle
+  /** 好きな手のクセ。省略すると、好みなしで指す */
+  readonly taste?: CpuTaste
 }
 
 /** 戦法の手を指すために、最善の手より損をしてもよい点。歩 1 枚（100 点）より小さくする */
 const STYLE_TOLERANCE = 60
+
+/** 好きな手の点に足す量。noise にかける割合と、noise の小さい段階での下限（歩の 4 割） */
+const TASTE_SHARE = 0.35
+const TASTE_MIN = 40
 
 /** 最善の手との差がこの点に入る手がほかにあれば、難しい局面とする（歩の半分） */
 const CLOSE_SCORE = 50
@@ -51,22 +58,32 @@ export function chooseMove(
   thinking: Thinking,
   past?: Past
 ): MoveCommand | null {
-  const { noise = 0, style, isTimeUp, longer } = thinking
+  const { style, taste, isTimeUp, longer } = thinking
+  const noise = (thinking.noise ?? 0) * ((taste && TASTE_NOISE[taste]) ?? 1)
   const mate = thinking.mate && { ...thinking.mate, isTimeUp }
   if (mate) {
     const own = findMate(position, mate)
     if (own.kind === 'mate') return own.line[0]
   }
 
+  const tasteBonus = taste ? Math.max(noise * TASTE_SHARE, TASTE_MIN) : 0
+  const bonusOf = (command: MoveCommand): number =>
+    taste ? tasteOf(position, command, taste) * tasteBonus : 0
+
   /** 点に乱数を足して、いちばん高い手を選ぶ。noise が 0 なら、同じ点の手から等しい割合で選ぶ */
   const pickByScore = (moves: readonly ScoredMove[]): MoveCommand => {
-    if (noise === 0) return moves[Math.floor(random() * moves.length)].command
-    const shaken = moves.map(({ command, score }) => ({ command, score: score + random() * noise }))
+    if (noise === 0 && !taste) return moves[Math.floor(random() * moves.length)].command
+    const shaken = moves.map(({ command, score }) => ({
+      command,
+      score: score + random() * noise + bonusOf(command)
+    }))
     return shaken.reduce((best, move) => (move.score > best.score ? move : best)).command
   }
 
   const planned = style ? plannedMove(position, past?.kifu ?? [], style) : null
-  const margin = Math.max(noise, planned ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
+  /** 最善の手との差がこれを超える手は、乱数と好みを足しても選ばない */
+  const range = Math.max(noise, tasteBonus)
+  const margin = Math.max(range, planned ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
 
   /** 大きな損にならなければ戦法の手、そうでなければ点で選ぶ。moves は点の高い順 */
   const pick = (moves: readonly ScoredMove[]): MoveCommand => {
@@ -75,7 +92,7 @@ export function chooseMove(
       ({ command, score }) =>
         planned && sameCommand(command, planned) && score >= best - STYLE_TOLERANCE
     )
-    return inStyle?.command ?? pickByScore(moves.filter(({ score }) => score >= best - noise))
+    return inStyle?.command ?? pickByScore(moves.filter(({ score }) => score >= best - range))
   }
 
   const dangerous: MoveCommand[] = []

@@ -164,7 +164,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   const chosen = characters.find((character) => character === draft.cpu.character)
 
   // おまかせの難易度は、来た人物の段階になるので、選べなくする
-  const levelFollowsCharacter = !chosen && characters.length > 0
+  const levelFollowsCharacter = !chosen
 
   const handicapField = (
     <label className="game-start-settings__field" htmlFor={`${id}-handicap`}>
@@ -332,25 +332,15 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   </span>
                 )}
                 <p>
-                  <strong>
-                    {chosen
-                      ? CPU_CHARACTERS[chosen].name
-                      : characters.length > 0
-                        ? 'おまかせ'
-                        : 'CPU'}
-                  </strong>
+                  <strong>{chosen ? CPU_CHARACTERS[chosen].name : 'おまかせ'}</strong>
                   {chosen && <small>{profileText(chosen)}</small>}
                   <span>
                     {chosen
                       ? CPU_CHARACTERS[chosen].choice
-                      : characters.length > 0
-                        ? 'だれが来るかは、始まってからのお楽しみ'
-                        : 'この手合割で選べる相手は、まだいません'}
+                      : 'だれが来るかは、始まってからのお楽しみ'}
                   </span>
                 </p>
-                <Button disabled={characters.length === 0} onClick={() => setPicking(true)}>
-                  相手を変える
-                </Button>
+                <Button onClick={() => setPicking(true)}>相手を変える</Button>
               </div>
               <fieldset className="game-start-settings__group" disabled={levelFollowsCharacter}>
                 <legend>難易度</legend>

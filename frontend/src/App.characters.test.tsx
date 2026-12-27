@@ -52,14 +52,6 @@ describe('CPU の相手', () => {
     expect(band()).toHaveTextContent('クマ吉')
   })
 
-  it('選べる人物がいなければ（駒落ち）、今までどおりで名乗らない', async () => {
-    useSettings({ ...vsCpu('random'), handicap: 'six' })
-    renderApp({ services: { cpu: idleCpu } })
-    await start()
-    expect(screen.getByText('CPU 段階3')).toBeInTheDocument()
-    expect(band()).not.toBeInTheDocument()
-  })
-
   it('「動き なし」では名乗りを出さない', async () => {
     useSettings(vsCpu('ginta'))
     renderApp({ services: { cpu: idleCpu } })
