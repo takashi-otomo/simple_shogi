@@ -12,7 +12,14 @@ describe('GameResultExtra', () => {
     )
     expect(screen.getByText('達成: 段階 3 に初勝利')).toBeInTheDocument()
     expect(screen.getByText('達成: 駒を落とす側（上手）で勝利')).toBeInTheDocument()
-    expect(screen.getByText('次は段階 4 に挑戦してみませんか。')).toBeInTheDocument()
+    expect(
+      screen.getByText('次は段階 4 のギンタかフリ子に挑戦してみませんか。')
+    ).toBeInTheDocument()
+  })
+
+  it('その段階の人物が 1 人なら、その名前だけを出す', () => {
+    render(<GameResultExtra earned={[]} suggestion={{ kind: 'level', level: 10 }} />)
+    expect(screen.getByText('次は段階 10 の千代に挑戦してみませんか。')).toBeInTheDocument()
   })
 
   it('駒落ちのすすめ', () => {
