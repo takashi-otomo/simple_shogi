@@ -9,6 +9,8 @@ export const CPU_MIN_WAIT_MS = 700
 const FIRST_CAREFUL_LEVEL = 7
 /** この段階から上は、時間に余裕があれば、難しい局面で長く考える */
 const FIRST_LONG_THINKING_LEVEL = 9
+/** この段階から上は、時間制限がなくても、1 手の上限で切り上げる。遅い端末で待たせすぎないため */
+const FIRST_CAPPED_LEVEL = 11
 
 /** 残り時間は秒に切り上げた値なので、その 1 秒と、思考の受け渡しや描画の遅れの分 */
 const MARGIN_MS = 1500
@@ -40,7 +42,13 @@ export function cpuTurnTime(
   limit: PlayerClockLimit | null,
   counting?: TimeControl['counting']
 ): CpuTurnTime {
-  if (!limit) return { waitMs: CPU_MIN_WAIT_MS, thinksLonger: false }
+  if (!limit) {
+    return {
+      waitMs: CPU_MIN_WAIT_MS,
+      ...(level >= FIRST_CAPPED_LEVEL && { stopAfterMs: MAX_THINK_MS }),
+      thinksLonger: false
+    }
+  }
   const mainMs = limit.mainLeft * 1000
   // 考慮時間は、遅れたときの備えに残し、使うつもりの時間には入れない
   const byoyomiMs = (limit.byoyomiLeft ?? 0) * 1000

@@ -11,8 +11,18 @@ const SUDDEN: TimeControl = { mainSeconds: 300, byoyomiSeconds: 0 }
 const BYOYOMI: TimeControl = { mainSeconds: 0, byoyomiSeconds: 10 }
 
 describe('cpuTurnTime', () => {
-  it('時間制限がなければ、どの段階も切り上げず、長く考えない', () => {
-    for (const level of CPU_LEVELS) {
+  it('時間制限がなくても、段階 11 以上は待たせすぎないように 10 秒で切り上げる', () => {
+    for (const level of CPU_LEVELS.slice(10)) {
+      expect(cpuTurnTime(level, null)).toEqual({
+        waitMs: 700,
+        stopAfterMs: 10_000,
+        thinksLonger: false
+      })
+    }
+  })
+
+  it('時間制限がなければ、段階 10 までは切り上げず、長く考えない', () => {
+    for (const level of CPU_LEVELS.slice(0, 10)) {
       expect(cpuTurnTime(level, null)).toEqual({ waitMs: 700, thinksLonger: false })
     }
   })
@@ -57,10 +67,10 @@ describe('cpuTurnTime', () => {
     expect(clockLimit(SUDDEN, usedMs, 0).timedOut).toBe(false)
   })
 
-  it('長く考えるのは、段階 9・10 で余裕があるときだけ', () => {
+  it('長く考えるのは、段階 9 以上で余裕があるときだけ', () => {
     const longer = (used: number) =>
       CPU_LEVELS.filter((level) => timeOf(level, SUDDEN, used).thinksLonger)
-    expect(longer(0)).toEqual([9, 10])
+    expect(longer(0)).toEqual(CPU_LEVELS.slice(8))
     expect(longer(280)).toEqual([])
   })
 })

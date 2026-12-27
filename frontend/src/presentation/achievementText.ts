@@ -28,11 +28,11 @@ export function achievementState(achievement: Achievement | undefined): string {
   return `達成済み（${undo}${formatRecordDate(achievement.achievedAt)}）`
 }
 
-/** その段階が本来の強さの人物。「ギンタかフリ子」 */
+/** その段階が本来の強さの人物。「ギンタかフリ子」。いなければ「 CPU 」 */
 const charactersAt = (level: CpuLevel): string =>
   CPU_CHARACTER_IDS.filter((id) => CPU_PROFILES[id].level === level)
     .map((id) => CPU_CHARACTERS[id].name)
-    .join('か')
+    .join('か') || ' CPU '
 
 export function nextOpponentText(next: NextOpponent): string {
   return next.kind === 'level'

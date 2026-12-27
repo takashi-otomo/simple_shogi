@@ -25,9 +25,12 @@ const TIMES: readonly { id: string; label: string; time: TimeControl }[] = [
 /** この段階から上は、時間切れで負けないようにしている（application/cpuTurnTime.ts） */
 const FIRST_CAREFUL_LEVEL = 7
 
+/** 段階 11 からは「単純な強さ」で測るので、ほかの目的は段階 10 までにする */
+const BASIC_LEVELS = CPU_LEVELS.slice(0, 10)
+
 /** 上の段階と下の段階の組 */
 const pairsOf = (accept: (gap: number) => boolean): { a: CpuLevel; b: CpuLevel }[] =>
-  CPU_LEVELS.flatMap((a) => CPU_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
+  BASIC_LEVELS.flatMap((a) => BASIC_LEVELS.filter((b) => accept(a - b)).map((b) => ({ a, b })))
 
 const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
   id: `${a}-${b}-${handicap}`,
