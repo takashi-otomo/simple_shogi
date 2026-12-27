@@ -1,6 +1,7 @@
 /**
  * 対局テストを並列に動かし、合否を付けた報告を作る。手元の PC では重いので、Google Colab で使う。
- * 使い方: npx tsx scripts/cpu/cases/run.ts --out <保存先> [--scale 1] [--workers N] [--plan] <目的の id> ...
+ * 使い方: npx tsx scripts/cpu/cases/run.ts --out <保存先> [--scale 1] [--workers N] [--round 1] [--plan] <目的の id> ...
+ * --round は何回目の測定か。変えると違う対局になるので、保存先も分ける。
  * 小さく分けて保存するので、同じ保存先でもう一度動かすと続きから進む。--plan は対局せずに数だけを出す
  */
 import { execFile } from 'node:child_process'
@@ -13,12 +14,7 @@ import { evaluateCase } from './evaluate'
 import { planJobs, remainingMs, type Job } from './plan'
 import { reportText, type SuiteResult } from './report'
 import { findSuites, SUITES } from './suites'
-import type { GameOutcome } from './types'
-
-interface Saved {
-  readonly outcomes: readonly GameOutcome[]
-  readonly ms: number
-}
+import { parseSaved, type Saved } from './saved'
 
 const run = promisify(execFile)
 const PLAY = fileURLToPath(new URL('./playCase.ts', import.meta.url))
@@ -30,15 +26,17 @@ const { values, positionals } = parseArgs({
     out: { type: 'string' },
     scale: { type: 'string', default: '1' },
     workers: { type: 'string', default: String(availableParallelism()) },
+    round: { type: 'string', default: '1' },
     plan: { type: 'boolean', default: false }
   }
 })
-const [scale, workers] = [Number(values.scale), Number(values.workers)]
+const [scale, workers, round] = [values.scale, values.workers, values.round].map(Number)
 if (!(scale > 0)) throw new Error('--scale は 0 より大きい数にする')
 if (!Number.isInteger(workers) || workers < 1) throw new Error('--workers は 1 以上の整数にする')
+if (!Number.isInteger(round) || round < 1) throw new Error('--round は 1 以上の整数にする')
 
 const suites = findSuites(positionals.length > 0 ? positionals : SUITES.map((s) => s.id))
-const jobs = planJobs(suites, scale)
+const jobs = planJobs(suites, scale, round)
 for (const suite of suites) {
   const own = jobs.filter((job) => job.suite === suite)
   const games = own.reduce((total, job) => total + job.pairs * 2, 0)
@@ -65,7 +63,10 @@ async function play(job: Job): Promise<Saved> {
 
 const done = new Map<Job, Saved>()
 for (const job of jobs) {
-  if (existsSync(fileOf(job))) done.set(job, JSON.parse(readFileSync(fileOf(job), 'utf8')))
+  if (!existsSync(fileOf(job))) continue
+  const saved = parseSaved(readFileSync(fileOf(job), 'utf8'), job.pairs * 2)
+  if (saved) done.set(job, saved)
+  else console.log(`読めない結果なので、指し直す: ${fileOf(job)}`)
 }
 const queue = jobs.filter((job) => !done.has(job))
 console.log(`並列 ${workers}、全 ${jobs.length} 個のうち ${done.size} 個は終わっている`)

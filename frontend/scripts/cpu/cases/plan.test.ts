@@ -48,6 +48,12 @@ describe('planJobs', () => {
     for (const job of planJobs(suites)) expect(more).toContain(key(job))
   })
 
+  it('何回目かを変えると、すべて違う対局になる。1 回目は省略したときと同じ', () => {
+    const seeds = (round?: number) => planJobs(suites, 1, round).map((job) => job.seed)
+    expect(seeds(1)).toEqual(seeds())
+    expect(new Set([...seeds(1), ...seeds(2), ...seeds(3)]).size).toBe(seeds().length * 3)
+  })
+
   it('残りの時間は、同じケースの実績から見積もる', () => {
     const jobs = planJobs(findSuites(['levels']), 0.04)
     const [first, ...rest] = jobs

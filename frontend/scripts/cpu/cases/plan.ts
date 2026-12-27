@@ -20,8 +20,12 @@ function seedOf(text: string): number {
   return hash >>> 0
 }
 
-/** どのケースも最初の分から順に進む並びにする。早いうちに全体の様子と残りの時間が分かる */
-export function planJobs(suites: readonly Suite[], scale = 1): Job[] {
+/**
+ * どのケースも最初の分から順に進む並びにする。早いうちに全体の様子と残りの時間が分かる
+ * @param round 何回目の測定か。変えると、同じケースでも違う対局になる
+ */
+export function planJobs(suites: readonly Suite[], scale = 1, round = 1): Job[] {
+  const suffix = round === 1 ? '' : `/round${round}`
   return suites
     .flatMap((suite) =>
       suite.cases.flatMap((test) => {
@@ -31,7 +35,7 @@ export function planJobs(suites: readonly Suite[], scale = 1): Job[] {
           test,
           index,
           pairs: Math.min(PAIRS_PER_JOB, pairs - index * PAIRS_PER_JOB),
-          seed: seedOf(`${suite.id}/${test.id}/${index}`)
+          seed: seedOf(`${suite.id}/${test.id}/${index}${suffix}`)
         }))
       })
     )
