@@ -29,6 +29,7 @@ CPU の人物 19 人（[設定](../cpu-characters.md)、[#264](https://github.co
 - **腕は、必ずそで口から出す。** 腕を曲げる・上げる表情でも、そで口と前腕のつながりを描く
 - **喜怒哀楽は、小物も含めて 4 つの枠（512px 四方）の内側に収める。** 枠の境から 8px 以上あける
 - **つり眉は「怒」だけに使う**
+- **人間の人物も、動物と同じ画風にする。** 頭身・線の太さ・目の描き方・体の大きさの幅をそろえる。肌の色は人物ごとに決め、鼻や口の形を国や地域の決め付けで描かない
 - **背面を、正面の写しにしない。** 足はかかと側を描き、前だけの服を体の外へはみ出させない。指の有無と本数は、全部の絵でそろえる
 - **目印の小物は、材質だけでなく色と光の入れ方も決める。** 銀色は、灰色に見えないように青みのある明るい色と光の筋で表す
 - **斜めに掛ける物は、どちらの肩からどちらの腰へ通すかを決め、3 枚で変えない。** 側面では、奥の肩に掛かるひもを手前の肩に描かない
@@ -50,7 +51,7 @@ CPU の人物 19 人（[設定](../cpu-characters.md)、[#264](https://github.co
 
 体つき・色・服・小物と、喜怒哀楽の姿は、1 人ずつの設定シートにある。Codex には、その人物のシートの「見た目」を渡す。
 
-[フウタ](../characters/fuuta.md)、[トン吉](../characters/tonkichi.md)、[ポン太](../characters/ponta.md)、[クルミ](../characters/kurumi.md)、[シシ丸](../characters/shishimaru.md)、[ケロ](../characters/kero.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[モクベエ](../characters/mokube.md)、[ミミ](../characters/mimi.md)、[カノコ](../characters/kanoko.md)、[サスケ](../characters/sasuke.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ハヤテ](../characters/hayate.md)、[ユキ](../characters/yuki.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
+[フウタ](../characters/fuuta.md)、[ノドカ](../characters/nodoka.md)、[カクロウ](../characters/kakurou.md)、[クルミ](../characters/kurumi.md)、[ナオ](../characters/nao.md)、[イアラ](../characters/iara.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[シルヴィ](../characters/sylvie.md)、[ミミ](../characters/mimi.md)、[ボーアン](../characters/boan.md)、[カナメ](../characters/kaname.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ミハル](../characters/miharu.md)、[ナディデ](../characters/nadide.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
 
 ## 作る順番
 
