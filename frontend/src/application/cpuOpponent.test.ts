@@ -8,6 +8,8 @@ import type { GameSessionAction } from './gameSession'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { createCpuOpponent, decideHumanSide, isCpuTurn, playerNamesOf } from './cpuOpponent'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
+import { STORIES } from '../domain/cpu/story'
 
 const cpu = (side: 'sente' | 'gote'): CpuOpponent => ({ side, level: 3, style: 'bougin' })
 const run = (session: GameSession, ...actions: GameSessionAction[]) =>
@@ -51,17 +53,19 @@ describe('createCpuOpponent', () => {
 
   it('人の手番の反対側が CPU になる', () => {
     const fixed = { ...choice, character: 'yagura', side: 'sente' } as const
-    expect(createCpuOpponent(fixed, () => 0)).toEqual({
+    expect(createCpuOpponent(STORIES.komorebi, fixed, () => 0)).toEqual({
       side: 'gote',
       level: 7,
-      character: 'yagura',
+      character: komorebiMember('yagura'),
       style: 'yagura'
     })
   })
 
   it('おまかせなら、来た人物の本来の段階になる。選んであった段階は使わない', () => {
-    const drawn = [0, 0.35, 0.999].map((value) => createCpuOpponent(choice, () => value))
-    expect(drawn.map(({ character, level }) => [character, level])).toEqual([
+    const drawn = [0, 0.35, 0.999].map((value) =>
+      createCpuOpponent(STORIES.komorebi, choice, () => value)
+    )
+    expect(drawn.map(({ character, level }) => [character?.id, level])).toEqual([
       ['fuuta', 1],
       ['ginta', 4],
       ['chiyo', 10]
@@ -70,8 +74,9 @@ describe('createCpuOpponent', () => {
 
   it('駒落ちで、選んだ人物が使えなければ来た人物の段階にする', () => {
     const yagura = { ...choice, level: 2, character: 'yagura' } as const
-    expect(createCpuOpponent(yagura, () => 0, 'bishop')).toMatchObject({
-      character: 'fuuta',
+    expect(createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'bishop')).toMatchObject({
+      character: { story: 'komorebi', id: 'fuuta' },
+      taste: 'pawn',
       level: 1,
       style: null
     })

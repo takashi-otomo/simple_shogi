@@ -9,6 +9,7 @@ import {
   type GameSession
 } from '../application/gameSession'
 import { ANALYSIS_VERSION, type GameAnalysis } from '../domain/cpu/analysis'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
 import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
 import type { EndReason } from '../domain/game/types'
@@ -179,7 +180,7 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
       play(
         gameSessionReducer(createGameSession(), {
           type: 'START',
-          cpu: { side: 'sente', level: 4, character: 'ginta', style: 'bougin' }
+          cpu: { side: 'sente', level: 4, character: komorebiMember('ginta'), style: 'bougin' }
         }),
         '2726'
       )

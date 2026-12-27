@@ -15,7 +15,8 @@ import {
 } from '../presentation/format'
 import type { CpuSettings, GameSettings, SideChoice, WatchSettings } from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
-import { availableCharacters, CPU_PROFILES } from '../domain/cpu/character'
+import { availableCharacters, type CpuCharacter } from '../domain/cpu/character'
+import { STORIES } from '../domain/cpu/story'
 import { styleName } from '../domain/cpu/opponent'
 import {
   HANDICAPS,
@@ -32,7 +33,7 @@ import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { cpuLevelText } from '../presentation/cpuLevelText'
-import { CPU_CHARACTERS, profileText } from '../presentation/cpuCharacters'
+import { characterText, profileText } from '../presentation/cpuCharacters'
 import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
 import './GameStartDialog.css'
@@ -105,17 +106,18 @@ const LEVEL_FOLLOWS_TEXT = '来た相手の段階になります'
 
 /** 人物を選んだときの設定。段階は、その人の本来の段階にする。「おまかせ」では始まるときに決まる */
 const strengthOf = (
+  members: readonly CpuCharacter[],
   character: CpuSettings['character'],
   level: CpuSettings['level']
 ): Pick<CpuSettings, 'level' | 'character'> => ({
   character,
-  level: character === 'random' ? level : CPU_PROFILES[character].level
+  level: members.find(({ id }) => id === character)?.level ?? level
 })
 
 /** 観戦の選択肢。「ギンタ（棒銀）」 */
-function characterOption(id: ReturnType<typeof availableCharacters>[number]): string {
-  const { style } = CPU_PROFILES[id]
-  return `${CPU_CHARACTERS[id].name}${style ? `（${styleName(style)}）` : ''}`
+function characterOption(character: CpuCharacter): string {
+  const { style } = character
+  return `${characterText(character).name}${style ? `（${styleName(style)}）` : ''}`
 }
 
 function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialogProps) {
@@ -155,13 +157,15 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   const watching = draft.opponent === 'watch'
   // 観戦では、選んであった手合割と持ち時間を使わない
   const { handicap, timeControl } = settingsInPlay(draft)
+  const { members } = STORIES[draft.story]
   const characters = availableCharacters(
+    members,
     handicap,
     handicap ? cpuSideInHandicap(draft.cpu.handicapSide) : 'sente'
   )
 
   // 選んである人物。「おまかせ」と、この手合割で選べない人物では、始まるまで伏せる
-  const chosen = characters.find((character) => character === draft.cpu.character)
+  const chosen = characters.find(({ id }) => id === draft.cpu.character)
 
   // おまかせの難易度は、来た人物の段階になるので、選べなくする
   const levelFollowsCharacter = !chosen
@@ -192,10 +196,11 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   if (picking) {
     return (
       <CharacterPicker
-        selected={chosen ?? 'random'}
+        selected={chosen?.id ?? 'random'}
+        members={members}
         available={characters}
         onSelect={(character) => {
-          setCpu(strengthOf(character, draft.cpu.level))
+          setCpu(strengthOf(members, character, draft.cpu.level))
           setPicking(false)
         }}
         onBack={() => setPicking(false)}
@@ -282,13 +287,14 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         id={`${id}-${player}-character`}
                         value={draft.watch[player].character}
                         onChange={(e) => {
-                          const character = e.target.value as CpuSettings['character']
-                          setWatch({ [player]: strengthOf(character, draft.watch[player].level) })
+                          setWatch({
+                            [player]: strengthOf(members, e.target.value, draft.watch[player].level)
+                          })
                         }}
                       >
                         <option value="random">おまかせ</option>
-                        {availableCharacters(null, player).map((character) => (
-                          <option key={character} value={character}>
+                        {availableCharacters(members, null, player).map((character) => (
+                          <option key={character.id} value={character.id}>
                             {characterOption(character)}
                           </option>
                         ))}
@@ -332,11 +338,11 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   </span>
                 )}
                 <p>
-                  <strong>{chosen ? CPU_CHARACTERS[chosen].name : 'おまかせ'}</strong>
+                  <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
                   {chosen && <small>{profileText(chosen)}</small>}
                   <span>
                     {chosen
-                      ? CPU_CHARACTERS[chosen].choice
+                      ? characterText(chosen).choice
                       : 'だれが来るかは、始まってからのお楽しみ'}
                   </span>
                 </p>

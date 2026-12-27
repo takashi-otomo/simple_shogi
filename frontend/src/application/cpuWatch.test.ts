@@ -6,6 +6,8 @@ import { createCpuWatch, createCpuOpponent, isCpuTurn, playerNamesOf } from './c
 import { cpuOf, isWatchOver, settingsInPlay, WATCH_MOVE_LIMIT, type CpuWatch } from './cpuWatch'
 import { canUndo, createGameSession, gameSessionReducer, type GameSession } from './gameSession'
 import { recordFinishedGame } from './recordFinishedGame'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
+import { STORIES } from '../domain/cpu/story'
 
 const watch: CpuWatch = {
   sente: { level: 2, style: 'bougin' },
@@ -42,11 +44,21 @@ describe('観戦の対局', () => {
 
   it('設定から作り、おまかせは、来た人物とその段階に決める', () => {
     const created = createCpuWatch(
+      STORIES.komorebi,
       { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura' } },
       () => 0
     )
-    expect(created.sente).toEqual({ level: 1, character: 'fuuta', style: null })
-    expect(created.gote).toEqual({ level: 5, character: 'yagura', style: 'yagura' })
+    expect(created.sente).toEqual({
+      level: 1,
+      character: komorebiMember('fuuta'),
+      style: null,
+      taste: 'pawn'
+    })
+    expect(created.gote).toEqual({
+      level: 5,
+      character: komorebiMember('yagura'),
+      style: 'yagura'
+    })
   })
 
   it('対局者名は両方とも CPU の名前', () => {
@@ -93,7 +105,11 @@ describe('観戦の対局', () => {
   })
 
   it('人と指す対局は、手数で打ち切らない', () => {
-    const cpu = createCpuOpponent({ ...DEFAULT_SETTINGS.cpu, side: 'gote' }, () => 0)
+    const cpu = createCpuOpponent(
+      STORIES.komorebi,
+      { ...DEFAULT_SETTINGS.cpu, side: 'gote' },
+      () => 0
+    )
     const session = gameSessionReducer(createGameSession(), { type: 'START', cpu })
     expect(isWatchOver(withMoves(session, WATCH_MOVE_LIMIT))).toBe(false)
   })

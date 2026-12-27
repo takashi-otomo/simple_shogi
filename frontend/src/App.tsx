@@ -28,6 +28,7 @@ import { TurnIndicator } from './components/TurnIndicator'
 import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
 import { opponent } from './domain/shogi/pieces'
+import { STORIES } from './domain/cpu/story'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
@@ -363,7 +364,7 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
-          extra={reward && <GameResultExtra {...reward} />}
+          extra={reward && <GameResultExtra {...reward} story={STORIES[settings.story]} />}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}

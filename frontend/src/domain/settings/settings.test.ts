@@ -113,4 +113,10 @@ describe('CPU の人物', () => {
     expect(characterOf({ character: 'yagura', style: 'bougin' }).character).toBe('yagura')
     expect(characterOf({ character: 'nobody' }).character).toBe('random')
   })
+
+  it('ストーリーがない保存データと、知らないストーリーは「こもれび町」で読む', () => {
+    expect(normalizeSettings({}).story).toBe('komorebi')
+    const cpu = { level: 4, character: 'ginta' }
+    expect(normalizeSettings({ story: 'nowhere', cpu })).toMatchObject({ story: 'komorebi', cpu })
+  })
 })

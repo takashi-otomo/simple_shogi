@@ -17,8 +17,8 @@ describe('CPU の 1 手の考え方', () => {
     expect(longer.stopAfterMs).toBe(5000)
   })
 
-  it('人物の好きな手は、段階を変えても付いてくる', () => {
-    const seat = { level: 9, style: null, character: 'fuuta' } as const
+  it('人物ではなくクセを受け取り、段階を変えても、好きな手は変わらない', () => {
+    const seat = { level: 9, style: null, taste: 'pawn' } as const
     expect(cpuRequestOf(game, seat, { thinksLonger: false }).thinking.taste).toBe('pawn')
   })
 

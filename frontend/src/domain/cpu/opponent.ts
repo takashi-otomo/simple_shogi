@@ -1,8 +1,9 @@
 /** 対局の相手の CPU と、その呼び名 */
 import type { Player } from '../shogi/types'
-import type { CpuCharacterId } from './character'
+import type { CpuCharacter } from './character'
 import type { CpuLevel } from './levels'
 import type { CpuStyle } from './style'
+import type { CpuTaste } from './taste'
 
 export interface CpuOpponent {
   /** CPU が指す側 */
@@ -10,8 +11,10 @@ export interface CpuOpponent {
   readonly level: CpuLevel
   /** 戦法のクセ。駒落ちで、使える戦法がなければ null */
   readonly style: CpuStyle | null
+  /** 好きな手のクセ。レベルを変えても変わらない */
+  readonly taste?: CpuTaste
   /** 相手の人物。いなければ null。対局の記録には入れない */
-  readonly character?: CpuCharacterId | null
+  readonly character?: CpuCharacter | null
 }
 
 const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {

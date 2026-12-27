@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
+import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameResultDialog, type GameResultDialogProps } from './GameResultDialog'
 
 function renderDialog(overrides: Partial<GameResultDialogProps> = {}) {
@@ -147,8 +148,13 @@ describe('GameResultDialog', () => {
 })
 
 describe('GameResultDialog の CPU のひとこと', () => {
-  const cpu = { side: 'gote', level: 3, character: 'yagura', style: 'yagura' } as const
-  const { win, lose, draw } = CPU_CHARACTERS.yagura
+  const cpu = {
+    side: 'gote',
+    level: 3,
+    character: komorebiMember('yagura'),
+    style: 'yagura'
+  } as const
+  const { win, lose, draw } = KOMOREBI_TEXT.characters.yagura
 
   it.each([
     ['gote', 'resign', win],

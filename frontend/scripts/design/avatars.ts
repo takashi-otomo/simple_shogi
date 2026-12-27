@@ -5,7 +5,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import type { CpuCharacterId } from '../../src/domain/cpu/character'
+import type { KomorebiId } from '../../src/domain/cpu/stories/komorebi'
 
 /** 切り出す正方形。元の絵（1024px 四方）の左・上・一辺。負の値は余白を足す */
 export type Crop = readonly [left: number, top: number, size: number]
@@ -14,7 +14,7 @@ export type Crop = readonly [left: number, top: number, size: number]
 export const FULL_CROP: Crop = [-90, -150, 1204]
 
 /** 顔だけの範囲。人物を足すときは、ここに 1 行足す */
-export const FACE_CROPS: Readonly<Record<CpuCharacterId, Crop>> = {
+export const FACE_CROPS: Readonly<Record<KomorebiId, Crop>> = {
   fuuta: [80, -50, 860],
   nodoka: [90, -50, 880],
   kakurou: [90, -50, 860],
@@ -76,7 +76,7 @@ async function main() {
           { source, crop, px: SIZES[kind] }
         )
         await writeFile(
-          root(`frontend/src/assets/characters/${id}-${kind}.webp`),
+          root(`frontend/src/assets/characters/komorebi/${id}-${kind}.webp`),
           Buffer.from(webp, 'base64')
         )
         console.log(`書き出し ${id}-${kind}`)

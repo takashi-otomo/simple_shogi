@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { CpuPlayer } from './application/ports/cpuPlayer'
 import { createGameSession, gameSessionReducer } from './application/gameSession'
 import type { CpuWatch } from './application/cpuWatch'
-import { CPU_CHARACTERS } from './presentation/cpuCharacters'
+import { komorebiMember } from './domain/cpu/stories/komorebi'
+import { KOMOREBI_TEXT } from './presentation/stories/komorebi'
 import { renderApp } from './test/renderApp'
 
 /** 指し手を返さない CPU */
@@ -33,7 +34,7 @@ describe('CPU の相手', () => {
     const plate = container.querySelector('.player-band--gote .player-plate')!
     expect(plate).toHaveTextContent('クマ吉（段階3）')
     expect(plate.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
-    expect(band()).toHaveTextContent(CPU_CHARACTERS.kumakichi.greeting)
+    expect(band()).toHaveTextContent(KOMOREBI_TEXT.characters.kumakichi.greeting)
 
     await userEvent.click(button('初めからやり直す'))
     await userEvent.click(
@@ -64,8 +65,8 @@ describe('CPU の相手', () => {
 
   it('観戦は対局者の欄だけに出し、名乗らない', async () => {
     const watch: CpuWatch = {
-      sente: { level: 2, character: 'furiko', style: 'shikenbisha' },
-      gote: { level: 8, character: 'yagura', style: 'yagura' }
+      sente: { level: 2, character: komorebiMember('furiko'), style: 'shikenbisha' },
+      gote: { level: 8, character: komorebiMember('yagura'), style: 'yagura' }
     }
     renderApp({
       initialSession: gameSessionReducer(createGameSession(), { type: 'START', cpu: watch }),
@@ -97,7 +98,7 @@ describe('CPU の相手', () => {
     await userEvent.click(screen.getByRole('button', { name: /７七/ }))
     await userEvent.click(screen.getByRole('button', { name: /^７六/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
-    expect(dialog).toHaveTextContent(`ギンタ「${CPU_CHARACTERS.ginta.lose}」`)
+    expect(dialog).toHaveTextContent(`ギンタ「${KOMOREBI_TEXT.characters.ginta.lose}」`)
 
     await userEvent.click(within(dialog).getByRole('button', { name: '盤面を見る' }))
     await userEvent.click(button('棋譜をコピー'))

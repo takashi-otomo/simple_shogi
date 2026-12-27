@@ -1,10 +1,10 @@
 /** 達成と、次の相手のすすめの文 */
-import { CPU_CHARACTER_IDS, CPU_PROFILES } from '../domain/cpu/character'
 import type { CpuLevel } from '../domain/cpu/levels'
+import type { Story } from '../domain/cpu/story'
 import type { NextOpponent } from '../domain/record/nextOpponent'
 import type { Achievement, AchievementId } from '../domain/record/types'
 import { handicapName } from '../domain/shogi/handicap'
-import { CPU_CHARACTERS } from './cpuCharacters'
+import { characterText } from './cpuCharacters'
 import { formatRecordDate } from './format'
 
 const NAMES: Record<Exclude<AchievementId, `win-level-${number}`>, string> = {
@@ -29,13 +29,14 @@ export function achievementState(achievement: Achievement | undefined): string {
 }
 
 /** その段階が本来の強さの人物。「ギンタかフリ子」。いなければ「 CPU 」 */
-const charactersAt = (level: CpuLevel): string =>
-  CPU_CHARACTER_IDS.filter((id) => CPU_PROFILES[id].level === level)
-    .map((id) => CPU_CHARACTERS[id].name)
+const charactersAt = ({ members }: Story, level: CpuLevel): string =>
+  members
+    .filter((member) => member.level === level)
+    .map((member) => characterText(member).name)
     .join('か') || ' CPU '
 
-export function nextOpponentText(next: NextOpponent): string {
+export function nextOpponentText(next: NextOpponent, story: Story): string {
   return next.kind === 'level'
-    ? `次は段階 ${next.level} の${charactersAt(next.level)}に挑戦してみませんか。`
+    ? `次は段階 ${next.level} の${charactersAt(story, next.level)}に挑戦してみませんか。`
     : `次は${handicapName(next.handicap)}（CPU が駒を落とす）で指してみませんか。`
 }

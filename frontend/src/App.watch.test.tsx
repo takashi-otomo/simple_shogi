@@ -4,10 +4,11 @@ import type { CpuWatch } from './application/cpuWatch'
 import { createGameSession, gameSessionReducer } from './application/gameSession'
 import { listLegalMoves } from './domain/cpu/legalMoves'
 import { renderApp } from './test/renderApp'
+import { komorebiMember } from './domain/cpu/stories/komorebi'
 
 const watch: CpuWatch = {
-  sente: { level: 2, character: 'ginta', style: 'bougin' },
-  gote: { level: 8, character: 'yagura', style: 'yagura' }
+  sente: { level: 2, character: komorebiMember('ginta'), style: 'bougin' },
+  gote: { level: 8, character: komorebiMember('yagura'), style: 'yagura' }
 }
 const button = (name: string) => screen.getByRole('button', { name })
 const session = () => gameSessionReducer(createGameSession(), { type: 'START', cpu: watch })

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
-import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
+import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameStartDialog } from './GameStartDialog'
 
 const SETTINGS: GameSettings = {
@@ -374,7 +374,9 @@ describe('GameStartDialog の CPU の相手', () => {
   it('人物を選ぶと、絵・名前・本来の段階と戦法・ひとことを出し、難易度を合わせる', async () => {
     renderDialog(true, settings)
     await pick(/ヤグラ先生/)
-    expect(profile()).toHaveTextContent(`ヤグラ先生段階 7・矢倉${CPU_CHARACTERS.yagura.choice}`)
+    expect(profile()).toHaveTextContent(
+      `ヤグラ先生段階 7・矢倉${KOMOREBI_TEXT.characters.yagura.choice}`
+    )
     expect(profile()!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByRole('radio', { name: '段階 7' })).toBeChecked()
   })
