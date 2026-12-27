@@ -3,6 +3,8 @@ import type { MoveCommand } from '../shogi/moveCommand'
 import type { Position } from '../shogi/types'
 import { applyCommand, sameCommand } from './legalMoves'
 import { findMate, type MateLimits } from './mate'
+import { findMateDeep } from './deep/mate'
+import { searchDeep } from './deep/search'
 import { MATE_SCORE, search, type Past, type ScoredMove, type SearchLimits } from './search'
 import { plannedMoves, type CpuStyle } from './style'
 import { TASTE_NOISE, tasteOf, type CpuTaste } from './taste'
@@ -28,6 +30,8 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
   readonly noise?: number
   /** 指定すると、候補の手が競っている難しい局面で、この深さと量まで読み直す */
   readonly longer?: Pick<SearchLimits, 'depth' | 'maxNodes'>
+  /** 遠くまで読む探索（deep/）を使うか。省略すると、段階 1〜10 の探索を使う */
+  readonly deep?: boolean
   /** 指定すると、自分の短い詰みを探し、相手の短い詰みを避ける */
   readonly mate?: MateLimits
   /** 戦法のクセ。省略すると、クセなしで指す */
@@ -75,8 +79,10 @@ export function chooseMove(
   const { style, taste, isTimeUp, longer, onRead } = thinking
   const noise = (thinking.noise ?? 0) * ((taste && TASTE_NOISE[taste]) ?? 1)
   const mate = thinking.mate && { ...thinking.mate, isTimeUp }
+  const read = thinking.deep ? searchDeep : search
+  const solve = thinking.deep ? findMateDeep : findMate
   if (mate) {
-    const own = findMate(position, mate)
+    const own = solve(position, mate)
     if (own.kind === 'mate') {
       const { line, nodes } = own
       onRead?.({ depth: line.length, nodes, score: MATE_SCORE - line.length, line })
@@ -122,10 +128,10 @@ export function chooseMove(
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
     const maxNodes = thinking.maxNodes && Math.ceil(thinking.maxNodes / (i === 0 ? 1 : RETRY_SHARE))
     const limits = { ...thinking, maxNodes, margin, exclude: dangerous }
-    let result = search(position, limits, past)
+    let result = read(position, limits, past)
     nodes += result.nodes
     if (i === 0 && longer && isClose(result.candidates) && !isTimeUp?.()) {
-      result = search(position, { ...limits, ...longer }, past)
+      result = read(position, { ...limits, ...longer }, past)
       nodes += result.nodes
     }
     const { depth } = result
@@ -138,7 +144,7 @@ export function chooseMove(
       }
       if (!mate || safetyNodes <= 0 || isTimeUp?.()) return decide()
       const maxNodes = Math.min(mate.maxNodes, safetyNodes)
-      const reply = findMate(applyCommand(position, command), { ...mate, maxNodes }, threat)
+      const reply = solve(applyCommand(position, command), { ...mate, maxNodes }, threat)
       if (reply.kind !== 'mate') return decide()
       const line = [command, ...reply.line]
       losing ??= { depth, nodes, score: line.length - MATE_SCORE, line }
