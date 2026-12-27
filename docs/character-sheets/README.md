@@ -38,7 +38,7 @@ CPU の人物 19 人（[設定](../cpu-characters.md)、[#264](https://github.co
 
 体つき・色・服・小物と、喜怒哀楽の姿は、1 人ずつの設定シートにある。Codex には、その人物のシートの「見た目」を渡す。
 
-[ピヨ](../characters/piyo.md)、[トン吉](../characters/tonkichi.md)、[ポン太](../characters/ponta.md)、[クルミ](../characters/kurumi.md)、[シシ丸](../characters/shishimaru.md)、[ケロ](../characters/kero.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[モクベエ](../characters/mokube.md)、[ミミ](../characters/mimi.md)、[カノコ](../characters/kanoko.md)、[サスケ](../characters/sasuke.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ハヤテ](../characters/hayate.md)、[ユキ](../characters/yuki.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
+[フウタ](../characters/fuuta.md)、[トン吉](../characters/tonkichi.md)、[ポン太](../characters/ponta.md)、[クルミ](../characters/kurumi.md)、[シシ丸](../characters/shishimaru.md)、[ケロ](../characters/kero.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[モクベエ](../characters/mokube.md)、[ミミ](../characters/mimi.md)、[カノコ](../characters/kanoko.md)、[サスケ](../characters/sasuke.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ハヤテ](../characters/hayate.md)、[ユキ](../characters/yuki.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
 
 ## 作る順番
 
