@@ -33,7 +33,7 @@ function renderController(
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
   const { result } = renderHook(() => useGameController(services))
-  const cpu = { ...DEFAULT_SETTINGS.cpu, level, style: 'yagura', side: humanSide } as const
+  const cpu = { ...DEFAULT_SETTINGS.cpu, level, character: 'yagura', side: humanSide } as const
   const timeControl = { mainSeconds, byoyomiSeconds: 0 }
   act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', cpu, timeControl }))
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))

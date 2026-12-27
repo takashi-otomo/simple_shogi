@@ -1,5 +1,7 @@
 # Docker環境セットアップガイド
 
+![ブラウザは 8080 番でコンテナの開発サーバーにつながり、手元のコードの変更がすぐ映る](images/development/docker.png)
+
 ## 前提条件
 
 - Docker Desktop（またはDocker Engine）がインストールされていること
@@ -63,8 +65,7 @@ ports:
 
 ### ホットリロードが効かない場合
 
-Windows/Macでホットリロードが効かない場合は、`docker-compose.override.yml`の
-`CHOKIDAR_USEPOLLING=true`が設定されていることを確認してください。
+ホットリロードは、`frontend/vite.config.ts` の `server.watch.usePolling: true` で有効にしています。変更が反映されないときは、`docker-compose restart frontend` でコンテナを再起動してください。
 
 ### node_modulesの問題
 

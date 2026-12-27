@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
 import { GameResultDialog, type GameResultDialogProps } from './GameResultDialog'
 
 function renderDialog(overrides: Partial<GameResultDialogProps> = {}) {
@@ -23,6 +24,16 @@ function renderDialog(overrides: Partial<GameResultDialogProps> = {}) {
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('GameResultDialog', () => {
+  it('記録が残る対局だけ「この一手を見る」を出す', async () => {
+    const onViewKeyMove = vi.fn()
+    renderDialog({ onViewKeyMove })
+    await userEvent.click(button('この一手を見る'))
+    expect(onViewKeyMove).toHaveBeenCalledOnce()
+    cleanup()
+    renderDialog()
+    expect(screen.queryByRole('button', { name: 'この一手を見る' })).not.toBeInTheDocument()
+  })
+
   it('open=false なら表示しない', () => {
     renderDialog({ open: false })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -124,5 +135,37 @@ describe('GameResultDialog', () => {
     await user.keyboard('{Escape}')
     expect(props.onViewBoard).toHaveBeenCalledTimes(1)
     expect(props.onNewGame).not.toHaveBeenCalled()
+  })
+
+  it('観戦では、どちらが勝ったかだけを伝え、保存したとは書かない', () => {
+    const seat = { level: 3, style: null } as const
+    renderDialog({ winner: 'gote', cpu: { sente: seat, gote: seat } })
+    const dialog = screen.getByRole('dialog', { name: '後手の勝ち' })
+    expect(dialog).toHaveTextContent('先手の王が詰みました。')
+    expect(dialog).not.toHaveTextContent('保存しました')
+  })
+})
+
+describe('GameResultDialog の CPU のひとこと', () => {
+  const cpu = { side: 'gote', level: 3, character: 'yagura', style: 'yagura' } as const
+  const { win, lose, draw } = CPU_CHARACTERS.yagura
+
+  it.each([
+    ['gote', 'resign', win],
+    ['sente', 'resign', lose],
+    [null, 'repetition', draw]
+  ] as const)('勝者 %s のひとことを、アバターと出す', (winner, endReason, text) => {
+    renderDialog({ cpu, winner, endReason })
+    const comment = screen.getByText(`ヤグラ先生「${text}」`)
+    expect(comment.parentElement!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it.each([
+    ['人物なし', { ...cpu, character: null }],
+    ['観戦', { sente: cpu, gote: cpu }],
+    ['人どうし', null]
+  ])('%sでは出さない', (_, value) => {
+    renderDialog({ cpu: value })
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('「')
   })
 })

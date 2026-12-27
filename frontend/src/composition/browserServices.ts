@@ -3,6 +3,7 @@ import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSound
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
+import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
@@ -14,6 +15,7 @@ import { createLocalStorageTsumeBestTimeRepository } from '../infrastructure/sto
 export function createBrowserServices(): AppServices {
   return {
     records: createLocalStorageGameRecordRepository(),
+    achievements: createLocalStorageAchievementRepository(),
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),

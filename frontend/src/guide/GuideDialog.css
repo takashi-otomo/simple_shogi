@@ -249,3 +249,38 @@
   color: var(--ink);
   line-height: 1.7;
 }
+
+/* スマホ（#213）。目次は低くして中で動かし、本文の高さを残す */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .dialog > .guide {
+    flex-shrink: 1;
+  }
+
+  .dialog > .dialog__message {
+    font-size: 12px;
+  }
+
+  .guide__toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .guide__chapters button,
+  .guide__tactic-header button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 599px) and (orientation: portrait), (max-width: 599px) and (min-height: 501px) {
+  .guide__toc {
+    max-height: 96px;
+  }
+}
+
+/* 横向きは高さが足りないので、前置きの文を省く */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.guide-dialog > .dialog__message {
+    display: none;
+  }
+}

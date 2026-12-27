@@ -10,6 +10,8 @@
 
 ## 仕組み
 
+![字幕はそのまま表示し、読みの辞書で置き換えた文を音声にする](../images/guide-playbook/readings.png)
+
 1. 字幕の文は、動画の定義（`narration`）に書かれています。
 2. 読み上げる直前に、`applyPronunciation`（`pronunciation.ts`）が、`PRONUNCIATION` の順に文字列を置き換えます。**置き換えは配列の順に行うので、長い語を先に置きます。**
 3. 置き換えた文を、VOICEVOX に渡します。`tts.ts` が、エンジンの返すアクセントを `accentOf` で直してから、音声にします。

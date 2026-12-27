@@ -211,7 +211,7 @@ describe('App（反則の防止・統合テスト）', { timeout: 30000 }, () =>
         await user.click(cell('１二'))
 
         expect(cell(`１二 先手の${piece}`)).toBeInTheDocument()
-        const result = screen.getByRole('dialog', { name: '先手の勝ち' })
+        const result = await screen.findByRole('dialog', { name: '先手の勝ち' }, { timeout: 2000 })
         expect(result).toHaveTextContent('後手の玉が詰みました。')
       }
     )

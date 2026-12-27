@@ -1,5 +1,7 @@
-/** 音の種類: 駒を指した音と、王手の音 */
-export type SoundKind = 'move' | 'check'
+import type { ClockCue } from '../../domain/clock/clockCue'
+
+/** 音の種類: 駒を指した音、王手の音、時間切れが近いことを知らせる音 */
+export type SoundKind = 'move' | 'check' | ClockCue
 
 export interface SoundPlayer {
   /** 音を鳴らす。音が出せない環境でも例外を投げない */

@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest'
+import { TSUME_PROBLEMS } from '../../tsume/problems'
+import { tsumePosition } from '../../tsume/tsume'
+import { createGame, startGame } from '../../game/game'
+import { hand, makePosition, sq } from '../../../test/fixtures'
+import type { Position } from '../../shogi/types'
+import { applyCommand, listLegalMoves } from '../legalMoves'
+import { MATE_SCORE } from '../search'
+import { DeepBoard } from './board'
+import { evaluateDeep } from './evaluate'
+import { searchDeep } from './search'
+
+const createInitialPosition = () => startGame(createGame()).position
+const EMPTY = '・ ・ ・ ・ ・ ・ ・ ・ ・'
+const LIMITS = { depth: 20, quiescence: true, maxNodes: 20_000 }
+
+/** 盤を 180 度回して、先手と後手を入れ替える */
+function flip({ board, hands, turn }: Position): Position {
+  return {
+    board: [...board]
+      .reverse()
+      .map((row) =>
+        [...row]
+          .reverse()
+          .map((p) => p && { ...p, owner: p.owner === 'sente' ? ('gote' as const) : 'sente' })
+      ),
+    hands: { sente: hands.gote, gote: hands.sente },
+    turn: turn === 'sente' ? 'gote' : 'sente'
+  }
+}
+
+describe('evaluateDeep', () => {
+  it('先手と後手を入れ替えても、手番側から見た点は同じ', () => {
+    let position = createInitialPosition()
+    for (let i = 0; i < 60; i += 1) {
+      expect(evaluateDeep(new DeepBoard(position))).toBe(
+        evaluateDeep(new DeepBoard(flip(position)))
+      )
+      const moves = listLegalMoves(position)
+      if (moves.length === 0) break
+      position = applyCommand(position, moves[(i * 37 + 11) % moves.length])
+    }
+  })
+
+  it('玉の周りに相手の利きが集まるほど、点が下がる', () => {
+    const rows = (gold: string) => [
+      '・ ・ ・ ・ v王 ・ ・ ・ ・',
+      EMPTY,
+      gold,
+      EMPTY,
+      EMPTY,
+      EMPTY,
+      EMPTY,
+      EMPTY,
+      '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+    ]
+    const score = (row: string) =>
+      evaluateDeep(new DeepBoard(makePosition({ rows: rows(row), turn: 'gote' })))
+    expect(score('・ ・ ・ ・ ^金 ・ ・ ・ ・')).toBeLessThan(score('・ ・ ・ ・ ・ ・ ・ ・ ^金'))
+  })
+})
+
+describe('searchDeep', () => {
+  // 1 手詰と 3 手詰は、詰みの点まで正しく読み切る
+  it.each(
+    TSUME_PROBLEMS.filter(({ solution }) => solution.length <= 3).map((p) => [p.id, p] as const)
+  )('詰将棋 %s を読み切る', (_, problem) => {
+    const { candidates } = searchDeep(tsumePosition(problem), { ...LIMITS, maxNodes: 200_000 })
+    expect(candidates[0].score).toBe(MATE_SCORE - problem.solution.length)
+  })
+
+  it('同じ局面と量なら、いつも同じ答えになる', () => {
+    const position = createInitialPosition()
+    const first = searchDeep(position, LIMITS)
+    searchDeep(flip(position), LIMITS)
+    expect(searchDeep(position, LIMITS)).toEqual(first)
+  })
+
+  it('局面の数の上限と、時間切れを守る', () => {
+    const position = createInitialPosition()
+    expect(searchDeep(position, LIMITS).nodes).toBeLessThanOrEqual(20_001)
+    const late = searchDeep(position, { depth: 20, quiescence: true, isTimeUp: () => true })
+    expect(late.depth).toBe(1)
+    expect(late.candidates).toHaveLength(1)
+  })
+
+  it('調べない手を除く', () => {
+    const position = createInitialPosition()
+    const [{ command }] = searchDeep(position, LIMITS).candidates
+    expect(
+      searchDeep(position, { ...LIMITS, exclude: [command] }).candidates[0].command
+    ).not.toEqual(command)
+    expect(
+      searchDeep(position, { ...LIMITS, exclude: listLegalMoves(position) }).candidates
+    ).toEqual([])
+  })
+
+  it('幅を指定すると、最善に近い手をほかにも返す', () => {
+    const { candidates } = searchDeep(createInitialPosition(), { ...LIMITS, margin: 60 })
+    expect(candidates.length).toBeGreaterThan(1)
+    expect(candidates.every(({ score }) => score >= candidates[0].score - 60)).toBe(true)
+  })
+
+  it('打ち歩詰めで勝とうとしない', () => {
+    // １二歩は打ち歩詰め。金を打てば詰む
+    const position = makePosition({
+      rows: [
+        '・ ・ ・ ・ ・ ・ ・ v桂 v王',
+        EMPTY,
+        '・ ・ ・ ・ ・ ・ ・ ^金 ・',
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        EMPTY,
+        '^王 ・ ・ ・ ・ ・ ・ ・ ・'
+      ],
+      senteHand: hand({ pawn: 1 })
+    })
+    const { candidates } = searchDeep(position, { ...LIMITS, margin: MATE_SCORE })
+    expect(candidates.map(({ command }) => command)).not.toContainEqual({
+      kind: 'drop',
+      pieceType: 'pawn',
+      to: sq('12')
+    })
+  })
+})

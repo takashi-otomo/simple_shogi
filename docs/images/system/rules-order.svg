@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="1200" height="850" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">1 手ごとの判定の順番</title>
+<desc id="d">手を受け取り、合法かと成りを確かめて局面を作り、詰み、指せる手なし、千日手の順に調べる</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="850" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">1 手ごとの判定の順番</text>
+<text x="30" y="108" font-size="22" font-weight="700" fill="#27406b" text-anchor="start">手を受け取る</text>
+<rect x="30" y="132" width="150" height="130" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="128" width="150" height="130" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<g transform="translate(105 192)" opacity="1"><g><polygon points="0.0,-31.9 23.7,-18.8 31.1,40.9 -31.0,40.9 -23.7,-18.8" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-36.4 23.7,-23.2 31.1,36.4 -31.0,36.4 -23.7,-23.2" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="21.0" font-size="40.5" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
+<path d="M330 128.0L435.0 193L330 258.0L225.0 193Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="330" y="187.01500000000001" font-size="19" font-weight="700" fill="#27406b" text-anchor="middle">対局中で</text>
+<text x="330" y="212.665" font-size="19" font-weight="700" fill="#27406b" text-anchor="middle">合法な手か</text>
+<path d="M620 128.0L735.0 193L620 258.0L505.0 193Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="620" y="175.17999999999998" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">成るかどうか</text>
+<text x="620" y="199.48" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">まだ決めて</text>
+<text x="620" y="223.78" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">いないか</text>
+<rect x="820" y="132" width="350" height="130" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="820" y="128" width="350" height="130" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="890" y="185" font-size="22" font-weight="700" fill="#27406b" text-anchor="start">新しい局面を</text>
+<text x="890" y="217" font-size="22" font-weight="700" fill="#27406b" text-anchor="start">作る</text>
+<g transform="translate(1090 192)" opacity="1"><g><polygon points="0.0,-27.0 20.1,-15.9 26.3,34.7 -26.3,34.7 -20.1,-15.9" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-30.9 20.1,-19.7 26.3,30.9 -26.3,30.9 -20.1,-19.7" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="17.8" font-size="34.4" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">歩</text></g></g>
+<path d="M184 193H220" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<path d="M438 193H500" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="445.0" y="158.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="468" y="178.12" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">はい</text>
+<path d="M738 193H814" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="742.5" y="158.4" width="63.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="774" y="178.12" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">いいえ</text>
+<path d="M330 260V300" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="340.5" y="264.4" width="63.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="372" y="284.12" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">いいえ</text>
+<rect x="296.0" y="308.5" width="68.0" height="35.0" rx="17.5" fill="#b8352a" stroke="none" stroke-width="1.5"/>
+<text x="330" y="333.2" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">断る</text>
+<path d="M620 260V300" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="631.0" y="264.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="654" y="284.12" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">はい</text>
+<rect x="546.0" y="308.5" width="148.0" height="35.0" rx="17.5" fill="#1f6b45" stroke="none" stroke-width="1.5"/>
+<text x="620" y="333.2" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">選んでもらう</text>
+<path d="M995 264V384H140V420" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<path d="M140 426.0L260.0 496L140 566.0L20.0 496Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="140" y="490.33000000000004" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">相手が</text>
+<text x="140" y="514.63" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">詰んでいるか</text>
+<path d="M430 426.0L550.0 496L430 566.0L310.0 496Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="430" y="490.33000000000004" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">相手に指せる手が</text>
+<text x="430" y="514.63" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">ないか</text>
+<path d="M720 426.0L840.0 496L720 566.0L600.0 496Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="720" y="490.33000000000004" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">同じ局面が</text>
+<text x="720" y="514.63" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">4 回目か</text>
+<path d="M262 496H304" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="253.0" y="461.2" width="60.0" height="25.6" rx="5" fill="#f4f2ec"/>
+<text x="283" y="479.76" font-size="16" font-weight="700" fill="#5b5852" text-anchor="middle">いいえ</text>
+<path d="M552 496H594" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="543.0" y="461.2" width="60.0" height="25.6" rx="5" fill="#f4f2ec"/>
+<text x="573" y="479.76" font-size="16" font-weight="700" fill="#5b5852" text-anchor="middle">いいえ</text>
+<path d="M842 496H914" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="846.0" y="461.2" width="60.0" height="25.6" rx="5" fill="#f4f2ec"/>
+<text x="876" y="479.76" font-size="16" font-weight="700" fill="#5b5852" text-anchor="middle">いいえ</text>
+<rect x="920" y="450" width="250" height="100" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="920" y="446" width="250" height="100" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="1045" y="504" font-size="24" font-weight="700" fill="#1f6b45" text-anchor="middle">対局を続ける</text>
+<path d="M140 568V636" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab8352a)"/>
+<rect x="117.0" y="584.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="140" y="604.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">はい</text>
+<path d="M430 568V636" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab8352a)"/>
+<rect x="407.0" y="584.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="430" y="604.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">はい</text>
+<rect x="30" y="646" width="220" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="642" width="220" height="120" rx="12" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
+<text x="140" y="692" font-size="20" font-weight="700" fill="#b8352a" text-anchor="middle">指した側の勝ち</text>
+<text x="140" y="728" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">詰み</text>
+<rect x="320" y="646" width="220" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="320" y="642" width="220" height="120" rx="12" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
+<text x="430" y="692" font-size="20" font-weight="700" fill="#b8352a" text-anchor="middle">指した側の勝ち</text>
+<text x="430" y="728" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">指せる手がない</text>
+<path d="M720 568V620" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<rect x="697.0" y="578.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="720" y="598.12" font-size="17" font-weight="700" fill="#27406b" text-anchor="middle">はい</text>
+<path d="M720 626.0L840.0 696L720 766.0L600.0 696Z" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="720" y="690.33" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">一方だけが</text>
+<text x="720" y="714.63" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">ずっと王手か</text>
+<path d="M842 696H862V646H884" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab8352a)"/>
+<path d="M842 696H862V756H884" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<rect x="890" y="602" width="280" height="96" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="890" y="598" width="280" height="96" rx="12" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
+<text x="1030" y="638" font-size="20" font-weight="700" fill="#b8352a" text-anchor="middle">王手を続けた側の負け</text>
+<text x="1030" y="672" font-size="17" font-weight="500" fill="#5b5852" text-anchor="middle">はい（連続王手の千日手）</text>
+<rect x="890" y="714" width="280" height="96" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="890" y="710" width="280" height="96" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="1030" y="750" font-size="22" font-weight="700" fill="#27406b" text-anchor="middle">引き分け</text>
+<text x="1030" y="784" font-size="17" font-weight="500" fill="#5b5852" text-anchor="middle">いいえ（千日手）</text>
+<text x="30" y="816" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">合法でない手は指せない。指した手で反則負けになるのは、連続王手の千日手だけ</text>
+</svg>

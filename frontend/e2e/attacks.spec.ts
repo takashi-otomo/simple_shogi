@@ -20,8 +20,23 @@ for (const viewport of [
     const before = await board.boundingBox()
     await expect(marks(page)).toHaveCount(0)
 
-    await toggle(page).click()
-    await expect(toggle(page)).toHaveText('利き あり')
+    // スマホの幅では、切り替えは「メニュー」の中にある（#213）
+    const compact = viewport.width < 600
+    const switchAttacks = async (state?: 'あり') => {
+      if (!compact) {
+        await toggle(page).click()
+        if (state) await expect(toggle(page)).toHaveText(`利き ${state}`)
+        return
+      }
+      await page.getByRole('button', { name: 'メニュー' }).click()
+      const menu = page.getByRole('dialog', { name: 'メニュー' })
+      const item = menu.getByRole('button', { name: '利き' })
+      await item.click()
+      if (state) await expect(item).toHaveText(`利き${state}`)
+      await menu.getByRole('button', { name: '閉じる' }).click()
+    }
+
+    await switchAttacks('あり')
     await expect(cell(page, '５八')).toHaveAccessibleName('５八 先手の利き4')
     expect(await board.boundingBox()).toEqual(before)
 
@@ -58,7 +73,7 @@ for (const viewport of [
     )
     expect(overflow).toBeLessThanOrEqual(0)
 
-    await toggle(page).click()
+    await switchAttacks()
     await expect(marks(page)).toHaveCount(0)
   })
 }
@@ -74,7 +89,7 @@ test('表示の設定は、詰将棋に切り替えても、再読み込みし�
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true')
 })
 
-for (const width of [1240, 1239]) {
+for (const width of [1280, 1279]) {
   test(`幅 ${width} の終局後（ボタンが最も多い）でも、ヘッダーが横にはみ出さない`, async ({
     page
   }) => {

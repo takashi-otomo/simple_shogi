@@ -1,4 +1,5 @@
-import type { CpuOpponent } from '../domain/cpu/opponent'
+import type { ReactNode } from 'react'
+import { isWatch, type SessionCpu } from '../application/cpuWatch'
 import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
@@ -7,7 +8,9 @@ import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
+import { CPU_CHARACTERS, cpuComment } from '../presentation/cpuCharacters'
 import { Button } from './Button'
+import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
 import './GameResultDialog.css'
 
@@ -24,9 +27,13 @@ export interface GameResultDialogProps {
   players?: PlayerNames
   /** 駒落ち。平手なら null */
   handicap?: Handicap | null
-  /** 相手の CPU。CPU との対局では「あなた」「CPU」と表示する */
-  cpu?: CpuOpponent | null
+  /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
+  cpu?: SessionCpu
+  /** 統計の下に足して出すもの */
+  extra?: ReactNode
   onViewBoard: () => void
+  /** 「この一手を見る」。記録を残さない対局では省く */
+  onViewKeyMove?: () => void
   onNewGame: () => void
 }
 
@@ -71,13 +78,18 @@ export function GameResultDialog({
   players,
   handicap = null,
   cpu = null,
+  extra,
   onViewBoard,
+  onViewKeyMove,
   onNewGame
 }: GameResultDialogProps) {
   const label = (player: Player) =>
     cpu ? sideName(player, cpu, handicap) : labelWith(players, player, handicap)
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
+  // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
+  const opposing =
+    cpu && !isWatch(cpu) && cpu.character ? { ...cpu, character: cpu.character } : null
   const stats = [
     [`${totalMoves}手`, '手数'],
     [formatDuration(elapsedSeconds), '対局時間'],
@@ -89,18 +101,25 @@ export function GameResultDialog({
     <Dialog
       open={open}
       title={title}
-      message={`${cause}結果を対局履歴に保存しました。`}
+      message={isWatch(cpu) ? cause : `${cause}結果を対局履歴に保存しました。`}
       className="game-result-dialog"
       onClose={onViewBoard}
       actions={
         <>
           <Button onClick={onViewBoard}>盤面を見る</Button>
+          {onViewKeyMove && <Button onClick={onViewKeyMove}>この一手を見る</Button>}
           <Button kind="primary" onClick={onNewGame}>
             新しい対局を始める
           </Button>
         </>
       }
     >
+      {opposing && (
+        <div className="game-result-comment">
+          <CpuAvatar character={opposing.character} />
+          <p>{`${CPU_CHARACTERS[opposing.character].name}「${cpuComment(opposing, winner)}」`}</p>
+        </div>
+      )}
       <ul className="game-result-stats">
         {stats.map(([value, label]) => (
           <li key={label}>
@@ -109,6 +128,7 @@ export function GameResultDialog({
           </li>
         ))}
       </ul>
+      {extra}
     </Dialog>
   )
 }

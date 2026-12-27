@@ -56,4 +56,14 @@ describe('BoardCell', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
     expect(onClick).toHaveBeenCalledWith(sq('76'))
   })
+
+  it.each([
+    ['to', '直前の手の行き先'],
+    ['from', '直前の手の元のマス']
+  ] as const)('直前の手の %s は、印の属性と説明を持つ（名前は変えない）', (lastMove, text) => {
+    const { button } = renderCell({ piece: sentePawn, lastMove })
+    expect(button).toHaveAttribute('data-last', lastMove)
+    expect(button).toHaveAccessibleName('７六 先手の歩')
+    expect(button).toHaveAccessibleDescription(text)
+  })
 })

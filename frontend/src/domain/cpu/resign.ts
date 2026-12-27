@@ -6,12 +6,12 @@ import type { CpuLevel } from './levels'
 import { findMate, type MateLimits } from './mate'
 
 /** 1 回の判定で調べる局面の数の上限を、詰み探し 1 回の上限の何倍までにするか */
-const TOTAL_BUDGET = 5
+const TOTAL_BUDGET = 3
 
 /** 投了を決めるときに読む手数。弱い段階は、勝った理由が見て分かるように、詰む直前まで指す */
 export function resignLimitsOf(level: CpuLevel): MateLimits {
   if (level <= 6) return { plies: 1, maxNodes: 1_000 }
-  return level <= 8 ? { plies: 3, maxNodes: 1_000 } : { plies: 5, maxNodes: 4_000 }
+  return level <= 8 ? { plies: 3, maxNodes: 1_000 } : { plies: 5, maxNodes: 2_000 }
 }
 
 /**

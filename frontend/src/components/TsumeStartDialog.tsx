@@ -28,6 +28,7 @@ export function TsumeStartDialog({
     <Dialog
       open
       title={title}
+      className="tsume-start-dialog"
       message="「始める」を押すと盤に駒が並び、時間を計り始めます。"
       onClose={onCancel}
       actions={

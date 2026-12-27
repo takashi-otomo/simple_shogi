@@ -71,83 +71,86 @@ export function TsumeListDialog({
       onClose={onClose}
       actions={<Button onClick={onClose}>閉じる</Button>}
     >
-      <div className="tsume-list__head">
-        <label htmlFor={levelId}>
-          難易度
-          <select
-            id={levelId}
-            value={level ?? ''}
-            onChange={(e) => {
-              onLevel((Number(e.target.value) || null) as TsumeLevel | null)
-              setRequestedPage(1)
-            }}
-          >
-            <option value="">すべて</option>
-            {levels.map((item) => (
-              <option key={item} value={item}>
-                ★{item} {tsumeLevelText(item).name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="tsume-list__legend">
-          <span>◎ 目安の半分以内</span>
-          <span>○ 目安以内</span>
-          <span>△ 目安超え</span>
-          <span>ヒ ヒントの数</span>
-        </p>
-      </div>
-      <div className="tsume-list__tabs" role="group" aria-label="手数">
-        {tabs.map((item) => {
-          const solved = item.items.filter(({ id }) => bestTimes[id] !== undefined).length
-          return (
-            <button
-              key={item.moves}
-              type="button"
-              className="tsume-list__tab"
-              aria-label={`${item.moves}手詰 ${item.items.length}問中${solved}問正解`}
-              aria-pressed={item === tab}
-              disabled={item.items.length === 0}
-              onClick={() => {
-                setMoves(item.moves)
+      {/* スマホでは、ここだけを動かす */}
+      <div className="tsume-list__body">
+        <div className="tsume-list__head">
+          <label htmlFor={levelId}>
+            難易度
+            <select
+              id={levelId}
+              value={level ?? ''}
+              onChange={(e) => {
+                onLevel((Number(e.target.value) || null) as TsumeLevel | null)
                 setRequestedPage(1)
               }}
             >
-              {item.moves}手詰
-              <span>
-                {solved}/{item.items.length}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <ul className="tsume-list__problems">
-        {items.map((problem) => (
-          <li key={problem.id}>
-            <ProblemButton
-              problem={problem}
-              // 絞り込んでも、元の番号のまま
-              index={tab.problems.indexOf(problem)}
-              best={bestTimes[problem.id]}
-              isCurrent={problem === current}
-              onOpen={onOpen}
-            />
-          </li>
-        ))}
-      </ul>
-      {totalPages > 1 && (
-        <div className="tsume-list__pager">
-          <Button disabled={page === 1} onClick={() => setRequestedPage(page - 1)}>
-            前へ
-          </Button>
-          <span>
-            {page} / {totalPages} ページ
-          </span>
-          <Button disabled={page === totalPages} onClick={() => setRequestedPage(page + 1)}>
-            次へ
-          </Button>
+              <option value="">すべて</option>
+              {levels.map((item) => (
+                <option key={item} value={item}>
+                  ★{item} {tsumeLevelText(item).name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="tsume-list__legend">
+            <span>◎ 目安の半分以内</span>
+            <span>○ 目安以内</span>
+            <span>△ 目安超え</span>
+            <span>ヒ ヒントの数</span>
+          </p>
         </div>
-      )}
+        <div className="tsume-list__tabs" role="group" aria-label="手数">
+          {tabs.map((item) => {
+            const solved = item.items.filter(({ id }) => bestTimes[id] !== undefined).length
+            return (
+              <button
+                key={item.moves}
+                type="button"
+                className="tsume-list__tab"
+                aria-label={`${item.moves}手詰 ${item.items.length}問中${solved}問正解`}
+                aria-pressed={item === tab}
+                disabled={item.items.length === 0}
+                onClick={() => {
+                  setMoves(item.moves)
+                  setRequestedPage(1)
+                }}
+              >
+                {item.moves}手詰
+                <span>
+                  {solved}/{item.items.length}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <ul className="tsume-list__problems">
+          {items.map((problem) => (
+            <li key={problem.id}>
+              <ProblemButton
+                problem={problem}
+                // 絞り込んでも、元の番号のまま
+                index={tab.problems.indexOf(problem)}
+                best={bestTimes[problem.id]}
+                isCurrent={problem === current}
+                onOpen={onOpen}
+              />
+            </li>
+          ))}
+        </ul>
+        {totalPages > 1 && (
+          <div className="tsume-list__pager">
+            <Button disabled={page === 1} onClick={() => setRequestedPage(page - 1)}>
+              前へ
+            </Button>
+            <span>
+              {page} / {totalPages} ページ
+            </span>
+            <Button disabled={page === totalPages} onClick={() => setRequestedPage(page + 1)}>
+              次へ
+            </Button>
+          </div>
+        )}
+      </div>
     </Dialog>
   )
 }

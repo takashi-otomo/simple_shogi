@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">1 つの作業が main に入るまで</title>
+<desc id="d">ブランチを切り、テストを先に書き、実装し、確かめ、PRにしてCIが通ればマージする</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="500" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">1 つの作業が main に入るまで</text>
+<rect x="30.0" y="100" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30.0" y="96" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="62.0" cy="130" r="19" fill="#27406b"/>
+<text x="62.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="92.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">ブランチを切る</text>
+<text x="52.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">main を最新にしてから</text>
+<path d="M301.0 176.0H318.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="320.0" y="100" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="320.0" y="96" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="352.0" cy="130" r="19" fill="#b8352a"/>
+<text x="352.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="382.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">テストを書く</text>
+<text x="342.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">失敗することを確かめる</text>
+<path d="M591.0 176.0H608.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="610.0" y="100" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="610.0" y="96" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="642.0" cy="130" r="19" fill="#27406b"/>
+<text x="642.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="672.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">実装する</text>
+<text x="632.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">置き場所は</text>
+<text x="632.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">architecture.md に従う</text>
+<path d="M881.0 176.0H898.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="900.0" y="100" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="900.0" y="96" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="932.0" cy="130" r="19" fill="#1f6b45"/>
+<text x="932.0" y="137.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="962.0" y="138" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">整形とリント</text>
+<text x="922.0" y="178.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">format・lint・</text>
+<text x="922.0" y="205.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">type-check</text>
+<path d="M1035.0 260V273H165.0V288" fill="none" stroke="#5b5852" stroke-width="3" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="30.0" y="294" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30.0" y="290" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="62.0" cy="324" r="19" fill="#1f6b45"/>
+<text x="62.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="92.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">テストを通す</text>
+<text x="52.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">npm run test</text>
+<path d="M301.0 370.0H318.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="320.0" y="294" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="320.0" y="290" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="352.0" cy="324" r="19" fill="#27406b"/>
+<text x="352.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="382.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">文書を直す</text>
+<text x="342.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">README と、</text>
+<text x="342.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">関係する文書</text>
+<path d="M591.0 370.0H608.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="610.0" y="294" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="610.0" y="290" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="642.0" cy="324" r="19" fill="#27406b"/>
+<text x="642.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="672.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">PR を出す</text>
+<text x="632.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">コミットは</text>
+<text x="632.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">「type: 説明」の形</text>
+<path d="M881.0 370.0H898.0" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="900.0" y="294" width="270.0" height="160" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="900.0" y="290" width="270.0" height="160" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="932.0" cy="324" r="19" fill="#1f6b45"/>
+<text x="932.0" y="331.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="962.0" y="332" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">マージする</text>
+<text x="922.0" y="372.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">CI がすべて</text>
+<text x="922.0" y="399.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">通ってから</text>
+</svg>

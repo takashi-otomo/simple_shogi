@@ -24,3 +24,19 @@
 .tsume-start__stars {
   color: var(--ai);
 }
+
+/* スマホでは画面いっぱいに開く。「始める」は下に固定する */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .dialog.tsume-start-dialog {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tsume-start-dialog .dialog__actions .button {
+    flex: 1;
+  }
+
+  .tsume-start-dialog .dialog__actions .button[data-kind='primary'] {
+    flex: 2;
+  }
+}

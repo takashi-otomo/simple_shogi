@@ -1,7 +1,9 @@
 /** 対局の記録と統計の型 */
 import type { TimeControl } from '../clock/types'
 import type { GameAnalysis } from '../cpu/analysis'
+import type { CpuLevel } from '../cpu/levels'
 import type { CpuOpponent } from '../cpu/opponent'
+import type { CpuStyle } from '../cpu/style'
 import type { EndReason } from '../game/types'
 import type { PlayerNames } from '../settings/types'
 import type { Handicap } from '../shogi/handicap'
@@ -34,6 +36,8 @@ export interface GameRecord {
   readonly handicap?: Handicap
   /** 相手の CPU（2026-12-26 以降の、CPU との対局の記録だけ） */
   readonly cpu?: CpuOpponent
+  /** 対局中に待ったを使った。使っていなければ省く（2026-12-26 以降の記録） */
+  readonly usedUndo?: boolean
   /** 形勢を調べた結果。調べていなければ無い */
   readonly analysis?: GameAnalysis
 }
@@ -57,4 +61,26 @@ export interface HistoryStats {
   readonly averageMoves: number
   /** 四捨五入した整数（秒）。0 件なら 0 */
   readonly averageSeconds: number
+}
+
+/** 達成の id。保存に残るので、後から変えない */
+export type AchievementId =
+  | `win-level-${CpuLevel}`
+  | 'win-handicap-giver'
+  | 'win-handicap-receiver'
+  | 'win-all-styles'
+  | `tsume-${10 | 30 | 100}`
+
+export interface Achievement {
+  /** 最初に達成した時刻（ISO 8601） */
+  readonly achievedAt: string
+  /** 待ったを使った勝ちだけで達成している */
+  readonly usedUndo: boolean
+}
+
+/** 達成と、そこまでの途中経過。対局履歴とは別に保存し、履歴を消しても残す */
+export interface AchievementProgress {
+  readonly achieved: Readonly<Partial<Record<AchievementId, Achievement>>>
+  /** 勝ったことのある CPU の戦法。usedUndo は、待ったを使った勝ちしかないか */
+  readonly styleWins: Readonly<Partial<Record<CpuStyle, { readonly usedUndo: boolean }>>>
 }

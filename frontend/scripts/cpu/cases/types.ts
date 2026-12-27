@@ -4,13 +4,16 @@ import type { CpuLevel } from '../../../src/domain/cpu/levels'
 import type { CpuStyle } from '../../../src/domain/cpu/style'
 import type { Handicap } from '../../../src/domain/shogi/handicap'
 
+/** 段階の番号か、遠くまで読む考え方の候補（deep-<調べる局面の数>。まだ画面からは選べない） */
+export type Contender = CpuLevel | `deep-${number}`
+
 /** 1 つのケースの前提。A の勝率を測る */
 export interface Conditions {
-  readonly a: CpuLevel
-  readonly b: CpuLevel
+  readonly a: Contender
+  readonly b: Contender
   /** 駒落ち。A が上手になり、手番は入れ替えない。省略すると平手で、先手と後手を入れ替えて指す */
   readonly handicap?: Handicap
-  /** 持ち時間。省略すると時間制限なし */
+  /** 持ち時間。省略すると時間制限なし。段階どうしのときだけ使える */
   readonly time?: TimeControl
   /** 持ち時間を付ける側。省略すると両方 */
   readonly timeFor?: 'a'

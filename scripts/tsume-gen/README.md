@@ -19,6 +19,8 @@
 
 ## 問題を増やす手順
 
+![gen・select・check・export・refute の順に問題を増やす](../../docs/images/development/tsume-gen.png)
+
 `scripts/tsume-gen` で動かす。`work/` と `target/` は git の管理外。
 
 ```bash

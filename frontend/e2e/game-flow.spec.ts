@@ -432,6 +432,51 @@ test.describe('詰み', () => {
   })
 })
 
+test.describe('直前の手と詰みの見せ場', () => {
+  test('直前の手の行き先と元のマスに印が付き、待ったで 1 つ前の手に戻る', async ({ page }) => {
+    await openAndStart(page)
+    await openBishopLines(page)
+    await expect(cell(page, '３四')).toHaveAttribute('data-last', 'to')
+    await expect(cell(page, '３三')).toHaveAttribute('data-last', 'from')
+
+    await headerButton(page, '待った').click()
+    await expect(cell(page, '７六')).toHaveAttribute('data-last', 'to')
+    await expect(cell(page, '７七')).toHaveAttribute('data-last', 'from')
+  })
+
+  test('成った駒は一度だけ裏返り、待ったでは裏返さない', async ({ page }) => {
+    await openWithPausedClock(page)
+    await move(page, '７七', '７六')
+    await move(page, '３三', '３四')
+    await move(page, '８八', '２二', true)
+    const flipping = page.locator('[data-flipping]')
+    await expect(flipping).toHaveCount(1)
+    await page.clock.runFor(1000)
+    await expect(flipping).toHaveCount(0)
+    await move(page, '３一', '２二')
+    await headerButton(page, '待った').click()
+    await expect(cell(page, '２二')).toHaveAttribute('data-last', 'to')
+    await expect(flipping).toHaveCount(0)
+  })
+
+  test('詰みは 1 秒おいて結果を出す', async ({ page }) => {
+    await openWithPausedClock(page)
+    await playUntilMate(page)
+    await expect(turnStatus(page)).toHaveText('先手の勝ちで終わりました')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await page.clock.runFor(1000)
+    await expect(dialogOf(page, '先手の勝ち')).toBeVisible()
+  })
+
+  test('詰みの結果は、待っている間のキー操作ですぐに出る', async ({ page }) => {
+    await openWithPausedClock(page)
+    await playUntilMate(page)
+    await page.keyboard.press('Enter')
+    await expect(dialogOf(page, '先手の勝ち')).toBeVisible()
+  })
+})
+
 test.describe('投了', () => {
   test.beforeEach(async ({ page }) => {
     await openAndStart(page)
@@ -749,3 +794,22 @@ test.describe('ダイアログのフォーカス', () => {
     await expect(reset).toBeFocused()
   })
 })
+
+for (const width of [1279, 1280]) {
+  test(`終局後も、ヘッダーの文字が折れたり切れたりしない（幅 ${width}）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    await openFresh(page)
+    await startGame(page)
+    await headerButton(page, '投了').click()
+    await page.getByRole('dialog').getByRole('button', { name: '投了する' }).click()
+    await page.getByRole('button', { name: '盤面を見る' }).click()
+    await expect(headerButton(page, '新しい対局を始める')).toBeVisible()
+    const parts = header(page).locator(
+      '.app-header__modes, .app-header__time, .app-header__actions'
+    )
+    const broken = await parts.evaluateAll((els) =>
+      els.map((el) => el.scrollWidth > el.clientWidth || el.clientHeight > 40)
+    )
+    expect(broken).toEqual([false, false, false])
+  })
+}

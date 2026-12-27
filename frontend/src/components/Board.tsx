@@ -10,6 +10,10 @@ export interface BoardProps {
   selected: Square | null
   targets: readonly Square[]
   checkSquare: Square | null
+  /** 王手の玉のマスを、駒が着いた後に一度だけ光らせるか */
+  flashesCheck?: boolean
+  /** 直前の手。行き先と、盤の駒を動かした手は元のマスに印を付ける */
+  lastMove?: Move | null
   /** ヒントで示すマス */
   hinted?: readonly Square[]
   /** 詰まない王手に、相手が受けた駒のマス */
@@ -18,6 +22,8 @@ export interface BoardProps {
   slide?: { from: Square; to: Square } | null
   /** 指し終わった手。駒を、来た所から動かして見せる。盤の局面は、もう進んでいる */
   arrival?: Move | null
+  /** 成ったばかりの駒を、裏返して見せる */
+  flip?: (NonNullable<BoardCellProps['flip']> & { square: Square }) | null
   /** マスごとに、先手と後手の利きの数を表示する */
   showAttacks?: boolean
   /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
@@ -37,10 +43,13 @@ export function Board({
   selected,
   targets,
   checkSquare,
+  lastMove = null,
+  flashesCheck = false,
   hinted = [],
   refuted,
   slide = null,
   arrival = null,
+  flip = null,
   showAttacks = false,
   viewer = 'sente',
   handicap,
@@ -50,6 +59,12 @@ export function Board({
     if (selected && sameSquare(selected, square)) return 'selected'
     if (checkSquare && sameSquare(checkSquare, square)) return 'check'
     return targets.some((target) => sameSquare(target, square)) ? 'hint' : 'none'
+  }
+
+  const lastMoveOf = (square: Square): BoardCellProps['lastMove'] => {
+    if (!lastMove) return undefined
+    if (sameSquare(lastMove.to, square)) return 'to'
+    return lastMove.kind === 'move' && sameSquare(lastMove.from, square) ? 'from' : undefined
   }
 
   /** 行と列を画面に並べる順（左上から）。後手から見るときは逆にする */
@@ -98,11 +113,19 @@ export function Board({
                   viewer={viewer}
                   handicap={handicap}
                   highlight={highlightOf({ row, col })}
+                  lastMove={lastMoveOf({ row, col })}
+                  flash={
+                    flashesCheck &&
+                    !arrival &&
+                    checkSquare !== null &&
+                    sameSquare(checkSquare, { row, col })
+                  }
                   hinted={hinted.some((square) => sameSquare(square, { row, col }))}
                   refuted={refuted && sameSquare(refuted, { row, col })}
                   slide={slideOf({ row, col })}
                   arrival={arrivalOf({ row, col })}
                   captured={capturedAt({ row, col })}
+                  flip={flip && sameSquare(flip.square, { row, col }) ? flip : undefined}
                   attacks={attacks?.[row][col]}
                   onClick={onSquareClick}
                 />

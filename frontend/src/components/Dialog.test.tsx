@@ -152,3 +152,28 @@ describe('Dialog', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })
+
+describe('Dialog を重ねたとき', () => {
+  it('Esc は、手前のダイアログだけを閉じる', async () => {
+    const back = vi.fn()
+    const front = vi.fn()
+    render(
+      <>
+        <Dialog open title="後ろ" actions={<button>閉じる</button>} onClose={back} />
+        <Dialog open title="手前" actions={<button>やめる</button>} onClose={front} />
+      </>
+    )
+    await userEvent.keyboard('{Escape}')
+    expect(front).toHaveBeenCalledOnce()
+    expect(back).not.toHaveBeenCalled()
+  })
+
+  it('指定しなければ、後ろを押しても閉じない', async () => {
+    const close = vi.fn()
+    const { container } = render(
+      <Dialog open title="確認" actions={<button>閉じる</button>} onClose={close} />
+    )
+    await userEvent.click(container.querySelector('.dialog-scrim')!)
+    expect(close).not.toHaveBeenCalled()
+  })
+})

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { replayMoveCodes } from '../game/replay'
 import { createInitialPosition } from '../shogi/board'
-import { analyzePosition, turningPoints, type Evaluation } from './analysis'
+import { analyzePosition, keyMove, turningPoints, type Evaluation } from './analysis'
 
 const at = (...codes: string[]) => replayMoveCodes(codes).positions.at(-1)!
 const points = (...scores: number[]): Evaluation[] => scores.map((score) => ({ score }))
@@ -47,5 +47,27 @@ describe('turningPoints', () => {
       { score: 3000, mate: 'sente' }
     ]
     expect(turningPoints(kept, 'sente')).toEqual([])
+  })
+})
+
+describe('keyMove', () => {
+  it('いちばん大きく損をした手を選ぶ。同じ大きさなら先の手', () => {
+    expect(keyMove(points(0, -500, 700, 0), 'sente')).toEqual({ ply: 2, kind: 'swing' })
+    expect(keyMove(points(0, -500, 0), 'sente')).toEqual({ ply: 1, kind: 'swing' })
+  })
+
+  it('逃した詰みは、逃した後の形勢までの差で比べる', () => {
+    const missed: Evaluation[] = [{ score: 0 }, { score: 3000, mate: 'sente' }, { score: 2900 }]
+    // 後手が 1 手目で詰みを許した損のほうが、先手が 2 手目で詰みを逃した損より大きい
+    expect(keyMove(missed, 'gote')).toEqual({ ply: 1, kind: 'swing' })
+    expect(keyMove([{ score: 3000, mate: 'sente' }, { score: 100 }], 'sente')).toEqual({
+      ply: 1,
+      kind: 'missedMate'
+    })
+  })
+
+  it('大きく動いた手がなければ null', () => {
+    expect(keyMove(points(0, 10, 20), 'sente')).toBeNull()
+    expect(keyMove(points(0), 'sente')).toBeNull()
   })
 })

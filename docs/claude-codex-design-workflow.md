@@ -6,6 +6,8 @@
 
 ## 1. 基本方針
 
+![Claude が依頼書を書き、Codex がデザインを直し、Claude が確かめて実装する](images/development/design-roles.png)
+
 Claudeを進行管理とコード実装の主担当、Codexを画面デザインの主担当とする。Claudeが必要なデザイン作業をCodexへ依頼し、CodexがPencilとドキュメントに成果物を残す。Claudeはその成果物を基に実装し、必要に応じてCodexへ画面レビューを依頼する。
 
 本書を両者の共通運用ルールとする。依頼元のClaudeは各依頼に本書のパスを含め、依頼先のCodexは作業開始前に本書を読む。docs内に置くだけで全セッションが自動読込するとは想定しない。手動で開始するデザインセッションでも、本書を参照対象として明示する。
@@ -248,4 +250,4 @@ Codexのレビューには、対象画面、再現条件、期待状態、実際
 - [Codexの非対話実行](https://learn.chatgpt.com/docs/non-interactive-mode)：`codex exec`、出力、認証、MCPと権限の扱い。
 - [Codex MCP serverの削除と移行](https://learn.chatgpt.com/docs/mcp-server)：旧方式の削除、外部MCP接続との違い、App Serverの位置づけ。
 
-上記は2026-12-19に確認した資料に基づく。CLIやPencilの更新後は、初回接続検証を再実施し、変化した呼び出し方式を本書へ反映する。現時点ではこのルール文書のみを制定しており、呼び出しスクリプト、MCP設定、認証設定を新規構築したことは意味しない。
+上記は2026-12-19に確認した資料に基づく。CLIやPencilの更新後は、初回接続検証を再実施し、変化した呼び出し方式を本書へ反映する。呼び出しの道具は `scripts/codex/run-design-request.mjs` である（使い方は [codex-design-integration/procedure.md](codex-design-integration/procedure.md)）。本書はMCPの設定と認証の設定を構築するものではない。

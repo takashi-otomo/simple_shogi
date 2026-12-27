@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
-import type { GameAnalysis } from '../domain/cpu/analysis'
+import { keyMove, type GameAnalysis } from '../domain/cpu/analysis'
 import { formatRecordDate } from '../presentation/format'
 import { resultLabel } from '../presentation/resultLabel'
 import { replayMoveCodes } from '../domain/game/replay'
@@ -8,7 +8,9 @@ import { handicapName, sideTitle, type Handicap } from '../domain/shogi/handicap
 import { opponent, playerMark } from '../domain/shogi/pieces'
 import type { GameRecord } from '../domain/record/types'
 import type { Move, Player } from '../domain/shogi/types'
-import { useArrival } from '../hooks/useArrival'
+import { ARRIVAL_MS, useArrival } from '../hooks/useArrival'
+import { useCompactLayout } from '../hooks/useCompactLayout'
+import { useFlip } from '../hooks/useFlip'
 import { Board } from './Board'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
@@ -28,6 +30,8 @@ export interface ReplayDialogProps {
   viewer?: Player
   /** 1 手進めたときに、駒を動かして見せるか */
   animatesMoves?: boolean
+  /** 開いたらすぐに形勢を調べ、いちばん大きく動いた手へ移るか */
+  findsKeyMove?: boolean
   /** 棋譜の書き出しボタンなどを差し込む場所 */
   extraActions?: ReactNode
 }
@@ -80,17 +84,23 @@ function ReplayView({
   onAnalyzed,
   viewer = 'sente',
   animatesMoves = true,
+  findsKeyMove = false,
   extraActions
 }: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
   const { handicap } = record
   const last = entries.length
+  /** いちばん大きく動いた手。なければ最後の手 */
+  const keyStep = ({ evaluations }: GameAnalysis) =>
+    keyMove(evaluations, positions[0].turn)?.ply ?? last
   /** move: 1 手進めて着いた手。戻したときと、離れた手へ移ったときは null */
   const [{ step, move }, setShown] = useState<{ step: number; move: Move | null }>({
-    step: last,
+    step: findsKeyMove && record.analysis ? keyStep(record.analysis) : last,
     move: null
   })
   const { arrival, areaRef } = useArrival(move, animatesMoves)
+  const flip = useFlip(move, animatesMoves, ARRIVAL_MS)
   const currentRef = useRef<HTMLButtonElement>(null)
+  const compact = useCompactLayout()
 
   const show = useCallback(
     (choose: (step: number) => number) =>
@@ -118,8 +128,10 @@ function ReplayView({
   }, [show])
 
   useEffect(() => {
+    // スマホでは棋譜も盤も同じところを動かすので、合わせると盤が画面から出る（#213）
+    if (compact) return
     currentRef.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [step])
+  }, [step, compact])
 
   const position = positions[step]
   const entry = step > 0 ? entries[step - 1] : null
@@ -168,7 +180,9 @@ function ReplayView({
               selected={entry ? entry.move.to : null}
               targets={[]}
               checkSquare={null}
+              lastMove={entry?.move}
               arrival={arrival}
+              flip={flip}
               viewer={viewer}
               handicap={handicap}
               onSquareClick={noop}
@@ -208,7 +222,11 @@ function ReplayView({
             handicap={handicap}
             analysis={record.analysis}
             analyst={analyst}
-            onAnalyzed={onAnalyzed}
+            onAnalyzed={(analysis) => {
+              onAnalyzed(analysis)
+              if (findsKeyMove) go(keyStep(analysis))
+            }}
+            findsKeyMove={findsKeyMove}
             step={step}
             onSelect={go}
           />

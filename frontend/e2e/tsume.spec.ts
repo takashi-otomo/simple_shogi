@@ -296,11 +296,12 @@ for (const { width, height, fits } of [
 
     const over = await page.evaluate(() => {
       const root = document.documentElement
-      const panel = document.querySelector('.record-panel__body')!
+      // スマホの幅では、右の欄がない（#213）
+      const panel = document.querySelector('.record-panel__body')
       return {
         x: root.scrollWidth - root.clientWidth,
         y: root.scrollHeight - root.clientHeight,
-        panel: panel.scrollHeight - panel.clientHeight
+        panel: panel ? panel.scrollHeight - panel.clientHeight : 0
       }
     })
     expect(over.x).toBeLessThanOrEqual(0)

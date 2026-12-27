@@ -23,25 +23,9 @@
 
 ## 処理の流れ
 
-```text
- 手で書く                                   自動で作る
- ─────────                                  ─────────
- src/guide/content.ts ──┐
- src/guide/tactics/     ├─(1) 撮影用シナリオ ─(2) Playwright が画面を操作して撮影
-   content.ts           │     scenarios.ts        capture.ts ── highlight.ts（赤枠と丸数字）
-   sequences.ts         │     ?scenario=<名前>               └─ checks/（注釈の検査 層 1〜4）
- src/guide/             │                                         │
-   pronunciation.ts ────┤                                         ├─→ public/guide/images/*.png
-                        │                                         └─→ scripts/guide/annotation-report.json
-                        │
-                        ├─(3) Playwright で録画 ＋ VOICEVOX で読み上げ ＋ FFmpeg で MP4 に
-                        │     capture-video.ts
-                        │       ├─→ public/guide/videos/*.mp4、*.ja.vtt、*.chapters.vtt
-                        │       ├─→ src/guide/videoTimeline.json
-                        │       └─→ scripts/guide/keyframes/<動画 id>/（キーフレームと manifest.json）
-                        │
-                        └─(4) generate-markdown.ts ─→ docs/manual/README.md、docs/manual/tactics/*.md
-```
+![手で書いた内容をもとに、そのまま表示・撮影・録画・書き出しの 4 つの道で、ダイアログ・静止画・動画・マニュアルを作る](../images/guide-playbook/overview.png)
+
+どのファイルがどの段階を受け持つかは、下の「ファイルの地図」にあります。撮影のときは、注釈の品質の報告（`annotation-report.json`）も書き出します。
 
 どの段階も「入力の指紋」（入力が前回と同じかを見分けるための短い目印）を比べ、入力が同じ画像・動画は撮り直しません。指紋の仕組みは [07 CI と自動更新](07-ci.md) で説明します。
 

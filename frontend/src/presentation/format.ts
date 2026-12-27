@@ -1,3 +1,5 @@
+import type { WatchSpeed } from '../domain/settings/types'
+
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
 export function formatClock(seconds: number): string {
@@ -44,4 +46,11 @@ export function formatConsideration(count: number): string {
 /** 秒読みの表示（0 → なし、30 → 30秒） */
 export function formatByoyomi(seconds: number): string {
   return seconds <= 0 ? 'なし' : `${seconds}秒`
+}
+
+/** 観戦の速さの呼び方。秒数は 1 手ごとの最短の間 */
+export const WATCH_SPEED_LABELS: Readonly<Record<WatchSpeed, string>> = {
+  slow: 'ゆっくり（3 秒）',
+  normal: 'ふつう（1.5 秒）',
+  fast: '速い（0.7 秒）'
 }

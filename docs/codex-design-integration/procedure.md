@@ -2,6 +2,8 @@
 
 機能追加にともなうデザイン変更は、原則として Codex 経由で Pencil を直す（2026-12-19 決定）。ルールの本体は [../claude-codex-design-workflow.md](../claude-codex-design-workflow.md)（以下「ルール」）。この文書は、段階 A〜C の検証（[README.md](README.md)）で確かめた、Claude が実際に行う手順です。
 
+![依頼書、写し、実行、確認、記録の順にデザインを直す](../images/development/design-steps.png)
+
 ## 0. 前提（一度だけ確かめる）
 
 | 項目 | 確かめ方 | 期待 |

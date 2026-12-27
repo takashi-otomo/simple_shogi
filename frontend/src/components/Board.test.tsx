@@ -264,4 +264,77 @@ describe('Board', () => {
       expect(piece).toHaveAttribute('data-arriving', 'drop')
     })
   })
+
+  it('成ったばかりの駒だけ、成る前の字から裏返す', () => {
+    const before = { type: 'pawn', owner: 'sente', promoted: false } as const
+    const { cell } = renderBoard({ flip: { square: sq('７七'), before, delayMs: 400 } })
+    const piece = within(cell('７七 先手の歩')).getByRole('img')
+    expect(piece.getAttribute('style')).toContain('--flip-delay: 400ms')
+    expect(piece.querySelector('.piece__side--before')).toHaveTextContent('歩')
+    expect(piece.querySelectorAll('.piece__side')).toHaveLength(2)
+    expect(document.querySelectorAll('[data-flipping]')).toHaveLength(1)
+  })
+
+  describe('王手の光', () => {
+    const flashes = () => document.querySelectorAll('.board-cell__flash')
+    const drop = { kind: 'drop', player: 'gote', pieceType: 'gold', to: sq('58') } as const
+
+    it('王手なら、玉のマスを光らせる。選んでいても作り直さない', () => {
+      const { cell } = renderBoard({
+        checkSquare: sq('59'),
+        selected: sq('59'),
+        flashesCheck: true
+      })
+      expect(flashes()).toHaveLength(1)
+      expect(cell('５九 先手の王')).toContainElement(flashes()[0] as HTMLElement)
+    })
+
+    it.each<[string, Partial<BoardProps>]>([
+      ['王手でない', { flashesCheck: true }],
+      ['駒が着くまで', { flashesCheck: true, checkSquare: sq('59'), arrival: drop }],
+      ['動きがなし', { checkSquare: sq('59') }]
+    ])('%sときは光らせない', (_name, props) => {
+      renderBoard(props)
+      expect(flashes()).toHaveLength(0)
+    })
+  })
+
+  describe('直前の手の印', () => {
+    const marked = (value: string) =>
+      [...document.querySelectorAll(`[data-last="${value}"]`)].map((el) =>
+        el.getAttribute('aria-label')
+      )
+
+    it('盤の駒を動かした手は、行き先と元のマスに印を付ける', () => {
+      const pawn = { type: 'pawn', owner: 'sente', promoted: false } as const
+      renderBoard({
+        lastMove: {
+          kind: 'move',
+          player: 'sente',
+          piece: pawn,
+          from: sq('77'),
+          to: sq('76'),
+          captured: null,
+          promote: false
+        }
+      })
+      expect(marked('to')).toEqual(['７六'])
+      expect(marked('from')).toEqual(['７七 先手の歩'])
+    })
+
+    it('打った手は、行き先だけに印を付ける', () => {
+      renderBoard({ lastMove: { kind: 'drop', player: 'sente', pieceType: 'gold', to: sq('55') } })
+      expect(marked('to')).toEqual(['５五'])
+      expect(marked('from')).toEqual([])
+    })
+
+    it('王手・選択・移動先のマスは、その状態を保ったまま印の属性を持つ', () => {
+      const { cell } = renderBoard({
+        checkSquare: sq('59'),
+        lastMove: { kind: 'drop', player: 'gote', pieceType: 'gold', to: sq('59') }
+      })
+      expect(cell('５九 先手の王')).toHaveAttribute('data-state', 'check')
+      expect(cell('５九 先手の王')).toHaveAttribute('data-last', 'to')
+    })
+  })
 })

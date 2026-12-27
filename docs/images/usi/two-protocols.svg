@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">将棋ソフトをつなぐ 2 つの決まり</title>
+<desc id="d">同じPCの中でつなぐUSIと、ネットワーク越しにつなぐCSAサーバプロトコル</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="600" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">将棋ソフトをつなぐ 2 つの決まり</text>
+<rect x="30" y="100" width="1140" height="220" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="96" width="1140" height="220" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="56" y="136" font-size="22" font-weight="700" fill="#27406b" text-anchor="start">USI ： 同じ PC の中で、画面と考えるソフトをつなぐ</text>
+<rect x="70" y="168" width="300" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="70" y="164" width="300" height="120" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="220" y="208" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">対局の画面（GUI）</text>
+<text x="220" y="244" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">将棋所 など</text>
+<rect x="830" y="168" width="300" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="830" y="164" width="300" height="120" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="980" y="208" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">考えるソフト</text>
+<text x="980" y="244" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">Fairy-Stockfish など</text>
+<path d="M376 204H822" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<rect x="522.0" y="189.6" width="156.0" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="600" y="210.48" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">局面と「考えて」</text>
+<path d="M824 250H384" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<rect x="567.0" y="235.6" width="66.0" height="28.8" rx="5" fill="#f4f2ec"/>
+<text x="600" y="256.48" font-size="18" font-weight="700" fill="#1f6b45" text-anchor="middle">指し手</text>
+<rect x="30" y="344" width="1140" height="220" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="340" width="1140" height="220" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="56" y="380" font-size="22" font-weight="700" fill="#1f6b45" text-anchor="start">CSA サーバプロトコル ： ネットワーク越しに、対局サーバにつなぐ</text>
+<rect x="70" y="412" width="270" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="70" y="408" width="270" height="120" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="205" y="452" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">先手のソフト</text>
+<text x="205" y="488" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">別々の PC でよい</text>
+<rect x="465" y="412" width="270" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="465" y="408" width="270" height="120" rx="12" fill="#ffffff" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="600" y="446" font-size="21" font-weight="700" fill="#1f6b45" text-anchor="middle">対局サーバ</text>
+<text x="600" y="476.0" font-size="17" font-weight="500" fill="#5b5852" text-anchor="middle">時間を計り、</text>
+<text x="600" y="501.5" font-size="17" font-weight="500" fill="#5b5852" text-anchor="middle">反則と勝敗を判定する</text>
+<rect x="860" y="412" width="270" height="120" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="860" y="408" width="270" height="120" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="995" y="452" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">後手のソフト</text>
+<text x="995" y="488" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">別々の PC でよい</text>
+<path d="M344 452H457" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<path d="M461 486H350" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<path d="M856 452H743" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<path d="M739 486H850" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+</svg>

@@ -1,5 +1,5 @@
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
-import type { CpuOpponent } from '../domain/cpu/opponent'
+import { isWatch, type SessionCpu } from '../application/cpuWatch'
 import type { Player } from '../domain/shogi/types'
 import type { EndReason } from '../domain/game/types'
 import type { GameRecord } from '../domain/record/types'
@@ -14,15 +14,15 @@ const REASON_LABELS: Record<EndReason, string> = {
 }
 
 /**
- * 勝ち負けを伝えるときの呼び方。CPU との対局では「あなた」「CPU 」、人どうしでは「先手」「後手」（駒落ちでは「下手」「上手」）。
+ * 勝ち負けを伝えるときの呼び方。CPU との対局では「あなた」「CPU 」、人どうしと観戦では「先手」「後手」（駒落ちでは「下手」「上手」）。
  * 「の」「が」をそのまま続けて書けるように、CPU だけは後ろに空白を付ける
  */
 export function sideName(
   player: Player,
-  cpu: CpuOpponent | null | undefined,
+  cpu: SessionCpu | undefined,
   handicap: Handicap | null | undefined
 ): string {
-  if (!cpu) return sideTitle(player, handicap)
+  if (!cpu || isWatch(cpu)) return sideTitle(player, handicap)
   return player === cpu.side ? 'CPU ' : 'あなた'
 }
 

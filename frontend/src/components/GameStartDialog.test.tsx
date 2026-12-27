@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
+import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
 import { GameStartDialog } from './GameStartDialog'
 
 const SETTINGS: GameSettings = {
@@ -253,13 +254,16 @@ describe('GameStartDialog', () => {
       const { onStart } = renderDialog(true, { ...SETTINGS, opponent: 'cpu', handicap: 'two' })
       expect(screen.queryByLabelText('あなたの手番')).not.toBeInTheDocument()
       expect(screen.getByText(/CPU が飛車と角を落とし、先に指します/)).toBeInTheDocument()
-      // 飛車のない CPU に使える戦法はない
-      expect(screen.getByLabelText('CPU の戦法')).toBeDisabled()
-      expect(screen.getByLabelText('CPU の戦法')).toHaveDisplayValue('クセなし')
+      // 飛車も角もない CPU では、それを使う人物を選べない
+      await user.click(button('相手を変える'))
+      expect(screen.getByRole('button', { name: /フウタ/ })).toBeEnabled()
+      for (const name of [/ナオ/, /カクロウ/, /ギンタ/]) {
+        expect(screen.getByRole('button', { name })).toBeDisabled()
+      }
+      await user.click(button('戻る'))
 
       await user.selectOptions(screen.getByLabelText('駒を落とす側'), 'あなた')
       expect(screen.getByText(/あなたが飛車と角を落とし、先に指します/)).toBeInTheDocument()
-      expect(screen.getByLabelText('CPU の戦法')).toBeEnabled()
       await user.click(button('対局を始める'))
       expect(onStart.mock.calls[0][0].cpu.handicapSide).toBe('human')
     })
@@ -279,13 +283,15 @@ describe('GameStartDialog', () => {
       expect(screen.queryByRole('radio', { name: '段階 1' })).not.toBeInTheDocument()
     })
 
-    it('CPU を選ぶと、10 段階の難易度・戦法・手番・名前を選べる', async () => {
+    it('CPU を選ぶと、人物・10 段階の難易度・手番・名前を選べる', async () => {
       const { user, onStart } = await chooseCpu()
       expect(screen.getAllByRole('radio', { name: /^段階/ })).toHaveLength(10)
       expect(screen.queryByLabelText('先手の名前')).not.toBeInTheDocument()
 
+      await user.click(button('相手を変える'))
+      await user.click(screen.getByRole('button', { name: /フリ子/ }))
+      expect(screen.getByRole('radio', { name: '段階 4' })).toBeChecked()
       await user.click(screen.getByRole('radio', { name: '段階 8' }))
-      await user.selectOptions(screen.getByLabelText('CPU の戦法'), '四間飛車')
       await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
       await user.type(screen.getByLabelText('あなたの名前'), '山田')
       await user.click(screen.getByRole('button', { name: '対局を始める' }))
@@ -294,7 +300,7 @@ describe('GameStartDialog', () => {
         opponent: 'cpu',
         cpu: {
           level: 8,
-          style: 'shikenbisha',
+          character: 'furiko',
           side: 'gote',
           handicapSide: 'cpu',
           humanName: '山田'
@@ -304,7 +310,9 @@ describe('GameStartDialog', () => {
 
     it('選んだ段階が、どんな相手かを出す', async () => {
       const { user } = await chooseCpu()
-      expect(screen.getByRole('status')).toHaveTextContent('取り合いは分かるが、大駒も捨てる')
+      await user.click(button('相手を変える'))
+      await user.click(screen.getByRole('button', { name: /ギンタ/ }))
+      expect(screen.getByRole('status')).toHaveTextContent('金銀は守るが、桂香を落とす')
       await user.click(screen.getByRole('radio', { name: '段階 10' }))
       expect(screen.getByRole('status')).toHaveTextContent('いちばん先まで読む')
     })
@@ -315,5 +323,110 @@ describe('GameStartDialog', () => {
       await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
       expect(screen.getByText(/CPU が先手で、最初に指します/)).toBeInTheDocument()
     })
+  })
+
+  describe('CPU どうし（観戦）', () => {
+    const chooseWatch = async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog()
+      await user.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
+      return { user, onStart }
+    }
+
+    it('先手と後手の難易度・人物と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
+      const { user, onStart } = await chooseWatch()
+      for (const label of ['手合割', '持ち時間', 'あなたの手番', 'あなたの名前', '先手の名前']) {
+        expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
+      }
+      expect(screen.getByRole('radio', { name: 'ふつう（1.5 秒）' })).toBeChecked()
+
+      expect(screen.getByLabelText('先手の難易度')).toBeDisabled()
+      expect(screen.getByLabelText('先手の難易度')).toHaveDisplayValue('おまかせ')
+      await user.selectOptions(screen.getByLabelText('先手の相手'), 'ヤグラ先生（矢倉）')
+      expect(screen.getByLabelText('先手の難易度')).toHaveDisplayValue('段階 7')
+      await user.selectOptions(screen.getByLabelText('先手の難易度'), '段階 8')
+      await user.selectOptions(screen.getByLabelText('後手の相手'), 'ギンタ（棒銀）')
+      await user.selectOptions(screen.getByLabelText('後手の難易度'), '段階 2')
+      await user.click(screen.getByRole('radio', { name: 'ゆっくり（3 秒）' }))
+      await user.click(button('対局を始める'))
+      expect(onStart).toHaveBeenCalledWith({
+        ...DEFAULT_SETTINGS,
+        opponent: 'watch',
+        watch: {
+          sente: { level: 8, character: 'yagura' },
+          gote: { level: 2, character: 'ginta' },
+          speed: 'slow'
+        }
+      })
+    })
+  })
+})
+
+describe('GameStartDialog の CPU の相手', () => {
+  const settings: GameSettings = { ...SETTINGS, opponent: 'cpu' }
+  const profile = () => screen.queryByTestId('cpu-profile')
+
+  const pick = async (name: RegExp) => {
+    await userEvent.click(button('相手を変える'))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
+  }
+
+  it('人物を選ぶと、絵・名前・本来の段階と戦法・ひとことを出し、難易度を合わせる', async () => {
+    renderDialog(true, settings)
+    await pick(/ヤグラ先生/)
+    expect(profile()).toHaveTextContent(`ヤグラ先生段階 7・矢倉${CPU_CHARACTERS.yagura.choice}`)
+    expect(profile()!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('radio', { name: '段階 7' })).toBeChecked()
+  })
+
+  it('一覧は選んだ人物を示し、「戻る」と Esc では変えずに戻る。Enter で対局を始めない', async () => {
+    const { onStart, onCancel } = renderDialog(true, settings)
+    await pick(/クマ吉/)
+    await userEvent.click(button('相手を変える'))
+    expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('クマ吉段階 9')
+    await userEvent.click(button('戻る'))
+    expect(profile()).toHaveTextContent('クマ吉')
+    await userEvent.click(button('相手を変える'))
+    fireEvent.keyDown(document.body, { key: 'Enter' })
+    await userEvent.keyboard('{Escape}')
+    expect(profile()).toHaveTextContent('クマ吉')
+    expect(onStart).not.toHaveBeenCalled()
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
+  it('「おまかせ」では、だれが来るかを伏せ、難易度は来た相手の段階になる', async () => {
+    renderDialog(true, settings)
+    expect(profile()).toHaveTextContent('だれが来るかは、始まってからのお楽しみ')
+    expect(profile()!.querySelector('img')).not.toBeInTheDocument()
+    await pick(/ヤグラ先生/)
+    expect(screen.getByRole('radio', { name: '段階 7' })).toBeEnabled()
+    await pick(/おまかせ/)
+    expect(screen.getByRole('status')).toHaveTextContent('来た相手の段階になります')
+    for (const level of screen.getAllByRole('radio', { name: /^段階/ })) {
+      expect(level).toBeDisabled()
+      expect(level).not.toBeChecked()
+    }
+  })
+
+  it('駒落ちで得意の戦法を指せない人物は選べず、平手に戻すと元の人物になる', async () => {
+    renderDialog(true, settings)
+    await pick(/ヤグラ先生/)
+    await userEvent.selectOptions(screen.getByLabelText('手合割'), '角落ち')
+    expect(profile()).toHaveTextContent('おまかせ')
+    await userEvent.click(button('相手を変える'))
+    expect(screen.getByRole('button', { name: /ヤグラ先生/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /ギンタ/ })).toBeEnabled()
+    await userEvent.click(button('戻る'))
+    await userEvent.selectOptions(screen.getByLabelText('手合割'), '平手')
+    expect(profile()).toHaveTextContent('ヤグラ先生')
+  })
+
+  it('人・観戦では出さない', async () => {
+    renderDialog(true, settings)
+    await userEvent.click(screen.getByRole('radio', { name: '人' }))
+    expect(profile()).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
+    expect(profile()).not.toBeInTheDocument()
   })
 })

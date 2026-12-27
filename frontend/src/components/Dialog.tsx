@@ -10,6 +10,8 @@ export interface DialogProps {
   onClose?: () => void
   initialFocus?: 'first' | 'last'
   className?: string
+  /** 後ろの暗いところを押しても閉じる */
+  closeOnBackdrop?: boolean
 }
 
 const FOCUSABLE =
@@ -34,7 +36,8 @@ export function Dialog({
   actions,
   onClose,
   initialFocus = 'last',
-  className
+  className,
+  closeOnBackdrop = false
 }: DialogProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -53,6 +56,9 @@ export function Dialog({
   useEffect(() => {
     if (!open) return
     const handleKeyDown = (event: KeyboardEvent) => {
+      // ダイアログを重ねたときは、手前（文書の中で後ろ）の 1 つだけが受ける
+      const open = [...document.querySelectorAll('[role="dialog"]')]
+      if (open.at(-1) !== dialogRef.current) return
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose?.()
@@ -78,6 +84,9 @@ export function Dialog({
       // 背景を押してもダイアログ内のフォーカスを失わないようにする
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) event.preventDefault()
+      }}
+      onClick={(event) => {
+        if (closeOnBackdrop && event.target === event.currentTarget) onClose?.()
       }}
     >
       <div

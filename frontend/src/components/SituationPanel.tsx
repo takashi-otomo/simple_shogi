@@ -1,10 +1,10 @@
 import type { MouseEvent } from 'react'
 import type { PositionAnalyst } from '../application/ports/positionAnalyst'
-import { EVALUATION_LIMIT, turningPoints, type GameAnalysis } from '../domain/cpu/analysis'
+import { EVALUATION_LIMIT, keyMove, turningPoints, type GameAnalysis } from '../domain/cpu/analysis'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { Position } from '../domain/shogi/types'
 import { useGameAnalysis } from '../hooks/useGameAnalysis'
-import { situationText } from '../presentation/situationText'
+import { keyMoveText, situationText } from '../presentation/situationText'
 import { Button } from './Button'
 import './SituationPanel.css'
 
@@ -18,12 +18,19 @@ export interface SituationPanelProps {
   /** いま見ている手数 */
   step: number
   onSelect: (step: number) => void
+  /** すぐに調べ始め、いちばん大きく動いた手を説明するか */
+  findsKeyMove?: boolean
 }
 
 /** 対局の再生に出す「形勢」の欄。調べる前・途中・調べた後で中身が変わる */
 export function SituationPanel(props: SituationPanelProps) {
-  const { positions, analysis, analyst, onAnalyzed } = props
-  const { state, start, stop } = useGameAnalysis(positions, analyst, onAnalyzed)
+  const { positions, analysis, analyst, onAnalyzed, findsKeyMove = false } = props
+  const { state, start, stop } = useGameAnalysis(
+    positions,
+    analyst,
+    onAnalyzed,
+    findsKeyMove && !analysis
+  )
 
   return (
     <section className="situation" aria-labelledby="situation-title">
@@ -67,7 +74,8 @@ function Graph({
   handicap,
   analysis: { evaluations },
   step,
-  onSelect
+  onSelect,
+  findsKeyMove
 }: SituationPanelProps & { analysis: GameAnalysis }) {
   const last = evaluations.length - 1
   const xOf = (ply: number) => PAD + (last === 0 ? 0 : (ply / last) * (WIDTH - PAD * 2))
@@ -83,6 +91,11 @@ function Graph({
 
   return (
     <>
+      {findsKeyMove && (
+        <p className="situation__key" role="status">
+          {keyMoveText(keyMove(evaluations, positions[0].turn))}
+        </p>
+      )}
       <div className="situation__graph">
         <span className="situation__side">▲ 有利</span>
         {/* 手数の移動は、スライダー・棋譜・矢印キーでもできる */}

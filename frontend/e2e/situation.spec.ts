@@ -1,5 +1,6 @@
 /** 戦況のグラフ（#207）の E2E テスト。形勢を本物の Worker で調べる */
 import { expect, test } from '@playwright/test'
+import { move, openFresh, startGame } from './helpers'
 
 const record = {
   id: 'game_1',
@@ -50,3 +51,21 @@ for (const viewport of [
     await expect(panel.getByRole('img', { name: /形勢のグラフ/ })).toBeVisible()
   })
 }
+
+test('結果から「この一手」を開くと、形勢が動いた手へ移る', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await openFresh(page)
+  await startGame(page)
+  // 後手が角を取られ、馬を取り返さない
+  await move(page, '７七', '７六')
+  await move(page, '３三', '３四')
+  await move(page, '８八', '２二', true)
+  await move(page, '９三', '９四')
+  await page.getByRole('banner').getByRole('button', { name: '投了', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: '投了する' }).click()
+  await page.getByRole('button', { name: 'この一手を見る' }).click()
+  const dialog = page.getByRole('dialog', { name: '対局の再生' })
+  await expect(dialog.getByText(/^\d手目で形勢が大きく動きました$/)).toBeVisible()
+  await expect(dialog.getByRole('slider', { name: '手数' })).not.toHaveValue('0')
+  await page.screenshot({ path: test.info().outputPath('key-move.png') })
+})

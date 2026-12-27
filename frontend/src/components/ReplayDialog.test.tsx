@@ -60,6 +60,30 @@ describe('ReplayDialog', () => {
     expect(screen.getByText(/12月10日 21:48/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['調べた後', undefined],
+    [
+      '前に調べてあれば、すぐに',
+      { version: 1, evaluations: [0, 0, 900, 900, 900].map((score) => ({ score })) }
+    ]
+  ])('「この一手」から開くと、%sいちばん大きく動いた手の局面に移る', async (_name, analysis) => {
+    const scores = [0, 0, 900, 900, 900]
+    const analyze = vi.fn(() => Promise.resolve({ score: scores.shift()! }))
+    const onAnalyzed = vi.fn()
+    render(
+      <ReplayDialog
+        open
+        findsKeyMove
+        record={{ ...makeRecord(), analysis }}
+        analyst={{ analyze }}
+        onAnalyzed={onAnalyzed}
+        onClose={() => {}}
+      />
+    )
+    await waitFor(() => expect(slider().value).toBe('2'))
+    expect(onAnalyzed).toHaveBeenCalledTimes(analysis ? 0 : 1)
+  })
+
   it('open が false なら何も出ない', () => {
     render(<ReplayDialog {...panel} open={false} record={makeRecord()} onClose={() => {}} />)
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -219,6 +243,18 @@ describe('ReplayDialog', () => {
       await user.click(btn('1手進む'))
       expect(arriving()).toBeNull()
     })
+  })
+
+  it('直前の手の行き先と元のマスに印を付ける', async () => {
+    const { user } = setup()
+    const marks = () =>
+      ['from', 'to'].map((v) =>
+        document.querySelector(`[data-last="${v}"]`)?.getAttribute('aria-label')?.slice(0, 2)
+      )
+    // 4 手目は △２二銀（３一から）
+    expect(marks()).toEqual(['３一', '２二'])
+    await user.click(btn('最初へ'))
+    expect(marks()).toEqual([undefined, undefined])
   })
 
   it('記録の指し手が壊れていて指し直せないときは、再生できないことを伝える', () => {

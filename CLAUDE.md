@@ -50,7 +50,7 @@
 
 - 各サービスは独立してテスト可能
 - TDD（テスト駆動開発）を採用
-- Jest を使用したユニットテスト
+- Vitest を使用したユニットテスト
 
 ## コード品質
 
@@ -64,12 +64,12 @@
 
 - npm run format: Prettier でコード整形
 - npm run lint: ESLint でコード品質チェック
-- npm run test: Jest でテスト実行
+- npm run test: Vitest でテスト実行
 
 ## Docker環境
 
 ### 構成
-- `frontend`: Vue.js + TypeScript アプリケーション（開発時: Node.js、本番時: Nginx）
+- `frontend`: React + TypeScript アプリケーション（開発時: Node.js、本番時: Nginx）
 - 将来的に`backend`、`database`サービスを追加可能
 
 ### 主要コマンド

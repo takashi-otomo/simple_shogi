@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">撮影に使う 3 つの入れ物（Docker）</title>
+<desc id="d">guideがfrontendの画面を撮り、voicevoxで読み上げを作り、画像と動画を書き出す</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="500" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">撮影に使う 3 つの入れ物（Docker）</text>
+<rect x="30" y="124" width="330" height="230" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="120" width="330" height="230" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="195" y="160" font-size="23" font-weight="700" fill="#27406b" text-anchor="middle">frontend</text>
+<rect x="130.0" y="189.1" width="130" height="85.8" rx="6" fill="#fff" stroke="#27406b" stroke-width="2.5"/><path d="M130.0 204.54399999999998h130" stroke="#27406b" stroke-width="2"/><rect x="169.0" y="213.124" width="52.0" height="51.48" fill="#d9b47a" stroke="#5e4123" stroke-width="1"/>
+<text x="195" y="322" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">アプリ本体。ポート 8080</text>
+<rect x="435" y="104" width="330" height="270" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="435" y="100" width="330" height="270" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="2.5"/>
+<text x="600" y="142" font-size="23" font-weight="700" fill="#27406b" text-anchor="middle">guide</text>
+<rect x="492.0" y="182.32" width="96" height="63.36" rx="6" fill="#fff" stroke="#27406b" stroke-width="2.5"/><path d="M492.0 193.7248h96" stroke="#27406b" stroke-width="2"/><rect x="520.8" y="200.0608" width="38.400000000000006" height="38.016" fill="#d9b47a" stroke="#5e4123" stroke-width="1"/>
+<rect x="530.4" y="208.9312" width="21.12" height="16.4736" fill="none" stroke="#b8352a" stroke-width="3.5"/>
+<circle cx="555.36" cy="206.39679999999998" r="8.16" fill="#b8352a"/>
+<text x="555.36" y="209.49759999999998" font-size="8.976" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="619.0" y="186.1" width="90" height="55.8" rx="6" fill="#b4532a"/>
+<rect x="624.4" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="624.4" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="638.8" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="638.8" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="653.2" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="653.2" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="667.6" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="667.6" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="682.0" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="682.0" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="696.4" y="189.448" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<rect x="696.4" y="232.97199999999998" width="8.1" height="5.58" rx="1.5" fill="#fff"/>
+<path d="M655.9 202.84L676.6 214L655.9 225.16Z" fill="#fff"/>
+<text x="600" y="290.0" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">画面を操作して撮影・録画</text>
+<text x="600" y="317.0" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">CPU は 3 個分まで</text>
+<rect x="840" y="124" width="330" height="230" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="840" y="120" width="330" height="230" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="1005" y="160" font-size="23" font-weight="700" fill="#1f6b45" text-anchor="middle">voicevox</text>
+<path d="M953 217.3h21.0l25.2 -21.0v71.39999999999999l-25.2 -21.0h-21.0z" fill="#1f6b45"/><path d="M1011.8 215.2a23.1 23.1 0 0 1 0 33.6M1023.56 200.5a42 42 0 0 1 0 63.0" fill="none" stroke="#1f6b45" stroke-width="6.72" stroke-linecap="round"/>
+<text x="1005" y="322" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">読み上げ。版は固定</text>
+<path d="M430 235H368" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<path d="M770 235H832" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<rect x="377.0" y="191.4" width="46.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="400" y="211.12" font-size="17" font-weight="700" fill="#27406b" text-anchor="middle">操作</text>
+<rect x="787.5" y="191.4" width="29.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="802" y="211.12" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="middle">文</text>
+<path d="M600 376V414" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="330" y="424" width="540" height="56" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="330" y="420" width="540" height="56" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="600" y="455" font-size="19" font-weight="700" fill="#1f1d1a" text-anchor="middle">リポジトリに、画像・動画・マニュアルを書き出す</text>
+<text x="30" y="392" font-size="17" font-weight="700" fill="#27406b" text-anchor="start">ふだんの起動はこれだけ</text>
+<text x="1170" y="392" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="end">撮影のときだけ起動する</text>
+</svg>

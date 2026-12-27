@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">詰みを調べる 3 つの仕組み</title>
+<desc id="d">開発のときの問題の検証、遊ぶときの答えの判定とCPUの詰み探し。目的と調べ方が違う</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="650" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">詰みを調べる 3 つの仕組み</text>
+<rect x="24" y="88" width="376" height="470" rx="16" fill="#f6ebe4" stroke="#b4532a" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="92.34" y="72.25" width="239.32" height="31.5" rx="15.75" fill="#b4532a" stroke="none" stroke-width="1.5"/>
+<text x="212" y="94.48" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">開発のとき（手元の PC）</text>
+<rect x="424" y="88" width="752" height="470" rx="16" fill="#e8edf5" stroke="#27406b" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="696.0" y="72.25" width="208.0" height="31.5" rx="15.75" fill="#27406b" stroke="none" stroke-width="1.5"/>
+<text x="800" y="94.48" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">遊ぶとき（ブラウザ）</text>
+<rect x="42" y="126" width="340" height="414" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="42" y="122" width="340" height="414" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M42 168V134a12 12 0 0 1 12 -12H370a12 12 0 0 1 12 12V168Z" fill="#b4532a"/>
+<text x="212.0" y="153" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">問題の検証</text>
+<path d="M212.0 196.0L159.2 238.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M212.0 196.0L212.0 238.0" stroke="#b4532a" stroke-width="4"/>
+<path d="M212.0 196.0L264.79999999999995 238.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M159.2 238.0L140.0 280.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M159.2 238.0L176.8 280.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M212.0 238.0L199.2 280.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M212.0 238.0L228.0 280.0" stroke="#b4532a" stroke-width="4"/>
+<path d="M264.79999999999995 238.0L252.0 280.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M264.79999999999995 238.0L284.0 280.0" stroke="#b4532a" stroke-width="2"/>
+<circle cx="212.0" cy="196.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="159.2" cy="238.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="212.0" cy="238.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="264.79999999999995" cy="238.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="140.0" cy="280.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="176.8" cy="280.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="199.2" cy="280.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="228.0" cy="280.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="252.0" cy="280.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="284.0" cy="280.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<text x="66" y="336" font-size="17" font-weight="700" fill="#b4532a" text-anchor="start">知りたいこと</text>
+<text x="66" y="366.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">正解は 1 つだけか。</text>
+<text x="66" y="394.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">余詰はないか</text>
+<text x="66" y="436" font-size="17" font-weight="700" fill="#b4532a" text-anchor="start">調べ方</text>
+<text x="66" y="466.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">すべての王手を調べ切る</text>
+<text x="66" y="494.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">Rust と C++ の 2 つで検査</text>
+<rect x="442" y="126" width="340" height="414" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="442" y="122" width="340" height="414" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M442 168V134a12 12 0 0 1 12 -12H770a12 12 0 0 1 12 12V168Z" fill="#27406b"/>
+<text x="612.0" y="153" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">答えの判定</text>
+<g transform="translate(552 236)" opacity="1"><g><polygon points="0.0,-29.0 21.5,-17.0 28.2,37.2 -28.2,37.2 -21.5,-17.0" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-33.1 21.5,-21.1 28.2,33.1 -28.2,33.1 -21.5,-21.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="19.1" font-size="36.8" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">金</text></g></g>
+<text x="612" y="248" font-size="36" font-weight="700" fill="#5b5852" text-anchor="middle">=</text>
+<g transform="translate(672 236)" opacity="1"><g><polygon points="0.0,-29.0 21.5,-17.0 28.2,37.2 -28.2,37.2 -21.5,-17.0" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-33.1 21.5,-21.1 28.2,33.1 -28.2,33.1 -21.5,-21.1" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="19.1" font-size="36.8" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">金</text></g></g>
+<circle cx="724" cy="268" r="20" fill="#1f6b45"/><path d="M715.0 268.4L722.0 276.0L734.0 261.0" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="466" y="336" font-size="17" font-weight="700" fill="#27406b" text-anchor="start">知りたいこと</text>
+<text x="466" y="366.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">指した手は</text>
+<text x="466" y="394.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">正解か</text>
+<text x="466" y="436" font-size="17" font-weight="700" fill="#27406b" text-anchor="start">調べ方</text>
+<text x="466" y="466.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">探さずに、用意した</text>
+<text x="466" y="494.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">手順と比べる</text>
+<rect x="818" y="126" width="340" height="414" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="818" y="122" width="340" height="414" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M818 168V134a12 12 0 0 1 12 -12H1146a12 12 0 0 1 12 12V168Z" fill="#1f6b45"/>
+<text x="988.0" y="153" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">CPU の詰み探し</text>
+<g transform="translate(948 232)" opacity="1"><g transform="rotate(180)"><polygon points="0.0,-35.9 20.8,-24.4 27.3,28.0 -27.3,28.0 -20.8,-24.4" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-32.0 20.8,-20.4 27.3,32.0 -27.3,32.0 -20.8,-20.4" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="18.5" font-size="35.6" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">玉</text></g></g>
+<circle cx="1014" cy="232" r="34" fill="#fff" fill-opacity=".5" stroke="#1f6b45" stroke-width="7"/><path d="M1039 257l30 30" stroke="#1f6b45" stroke-width="11" stroke-linecap="round"/>
+<text x="842" y="336" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="start">知りたいこと</text>
+<text x="842" y="366.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">いま、短い詰みが</text>
+<text x="842" y="394.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="start">あるか</text>
+<text x="842" y="436" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="start">調べ方</text>
+<text x="842" y="466.0" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">1・3・5 手と延ばして探す</text>
+<text x="842" y="494.5" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">1 つ見つけたら終わる</text>
+<path d="M212 562V592H612V564" fill="none" stroke="#b4532a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab4532a)"/>
+<text x="230" y="622" font-size="18" font-weight="700" fill="#b4532a" text-anchor="start">検証した問題と、正解の手順・受けの一覧を渡す</text>
+</svg>

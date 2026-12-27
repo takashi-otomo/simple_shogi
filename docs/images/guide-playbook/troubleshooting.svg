@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">うまくいかないとき、どこから見るか</title>
+<desc id="d">ログの最後の行、報告、手元とCIの違いを見て、症状の表へ進む</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="560" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">うまくいかないとき、どこから見るか</text>
+<rect x="30" y="100" width="366" height="140" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="96" width="366" height="140" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="64" cy="132" r="19" fill="#27406b"/>
+<text x="64" y="139.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="96" y="140" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">ログの最後の行</text>
+<text x="54" y="180.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">「撮影: …」「動画: …」が</text>
+<text x="54" y="207.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">出ていれば、最後まで動いた</text>
+<rect x="417" y="100" width="366" height="140" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="417" y="96" width="366" height="140" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="451" cy="132" r="19" fill="#27406b"/>
+<text x="451" y="139.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="483" y="140" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">報告</text>
+<text x="441" y="180.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">指摘と、違いの大きさを</text>
+<text x="441" y="207.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">見る</text>
+<rect x="804" y="100" width="366" height="140" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="804" y="96" width="366" height="140" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="838" cy="132" r="19" fill="#27406b"/>
+<text x="838" y="139.22" font-size="20.900000000000002" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="870" y="140" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="start">手元と CI の違い</text>
+<text x="828" y="180.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">フォント・FFmpeg・</text>
+<text x="828" y="207.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">ビルドの設定</text>
+<path d="M600 242V286" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="30" y="300" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="296" width="366" height="94" rx="12" fill="#f8e4e1" stroke="#b8352a" stroke-width="1.5"/>
+<circle cx="68" cy="343" r="21" fill="#b8352a"/>
+<text x="68" y="350.98" font-size="23.1" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+<text x="106" y="336" font-size="21" font-weight="700" fill="#b8352a" text-anchor="start">撮影</text>
+<text x="106" y="366" font-size="17" font-weight="500" fill="#1f1d1a" text-anchor="start">画像が変わらない・毎回変わる</text>
+<rect x="417" y="300" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="417" y="296" width="366" height="94" rx="12" fill="#f8e8df" stroke="#b4532a" stroke-width="1.5"/>
+<circle cx="455" cy="343" r="21" fill="#b4532a"/>
+<text x="455" y="350.98" font-size="23.1" font-weight="700" fill="#fff" text-anchor="middle">B</text>
+<text x="493" y="336" font-size="21" font-weight="700" fill="#b4532a" text-anchor="start">動画</text>
+<text x="493" y="366" font-size="17" font-weight="500" fill="#1f1d1a" text-anchor="start">作り直されない・音がずれる</text>
+<rect x="804" y="300" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="804" y="296" width="366" height="94" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<circle cx="842" cy="343" r="21" fill="#27406b"/>
+<text x="842" y="350.98" font-size="23.1" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<text x="880" y="336" font-size="21" font-weight="700" fill="#27406b" text-anchor="start">CI</text>
+<text x="880" y="366" font-size="17" font-weight="500" fill="#1f1d1a" text-anchor="start">動かない・CI だけ失敗する</text>
+<rect x="30" y="410" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="406" width="366" height="94" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<circle cx="68" cy="453" r="21" fill="#1f6b45"/>
+<text x="68" y="460.98" font-size="23.1" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="106" y="446" font-size="21" font-weight="700" fill="#1f6b45" text-anchor="start">手元の環境</text>
+<text x="106" y="476" font-size="17" font-weight="500" fill="#1f1d1a" text-anchor="start">つながらない・重い</text>
+<rect x="417" y="410" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="417" y="406" width="366" height="94" rx="12" fill="#ebe9e3" stroke="#5b5852" stroke-width="1.5"/>
+<circle cx="455" cy="453" r="21" fill="#5b5852"/>
+<text x="455" y="460.98" font-size="23.1" font-weight="700" fill="#fff" text-anchor="middle">E</text>
+<text x="493" y="446" font-size="21" font-weight="700" fill="#5b5852" text-anchor="start">アプリの画面</text>
+<text x="493" y="476" font-size="17" font-weight="500" fill="#1f1d1a" text-anchor="start">ダイアログの動きがおかしい</text>
+<rect x="804" y="410" width="366" height="94" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="804" y="406" width="366" height="94" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="824" y="446" font-size="17.5" font-weight="500" fill="#1f1d1a" text-anchor="start">ログの文言や、報告の id からも</text>
+<text x="824" y="474" font-size="17.5" font-weight="500" fill="#1f1d1a" text-anchor="start">引ける</text>
+<text x="30" y="540" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">A〜E は、この章の「症状の表」の見出し</text>
+</svg>

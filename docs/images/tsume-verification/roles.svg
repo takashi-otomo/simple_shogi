@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">3 つのプログラムの分担</title>
+<desc id="d">Rustが選んで検査し、C++が独立に調べ直し、アプリのTypeScriptが指し手の一覧を比べる</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="520" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">3 つのプログラムの分担</text>
+<rect x="30" y="124" width="320" height="210" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="120" width="320" height="210" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M30 166V132a12 12 0 0 1 12 -12H338a12 12 0 0 1 12 12V166Z" fill="#27406b"/>
+<text x="190.0" y="151" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">C++</text>
+<text x="190" y="276.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">手数・正解・駒余り・</text>
+<text x="190" y="306.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">余詰を調べ直す</text>
+<g transform="translate(160 212)" opacity="1"><g transform="rotate(180)"><polygon points="0.0,-27.2 15.8,-18.5 20.7,21.2 -20.7,21.2 -15.8,-18.5" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-24.2 15.8,-15.5 20.7,24.2 -20.7,24.2 -15.8,-15.5" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="14.0" font-size="27.0" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">玉</text></g></g>
+<circle cx="220" cy="214" r="22" fill="#1f6b45"/><path d="M210.1 214.44L217.8 222.8L231.0 206.3" fill="none" stroke="#fff" stroke-width="4.84" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="440" y="124" width="320" height="210" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="440" y="120" width="320" height="210" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M440 166V132a12 12 0 0 1 12 -12H748a12 12 0 0 1 12 12V166Z" fill="#b4532a"/>
+<text x="600.0" y="151" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">Rust</text>
+<text x="600" y="276.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">210 問を選び、</text>
+<text x="600" y="306.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">厳密に検査する</text>
+<path d="M600.0 186.0L567.0 213.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M600.0 186.0L600.0 213.0" stroke="#b4532a" stroke-width="4"/>
+<path d="M600.0 186.0L633.0 213.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M567.0 213.0L555.0 240.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M567.0 213.0L578.0 240.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M600.0 213.0L592.0 240.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M600.0 213.0L610.0 240.0" stroke="#b4532a" stroke-width="4"/>
+<path d="M633.0 213.0L625.0 240.0" stroke="#b4532a" stroke-width="2"/>
+<path d="M633.0 213.0L645.0 240.0" stroke="#b4532a" stroke-width="2"/>
+<circle cx="600.0" cy="186.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="567.0" cy="213.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="600.0" cy="213.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="633.0" cy="213.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="555.0" cy="240.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="578.0" cy="240.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="592.0" cy="240.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="610.0" cy="240.0" r="7" fill="#b8352a" stroke="#b4532a" stroke-width="2"/>
+<circle cx="625.0" cy="240.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<circle cx="645.0" cy="240.0" r="7" fill="#fff" stroke="#b4532a" stroke-width="2"/>
+<rect x="850" y="124" width="320" height="210" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="850" y="120" width="320" height="210" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M850 166V132a12 12 0 0 1 12 -12H1158a12 12 0 0 1 12 12V166Z" fill="#1f6b45"/>
+<text x="1010.0" y="151" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">アプリ（TypeScript）</text>
+<text x="1010" y="276.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">対局と同じルールで</text>
+<text x="1010" y="306.0" font-size="20" font-weight="700" fill="#1f1d1a" text-anchor="middle">指し手を並べて比べる</text>
+<rect x="967" y="177" width="104" height="74" rx="4" fill="#8f6a3c" opacity=".5"/><rect x="967" y="173" width="104" height="74" rx="4" fill="#d9b47a" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M974 180v60" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M1004 180v60" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M1034 180v60" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M1064 180v60" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M974 180h90" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M974 210h90" stroke="#5e4123" stroke-width="1.5"/>
+<path d="M974 240h90" stroke="#5e4123" stroke-width="1.5"/>
+<circle cx="989.0" cy="195.0" r="4.8" fill="#27406b"/>
+<circle cx="1019.0" cy="195.0" r="4.8" fill="#27406b"/>
+<circle cx="1049.0" cy="195.0" r="4.8" fill="#27406b"/>
+<g transform="translate(1019.0 225.0)" opacity="1"><g><polygon points="0.0,-11.6 8.6,-6.8 11.3,14.9 -11.3,14.9 -8.6,-6.8" fill="#c9a266" stroke="#a98049" stroke-width="1"/><polygon points="0.0,-13.2 8.6,-8.5 11.3,13.2 -11.3,13.2 -8.6,-8.5" fill="#f1ddae" stroke="#a98049" stroke-width="1.5"/><text y="7.6" font-size="14.7" font-weight="800" fill="#1f1d1a" text-anchor="middle" font-family="'Shippori Mincho B1','Hiragino Mincho ProN','Noto Serif JP',serif">銀</text></g></g>
+<path d="M436 190H356" fill="none" stroke="#b4532a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab4532a)"/>
+<text x="396" y="176" font-size="18" font-weight="700" fill="#b4532a" text-anchor="middle">図</text>
+<path d="M356 262H434" fill="none" stroke="#27406b" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a27406b)"/>
+<text x="396" y="290" font-size="18" font-weight="700" fill="#27406b" text-anchor="middle">結果</text>
+<path d="M764 190H844" fill="none" stroke="#b4532a" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#ab4532a)"/>
+<text x="804" y="176" font-size="18" font-weight="700" fill="#b4532a" text-anchor="middle">一覧</text>
+<path d="M846 262H766" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="804" y="290" font-size="18" font-weight="700" fill="#1f6b45" text-anchor="middle">結果</text>
+<rect x="30" y="380" width="560" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="376" width="560" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="80" cy="431" r="26" fill="#27406b"/><path d="M68.3 431.52L77.4 441.4L93.0 421.9" fill="none" stroke="#fff" stroke-width="5.72" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="126" y="424" font-size="28" font-weight="700" fill="#27406b" text-anchor="start">210 問すべて合格</text>
+<text x="126" y="460" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">手順もすべて一致</text>
+<rect x="610" y="380" width="560" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="610" y="376" width="560" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<circle cx="660" cy="431" r="26" fill="#1f6b45"/><path d="M648.3 431.52L657.4 441.4L673.0 421.9" fill="none" stroke="#fff" stroke-width="5.72" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="706" y="424" font-size="28" font-weight="700" fill="#1f6b45" text-anchor="start">違い 0 件</text>
+<text x="706" y="460" font-size="19" font-weight="500" fill="#5b5852" text-anchor="start">5,730 局面、23,885 手を比べた</text>
+</svg>

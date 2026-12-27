@@ -96,8 +96,14 @@ test.describe('画面幅ごとの表示', () => {
       test('持ち駒と履歴があってもはみ出しがない', async ({ page }) => {
         await page.goto('/?scenario=history')
         await page.goto('/?scenario=drop')
-        // 対局中は対局履歴を閉じているので、開いてから確かめる（リデザイン #99）
-        await page.getByRole('button', { name: '対局履歴を開く' }).click()
+        // 対局中は対局履歴を閉じているので、開いてから確かめる（リデザイン #99）。
+        // スマホの幅では「メニュー」から開く（#213）
+        if (viewport.width < 600) {
+          await page.getByRole('button', { name: 'メニュー' }).click()
+          await page.getByRole('button', { name: '対局履歴', exact: true }).click()
+        } else {
+          await page.getByRole('button', { name: '対局履歴を開く' }).click()
+        }
         await expect(page.getByRole('heading', { name: 'これまでの12局' })).toBeVisible()
         await expectNoOverflow(page)
       })
@@ -119,6 +125,7 @@ test.describe('画面幅ごとの表示', () => {
         }
         await fits('対局を始めますか？')
         await startGame(page)
+        if (viewport.width < 600) await page.getByRole('button', { name: 'メニュー' }).click()
         await page.getByRole('button', { name: '遊び方' }).click()
         await fits('遊び方')
         await expect(page.getByRole('button', { name: '閉じる' })).toBeInViewport({ ratio: 1 })

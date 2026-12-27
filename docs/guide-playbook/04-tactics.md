@@ -9,6 +9,8 @@
 - **注釈（ポイント）**: 画像に付ける赤枠と丸数字、その説明です。赤枠は駒やマスを囲みます。
 - **指し手の列**: 戦法ごとの、初手からの指し手を並べた配列です。
 
+![戦法のガイドを足す 10 の手順と、指し手の書き方](../images/guide-playbook/tactic-steps.png)
+
 ## 手順 1. 構成案を書く
 
 構成案は `docs/guide-tactics/<戦法の id>.md` に置きます。一覧と選び方は [docs/guide-tactics/README.md](../guide-tactics/README.md) にあります。

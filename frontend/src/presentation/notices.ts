@@ -1,3 +1,4 @@
+import { WATCH_MOVE_LIMIT } from '../application/cpuWatch'
 import type { ForcedPromotionNotice, Notice } from '../application/gameSession'
 import { handPieceChar, playerName, promotedName } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
@@ -21,6 +22,12 @@ export function noticeMessage(notice: Notice): NoticeMessage {
     return {
       title: '振り駒の結果',
       body: `あなたは${playerName(notice.humanSide)}です。${first}。`
+    }
+  }
+  if (notice.kind === 'watchLimit') {
+    return {
+      title: '観戦を終えました',
+      body: `${WATCH_MOVE_LIMIT}手に達したので観戦を終えました。`
     }
   }
   return {

@@ -18,8 +18,8 @@ import {
 import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
 import type { Handicap } from '../domain/shogi/handicap'
 import { opponent } from '../domain/shogi/pieces'
-import type { CpuOpponent } from '../domain/cpu/opponent'
 import { isCpuTurn } from './cpuOpponent'
+import { isWatch, isWatchOver, type SessionCpu } from './cpuWatch'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
 import type { HandPieceType, KifuEntry, Player, Square, Move } from '../domain/shogi/types'
 
@@ -50,7 +50,12 @@ export interface FurigomaNotice {
   humanSide: Player
 }
 
-export type Notice = ForcedPromotionNotice | CpuFallbackNotice | FurigomaNotice
+/** 観戦を手数の上限で打ち切ったことの通知 */
+export interface WatchLimitNotice {
+  kind: 'watchLimit'
+}
+
+export type Notice = ForcedPromotionNotice | CpuFallbackNotice | FurigomaNotice | WatchLimitNotice
 
 export interface GameSession {
   game: Game
@@ -59,15 +64,17 @@ export interface GameSession {
   legalTargets: readonly Square[]
   pendingPromotion: PendingPromotion | null
   notice: Notice | null
-  /** 相手の CPU。人どうしの対局では null */
-  cpu: CpuOpponent | null
+  /** 対局の CPU。人どうしの対局では null、観戦では両方の側 */
+  cpu: SessionCpu
   /** 直前に CPU が指した手。駒を動かして見せるために使う。対局が次に変わると null に戻る */
   cpuMove: Move | null
+  /** この対局で待ったを使った。記録と達成に残す */
+  usedUndo: boolean
 }
 
 export type GameSessionAction =
   /** handicap: 省略すると平手。furigoma: 手番を振り駒で決めたので、結果を知らせる */
-  | { type: 'START'; handicap?: Handicap | null; cpu?: CpuOpponent; furigoma?: boolean }
+  | { type: 'START'; handicap?: Handicap | null; cpu?: SessionCpu; furigoma?: boolean }
   /**
    * CPU の手を指す。game は考え始めたときの対局で、いまの対局と違えば指さない
    * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
@@ -90,7 +97,8 @@ export type GameSessionAction =
 /** 何も選んでいない状態で、対局を操作し始める */
 export function createGameSession(
   game: Game = createGame(),
-  cpu: CpuOpponent | null = null
+  cpu: SessionCpu = null,
+  usedUndo = false
 ): GameSession {
   return {
     game,
@@ -99,7 +107,8 @@ export function createGameSession(
     pendingPromotion: null,
     notice: null,
     cpu,
-    cpuMove: null
+    cpuMove: null,
+    usedUndo
   }
 }
 
@@ -123,7 +132,10 @@ export function playInSession(
   if (!result.ok) return result
   return {
     ok: true,
-    session: { ...createGameSession(result.game, session.cpu), notice: noticeOf(result.entry) }
+    session: {
+      ...createGameSession(result.game, session.cpu, session.usedUndo),
+      notice: noticeOf(result.entry)
+    }
   }
 }
 
@@ -180,7 +192,7 @@ export function canUndo(session: GameSession): boolean {
 
 /** 待ったで戻る対局。CPU との対局では、人が最後に指す前まで戻す。戻せなければ、いまの対局のまま */
 function undoneGame({ game, cpu }: GameSession): Game {
-  if (!canUndoMove(game)) return game
+  if (!canUndoMove(game) || isWatch(cpu)) return game
   if (!cpu) return undoMove(game)
   const count = game.position.turn === cpu.side ? 1 : 2
   if (game.kifu.length < count) return game
@@ -189,12 +201,16 @@ function undoneGame({ game, cpu }: GameSession): Game {
 
 /** 対局の操作の結果を反映する。対局が変わらなければ、途中の状態もそのまま残す */
 function withGame(session: GameSession, game: Game): GameSession {
-  return game === session.game ? session : createGameSession(game, session.cpu)
+  return game === session.game ? session : createGameSession(game, session.cpu, session.usedUndo)
 }
 
 export function gameSessionReducer(session: GameSession, action: GameSessionAction): GameSession {
   const { game, pendingPromotion } = session
-  const selectable = game.status === 'playing' && pendingPromotion === null && !isCpuTurn(session)
+  const selectable =
+    game.status === 'playing' &&
+    pendingPromotion === null &&
+    !isWatch(session.cpu) &&
+    !isCpuTurn(session)
   switch (action.type) {
     case 'START':
       if (game.status !== 'idle') return session
@@ -204,7 +220,7 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
           action.cpu ?? null
         ),
         notice:
-          action.cpu && action.furigoma
+          action.cpu && !isWatch(action.cpu) && action.furigoma
             ? { kind: 'furigoma', humanSide: opponent(action.cpu.side) }
             : null
       }
@@ -213,6 +229,7 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       const result = playInSession(session, action.command)
       if (!result.ok) return session
       const moved = { ...result.session, cpuMove: result.session.game.kifu.at(-1)?.move ?? null }
+      if (isWatchOver(moved)) return { ...moved, notice: { kind: 'watchLimit' } }
       if (action.fallback) return { ...moved, notice: { kind: 'cpuFallback' } }
       // 振り駒の結果は、CPU がすぐに初手を指しても読めるように残す
       return session.notice?.kind === 'furigoma' && moved.notice === null
@@ -231,6 +248,7 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       if (!pendingPromotion) return session
       return tryPlay(session, { kind: 'move', ...pendingPromotion, promote: action.promote })
     case 'RESIGN':
+      if (isWatch(session.cpu)) return session
       // CPU が考えている間に投了しても、負けるのは人
       return withGame(session, resign(game, session.cpu ? opponent(session.cpu.side) : undefined))
     case 'TIMEOUT':
@@ -238,7 +256,9 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
     case 'RESET':
       return createGameSession()
     case 'UNDO':
-      return canUndo(session) ? withGame(session, undoneGame(session)) : session
+      return canUndo(session)
+        ? { ...withGame(session, undoneGame(session)), usedUndo: true }
+        : session
     case 'DISMISS_NOTICE':
       return { ...session, notice: null }
   }

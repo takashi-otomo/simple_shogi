@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
+import { cpuOf, isWatch } from './application/cpuWatch'
 import { canUndo, type GameSession } from './application/gameSession'
+import { AchievementsButton } from './components/AchievementsButton'
 import { AppHeader, type AppMode } from './components/AppHeader'
+import { AppMenu } from './components/AppMenu'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
+import { CpuAvatar } from './components/CpuAvatar'
+import { CpuCutIn } from './components/CpuCutIn'
 import { GameResultDialog } from './components/GameResultDialog'
+import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
 import { KifuExport } from './components/KifuExport'
@@ -16,10 +22,11 @@ import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
+import { RecordDialog } from './components/RecordDialog'
 import { TsumeScreen } from './components/TsumeScreen'
 import { TurnIndicator } from './components/TurnIndicator'
+import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
-import { cpuShortName } from './domain/cpu/opponent'
 import { opponent } from './domain/shogi/pieces'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
@@ -28,12 +35,19 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
-import { useArrival } from './hooks/useArrival'
+import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
+import { useClockSound } from './hooks/useClockSound'
+import { useCompactLayout } from './hooks/useCompactLayout'
+import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
+import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
+import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
+import './App.compact.css'
+import './App.compact.tsume.css'
 
 export interface AppProps {
   services: AppServices
@@ -43,13 +57,29 @@ export interface AppProps {
 
 export function App({ services, initialSession }: AppProps) {
   const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
-  const { session, dispatch, start, settings, players, clock, history, sound, ...kif } =
-    useGameController(services, initialSession, animatesMoves)
+  const {
+    session,
+    status,
+    intro,
+    watch,
+    dispatch,
+    start,
+    settings,
+    players,
+    clock,
+    history,
+    reward,
+    sound,
+    playSound,
+    ...kif
+  } = useGameController(services, initialSession, animatesMoves)
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
-  const { status, position, inCheck, kifu, handicap } = game
-  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局では先手
-  const viewer = session.cpu ? opponent(session.cpu.side) : 'sente'
+  const { position, inCheck, kifu, handicap } = game
+  const latest = useLatestMove(kifu)
+  const flip = useFlip(latest, animatesMoves, latest === session.cpuMove ? ARRIVAL_MS : 0)
+  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局と観戦では先手
+  const viewer = session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
 
   const [startOpen, setStartOpen] = useState(status === 'idle')
@@ -59,6 +89,13 @@ export function App({ services, initialSession }: AppProps) {
   const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
+  const [findsKeyMove, setFindsKeyMove] = useState(false)
+  // スマホでは、棋譜と対局履歴をページに置かず、「メニュー」から開く（#213）
+  const compact = useCompactLayout()
+  const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
+  const closeSheet = () => setSheet(null)
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
+  useClockSound(session, clock.limits, playSound, replayRecord === null)
   // 対局履歴の開け閉め。対局中は最初は閉じ、対局前と終局後は開く（#102 の決定）。
   // 利用者が選んだ開き方は、その状態のあいだだけ守り、状態が変わると決まりの開き方に戻す
   const [historyChoice, setHistoryChoice] = useState<{ status: GameStatus; open: boolean } | null>(
@@ -67,12 +104,15 @@ export function App({ services, initialSession }: AppProps) {
   const historyOpen = historyChoice?.status === status ? historyChoice.open : status !== 'playing'
   const setHistoryOverride = (open: boolean) => setHistoryChoice({ status, open })
 
-  const resultOpen = status === 'finished' && !resultClosed
+  // 終わったばかりの対局の記録。観戦は残さない。1 手も指していなければ、見返す手がない
+  const finishedRecord = result && !watch && kifu.length > 0 ? history.records[0] : undefined
+  const resultOpen = useResultReveal(resultClosed ? null : result, arrival !== null, animatesMoves)
   const dialogOpen =
     startOpen ||
     resultOpen ||
     confirmation !== null ||
     pendingPromotion !== null ||
+    sheet !== null ||
     replayRecord !== null
 
   useEffect(() => {
@@ -149,20 +189,20 @@ export function App({ services, initialSession }: AppProps) {
     />
   )
 
-  const plate = (owner: Player) => (
-    <PlayerPlate
-      owner={owner}
-      active={status === 'playing' && position.turn === owner}
-      totalSeconds={clock[owner]}
-      thinkSeconds={clock.currentThink}
-      name={
-        session.cpu?.side === owner
-          ? cpuShortName(session.cpu)
-          : displayName(players, owner, handicap)
-      }
-      limit={clock.limits?.[owner] ?? null}
-    />
-  )
+  const plate = (owner: Player) => {
+    const cpu = cpuOf(session.cpu, owner)
+    return (
+      <PlayerPlate
+        owner={owner}
+        active={status === 'playing' && position.turn === owner}
+        totalSeconds={clock[owner]}
+        thinkSeconds={clock.currentThink}
+        name={cpu ? cpuPlateName(cpu) : displayName(players, owner, handicap)}
+        avatar={cpu?.character && <CpuAvatar character={cpu.character} />}
+        limit={clock.limits?.[owner] ?? null}
+      />
+    )
+  }
 
   const band = (owner: Player) => (
     <div className={`player-band player-band--${owner}`}>
@@ -171,8 +211,22 @@ export function App({ services, initialSession }: AppProps) {
     </div>
   )
 
+  const moveList = (
+    <MoveList entries={kifu.map((entry) => entry.notation)} status={status} handicap={handicap} />
+  )
+  const kifuExport = <KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />
+  const historyPanel = (
+    <HistoryPanel
+      records={history.records}
+      onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
+      onReplay={setReplayRecord}
+      onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+      extraActions={<AchievementsButton repository={services.achievements} />}
+    />
+  )
+
   return (
-    <div className="app">
+    <div className="app" data-mode={mode}>
       <AppHeader
         mode={mode}
         onChangeMode={changeMode}
@@ -182,6 +236,7 @@ export function App({ services, initialSession }: AppProps) {
         onStart={status === 'finished' ? newGame : () => startGame()}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
+        onEndWatch={watch && status === 'playing' ? newGame : undefined}
         onReset={() => setConfirmation({ kind: 'reset' })}
         soundEnabled={sound.enabled}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
@@ -190,6 +245,8 @@ export function App({ services, initialSession }: AppProps) {
         animatesMoves={animatesMoves}
         onToggleAnimation={toggleAnimation}
         onOpenGuide={() => setGuideOpen(true)}
+        onOpenMenu={compact ? () => setSheet('menu') : undefined}
+        slotRef={setHeaderSlot}
       />
       <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
 
@@ -197,8 +254,11 @@ export function App({ services, initialSession }: AppProps) {
         <TsumeScreen
           clock={services.clock}
           bestTimeRepository={services.tsumeBestTimes}
+          achievementRepository={services.achievements}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
+          compact={compact}
+          headerSlot={headerSlot}
         />
       ) : (
         <main className="app__main">
@@ -207,6 +267,7 @@ export function App({ services, initialSession }: AppProps) {
             {band(opponent(viewer))}
             <div className="app__status">
               <TurnIndicator {...turnIndicator(game, session.cpu)} />
+              {watch && status === 'playing' && <WatchControls {...watch} />}
             </div>
             <div className="app__board">
               <Board
@@ -215,39 +276,35 @@ export function App({ services, initialSession }: AppProps) {
                 targets={session.legalTargets}
                 checkSquare={showCheck ? findKing(position.board, position.turn) : null}
                 arrival={arrival}
+                flip={flip}
+                lastMove={kifu.at(-1)?.move}
+                flashesCheck={animatesMoves}
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}
                 onSquareClick={selectSquare}
               />
+              <CpuCutIn cpu={intro} enabled={animatesMoves} />
             </div>
             {band(viewer)}
           </div>
-          <div className="app__records">
-            <RecordPanel
-              title="棋譜"
-              meta={`${kifu.length}手`}
-              footer={<KifuExport disabled={kifu.length === 0} {...kif.gameKifOutput} />}
-            >
-              <MoveList
-                entries={kifu.map((entry) => entry.notation)}
-                status={status}
-                handicap={handicap}
-              />
-            </RecordPanel>
-            <RecordPanel
-              title="対局履歴"
-              meta={`${history.records.length}局`}
-              collapsible={{ open: historyOpen, onToggle: () => setHistoryOverride(!historyOpen) }}
-            >
-              <HistoryPanel
-                records={history.records}
-                onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-                onReplay={setReplayRecord}
-                onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
-              />
-            </RecordPanel>
-          </div>
+          {!compact && (
+            <div className="app__records">
+              <RecordPanel title="棋譜" meta={`${kifu.length}手`} footer={kifuExport}>
+                {moveList}
+              </RecordPanel>
+              <RecordPanel
+                title="対局履歴"
+                meta={`${history.records.length}局`}
+                collapsible={{
+                  open: historyOpen,
+                  onToggle: () => setHistoryOverride(!historyOpen)
+                }}
+              >
+                {historyPanel}
+              </RecordPanel>
+            </div>
+          )}
         </main>
       )}
 
@@ -255,6 +312,30 @@ export function App({ services, initialSession }: AppProps) {
         notice={session.notice && noticeMessage(session.notice)}
         onDismiss={() => dispatch({ type: 'DISMISS_NOTICE' })}
       />
+
+      {/* 対局の終わりや確認のダイアログが、これらより手前に出る順に置く */}
+      <AppMenu
+        open={sheet === 'menu'}
+        mode={mode}
+        showAttacks={showAttacks}
+        animatesMoves={animatesMoves}
+        soundEnabled={sound.enabled}
+        onClose={closeSheet}
+        onReset={() => setConfirmation({ kind: 'reset' })}
+        onOpenKifu={() => setSheet('kifu')}
+        onOpenHistory={() => setSheet('history')}
+        onToggleAttacks={toggleAttacks}
+        onToggleAnimation={toggleAnimation}
+        onToggleSound={() => sound.setEnabled(!sound.enabled)}
+        onOpenGuide={() => setGuideOpen(true)}
+      />
+      <RecordDialog open={sheet === 'kifu'} title="棋譜" onClose={closeSheet}>
+        {moveList}
+        {kifuExport}
+      </RecordDialog>
+      <RecordDialog open={sheet === 'history'} title="対局履歴" onClose={closeSheet}>
+        {historyPanel}
+      </RecordDialog>
 
       <GameStartDialog
         open={startOpen}
@@ -282,11 +363,20 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
+          extra={reward && <GameResultExtra {...reward} />}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
           goteSeconds={clock.gote}
           onViewBoard={() => setResultClosed(true)}
+          onViewKeyMove={
+            finishedRecord &&
+            (() => {
+              setResultClosed(true)
+              setFindsKeyMove(true)
+              setReplayRecord(finishedRecord)
+            })
+          }
           onNewGame={newGame}
         />
       )}
@@ -297,7 +387,11 @@ export function App({ services, initialSession }: AppProps) {
           record={replayRecord}
           viewer={replayRecord.cpu && opponent(replayRecord.cpu.side)}
           animatesMoves={animatesMoves}
-          onClose={() => setReplayRecord(null)}
+          onClose={() => {
+            setReplayRecord(null)
+            setFindsKeyMove(false)
+          }}
+          findsKeyMove={findsKeyMove}
           analyst={services.analyst}
           onAnalyzed={(analysis) => {
             const analyzed = { ...replayRecord, analysis }

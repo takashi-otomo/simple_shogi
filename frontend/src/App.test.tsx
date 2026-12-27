@@ -368,6 +368,37 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(screen.queryByText('自動で成りました')).not.toBeInTheDocument()
     })
 
+    it('結果から「この一手」を見返せる。閉じると終局の盤に戻り、履歴からは調べ直さない', async () => {
+      const user = userEvent.setup()
+      const scores = [0, 0, 900]
+      const analyze = vi.fn(() => Promise.resolve({ score: scores.shift()! }))
+      renderApp({ services: { analyst: { analyze } } })
+      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await playOpening(user)
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      await clickInDialog(user, '後手の勝ち', 'この一手を見る')
+
+      const replay = dialog('対局の再生')
+      expect(await within(replay).findByText('2手目で形勢が大きく動きました')).toBeInTheDocument()
+      expect(storedHistory()[0].analysis?.evaluations).toHaveLength(3)
+      await user.click(within(replay).getByRole('button', { name: '閉じる' }))
+      expect(queryDialog()).not.toBeInTheDocument()
+
+      await user.click(within(historyRegion()).getByRole('button', { name: /再生/ }))
+      expect(screen.queryByText('2手目で形勢が大きく動きました')).not.toBeInTheDocument()
+      expect(analyze).toHaveBeenCalledTimes(3)
+    })
+
+    it('1 手も指さずに終わったら「この一手を見る」を出さない', async () => {
+      const user = await startGame()
+      await user.click(button('投了'))
+      await clickInDialog(user, '先手が投了しますか？', '投了する')
+      expect(
+        within(dialog('後手の勝ち')).queryByRole('button', { name: 'この一手を見る' })
+      ).not.toBeInTheDocument()
+    })
+
     it('頭金で詰ますと結果ダイアログが出て、詰みとして保存される', async () => {
       const user = userEvent.setup()
       renderApp({
@@ -390,7 +421,12 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(within(komadai('先手の持ち駒')).getByRole('button', { name: '金 1枚' }))
       await user.click(cell('５二'))
 
-      const result = dialog('先手の勝ち')
+      // 詰んだ形を見せてから出す。記録は、待たずに保存する
+      expect(queryDialog()).not.toBeInTheDocument()
+      expect(storedHistory()).toHaveLength(1)
+      expect(cell('５一 後手の玉').querySelector('.board-cell__flash')).not.toBeNull()
+
+      const result = await screen.findByRole('dialog', { name: '先手の勝ち' }, { timeout: 2000 })
       expect(result).toHaveTextContent('後手の玉が詰みました。結果を対局履歴に保存しました。')
       await user.click(within(result).getByRole('button', { name: '盤面を見る' }))
 
@@ -401,6 +437,24 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(records).toHaveLength(1)
       expect(records[0]).toMatchObject({ winner: 'sente', endReason: 'checkmate', totalMoves: 1 })
       expect(Number.isNaN(Date.parse(records[0].startedAt))).toBe(false)
+    })
+  })
+
+  describe('直前の手の印', () => {
+    const marked = () =>
+      ['from', 'to'].map((v) =>
+        document.querySelector(`.board [data-last="${v}"]`)?.getAttribute('aria-label')
+      )
+
+    it('指した手の行き先と元のマスに印が付き、待ったで 1 つ前の手の印に戻る', async () => {
+      const user = await startGame()
+      expect(marked()).toEqual([undefined, undefined])
+
+      await playOpening(user)
+      expect(marked()).toEqual(['３三', '３四 後手の歩'])
+
+      await user.click(button('待った'))
+      expect(marked()).toEqual(['７七', '７六 先手の歩'])
     })
   })
 

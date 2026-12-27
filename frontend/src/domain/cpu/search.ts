@@ -52,13 +52,18 @@ export interface SearchResult {
 }
 
 /** 局面の数の上限に達したか、時間切れになった */
-class LimitReached extends Error {}
+export class LimitReached extends Error {}
 
 /** 時間切れかを、この数の局面ごとに調べる */
 export const TIME_CHECK_INTERVAL = 64
 
 /** 指すと千日手で終局する手の点。終局しなければ null */
-function repetitionScore(next: Position, command: MoveCommand, before: Position, past: Past) {
+export function repetitionScore(
+  next: Position,
+  command: MoveCommand,
+  before: Position,
+  past: Past
+): number | null {
   const positionHistory = [...past.positionHistory, positionKey(next)]
   const entry: KifuEntry = {
     move: toMove(before, command),

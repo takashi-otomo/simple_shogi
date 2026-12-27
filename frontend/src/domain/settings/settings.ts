@@ -1,8 +1,9 @@
+import { characterOfStyle, CPU_CHARACTER_IDS } from '../cpu/character'
 import { CPU_LEVELS } from '../cpu/levels'
 import { CPU_STYLES } from '../cpu/style'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
-import type { GameSettings, PlayerNames } from './types'
+import type { CpuSettings, GameSettings, PlayerNames, WatchSettings } from './types'
 import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
@@ -20,9 +21,16 @@ export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
   handicap: null,
   players: { sente: '', gote: '' },
-  cpu: { level: 3, style: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
+  cpu: { level: 3, character: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
+  watch: {
+    sente: { level: 3, character: 'random' },
+    gote: { level: 3, character: 'random' },
+    speed: 'normal'
+  },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
+
+export const WATCH_SPEEDS = ['slow', 'normal', 'fast'] as const
 
 /** 表示する名前。空なら「先手」「後手」（駒落ちでは「下手」「上手」） */
 export function displayName(
@@ -58,18 +66,36 @@ function normalizeTimeControl(value: unknown): TimeControl {
   }
 }
 
+/** 人物を選べるようになる前（#265）に保存した戦法を、その戦法の人物に読み替える */
+function characterOfSaved(savedStyle: unknown): CpuSettings['character'] {
+  const style = CPU_STYLES.find((value) => value === savedStyle)
+  return style ? characterOfStyle(style) : DEFAULT_SETTINGS.cpu.character
+}
+
+function normalizeStrength(value: unknown): WatchSettings['sente'] {
+  const cpu = toObject(value)
+  return {
+    level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
+    character: pickOption(
+      cpu.character,
+      ['random', ...CPU_CHARACTER_IDS],
+      characterOfSaved(cpu.style)
+    )
+  }
+}
+
 /** 外から来た値（保存データや入力）を、正しい形の設定にそろえる */
 export function normalizeSettings(value: unknown): GameSettings {
   const obj = toObject(value)
   const cpu = toObject(obj.cpu)
   const players = toObject(obj.players)
+  const watch = toObject(obj.watch)
   return {
-    opponent: pickOption(obj.opponent, ['human', 'cpu'], DEFAULT_SETTINGS.opponent),
+    opponent: pickOption(obj.opponent, ['human', 'cpu', 'watch'], DEFAULT_SETTINGS.opponent),
     handicap: pickOption(obj.handicap, [null, ...HANDICAPS], null),
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     cpu: {
-      level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
-      style: pickOption(cpu.style, ['random', ...CPU_STYLES], DEFAULT_SETTINGS.cpu.style),
+      ...normalizeStrength(cpu),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
       handicapSide: pickOption(
         cpu.handicapSide,
@@ -77,6 +103,11 @@ export function normalizeSettings(value: unknown): GameSettings {
         DEFAULT_SETTINGS.cpu.handicapSide
       ),
       humanName: cleanName(cpu.humanName)
+    },
+    watch: {
+      sente: normalizeStrength(watch.sente),
+      gote: normalizeStrength(watch.gote),
+      speed: pickOption(watch.speed, WATCH_SPEEDS, DEFAULT_SETTINGS.watch.speed)
     },
     timeControl: normalizeTimeControl(obj.timeControl)
   }

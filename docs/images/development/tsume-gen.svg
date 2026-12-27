@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">詰将棋の問題を増やす流れ</title>
+<desc id="d">genで候補を探し、selectで選び、checkで検査し、exportでアプリの形にし、refuteで間違いへの受けを作る</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="560" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">詰将棋の問題を増やす流れ</text>
+<rect x="30" y="100" width="212" height="250" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="96" width="212" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M30 142V108a12 12 0 0 1 12 -12H230a12 12 0 0 1 12 12V142Z" fill="#27406b"/>
+<text x="136.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">gen</text>
+<circle cx="136" cy="180" r="22" fill="#27406b"/>
+<text x="136" y="188.36" font-size="24.200000000000003" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="136" y="236" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">候補を探す</text>
+<text x="136" y="274.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">いまの問題を</text>
+<text x="136" y="301.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">少しずつ変える</text>
+<path d="M243 220H260" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="262" y="100" width="212" height="250" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="262" y="96" width="212" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M262 142V108a12 12 0 0 1 12 -12H462a12 12 0 0 1 12 12V142Z" fill="#27406b"/>
+<text x="368.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">select</text>
+<circle cx="368" cy="180" r="22" fill="#27406b"/>
+<text x="368" y="188.36" font-size="24.200000000000003" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="368" y="236" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">選ぶ</text>
+<text x="368" y="274.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">点数を付け、</text>
+<text x="368" y="301.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">似た問題を除く</text>
+<path d="M475 220H492" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="494" y="100" width="212" height="250" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="494" y="96" width="212" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M494 142V108a12 12 0 0 1 12 -12H694a12 12 0 0 1 12 12V142Z" fill="#b8352a"/>
+<text x="600.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">check</text>
+<circle cx="600" cy="180" r="22" fill="#b8352a"/>
+<text x="600" y="188.36" font-size="24.200000000000003" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="600" y="236" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">厳密に検査</text>
+<text x="600" y="274.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">正解が 1 つか、</text>
+<text x="600" y="301.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">駒が余らないか</text>
+<path d="M707 220H724" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="726" y="100" width="212" height="250" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="726" y="96" width="212" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M726 142V108a12 12 0 0 1 12 -12H926a12 12 0 0 1 12 12V142Z" fill="#1f6b45"/>
+<text x="832.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">export</text>
+<circle cx="832" cy="180" r="22" fill="#1f6b45"/>
+<text x="832" y="188.36" font-size="24.200000000000003" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="832" y="236" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">アプリの形に</text>
+<text x="832" y="274.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">続きの番号を</text>
+<text x="832" y="301.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">付ける</text>
+<path d="M939 220H956" fill="none" stroke="#5b5852" stroke-width="4" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="958" y="100" width="212" height="250" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="958" y="96" width="212" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M958 142V108a12 12 0 0 1 12 -12H1158a12 12 0 0 1 12 12V142Z" fill="#1f6b45"/>
+<text x="1064.0" y="127" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">refute</text>
+<circle cx="1064" cy="180" r="22" fill="#1f6b45"/>
+<text x="1064" y="188.36" font-size="24.200000000000003" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="1064" y="236" font-size="21" font-weight="700" fill="#1f1d1a" text-anchor="middle">受けを作る</text>
+<text x="1064" y="274.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">間違った王手に</text>
+<text x="1064" y="301.0" font-size="18" font-weight="500" fill="#5b5852" text-anchor="middle">見せる受け</text>
+<path d="M368 350V384H136V352" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#ab8352a)"/>
+<rect x="118.0" y="371.2" width="268.0" height="25.6" rx="5" fill="#f4f2ec"/>
+<text x="252" y="389.76" font-size="16" font-weight="700" fill="#b8352a" text-anchor="middle">足りなければ、種を変えてもう一度</text>
+<rect x="30" y="424" width="560" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="420" width="560" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="54" y="458" font-size="20" font-weight="700" fill="#27406b" text-anchor="start">アプリと照合（legal）</text>
+<text x="54" y="494" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">指せる手の一覧が、アプリの判定と同じか</text>
+<rect x="610" y="424" width="560" height="110" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="610" y="420" width="560" height="110" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<text x="634" y="458" font-size="20" font-weight="700" fill="#27406b" text-anchor="start">別のソフトと照合</text>
+<text x="634" y="494" font-size="18" font-weight="500" fill="#5b5852" text-anchor="start">別の人が作ったエンジンでも、同じ答えか</text>
+</svg>

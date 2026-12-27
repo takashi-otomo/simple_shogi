@@ -36,7 +36,7 @@ describe('loadSettings / saveSettings', () => {
     const settings: GameSettings = {
       ...DEFAULT_SETTINGS,
       opponent: 'cpu',
-      cpu: { level: 7, style: 'yagura', side: 'gote', handicapSide: 'human', humanName: '山田' }
+      cpu: { level: 7, character: 'yagura', side: 'gote', handicapSide: 'human', humanName: '山田' }
     }
     saveSettings(settings, localStorage)
     expect(loadSettings(localStorage)).toEqual(settings)
@@ -51,8 +51,8 @@ describe('loadSettings / saveSettings', () => {
     expect(loadSettings(localStorage)).toEqual({ ...DEFAULT_SETTINGS, ...old })
   })
 
-  it('選べない難易度・戦法・手番は、既定値にする', () => {
-    const cpu = { level: 11, style: '鬼殺し', side: 'left', humanName: 5 }
+  it('選べない難易度・人物・手番は、既定値にする', () => {
+    const cpu = { level: 11, character: '鬼殺し', side: 'left', humanName: 5 }
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ opponent: '猫', cpu }))
     expect(loadSettings(localStorage)).toEqual(DEFAULT_SETTINGS)
   })

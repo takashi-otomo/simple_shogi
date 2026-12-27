@@ -36,3 +36,34 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* スマホ（#213）。下の操作を、いつも見える場所に置き、44 以上の高さで押せるようにする */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .dialog-scrim {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .dialog {
+    gap: 12px;
+    padding: 16px 16px 0;
+  }
+
+  /* 中身が長いときは、縮めずに、ダイアログの中を動かす */
+  .dialog > * {
+    flex-shrink: 0;
+  }
+
+  .dialog__actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: auto;
+    padding: 8px 0 12px;
+    background: var(--surface);
+  }
+
+  .dialog__actions button {
+    min-height: 44px;
+  }
+}

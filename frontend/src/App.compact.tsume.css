@@ -1,0 +1,194 @@
+/*
+ * スマホの詰将棋（#213、デザイン M5）。盤・帯・持ち駒の指定は App.compact.css を使い、
+ * ここでは詰将棋だけの行（問題の情報と下の操作）を置く
+ */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .app[data-mode='tsume'] .app__main {
+    grid-template-columns: none;
+  }
+
+  /* 相手の帯は 1 段 */
+  .app[data-mode='tsume'] .app__game .player-band--gote {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    height: 24px;
+  }
+
+  .app[data-mode='tsume'] .app__game .tsume__rest {
+    font-size: 12px;
+  }
+
+  /* 問題の情報。折り返して 2〜3 段にし、盤が動かないように高さを決める */
+  .tsume-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    column-gap: 10px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .tsume-info .tsume__problem,
+  .tsume-info .tsume__guide {
+    font-size: 11px;
+  }
+
+  .tsume-info .tsume__best {
+    min-height: 0;
+    line-height: 16px;
+  }
+
+  .app[data-mode='tsume'] .app__game .turn-indicator {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 8px;
+    height: auto;
+    padding: 1px 12px;
+    border-radius: 16px;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .app[data-mode='tsume'] .app__game .turn-indicator__detail {
+    font-size: 11px;
+  }
+
+  .app__game .tsume__you {
+    align-items: center;
+    height: 28px;
+    padding: 0 2px;
+  }
+
+  .app__game .tsume__time {
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .app__game .tsume__you .tsume__hints {
+    font-size: 11px;
+  }
+
+  .app__game .app__board .earned-achievements {
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    z-index: 5;
+    width: max-content;
+    max-width: 100%;
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    background: var(--surface);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .tsume-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .tsume-actions .button,
+  .tsume-actions__main {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 4px;
+  }
+
+  .tsume-actions__main {
+    display: grid;
+    align-items: center;
+    padding: 0;
+    text-align: center;
+  }
+
+  .tsume-actions__main p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+/* 縦向き */
+@media (max-width: 599px) and (orientation: portrait), (max-width: 599px) and (min-height: 501px) {
+  .app[data-mode='tsume'] .app__game {
+    /*
+     * 盤の外の高さ: ヘッダー 48、相手の帯 24、問題の情報 48、状態の行 40、自分の帯 76、下の操作 44、
+     * 間 4×7、筋の数字 14、盤の枠と線 12、下の余白 4
+     */
+    --outside-h: 338px;
+    gap: 4px;
+  }
+
+  .tsume-info {
+    min-height: 48px;
+  }
+
+  .app[data-mode='tsume'] .app__game .app__status {
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+
+/* 横向き: 盤を中央に、左に相手と問題の情報、右に状態・自分の帯・操作 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app[data-mode='tsume'] {
+    position: relative;
+  }
+
+  .app[data-mode='tsume'] .app__game {
+    grid-template-areas:
+      '. board .'
+      'gote board status'
+      'info board sente'
+      'info board actions'
+      'info board .';
+    grid-template-rows: 44px auto auto auto 1fr;
+  }
+
+  .app[data-mode='tsume'] .app__game .player-band--gote {
+    grid-area: gote;
+    align-self: start;
+    margin-top: 4px;
+  }
+
+  .app[data-mode='tsume'] .app__game .player-band--sente {
+    grid-area: sente;
+    align-self: start;
+  }
+
+  .tsume-info {
+    grid-area: info;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .app[data-mode='tsume'] .app__game .app__status {
+    min-height: 48px;
+  }
+
+  /* 持ち駒は 4 + 3。時間とヒントの数は、名前の下の行に回す */
+  .app__game .tsume__you {
+    flex-wrap: wrap;
+    column-gap: 6px;
+    height: auto;
+    min-height: 28px;
+  }
+
+  .tsume-actions {
+    grid-area: actions;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tsume-actions__main {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

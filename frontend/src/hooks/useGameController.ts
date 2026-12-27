@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { awardGame, loadAchievements } from '../application/achievements'
 import type { AppServices } from '../application/appServices'
 import { createGameSession, gameSessionReducer, type GameSession } from '../application/gameSession'
 import { exportGameKif, exportRecordKif, type KifFile } from '../application/kifu/exportKif'
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import { startGame } from '../application/startGame'
-import { createCpuOpponent, playerNamesOf } from '../application/cpuOpponent'
-import type { GameRecord } from '../domain/record/types'
-import type { GameSettings } from '../domain/settings/types'
+import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
+import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
+import type { CpuOpponent } from '../domain/cpu/opponent'
+import { suggestNextOpponent, type NextOpponent } from '../domain/record/nextOpponent'
+import type { AchievementId, GameRecord } from '../domain/record/types'
+import type { Game } from '../domain/game/game'
+import type { GameSettings, WatchSpeed } from '../domain/settings/types'
 import { ARRIVAL_MS, prefersReducedMotion } from './useArrival'
 import { useCpuTurn } from './useCpuTurn'
 import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
+import { useWatchPace } from './useWatchPace'
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(
@@ -26,14 +32,28 @@ export function useGameController(
     initialSession,
     (initial) => initial ?? createGameSession()
   )
-  const { game, cpu, cpuMove } = session
+  const { game, cpu, cpuMove, usedUndo } = session
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
   const [settings, setSettings] = useState<GameSettings>(() => services.settings.load())
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
   const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
-  const clock = useGameClock(game.status, game.position.turn, gameSettings.timeControl)
+  // 観戦を打ち切ったら、時計も止める
+  const status = isWatchOver(session) ? 'finished' : game.status
+  const clock = useGameClock(status, game.position.turn, gameSettings.timeControl)
   const { add: addRecord, ...history } = useGameHistory(services.records)
   const { play: playSound, ...sound } = useSound(services.soundPlayer, services.soundSetting)
+
+  // 達成の保存がまだ無ければ、最初の描画で履歴からさかのぼる（今の対局を足す前に）
+  useState(() => loadAchievements(services))
+  /** 終わった対局の、新しい達成と次の相手のすすめ */
+  const [reward, setReward] = useState<{
+    game: Game
+    earned: readonly AchievementId[]
+    suggestion: NextOpponent | null
+  } | null>(null)
+
+  /** この画面で始めたばかりの、CPU との対局の相手。途中の状態から表示した対局では名乗らない */
+  const [intro, setIntro] = useState<CpuOpponent | null>(null)
 
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => services.clock.now())
@@ -48,11 +68,25 @@ export function useGameController(
     }
     if (savedRef.current) return
     savedRef.current = true
-    recordFinishedGame(
+    const record = recordFinishedGame(
       { records: { add: addRecord }, clock: services.clock },
-      { game, clock, startedAt: startedAtRef.current, settings: { ...gameSettings, players }, cpu }
+      {
+        game,
+        clock,
+        startedAt: startedAtRef.current,
+        settings: { ...gameSettings, players },
+        cpu,
+        usedUndo
+      }
     )
-  }, [game, clock, addRecord, services, gameSettings, players, cpu])
+    if (!record?.cpu) return
+    const others = services.records.load().filter(({ id }) => id !== record.id)
+    setReward({
+      game,
+      earned: awardGame(services.achievements, record),
+      suggestion: suggestNextOpponent([record, ...others])
+    })
+  }, [game, clock, addRecord, services, gameSettings, players, cpu, usedUndo])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -60,7 +94,15 @@ export function useGameController(
     if (timedOut && game.status === 'playing') dispatch({ type: 'TIMEOUT', loser: timedOut })
   }, [timedOut, game.status])
 
-  useCpuTurn(services.cpu, session, clock.limits, gameSettings.timeControl.counting, dispatch)
+  const { reset: resetPace, ...watch } = useWatchPace(game, settings.watch.speed)
+  useCpuTurn(
+    services.cpu,
+    session,
+    clock.limits,
+    gameSettings.timeControl.counting,
+    dispatch,
+    isWatch(cpu) ? watch : undefined
+  )
 
   const lastGameRef = useRef(game)
   useEffect(() => {
@@ -76,22 +118,36 @@ export function useGameController(
     (chosen?: GameSettings) => {
       const started = startGame(services, { current: settings, chosen })
       setSettings(started.settings)
-      setGameSettings(started.settings)
+      const inPlay = settingsInPlay(started.settings)
+      setGameSettings(inPlay)
       startedAtRef.current = started.startedAt
-      const { opponent, handicap, cpu: cpuSettings } = started.settings
-      dispatch(
-        opponent === 'cpu'
-          ? {
-              type: 'START',
-              handicap,
-              cpu: createCpuOpponent(cpuSettings, services.random, handicap),
-              furigoma: handicap === null && cpuSettings.side === 'random'
-            }
-          : { type: 'START', handicap }
-      )
+      resetPace()
+      const { opponent, handicap, cpu: cpuSettings } = inPlay
+      if (opponent === 'watch') {
+        dispatch({ type: 'START', cpu: createCpuWatch(inPlay.watch, services.random) })
+        return
+      }
+      if (opponent !== 'cpu') {
+        dispatch({ type: 'START', handicap })
+        return
+      }
+      const chosenCpu = createCpuOpponent(cpuSettings, services.random, handicap)
+      setIntro(chosenCpu)
+      dispatch({
+        type: 'START',
+        handicap,
+        cpu: chosenCpu,
+        furigoma: handicap === null && cpuSettings.side === 'random'
+      })
     },
-    [services, settings]
+    [services, settings, resetPace]
   )
+
+  const changeSpeed = (speed: WatchSpeed) => {
+    const changed = { ...settings, watch: { ...settings.watch, speed } }
+    setSettings(changed)
+    services.settings.save(changed)
+  }
 
   const gameKif = (): KifFile =>
     exportGameKif({ game, startedAt: startedAtRef.current, players }, services.clock.now())
@@ -101,13 +157,31 @@ export function useGameController(
 
   return {
     session,
+    /** 画面に出す対局の状態。観戦を打ち切った後は、終局と同じに扱う */
+    status,
+    /** 始めの名乗りを出す相手。その対局が進行中でなければ null */
+    intro: intro && intro === session.cpu && status === 'playing' ? intro : null,
+    /** 観戦の操作（WatchControls に渡す）。観戦でなければ null */
+    watch: isWatch(cpu)
+      ? {
+          paused: watch.paused,
+          stepping: watch.stepping,
+          onTogglePause: watch.togglePause,
+          onStep: watch.step,
+          speed: settings.watch.speed,
+          onChangeSpeed: changeSpeed
+        }
+      : null,
     dispatch,
     start,
     settings,
     players,
     clock,
     history,
+    /** いまの対局が終わって得た達成と、次の相手のすすめ */
+    reward: reward?.game === game ? reward : null,
     sound,
+    playSound,
     /** 棋譜のコピーと保存の操作（KifuExport に渡す） */
     gameKifOutput: {
       onCopy: async () => copyKif(gameKif()),
