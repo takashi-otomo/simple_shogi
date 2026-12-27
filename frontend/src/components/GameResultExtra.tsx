@@ -12,7 +12,8 @@ export function GameResultExtra({
 }: {
   earned: readonly AchievementId[]
   suggestion: NextOpponent | null
-  story: Story
+  /** 相手の人物のストーリー。自由対戦なら null */
+  story: Story | null
 }) {
   return (
     <>

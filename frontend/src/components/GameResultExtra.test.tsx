@@ -44,7 +44,9 @@ describe('GameResultExtra', () => {
         story={story}
       />
     )
-    expect(screen.getByText('次は二枚落ち（CPU が駒を落とす）で指してみませんか。')).toBeVisible()
+    expect(
+      screen.getByText('次は、自由対戦の二枚落ち（CPU が駒を落とす）で指してみませんか。')
+    ).toBeVisible()
   })
 
   it('出すものがなければ、何も描かない', () => {

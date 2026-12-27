@@ -10,8 +10,6 @@ export interface CharacterPickerProps {
   selected: CpuSettings['character']
   /** ストーリーの全員 */
   members: readonly CpuCharacter[]
-  /** 選べる人物。駒落ちでは、得意の戦法や好きな手を指せない人物を選べない */
-  available: readonly CpuCharacter[]
   onSelect: (character: CpuSettings['character']) => void
   onBack: () => void
 }
@@ -29,24 +27,13 @@ function ProfileLine({ text }: { text: string }) {
 }
 
 /** 相手の人物の一覧。開始のダイアログと入れ替えて出す（デザイン 02f・M3b） */
-export function CharacterPicker({
-  selected,
-  members,
-  available,
-  onSelect,
-  onBack
-}: CharacterPickerProps) {
-  const isLimited = available.length < members.length
+export function CharacterPicker({ selected, members, onSelect, onBack }: CharacterPickerProps) {
   return (
     <Dialog
       open
       title="相手を選ぶ"
       className="game-start-dialog character-picker"
-      message={
-        isLimited
-          ? 'この手合割で得意な指し方ができない相手は、選べません。'
-          : '選ぶと、その人のレベルになります。レベルは後から変えられます。'
-      }
+      message="どの相手とも、表示のレベル・平手で対局します。"
       onClose={onBack}
       actions={<Button onClick={onBack}>戻る</Button>}
     >
@@ -70,7 +57,6 @@ export function CharacterPicker({
               type="button"
               className="character-card"
               aria-pressed={selected === member.id}
-              disabled={!available.includes(member)}
               onClick={() => onSelect(member.id)}
             >
               <CpuAvatar character={member} kind="full" />

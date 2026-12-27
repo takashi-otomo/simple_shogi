@@ -66,7 +66,7 @@ export const TIMED_SETTINGS: GameSettings = {
 const CPU_SETTINGS: GameSettings = {
   ...DEFAULT_SETTINGS,
   opponent: 'cpu',
-  cpu: { level: 4, character: 'ginta', side: 'random', handicapSide: 'cpu', humanName: '山田' }
+  cpu: { ...DEFAULT_SETTINGS.cpu, character: 'ginta', humanName: '山田' }
 }
 
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */
@@ -174,6 +174,15 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
   }),
   // 開始のダイアログで、相手に CPU を選んでいる
   'cpu-settings': () => ({ ...scene(createGameSession()), settings: CPU_SETTINGS }),
+  // 開始のダイアログで、CPU との自由対戦を選んでいる
+  'cpu-free': () => ({
+    ...scene(createGameSession()),
+    settings: {
+      ...CPU_SETTINGS,
+      mode: 'free',
+      cpu: { ...CPU_SETTINGS.cpu, level: 8, style: 'bougin' }
+    }
+  }),
   // 自分が後手の CPU との対局。CPU が初手を指し、自分の番
   'cpu-game': () => ({
     ...scene(

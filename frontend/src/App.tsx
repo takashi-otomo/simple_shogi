@@ -364,7 +364,14 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
-          extra={reward && <GameResultExtra {...reward} story={STORIES[settings.story]} />}
+          extra={
+            reward && (
+              <GameResultExtra
+                {...reward}
+                story={settings.mode === 'story' ? STORIES[settings.story] : null}
+              />
+            )
+          }
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}

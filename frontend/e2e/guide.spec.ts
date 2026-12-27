@@ -531,7 +531,12 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   'cpu-settings': async (page) => {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
-    await expect(dialog.getByRole('radio', { name: 'レベル 4' })).toBeChecked()
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀・平手')
+  },
+  'cpu-free': async (page) => {
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(dialog.getByRole('radio', { name: 'レベル 8' })).toBeChecked()
+    await expect(dialog.getByLabel('CPU の戦法')).toHaveValue('bougin')
   },
   'cpu-game': async (page) => {
     await expect(page.getByText('ギンタ（レベル 4）')).toBeVisible()

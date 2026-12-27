@@ -4,7 +4,9 @@ import {
   CONSIDERATION_OPTIONS,
   MAIN_TIME_OPTIONS,
   MAX_NAME_LENGTH,
+  cpuSideInHandicap,
   normalizeSettings,
+  settleStyles,
   WATCH_SPEEDS
 } from '../domain/settings/settings'
 import {
@@ -13,11 +15,17 @@ import {
   formatMainTime,
   WATCH_SPEED_LABELS
 } from '../presentation/format'
-import type { CpuSettings, GameSettings, SideChoice, WatchSettings } from '../domain/settings/types'
+import type {
+  CpuSelection,
+  CpuSettings,
+  GameSettings,
+  SideChoice,
+  WatchSettings
+} from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
-import { availableCharacters, type CpuCharacter } from '../domain/cpu/character'
+import type { CpuLevel } from '../domain/cpu/levels'
 import { STORIES } from '../domain/cpu/story'
-import { styleName } from '../domain/cpu/opponent'
+import { styleChoices } from '../domain/cpu/style'
 import {
   HANDICAPS,
   handicapName,
@@ -27,7 +35,6 @@ import {
 } from '../domain/shogi/handicap'
 import { playerMark } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
-import { cpuSideInHandicap } from '../application/cpuOpponent'
 import { settingsInPlay, WATCH_MOVE_LIMIT } from '../application/cpuWatch'
 import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
@@ -36,6 +43,7 @@ import { cpuLevelText } from '../presentation/cpuLevelText'
 import { characterText, profileText } from '../presentation/cpuCharacters'
 import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
+import { ChoiceRow, SelectField, StyleField } from './GameStartFields'
 import './GameStartDialog.css'
 
 const OPPONENTS = [
@@ -43,6 +51,13 @@ const OPPONENTS = [
   { value: 'cpu', label: 'CPU' },
   { value: 'watch', label: 'CPU どうし（観戦）' }
 ] as const
+
+const MODES = [
+  { value: 'story', label: 'ストーリー' },
+  { value: 'free', label: '自由対戦' }
+] as const
+
+const SPEEDS = WATCH_SPEEDS.map((value) => ({ value, label: WATCH_SPEED_LABELS[value] }))
 
 const PLAYERS: readonly Player[] = ['sente', 'gote']
 
@@ -68,7 +83,7 @@ export interface GameStartDialogProps {
 }
 
 /** CPU と対局するときの、手番の説明 */
-function cpuGuide({ handicap, cpu }: GameSettings): string {
+function cpuGuide(handicap: Handicap | null, cpu: CpuSettings): string {
   if (!handicap) return SIDE_GUIDE[cpu.side]
   const upper = cpu.handicapSide === 'cpu' ? 'CPU ' : 'あなた'
   return `${upper}が${removedText(handicap)}を落とし、先に指します。`
@@ -101,28 +116,11 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
-/** 「おまかせ」のときの、強さの説明 */
-const LEVEL_FOLLOWS_TEXT = '来た相手のレベルになります'
-
-/** 人物を選んだときの設定。レベルは、その人の本来のレベルにする。「おまかせ」では始まるときに決まる */
-const strengthOf = (
-  members: readonly CpuCharacter[],
-  character: CpuSettings['character'],
-  level: CpuSettings['level']
-): Pick<CpuSettings, 'level' | 'character'> => ({
-  character,
-  level: members.find(({ id }) => id === character)?.level ?? level
-})
-
-/** 観戦の選択肢。「ギンタ（棒銀）」 */
-function characterOption(character: CpuCharacter): string {
-  const { style } = character
-  return `${characterText(character).name}${style ? `（${styleName(style)}）` : ''}`
-}
-
 function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() => normalizeSettings(settings))
   const [picking, setPicking] = useState(false)
+  /** 直前の操作で、選んだ戦法が使えなくなったか */
+  const [styleReset, setStyleReset] = useState(false)
   const id = useId()
 
   const start = () => onStart(normalizeSettings(draft))
@@ -144,53 +142,48 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [draft, onStart, picking])
 
-  const setName = (player: 'sente' | 'gote', value: string) =>
-    setDraft((d) => ({ ...d, players: { ...d.players, [player]: value } }))
-  const setTime = (change: Partial<TimeControl>) =>
-    setDraft((d) => ({ ...d, timeControl: { ...d.timeControl, ...change } }))
+  const change = (update: (current: GameSettings) => GameSettings) => {
+    const changed = update(draft)
+    const settled = settleStyles(changed)
+    setDraft(settled)
+    setStyleReset(settled !== changed)
+  }
+  const setName = (player: Player, value: string) =>
+    change((d) => ({ ...d, players: { ...d.players, [player]: value } }))
+  const setTime = (time: Partial<TimeControl>) =>
+    change((d) => ({ ...d, timeControl: { ...d.timeControl, ...time } }))
+  const setCpu = (cpu: Partial<CpuSettings>) => change((d) => ({ ...d, cpu: { ...d.cpu, ...cpu } }))
+  const setWatch = (watch: Partial<WatchSettings>) =>
+    change((d) => ({ ...d, watch: { ...d.watch, ...watch } }))
+  const setWatchCpu = (player: Player, choice: Partial<CpuSelection>) =>
+    setWatch({ [player]: { ...draft.watch[player], ...choice } })
 
-  const setCpu = (change: Partial<CpuSettings>) =>
-    setDraft((d) => ({ ...d, cpu: { ...d.cpu, ...change } }))
-  const setWatch = (change: Partial<WatchSettings>) =>
-    setDraft((d) => ({ ...d, watch: { ...d.watch, ...change } }))
   const vsCpu = draft.opponent === 'cpu'
   const watching = draft.opponent === 'watch'
-  // 観戦では、選んであった手合割と持ち時間を使わない
+  const isFree = draft.mode === 'free'
+  // 観戦では手合割と持ち時間を、ストーリーでは手合割を使わない
   const { handicap, timeControl } = settingsInPlay(draft)
   const { members } = STORIES[draft.story]
-  const characters = availableCharacters(
-    members,
-    handicap,
-    handicap ? cpuSideInHandicap(draft.cpu.handicapSide) : 'sente'
-  )
 
-  // 選んである人物。「おまかせ」と、この手合割で選べない人物では、始まるまで伏せる
-  const chosen = characters.find(({ id }) => id === draft.cpu.character)
-
-  // おまかせの強さは、来た人物のレベルになるので、選べなくする
-  const levelFollowsCharacter = !chosen
+  // 選んである人物。「おまかせ」では、始まるまで伏せる
+  const chosen = members.find(({ id }) => id === draft.cpu.character)
 
   const handicapField = (
-    <label className="game-start-settings__field" htmlFor={`${id}-handicap`}>
-      <span>手合割</span>
-      <select
-        id={`${id}-handicap`}
-        value={handicap ?? ''}
-        onChange={(e) =>
-          setDraft((d) => ({
-            ...d,
-            handicap: HANDICAPS.find((value) => value === e.target.value) ?? null
-          }))
-        }
-      >
-        <option value="">平手</option>
-        {HANDICAPS.map((value) => (
-          <option key={value} value={value}>
-            {handicapName(value)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <SelectField
+      id={`${id}-handicap`}
+      label="手合割"
+      value={handicap ?? ''}
+      onChange={(value) =>
+        change((d) => ({ ...d, handicap: HANDICAPS.find((other) => other === value) ?? null }))
+      }
+    >
+      <option value="">平手</option>
+      {HANDICAPS.map((value) => (
+        <option key={value} value={value}>
+          {handicapName(value)}
+        </option>
+      ))}
+    </SelectField>
   )
 
   if (picking) {
@@ -198,9 +191,8 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       <CharacterPicker
         selected={chosen?.id ?? 'random'}
         members={members}
-        available={characters}
         onSelect={(character) => {
-          setCpu(strengthOf(members, character, draft.cpu.level))
+          setCpu({ character })
           setPicking(false)
         }}
         onBack={() => setPicking(false)}
@@ -231,176 +223,177 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
       {/* スマホでは、ここだけを動かして、見出しとボタンを固定する（#213） */}
       <div className="game-start-dialog__body">
         <div className="game-start-settings">
-          <fieldset className="game-start-settings__group">
-            <legend>相手</legend>
-            <div className="game-start-settings__row game-start-settings__row--three">
-              {OPPONENTS.map(({ value, label }) => (
-                <label key={value} className="game-start-settings__choice">
-                  <input
-                    type="radio"
-                    name={`${id}-opponent`}
-                    checked={draft.opponent === value}
-                    onChange={() => setDraft((d) => ({ ...d, opponent: value }))}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ChoiceRow
+            legend="相手"
+            name={`${id}-opponent`}
+            options={OPPONENTS}
+            value={draft.opponent}
+            onChange={(opponent) => change((d) => ({ ...d, opponent }))}
+          />
+          {(vsCpu || watching) && (
+            <ChoiceRow
+              legend="対局のしかた"
+              name={`${id}-mode`}
+              options={MODES}
+              value={draft.mode}
+              onChange={(mode) => change((d) => ({ ...d, mode }))}
+            />
+          )}
           {watching ? (
             <>
-              {PLAYERS.map((player) => (
-                <fieldset key={player} className="game-start-settings__group">
-                  <legend>{`${playerMark(player)} ${sideTitle(player, null)}の CPU`}</legend>
-                  <div className="game-start-settings__row">
-                    <label className="game-start-settings__field" htmlFor={`${id}-${player}-level`}>
-                      <span>{sideTitle(player, null)}の強さ</span>
-                      <select
-                        id={`${id}-${player}-level`}
-                        disabled={draft.watch[player].character === 'random'}
-                        value={
-                          draft.watch[player].character === 'random'
-                            ? ''
-                            : draft.watch[player].level
-                        }
-                        onChange={(e) => {
-                          const level = Number(e.target.value) as CpuSettings['level']
-                          setWatch({ [player]: { ...draft.watch[player], level } })
-                        }}
-                      >
-                        {draft.watch[player].character === 'random' && (
-                          <option value="">おまかせ</option>
-                        )}
-                        {CPU_LEVELS.map((level) => (
-                          <option key={level} value={level}>
-                            レベル {level}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label
-                      className="game-start-settings__field"
-                      htmlFor={`${id}-${player}-character`}
-                    >
-                      <span>{sideTitle(player, null)}の相手</span>
-                      <select
+              {PLAYERS.map((player) => {
+                const side = sideTitle(player, null)
+                const choice = draft.watch[player]
+                return (
+                  <fieldset key={player} className="game-start-settings__group">
+                    <legend>{`${playerMark(player)} ${side}の CPU`}</legend>
+                    {isFree ? (
+                      <>
+                        <div className="game-start-settings__row">
+                          <SelectField
+                            id={`${id}-${player}-level`}
+                            label={`${side}の強さ`}
+                            value={choice.level}
+                            onChange={(value) =>
+                              setWatchCpu(player, { level: Number(value) as CpuLevel })
+                            }
+                          >
+                            {CPU_LEVELS.map((level) => (
+                              <option key={level} value={level}>
+                                レベル {level}
+                              </option>
+                            ))}
+                          </SelectField>
+                          <StyleField
+                            id={`${id}-${player}-style`}
+                            label={`${side}の戦法`}
+                            choice={choice}
+                            styles={styleChoices(choice.level, null, player)}
+                            onChange={(style) => setWatchCpu(player, { style })}
+                          />
+                        </div>
+                        <div className="game-start-settings__scale">
+                          <span className="game-start-settings__level-text">
+                            {cpuLevelText(choice.level)}
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <SelectField
                         id={`${id}-${player}-character`}
-                        value={draft.watch[player].character}
-                        onChange={(e) => {
-                          setWatch({
-                            [player]: strengthOf(members, e.target.value, draft.watch[player].level)
-                          })
-                        }}
+                        label={`${side}の相手`}
+                        value={choice.character}
+                        onChange={(character) => setWatchCpu(player, { character })}
                       >
                         <option value="random">おまかせ</option>
-                        {availableCharacters(members, null, player).map((character) => (
-                          <option key={character.id} value={character.id}>
-                            {characterOption(character)}
+                        {members.map((member) => (
+                          <option key={member.id} value={member.id}>
+                            {`${characterText(member).name}（${profileText(member)}）`}
                           </option>
                         ))}
-                      </select>
-                    </label>
-                  </div>
-                  <div className="game-start-settings__scale">
-                    <span className="game-start-settings__level-text">
-                      {draft.watch[player].character === 'random'
-                        ? LEVEL_FOLLOWS_TEXT
-                        : cpuLevelText(draft.watch[player].level)}
-                    </span>
-                  </div>
-                </fieldset>
-              ))}
-              <fieldset className="game-start-settings__group">
-                <legend>速さ（1 手ごとの間）</legend>
-                <div className="game-start-settings__row game-start-settings__row--three">
-                  {WATCH_SPEEDS.map((speed) => (
-                    <label key={speed} className="game-start-settings__choice">
-                      <input
-                        type="radio"
-                        name={`${id}-speed`}
-                        checked={draft.watch.speed === speed}
-                        onChange={() => setWatch({ speed })}
-                      />
-                      <span>{WATCH_SPEED_LABELS[speed]}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+                      </SelectField>
+                    )}
+                  </fieldset>
+                )
+              })}
+              <ChoiceRow
+                legend="速さ（1 手ごとの間）"
+                name={`${id}-speed`}
+                options={SPEEDS}
+                value={draft.watch.speed}
+                onChange={(speed) => setWatch({ speed })}
+              />
             </>
           ) : vsCpu ? (
             <>
-              <div className="game-start-cpu-profile" data-testid="cpu-profile">
-                {chosen ? (
-                  <CpuAvatar character={chosen} kind="full" />
-                ) : (
-                  <span className="character-card__unknown" aria-hidden="true">
-                    ？
-                  </span>
+              {isFree ? (
+                <fieldset className="game-start-settings__group">
+                  <legend>強さ</legend>
+                  <div className="game-start-settings__levels">
+                    {CPU_LEVELS.map((level) => (
+                      <label key={level} className="game-start-settings__choice">
+                        <input
+                          type="radio"
+                          name={`${id}-level`}
+                          aria-label={`レベル ${level}`}
+                          checked={draft.cpu.level === level}
+                          onChange={() => setCpu({ level })}
+                        />
+                        <span>{level}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="game-start-settings__scale">
+                    <span aria-hidden="true">弱い</span>
+                    <span className="game-start-settings__level-text" role="status">
+                      {cpuLevelText(draft.cpu.level)}
+                    </span>
+                    <span aria-hidden="true">強い</span>
+                  </div>
+                </fieldset>
+              ) : (
+                <div className="game-start-cpu-profile" data-testid="cpu-profile">
+                  {chosen ? (
+                    <CpuAvatar character={chosen} kind="full" />
+                  ) : (
+                    <span className="character-card__unknown" aria-hidden="true">
+                      ？
+                    </span>
+                  )}
+                  <p>
+                    <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
+                    <small>{chosen ? `${profileText(chosen)}・平手` : '平手'}</small>
+                    <span>
+                      {chosen
+                        ? characterText(chosen).choice
+                        : 'だれが来るかは、始まってからのお楽しみ'}
+                    </span>
+                  </p>
+                  <Button onClick={() => setPicking(true)}>相手を変える</Button>
+                </div>
+              )}
+              <div
+                className={`game-start-settings__row game-start-settings__cpu${isFree ? ' game-start-settings__row--four' : ''}`}
+              >
+                {isFree && (
+                  <>
+                    <StyleField
+                      id={`${id}-style`}
+                      label="CPU の戦法"
+                      choice={draft.cpu}
+                      styles={styleChoices(
+                        draft.cpu.level,
+                        handicap,
+                        cpuSideInHandicap(draft.cpu.handicapSide)
+                      )}
+                      onChange={(style) => setCpu({ style })}
+                    />
+                    {handicapField}
+                  </>
                 )}
-                <p>
-                  <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
-                  {chosen && <small>{profileText(chosen)}</small>}
-                  <span>
-                    {chosen
-                      ? characterText(chosen).choice
-                      : 'だれが来るかは、始まってからのお楽しみ'}
-                  </span>
-                </p>
-                <Button onClick={() => setPicking(true)}>相手を変える</Button>
-              </div>
-              <fieldset className="game-start-settings__group" disabled={levelFollowsCharacter}>
-                <legend>強さ</legend>
-                <div className="game-start-settings__levels">
-                  {CPU_LEVELS.map((level) => (
-                    <label key={level} className="game-start-settings__choice">
-                      <input
-                        type="radio"
-                        name={`${id}-level`}
-                        aria-label={`レベル ${level}`}
-                        checked={!levelFollowsCharacter && draft.cpu.level === level}
-                        onChange={() => setCpu({ level })}
-                      />
-                      <span>{level}</span>
-                    </label>
-                  ))}
-                </div>
-                <div className="game-start-settings__scale">
-                  <span aria-hidden="true">弱い</span>
-                  <span className="game-start-settings__level-text" role="status">
-                    {levelFollowsCharacter ? LEVEL_FOLLOWS_TEXT : cpuLevelText(draft.cpu.level)}
-                  </span>
-                  <span aria-hidden="true">強い</span>
-                </div>
-              </fieldset>
-              <div className="game-start-settings__row game-start-settings__row--three game-start-settings__cpu">
-                {handicapField}
                 {handicap ? (
-                  <label className="game-start-settings__field" htmlFor={`${id}-handicap-side`}>
-                    <span>駒を落とす側</span>
-                    <select
-                      id={`${id}-handicap-side`}
-                      value={draft.cpu.handicapSide}
-                      onChange={(e) =>
-                        setCpu({ handicapSide: e.target.value as CpuSettings['handicapSide'] })
-                      }
-                    >
-                      <option value="cpu">CPU</option>
-                      <option value="human">あなた</option>
-                    </select>
-                  </label>
+                  <SelectField
+                    id={`${id}-handicap-side`}
+                    label="駒を落とす側"
+                    value={draft.cpu.handicapSide}
+                    onChange={(value) =>
+                      setCpu({ handicapSide: value as CpuSettings['handicapSide'] })
+                    }
+                  >
+                    <option value="cpu">CPU</option>
+                    <option value="human">あなた</option>
+                  </SelectField>
                 ) : (
-                  <label className="game-start-settings__field" htmlFor={`${id}-side`}>
-                    <span>あなたの手番</span>
-                    <select
-                      id={`${id}-side`}
-                      value={draft.cpu.side}
-                      onChange={(e) => setCpu({ side: e.target.value as SideChoice })}
-                    >
-                      <option value="random">振り駒</option>
-                      <option value="sente">先手</option>
-                      <option value="gote">後手</option>
-                    </select>
-                  </label>
+                  <SelectField
+                    id={`${id}-side`}
+                    label="あなたの手番"
+                    value={draft.cpu.side}
+                    onChange={(value) => setCpu({ side: value as SideChoice })}
+                  >
+                    <option value="random">振り駒</option>
+                    <option value="sente">先手</option>
+                    <option value="gote">後手</option>
+                  </SelectField>
                 )}
                 <label className="game-start-settings__field" htmlFor={`${id}-human`}>
                   <span>あなたの名前</span>
@@ -514,7 +507,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
             {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
           </p>
         ) : vsCpu ? (
-          <p className="game-start-guide">{cpuGuide(draft)}自分の駒は、いつも手前に置きます。</p>
+          <p className="game-start-guide">
+            {cpuGuide(handicap, draft.cpu)}自分の駒は、いつも手前に置きます。
+          </p>
         ) : (
           <dl className="game-start-guide">
             {PLAYERS.map((player) => (
@@ -525,6 +520,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
             ))}
           </dl>
         )}
+        <p className="game-start-announce" aria-live="polite">
+          {styleReset && 'この設定では使えないため、戦法を「おまかせ」に戻しました'}
+        </p>
         {!watching && <p className="game-start-time-rule">{timeGuide(timeControl)}</p>}
       </div>
     </Dialog>
