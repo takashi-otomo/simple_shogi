@@ -124,10 +124,11 @@ export function useGameController(
       startedAtRef.current = started.startedAt
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
+      const story = inPlay.mode === 'story' ? STORIES[inPlay.story] : null
       if (opponent === 'watch') {
         dispatch({
           type: 'START',
-          cpu: createCpuWatch(STORIES[inPlay.story], inPlay.watch, services.random)
+          cpu: createCpuWatch(story, inPlay.watch, services.random)
         })
         return
       }
@@ -135,12 +136,7 @@ export function useGameController(
         dispatch({ type: 'START', handicap })
         return
       }
-      const chosenCpu = createCpuOpponent(
-        STORIES[inPlay.story],
-        cpuSettings,
-        services.random,
-        handicap
-      )
+      const chosenCpu = createCpuOpponent(story, cpuSettings, services.random, handicap)
       setIntro(chosenCpu)
       dispatch({
         type: 'START',

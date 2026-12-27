@@ -1,8 +1,9 @@
 import { CPU_LEVELS } from '../cpu/levels'
 import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../cpu/story'
+import { CPU_STYLES, styleChoices } from '../cpu/style'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
-import type { CpuSettings, GameSettings, PlayerNames, WatchSettings } from './types'
+import type { CpuSelection, CpuSettings, GameSettings, PlayerNames } from './types'
 import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
@@ -16,15 +17,18 @@ export const BYOYOMI_OPTIONS = [0, 10, 30, 60] as const
 /** 考慮時間（1 回 1 分）として選べる回数。0 は考慮時間なし */
 export const CONSIDERATION_OPTIONS = [0, 3, 5, 10] as const
 
+const DEFAULT_SELECTION: CpuSelection = { character: 'random', level: 3, style: 'random' }
+
 export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
+  mode: 'story',
   handicap: null,
   players: { sente: '', gote: '' },
   story: DEFAULT_STORY,
-  cpu: { level: 3, character: 'random', side: 'random', handicapSide: 'cpu', humanName: '' },
+  cpu: { ...DEFAULT_SELECTION, side: 'random', handicapSide: 'cpu', humanName: '' },
   watch: {
-    sente: { level: 3, character: 'random' },
-    gote: { level: 3, character: 'random' },
+    sente: DEFAULT_SELECTION,
+    gote: DEFAULT_SELECTION,
     speed: 'normal'
   },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
@@ -70,19 +74,38 @@ function normalizeTimeControl(value: unknown): TimeControl {
 function characterOfSaved(savedStyle: unknown): CpuSettings['character'] {
   const { members } = STORIES[DEFAULT_STORY]
   const member = members.find(({ style }) => style !== null && style === savedStyle)
-  return member?.id ?? DEFAULT_SETTINGS.cpu.character
+  return member?.id ?? DEFAULT_SELECTION.character
 }
 
-function normalizeStrength(value: unknown, { members }: Story): WatchSettings['sente'] {
+function normalizeSelection(value: unknown, { members }: Story, isOld: boolean): CpuSelection {
   const cpu = toObject(value)
   return {
-    level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SETTINGS.cpu.level),
+    level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SELECTION.level),
+    style: isOld ? 'random' : pickOption(cpu.style, CPU_STYLES, 'random'),
     character: pickOption(
       cpu.character,
       ['random', ...members.map(({ id }) => id)],
-      characterOfSaved(cpu.style)
+      isOld ? characterOfSaved(cpu.style) : 'random'
     )
   }
+}
+
+/** 駒落ちで CPU が指す側。駒を落とす側が上手（後手の側） */
+export const cpuSideInHandicap = (handicapSide: CpuSettings['handicapSide']): Player =>
+  handicapSide === 'cpu' ? 'gote' : 'sente'
+
+/** 選んだ強さと手合割で使えない戦法を、「おまかせ」に戻す。戻すものがなければ、同じ設定を返す */
+export function settleStyles(settings: GameSettings): GameSettings {
+  const { cpu, watch, handicap } = settings
+  const settle = <T extends CpuSelection>(choice: T, side: Player, on: Handicap | null): T =>
+    choice.style === 'random' || styleChoices(choice.level, on, side).includes(choice.style)
+      ? choice
+      : { ...choice, style: 'random' }
+  const settled = settle(cpu, cpuSideInHandicap(cpu.handicapSide), handicap)
+  const sente = settle(watch.sente, 'sente', null)
+  const gote = settle(watch.gote, 'gote', null)
+  if (settled === cpu && sente === watch.sente && gote === watch.gote) return settings
+  return { ...settings, cpu: settled, watch: { ...watch, sente, gote } }
 }
 
 /** 外から来た値（保存データや入力）を、正しい形の設定にそろえる */
@@ -92,13 +115,25 @@ export function normalizeSettings(value: unknown): GameSettings {
   const players = toObject(obj.players)
   const watch = toObject(obj.watch)
   const story = pickOption(obj.story, STORY_IDS, DEFAULT_STORY)
-  return {
-    opponent: pickOption(obj.opponent, ['human', 'cpu', 'watch'], DEFAULT_SETTINGS.opponent),
-    handicap: pickOption(obj.handicap, [null, ...HANDICAPS], null),
+  const opponent = pickOption<GameSettings['opponent']>(
+    obj.opponent,
+    ['human', 'cpu', 'watch'],
+    DEFAULT_SETTINGS.opponent
+  )
+  const handicap = pickOption(obj.handicap, [null, ...HANDICAPS], null)
+  // 「対局のしかた」がない前の設定（#392）は、CPU と駒落ちで指していた人だけを自由対戦にする
+  const isOld = obj.mode === undefined
+  return settleStyles({
+    opponent,
+    mode:
+      isOld && opponent === 'cpu' && handicap
+        ? 'free'
+        : pickOption(obj.mode, ['story', 'free'], DEFAULT_SETTINGS.mode),
+    handicap,
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     story,
     cpu: {
-      ...normalizeStrength(cpu, STORIES[story]),
+      ...normalizeSelection(cpu, STORIES[story], isOld),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
       handicapSide: pickOption(
         cpu.handicapSide,
@@ -108,10 +143,10 @@ export function normalizeSettings(value: unknown): GameSettings {
       humanName: cleanName(cpu.humanName)
     },
     watch: {
-      sente: normalizeStrength(watch.sente, STORIES[story]),
-      gote: normalizeStrength(watch.gote, STORIES[story]),
+      sente: normalizeSelection(watch.sente, STORIES[story], isOld),
+      gote: normalizeSelection(watch.gote, STORIES[story], isOld),
       speed: pickOption(watch.speed, WATCH_SPEEDS, DEFAULT_SETTINGS.watch.speed)
     },
     timeControl: normalizeTimeControl(obj.timeControl)
-  }
+  })
 }

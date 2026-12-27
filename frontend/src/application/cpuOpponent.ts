@@ -1,11 +1,13 @@
 /** CPU との対局の決まり: どちらが CPU か、いま CPU の番か */
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { cpuFullName } from '../domain/cpu/opponent'
-import { availableCharacters, decideStyle } from '../domain/cpu/character'
+import { decideStyle } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
-import { availableStyles } from '../domain/cpu/style'
+import { CPU_STYLES, styleChoices } from '../domain/cpu/style'
 import type { Game } from '../domain/game/game'
+import { cpuSideInHandicap } from '../domain/settings/settings'
 import type {
+  CpuSelection,
   CpuSettings,
   GameSettings,
   PlayerNames,
@@ -23,13 +25,12 @@ export function decideHumanSide(choice: SideChoice, random: () => number): Playe
   return random() < 0.5 ? 'sente' : 'gote'
 }
 
-/** 駒落ちで CPU が指す側。駒を落とす側が上手（後手の側） */
-export const cpuSideInHandicap = (handicapSide: CpuSettings['handicapSide']): Player =>
-  handicapSide === 'cpu' ? 'gote' : 'sente'
-
-/** 選んだ設定から、相手の CPU を決める。振り駒とおまかせの人物は、ここで 1 つに決まる */
+/**
+ * 選んだ設定から、相手の CPU を決める。振り駒と「おまかせ」は、ここで 1 つに決まる
+ * @param story 相手の人物のストーリー。自由対戦なら null
+ */
 export function createCpuOpponent(
-  story: Story,
+  story: Story | null,
   settings: CpuSettings,
   random: () => number,
   handicap: Handicap | null = null
@@ -39,40 +40,48 @@ export function createCpuOpponent(
     : opponent(decideHumanSide(settings.side, random))
   return {
     side: cpuSide,
-    ...decideStrength(story, settings, handicap, cpuSide, random)
+    ...(story
+      ? decideCharacter(story, settings, random)
+      : decideFreeCpu(settings, handicap, cpuSide, random))
   }
 }
 
-/**
- * 相手の人物と、そのレベルを決める。選んだ人物なら、選んだレベルで指す。
- * おまかせ（選んだ人物が駒落ちで使えないときも）では、来た人物の本来のレベルにする。
- */
-function decideStrength(
+/** ストーリーの相手。いつも平手で、その人のレベルとクセで指す */
+function decideCharacter(
   { members }: Story,
-  { level, character: chosen }: Pick<CpuSettings, 'level' | 'character'>,
-  handicap: Handicap | null,
-  side: Player,
+  { character: chosen }: Pick<CpuSelection, 'character'>,
   random: () => number
 ): Omit<CpuOpponent, 'side'> {
-  const characters = availableCharacters(members, handicap, side)
-  const selected = characters.find(({ id }) => id === chosen)
-  const character = selected ?? characters[Math.floor(random() * characters.length)]
+  const character =
+    members.find(({ id }) => id === chosen) ?? members[Math.floor(random() * members.length)]
   return {
-    level: selected ? level : character.level,
+    level: character.level,
     character,
-    style: decideStyle(character, availableStyles(handicap, side), random),
+    style: decideStyle(character, CPU_STYLES, random),
     ...(character.taste && { taste: character.taste })
   }
 }
 
+/** 自由対戦の、人物のいない CPU。使える戦法がなければ、決まった戦法なしで指す */
+function decideFreeCpu(
+  { level, style }: Pick<CpuSelection, 'level' | 'style'>,
+  handicap: Handicap | null,
+  side: Player,
+  random: () => number
+): Omit<CpuOpponent, 'side'> {
+  const styles = styleChoices(level, handicap, side)
+  const chosen = styles.find((other) => other === style)
+  return { level, style: chosen ?? decideStyle({ style: null, anyStyle: true }, styles, random) }
+}
+
 /** 観戦の両方の CPU を決める（平手） */
 export function createCpuWatch(
-  story: Story,
+  story: Story | null,
   { sente, gote }: WatchSettings,
   random: () => number
 ): CpuWatch {
-  const seat = (side: Player, strength: WatchSettings['sente']) =>
-    decideStrength(story, strength, null, side, random)
+  const seat = (side: Player, choice: CpuSelection) =>
+    story ? decideCharacter(story, choice, random) : decideFreeCpu(choice, null, side, random)
   return { sente: seat('sente', sente), gote: seat('gote', gote) }
 }
 

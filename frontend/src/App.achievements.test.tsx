@@ -2,6 +2,7 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CpuPlayer } from './application/ports/cpuPlayer'
+import type { CpuMode } from './domain/settings/types'
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { cpuRecord } from './test/records'
 import { renderApp } from './test/renderApp'
@@ -42,10 +43,14 @@ describe('達成の一覧', () => {
 describe('結果のダイアログ', () => {
   afterEach(() => localStorage.clear())
 
-  const playAndResignAsCpu = async (cpu: CpuPlayer) => {
+  const playAndResignAsCpu = async (cpu: CpuPlayer, mode: CpuMode) => {
     localStorage.setItem(
       'shogi_game_settings_v1',
-      JSON.stringify({ opponent: 'cpu', cpu: { level: 3, side: 'sente', character: 'ginta' } })
+      JSON.stringify({
+        opponent: 'cpu',
+        mode,
+        cpu: { level: 4, side: 'sente', character: 'ginta' }
+      })
     )
     renderApp({ services: { cpu } })
     await userEvent.click(
@@ -56,13 +61,16 @@ describe('結果のダイアログ', () => {
     return screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
   }
 
-  it('CPU に勝つと、新しい達成と次の相手のすすめを出す', async () => {
-    createLocalStorageGameRecordRepository().add(cpuRecord({ level: 3 }))
-    // さかのぼりでレベル 3 は達成済みになるので、保存を先に作っておく
+  it.each([
+    ['story', '次はレベル 5 のシルヴィかミミに挑戦してみませんか。'],
+    ['free', '次はレベル 5 の CPU に挑戦してみませんか。']
+  ] as const)('CPU に勝つと、新しい達成と次の相手のすすめを出す（%s）', async (mode, next) => {
+    createLocalStorageGameRecordRepository().add(cpuRecord({ level: 4 }))
+    // さかのぼりでレベル 4 は達成済みになるので、保存を先に作っておく
     localStorage.setItem('shogi_achievements_v1', '{}')
-    const dialog = await playAndResignAsCpu({ choose: async () => 'resign' })
+    const dialog = await playAndResignAsCpu({ choose: async () => 'resign' }, mode)
     // 記録と達成は、ダイアログが出た直後の effect で足される
-    expect(await within(dialog).findByText('達成: レベル 3 に初勝利')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent('次はレベル 4 のギンタかフリ子に挑戦してみませんか。')
+    expect(await within(dialog).findByText('達成: レベル 4 に初勝利')).toBeInTheDocument()
+    expect(dialog).toHaveTextContent(next)
   })
 })

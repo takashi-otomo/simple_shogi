@@ -4,7 +4,8 @@ import {
   DEFAULT_SETTINGS,
   MAIN_TIME_OPTIONS,
   displayName,
-  normalizeSettings
+  normalizeSettings,
+  settleStyles
 } from './settings'
 
 describe('選べる値', () => {
@@ -73,8 +74,8 @@ describe('考慮時間と計り方の設定', () => {
 describe('観戦の設定', () => {
   it('前の保存データには無いので、既定の内容にする', () => {
     expect(normalizeSettings({ opponent: 'cpu' }).watch).toEqual({
-      sente: { level: 3, character: 'random' },
-      gote: { level: 3, character: 'random' },
+      sente: { level: 3, character: 'random', style: 'random' },
+      gote: { level: 3, character: 'random', style: 'random' },
       speed: 'normal'
     })
   })
@@ -106,7 +107,7 @@ describe('CPU の人物', () => {
     expect(characterOf({ style: 'random' }).character).toBe('random')
     expect(
       normalizeSettings({ watch: { gote: { level: 2, style: 'shikenbisha' } } }).watch.gote
-    ).toEqual({ level: 2, character: 'furiko' })
+    ).toEqual({ level: 2, character: 'furiko', style: 'random' })
   })
 
   it('保存した人物を読む。いない人物は「おまかせ」にする', () => {
@@ -118,5 +119,61 @@ describe('CPU の人物', () => {
     expect(normalizeSettings({}).story).toBe('komorebi')
     const cpu = { level: 4, character: 'ginta' }
     expect(normalizeSettings({ story: 'nowhere', cpu })).toMatchObject({ story: 'komorebi', cpu })
+  })
+})
+
+describe('対局のしかた（#392）', () => {
+  const cpu = { level: 9, character: 'ginta' }
+
+  it('初めてなら「ストーリー」の「おまかせ」。自由対戦は、レベル 3・おまかせ・平手から', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      mode: 'story',
+      handicap: null,
+      cpu: { character: 'random', level: 3, style: 'random' }
+    })
+  })
+
+  it('前の設定が CPU との駒落ちなら、レベルと手合割を残して自由対戦にする', () => {
+    const old = { opponent: 'cpu', handicap: 'two', cpu: { ...cpu, handicapSide: 'human' } }
+    expect(normalizeSettings(old)).toMatchObject({
+      mode: 'free',
+      handicap: 'two',
+      cpu: { level: 9, style: 'random', handicapSide: 'human' }
+    })
+  })
+
+  it('前の設定が平手・人との対局・観戦なら、人物を残してストーリーにする', () => {
+    expect(normalizeSettings({ opponent: 'cpu', cpu })).toMatchObject({ mode: 'story', cpu })
+    for (const opponent of ['human', 'watch']) {
+      expect(normalizeSettings({ opponent, handicap: 'two', cpu }).mode).toBe('story')
+    }
+  })
+
+  it('保存した「対局のしかた」と戦法を読む。知らない値は既定にする', () => {
+    const saved = { mode: 'free', cpu: { level: 4, style: 'yagura' } }
+    expect(normalizeSettings(saved)).toMatchObject(saved)
+    expect(normalizeSettings({ mode: 'x', cpu: { level: 4, style: 'x' } })).toMatchObject({
+      mode: 'story',
+      cpu: { style: 'random' }
+    })
+  })
+
+  it('使えない戦法は「おまかせ」に戻す。使えるなら、同じ設定を返す', () => {
+    const settings = normalizeSettings({ mode: 'free', cpu: { level: 4, style: 'yagura' } })
+    expect(settleStyles(settings)).toBe(settings)
+    const styleOf = (change: object) =>
+      settleStyles({ ...settings, ...change, cpu: { ...settings.cpu, ...change } }).cpu.style
+    expect(styleOf({ level: 3 })).toBe('random')
+    // 角がないと矢倉を指せない。角を落とすのが人なら、CPU は指せる
+    expect(styleOf({ handicap: 'bishop' })).toBe('random')
+    expect(styleOf({ handicap: 'bishop', handicapSide: 'human' })).toBe('yagura')
+  })
+
+  it('観戦の戦法は、対局の手合割に関係なく残し、レベルだけで決める', () => {
+    const watch = { sente: { level: 4, style: 'yagura' }, gote: { level: 3, style: 'yagura' } }
+    expect(normalizeSettings({ mode: 'free', handicap: 'ten', watch }).watch).toMatchObject({
+      sente: { style: 'yagura' },
+      gote: { style: 'random' }
+    })
   })
 })

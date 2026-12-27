@@ -21,7 +21,7 @@ const useSettings = (settings: object) =>
   localStorage.setItem('shogi_game_settings_v1', JSON.stringify(settings))
 const vsCpu = (character: string) => ({
   opponent: 'cpu',
-  cpu: { level: 3, side: 'sente', character }
+  cpu: { side: 'sente', character }
 })
 
 describe('CPU の相手', () => {
@@ -32,7 +32,7 @@ describe('CPU の相手', () => {
     const { container } = renderApp({ services: { cpu: idleCpu } })
     await start()
     const plate = container.querySelector('.player-band--gote .player-plate')!
-    expect(plate).toHaveTextContent('クマ吉（レベル 3）')
+    expect(plate).toHaveTextContent('クマ吉（レベル 9）')
     expect(plate.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
     expect(band()).toHaveTextContent(KOMOREBI_TEXT.characters.kumakichi.greeting)
 
@@ -53,13 +53,25 @@ describe('CPU の相手', () => {
     expect(band()).toHaveTextContent('フウタ')
   })
 
+  it('自由対戦の CPU には人物がいないので、名前・絵・名乗りを出さない', async () => {
+    const cpu = { level: 8, side: 'sente', style: 'yagura', character: 'ginta' }
+    useSettings({ opponent: 'cpu', mode: 'free', cpu })
+    const { container } = renderApp({ services: { cpu: idleCpu } })
+    await start()
+    expect(container.querySelector('.player-band--gote .player-plate')).toHaveTextContent(
+      'CPU レベル 8'
+    )
+    expect(container.querySelector('.cpu-avatar')).not.toBeInTheDocument()
+    expect(band()).not.toBeInTheDocument()
+  })
+
   it('「動き なし」では名乗りを出さない', async () => {
     useSettings(vsCpu('ginta'))
     renderApp({ services: { cpu: idleCpu } })
     await userEvent.click(within(startDialog()).getByRole('button', { name: 'キャンセル' }))
     await userEvent.click(screen.getByRole('button', { name: /^駒の動き/ }))
     await userEvent.click(button('対局を始める'))
-    expect(screen.getByText('ギンタ（レベル 3）')).toBeInTheDocument()
+    expect(screen.getByText('ギンタ（レベル 4）')).toBeInTheDocument()
     expect(band()).not.toBeInTheDocument()
   })
 
@@ -102,14 +114,14 @@ describe('CPU の相手', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: '盤面を見る' }))
     await userEvent.click(button('棋譜をコピー'))
-    expect(copied).toContain('CPU（棒銀・レベル 3）')
+    expect(copied).toContain('CPU（棒銀・レベル 4）')
     expect(copied).not.toContain('ギンタ')
     const saved = localStorage.getItem('shogi_game_history_v2')!
-    expect(saved).toContain('CPU（棒銀・レベル 3）')
+    expect(saved).toContain('CPU（棒銀・レベル 4）')
     expect(saved).not.toContain('ギンタ')
     expect(saved).not.toContain('ginta')
     const history = screen.getByRole('region', { name: '対局履歴' })
-    expect(history).toHaveTextContent('CPU レベル 3')
+    expect(history).toHaveTextContent('CPU レベル 4')
     expect(history).not.toHaveTextContent('ギンタ')
   })
 })

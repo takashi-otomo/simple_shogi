@@ -6,6 +6,10 @@ import { playingSession } from '../test/sessions'
 import { createGameSession, gameSessionReducer, canUndo, type GameSession } from './gameSession'
 import type { GameSessionAction } from './gameSession'
 import type { CpuOpponent } from '../domain/cpu/opponent'
+import { CPU_LEVELS } from '../domain/cpu/levels'
+import { CPU_STYLES, styleChoices } from '../domain/cpu/style'
+import type { CpuSettings } from '../domain/settings/types'
+import { HANDICAPS, type Handicap } from '../domain/shogi/handicap'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { createCpuOpponent, decideHumanSide, isCpuTurn, playerNamesOf } from './cpuOpponent'
 import { komorebiMember } from '../domain/cpu/stories/komorebi'
@@ -51,8 +55,8 @@ describe('decideHumanSide', () => {
 describe('createCpuOpponent', () => {
   const choice = { ...DEFAULT_SETTINGS.cpu, level: 7 } as const
 
-  it('人の手番の反対側が CPU になる', () => {
-    const fixed = { ...choice, character: 'yagura', side: 'sente' } as const
+  it('人の手番の反対側が CPU になり、選んだ人物の本来のレベルとクセで指す', () => {
+    const fixed = { ...choice, level: 2, character: 'yagura', side: 'sente' } as const
     expect(createCpuOpponent(STORIES.komorebi, fixed, () => 0)).toEqual({
       side: 'gote',
       level: 7,
@@ -72,13 +76,44 @@ describe('createCpuOpponent', () => {
     ])
   })
 
-  it('駒落ちで、選んだ人物が使えなければ来た人物のレベルにする', () => {
-    const yagura = { ...choice, level: 2, character: 'yagura' } as const
-    expect(createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'bishop')).toMatchObject({
-      character: { story: 'komorebi', id: 'fuuta' },
-      taste: 'pawn',
-      level: 1,
-      style: null
+  describe('自由対戦', () => {
+    const free = (
+      change: Partial<CpuSettings>,
+      handicap: Handicap | null = null,
+      random = () => 0
+    ) =>
+      createCpuOpponent(
+        null,
+        { ...DEFAULT_SETTINGS.cpu, side: 'sente', ...change },
+        random,
+        handicap
+      )
+
+    it('人物はなく、選んだレベルと戦法で指す', () => {
+      const cpu = free({ level: 8, style: 'bougin', character: 'ginta' })
+      expect(cpu).toEqual({ side: 'gote', level: 8, style: 'bougin' })
+      expect(playerNamesOf(DEFAULT_SETTINGS, cpu).gote).toBe('CPU（棒銀・レベル 8）')
+    })
+
+    it('「おまかせ」は、レベル 4 からは使える戦法の 1 つ、レベル 3 までは戦法なし', () => {
+      expect(free({ level: 4 }).style).toBe(CPU_STYLES[0])
+      expect(free({ level: 4 }, null, () => 0.999).style).toBe(CPU_STYLES.at(-1))
+      expect(free({ level: 3 }).style).toBeNull()
+    })
+
+    it('どのレベルと手合割でも、CPU が指せる戦法だけになる', () => {
+      for (const level of CPU_LEVELS) {
+        for (const handicap of [null, ...HANDICAPS]) {
+          for (const handicapSide of ['cpu', 'human'] as const) {
+            for (const style of CPU_STYLES) {
+              const cpu = free({ level, style, handicapSide }, handicap)
+              const usable = styleChoices(level, handicap, cpu.side)
+              expect(cpu.level).toBe(level)
+              expect(cpu.style).toBe(usable.includes(style) ? style : (usable[0] ?? null))
+            }
+          }
+        }
+      }
     })
   })
 })

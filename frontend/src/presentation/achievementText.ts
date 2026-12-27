@@ -29,14 +29,14 @@ export function achievementState(achievement: Achievement | undefined): string {
 }
 
 /** そのレベルが本来の強さの人物。「ギンタかフリ子」。いなければ「 CPU 」 */
-const charactersAt = ({ members }: Story, level: CpuLevel): string =>
-  members
+const charactersAt = (story: Story | null, level: CpuLevel): string =>
+  story?.members
     .filter((member) => member.level === level)
     .map((member) => characterText(member).name)
     .join('か') || ' CPU '
 
-export function nextOpponentText(next: NextOpponent, story: Story): string {
+export function nextOpponentText(next: NextOpponent, story: Story | null): string {
   return next.kind === 'level'
     ? `次はレベル ${next.level} の${charactersAt(story, next.level)}に挑戦してみませんか。`
-    : `次は${handicapName(next.handicap)}（CPU が駒を落とす）で指してみませんか。`
+    : `次は、自由対戦の${handicapName(next.handicap)}（CPU が駒を落とす）で指してみませんか。`
 }
