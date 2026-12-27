@@ -42,6 +42,15 @@ export function planJobs(suites: readonly Suite[], scale = 1, round = 1): Job[] 
     .sort((x, y) => x.index - y.index)
 }
 
+/**
+ * 何台かで手分けするときの、part 番目（1 から）の分。
+ * どのケースも、全員がほぼ同じ数を受け持つ。重いケースが 1 台に偏らないようにするため
+ */
+export function shareOf(jobs: readonly Job[], part: number, total: number): Job[] {
+  const cases = [...new Set(jobs.map((job) => job.test))]
+  return jobs.filter((job) => (cases.indexOf(job.test) + job.index) % total === part - 1)
+}
+
 /** 残りの時間の見積もり。まだ 1 つも終わっていないケースがあれば null */
 export function remainingMs(
   done: ReadonlyMap<Job, { readonly ms: number }>,
