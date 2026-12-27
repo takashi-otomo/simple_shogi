@@ -25,7 +25,13 @@ export const DEFAULT_SETTINGS: GameSettings = {
   handicap: null,
   players: { sente: '', gote: '' },
   story: DEFAULT_STORY,
-  cpu: { ...DEFAULT_SELECTION, side: 'random', handicapSide: 'cpu', humanName: '' },
+  cpu: {
+    ...DEFAULT_SELECTION,
+    character: 'next',
+    side: 'random',
+    handicapSide: 'cpu',
+    humanName: ''
+  },
   watch: {
     sente: DEFAULT_SELECTION,
     gote: DEFAULT_SELECTION,
@@ -71,21 +77,28 @@ function normalizeTimeControl(value: unknown): TimeControl {
 }
 
 /** 人物を選べるようになる前（#265）に保存した戦法を、その戦法の人物に読み替える */
-function characterOfSaved(savedStyle: unknown): CpuSettings['character'] {
+function characterOfSaved(savedStyle: unknown): CpuSettings['character'] | undefined {
   const { members } = STORIES[DEFAULT_STORY]
-  const member = members.find(({ style }) => style !== null && style === savedStyle)
-  return member?.id ?? DEFAULT_SELECTION.character
+  return members.find(({ style }) => style !== null && style === savedStyle)?.id
 }
 
-function normalizeSelection(value: unknown, { members }: Story, isOld: boolean): CpuSelection {
+/** @param empty 人物の欄がないときの選択 */
+function normalizeSelection(
+  value: unknown,
+  { members }: Story,
+  isOld: boolean,
+  empty: CpuSelection['character']
+): CpuSelection {
   const cpu = toObject(value)
+  const unset = (isOld && characterOfSaved(cpu.style)) || empty
   return {
     level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SELECTION.level),
     style: isOld ? 'random' : pickOption(cpu.style, CPU_STYLES, 'random'),
     character: pickOption(
       cpu.character,
-      ['random', ...members.map(({ id }) => id)],
-      isOld ? characterOfSaved(cpu.style) : 'random'
+      ['random', 'next', ...members.map(({ id }) => id)],
+      // いなくなった人物は、次の相手にする
+      cpu.character === undefined ? unset : 'next'
     )
   }
 }
@@ -133,7 +146,7 @@ export function normalizeSettings(value: unknown): GameSettings {
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     story,
     cpu: {
-      ...normalizeSelection(cpu, STORIES[story], isOld),
+      ...normalizeSelection(cpu, STORIES[story], isOld, DEFAULT_SETTINGS.cpu.character),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),
       handicapSide: pickOption(
         cpu.handicapSide,
@@ -143,8 +156,8 @@ export function normalizeSettings(value: unknown): GameSettings {
       humanName: cleanName(cpu.humanName)
     },
     watch: {
-      sente: normalizeSelection(watch.sente, STORIES[story], isOld),
-      gote: normalizeSelection(watch.gote, STORIES[story], isOld),
+      sente: normalizeSelection(watch.sente, STORIES[story], isOld, DEFAULT_SELECTION.character),
+      gote: normalizeSelection(watch.gote, STORIES[story], isOld, DEFAULT_SELECTION.character),
       speed: pickOption(watch.speed, WATCH_SPEEDS, DEFAULT_SETTINGS.watch.speed)
     },
     timeControl: normalizeTimeControl(obj.timeControl)

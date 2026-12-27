@@ -24,6 +24,7 @@ import type {
 } from '../domain/settings/types'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import type { CpuLevel } from '../domain/cpu/levels'
+import type { StoryWins } from '../domain/record/storyProgress'
 import { STORIES } from '../domain/cpu/story'
 import { styleChoices } from '../domain/cpu/style'
 import {
@@ -35,6 +36,7 @@ import {
 } from '../domain/shogi/handicap'
 import { playerMark } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
+import { openStory, settleCharacters } from '../application/storyProgress'
 import { settingsInPlay, WATCH_MOVE_LIMIT } from '../application/cpuWatch'
 import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
@@ -78,6 +80,8 @@ export interface GameStartDialogProps {
   open: boolean
   /** 開いたときに入力欄へ入れる設定（保存は呼び出し側が行う） */
   settings: GameSettings
+  /** ストーリーごとの、勝った人物。開いていない人物は選べない */
+  wins: StoryWins
   onStart: (settings: GameSettings) => void
   onCancel: () => void
 }
@@ -116,8 +120,10 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
-function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialogProps) {
-  const [draft, setDraft] = useState<GameSettings>(() => normalizeSettings(settings))
+function GameStartContent({ open, settings, wins, onStart, onCancel }: GameStartDialogProps) {
+  const [draft, setDraft] = useState<GameSettings>(() =>
+    settleCharacters(normalizeSettings(settings), wins)
+  )
   const [picking, setPicking] = useState(false)
   /** 直前の操作で、選んだ戦法が使えなくなったか */
   const [styleReset, setStyleReset] = useState(false)
@@ -163,7 +169,8 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   const isFree = draft.mode === 'free'
   // 観戦では手合割と持ち時間を、ストーリーでは手合割を使わない
   const { handicap, timeControl } = settingsInPlay(draft)
-  const { members } = STORIES[draft.story]
+  // 開いている人物だけ
+  const { members } = openStory(draft.story, wins)
 
   // 選んである人物。「おまかせ」では、始まるまで伏せる
   const chosen = members.find(({ id }) => id === draft.cpu.character)
@@ -190,7 +197,8 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
     return (
       <CharacterPicker
         selected={chosen?.id ?? 'random'}
-        members={members}
+        story={STORIES[draft.story]}
+        beaten={wins[draft.story] ?? []}
         onSelect={(character) => {
           setCpu({ character })
           setPicking(false)
@@ -346,7 +354,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                     <span>
                       {chosen
                         ? characterText(chosen).choice
-                        : 'だれが来るかは、始まってからのお楽しみ'}
+                        : '開いた相手から。だれが来るかは、始まってからのお楽しみ'}
                     </span>
                   </p>
                   <Button onClick={() => setPicking(true)}>相手を変える</Button>

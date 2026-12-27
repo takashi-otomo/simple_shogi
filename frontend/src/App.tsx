@@ -28,7 +28,7 @@ import { TurnIndicator } from './components/TurnIndicator'
 import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
 import { opponent } from './domain/shogi/pieces'
-import { STORIES } from './domain/cpu/story'
+import type { CpuCharacter } from './domain/cpu/character'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
@@ -66,6 +66,7 @@ export function App({ services, initialSession }: AppProps) {
     dispatch,
     start,
     settings,
+    wins,
     players,
     clock,
     history,
@@ -140,6 +141,13 @@ export function App({ services, initialSession }: AppProps) {
     dispatch({ type: 'RESET' })
     setResultClosed(false)
     setStartOpen(true)
+  }
+
+  /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
+  const startNext = ({ id }: CpuCharacter) => {
+    dispatch({ type: 'RESET' })
+    setResultClosed(false)
+    startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
   }
 
   /** モードを替える。進行中の対局は打ち切り、記録に残さない（#146 の決定）。戻ると対局前になる */
@@ -341,6 +349,7 @@ export function App({ services, initialSession }: AppProps) {
       <GameStartDialog
         open={startOpen}
         settings={settings}
+        wins={wins}
         onStart={startGame}
         onCancel={() => setStartOpen(false)}
       />
@@ -364,14 +373,9 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
-          extra={
-            reward && (
-              <GameResultExtra
-                {...reward}
-                story={settings.mode === 'story' ? STORIES[settings.story] : null}
-              />
-            )
-          }
+          extra={reward && <GameResultExtra {...reward} />}
+          next={reward?.opened ?? null}
+          onStartNext={startNext}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}

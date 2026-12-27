@@ -71,6 +71,7 @@
 |---|---|
 | 対局履歴（最大 100 件。指し手、消費時間、調べた形勢も含む） | `shogi_game_history_v2` |
 | 達成（履歴を消しても残る） | `shogi_achievements_v1` |
+| ストーリーの進み（勝った人物。履歴を消しても残る） | `shogi_story_progress_v1` |
 | 対局の設定（名前・持ち時間・相手・観戦の速さなど） | `shogi_game_settings_v1` |
 | 詰将棋の最短の時間と、使ったヒントの数 | `shogi_tsume_best_times_v1` |
 | 音・利き・動きの切り替え | `shogi_sound_v1`・`shogi_attack_display_v1`・`shogi_move_animation_v1` |

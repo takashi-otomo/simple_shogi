@@ -104,15 +104,15 @@ describe('CPU の人物', () => {
       level: 3,
       character: 'kumakichi'
     })
-    expect(characterOf({ style: 'random' }).character).toBe('random')
+    expect(characterOf({ style: 'random' }).character).toBe('next')
     expect(
       normalizeSettings({ watch: { gote: { level: 2, style: 'shikenbisha' } } }).watch.gote
     ).toEqual({ level: 2, character: 'furiko', style: 'random' })
   })
 
-  it('保存した人物を読む。いない人物は「おまかせ」にする', () => {
+  it('保存した人物を読む。いない人物は「次の相手」にする', () => {
     expect(characterOf({ character: 'yagura', style: 'bougin' }).character).toBe('yagura')
-    expect(characterOf({ character: 'nobody' }).character).toBe('random')
+    expect(characterOf({ character: 'nobody' }).character).toBe('next')
   })
 
   it('ストーリーがない保存データと、知らないストーリーは「こもれび町」で読む', () => {
@@ -125,11 +125,11 @@ describe('CPU の人物', () => {
 describe('対局のしかた（#392）', () => {
   const cpu = { level: 9, character: 'ginta' }
 
-  it('初めてなら「ストーリー」の「おまかせ」。自由対戦は、レベル 3・おまかせ・平手から', () => {
+  it('初めてなら「ストーリー」の「次の相手」。自由対戦は、レベル 3・おまかせ・平手から', () => {
     expect(DEFAULT_SETTINGS).toMatchObject({
       mode: 'story',
       handicap: null,
-      cpu: { character: 'random', level: 3, style: 'random' }
+      cpu: { character: 'next', level: 3, style: 'random' }
     })
   })
 

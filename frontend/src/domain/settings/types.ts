@@ -20,7 +20,10 @@ export type CpuMode = 'story' | 'free'
 
 /** CPU 1 人分の選択。切り替えて戻っても消えないように、両方のしかたの分を持つ */
 export interface CpuSelection {
-  /** ストーリーの人物の id。random は「おまかせ」で、対局を始めるたびに決める */
+  /**
+   * ストーリーの人物の id。random は「おまかせ」で、対局を始めるたびに決める。
+   * next は、まだ勝っていない次の相手
+   */
   readonly character: string
   /** 自由対戦の強さ */
   readonly level: CpuLevel

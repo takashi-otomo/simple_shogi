@@ -6,18 +6,31 @@ import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { cpuLevelText } from '../presentation/cpuLevelText'
 import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameStartDialog } from './GameStartDialog'
+import type { StoryWins } from '../domain/record/storyProgress'
+import { winsUpTo } from '../test/storyProgress'
 
 const SETTINGS: GameSettings = {
   ...DEFAULT_SETTINGS,
+  cpu: { ...DEFAULT_SETTINGS.cpu, character: 'random' },
   players: { sente: '', gote: '' },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
 
-function renderDialog(open = true, settings: GameSettings = SETTINGS) {
+function renderDialog(
+  open = true,
+  settings: GameSettings = SETTINGS,
+  wins: StoryWins = winsUpTo()
+) {
   const onStart = vi.fn()
   const onCancel = vi.fn()
   const view = render(
-    <GameStartDialog open={open} settings={settings} onStart={onStart} onCancel={onCancel} />
+    <GameStartDialog
+      open={open}
+      settings={settings}
+      wins={wins}
+      onStart={onStart}
+      onCancel={onCancel}
+    />
   )
   return { onStart, onCancel, view }
 }
@@ -156,7 +169,7 @@ describe('GameStartDialog', () => {
       await user.selectOptions(screen.getByLabelText('秒読み'), '30秒')
       await user.click(button('対局を始める'))
       expect(onStart).toHaveBeenCalledWith({
-        ...DEFAULT_SETTINGS,
+        ...SETTINGS,
         players: { sente: '山田', gote: '佐藤' },
         timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }
       })
@@ -228,10 +241,22 @@ describe('GameStartDialog', () => {
       const { view } = renderDialog()
       await user.type(screen.getByLabelText('先手の名前'), '山田')
       view.rerender(
-        <GameStartDialog open={false} settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
+        <GameStartDialog
+          open={false}
+          settings={SETTINGS}
+          wins={winsUpTo()}
+          onStart={vi.fn()}
+          onCancel={vi.fn()}
+        />
       )
       view.rerender(
-        <GameStartDialog open settings={SETTINGS} onStart={vi.fn()} onCancel={vi.fn()} />
+        <GameStartDialog
+          open
+          settings={SETTINGS}
+          wins={winsUpTo()}
+          onStart={vi.fn()}
+          onCancel={vi.fn()}
+        />
       )
       expect(screen.getByLabelText('先手の名前')).toHaveValue('')
     })
@@ -295,7 +320,7 @@ describe('GameStartDialog', () => {
       await user.type(screen.getByLabelText('あなたの名前'), '山田')
       await user.click(screen.getByRole('button', { name: '対局を始める' }))
       expect(onStart).toHaveBeenCalledWith({
-        ...DEFAULT_SETTINGS,
+        ...SETTINGS,
         opponent: 'cpu',
         cpu: { ...DEFAULT_SETTINGS.cpu, character: 'furiko', side: 'gote', humanName: '山田' }
       })
@@ -312,11 +337,11 @@ describe('GameStartDialog', () => {
       await user.selectOptions(screen.getByLabelText('手合割'), '香落ち')
       await user.click(button('対局を始める'))
       expect(onStart).toHaveBeenCalledWith({
-        ...DEFAULT_SETTINGS,
+        ...SETTINGS,
         opponent: 'cpu',
         mode: 'free',
         handicap: 'lance',
-        cpu: { ...DEFAULT_SETTINGS.cpu, level: 8, style: 'yagura' }
+        cpu: { ...SETTINGS.cpu, level: 8, style: 'yagura' }
       })
     })
 
@@ -406,7 +431,7 @@ describe('GameStartDialog', () => {
       await user.click(button('対局を始める'))
       const { sente, gote } = DEFAULT_SETTINGS.watch
       expect(onStart).toHaveBeenCalledWith({
-        ...DEFAULT_SETTINGS,
+        ...SETTINGS,
         opponent: 'watch',
         watch: {
           sente: { ...sente, character: 'yagura' },

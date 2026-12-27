@@ -1,5 +1,6 @@
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
+import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
 import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepository'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
@@ -14,6 +15,7 @@ import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 export interface AppServices {
   records: GameRecordRepository
   achievements: AchievementRepository
+  storyProgress: StoryProgressRepository
   settings: GameSettingsRepository
   tsumeBestTimes: TsumeBestTimeRepository
   soundPlayer: SoundPlayer

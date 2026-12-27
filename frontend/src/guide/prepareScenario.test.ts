@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
+import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
 import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { memoryStorage } from '../test/memoryStorage'
@@ -11,7 +12,8 @@ function repositories() {
     ...createLocalStorageGameRecordRepository(memoryStorage())
   } satisfies GameRecordRepository
   const settings = { load: vi.fn(), save: vi.fn() } satisfies GameSettingsRepository
-  return { records, settings }
+  const storyProgress = { load: vi.fn(), save: vi.fn() } satisfies StoryProgressRepository
+  return { records, settings, storyProgress }
 }
 
 describe('prepareScenario', () => {
@@ -23,6 +25,14 @@ describe('prepareScenario', () => {
     const repos = repositories()
     prepareScenario('history', repos)
     expect(repos.records.load()).toEqual(SCENARIOS.history().history)
+  })
+
+  it('ストーリーの進みは、持っているシナリオだけが保存する', () => {
+    const repos = repositories()
+    prepareScenario('playing', repos)
+    expect(repos.storyProgress.save).not.toHaveBeenCalled()
+    prepareScenario('cpu-settings', repos)
+    expect(repos.storyProgress.save).toHaveBeenCalledWith(SCENARIOS['cpu-settings']().wins)
   })
 
   it('履歴のないシナリオでは、手元の履歴を消さない', () => {

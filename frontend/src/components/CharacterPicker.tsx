@@ -1,4 +1,6 @@
 import type { CpuCharacter } from '../domain/cpu/character'
+import type { Story } from '../domain/cpu/story'
+import { nextMember, openMembers } from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
 import { characterText, profileText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
@@ -8,8 +10,9 @@ import './CharacterPicker.css'
 
 export interface CharacterPickerProps {
   selected: CpuSettings['character']
-  /** ストーリーの全員 */
-  members: readonly CpuCharacter[]
+  story: Story
+  /** 勝った人物の id */
+  beaten: readonly string[]
   onSelect: (character: CpuSettings['character']) => void
   onBack: () => void
 }
@@ -26,14 +29,28 @@ function ProfileLine({ text }: { text: string }) {
   )
 }
 
-/** 相手の人物の一覧。開始のダイアログと入れ替えて出す（デザイン 02f・M3b） */
-export function CharacterPicker({ selected, members, onSelect, onBack }: CharacterPickerProps) {
+/** 相手の人物の一覧。弱い順に並べ、開いていない相手は伏せる（デザイン 02k・M3d） */
+export function CharacterPicker({
+  selected,
+  story,
+  beaten,
+  onSelect,
+  onBack
+}: CharacterPickerProps) {
+  const { members } = story
+  const open = openMembers(story, beaten)
+  const next = nextMember(story, beaten)
+  const beatenCount = members.filter(({ id }) => beaten.includes(id)).length
+  const progress = next
+    ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
+    : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
+
   return (
     <Dialog
       open
       title="相手を選ぶ"
       className="game-start-dialog character-picker"
-      message="どの相手とも、表示のレベル・平手で対局します。"
+      message={progress}
       onClose={onBack}
       actions={<Button onClick={onBack}>戻る</Button>}
     >
@@ -49,23 +66,75 @@ export function CharacterPicker({ selected, members, onSelect, onBack }: Charact
               ？
             </span>
             <strong>おまかせ</strong>
+            <span>開いた相手から</span>
           </button>
         </li>
         {members.map((member) => (
           <li key={member.id}>
-            <button
-              type="button"
-              className="character-card"
-              aria-pressed={selected === member.id}
-              onClick={() => onSelect(member.id)}
-            >
-              <CpuAvatar character={member} kind="full" />
-              <strong>{characterText(member).name}</strong>
-              <ProfileLine text={profileText(member)} />
-            </button>
+            {open.includes(member) ? (
+              <OpenCard
+                member={member}
+                mark={beaten.includes(member.id) ? 'beaten' : member === next ? 'next' : null}
+                selected={selected === member.id}
+                onSelect={onSelect}
+              />
+            ) : (
+              <LockedCard level={member.level} />
+            )}
           </li>
         ))}
       </ul>
     </Dialog>
+  )
+}
+
+const MARKS = { beaten: '勝ち', next: '次の相手' } as const
+
+function OpenCard({
+  member,
+  mark,
+  selected,
+  onSelect
+}: {
+  member: CpuCharacter
+  mark: keyof typeof MARKS | null
+  selected: boolean
+  onSelect: CharacterPickerProps['onSelect']
+}) {
+  return (
+    <button
+      type="button"
+      className="character-card"
+      aria-pressed={selected}
+      onClick={() => onSelect(member.id)}
+    >
+      {mark && (
+        <span className={`character-card__mark character-card__mark--${mark}`}>{MARKS[mark]}</span>
+      )}
+      <CpuAvatar character={member} kind="full" />
+      <strong>{characterText(member).name}</strong>
+      <ProfileLine text={profileText(member)} />
+    </button>
+  )
+}
+
+/** まだ開いていない相手。だれかが分かるものは、読み上げにも要素にも出さない */
+function LockedCard({ level }: Pick<CpuCharacter, 'level'>) {
+  return (
+    <button
+      type="button"
+      className="character-card character-card--locked"
+      disabled
+      aria-label={`まだ開いていない相手、レベル ${level}`}
+    >
+      <span className="character-card__lock">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </span>
+      <strong>？？？</strong>
+      <span>レベル {level}</span>
+    </button>
   )
 }
