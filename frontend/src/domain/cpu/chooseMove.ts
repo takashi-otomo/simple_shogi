@@ -3,9 +3,21 @@ import type { MoveCommand } from '../shogi/moveCommand'
 import type { Position } from '../shogi/types'
 import { applyCommand, sameCommand } from './legalMoves'
 import { findMate, type MateLimits } from './mate'
-import { search, type Past, type ScoredMove, type SearchLimits } from './search'
+import { MATE_SCORE, search, type Past, type ScoredMove, type SearchLimits } from './search'
 import { plannedMoves, type CpuStyle } from './style'
 import { TASTE_NOISE, tasteOf, type CpuTaste } from './taste'
+
+/** 選んだ手について、読んだ内容 */
+export interface Reading {
+  /** 読み終えた手数 */
+  readonly depth: number
+  /** 調べた局面の数 */
+  readonly nodes: number
+  /** 手番側から見た点。詰みは MATE_SCORE から手数を引いた値 */
+  readonly score: number
+  /** 選んだ手と、分かっていればその後の手順 */
+  readonly line: readonly MoveCommand[]
+}
 
 /** 考え方の設定 */
 export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
@@ -22,6 +34,8 @@ export interface Thinking extends Omit<SearchLimits, 'margin' | 'exclude'> {
   readonly style?: CpuStyle
   /** 好きな手のクセ。省略すると、好みなしで指す */
   readonly taste?: CpuTaste
+  /** 手を選んだときに、読んだ内容を知らせる */
+  readonly onRead?: (reading: Reading) => void
 }
 
 /** 戦法の手を指すために、最善の手より損をしてもよい点。歩 1 枚（100 点）より小さくする */
@@ -58,12 +72,16 @@ export function chooseMove(
   thinking: Thinking,
   past?: Past
 ): MoveCommand | null {
-  const { style, taste, isTimeUp, longer } = thinking
+  const { style, taste, isTimeUp, longer, onRead } = thinking
   const noise = (thinking.noise ?? 0) * ((taste && TASTE_NOISE[taste]) ?? 1)
   const mate = thinking.mate && { ...thinking.mate, isTimeUp }
   if (mate) {
     const own = findMate(position, mate)
-    if (own.kind === 'mate') return own.line[0]
+    if (own.kind === 'mate') {
+      const { line, nodes } = own
+      onRead?.({ depth: line.length, nodes, score: MATE_SCORE - line.length, line })
+      return line[0]
+    }
   }
 
   const tasteBonus = taste ? Math.max(noise * TASTE_SHARE, TASTE_MIN) : 0
@@ -86,30 +104,44 @@ export function chooseMove(
   const margin = Math.max(range, planned.length > 0 ? STYLE_TOLERANCE : 0, longer ? CLOSE_SCORE : 0)
 
   /** 戦法の手順のうち、大きな損にならない最初の手。なければ、そうでなければ点で選ぶ。moves は点の高い順 */
-  const pick = (moves: readonly ScoredMove[]): MoveCommand => {
+  const pick = (moves: readonly ScoredMove[]): ScoredMove => {
     const best = moves[0].score
     const small = moves.filter(({ score }) => score >= best - STYLE_TOLERANCE)
     const inStyle = planned.find((move) => small.some(({ command }) => sameCommand(command, move)))
-    return inStyle ?? pickByScore(moves.filter(({ score }) => score >= best - range))
+    const command = inStyle ?? pickByScore(moves.filter(({ score }) => score >= best - range))
+    return moves.find((move) => sameCommand(move.command, command))!
   }
 
   const dangerous: MoveCommand[] = []
+  /** 最初に選んだ、詰まされる手の読み */
+  let losing: Reading | undefined
+  let nodes = 0
   /** 相手の詰まし方の初手。危ない手は、同じ手で詰まされることが多い */
   let threat: MoveCommand | undefined
   let safetyNodes = (mate?.maxNodes ?? 0) * SAFETY_BUDGET
   for (let i = 0; i <= MAX_RETRIES; i += 1) {
     const maxNodes = thinking.maxNodes && Math.ceil(thinking.maxNodes / (i === 0 ? 1 : RETRY_SHARE))
     const limits = { ...thinking, maxNodes, margin, exclude: dangerous }
-    let { candidates } = search(position, limits, past)
-    if (i === 0 && longer && isClose(candidates) && !isTimeUp?.()) {
-      candidates = search(position, { ...limits, ...longer }, past).candidates
+    let result = search(position, limits, past)
+    nodes += result.nodes
+    if (i === 0 && longer && isClose(result.candidates) && !isTimeUp?.()) {
+      result = search(position, { ...limits, ...longer }, past)
+      nodes += result.nodes
     }
+    const { depth } = result
+    let { candidates } = result
     while (candidates.length > 0) {
-      const command = pick(candidates)
-      if (!mate || safetyNodes <= 0 || isTimeUp?.()) return command
+      const { command, score } = pick(candidates)
+      const decide = () => {
+        onRead?.({ depth, nodes, score, line: [command] })
+        return command
+      }
+      if (!mate || safetyNodes <= 0 || isTimeUp?.()) return decide()
       const maxNodes = Math.min(mate.maxNodes, safetyNodes)
       const reply = findMate(applyCommand(position, command), { ...mate, maxNodes }, threat)
-      if (reply.kind !== 'mate') return command
+      if (reply.kind !== 'mate') return decide()
+      const line = [command, ...reply.line]
+      losing ??= { depth, nodes, score: line.length - MATE_SCORE, line }
       safetyNodes -= reply.nodes
       threat = reply.line[0]
       dangerous.push(command)
@@ -117,5 +149,6 @@ export function chooseMove(
     }
   }
   // どの手でも詰まされるなら、読みの点がいちばん高かった手を指す。指せる手がなければ null
+  if (losing) onRead?.({ ...losing, nodes })
   return dangerous[0] ?? null
 }

@@ -43,6 +43,13 @@ const MOVE = /^bestmove ([1-9][a-i][1-9][a-i]\+?|[RBGSNLP]\*[1-9][a-i])$/
 await ask('usi', /^usiok$/)
 await ask('isready', /^readyok$/)
 await ask('position startpos moves 7g7f\ngo btime 0 wtime 0 byoyomi 3000', MOVE)
+// 駒落ちの局面・戦法・1 手ごとに足す時間を受け取り、読みを伝えてから手を返すこと
+engine.stdin.write('setoption name Style value yagura\n')
+await ask(
+  'position sfen lnsgkgsnl/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1\ngo btime 0 wtime 0 binc 3000 winc 3000',
+  /^info depth \d+ nodes \d+ time \d+ score (cp|mate) -?\d+ pv \S+$/
+)
+await ask('', MOVE)
 // 段階 10 は時間制限がなければ長く考える。stop ですぐに返すことを確かめる
 engine.stdin.write(
   'setoption name Level value 10\nposition startpos moves 7g7f 3c3d\ngo infinite\n'
