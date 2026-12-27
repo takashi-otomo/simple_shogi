@@ -143,6 +143,7 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU の人物 19 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
 | CPU の人物をパッケージ（世界観ごとの組）で増やすときの観点と、「女子高校の文化祭」「古いアパートの将棋大会」の案 | [人物のパッケージ](docs/character-packages/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
+| 自由対戦の開始画面（案） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
 | オンライン対戦をどう作るか（案） | [オンライン対戦の設計](docs/online-play.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |
