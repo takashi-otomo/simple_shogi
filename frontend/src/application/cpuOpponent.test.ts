@@ -59,9 +59,23 @@ describe('createCpuOpponent', () => {
     })
   })
 
-  it('おまかせなら、4 つの戦法のどれかになる', () => {
-    const styles = [0, 0.3, 0.6, 0.999].map((value) => createCpuOpponent(choice, () => value).style)
-    expect(new Set(styles).size).toBe(4)
+  it('おまかせなら、来た人物の本来の段階になる。選んであった段階は使わない', () => {
+    const drawn = [0, 0.3, 0.6, 0.999].map((value) => createCpuOpponent(choice, () => value))
+    expect(drawn.map(({ character, level }) => [character, level])).toEqual([
+      ['ginta', 4],
+      ['furiko', 4],
+      ['yagura', 7],
+      ['kumakichi', 9]
+    ])
+  })
+
+  it('駒落ちで、選んだ人物が使えなければ来た人物の段階、だれもいなければ選んだ段階にする', () => {
+    const yagura = { ...choice, level: 2, character: 'yagura' } as const
+    expect(createCpuOpponent(yagura, () => 0, 'bishop')).toMatchObject({
+      character: 'ginta',
+      level: 4
+    })
+    expect(createCpuOpponent(yagura, () => 0, 'rook')).toMatchObject({ character: null, level: 2 })
   })
 })
 

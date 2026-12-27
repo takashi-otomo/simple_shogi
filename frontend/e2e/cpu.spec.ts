@@ -44,6 +44,18 @@ test('後手なら CPU から指し、盤は自分の駒が手前になる。下
   await expect(kifu(page)).toHaveCount(3)
 })
 
+test('「おまかせ」では難易度を選べず、来た人物の段階で始まる', async ({ page }) => {
+  await page.goto('/')
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeDisabled()
+  await expect(dialog.getByRole('status')).toHaveText('来た相手の段階になります')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await expect(
+    page.getByText(/^(ギンタ（段階4）|フリ子（段階4）|ヤグラ先生（段階7）|クマ吉（段階9）)$/)
+  ).toBeVisible()
+})
+
 test('振り駒の結果を知らせる', async ({ page }) => {
   await startCpuGame(page, '振り駒')
   await expect(page.getByText('振り駒の結果')).toBeVisible()

@@ -27,39 +27,41 @@ export const cpuSideInHandicap = (handicapSide: CpuSettings['handicapSide']): Pl
 
 /** 選んだ設定から、相手の CPU を決める。振り駒とおまかせの人物は、ここで 1 つに決まる */
 export function createCpuOpponent(
-  { level, character, side, handicapSide }: CpuSettings,
+  settings: CpuSettings,
   random: () => number,
   handicap: Handicap | null = null
 ): CpuOpponent {
   const cpuSide = handicap
-    ? cpuSideInHandicap(handicapSide)
-    : opponent(decideHumanSide(side, random))
+    ? cpuSideInHandicap(settings.handicapSide)
+    : opponent(decideHumanSide(settings.side, random))
   return {
     side: cpuSide,
-    level,
-    ...decideCharacter(character, availableCharacters(handicap, cpuSide), random)
+    ...decideStrength(settings, availableCharacters(handicap, cpuSide), random)
   }
 }
 
-/** 選んだ人物が使えなければ（おまかせと駒落ち）、使える中から 1 人に決める。だれも使えなければ null */
-function decideCharacter(
-  chosen: CpuSettings['character'],
+/**
+ * 相手の人物と、その段階を決める。選んだ人物なら、選んだ段階で指す。
+ * おまかせ（選んだ人物が駒落ちで使えないときも）では、来た人物の本来の段階にする。
+ * だれも使えなければ、人物のいない、選んだ段階の CPU にする
+ */
+function decideStrength(
+  { level, character: chosen }: Pick<CpuSettings, 'level' | 'character'>,
   characters: readonly CpuCharacterId[],
   random: () => number
-): Pick<CpuOpponent, 'character' | 'style'> {
-  const character =
-    characters.find((available) => available === chosen) ??
-    characters[Math.floor(random() * characters.length)] ??
-    null
-  return { character, style: character && CPU_PROFILES[character].style }
+): Pick<CpuOpponent, 'level' | 'character' | 'style'> {
+  const selected = characters.find((available) => available === chosen)
+  if (selected) return { level, character: selected, style: CPU_PROFILES[selected].style }
+  const drawn = characters[Math.floor(random() * characters.length)]
+  return drawn
+    ? { ...CPU_PROFILES[drawn], character: drawn }
+    : { level, character: null, style: null }
 }
 
 /** 観戦の両方の CPU を決める（平手） */
 export function createCpuWatch({ sente, gote }: WatchSettings, random: () => number): CpuWatch {
-  const seat = (side: Player, { level, character }: WatchSettings['sente']) => ({
-    level,
-    ...decideCharacter(character, availableCharacters(null, side), random)
-  })
+  const seat = (side: Player, strength: WatchSettings['sente']) =>
+    decideStrength(strength, availableCharacters(null, side), random)
   return { sente: seat('sente', sente), gote: seat('gote', gote) }
 }
 

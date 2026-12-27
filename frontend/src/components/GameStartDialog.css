@@ -148,6 +148,16 @@ p.game-start-guide {
   outline-offset: 2px;
 }
 
+/* 「おまかせ」の間は、難易度を選べない（デザイン CX-042） */
+fieldset:disabled .game-start-settings__levels {
+  opacity: 0.5;
+}
+
+fieldset:disabled .game-start-settings__choice,
+fieldset:disabled .game-start-settings__choice input {
+  cursor: not-allowed;
+}
+
 .game-start-settings__levels {
   display: grid;
   grid-template-columns: repeat(10, 1fr);

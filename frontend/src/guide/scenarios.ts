@@ -65,7 +65,7 @@ export const TIMED_SETTINGS: GameSettings = {
 const CPU_SETTINGS: GameSettings = {
   ...DEFAULT_SETTINGS,
   opponent: 'cpu',
-  cpu: { level: 3, character: 'random', side: 'random', handicapSide: 'cpu', humanName: '山田' }
+  cpu: { level: 4, character: 'ginta', side: 'random', handicapSide: 'cpu', humanName: '山田' }
 }
 
 /** ▲７六歩 △６二銀 ▲４四角 △５四歩 ▲６二角不成 △５二玉 ▲５三銀打 までの詰み */

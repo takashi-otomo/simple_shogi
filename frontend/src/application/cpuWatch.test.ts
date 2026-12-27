@@ -40,12 +40,12 @@ describe('観戦の対局', () => {
     expect(isCpuTurn(next)).toBe(true)
   })
 
-  it('設定から作り、おまかせの戦法は 1 つに決める', () => {
+  it('設定から作り、おまかせは、来た人物とその段階に決める', () => {
     const created = createCpuWatch(
       { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura' } },
       () => 0
     )
-    expect(created.sente).toEqual({ level: 3, character: 'ginta', style: 'bougin' })
+    expect(created.sente).toEqual({ level: 4, character: 'ginta', style: 'bougin' })
     expect(created.gote).toEqual({ level: 5, character: 'yagura', style: 'yagura' })
   })
 

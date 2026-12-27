@@ -100,7 +100,10 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
-/** 人物を選んだときの設定。段階は、その人の本来の段階にする。「おまかせ」では変えない */
+/** 「おまかせ」のときの、難易度の説明 */
+const LEVEL_FOLLOWS_TEXT = '来た相手の段階になります'
+
+/** 人物を選んだときの設定。段階は、その人の本来の段階にする。「おまかせ」では始まるときに決まる */
 const strengthOf = (
   character: CpuSettings['character'],
   level: CpuSettings['level']
@@ -159,6 +162,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
 
   // 選んである人物。「おまかせ」と、この手合割で選べない人物では、始まるまで伏せる
   const chosen = characters.find((character) => character === draft.cpu.character)
+
+  // おまかせの難易度は、来た人物の段階になるので、選べなくする
+  const levelFollowsCharacter = !chosen && characters.length > 0
 
   const handicapField = (
     <label className="game-start-settings__field" htmlFor={`${id}-handicap`}>
@@ -246,12 +252,20 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                       <span>{sideTitle(player, null)}の難易度</span>
                       <select
                         id={`${id}-${player}-level`}
-                        value={draft.watch[player].level}
+                        disabled={draft.watch[player].character === 'random'}
+                        value={
+                          draft.watch[player].character === 'random'
+                            ? ''
+                            : draft.watch[player].level
+                        }
                         onChange={(e) => {
                           const level = Number(e.target.value) as CpuSettings['level']
                           setWatch({ [player]: { ...draft.watch[player], level } })
                         }}
                       >
+                        {draft.watch[player].character === 'random' && (
+                          <option value="">おまかせ</option>
+                        )}
                         {CPU_LEVELS.map((level) => (
                           <option key={level} value={level}>
                             段階 {level}
@@ -283,7 +297,9 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   </div>
                   <div className="game-start-settings__scale">
                     <span className="game-start-settings__level-text">
-                      {cpuLevelText(draft.watch[player].level)}
+                      {draft.watch[player].character === 'random'
+                        ? LEVEL_FOLLOWS_TEXT
+                        : cpuLevelText(draft.watch[player].level)}
                     </span>
                   </div>
                 </fieldset>
@@ -336,7 +352,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   相手を変える
                 </Button>
               </div>
-              <fieldset className="game-start-settings__group">
+              <fieldset className="game-start-settings__group" disabled={levelFollowsCharacter}>
                 <legend>難易度</legend>
                 <div className="game-start-settings__levels">
                   {CPU_LEVELS.map((level) => (
@@ -345,7 +361,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         type="radio"
                         name={`${id}-level`}
                         aria-label={`段階 ${level}`}
-                        checked={draft.cpu.level === level}
+                        checked={!levelFollowsCharacter && draft.cpu.level === level}
                         onChange={() => setCpu({ level })}
                       />
                       <span>{level}</span>
@@ -355,7 +371,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 <div className="game-start-settings__scale">
                   <span aria-hidden="true">弱い</span>
                   <span className="game-start-settings__level-text" role="status">
-                    {cpuLevelText(draft.cpu.level)}
+                    {levelFollowsCharacter ? LEVEL_FOLLOWS_TEXT : cpuLevelText(draft.cpu.level)}
                   </span>
                   <span aria-hidden="true">強い</span>
                 </div>

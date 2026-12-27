@@ -44,11 +44,11 @@ describe('CPU の相手', () => {
     expect(band()).toBeInTheDocument()
   })
 
-  it('「おまかせ」は、始まった対局の相手を出す', async () => {
+  it('「おまかせ」は、始まった対局の相手を、その人の段階で出す', async () => {
     useSettings(vsCpu('random'))
     renderApp({ services: { cpu: idleCpu, random: () => 0.99 } })
     await start()
-    expect(screen.getByText('クマ吉（段階3）')).toBeInTheDocument()
+    expect(screen.getByText('クマ吉（段階9）')).toBeInTheDocument()
     expect(band()).toHaveTextContent('クマ吉')
   })
 
