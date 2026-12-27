@@ -1,6 +1,7 @@
 /** 対局テストの定義。目的ごとに、関係する条件だけを選んで総当たりにする */
 import type { TimeControl } from '../../../src/domain/clock/types'
 import { CPU_LEVELS, type CpuLevel } from '../../../src/domain/cpu/levels'
+import { DEEP_TRIALS, type DeepTrial } from '../../../src/domain/cpu/deep/trials'
 import { styleName } from '../../../src/domain/cpu/opponent'
 import { CPU_STYLES } from '../../../src/domain/cpu/style'
 import { HANDICAPS, handicapName, type Handicap } from '../../../src/domain/shogi/handicap'
@@ -54,10 +55,34 @@ const CONTENDERS: readonly Contender[] = [
   'deep-1000000'
 ]
 const FIRST_CONTENDER_LEVEL = 10
+/** 試している変更を比べるときの、1 手で調べる局面の数 */
+const TRIAL_BASE = 'deep-64000'
+/** 試している変更と、その組み合わせ（src/domain/cpu/deep/trials.ts） */
+const TRIALS: readonly { id: string; label: string; trials: readonly DeepTrial[] }[] = [
+  { id: 'repetition', label: '千日手の判定', trials: ['repetition'] },
+  { id: 'history', label: '読んだ手だけ減点', trials: ['history'] },
+  { id: 'exchange', label: '取り合いの順番', trials: ['exchange'] },
+  { id: 'checks', label: '王手の延長を絞る', trials: ['checks'] },
+  { id: 'all', label: '4 つすべて', trials: DEEP_TRIALS }
+]
 /** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる */
 const strengthGames = (gap: number): number => (gap === 1 ? 200 : gap === 2 ? 60 : 20)
 
 export const SUITES: readonly Suite[] = [
+  {
+    id: 'improve',
+    title: '強くする変更',
+    purpose: '読み方の変更を 1 つずつ入れて、前の読み方より強くなるかを確かめる（#203）',
+    premise:
+      '平手・時間制限なし・クセなし。どちらも 1 手 6.4 万局面で、変更だけが違う。勝率は変更した側のもの。誤りの修正（上の 3 つ）は弱くなったと言えなければ残し、王手の延長は 55% 以上で残す',
+    cases: TRIALS.map(({ id, label, trials }) => ({
+      id,
+      label: `${label} 対 いまの読み`,
+      conditions: { a: `${TRIAL_BASE}+${trials.join('+')}` as const, b: TRIAL_BASE },
+      games: 200,
+      expect: [{ kind: 'rate', min: 0.5 }]
+    }))
+  },
   {
     id: 'strength',
     title: '単純な強さ',

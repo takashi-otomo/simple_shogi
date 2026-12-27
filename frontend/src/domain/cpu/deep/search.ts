@@ -27,12 +27,16 @@ import {
   toOf
 } from './board'
 import { EXCHANGE, PROMOTION_GAIN, evaluateDeep } from './evaluate'
+import { exchangeGain as exchangeGainInOrder } from './exchange'
+import type { DeepTrial } from './trials'
 
 const MAX_PLY = 64
 /** 1 局面の手の数の上限（593）より大きい数 */
 const MOVES_PER_PLY = 600
 const moveBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 const orderBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
+/** 実際に読んだ静かな手の、history の位置 */
+const triedBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 
 /** 読んだ局面の表 */
 const TABLE_SIZE = 1 << 19
@@ -64,7 +68,7 @@ const own: number[] = []
 const other: number[] = []
 
 /** move で始まる取り合いの損得。取り返しは、いつやめてもよい */
-function exchangeGain(board: DeepBoard, move: number): number {
+function exchangeGainAtOnce(board: DeepBoard, move: number): number {
   const { cells, turn } = board
   const to = toOf(move)
   const from = fromOf(move)
@@ -128,6 +132,11 @@ function collectAttackers({ cells }: DeepBoard, sq: number, except: number): voi
 export function searchDeep(position: Position, limits: SearchLimits, past?: Past): SearchResult {
   const margin = limits.margin ?? 0
   const board = new DeepBoard(position)
+  const tries = (trial: DeepTrial): boolean => limits.trials?.includes(trial) ?? false
+  const allowsOneReturn = tries('repetition')
+  const punishesOnlyTried = tries('history')
+  const extendsFewerChecks = tries('checks')
+  const exchangeGain = tries('exchange') ? exchangeGainInOrder : exchangeGainAtOnce
   let nodes = 0
   let isLate = false
   let canStop = false
@@ -161,10 +170,14 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   function cycleScore(index: number, inCheck: boolean): number | null {
     let mine = true
     let theirs = inCheck
+    let returns = 0
     for (let i = index - 2; i >= 0; i -= 2) {
       mine = mine && checks[i + 1]
       if (i + 2 !== index) theirs = theirs && checks[i + 2]
       if (lows[i] !== board.low || highs[i] !== board.high) continue
+      returns += 1
+      // 対局で 1 度出ただけの局面なら、どちらも次から手を変えられる
+      if (allowsOneReturn && i < rootIndex && returns === 1) continue
       if (theirs && !mine) return PERPETUAL
       if (mine && !theirs) return -PERPETUAL
       return 0
@@ -193,6 +206,18 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
 
   const historyKey = (move: number): number =>
     ((dropOf(move) || Math.abs(board.cells[fromOf(move)])) * board.turn + 16) * CELLS + toOf(move)
+
+  /** 指せる手の数。2 つ見つかれば、そこで数えるのをやめる */
+  function countReplies(start: number, end: number, ply: number): number {
+    let count = 0
+    for (let i = start; i < end && count < 2; i += 1) {
+      const move = moveBuffer[i]
+      board.make(move)
+      if (!board.wasIllegal(move, moveBuffer, (ply + 1) * MOVES_PER_PLY)) count += 1
+      board.unmake(move)
+    }
+    return count
+  }
 
   /** 駒の取り合いが終わるまで読む */
   function quiesce(alphaStart: number, beta: number, ply: number, inCheck: boolean): number {
@@ -309,9 +334,11 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
       else orderBuffer[i] = history[historyKey(move)]
     }
 
+    const hasOneReply = extendsFewerChecks && inCheck && countReplies(start, end, ply) === 1
     let best = -Infinity
     let bestMove = 0
     let searched = 0
+    let triedEnd = start
     for (let i = start; i < end; i += 1) {
       const move = selectBest(i, end)
       const isQuiet = board.cells[toOf(move)] === 0 && !isPromotion(move)
@@ -325,13 +352,14 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
       // ただで取られる所へ打つ・動かす手は、浅い読みでは試さない
       if (canSkip && isQuiet && depth <= 3 && exchangeGain(board, move) < 0) continue
       const key = historyKey(move)
+      const extendsCheck = check && (!extendsFewerChecks || exchangeGain(board, move) >= 0)
       board.make(move)
       if (board.wasIllegal(move, moveBuffer, (ply + 1) * MOVES_PER_PLY)) {
         board.unmake(move)
         continue
       }
       searched += 1
-      const next = depth - 1 + (check && ply < maxDepth * 2 ? 1 : 0)
+      const next = depth - 1 + ((extendsCheck || hasOneReply) && ply < maxDepth * 2 ? 1 : 0)
       let score: number
       if (searched === 1) {
         score = -negamax(next, -beta, -alpha, ply + 1, check, true)
@@ -364,7 +392,8 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
             }
             const bonus = Math.min(1200, depth * depth * 16)
             reward(key, bonus)
-            for (let j = start; j < i; j += 1) {
+            for (let j = start; j < triedEnd; j += 1) reward(triedBuffer[j], -bonus)
+            for (let j = start; !punishesOnlyTried && j < i; j += 1) {
               const tried = moveBuffer[j]
               if (board.cells[toOf(tried)] === 0 && !isPromotion(tried)) {
                 reward(historyKey(tried), -bonus)
@@ -373,6 +402,10 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
           }
           break
         }
+      }
+      if (punishesOnlyTried && isQuiet) {
+        triedBuffer[triedEnd] = key
+        triedEnd += 1
       }
     }
     if (searched === 0) return -(MATE_SCORE - ply)

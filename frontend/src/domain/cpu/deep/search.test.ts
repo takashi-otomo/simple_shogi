@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TSUME_PROBLEMS } from '../../tsume/problems'
 import { tsumePosition } from '../../tsume/tsume'
-import { createGame, startGame } from '../../game/game'
+import { createGame, playMove, startGame, type Game } from '../../game/game'
 import { hand, makePosition, sq } from '../../../test/fixtures'
 import type { Position } from '../../shogi/types'
 import { applyCommand, listLegalMoves } from '../legalMoves'
@@ -9,6 +9,7 @@ import { MATE_SCORE } from '../search'
 import { DeepBoard } from './board'
 import { evaluateDeep } from './evaluate'
 import { searchDeep } from './search'
+import { DEEP_TRIALS } from './trials'
 
 const createInitialPosition = () => startGame(createGame()).position
 const EMPTY = '・ ・ ・ ・ ・ ・ ・ ・ ・'
@@ -123,5 +124,65 @@ describe('searchDeep', () => {
       pieceType: 'pawn',
       to: sq('12')
     })
+  })
+})
+
+describe('試している変更', () => {
+  const problemOf = (id: string) => TSUME_PROBLEMS.find((problem) => problem.id === id)!
+
+  it.each(DEEP_TRIALS)('%s を入れても、3 手詰を読み切る', (trial) => {
+    for (const problem of TSUME_PROBLEMS.filter(({ solution }) => solution.length === 3)) {
+      const limits = { ...LIMITS, maxNodes: 200_000, trials: [trial] }
+      const { candidates } = searchDeep(tsumePosition(problem), limits)
+      expect(candidates[0].score, problem.id).toBe(MATE_SCORE - 3)
+    }
+  })
+
+  describe('repetition: 対局で出た局面に戻る手', () => {
+    const start: Game = {
+      ...startGame(createGame()),
+      position: makePosition({
+        rows: [
+          '・ ・ ・ ・ v王 ・ ・ ・ ・',
+          ...Array<string>(7).fill(EMPTY),
+          '・ ・ ・ ・ ^王 ・ ・ ・ ・'
+        ],
+        senteHand: hand({ gold: 1 })
+      })
+    }
+    const play = (game: Game, moves: readonly string[]): Game =>
+      moves.reduce((current, move) => {
+        const [from, to] = move.split('-')
+        const result = playMove(current, { kind: 'move', from: sq(from), to: sq(to) })
+        if (!result.ok) throw new Error(move)
+        return result.game
+      }, game)
+    /** 玉を ５九へ戻す手だけを読んだ点 */
+    const scoreOfReturn = (game: Game, trials: readonly (typeof DEEP_TRIALS)[number][]) => {
+      const exclude = listLegalMoves(game.position).filter(
+        (move) => move.kind === 'drop' || move.to.row !== 8 || move.to.col !== 4
+      )
+      return searchDeep(game.position, { ...LIMITS, depth: 2, exclude, trials }, game).candidates[0]
+        .score
+    }
+    const once = play(start, ['59-49', '51-41'])
+    const twice = play(once, ['49-59', '41-51', '59-49', '51-41'])
+
+    it('1 度出ただけなら、引き分けとみなさない', () => {
+      expect(scoreOfReturn(once, [])).toBe(0)
+      expect(scoreOfReturn(once, ['repetition'])).toBeGreaterThan(300)
+    })
+
+    it('2 度出ていれば、引き分けとみなす', () => {
+      expect(scoreOfReturn(twice, ['repetition'])).toBe(0)
+    })
+  })
+
+  it('checks: 同じ局面の数で、長い詰みを読み切れる', () => {
+    const position = tsumePosition(problemOf('thirteen-move-01'))
+    const scoreWith = (trials: readonly (typeof DEEP_TRIALS)[number][]) =>
+      searchDeep(position, { ...LIMITS, depth: 40, maxNodes: 64_000, trials }).candidates[0].score
+    expect(scoreWith([])).toBeLessThan(MATE_SCORE / 2)
+    expect(scoreWith(['checks'])).toBeGreaterThan(MATE_SCORE / 2)
   })
 })
