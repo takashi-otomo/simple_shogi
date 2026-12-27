@@ -3,13 +3,38 @@ import { cloneBoard, createInitialPosition, pieceAt } from '../shogi/board'
 import { handicapPosition, type Handicap } from '../shogi/handicap'
 import { parseMoveCode } from '../shogi/moveCode'
 import type { MoveCommand } from '../shogi/moveCommand'
-import { sameSquare } from '../shogi/square'
+import { parseSquare, sameSquare } from '../shogi/square'
 import type { KifuEntry, PieceType, Player, Position, Square } from '../shogi/types'
 import { listLegalMoves } from './legalMoves'
 
-export type CpuStyle = 'bougin' | 'yagura' | 'shikenbisha' | 'ibisha-anaguma'
+export type CpuStyle =
+  | 'bougin'
+  | 'yagura'
+  | 'shikenbisha'
+  | 'ibisha-anaguma'
+  | 'gangi'
+  | 'sangenbisha'
+  | 'hayakurigin'
+  | 'mukaibisha'
+  | 'gokigen-nakabisha'
+  | 'migishikenbisha'
+  | 'kakukoukan-shikenbisha'
+  | 'shikenbisha-anaguma'
 
-export const CPU_STYLES: readonly CpuStyle[] = ['bougin', 'yagura', 'shikenbisha', 'ibisha-anaguma']
+export const CPU_STYLES: readonly CpuStyle[] = [
+  'bougin',
+  'yagura',
+  'shikenbisha',
+  'ibisha-anaguma',
+  'gangi',
+  'sangenbisha',
+  'hayakurigin',
+  'mukaibisha',
+  'gokigen-nakabisha',
+  'migishikenbisha',
+  'kakukoukan-shikenbisha',
+  'shikenbisha-anaguma'
+]
 
 /**
  * 先手から見た、自分の駒組みの手順。相手の指し手は含まない。
@@ -46,7 +71,96 @@ export const STYLE_MOVES: Readonly<Record<CpuStyle, readonly string[]>> = {
     '5756',
     '1716'
   ],
-  'ibisha-anaguma': ['7776', '8877', '9998', '5968', '6878', '7888', '8899', '7988', '6978', '4958']
+  'ibisha-anaguma': [
+    '7776',
+    '8877',
+    '9998',
+    '5968',
+    '6878',
+    '7888',
+    '8899',
+    '7988',
+    '6978',
+    '4958'
+  ],
+  gangi: ['7776', '6766', '7968', '6867', '6978', '4746', '3948', '4847', '5968'],
+  sangenbisha: [
+    '7776',
+    '7675',
+    '6766',
+    '2878',
+    '7968',
+    '6867',
+    '7876',
+    '5948',
+    '4838',
+    '3828',
+    '3938',
+    '6958'
+  ],
+  hayakurigin: ['7776', '6978', '3736', '3938', '3837', '3746', '3635', '4635'],
+  mukaibisha: [
+    '7776',
+    '6766',
+    '8877',
+    '2888',
+    '5948',
+    '4838',
+    '3828',
+    '3938',
+    '6958',
+    '7978',
+    '8786',
+    '8886'
+  ],
+  'gokigen-nakabisha': [
+    '7776',
+    '5756',
+    '5655',
+    '2858',
+    '5948',
+    '4838',
+    '3828',
+    '3938',
+    '4746',
+    '3736',
+    '7968'
+  ],
+  migishikenbisha: ['7776', '2848', '4746', '3938', '3847', '4645', '4746', '3736', '2937'],
+  'kakukoukan-shikenbisha': [
+    '7776',
+    '8822+',
+    '2868',
+    '6978',
+    '5948',
+    '4838',
+    '3828',
+    '3938',
+    '5756',
+    '4746'
+  ],
+  'shikenbisha-anaguma': [
+    '7776',
+    '6766',
+    '2868',
+    '1918',
+    '5948',
+    '4838',
+    '3828',
+    '2819',
+    '3928',
+    '4938',
+    '6958',
+    '5848'
+  ]
+}
+
+/**
+ * 手順どおりに進めないときの、もう 1 つの形。手順の後に試す。
+ * 右四間飛車: ４五歩を突けなければ、銀を５六へ出る（腰掛け銀の形）
+ */
+const ALTERNATIVES: Readonly<Partial<Record<CpuStyle, readonly PlannedMove[]>>> = {
+  migishikenbisha: [{ type: 'silver', from: parseSquare('47'), to: parseSquare('56') }]
 }
 
 /** この手数を過ぎたら、手順は使わない */
@@ -76,9 +190,15 @@ function buildPlan(codes: readonly string[]): readonly PlannedMove[] {
   })
 }
 
-const PLANS = Object.fromEntries(
-  CPU_STYLES.map((style) => [style, buildPlan(STYLE_MOVES[style])])
-) as Record<CpuStyle, readonly PlannedMove[]>
+const planOf = (style: CpuStyle): readonly PlannedMove[] => [
+  ...buildPlan(STYLE_MOVES[style]),
+  ...(ALTERNATIVES[style] ?? [])
+]
+
+const PLANS = Object.fromEntries(CPU_STYLES.map((style) => [style, planOf(style)])) as Record<
+  CpuStyle,
+  readonly PlannedMove[]
+>
 
 const facing = (plan: readonly PlannedMove[], player: Player) =>
   player === 'sente'
@@ -97,13 +217,16 @@ export function availableStyles(handicap: Handicap | null, player: Player): read
   )
 }
 
-/** 手順のうち、まだ指していなくて、いま指せる最初の手。なければ null */
-export function plannedMove(
+/**
+ * 手順のうち、まだ指していなくて、いま指せる手。手順の順に並べる。
+ * 前の手が損で指せないときに、次の手へ進めるよう、すべて返す
+ */
+export function plannedMoves(
   position: Position,
   kifu: readonly KifuEntry[],
   style: CpuStyle
-): MoveCommand | null {
-  if (kifu.length >= OPENING_PLIES) return null
+): readonly MoveCommand[] {
+  if (kifu.length >= OPENING_PLIES) return []
   const { board, turn } = position
   const played = (planned: PlannedMove) =>
     kifu.some(
@@ -116,13 +239,12 @@ export function plannedMove(
     )
   const rest = facing(PLANS[style], turn).filter((planned) => !played(planned))
   const legal = listLegalMoves(position)
-  for (const { type, from, to } of rest) {
+  return rest.flatMap(({ type, from, to }) => {
     const piece = board[from.row][from.col]
-    if (piece?.type !== type || piece.promoted) continue
+    if (piece?.type !== type || piece.promoted) return []
     const command = legal.find(
       (move) => move.kind === 'move' && sameSquare(move.from, from) && sameSquare(move.to, to)
     )
-    if (command) return command
-  }
-  return null
+    return command ? [command] : []
+  })
 }

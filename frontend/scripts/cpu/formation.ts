@@ -1,7 +1,7 @@
 /**
  * 戦法のクセを付けた CPU が、目標の形になる割合を測る。
- * 使い方: npx tsx scripts/cpu/formation.ts <段階> <戦法ごとの局数> [乱数の種]
- * 相手は同じ段階で、4 つの戦法を順に使う（普通に駒組みをする相手の代わり）。先手と後手は交互
+ * 使い方: npx tsx scripts/cpu/formation.ts <段階> <戦法ごとの局数> [乱数の種] [戦法]
+ * 相手は同じ段階で、どの戦法も順に使う（普通に駒組みをする相手の代わり）。先手と後手は交互
  */
 import { chooseMove } from '../../src/domain/cpu/chooseMove'
 import { thinkingOf, type CpuLevel } from '../../src/domain/cpu/levels'
@@ -30,6 +30,41 @@ const GOALS: Record<CpuStyle, readonly { piece: PieceType; squares: readonly str
   'ibisha-anaguma': [
     { piece: 'king', squares: ['99'] },
     { piece: 'silver', squares: ['88'] }
+  ],
+  gangi: [
+    { piece: 'silver', squares: ['67'] },
+    { piece: 'silver', squares: ['47', '57', '56'] },
+    { piece: 'gold', squares: ['78'] }
+  ],
+  sangenbisha: [
+    { piece: 'rook', squares: ['78', '76'] },
+    { piece: 'king', squares: ['28'] },
+    { piece: 'silver', squares: ['38'] }
+  ],
+  hayakurigin: [{ piece: 'silver', squares: ['46', '35'] }],
+  mukaibisha: [
+    { piece: 'rook', squares: ['88'] },
+    { piece: 'king', squares: ['28'] },
+    { piece: 'silver', squares: ['38'] }
+  ],
+  'gokigen-nakabisha': [
+    { piece: 'rook', squares: ['58'] },
+    { piece: 'king', squares: ['28'] },
+    { piece: 'silver', squares: ['38'] }
+  ],
+  migishikenbisha: [
+    { piece: 'rook', squares: ['48'] },
+    { piece: 'silver', squares: ['46', '45', '56'] }
+  ],
+  'kakukoukan-shikenbisha': [
+    { piece: 'rook', squares: ['68'] },
+    { piece: 'king', squares: ['28'] },
+    { piece: 'silver', squares: ['38'] }
+  ],
+  'shikenbisha-anaguma': [
+    { piece: 'rook', squares: ['68'] },
+    { piece: 'king', squares: ['19'] },
+    { piece: 'silver', squares: ['28'] }
   ]
 }
 
@@ -43,10 +78,12 @@ function reached(board: Board, player: Player, style: CpuStyle): boolean {
   )
 }
 
-const [level, games, seed = '1'] = process.argv.slice(2).map(Number)
+const [levelText, gamesText, seed = '1', only] = process.argv.slice(2)
+const level = Number(levelText)
+const games = Number(gamesText)
 const random = seededRandom(Number(seed))
 const base = thinkingOf(level as CpuLevel)
-for (const style of CPU_STYLES) {
+for (const style of CPU_STYLES.filter((value) => !only || value === only)) {
   const count = { sente: 0, gote: 0 }
   for (let i = 0; i < games; i += 1) {
     const side: Player = i % 2 === 0 ? 'sente' : 'gote'

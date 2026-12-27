@@ -63,8 +63,8 @@ describe('createCpuOpponent', () => {
     const drawn = [0, 0.35, 0.999].map((value) => createCpuOpponent(choice, () => value))
     expect(drawn.map(({ character, level }) => [character, level])).toEqual([
       ['fuuta', 1],
-      ['kurumi', 2],
-      ['kumakichi', 9]
+      ['ginta', 4],
+      ['mujina', 9]
     ])
   })
 
