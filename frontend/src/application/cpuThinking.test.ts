@@ -17,6 +17,11 @@ describe('CPU の 1 手の考え方', () => {
     expect(longer.stopAfterMs).toBe(5000)
   })
 
+  it('人物の好きな手は、段階を変えても付いてくる', () => {
+    const seat = { level: 9, style: null, character: 'fuuta' } as const
+    expect(cpuRequestOf(game, seat, { thinksLonger: false }).thinking.taste).toBe('pawn')
+  })
+
   it('同じ局面と乱数なら、読みで選んだ手をそのまま指す', () => {
     const request = cpuRequestOf(game, { level: 4, style: null }, { thinksLonger: false })
     const random = () => 0.3

@@ -50,7 +50,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:characters
 
 絵が決まったら、次の 4 つを足す。
 
-1. `frontend/src/domain/cpu/character.ts`: 人物の id、本来の段階、得意の戦法（なければ `null`）。並びは段階の低い順
+1. `frontend/src/domain/cpu/character.ts`: 人物の id、本来の段階、得意の戦法（なければ `null` にして、好きな手 `taste` を付ける）。並びは段階の低い順。新しいクセは、`scripts/cpu/tastes.ts` で強さが大きく変わらないかを測る
 2. `frontend/src/presentation/cpuCharacters.ts`: 呼び名と、設定シートの口上
 3. `frontend/scripts/design/avatars.ts` の `FACE_CROPS`: 顔だけを切り出す範囲。足したら guide サービスで `npm run design:avatars` を実行する
 4. 画面で確かめる: 一覧（64px）・開始のダイアログとカットイン（56px）・結果（40px）・対局者の欄（22px）で、耳や頭が丸から欠けず、表情が読めるか

@@ -45,7 +45,7 @@ describe('観戦の対局', () => {
       { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura' } },
       () => 0
     )
-    expect(created.sente).toEqual({ level: 4, character: 'ginta', style: 'bougin' })
+    expect(created.sente).toEqual({ level: 1, character: 'fuuta', style: null })
     expect(created.gote).toEqual({ level: 5, character: 'yagura', style: 'yagura' })
   })
 

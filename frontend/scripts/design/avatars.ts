@@ -15,6 +15,12 @@ export const FULL_CROP: Crop = [-90, -150, 1204]
 
 /** 顔だけの範囲。人物を足すときは、ここに 1 行足す */
 export const FACE_CROPS: Readonly<Record<CpuCharacterId, Crop>> = {
+  fuuta: [80, -50, 860],
+  nodoka: [90, -50, 880],
+  kakurou: [90, -50, 860],
+  kurumi: [150, -60, 830],
+  nao: [60, -40, 910],
+  iara: [90, -50, 880],
   ginta: [10, -90, 1000],
   furiko: [85, -20, 800],
   yagura: [82, -40, 780],

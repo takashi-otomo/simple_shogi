@@ -8,7 +8,7 @@ import './CharacterPicker.css'
 
 export interface CharacterPickerProps {
   selected: CpuSettings['character']
-  /** 選べる人物。駒落ちでは、得意の戦法を指せない人物を選べない */
+  /** 選べる人物。駒落ちでは、得意の戦法や好きな手を指せない人物を選べない */
   available: ReturnType<typeof availableCharacters>
   onSelect: (character: CpuSettings['character']) => void
   onBack: () => void
@@ -24,7 +24,7 @@ export function CharacterPicker({ selected, available, onSelect, onBack }: Chara
       className="game-start-dialog character-picker"
       message={
         isLimited
-          ? 'この手合割で得意の戦法を指せない相手は、選べません。'
+          ? 'この手合割で得意な指し方ができない相手は、選べません。'
           : '選ぶと、その人の段階になります。段階は後から変えられます。'
       }
       onClose={onBack}

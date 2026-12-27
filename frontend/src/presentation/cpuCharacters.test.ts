@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CPU_CHARACTER_IDS } from '../domain/cpu/character'
-import { CPU_CHARACTERS, cpuComment, cpuPlateName } from './cpuCharacters'
+import { CPU_CHARACTERS, cpuComment, cpuPlateName, profileText } from './cpuCharacters'
 
 describe('CPU の相手の文言', () => {
   it('どの人物にも、名前と文がすべてある', () => {
@@ -9,11 +9,22 @@ describe('CPU の相手の文言', () => {
       for (const text of Object.values(CPU_CHARACTERS[id])) expect(text).not.toBe('')
     }
     expect(CPU_CHARACTER_IDS.map((id) => CPU_CHARACTERS[id].name)).toEqual([
+      'フウタ',
+      'ノドカ',
+      'カクロウ',
+      'クルミ',
+      'ナオ',
+      'イアラ',
       'ギンタ',
       'フリ子',
       'ヤグラ先生',
       'クマ吉'
     ])
+  })
+
+  it('一覧には、段階と、得意の戦法か好きな手を出す', () => {
+    expect(profileText('yagura')).toBe('段階 7・矢倉')
+    expect(profileText('fuuta')).toBe('段階 1・歩が好き')
   })
 
   it('対局者の欄の名前は「名前（段階N）」。人物がいなければ「CPU 段階N」', () => {

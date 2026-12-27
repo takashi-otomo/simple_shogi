@@ -1,4 +1,5 @@
 /** CPU の 1 手の考え方。アプリ（Web Worker）と、USI のソフト（scripts/usi）で同じものを使う */
+import { CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
 import { chooseMove } from '../domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf, type CpuLevel } from '../domain/cpu/levels'
 import { isHopeless, resignLimitsOf } from '../domain/cpu/resign'
@@ -11,7 +12,15 @@ import type { CpuChoice, CpuRequest } from './ports/cpuPlayer'
 /** 手番の CPU の段階と、使ってよい時間から、思考への依頼を作る */
 export function cpuRequestOf(
   game: Past & { readonly position: Position },
-  { level, style }: { readonly level: CpuLevel; readonly style: CpuStyle | null },
+  {
+    level,
+    style,
+    character
+  }: {
+    readonly level: CpuLevel
+    readonly style: CpuStyle | null
+    readonly character?: CpuCharacterId | null
+  },
   { stopAfterMs, thinksLonger }: Omit<CpuTurnTime, 'waitMs'>
 ): CpuRequest {
   return {
@@ -19,7 +28,9 @@ export function cpuRequestOf(
     past: game,
     thinking: {
       ...(thinksLonger ? longThinkingOf : thinkingOf)(level),
-      style: style ?? undefined
+      style: style ?? undefined,
+      // 段階を変えても、好きな手は変わらない
+      taste: character ? CPU_PROFILES[character].taste : undefined
     },
     resign: resignLimitsOf(level),
     stopAfterMs

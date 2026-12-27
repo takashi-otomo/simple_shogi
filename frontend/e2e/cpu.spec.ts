@@ -1,5 +1,7 @@
 /** CPU との対局（#200・#202・#208）の E2E テスト。CPU は本物の Web Worker で考える */
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { CPU_CHARACTER_IDS, CPU_PROFILES } from '../src/domain/cpu/character'
+import { cpuPlateName } from '../src/presentation/cpuCharacters'
 
 const cells = (page: Page) => page.getByRole('grid', { name: '将棋盤' }).getByRole('button')
 const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRole('listitem')
@@ -55,9 +57,10 @@ test('「おまかせ」では難易度を選べず、来た人物の段階で�
   await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeDisabled()
   await expect(dialog.getByRole('status')).toHaveText('来た相手の段階になります')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
-  await expect(
-    page.getByText(/^(ギンタ（段階4）|フリ子（段階4）|ヤグラ先生（段階7）|クマ吉（段階9）)$/)
-  ).toBeVisible()
+  const plates = CPU_CHARACTER_IDS.map((character) =>
+    cpuPlateName({ character, level: CPU_PROFILES[character].level })
+  )
+  await expect(page.getByText(new RegExp(`^(${plates.join('|')})$`))).toBeVisible()
 })
 
 test('振り駒の結果を知らせる', async ({ page }) => {

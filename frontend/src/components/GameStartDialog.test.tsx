@@ -254,13 +254,16 @@ describe('GameStartDialog', () => {
       const { onStart } = renderDialog(true, { ...SETTINGS, opponent: 'cpu', handicap: 'two' })
       expect(screen.queryByLabelText('あなたの手番')).not.toBeInTheDocument()
       expect(screen.getByText(/CPU が飛車と角を落とし、先に指します/)).toBeInTheDocument()
-      // 飛車のない CPU で、得意の戦法を指せる人物はいない
-      expect(button('相手を変える')).toBeDisabled()
-      expect(screen.getByTestId('cpu-profile')).toHaveTextContent('まだいません')
+      // 飛車も角もない CPU では、それを使う人物を選べない
+      await user.click(button('相手を変える'))
+      expect(screen.getByRole('button', { name: /フウタ/ })).toBeEnabled()
+      for (const name of [/ナオ/, /カクロウ/, /ギンタ/]) {
+        expect(screen.getByRole('button', { name })).toBeDisabled()
+      }
+      await user.click(button('戻る'))
 
       await user.selectOptions(screen.getByLabelText('駒を落とす側'), 'あなた')
       expect(screen.getByText(/あなたが飛車と角を落とし、先に指します/)).toBeInTheDocument()
-      expect(button('相手を変える')).toBeEnabled()
       await user.click(button('対局を始める'))
       expect(onStart.mock.calls[0][0].cpu.handicapSide).toBe('human')
     })
