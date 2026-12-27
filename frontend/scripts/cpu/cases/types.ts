@@ -34,6 +34,8 @@ export interface TestCase {
   readonly label: string
   readonly conditions: Conditions
   readonly games: number
+  /** 対局する 2 つの段階（案を含む）。範囲を選んで手分けするのに使う */
+  readonly levels?: readonly [low: number, high: number]
   readonly expect: readonly Expectation[]
 }
 

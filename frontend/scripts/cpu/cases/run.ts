@@ -1,8 +1,9 @@
 /**
  * 対局テストを並列に動かし、合否を付けた報告を作る。手元の PC では重いので、Google Colab で使う。
- * 使い方: npx tsx scripts/cpu/cases/run.ts --out <保存先> [--scale 1] [--workers N] [--round 1] [--part 1/1] [--from <読む場所>]... [--report-only] [--plan] <目的の id> ...
+ * 使い方: npx tsx scripts/cpu/cases/run.ts --out <保存先> [--scale 1] [--workers N] [--round 1] [--part 1/1] [--levels 11-14] [--from <読む場所>]... [--report-only] [--plan] <目的の id> ...
  * --round は何回目の測定か。変えると違う対局になるので、保存先も分ける。
  * --part 2/3 は、3 台で手分けするときの 2 台目の分。保存先は 1 台ずつ分け、ほかの台の保存先は --from で渡す。
+ * --levels は、「単純な強さ」で対局させる段階の範囲。その中の総当たりになる。
  * --from は読むだけで、そこにある対局は指さずに報告へ入れる。--report-only は対局せず、報告だけを作る。
  * 小さく分けて保存するので、同じ保存先でもう一度動かすと続きから進む。--plan は対局せずに数だけを出す
  */
@@ -15,7 +16,7 @@ import { parseArgs, promisify } from 'node:util'
 import { evaluateCase } from './evaluate'
 import { planJobs, remainingMs, shareOf, type Job } from './plan'
 import { reportText, type SuiteResult } from './report'
-import { findSuites, SUITES } from './suites'
+import { findSuites, SUITES, withinLevels } from './suites'
 import { parseSaved, type Saved } from './saved'
 
 const run = promisify(execFile)
@@ -50,6 +51,7 @@ const { values, positionals } = parseArgs({
     scale: { type: 'string', default: '1' },
     workers: { type: 'string', default: String(availableParallelism()) },
     round: { type: 'string', default: '1' },
+    levels: { type: 'string', default: '10-20' },
     part: { type: 'string', default: '1/1' },
     from: { type: 'string', multiple: true, default: [] },
     'report-only': { type: 'boolean', default: false },
@@ -63,7 +65,14 @@ if (!Number.isInteger(round) || round < 1) throw new Error('--round は 1 以上
 const [part, total] = (/^(\d+)\/(\d+)$/.exec(values.part) ?? []).slice(1).map(Number)
 if (!(part >= 1 && part <= total)) throw new Error('--part は 2/3 のように書く')
 
-const suites = findSuites(positionals.length > 0 ? positionals : SUITES.map((s) => s.id))
+const [low, high] = (/^(\d+)-(\d+)$/.exec(values.levels) ?? []).slice(1).map(Number)
+if (!(low < high)) throw new Error('--levels は 11-14 のように書く')
+
+const suites = withinLevels(
+  findSuites(positionals.length > 0 ? positionals : SUITES.map((s) => s.id)),
+  low,
+  high
+)
 const jobs = planJobs(suites, scale, round)
 for (const suite of suites) {
   const own = jobs.filter((job) => job.suite === suite)

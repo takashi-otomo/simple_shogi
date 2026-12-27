@@ -4,7 +4,7 @@ import { evaluateCase } from './evaluate'
 import { planJobs, remainingMs, shareOf } from './plan'
 import { playCase } from './playCase'
 import { reportText } from './report'
-import { findSuites, SUITES } from './suites'
+import { findSuites, SUITES, withinLevels } from './suites'
 
 describe('テストケースの定義', () => {
   it('id は重ならず、ファイルの名前に使える', () => {
@@ -24,6 +24,24 @@ describe('テストケースの定義', () => {
     for (const { conditions } of findSuites(['style'])[0].cases) {
       expect(availableStyles(null, 'sente')).toContain(conditions.styleA)
     }
+  })
+
+  it('単純な強さは、段階 10〜20 の総当たり', () => {
+    expect(findSuites(['strength'])[0].cases).toHaveLength(55)
+  })
+
+  it('段階の範囲で分けると、端の段階だけを共有し、同じ組は重ならない', () => {
+    const idsIn = (low: number, high: number) =>
+      withinLevels(findSuites(['strength']), low, high)[0].cases.map((c) => c.id)
+    const parts = [idsIn(11, 14), idsIn(14, 17), idsIn(17, 20)]
+    expect(parts.map((ids) => ids.length)).toEqual([6, 6, 6])
+    expect(new Set(parts.flat()).size).toBe(18)
+    expect(idsIn(10, 20)).toHaveLength(55)
+  })
+
+  it('段階の範囲は、ほかの目的には影響しない', () => {
+    const suites = findSuites(['levels', 'style'])
+    expect(withinLevels(suites, 11, 14)).toEqual(suites)
   })
 
   it('知らない目的は、使える名前を示して断る', () => {
