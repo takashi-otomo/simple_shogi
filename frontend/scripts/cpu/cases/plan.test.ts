@@ -4,7 +4,7 @@ import { evaluateCase } from './evaluate'
 import { planJobs, remainingMs, shareOf } from './plan'
 import { playCase } from './playCase'
 import { reportText } from './report'
-import { findSuites, SUITES, withinLevels } from './suites'
+import { findSuites, parseLevels, SUITES, withinLevels } from './suites'
 
 describe('テストケースの定義', () => {
   it('id は重ならず、ファイルの名前に使える', () => {
@@ -30,18 +30,27 @@ describe('テストケースの定義', () => {
     expect(findSuites(['strength'])[0].cases).toHaveLength(55)
   })
 
-  it('段階の範囲で分けると、端の段階だけを共有し、同じ組は重ならない', () => {
-    const idsIn = (low: number, high: number) =>
-      withinLevels(findSuites(['strength']), low, high)[0].cases.map((c) => c.id)
-    const parts = [idsIn(11, 14), idsIn(14, 17), idsIn(17, 20)]
+  it('段階の範囲を自由に選べる。端の段階だけを共有すれば、同じ組は重ならない', () => {
+    const idsIn = (text: string) =>
+      withinLevels(findSuites(['strength']), parseLevels(text))[0].cases.map((c) => c.id)
+    const parts = [idsIn('11-14'), idsIn('14-17'), idsIn('17-20')]
     expect(parts.map((ids) => ids.length)).toEqual([6, 6, 6])
     expect(new Set(parts.flat()).size).toBe(18)
-    expect(idsIn(10, 20)).toHaveLength(55)
+    expect(idsIn('11-14, 17-20')).toHaveLength(12)
+    expect(idsIn('11-13,12-14')).toHaveLength(5)
+    expect(idsIn('')).toEqual(findSuites(['strength'])[0].cases.map((c) => c.id))
   })
 
   it('段階の範囲は、ほかの目的には影響しない', () => {
     const suites = findSuites(['levels', 'style'])
-    expect(withinLevels(suites, 11, 14)).toEqual(suites)
+    expect(withinLevels(suites, parseLevels('11-14'))).toEqual(suites)
+  })
+
+  it('読めない範囲と、ない段階は断る', () => {
+    for (const text of ['11', '14-11', '11-14-17', 'a-b']) {
+      expect(() => parseLevels(text)).toThrow('11-14')
+    }
+    expect(() => withinLevels(findSuites(['strength']), [[19, 99]])).toThrow('ない段階: 99')
   })
 
   it('知らない目的は、使える名前を示して断る', () => {

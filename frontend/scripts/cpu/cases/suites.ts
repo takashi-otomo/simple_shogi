@@ -36,7 +36,10 @@ const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
 
 const HANDICAP_LEVELS: readonly CpuLevel[] = [3, 6, 8]
 
-/** 単純な強さを比べる相手。弱いはずの順。段階 10 と、段階 11〜20 の案（読む量を約 2 倍ずつ増やす） */
+/**
+ * 単純な強さを比べる相手。弱いはずの順。段階 10 と、段階 11 からの案（読む量を約 2 倍ずつ増やす）。
+ * 後ろに足せば、段階 21 以上もそのまま総当たりと手分けに入る
+ */
 const CONTENDERS: readonly Contender[] = [
   10,
   'deep-2000',
@@ -191,10 +194,35 @@ export function findSuites(ids: readonly string[]): Suite[] {
   })
 }
 
-/** 両方の段階が範囲に入る組だけを残す。段階の範囲を持たないケースは、そのまま残す */
-export function withinLevels(suites: readonly Suite[], low: number, high: number): Suite[] {
+export type LevelRange = readonly [low: number, high: number]
+
+/** 「11-14, 17-20」のような段階の範囲を読む。空なら null（すべて） */
+export function parseLevels(text: string): readonly LevelRange[] | null {
+  if (text.trim() === '') return null
+  return text.split(',').map((part) => {
+    const [, low, high] = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(part) ?? []
+    if (!(Number(low) < Number(high))) throw new Error(`段階の範囲は 11-14 のように書く: ${part}`)
+    return [Number(low), Number(high)] as const
+  })
+}
+
+/** 両方の段階が、どれか 1 つの範囲に入る組だけを残す。段階を持たないケースは、そのまま残す */
+export function withinLevels(
+  suites: readonly Suite[],
+  ranges: readonly LevelRange[] | null
+): readonly Suite[] {
+  if (!ranges) return suites
+  const known = suites.flatMap((suite) => suite.cases.flatMap(({ levels }) => levels ?? []))
+  const outside = ranges.flat().filter((level) => known.length > 0 && !known.includes(level))
+  if (outside.length > 0) {
+    throw new Error(
+      `ない段階: ${outside.join('・')}（使えるのは ${Math.min(...known)}〜${Math.max(...known)}）`
+    )
+  }
   return suites.map((suite) => ({
     ...suite,
-    cases: suite.cases.filter(({ levels }) => !levels || (levels[0] >= low && levels[1] <= high))
+    cases: suite.cases.filter(
+      ({ levels }) => !levels || ranges.some(([low, high]) => levels[0] >= low && levels[1] <= high)
+    )
   }))
 }
