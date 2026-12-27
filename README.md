@@ -141,6 +141,7 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU がどう考えるか、段階はどれだけ違うか | [CPU の思考の仕組み](docs/cpu-player.md)、[対局テスト](docs/cpu-test-cases.md) |
 | CPU の人物 19 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
+| オンライン対戦をどう作るか（案） | [オンライン対戦の設計](docs/online-play.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |
 | 機能ごとの細かい動きと、デザインとの対応 | [機能仕様](docs/feature-spec.md) |
