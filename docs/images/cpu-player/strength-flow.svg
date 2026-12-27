@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">CPU が1手を決めるまでの流れ</title>
+<desc id="d">自分の詰みを探し、先を読んで候補に点を付け、戦法やゆらぎで選び、相手に詰まされないかを確かめて指す。先を読む部分だけが2種類ある</desc>
+<defs><marker id="a1f6b45" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1f6b45"/></marker><marker id="a27406b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27406b"/></marker><marker id="a5b5852" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker><marker id="ab4532a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b4532a"/></marker><marker id="ab8352a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#b8352a"/></marker></defs>
+<rect width="1200" height="720" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a" text-anchor="start">CPU が1手を決めるまでの流れ</text>
+<rect x="30" y="104" width="250" height="190" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="30" y="100" width="250" height="190" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M30 146V112a12 12 0 0 1 12 -12H268a12 12 0 0 1 12 12V146Z" fill="#27406b"/>
+<text x="155.0" y="131" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">1 自分の詰み</text>
+<text x="155" y="185.0" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="middle">王手の連続で</text>
+<text x="155" y="217.3" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="middle">詰むなら、すぐ指す</text>
+<path d="M288 195H322" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="330" y="104" width="540" height="330" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="330" y="100" width="540" height="330" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M330 146V112a12 12 0 0 1 12 -12H858a12 12 0 0 1 12 12V146Z" fill="#1f6b45"/>
+<text x="600.0" y="131" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">2 先を読んで、候補に点を付ける</text>
+<rect x="350" y="165" width="240" height="245" rx="12" fill="#e3e9f3" stroke="#27406b" stroke-width="1.5"/>
+<text x="470" y="200" font-size="20" font-weight="700" fill="#27406b" text-anchor="middle">段階 1〜10</text>
+<text x="470" y="240.0" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">点は駒の損得だけ</text>
+<text x="470" y="272.4" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">1〜5 手と取り合い</text>
+<text x="470" y="304.8" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">ゆらぎで弱くする</text>
+<rect x="610" y="165" width="240" height="245" rx="12" fill="#dff0e6" stroke="#1f6b45" stroke-width="1.5"/>
+<text x="730" y="200" font-size="20" font-weight="700" fill="#1f6b45" text-anchor="middle">段階 11〜20（案）</text>
+<text x="730" y="240.0" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">駒の損得 ＋ 玉の安全</text>
+<text x="730" y="272.4" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">置換表と枝刈りで</text>
+<text x="730" y="304.8" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">3〜13 手ほど</text>
+<text x="730" y="337.2" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">強さは局面の数だけ</text>
+<path d="M878 195H912" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="920" y="104" width="250" height="190" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="920" y="100" width="250" height="190" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M920 146V112a12 12 0 0 1 12 -12H1158a12 12 0 0 1 12 12V146Z" fill="#27406b"/>
+<text x="1045.0" y="131" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">3 候補から選ぶ</text>
+<text x="1045" y="185.0" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="middle">戦法・好きな手</text>
+<text x="1045" y="217.3" font-size="19" font-weight="500" fill="#1f1d1a" text-anchor="middle">乱数</text>
+<path d="M1045 298V470" fill="none" stroke="#5b5852" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a5b5852)"/>
+<rect x="800" y="482" width="370" height="170" rx="12" fill="#1f1d1a" opacity=".09"/>
+<rect x="800" y="478" width="370" height="170" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M800 524V490a12 12 0 0 1 12 -12H1158a12 12 0 0 1 12 12V524Z" fill="#b8352a"/>
+<text x="985.0" y="509" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">4 指した後に詰まされないか</text>
+<text x="985" y="565.0" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">詰まされる手なら外す</text>
+<text x="985" y="595.6" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">どの手もだめなら最初の手</text>
+<path d="M792 563H600V438" fill="none" stroke="#b8352a" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="8 7" marker-end="url(#ab8352a)"/>
+<rect x="631.0" y="521.4" width="148.0" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="705" y="541.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">候補がなくなれば</text>
+<rect x="619.78" y="578.4" width="170.44" height="27.200000000000003" rx="5" fill="#f4f2ec"/>
+<text x="705" y="598.12" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">1/6 の量で読み直す</text>
+<path d="M985 656V690" fill="none" stroke="#1f6b45" stroke-width="3.5" stroke-linejoin="round" marker-end="url(#a1f6b45)"/>
+<text x="1010" y="692" font-size="20" font-weight="700" fill="#1f6b45" text-anchor="start">指す</text>
+<text x="40" y="692" font-size="18" font-weight="700" fill="#5b5852" text-anchor="start">どこで弱くなるかは、この 4 か所のどれかで決まる</text>
+</svg>
