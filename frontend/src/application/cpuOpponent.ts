@@ -1,7 +1,8 @@
 /** CPU との対局の決まり: どちらが CPU か、いま CPU の番か */
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { cpuFullName } from '../domain/cpu/opponent'
-import { availableCharacters, CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
+import { availableCharacters, CPU_PROFILES, decideStyle } from '../domain/cpu/character'
+import { availableStyles } from '../domain/cpu/style'
 import type { Game } from '../domain/game/game'
 import type {
   CpuSettings,
@@ -36,31 +37,34 @@ export function createCpuOpponent(
     : opponent(decideHumanSide(settings.side, random))
   return {
     side: cpuSide,
-    ...decideStrength(settings, availableCharacters(handicap, cpuSide), random)
+    ...decideStrength(settings, handicap, cpuSide, random)
   }
 }
 
 /**
  * 相手の人物と、その段階を決める。選んだ人物なら、選んだ段階で指す。
  * おまかせ（選んだ人物が駒落ちで使えないときも）では、来た人物の本来の段階にする。
- * だれも使えなければ、人物のいない、選んだ段階の CPU にする
  */
 function decideStrength(
   { level, character: chosen }: Pick<CpuSettings, 'level' | 'character'>,
-  characters: readonly CpuCharacterId[],
+  handicap: Handicap | null,
+  side: Player,
   random: () => number
 ): Pick<CpuOpponent, 'level' | 'character' | 'style'> {
+  const characters = availableCharacters(handicap, side)
   const selected = characters.find((available) => available === chosen)
-  if (selected) return { level, character: selected, style: CPU_PROFILES[selected].style }
-  const drawn = characters[Math.floor(random() * characters.length)]
-  const { level: ownLevel, style } = CPU_PROFILES[drawn]
-  return { level: ownLevel, character: drawn, style }
+  const character = selected ?? characters[Math.floor(random() * characters.length)]
+  return {
+    level: selected ? level : CPU_PROFILES[character].level,
+    character,
+    style: decideStyle(character, availableStyles(handicap, side), random)
+  }
 }
 
 /** 観戦の両方の CPU を決める（平手） */
 export function createCpuWatch({ sente, gote }: WatchSettings, random: () => number): CpuWatch {
   const seat = (side: Player, strength: WatchSettings['sente']) =>
-    decideStrength(strength, availableCharacters(null, side), random)
+    decideStrength(strength, null, side, random)
   return { sente: seat('sente', sente), gote: seat('gote', gote) }
 }
 

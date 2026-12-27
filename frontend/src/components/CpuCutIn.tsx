@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { prefersReducedMotion } from '../hooks/useArrival'
-import { CPU_CHARACTERS } from '../presentation/cpuCharacters'
+import { CPU_CHARACTERS, greetingOf } from '../presentation/cpuCharacters'
 import { CpuAvatar } from './CpuAvatar'
 import './CpuCutIn.css'
 
@@ -30,14 +30,14 @@ export function CpuCutIn({ cpu, enabled }: CpuCutInProps) {
   }, [cpu])
 
   if (!cpu?.character || cpu === done || !enabled || prefersReducedMotion()) return null
-  const { name, greeting } = CPU_CHARACTERS[cpu.character]
+  const { name } = CPU_CHARACTERS[cpu.character]
   return (
     <div className="cpu-cut-in" data-testid="cpu-cut-in" aria-hidden="true">
       <div className="cpu-cut-in__band">
         <CpuAvatar character={cpu.character} kind="full" />
         <p>
           <strong>{name}</strong>
-          <span>{greeting}</span>
+          <span>{greetingOf(cpu.character, cpu.style)}</span>
         </p>
       </div>
     </div>

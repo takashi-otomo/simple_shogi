@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { availableCharacters, CPU_CHARACTER_IDS, CPU_PROFILES, characterOfStyle } from './character'
+import {
+  availableCharacters,
+  CPU_CHARACTER_IDS,
+  CPU_PROFILES,
+  characterOfStyle,
+  decideStyle
+} from './character'
 import { CPU_STYLES } from './style'
 
 describe('CPU の人物', () => {
@@ -27,8 +33,17 @@ describe('CPU の人物', () => {
       ['miharu', 8, 'migishikenbisha'],
       ['nadide', 8, 'kakukoukan-shikenbisha'],
       ['kumakichi', 9, 'ibisha-anaguma'],
-      ['mujina', 9, 'shikenbisha-anaguma']
+      ['mujina', 9, 'shikenbisha-anaguma'],
+      ['chiyo', 10, undefined]
     ])
+  })
+
+  it('千代は、使える戦法から 1 つを選ぶ。1 つもなければ、決まった戦法なしで指す', () => {
+    expect(decideStyle('chiyo', ['gangi', 'yagura'], () => 0)).toBe('gangi')
+    expect(decideStyle('chiyo', ['gangi', 'yagura'], () => 0.99)).toBe('yagura')
+    expect(decideStyle('chiyo', [], () => 0)).toBeNull()
+    expect(decideStyle('ginta', ['gangi'], () => 0)).toBe('bougin')
+    expect(availableCharacters('ten', 'gote')).toContain('chiyo')
   })
 
   it('どの戦法にも、指す人物がいる', () => {
@@ -45,7 +60,7 @@ describe('CPU の人物', () => {
       'nadide',
       'kumakichi'
     ])
-    expect(availableCharacters('ten', 'gote')).toEqual(['fuuta', 'nodoka', 'kurumi'])
+    expect(availableCharacters('ten', 'gote')).toEqual(['fuuta', 'nodoka', 'kurumi', 'chiyo'])
     expect(availableCharacters('two', 'sente')).toEqual(CPU_CHARACTER_IDS)
   })
 })

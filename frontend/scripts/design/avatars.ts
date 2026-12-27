@@ -32,7 +32,8 @@ export const FACE_CROPS: Readonly<Record<CpuCharacterId, Crop>> = {
   daigo: [65, -60, 880],
   miharu: [90, -30, 870],
   nadide: [40, -100, 960],
-  mujina: [70, -80, 900]
+  mujina: [70, -80, 900],
+  chiyo: [80, -70, 860]
 }
 
 /** 書き出す一辺。高精細の画面でもぼやけないよう、表示の 3 倍ほどにする */

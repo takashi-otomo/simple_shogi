@@ -24,6 +24,7 @@ export type CpuCharacterId =
   | 'miharu'
   | 'nadide'
   | 'mujina'
+  | 'chiyo'
 
 export interface CpuProfile {
   /** 本来の段階。選んだときの初めの値で、後から変えられる */
@@ -32,6 +33,8 @@ export interface CpuProfile {
   readonly style: CpuStyle | null
   /** 好きな手のクセ。得意の戦法がない人物が持つ */
   readonly taste?: CpuTaste
+  /** 対局のたびに、使える戦法から 1 つを選ぶか */
+  readonly anyStyle?: true
 }
 
 export const CPU_PROFILES: Readonly<Record<CpuCharacterId, CpuProfile>> = {
@@ -52,7 +55,8 @@ export const CPU_PROFILES: Readonly<Record<CpuCharacterId, CpuProfile>> = {
   miharu: { level: 8, style: 'migishikenbisha' },
   nadide: { level: 8, style: 'kakukoukan-shikenbisha' },
   kumakichi: { level: 9, style: 'ibisha-anaguma' },
-  mujina: { level: 9, style: 'shikenbisha-anaguma' }
+  mujina: { level: 9, style: 'shikenbisha-anaguma' },
+  chiyo: { level: 10, style: null, anyStyle: true }
 }
 
 /** 本来の段階の低い順 */
@@ -74,8 +78,20 @@ export const CPU_CHARACTER_IDS: readonly CpuCharacterId[] = [
   'miharu',
   'nadide',
   'kumakichi',
-  'mujina'
+  'mujina',
+  'chiyo'
 ]
+
+/** その人物が、これからの対局で指す戦法。なければ null。何でも指す人物は、使える戦法から選ぶ */
+export function decideStyle(
+  id: CpuCharacterId,
+  styles: readonly CpuStyle[],
+  random: () => number
+): CpuStyle | null {
+  const { style, anyStyle } = CPU_PROFILES[id]
+  if (!anyStyle) return style
+  return styles[Math.floor(random() * styles.length)] ?? null
+}
 
 /** 人物を選べるようになる前の設定を読み替えるための、戦法の人物 */
 const STYLE_CHARACTERS: Readonly<Record<CpuStyle, CpuCharacterId>> = {
