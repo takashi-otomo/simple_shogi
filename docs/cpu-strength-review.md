@@ -4,6 +4,7 @@
 
 - **対象の版**: [`e9c0948`](https://github.com/takashi-otomo/simple_shogi/tree/e9c0948b31a19668a8ab84f07945bdb8bd811fd1)（2026-12-27）。コードへのリンクは、この版に固定しています
 - **状態**: 段階 1〜10 はアプリにあります。段階 11〜20 は案で、強さを測っている途中です。まだ画面からは選べません
+- ほかのモデルにそのまま渡すときは、コードの全文も入った [cpu-strength-review-bundle.md](cpu-strength-review-bundle.md) を使います。先入観を与えないよう、8 章は外してあります
 - 遊ぶ人向けの説明は [CPU の思考の仕組み](cpu-player.md)、ルールは[将棋のルール](shogi-rules.md)にあります
 
 ![CPU が1手を決めるまで。自分の詰みを探し、先を読み、候補から選び、詰まされないかを確かめて指す](images/cpu-player/strength-flow.png)
