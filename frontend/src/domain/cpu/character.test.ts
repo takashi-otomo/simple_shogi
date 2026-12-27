@@ -10,7 +10,7 @@ const available = (handicap: Handicap | null, player: Player) =>
   availableCharacters(KOMOREBI_MEMBERS, handicap, player).map(({ id }) => id)
 
 describe('CPU の人物', () => {
-  it('本来の段階と、戦法か好きな手を持ち、段階の低い順に並ぶ', () => {
+  it('本来のレベルと、戦法か好きな手を持ち、レベルの低い順に並ぶ', () => {
     expect(
       KOMOREBI_MEMBERS.map(({ id, level, style, taste }) => [id, level, style ?? taste])
     ).toEqual([

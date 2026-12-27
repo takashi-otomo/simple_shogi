@@ -6,12 +6,12 @@ const win = () => cpuRecord({ level: 3 })
 const loss = () => cpuRecord({ level: 3, result: 'loss' })
 
 describe('suggestNextOpponent', () => {
-  it('同じ段階に直近 2 連勝なら、次の段階をすすめる', () => {
+  it('同じレベルに直近 2 連勝なら、次のレベルをすすめる', () => {
     expect(suggestNextOpponent([win(), win()])).toEqual({ kind: 'level', level: 4 })
     expect(suggestNextOpponent([win()])).toBeNull()
   })
 
-  it('直近 3 連敗なら下の段階、段階 1 なら二枚落ちをすすめる', () => {
+  it('直近 3 連敗なら下のレベル、レベル 1 なら二枚落ちをすすめる', () => {
     expect(suggestNextOpponent([loss(), loss()])).toBeNull()
     expect(suggestNextOpponent([loss(), loss(), loss()])).toEqual({ kind: 'level', level: 2 })
     const first = () => cpuRecord({ level: 1, result: 'loss' })
@@ -21,7 +21,7 @@ describe('suggestNextOpponent', () => {
     })
   })
 
-  it('ほかの段階・駒落ち・人どうしの対局は飛ばして数える', () => {
+  it('ほかのレベル・駒落ち・人どうしの対局は飛ばして数える', () => {
     const others = [
       cpuRecord({ level: 5, result: 'loss' }),
       cpuRecord({ level: 3, result: 'loss', handicap: 'two' }),
@@ -36,7 +36,7 @@ describe('suggestNextOpponent', () => {
     expect(suggestNextOpponent([loss(), loss(), draw, loss()])).toBeNull()
   })
 
-  it('段階 20 の連勝では何もすすめない', () => {
+  it('レベル 20 の連勝では何もすすめない', () => {
     const top = () => cpuRecord({ level: 20 })
     expect(suggestNextOpponent([top(), top()])).toBeNull()
   })

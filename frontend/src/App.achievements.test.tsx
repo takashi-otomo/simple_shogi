@@ -33,7 +33,7 @@ describe('達成の一覧', () => {
     await userEvent.click(screen.getByRole('button', { name: '達成を見る' }))
     const dialog = screen.getByRole('dialog', { name: '達成' })
     expect(dialog).toHaveTextContent('達成 1 / 26')
-    expect(within(dialog).getByText('段階 3 に初勝利').closest('li')).toHaveTextContent(
+    expect(within(dialog).getByText('レベル 3 に初勝利').closest('li')).toHaveTextContent(
       '達成済み（待ったあり・'
     )
   })
@@ -58,11 +58,11 @@ describe('結果のダイアログ', () => {
 
   it('CPU に勝つと、新しい達成と次の相手のすすめを出す', async () => {
     createLocalStorageGameRecordRepository().add(cpuRecord({ level: 3 }))
-    // さかのぼりで段階 3 は達成済みになるので、保存を先に作っておく
+    // さかのぼりでレベル 3 は達成済みになるので、保存を先に作っておく
     localStorage.setItem('shogi_achievements_v1', '{}')
     const dialog = await playAndResignAsCpu({ choose: async () => 'resign' })
     // 記録と達成は、ダイアログが出た直後の effect で足される
-    expect(await within(dialog).findByText('達成: 段階 3 に初勝利')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent('次は段階 4 のギンタかフリ子に挑戦してみませんか。')
+    expect(await within(dialog).findByText('達成: レベル 3 に初勝利')).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('次はレベル 4 のギンタかフリ子に挑戦してみませんか。')
   })
 })

@@ -112,7 +112,7 @@ describe('useCpuTurn', () => {
     expect(result.current.session.notice).toEqual({ kind: 'cpuFallback' })
   })
 
-  it('強い段階には、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
+  it('強いレベルには、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
     const { calls, wait } = renderController('gote', () => 0, { level: 9, mainSeconds: 300 })
     expect(calls[0].request.stopAfterMs).toBe(5970)
     expect(calls[0].request.thinking.longer).toBeDefined()
@@ -120,7 +120,7 @@ describe('useCpuTurn', () => {
     expect(calls).toHaveLength(1)
   })
 
-  it('弱い段階が時間を使い切ると、人の勝ちで終わる', async () => {
+  it('弱いレベルが時間を使い切ると、人の勝ちで終わる', async () => {
     const { result, calls, wait } = renderController('gote', () => 0, { mainSeconds: 300 })
     expect(calls[0].request.stopAfterMs).toBeUndefined()
     await wait(300_500)

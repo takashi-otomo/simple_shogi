@@ -19,16 +19,16 @@ async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
   await chooseGinta(page)
-  // 人物の本来の段階になり、後から変えられる
-  await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
-  await dialog.getByRole('radio', { name: '段階 3' }).check()
+  // 人物の本来のレベルになり、後から変えられる
+  await expect(dialog.getByRole('radio', { name: 'レベル 4' })).toBeChecked()
+  await dialog.getByRole('radio', { name: 'レベル 3' }).check()
   await dialog.getByLabel('あなたの手番').selectOption(side)
   await dialog.getByRole('button', { name: '対局を始める' }).click()
 }
 
 test('先手で指すと、CPU が考えて指し返す', async ({ page }) => {
   await startCpuGame(page, '先手')
-  await expect(page.getByText('ギンタ（段階3）')).toBeVisible()
+  await expect(page.getByText('ギンタ（レベル 3）')).toBeVisible()
   await page.getByRole('button', { name: '７七 先手の歩' }).click()
   await page.getByRole('button', { name: '７六', exact: true }).click()
   await expect(page.getByText('CPU が考えています')).toBeVisible()
@@ -50,12 +50,12 @@ test('後手なら CPU から指し、盤は自分の駒が手前になる。下
   await expect(kifu(page)).toHaveCount(3)
 })
 
-test('「おまかせ」では難易度を選べず、来た人物の段階で始まる', async ({ page }) => {
+test('「おまかせ」では強さを選べず、来た人物のレベルで始まる', async ({ page }) => {
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  await expect(dialog.getByRole('radio', { name: '段階 3' })).toBeDisabled()
-  await expect(dialog.getByRole('status')).toHaveText('来た相手の段階になります')
+  await expect(dialog.getByRole('radio', { name: 'レベル 3' })).toBeDisabled()
+  await expect(dialog.getByRole('status')).toHaveText('来た相手のレベルになります')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
   const plates = KOMOREBI_MEMBERS.map((character) =>
     cpuPlateName({ character, level: character.level })
@@ -80,7 +80,7 @@ test('CPU が駒を落とすと、CPU が先に指す', async ({ page }) => {
   await expect(page.getByText('下手の番です')).toBeVisible()
 })
 
-test('投了すると CPU の勝ちになり、履歴に CPU の段階が残る', async ({ page }) => {
+test('投了すると CPU の勝ちになり、履歴に CPU のレベルが残る', async ({ page }) => {
   await startCpuGame(page, '先手')
   await page.getByRole('button', { name: '投了' }).click()
   await page.getByRole('button', { name: '投了する' }).click()
@@ -88,22 +88,22 @@ test('投了すると CPU の勝ちになり、履歴に CPU の段階が残る'
   await page.getByRole('button', { name: '盤面を見る' }).click()
   const history = page.getByRole('region', { name: '対局履歴' })
   await expect(history.getByText('CPU の勝ち（投了）')).toBeVisible()
-  await expect(history.getByText('CPU 段階3')).toBeVisible()
+  await expect(history.getByText('CPU レベル 3')).toBeVisible()
 })
 
-test('スマホ幅でも、開始ダイアログの難易度が横にはみ出さない', async ({ page }) => {
+test('スマホ幅でも、開始ダイアログの強さが横にはみ出さない', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/')
   const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
   await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  const box = await dialog.getByRole('radio', { name: '段階 20' }).boundingBox()
+  const box = await dialog.getByRole('radio', { name: 'レベル 20' }).boundingBox()
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
 
   await chooseGinta(page)
-  // どの段階の説明も 1 行で、「弱い」「強い」を押し出さない
+  // どのレベルの説明も 1 行で、「弱い」「強い」を押し出さない
   for (let level = 1; level <= 20; level += 1) {
-    await dialog.getByRole('radio', { name: `段階 ${level}`, exact: true }).check()
+    await dialog.getByRole('radio', { name: `レベル ${level}`, exact: true }).check()
     const scale = dialog.locator('.game-start-settings__scale')
     expect(await scale.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
     expect((await scale.boundingBox())!.height).toBeLessThan(24)

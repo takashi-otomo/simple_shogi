@@ -32,10 +32,10 @@ describe('CPU の相手の文言', () => {
     ])
   })
 
-  it('一覧には、段階と、得意の戦法か好きな手を出す', () => {
-    expect(profileText(komorebiMember('yagura'))).toBe('段階 7・矢倉')
-    expect(profileText(komorebiMember('fuuta'))).toBe('段階 1・歩が好き')
-    expect(profileText(komorebiMember('chiyo'))).toBe('段階 10・何でも指す')
+  it('一覧には、レベルと、得意の戦法か好きな手を出す', () => {
+    expect(profileText(komorebiMember('yagura'))).toBe('レベル 7・矢倉')
+    expect(profileText(komorebiMember('fuuta'))).toBe('レベル 1・歩が好き')
+    expect(profileText(komorebiMember('chiyo'))).toBe('レベル 10・何でも指す')
   })
 
   it('千代は、この対局の戦法を名乗りで告げる', () => {
@@ -50,11 +50,11 @@ describe('CPU の相手の文言', () => {
     )
   })
 
-  it('対局者の欄の名前は「名前（段階N）」。人物がいなければ「CPU 段階N」', () => {
+  it('対局者の欄の名前は「名前（レベル N）」。人物がいなければ「CPU レベル N」', () => {
     expect(cpuPlateName({ level: 3, character: komorebiMember('kumakichi') })).toBe(
-      'クマ吉（段階3）'
+      'クマ吉（レベル 3）'
     )
-    expect(cpuPlateName({ level: 3, character: null })).toBe('CPU 段階3')
+    expect(cpuPlateName({ level: 3, character: null })).toBe('CPU レベル 3')
   })
 
   it('結果のひとことは、CPU から見た勝ち・負け・引き分けで変える', () => {

@@ -18,7 +18,7 @@ const NAMES: Record<Exclude<AchievementId, `win-level-${number}`>, string> = {
 
 export function achievementName(id: AchievementId): string {
   const level = /^win-level-(\d+)$/.exec(id)?.[1]
-  return level ? `段階 ${level} に初勝利` : NAMES[id as keyof typeof NAMES]
+  return level ? `レベル ${level} に初勝利` : NAMES[id as keyof typeof NAMES]
 }
 
 /** 一覧の状態の文。色だけに頼らず、文字で区別する */
@@ -28,7 +28,7 @@ export function achievementState(achievement: Achievement | undefined): string {
   return `達成済み（${undo}${formatRecordDate(achievement.achievedAt)}）`
 }
 
-/** その段階が本来の強さの人物。「ギンタかフリ子」。いなければ「 CPU 」 */
+/** そのレベルが本来の強さの人物。「ギンタかフリ子」。いなければ「 CPU 」 */
 const charactersAt = ({ members }: Story, level: CpuLevel): string =>
   members
     .filter((member) => member.level === level)
@@ -37,6 +37,6 @@ const charactersAt = ({ members }: Story, level: CpuLevel): string =>
 
 export function nextOpponentText(next: NextOpponent, story: Story): string {
   return next.kind === 'level'
-    ? `次は段階 ${next.level} の${charactersAt(story, next.level)}に挑戦してみませんか。`
+    ? `次はレベル ${next.level} の${charactersAt(story, next.level)}に挑戦してみませんか。`
     : `次は${handicapName(next.handicap)}（CPU が駒を落とす）で指してみませんか。`
 }

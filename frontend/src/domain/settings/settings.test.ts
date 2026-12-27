@@ -98,7 +98,7 @@ describe('観戦の設定', () => {
 describe('CPU の人物', () => {
   const characterOf = (cpu: object) => normalizeSettings({ cpu }).cpu
 
-  it('人物を選べるようになる前の設定は、戦法の人物に読み替え、段階はそのままにする', () => {
+  it('人物を選べるようになる前の設定は、戦法の人物に読み替え、レベルはそのままにする', () => {
     expect(characterOf({ level: 3, style: 'ibisha-anaguma' })).toMatchObject({
       level: 3,
       character: 'kumakichi'

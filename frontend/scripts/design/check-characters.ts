@@ -26,7 +26,7 @@ export interface Sheet {
 
 const REQUIRED = [
   ...['id', 'フルネーム', '読み', '性別', '姿', '出身', '仕事', '話し方'],
-  ...['本来の段階', '得意戦法', '主に指すこと', '弱点', '始めたきっかけ'],
+  ...['本来のレベル', '得意戦法', '主に指すこと', '弱点', '始めたきっかけ'],
   ...['好きなもの', '苦手なもの', 'くせ', '夢', '秘密'],
   ...['相手に選んだとき', '対局の始め', '勝ったとき', '負けたとき', '引き分け']
 ]
@@ -116,7 +116,7 @@ function checkList(sheet: Sheet, list: string) {
   const { fields } = sheet
   const age = (text = '') => /^\d+/.exec(text)?.[0] ?? ''
   const expected: [string, string, string][] = [
-    ['段階', cells[1], age(fields['本来の段階'])],
+    ['レベル', cells[1], age(fields['本来のレベル'])],
     ['呼び名', /\[(.+?)\]/.exec(cells[2])?.[1] ?? '', sheet.name],
     ['名前と読み', cells[3], `${fields['フルネーム']}<br>${(fields['読み'] ?? '').split('（')[0]}`],
     ['姿', cells[4], sheet.form],

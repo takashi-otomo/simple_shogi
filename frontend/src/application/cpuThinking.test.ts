@@ -7,7 +7,7 @@ import { answerCpuRequest, cpuRequestOf } from './cpuThinking'
 const game = startGame(createGame())
 
 describe('CPU の 1 手の考え方', () => {
-  it('段階と時間から依頼を作る。時間に余裕があるときだけ、長い読みにする', () => {
+  it('レベルと時間から依頼を作る。時間に余裕があるときだけ、長い読みにする', () => {
     const seat = { level: 9, style: 'bougin' } as const
     const usual = cpuRequestOf(game, seat, { thinksLonger: false })
     expect(usual.thinking).toEqual({ ...thinkingOf(9), style: 'bougin' })
@@ -17,7 +17,7 @@ describe('CPU の 1 手の考え方', () => {
     expect(longer.stopAfterMs).toBe(5000)
   })
 
-  it('人物ではなくクセを受け取り、段階を変えても、好きな手は変わらない', () => {
+  it('人物ではなくクセを受け取り、レベルを変えても、好きな手は変わらない', () => {
     const seat = { level: 9, style: null, taste: 'pawn' } as const
     expect(cpuRequestOf(game, seat, { thinksLonger: false }).thinking.taste).toBe('pawn')
   })
@@ -30,7 +30,7 @@ describe('CPU の 1 手の考え方', () => {
     )
   })
 
-  it('止められたら、段階 10 でもすぐに手を返す', () => {
+  it('止められたら、レベル 10 でもすぐに手を返す', () => {
     const request = cpuRequestOf(game, { level: 10, style: null }, { thinksLonger: false })
     const started = performance.now()
     expect(

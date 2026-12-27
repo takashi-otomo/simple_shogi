@@ -18,12 +18,12 @@ const services = { cpu: { choose: () => new Promise<never>(() => {}) } }
 describe('観戦の画面', () => {
   afterEach(() => void vi.useRealTimers())
 
-  it('先手を手前にし、両方の段階と観戦の操作を出す。投了と待ったは使えない', () => {
+  it('先手を手前にし、両方のレベルと観戦の操作を出す。投了と待ったは使えない', () => {
     renderApp({ initialSession: session(), services })
     const board = screen.getByRole('grid', { name: '将棋盤' })
     expect(within(board).getAllByRole('button')[0]).toHaveAccessibleName('９一 後手の香')
-    expect(screen.getByText('ギンタ（段階2）')).toBeInTheDocument()
-    expect(screen.getByText('ヤグラ先生（段階8）')).toBeInTheDocument()
+    expect(screen.getByText('ギンタ（レベル 2）')).toBeInTheDocument()
+    expect(screen.getByText('ヤグラ先生（レベル 8）')).toBeInTheDocument()
     expect(screen.getByText('先手の番です')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '投了' })).not.toBeInTheDocument()
     expect(button('待った')).toBeDisabled()

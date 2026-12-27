@@ -51,7 +51,7 @@ describe('loadSettings / saveSettings', () => {
     expect(loadSettings(localStorage)).toEqual({ ...DEFAULT_SETTINGS, ...old })
   })
 
-  it('選べない難易度・人物・手番は、既定値にする', () => {
+  it('選べない強さ・人物・手番は、既定値にする', () => {
     const cpu = { level: 21, character: '鬼殺し', side: 'left', humanName: 5 }
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ opponent: '猫', cpu }))
     expect(loadSettings(localStorage)).toEqual(DEFAULT_SETTINGS)

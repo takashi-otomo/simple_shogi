@@ -1,6 +1,6 @@
 import type { CpuLevel } from '../domain/cpu/levels'
 
-/** 段階ごとの、どんな相手かの説明。設定（levels.ts）を変えたら、docs/cpu-player.md の表と一緒に直す */
+/** レベルごとの、どんな相手かの説明。設定（levels.ts）を変えたら、docs/cpu-player.md の表と一緒に直す */
 const TEXTS: Readonly<Record<CpuLevel, string>> = {
   1: '目の前の駒を取りたがる',
   2: '取れる駒は、ほぼ取る',

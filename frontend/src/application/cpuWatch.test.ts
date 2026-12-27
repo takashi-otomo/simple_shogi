@@ -29,7 +29,7 @@ function withMoves(session: GameSession, count: number): GameSession {
 }
 
 describe('観戦の対局', () => {
-  it('両方の側が CPU で、それぞれの段階と戦法を持つ', () => {
+  it('両方の側が CPU で、それぞれのレベルと戦法を持つ', () => {
     expect(cpuOf(watch, 'sente')).toEqual({ side: 'sente', level: 2, style: 'bougin' })
     expect(cpuOf(watch, 'gote')).toEqual({ side: 'gote', level: 8, style: 'yagura' })
     expect(isCpuTurn(started())).toBe(true)
@@ -42,7 +42,7 @@ describe('観戦の対局', () => {
     expect(isCpuTurn(next)).toBe(true)
   })
 
-  it('設定から作り、おまかせは、来た人物とその段階に決める', () => {
+  it('設定から作り、おまかせは、来た人物とそのレベルに決める', () => {
     const created = createCpuWatch(
       STORIES.komorebi,
       { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura' } },
@@ -63,8 +63,8 @@ describe('観戦の対局', () => {
 
   it('対局者名は両方とも CPU の名前', () => {
     expect(playerNamesOf(DEFAULT_SETTINGS, watch)).toEqual({
-      sente: 'CPU（棒銀・段階 2）',
-      gote: 'CPU（矢倉・段階 8）'
+      sente: 'CPU（棒銀・レベル 2）',
+      gote: 'CPU（矢倉・レベル 8）'
     })
   })
 

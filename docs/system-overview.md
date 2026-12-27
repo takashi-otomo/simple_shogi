@@ -27,7 +27,7 @@
 | 道具 | すること | 場所 |
 |---|---|---|
 | 詰将棋の問題を探して検査するプログラム（Rust） | 問題を作り、余詰などを調べる | `scripts/tsume-gen` |
-| CPU どうしの対局テスト | 段階の差や、駒落ち・持ち時間の設定を測る | `frontend/scripts/cpu`、[`cpu-test-cases.md`](cpu-test-cases.md) |
+| CPU どうしの対局テスト | レベルの差や、駒落ち・持ち時間の設定を測る | `frontend/scripts/cpu`、[`cpu-test-cases.md`](cpu-test-cases.md) |
 | ガイドの撮影と録画 | 画面を撮り、赤枠を付け、動画を作る | `frontend/scripts/guide` |
 
 ## 3. 人が 1 手を指してから、画面に出るまで
@@ -46,7 +46,7 @@
 - **Worker が動かないとき**や 30 秒たっても答えがないときは、画面の側で 1 手だけ読んで代わりに指し、そのことを知らせます。
 - CPU にも、人と同じ `playMove` の検査がかかります。
 
-段階ごとの読み方、クセ、投了の条件は [`cpu-player.md`](cpu-player.md) にあります。
+レベルごとの読み方、クセ、投了の条件は [`cpu-player.md`](cpu-player.md) にあります。
 
 ## 5. 時計
 
@@ -84,7 +84,7 @@ Vue 版のころの履歴（`shogi_game_history`）は、はじめて開いた�
 | ルールの単体テスト | 反則・成り・詰み・千日手が決まりどおりか | `domain/shogi/*.test.ts`・`domain/game/*.test.ts` |
 | 無作為の対局 | どの局面でも、二歩や王手放置などが起きないか | `rules.invariants.test.ts` |
 | 別のプログラムとの照合 | 詰将棋の局面で、アプリと Rust の合法手が同じか | [`tsume-verification.md`](tsume-verification.md#6-rust-と-c) |
-| CPU の対局テスト | 段階が上がるほど強いか | [`cpu-player.md`](cpu-player.md#難易度201) |
+| CPU の対局テスト | レベルが上がるほど強いか | [`cpu-player.md`](cpu-player.md#強さ201) |
 | ブラウザの E2E テスト | 実際の画面で操作できるか（3 種類のブラウザ） | `frontend/e2e` |
 | 依存の向きの検査 | ルールのコードが、画面や保存先に頼っていないか | [`architecture.md`](architecture.md#依存の向きの検査) |
 

@@ -101,10 +101,10 @@ export function GameStartDialog(props: GameStartDialogProps) {
   return props.open ? <GameStartContent {...props} /> : null
 }
 
-/** 「おまかせ」のときの、難易度の説明 */
-const LEVEL_FOLLOWS_TEXT = '来た相手の段階になります'
+/** 「おまかせ」のときの、強さの説明 */
+const LEVEL_FOLLOWS_TEXT = '来た相手のレベルになります'
 
-/** 人物を選んだときの設定。段階は、その人の本来の段階にする。「おまかせ」では始まるときに決まる */
+/** 人物を選んだときの設定。レベルは、その人の本来のレベルにする。「おまかせ」では始まるときに決まる */
 const strengthOf = (
   members: readonly CpuCharacter[],
   character: CpuSettings['character'],
@@ -167,7 +167,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
   // 選んである人物。「おまかせ」と、この手合割で選べない人物では、始まるまで伏せる
   const chosen = characters.find(({ id }) => id === draft.cpu.character)
 
-  // おまかせの難易度は、来た人物の段階になるので、選べなくする
+  // おまかせの強さは、来た人物のレベルになるので、選べなくする
   const levelFollowsCharacter = !chosen
 
   const handicapField = (
@@ -254,7 +254,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                   <legend>{`${playerMark(player)} ${sideTitle(player, null)}の CPU`}</legend>
                   <div className="game-start-settings__row">
                     <label className="game-start-settings__field" htmlFor={`${id}-${player}-level`}>
-                      <span>{sideTitle(player, null)}の難易度</span>
+                      <span>{sideTitle(player, null)}の強さ</span>
                       <select
                         id={`${id}-${player}-level`}
                         disabled={draft.watch[player].character === 'random'}
@@ -273,7 +273,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         )}
                         {CPU_LEVELS.map((level) => (
                           <option key={level} value={level}>
-                            段階 {level}
+                            レベル {level}
                           </option>
                         ))}
                       </select>
@@ -349,14 +349,14 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                 <Button onClick={() => setPicking(true)}>相手を変える</Button>
               </div>
               <fieldset className="game-start-settings__group" disabled={levelFollowsCharacter}>
-                <legend>難易度</legend>
+                <legend>強さ</legend>
                 <div className="game-start-settings__levels">
                   {CPU_LEVELS.map((level) => (
                     <label key={level} className="game-start-settings__choice">
                       <input
                         type="radio"
                         name={`${id}-level`}
-                        aria-label={`段階 ${level}`}
+                        aria-label={`レベル ${level}`}
                         checked={!levelFollowsCharacter && draft.cpu.level === level}
                         onChange={() => setCpu({ level })}
                       />

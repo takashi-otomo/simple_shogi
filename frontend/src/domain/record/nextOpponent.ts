@@ -1,4 +1,4 @@
-/** 次の相手のすすめ。平手の CPU との対局の、同じ段階の連勝と連敗から決める */
+/** 次の相手のすすめ。平手の CPU との対局の、同じレベルの連勝と連敗から決める */
 import { CPU_LEVELS, type CpuLevel } from '../cpu/levels'
 import type { Handicap } from '../shogi/handicap'
 import type { GameRecord } from './types'
