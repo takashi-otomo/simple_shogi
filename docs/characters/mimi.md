@@ -66,7 +66,13 @@
 
 ### 絵
 
-まだない。作り方は[絵の指示書](../character-sheets/README.md)にある。
+2026-12-27 に登録した。直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/mimi/turnaround.webp)
+
+![バストアップ](../../design/characters/mimi/bust.webp)
+
+![喜怒哀楽](../../design/characters/mimi/emotions.webp)
 
 ## 口上
 
@@ -79,13 +85,3 @@
 | 勝ったとき | わたしの勝ちよ。すてきな一局だったわ。 |
 | 負けたとき | あら、負けたわ。あなた、すてきな足さばきね。 |
 | 引き分け | 引き分けかしら。息がぴったりだったのね。 |
-
-### 絵（2026-12-27）
-
-直したあとの再確認で、必須の指摘はなくなった。残る推奨の指摘は、Issue のコメントにある。
-
-![三面図（正面・側面・背面）](../../design/characters/mimi/turnaround.webp)
-
-![バストアップ](../../design/characters/mimi/bust.webp)
-
-![喜怒哀楽](../../design/characters/mimi/emotions.webp)

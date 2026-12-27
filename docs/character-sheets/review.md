@@ -2,10 +2,13 @@
 
 人物の絵（[指示書](README.md)）を、作る前と作った後の 2 回確かめる手順。作る前は、設計の担当が文字の設計を 5 つの視点で確かめる。作った後は、5 人の専門の担当が別々に見て、チーフがまとめて判断する。
 
+人物を足すときや設定を変えるときは、絵の前に設定のチェックがある。全体の順番は[人物を足すとき・変えるときのチェック](adding.md)にある。
+
 ## 担当
 
 | 担当 | 見ること | 定義 |
 |---|---|---|
+| 設定 | 名前・年齢・関係・クセ・口上のつじつまと重なり。絵は見ない | [`character-setting-reviewer`](../../.claude/agents/character-setting-reviewer.md) |
 | キャラクター設計 | 絵を描く前に姿を文字で決め、5 つの視点で確かめる | [`character-designer`](../../.claude/agents/character-designer.md) |
 | 権利 | 既存のキャラクターとの重なり、侵害のおそれ | [`character-rights-reviewer`](../../.claude/agents/character-rights-reviewer.md) |
 | 設計の照合 | 設定と指示書のとおりの姿か | [`character-concept-reviewer`](../../.claude/agents/character-concept-reviewer.md) |
