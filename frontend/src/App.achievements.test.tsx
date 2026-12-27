@@ -63,6 +63,6 @@ describe('結果のダイアログ', () => {
     const dialog = await playAndResignAsCpu({ choose: async () => 'resign' })
     // 記録と達成は、ダイアログが出た直後の effect で足される
     expect(await within(dialog).findByText('達成: 段階 3 に初勝利')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent('次は段階 4 に挑戦してみませんか。')
+    expect(dialog).toHaveTextContent('次は段階 4 のギンタかフリ子に挑戦してみませんか。')
   })
 })
