@@ -50,8 +50,9 @@ const CONTENDERS: readonly Contender[] = [
   'deep-500000',
   'deep-1000000'
 ]
-const contenderName = (who: Contender): string =>
-  typeof who === 'number' ? `段階${who}` : `${Number(who.slice('deep-'.length)) / 10_000}万局面`
+const FIRST_CONTENDER_LEVEL = 10
+/** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる */
+const strengthGames = (gap: number): number => (gap === 1 ? 200 : gap === 2 ? 60 : 20)
 
 export const SUITES: readonly Suite[] = [
   {
@@ -59,13 +60,14 @@ export const SUITES: readonly Suite[] = [
     title: '単純な強さ',
     purpose: '段階10 より強い CPU の候補が、どれだけ強いかを平手だけで確かめる（#203）',
     premise:
-      '平手・時間制限なし・クセなし。候補は、1 手で調べる局面の数だけが違う。勝率は、数の多いほうのもの',
-    cases: [1, 2].flatMap((gap) =>
-      CONTENDERS.slice(gap).map((a, i) => ({
-        id: `${a}-${CONTENDERS[i]}`,
-        label: `${contenderName(a)} 対 ${contenderName(CONTENDERS[i])}`,
-        conditions: { a, b: CONTENDERS[i] },
-        games: gap === 1 ? 200 : 60,
+      '平手・時間制限なし・クセなしの総当たり。段階11〜20 は案で、1 手で調べる局面の数だけが違う（2千・4千・8千・1.6万・3.2万・6.4万・12.5万・25万・50万・100万）。勝率は上の段階のもの',
+    cases: CONTENDERS.flatMap((a, high) =>
+      CONTENDERS.slice(0, high).map((b, low) => ({
+        id: `${a}-${b}`,
+        label: `段階${high + FIRST_CONTENDER_LEVEL} 対 段階${low + FIRST_CONTENDER_LEVEL}`,
+        conditions: { a, b },
+        levels: [low + FIRST_CONTENDER_LEVEL, high + FIRST_CONTENDER_LEVEL] as const,
+        games: strengthGames(high - low),
         expect: [{ kind: 'rate' as const, min: 0.6 }]
       }))
     )
@@ -187,4 +189,12 @@ export function findSuites(ids: readonly string[]): Suite[] {
     if (!suite) throw new Error(`知らない目的: ${id}（${SUITES.map((s) => s.id).join('・')}）`)
     return suite
   })
+}
+
+/** 両方の段階が範囲に入る組だけを残す。段階の範囲を持たないケースは、そのまま残す */
+export function withinLevels(suites: readonly Suite[], low: number, high: number): Suite[] {
+  return suites.map((suite) => ({
+    ...suite,
+    cases: suite.cases.filter(({ levels }) => !levels || (levels[0] >= low && levels[1] <= high))
+  }))
 }
