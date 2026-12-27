@@ -64,7 +64,7 @@ describe('createCpuOpponent', () => {
     expect(drawn.map(({ character, level }) => [character, level])).toEqual([
       ['fuuta', 1],
       ['ginta', 4],
-      ['mujina', 9]
+      ['chiyo', 10]
     ])
   })
 

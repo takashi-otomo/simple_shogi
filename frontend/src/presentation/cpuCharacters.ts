@@ -1,6 +1,7 @@
 /** CPU の人物の名前と口上（#244・#265）。設定は docs/characters。画面に出すだけで、記録・棋譜・履歴には入れない */
 import { CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
 import { cpuShortName, styleName, type CpuOpponent } from '../domain/cpu/opponent'
+import type { CpuStyle } from '../domain/cpu/style'
 import type { CpuTaste } from '../domain/cpu/taste'
 import type { Player } from '../domain/shogi/types'
 
@@ -160,6 +161,14 @@ export const CPU_CHARACTERS: Readonly<Record<CpuCharacterId, CpuCharacter>> = {
     win: 'わたしの勝ちさね。みそ汁でも飲んでいきな。',
     lose: 'わたしの負けさね。……いい将棋だったさね。',
     draw: '引き分けさね。漬物みたいに、じっくり寝かせるさね。'
+  },
+  chiyo: {
+    name: '千代',
+    choice: 'どの戦法でお相手しましょうか。始まってからの、お楽しみですよ。',
+    greeting: 'ツルの千代です。どうぞ、よろしくお願いいたしますよ。',
+    win: 'わたくしの勝ちですね。よい時間を、ありがとうございました。',
+    lose: 'わたくしの負けですね。うれしい一局でしたよ。',
+    draw: '引き分けですね。もう少し、続きを見ていたかったですよ。'
   }
 }
 
@@ -175,9 +184,15 @@ const TASTE_TEXT: Readonly<Record<CpuTaste, string>> = {
 
 /** 本来の段階と、得意の戦法か好きな手。「段階 7・矢倉」「段階 1・歩が好き」 */
 export function profileText(id: CpuCharacterId): string {
-  const { level, style, taste } = CPU_PROFILES[id]
-  const habit = style ? styleName(style) : taste && TASTE_TEXT[taste]
+  const { level, style, taste, anyStyle } = CPU_PROFILES[id]
+  const habit = style ? styleName(style) : taste ? TASTE_TEXT[taste] : anyStyle && '何でも指す'
   return `段階 ${level}${habit ? `・${habit}` : ''}`
+}
+
+/** 対局の始めの名乗り。何でも指す人物は、この対局の戦法を告げる */
+export function greetingOf(character: CpuCharacterId, style: CpuStyle | null): string {
+  if (!CPU_PROFILES[character].anyStyle || !style) return CPU_CHARACTERS[character].greeting
+  return `ツルの千代です。今日は${styleName(style)}で、お相手いたしますよ。`
 }
 
 /** 対局者の欄の「クマ吉（段階3）」。人物がいなければ「CPU 段階3」 */
