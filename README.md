@@ -139,6 +139,7 @@ PR を出すと、GitHub Actions が次を行います。
 | 全体がどうつながって動くか | [システムの全体像](docs/system-overview.md) |
 | 反則・詰み・千日手をどう判定するか | [将棋のルールの判定](docs/shogi-rules.md) |
 | CPU がどう考えるか、段階はどれだけ違うか | [CPU の思考の仕組み](docs/cpu-player.md)、[対局テスト](docs/cpu-test-cases.md) |
+| CPU の強さのロジックとコードの対応、外部の検査への依頼 | [CPU の強さのロジック](docs/cpu-strength-review.md) |
 | CPU の人物 19 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
 | CPU の人物をパッケージ（世界観ごとの組）で増やすときの観点と、2 つ目の「女子高校」の案 | [人物のパッケージ](docs/character-packages/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
