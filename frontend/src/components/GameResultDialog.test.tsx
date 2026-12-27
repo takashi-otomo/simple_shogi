@@ -148,7 +148,12 @@ describe('GameResultDialog', () => {
 })
 
 describe('GameResultDialog の CPU のひとこと', () => {
-  const cpu = { side: 'gote', level: 3, character: komorebiMember('yagura'), style: 'yagura' } as const
+  const cpu = {
+    side: 'gote',
+    level: 3,
+    character: komorebiMember('yagura'),
+    style: 'yagura'
+  } as const
   const { win, lose, draw } = KOMOREBI_TEXT.characters.yagura
 
   it.each([

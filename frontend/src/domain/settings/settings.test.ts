@@ -90,7 +90,7 @@ describe('観戦の設定', () => {
       watch
     })
     expect(
-      normalizeSettings({ watch: { sente: { level: 11 }, gote: 5, speed: 'x' } }).watch
+      normalizeSettings({ watch: { sente: { level: 21 }, gote: 5, speed: 'x' } }).watch
     ).toEqual(DEFAULT_SETTINGS.watch)
   })
 })

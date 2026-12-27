@@ -283,9 +283,9 @@ describe('GameStartDialog', () => {
       expect(screen.queryByRole('radio', { name: '段階 1' })).not.toBeInTheDocument()
     })
 
-    it('CPU を選ぶと、人物・10 段階の難易度・手番・名前を選べる', async () => {
+    it('CPU を選ぶと、人物・20 段階の難易度・手番・名前を選べる', async () => {
       const { user, onStart } = await chooseCpu()
-      expect(screen.getAllByRole('radio', { name: /^段階/ })).toHaveLength(10)
+      expect(screen.getAllByRole('radio', { name: /^段階/ })).toHaveLength(20)
       expect(screen.queryByLabelText('先手の名前')).not.toBeInTheDocument()
 
       await user.click(button('相手を変える'))
@@ -314,7 +314,7 @@ describe('GameStartDialog', () => {
       await user.click(screen.getByRole('button', { name: /ギンタ/ }))
       expect(screen.getByRole('status')).toHaveTextContent('金銀は守るが、桂香を落とす')
       await user.click(screen.getByRole('radio', { name: '段階 10' }))
-      expect(screen.getByRole('status')).toHaveTextContent('いちばん先まで読む')
+      expect(screen.getByRole('status')).toHaveTextContent('5手先まで読む')
     })
 
     it('手番の選び方に合わせて説明が変わる', async () => {
@@ -374,7 +374,9 @@ describe('GameStartDialog の CPU の相手', () => {
   it('人物を選ぶと、絵・名前・本来の段階と戦法・ひとことを出し、難易度を合わせる', async () => {
     renderDialog(true, settings)
     await pick(/ヤグラ先生/)
-    expect(profile()).toHaveTextContent(`ヤグラ先生段階 7・矢倉${KOMOREBI_TEXT.characters.yagura.choice}`)
+    expect(profile()).toHaveTextContent(
+      `ヤグラ先生段階 7・矢倉${KOMOREBI_TEXT.characters.yagura.choice}`
+    )
     expect(profile()!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
     expect(screen.getByRole('radio', { name: '段階 7' })).toBeChecked()
   })

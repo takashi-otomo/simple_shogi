@@ -39,13 +39,21 @@ describe('CPU の相手の文言', () => {
   })
 
   it('千代は、この対局の戦法を名乗りで告げる', () => {
-    expect(greetingOf(komorebiMember('chiyo'), 'yagura')).toBe('ツルの千代です。今日は矢倉で、お相手いたしますよ。')
-    expect(greetingOf(komorebiMember('chiyo'), null)).toBe(characterText(komorebiMember('chiyo')).greeting)
-    expect(greetingOf(komorebiMember('ginta'), 'bougin')).toBe(characterText(komorebiMember('ginta')).greeting)
+    expect(greetingOf(komorebiMember('chiyo'), 'yagura')).toBe(
+      'ツルの千代です。今日は矢倉で、お相手いたしますよ。'
+    )
+    expect(greetingOf(komorebiMember('chiyo'), null)).toBe(
+      characterText(komorebiMember('chiyo')).greeting
+    )
+    expect(greetingOf(komorebiMember('ginta'), 'bougin')).toBe(
+      characterText(komorebiMember('ginta')).greeting
+    )
   })
 
   it('対局者の欄の名前は「名前（段階N）」。人物がいなければ「CPU 段階N」', () => {
-    expect(cpuPlateName({ level: 3, character: komorebiMember('kumakichi') })).toBe('クマ吉（段階3）')
+    expect(cpuPlateName({ level: 3, character: komorebiMember('kumakichi') })).toBe(
+      'クマ吉（段階3）'
+    )
     expect(cpuPlateName({ level: 3, character: null })).toBe('CPU 段階3')
   })
 

@@ -17,9 +17,9 @@ describe('達成の一覧', () => {
     await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
     await userEvent.click(screen.getByRole('button', { name: '達成を見る' }))
     const dialog = screen.getByRole('dialog', { name: '達成' })
-    expect(dialog).toHaveTextContent('達成 0 / 16')
-    expect(within(dialog).getAllByRole('listitem')).toHaveLength(16)
-    expect(within(dialog).getAllByText('未達成')).toHaveLength(16)
+    expect(dialog).toHaveTextContent('達成 0 / 26')
+    expect(within(dialog).getAllByRole('listitem')).toHaveLength(26)
+    expect(within(dialog).getAllByText('未達成')).toHaveLength(26)
     await userEvent.click(within(dialog).getByRole('button', { name: '閉じる' }))
     expect(screen.queryByRole('dialog', { name: '達成' })).not.toBeInTheDocument()
   })
@@ -32,7 +32,7 @@ describe('達成の一覧', () => {
     await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
     await userEvent.click(screen.getByRole('button', { name: '達成を見る' }))
     const dialog = screen.getByRole('dialog', { name: '達成' })
-    expect(dialog).toHaveTextContent('達成 1 / 16')
+    expect(dialog).toHaveTextContent('達成 1 / 26')
     expect(within(dialog).getByText('段階 3 に初勝利').closest('li')).toHaveTextContent(
       '達成済み（待ったあり・'
     )

@@ -29,7 +29,13 @@ function ProfileLine({ text }: { text: string }) {
 }
 
 /** 相手の人物の一覧。開始のダイアログと入れ替えて出す（デザイン 02f・M3b） */
-export function CharacterPicker({ selected, members, available, onSelect, onBack }: CharacterPickerProps) {
+export function CharacterPicker({
+  selected,
+  members,
+  available,
+  onSelect,
+  onBack
+}: CharacterPickerProps) {
   const isLimited = available.length < members.length
   return (
     <Dialog

@@ -288,11 +288,7 @@ function GameStartContent({ open, settings, onStart, onCancel }: GameStartDialog
                         value={draft.watch[player].character}
                         onChange={(e) => {
                           setWatch({
-                            [player]: strengthOf(
-                              members,
-                              e.target.value,
-                              draft.watch[player].level
-                            )
+                            [player]: strengthOf(members, e.target.value, draft.watch[player].level)
                           })
                         }}
                       >
