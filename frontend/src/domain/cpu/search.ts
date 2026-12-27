@@ -3,6 +3,7 @@ import type { MoveCommand } from '../shogi/moveCommand'
 import { judgeRepetition, positionKey } from '../shogi/repetition'
 import { isInCheck } from '../shogi/rules'
 import type { KifuEntry, Position } from '../shogi/types'
+import type { SearchMemory } from './deep/memory'
 import type { DeepTrial } from './deep/trials'
 import { evaluate, sortByGain } from './evaluate'
 import { applyCommand, listCaptures, listLegalMoves, sameCommand, toMove } from './legalMoves'
@@ -31,6 +32,10 @@ export interface SearchLimits {
   readonly exclude?: readonly MoveCommand[]
   /** 強くなるかを試している変更。遠くまで読む探索（deep/）だけが使う */
   readonly trials?: readonly DeepTrial[]
+  /** 手番をまたいで使う、読んだ局面の表。CPU ごと・対局ごとに分ける。遠くまで読む探索だけが使う */
+  readonly memory?: SearchMemory
+  /** 直前の探索と同じ局面の読み直しか */
+  readonly continues?: boolean
 }
 
 /** これまでの対局。千日手になる手を見分けるために使う */

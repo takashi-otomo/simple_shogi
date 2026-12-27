@@ -26,8 +26,9 @@ import {
   isPromotion,
   toOf
 } from './board'
-import { EXCHANGE, PROMOTION_GAIN, evaluateDeep } from './evaluate'
+import { EXCHANGE, PROMOTION_GAIN, evaluateDeep, termsOf } from './evaluate'
 import { exchangeGain as exchangeGainInOrder } from './exchange'
+import { SearchMemory, TABLE_SIZE } from './memory'
 import type { DeepTrial } from './trials'
 
 const MAX_PLY = 64
@@ -38,13 +39,9 @@ const orderBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 /** 実際に読んだ静かな手の、history の位置 */
 const triedBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 
-/** 読んだ局面の表 */
-const TABLE_SIZE = 1 << 19
-const tableHigh = new Int32Array(TABLE_SIZE)
-const tableMove = new Int32Array(TABLE_SIZE)
-const tableScore = new Int32Array(TABLE_SIZE)
-const tableDepth = new Int8Array(TABLE_SIZE)
-const tableKind = new Uint8Array(TABLE_SIZE)
+/** 読んだ局面の表を渡されなかったときに使う。手番ごとに消す */
+const sharedMemory = new SearchMemory()
+/** 表に入れる点の種類 */
 const EXACT = 1
 const LOWER = 2
 const UPPER = 3
@@ -135,13 +132,20 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   const tries = (trial: DeepTrial): boolean => limits.trials?.includes(trial) ?? false
   const allowsOneReturn = tries('repetition')
   const punishesOnlyTried = tries('history')
+  const terms = termsOf(limits.trials ?? [])
   const exchangeGain = tries('exchange') ? exchangeGainInOrder : exchangeGainAtOnce
   let nodes = 0
   let isLate = false
   let canStop = false
   let maxDepth = 1
   const killers = new Int32Array((MAX_PLY + 2) * 2)
-  tableKind.fill(0)
+  const table = limits.memory ?? sharedMemory
+  const carries = tries('carry') && limits.memory !== undefined
+  if (carries && !limits.continues) table.now += 1
+  else if (!(limits.continues && (carries || tries('retry')))) table.clear()
+  const { now } = table
+  /** 千日手で点が決まった回数。増えていれば、その間に読んだ局面の点は手順で変わりうる */
+  let cycles = 0
   history.fill(0)
 
   /** 対局の始めから、いま読んでいる局面までの、見分ける値と王手の有無。偶数番目と奇数番目で手番が違う */
@@ -221,12 +225,12 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   /** 駒の取り合いが終わるまで読む */
   function quiesce(alphaStart: number, beta: number, ply: number, inCheck: boolean): number {
     countNode()
-    if (ply >= MAX_PLY) return evaluateDeep(board)
+    if (ply >= MAX_PLY) return evaluateDeep(board, terms)
     let alpha = alphaStart
     let best = -(MATE_SCORE - ply)
     let stand = 0
     if (!inCheck) {
-      stand = evaluateDeep(board)
+      stand = evaluateDeep(board, terms)
       if (stand >= beta) return stand
       best = stand
       if (stand > alpha) alpha = stand
@@ -281,10 +285,13 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
     canPass: boolean
   ): number {
     const cycle = cycleScore(rootIndex + ply, inCheck)
-    if (cycle !== null) return cycle
+    if (cycle !== null) {
+      cycles += 1
+      return cycle
+    }
     if (depth <= 0) return quiesce(alphaStart, betaStart, ply, inCheck)
     countNode()
-    if (ply >= MAX_PLY) return evaluateDeep(board)
+    if (ply >= MAX_PLY) return evaluateDeep(board, terms)
     remember(ply, inCheck)
     // すでに見つけた詰みより短くならないなら、読まない
     let alpha = Math.max(alphaStart, -(MATE_SCORE - ply))
@@ -293,19 +300,24 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
 
     const isPv = beta - alpha > 1
     const slot = board.low & (TABLE_SIZE - 1)
+    const cyclesBefore = cycles
     let tableBest = 0
-    if (tableKind[slot] && tableHigh[slot] === board.high) {
-      tableBest = tableMove[slot]
-      if (!isPv && tableDepth[slot] >= depth) {
-        let score = tableScore[slot]
+    if (table.kind[slot] && table.high[slot] === board.high) {
+      tableBest = table.move[slot]
+      const isUsable = table.age[slot] === now || table.byCycle[slot] === 0
+      if (!isPv && isUsable && table.depth[slot] >= depth) {
+        let score = table.score[slot]
         if (score > MATE_SCORE / 2) score -= ply
         else if (score < -MATE_SCORE / 2) score += ply
-        const kind = tableKind[slot]
-        if (kind === EXACT || (kind === LOWER ? score >= beta : score <= alpha)) return score
+        const kind = table.kind[slot]
+        if (kind === EXACT || (kind === LOWER ? score >= beta : score <= alpha)) {
+          cycles += table.byCycle[slot]
+          return score
+        }
       }
     }
 
-    const stand = inCheck ? -Infinity : evaluateDeep(board)
+    const stand = inCheck ? -Infinity : evaluateDeep(board, terms)
     if (!isPv && !inCheck && Math.abs(beta) < MATE_SCORE / 2) {
       // 十分に勝っているので、浅い読みでは覆らない
       if (depth <= 4 && stand - 130 * depth >= beta) return stand
@@ -409,11 +421,21 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
     }
     if (searched === 0) return -(MATE_SCORE - ply)
 
-    tableHigh[slot] = board.high
-    tableMove[slot] = bestMove
-    tableDepth[slot] = depth
-    tableKind[slot] = best >= beta ? LOWER : best > alphaStart ? EXACT : UPPER
-    tableScore[slot] =
+    // この手番で読んだ、別の局面の深い読みは残す
+    const isKept =
+      carries &&
+      table.kind[slot] !== 0 &&
+      table.age[slot] === now &&
+      table.high[slot] !== board.high &&
+      table.depth[slot] > depth
+    if (isKept) return best
+    table.high[slot] = board.high
+    table.move[slot] = bestMove
+    table.depth[slot] = depth
+    table.age[slot] = now
+    table.byCycle[slot] = cycles > cyclesBefore ? 1 : 0
+    table.kind[slot] = best >= beta ? LOWER : best > alphaStart ? EXACT : UPPER
+    table.score[slot] =
       best > MATE_SCORE / 2 ? best + ply : best < -MATE_SCORE / 2 ? best - ply : best
     return best
   }
