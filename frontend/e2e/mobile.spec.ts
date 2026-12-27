@@ -203,7 +203,7 @@ for (const viewport of VIEWPORTS) {
       const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
       await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
       await expectTallTargets(page, '.character-picker')
-      await picker.getByRole('button', { name: /クマ吉/ }).click()
+      await picker.getByRole('button', { name: /フウタ/ }).click()
       // 自由対戦に、駒落ちと持ち時間を足した、いちばん長い設定
       await dialog.getByRole('radio', { name: '自由対戦' }).check()
       await dialog.getByLabel('手合割').selectOption({ index: 1 })

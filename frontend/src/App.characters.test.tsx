@@ -1,12 +1,13 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CpuPlayer } from './application/ports/cpuPlayer'
 import { createGameSession, gameSessionReducer } from './application/gameSession'
 import type { CpuWatch } from './application/cpuWatch'
 import { komorebiMember } from './domain/cpu/stories/komorebi'
 import { KOMOREBI_TEXT } from './presentation/stories/komorebi'
 import { renderApp } from './test/renderApp'
+import { saveWinsUpTo } from './test/storyProgress'
 
 /** 指し手を返さない CPU */
 const idleCpu: CpuPlayer = { choose: () => new Promise(() => {}) }
@@ -25,6 +26,7 @@ const vsCpu = (character: string) => ({
 })
 
 describe('CPU の相手', () => {
+  beforeEach(() => saveWinsUpTo())
   afterEach(() => localStorage.clear())
 
   it('対局者の欄に名前とアバターを出し、始めに名乗る。やり直すと出し直す', async () => {

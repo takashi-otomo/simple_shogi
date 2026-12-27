@@ -61,16 +61,13 @@ describe('結果のダイアログ', () => {
     return screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
   }
 
-  it.each([
-    ['story', '次はレベル 5 のシルヴィかミミに挑戦してみませんか。'],
-    ['free', '次はレベル 5 の CPU に挑戦してみませんか。']
-  ] as const)('CPU に勝つと、新しい達成と次の相手のすすめを出す（%s）', async (mode, next) => {
+  it('自由対戦で CPU に勝つと、新しい達成と次の相手のすすめを出す', async () => {
     createLocalStorageGameRecordRepository().add(cpuRecord({ level: 4 }))
     // さかのぼりでレベル 4 は達成済みになるので、保存を先に作っておく
     localStorage.setItem('shogi_achievements_v1', '{}')
-    const dialog = await playAndResignAsCpu({ choose: async () => 'resign' }, mode)
+    const dialog = await playAndResignAsCpu({ choose: async () => 'resign' }, 'free')
     // 記録と達成は、ダイアログが出た直後の effect で足される
     expect(await within(dialog).findByText('達成: レベル 4 に初勝利')).toBeInTheDocument()
-    expect(dialog).toHaveTextContent(next)
+    expect(dialog).toHaveTextContent('次はレベル 5 の CPU に挑戦してみませんか。')
   })
 })

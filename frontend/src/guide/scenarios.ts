@@ -14,6 +14,8 @@ import { parseMoveCode } from '../domain/shogi/moveCode'
 import { parseSquare } from '../domain/shogi/square'
 import type { EndReason } from '../domain/game/types'
 import type { GameRecord } from '../domain/record/types'
+import { beatenUpTo, type StoryWins } from '../domain/record/storyProgress'
+import { STORIES } from '../domain/cpu/story'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
@@ -48,6 +50,8 @@ export interface ScenarioState {
   session: GameSession
   history: readonly GameRecord[]
   settings?: GameSettings
+  /** あれば、ストーリーの進みとして保存してから表示する */
+  wins?: StoryWins
 }
 
 const scene = (session: GameSession): ScenarioState => ({
@@ -172,8 +176,12 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
     ...scene(gameSessionReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
     settings: TIMED_SETTINGS
   }),
-  // 開始のダイアログで、相手に CPU を選んでいる
-  'cpu-settings': () => ({ ...scene(createGameSession()), settings: CPU_SETTINGS }),
+  // 開始のダイアログで、相手に CPU を選んでいる。レベル 3 までの全員に勝ち、ギンタが次の相手
+  'cpu-settings': () => ({
+    ...scene(createGameSession()),
+    settings: CPU_SETTINGS,
+    wins: { komorebi: beatenUpTo(STORIES.komorebi, 3) }
+  }),
   // 開始のダイアログで、CPU との自由対戦を選んでいる
   'cpu-free': () => ({
     ...scene(createGameSession()),

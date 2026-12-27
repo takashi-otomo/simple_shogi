@@ -9,6 +9,7 @@ import { createLocalStorageMoveAnimationSettingRepository } from '../infrastruct
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
+import { createLocalStorageStoryProgressRepository } from '../infrastructure/storage/localStorageStoryProgressRepository'
 import { createLocalStorageTsumeBestTimeRepository } from '../infrastructure/storage/localStorageTsumeBestTimeRepository'
 
 /** ブラウザで動かすときの実装を選ぶ */
@@ -16,6 +17,7 @@ export function createBrowserServices(): AppServices {
   return {
     records: createLocalStorageGameRecordRepository(),
     achievements: createLocalStorageAchievementRepository(),
+    storyProgress: createLocalStorageStoryProgressRepository(),
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),

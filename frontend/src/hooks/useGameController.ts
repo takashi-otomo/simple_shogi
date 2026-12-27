@@ -5,12 +5,23 @@ import { createGameSession, gameSessionReducer, type GameSession } from '../appl
 import { exportGameKif, exportRecordKif, type KifFile } from '../application/kifu/exportKif'
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
+import {
+  awardStoryWin,
+  loadStoryWins,
+  openStory,
+  selectNextOpponent,
+  settleCharacters
+} from '../application/storyProgress'
 import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
 import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
-import { STORIES } from '../domain/cpu/story'
-import { suggestNextOpponent, type NextOpponent } from '../domain/record/nextOpponent'
+import type { CpuCharacter } from '../domain/cpu/character'
+import {
+  isLosingStreak,
+  suggestNextOpponent,
+  type NextOpponent
+} from '../domain/record/nextOpponent'
 import type { AchievementId, GameRecord } from '../domain/record/types'
 import type { Game } from '../domain/game/game'
 import type { GameSettings, WatchSpeed } from '../domain/settings/types'
@@ -46,11 +57,16 @@ export function useGameController(
 
   // 達成の保存がまだ無ければ、最初の描画で履歴からさかのぼる（今の対局を足す前に）
   useState(() => loadAchievements(services))
-  /** 終わった対局の、新しい達成と次の相手のすすめ */
+  // ストーリーの進みは、達成から引き継ぐので、その後に読む
+  const [wins, setWins] = useState(() => loadStoryWins(services))
+  /** 終わった対局の、新しい達成と次の相手 */
   const [reward, setReward] = useState<{
     game: Game
     earned: readonly AchievementId[]
     suggestion: NextOpponent | null
+    opened: CpuCharacter | null
+    completed: boolean
+    suggestsPractice: boolean
   } | null>(null)
 
   /** この画面で始めたばかりの、CPU との対局の相手。途中の状態から表示した対局では名乗らない */
@@ -82,12 +98,25 @@ export function useGameController(
     )
     if (!record?.cpu) return
     const others = services.records.load().filter(({ id }) => id !== record.id)
+    const records = [record, ...others]
+    const inStory = gameSettings.mode === 'story'
+    const story = awardStoryWin(services.storyProgress, cpu, record.winner)
     setReward({
       game,
       earned: awardGame(services.achievements, record),
-      suggestion: suggestNextOpponent([record, ...others])
+      suggestion: inStory ? null : suggestNextOpponent(records),
+      suggestsPractice: inStory && isLosingStreak(records),
+      ...story
     })
-  }, [game, clock, addRecord, services, gameSettings, players, cpu, usedUndo])
+    const newWins = loadStoryWins(services)
+    setWins(newWins)
+    const won = record.winner !== null && record.winner !== record.cpu.side
+    if (inStory && won) {
+      const changed = selectNextOpponent(settings, newWins)
+      setSettings(changed)
+      services.settings.save(changed)
+    }
+  }, [game, clock, addRecord, services, gameSettings, players, cpu, usedUndo, settings])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -117,14 +146,17 @@ export function useGameController(
 
   const start = useCallback(
     (chosen?: GameSettings) => {
-      const started = startGame(services, { current: settings, chosen })
+      const started = startGame(services, {
+        current: settleCharacters(settings, wins),
+        chosen: chosen && settleCharacters(chosen, wins)
+      })
       setSettings(started.settings)
       const inPlay = settingsInPlay(started.settings)
       setGameSettings(inPlay)
       startedAtRef.current = started.startedAt
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
-      const story = inPlay.mode === 'story' ? STORIES[inPlay.story] : null
+      const story = inPlay.mode === 'story' ? openStory(inPlay.story, wins) : null
       if (opponent === 'watch') {
         dispatch({
           type: 'START',
@@ -145,7 +177,7 @@ export function useGameController(
         furigoma: handicap === null && cpuSettings.side === 'random'
       })
     },
-    [services, settings, resetPace]
+    [services, settings, wins, resetPace]
   )
 
   const changeSpeed = (speed: WatchSpeed) => {
@@ -180,10 +212,12 @@ export function useGameController(
     dispatch,
     start,
     settings,
+    /** ストーリーごとの、勝った人物 */
+    wins,
     players,
     clock,
     history,
-    /** いまの対局が終わって得た達成と、次の相手のすすめ */
+    /** いまの対局が終わって得た達成と、次の相手 */
     reward: reward?.game === game ? reward : null,
     sound,
     playSound,
