@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CpuChoice } from '../../src/application/ports/cpuPlayer'
 import { parseUsiMove } from '../cpu/usi'
-import { createSession, type ThinkRequest } from './session'
+import { createSession, type ThinkReply, type ThinkRequest } from './session'
 
 /** 答えを後から渡せる、偽の思考 */
 function setup() {
@@ -9,23 +9,23 @@ function setup() {
   const notes: string[] = []
   const requests: ThinkRequest[] = []
   const log = { stops: 0 }
-  let answer: (choice: CpuChoice | null) => void = () => {}
+  let answer: (reply: ThinkReply) => void = () => {}
   let fail: (error: Error) => void = () => {}
   const receive = createSession({
     send: (line) => sent.push(line),
     note: (line) => notes.push(line),
     think: (request) => {
       requests.push(request)
-      const choice = new Promise<CpuChoice | null>((resolve, reject) => {
+      const reply = new Promise<ThinkReply>((resolve, reject) => {
         answer = resolve
         fail = reject
       })
-      return { choice, stop: () => (log.stops += 1) }
+      return { reply, stop: () => (log.stops += 1) }
     }
   })
   const say = (...lines: string[]) => lines.forEach(receive)
-  const reply = async (choice: CpuChoice | null) => {
-    answer(choice)
+  const reply = async (choice: CpuChoice | null, reading: ThinkReply['reading'] = null) => {
+    answer({ choice, reading })
     await new Promise((resolve) => setTimeout(resolve))
   }
   const crash = async () => {
@@ -139,9 +139,80 @@ describe('USI のソフトとしての受け答え', () => {
     expect(sent).toEqual(['checkmate notimplemented'])
   })
 
-  it('まだ読めない局面と、指せない手では、記録を残して投了する', () => {
+  it('駒落ちと途中の局面を SFEN で受け取り、続きの手を進める', async () => {
+    const { requests, notes, say, reply } = setup()
+    say(
+      'position sfen lnsgkgsnl/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1 moves 5a5b 7g7f',
+      'go'
+    )
+    expect(requests[0].game).toMatchObject({ handicap: 'two', position: { turn: 'gote' } })
+    expect(requests[0].game.kifu).toHaveLength(2)
+    await reply('resign')
+    say('position sfen 4k4/9/4P4/9/9/9/9/9/4K4 b G 1', 'go')
+    expect(requests[1].game).toMatchObject({ handicap: null, status: 'playing' })
+    expect(requests[1].game.position.hands.sente.gold).toBe(1)
+    expect(notes).toEqual([])
+  })
+
+  it('1 手ごとに足す時間を、その手だけ使える時間として渡す', async () => {
+    const { requests, say, reply } = setup()
+    say('position startpos moves 7g7f', 'go btime 40000 wtime 50000 binc 5000 winc 10000')
+    expect(requests[0].limit).toEqual({ mainLeft: 50, byoyomiLeft: 10, inByoyomi: false })
+    await reply('resign')
+    say('go btime 0 wtime 0 binc 10000 winc 10000')
+    expect(requests[1].limit).toEqual({ mainLeft: 0, byoyomiLeft: 10, inByoyomi: true })
+  })
+
+  it('戦法を選べる。使えない駒落ちと、途中の局面では使わない', async () => {
+    const { sent, requests, notes, say, reply } = setup()
+    say('usi')
+    expect(sent.find((line) => line.includes('Style'))).toMatch(
+      /^option name Style type combo default none var none var bougin /
+    )
+    const styleAfter = async (position: string) => {
+      say(position, 'go')
+      await reply('resign')
+      return requests.at(-1)!.style
+    }
+    expect(await styleAfter('position startpos')).toBeNull()
+    say('setoption name Style value yagura')
+    expect(await styleAfter('position startpos moves 7g7f')).toBe('yagura')
+    expect(await styleAfter('position sfen 4k4/9/9/9/9/9/9/9/4K4 b G 1')).toBeNull()
+    const ten = 'position sfen 4k4/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1'
+    expect(await styleAfter(ten)).toBeNull()
+    say('setoption name Style value unknown')
+    expect(notes).toHaveLength(1)
+    expect(await styleAfter('position startpos')).toBe('yagura')
+    say('setoption name Style value none')
+    expect(await styleAfter('position startpos')).toBeNull()
+  })
+
+  it('手の前に、読みの深さ・局面の数・形勢・読み筋を返す', async () => {
+    const { sent, say, reply } = setup()
+    const reading = { depth: 3, nodes: 1200, score: -85, line: [move('7g7f')], ms: 240 }
+    say('go')
+    await reply(move('7g7f'), reading)
+    say('go')
+    await reply(move('7g7f'), {
+      ...reading,
+      score: 999_997,
+      line: [move('G*5b'), move('5a4a'), move('5b4a')]
+    })
+    say('go')
+    await reply(move('7g7f'), { ...reading, score: -999_998 })
+    expect(sent).toEqual([
+      'info depth 3 nodes 1200 time 240 score cp -85 pv 7g7f',
+      'bestmove 7g7f',
+      'info depth 3 nodes 1200 time 240 score mate 3 pv G*5b 5a4a 5b4a',
+      'bestmove 7g7f',
+      'info depth 3 nodes 1200 time 240 score mate -2 pv 7g7f',
+      'bestmove 7g7f'
+    ])
+  })
+
+  it('読めない局面と、指せない手では、記録を残して投了する', () => {
     const { sent, notes, say } = setup()
-    say('position sfen 4k4/9/9/9/9/9/9/9/4K4 b - 1', 'go')
+    say('position sfen 9/9 b - 1', 'go')
     say('position startpos moves 7g7e', 'go')
     expect(sent).toEqual(['bestmove resign', 'bestmove resign'])
     expect(notes).toHaveLength(2)

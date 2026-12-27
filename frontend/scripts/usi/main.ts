@@ -6,8 +6,7 @@
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
-import type { CpuChoice } from '../../src/application/ports/cpuPlayer'
-import { createSession, type ThinkRequest } from './session'
+import { createSession, type ThinkReply, type ThinkRequest } from './session'
 import { chooseReply } from './think'
 
 /** 何番目の依頼まで止めたか。考えているスレッドは命令を受け取れないので、共有のメモリで伝える */
@@ -20,7 +19,7 @@ interface Job {
 
 interface Answer {
   readonly id: number
-  readonly choice: CpuChoice | null
+  readonly reply: ThinkReply
 }
 
 function startThinker() {
@@ -39,18 +38,18 @@ function startThinker() {
   return (request: ThinkRequest) => {
     const job: Job = { id: (id += 1), request }
     const thinker = (worker ??= startWorker())
-    const choice = new Promise<CpuChoice | null>((resolve, reject) => {
+    const reply = new Promise<ThinkReply>((resolve, reject) => {
       const onMessage = (answer: Answer) => {
         if (answer.id !== job.id) return
         thinker.off('message', onMessage)
         thinker.off('error', reject)
-        resolve(answer.choice)
+        resolve(answer.reply)
       }
       thinker.on('message', onMessage)
       thinker.once('error', reject)
     })
     thinker.postMessage(job)
-    return { choice, stop: () => void Atomics.store(stopped, 0, job.id) }
+    return { reply, stop: () => void Atomics.store(stopped, 0, job.id) }
   }
 }
 
@@ -70,8 +69,8 @@ if (isMainThread) {
 } else {
   const stopped = workerData as StopFlag
   parentPort?.on('message', ({ id, request }: Job) => {
-    const choice = chooseReply(request, Math.random, () => Atomics.load(stopped, 0) >= id)
-    const answer: Answer = { id, choice }
+    const reply = chooseReply(request, Math.random, () => Atomics.load(stopped, 0) >= id)
+    const answer: Answer = { id, reply }
     parentPort?.postMessage(answer)
   })
 }

@@ -1,6 +1,6 @@
 /** CPU の 1 手の考え方。アプリ（Web Worker）と、USI のソフト（scripts/usi）で同じものを使う */
 import { CPU_PROFILES, type CpuCharacterId } from '../domain/cpu/character'
-import { chooseMove } from '../domain/cpu/chooseMove'
+import { chooseMove, type Reading } from '../domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf, type CpuLevel } from '../domain/cpu/levels'
 import { isHopeless, resignLimitsOf } from '../domain/cpu/resign'
 import type { CpuStyle } from '../domain/cpu/style'
@@ -40,15 +40,17 @@ export function cpuRequestOf(
 /**
  * 指し手か投了を選ぶ。指せる手がなければ null
  * @param isStopped 外から止められたか。止められたら、その時の手で終える
+ * @param onRead 手を選んだときに、読んだ内容を受け取る
  */
 export function answerCpuRequest(
   { position, thinking, past, resign, stopAfterMs = Infinity }: CpuRequest,
   random: () => number,
-  isStopped: () => boolean = () => false
+  isStopped: () => boolean = () => false,
+  onRead?: (reading: Reading) => void
 ): CpuChoice | null {
   const deadline = performance.now() + stopAfterMs
   const isTimeUp = () => performance.now() >= deadline || isStopped()
-  const command = chooseMove(position, random, { ...thinking, isTimeUp }, past)
+  const command = chooseMove(position, random, { ...thinking, isTimeUp, onRead }, past)
   if (command && isHopeless(position, command, { ...resign, isTimeUp })) return 'resign'
   return command
 }
