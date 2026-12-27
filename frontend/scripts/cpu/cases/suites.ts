@@ -36,13 +36,18 @@ const handicapCase = (a: CpuLevel, b: CpuLevel, handicap: Handicap) => ({
 
 const HANDICAP_LEVELS: readonly CpuLevel[] = [3, 6, 8]
 
-/** 単純な強さを比べる相手。弱いはずの順 */
+/** 単純な強さを比べる相手。弱いはずの順。段階 10 と、段階 11〜20 の案（読む量を約 2 倍ずつ増やす） */
 const CONTENDERS: readonly Contender[] = [
   10,
-  'deep-5000',
-  'deep-20000',
-  'deep-80000',
-  'deep-300000',
+  'deep-2000',
+  'deep-4000',
+  'deep-8000',
+  'deep-16000',
+  'deep-32000',
+  'deep-64000',
+  'deep-125000',
+  'deep-250000',
+  'deep-500000',
   'deep-1000000'
 ]
 const contenderName = (who: Contender): string =>
