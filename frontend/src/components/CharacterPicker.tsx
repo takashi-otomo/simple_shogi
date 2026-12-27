@@ -11,6 +11,8 @@ import './CharacterPicker.css'
 export interface CharacterPickerProps {
   selected: CpuSettings['character']
   story: Story
+  /** ストーリーが 2 つ以上あるときに、説明の先頭に出す名前 */
+  storyName?: string
   /** 勝った人物の id */
   beaten: readonly string[]
   onSelect: (character: CpuSettings['character']) => void
@@ -33,6 +35,7 @@ function ProfileLine({ text }: { text: string }) {
 export function CharacterPicker({
   selected,
   story,
+  storyName,
   beaten,
   onSelect,
   onBack
@@ -50,7 +53,7 @@ export function CharacterPicker({
       open
       title="相手を選ぶ"
       className="game-start-dialog character-picker"
-      message={progress}
+      message={`${storyName ? `${storyName}。` : ''}${progress}`}
       onClose={onBack}
       actions={<Button onClick={onBack}>戻る</Button>}
     >

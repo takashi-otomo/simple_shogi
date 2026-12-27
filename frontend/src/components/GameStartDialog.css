@@ -184,11 +184,53 @@ p.game-start-guide {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 72px;
+  min-height: 70px;
   padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* ストーリーと相手を 1 つの枠にまとめる */
+.game-start-cpu {
   border: 1px solid var(--line);
   border-radius: var(--r-control);
+}
+
+.game-start-story {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
   font-size: 13px;
+}
+
+.game-start-story + .game-start-cpu-profile {
+  border-top: 1px solid var(--line);
+}
+
+.game-start-story p {
+  display: flex;
+  flex: 1;
+  color: var(--ink-2);
+  font-size: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.game-start-story small {
+  font-size: inherit;
+}
+
+.game-start-story strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.game-start-story .button {
+  flex: none;
 }
 
 .game-start-cpu-profile p {
@@ -320,6 +362,7 @@ p.game-start-guide {
     grid-template-columns: repeat(5, 1fr);
   }
 
+  .game-start-story .button,
   .game-start-cpu-profile .button {
     min-height: 44px;
   }
@@ -347,6 +390,15 @@ p.game-start-guide {
 }
 
 @media (max-width: 599px) {
+  .game-start-story p {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .game-start-story small {
+    font-size: 11px;
+  }
+
   /* ひとことを 1 行で読めるように、ボタンは下に置く */
   .game-start-cpu-profile {
     flex-wrap: wrap;

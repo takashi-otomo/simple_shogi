@@ -4,6 +4,11 @@
  */
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import type { CpuCharacter, StoryId } from '../../src/domain/cpu/character'
+import { styleName } from '../../src/domain/cpu/opponent'
+import { STORIES as APP_STORIES } from '../../src/domain/cpu/story'
+import { characterText } from '../../src/presentation/cpuCharacters'
+import type { CharacterText } from '../../src/presentation/stories/types'
 
 export interface Member {
   id: string
@@ -256,8 +261,47 @@ export function checkRoster(
   return errors
 }
 
-const STORIES = [
+/** 空白の幅の違いは、食い違いに数えない */
+const squeeze = (value: string) => value.replace(/\s+/g, ' ')
+
+/** アプリの人物が、設定シートと同じレベル・クセ・口上になっているか */
+export function checkApp(
+  members: Member[],
+  characters: readonly CpuCharacter[],
+  textOf: (character: CpuCharacter) => CharacterText = characterText
+) {
+  const errors = members
+    .filter(({ id }) => !characters.some((character) => character.id === id))
+    .map(({ id }) => `${id}: シートがあるのに、アプリにいない`)
+  for (const character of characters) {
+    const { id, level, style } = character
+    const sheet = members.find((member) => member.id === id)
+    if (!sheet) {
+      errors.push(`${id}: アプリにいるのに、シートがない`)
+      continue
+    }
+    const text = squeeze(sheet.text)
+    if (sheet.level !== level)
+      errors.push(`${id}: アプリのレベルが違う（アプリ ${level}、シート ${sheet.level}）`)
+    if (style && !text.includes(styleName(style)))
+      errors.push(`${id}: アプリの戦法「${styleName(style)}」がシートにない`)
+    const { choice, greeting, win, lose, draw } = textOf(character)
+    for (const line of [choice, greeting, win, lose, draw])
+      if (!text.includes(squeeze(line))) errors.push(`${id}: アプリの口上がシートと違う「${line}」`)
+  }
+  return errors
+}
+
+const STORIES: readonly {
+  id: StoryId
+  title: string
+  dir: string
+  doc: string
+  diagram: string
+  ownList?: boolean
+}[] = [
   {
+    id: 'komorebi',
     title: 'こもれび町',
     dir: 'characters',
     doc: 'cpu-characters.md',
@@ -265,12 +309,14 @@ const STORIES = [
     ownList: true
   },
   {
+    id: 'girls-school',
     title: '女子高校の文化祭',
     dir: 'stories/girls-school',
     doc: 'stories/girls-school.md',
     diagram: 'festival-relations'
   },
   {
+    id: 'apartment',
     title: '古いアパートの将棋大会',
     dir: 'stories/apartment',
     doc: 'stories/apartment.md',
@@ -290,7 +336,7 @@ async function main() {
     ])
   )
   let total = 0
-  for (const { title, dir, doc, diagram, ownList } of STORIES) {
+  for (const { id: storyId, title, dir, doc, diagram, ownList } of STORIES) {
     const files = (await readdir(docs + dir)).filter((file) => file.endsWith('.md')).sort()
     const sheets = await Promise.all(
       files.map(async (file) => ({ id: file.slice(0, -3), text: await read(`${dir}/${file}`) }))
@@ -306,7 +352,8 @@ async function main() {
         diagram: await read(`images/characters/${diagram}.svg`),
         ownList
       }),
-      ...checkRoster(members, roster, title, COUNTS, ownList ? moved : undefined)
+      ...checkRoster(members, roster, title, COUNTS, ownList ? moved : undefined),
+      ...checkApp(members, APP_STORIES[storyId].members)
     ]
     for (const error of errors) console.error(`直す ${title} ${error}`)
     console.log(`${title}: ${members.length} 人を調べた。直す所は ${errors.length} 件`)

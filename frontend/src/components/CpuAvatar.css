@@ -4,3 +4,17 @@
   height: 40px;
   border-radius: 50%;
 }
+
+/* 絵がない人物の、名前の 1 文字目。文字は丸の大きさに合わせる */
+.cpu-avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  color: #1f2a24;
+  line-height: 1;
+}
+
+.cpu-avatar--initial > b {
+  font-size: 42cqw;
+}

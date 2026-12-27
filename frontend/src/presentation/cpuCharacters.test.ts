@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { KOMOREBI_MEMBERS, komorebiMember } from '../domain/cpu/stories/komorebi'
 import { STORIES } from '../domain/cpu/story'
-import { characterText, cpuComment, cpuPlateName, greetingOf, profileText } from './cpuCharacters'
+import {
+  characterText,
+  cpuComment,
+  cpuPlateName,
+  greetingOf,
+  profileText,
+  storyProgressText
+} from './cpuCharacters'
 
 describe('CPU の相手の文言', () => {
   it('どの人物にも、名前と文がすべてある', () => {
@@ -63,5 +70,15 @@ describe('CPU の相手の文言', () => {
     expect(cpuComment(cpu, 'gote')).toBe(win)
     expect(cpuComment(cpu, 'sente')).toBe(lose)
     expect(cpuComment(cpu, null)).toBe(draw)
+  })
+
+  it('ストーリーの進みを、人数で出す', () => {
+    const { members } = STORIES['girls-school']
+    const ids = members.map(({ id }) => id)
+    expect(storyProgressText({ members }, [])).toBe('レベル 1〜20・20 人・これから')
+    expect(storyProgressText({ members }, ids.slice(0, 3))).toBe(
+      'レベル 1〜20・20 人のうち 3 人に勝ちました'
+    )
+    expect(storyProgressText({ members }, ids)).toBe('レベル 1〜20・20 人の全員に勝ちました')
   })
 })

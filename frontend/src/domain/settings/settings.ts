@@ -3,7 +3,8 @@ import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../cpu/story'
 import { CPU_STYLES, styleChoices } from '../cpu/style'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
-import type { CpuSelection, CpuSettings, GameSettings, PlayerNames } from './types'
+import type { CpuSelection, CpuSettings, GameSettings, PlayerNames, StoryChoice } from './types'
+import type { StoryId } from '../cpu/character'
 import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
@@ -25,6 +26,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   handicap: null,
   players: { sente: '', gote: '' },
   story: DEFAULT_STORY,
+  otherStories: {},
   cpu: {
     ...DEFAULT_SELECTION,
     character: 'next',
@@ -94,12 +96,53 @@ function normalizeSelection(
   return {
     level: pickOption(cpu.level, CPU_LEVELS, DEFAULT_SELECTION.level),
     style: isOld ? 'random' : pickOption(cpu.style, CPU_STYLES, 'random'),
-    character: pickOption(
-      cpu.character,
-      ['random', 'next', ...members.map(({ id }) => id)],
-      // いなくなった人物は、次の相手にする
-      cpu.character === undefined ? unset : 'next'
-    )
+    character: cpu.character === undefined ? unset : pickCharacter(cpu.character, members)
+  }
+}
+
+/** いなくなった人物は、次の相手にする */
+const pickCharacter = (value: unknown, members: Story['members']): string =>
+  pickOption(value, ['random', 'next', ...members.map(({ id }) => id)], 'next')
+
+/** 選んでいないストーリーの分だけを残す */
+function normalizeOtherStories(value: unknown, current: StoryId): GameSettings['otherStories'] {
+  const saved = toObject(value)
+  return Object.fromEntries(
+    STORY_IDS.filter((id) => id !== current && saved[id] !== undefined).map((id) => {
+      const { cpu, sente, gote } = toObject(saved[id])
+      const { members } = STORIES[id]
+      const choice: StoryChoice = {
+        cpu: pickCharacter(cpu, members),
+        sente: pickCharacter(sente, members),
+        gote: pickCharacter(gote, members)
+      }
+      return [id, choice]
+    })
+  )
+}
+
+/** ストーリーを変える。人物は、前に選んでいた人に戻す。はじめてなら、対局は次の相手、観戦はおまかせ */
+export function switchStory(settings: GameSettings, story: StoryId): GameSettings {
+  if (story === settings.story) return settings
+  const { cpu, watch } = settings
+  const { [story]: chosen, ...others } = settings.otherStories
+  return {
+    ...settings,
+    story,
+    cpu: { ...cpu, character: chosen?.cpu ?? DEFAULT_SETTINGS.cpu.character },
+    watch: {
+      ...watch,
+      sente: { ...watch.sente, character: chosen?.sente ?? DEFAULT_SELECTION.character },
+      gote: { ...watch.gote, character: chosen?.gote ?? DEFAULT_SELECTION.character }
+    },
+    otherStories: {
+      ...others,
+      [settings.story]: {
+        cpu: cpu.character,
+        sente: watch.sente.character,
+        gote: watch.gote.character
+      }
+    }
   }
 }
 
@@ -145,6 +188,7 @@ export function normalizeSettings(value: unknown): GameSettings {
     handicap,
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     story,
+    otherStories: normalizeOtherStories(obj.otherStories, story),
     cpu: {
       ...normalizeSelection(cpu, STORIES[story], isOld, DEFAULT_SETTINGS.cpu.character),
       side: pickOption(cpu.side, ['random', 'sente', 'gote'], DEFAULT_SETTINGS.cpu.side),

@@ -1,4 +1,5 @@
 import type { AppServices } from '../application/appServices'
+import { PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
@@ -18,6 +19,7 @@ export function createBrowserServices(): AppServices {
     records: createLocalStorageGameRecordRepository(),
     achievements: createLocalStorageAchievementRepository(),
     storyProgress: createLocalStorageStoryProgressRepository(),
+    stories: PUBLIC_STORY_IDS,
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),

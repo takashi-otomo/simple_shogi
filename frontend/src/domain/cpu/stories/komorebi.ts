@@ -1,8 +1,9 @@
 /** 「こもれび町」の人物の、レベルとクセ。設定は docs/characters、口上は src/presentation/stories/komorebi.ts */
 import type { CpuCharacter } from '../character'
+import { defineMembers } from './defineMembers'
 
 /** レベルの低い順。この順に並べて出す */
-const MEMBERS = {
+const BY_ID = defineMembers('komorebi', {
   fuuta: { level: 1, style: null, taste: 'pawn' },
   nodoka: { level: 1, style: null, taste: 'capture' },
   kakurou: { level: 2, style: null, taste: 'bishop' },
@@ -22,13 +23,9 @@ const MEMBERS = {
   kumakichi: { level: 9, style: 'ibisha-anaguma' },
   mujina: { level: 9, style: 'shikenbisha-anaguma' },
   chiyo: { level: 10, style: null, anyStyle: true }
-} as const satisfies Readonly<Record<string, Omit<CpuCharacter, 'story' | 'id'>>>
+})
 
-export type KomorebiId = keyof typeof MEMBERS
-
-const BY_ID = Object.fromEntries(
-  Object.entries(MEMBERS).map(([id, member]) => [id, { story: 'komorebi', id, ...member }])
-) as Readonly<Record<KomorebiId, CpuCharacter>>
+export type KomorebiId = keyof typeof BY_ID
 
 export const KOMOREBI_MEMBERS: readonly CpuCharacter[] = Object.values(BY_ID)
 

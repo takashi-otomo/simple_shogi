@@ -13,6 +13,7 @@ import {
   type StoryWins
 } from '../domain/record/storyProgress'
 import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
+import { switchStory } from '../domain/settings/settings'
 import type { CpuSelection, GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 import { isWatch, type SessionCpu } from './cpuWatch'
@@ -66,6 +67,10 @@ export function selectNextOpponent(settings: GameSettings, wins: StoryWins): Gam
   if (!next || cpu.character === 'random') return settings
   return { ...settings, cpu: { ...cpu, character: next.id } }
 }
+
+/** 選べないストーリーが保存されていたら、はじめのストーリーに戻す */
+export const settleStory = (settings: GameSettings, stories: readonly StoryId[]): GameSettings =>
+  stories.includes(settings.story) ? settings : switchStory(settings, DEFAULT_STORY)
 
 /** 選んである人物を、開いている人物にそろえる */
 export function settleCharacters(settings: GameSettings, wins: StoryWins): GameSettings {

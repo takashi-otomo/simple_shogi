@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { checkRoster, checkStory, parseMember, parseRelations, type Story } from './check-stories'
+import {
+  checkApp,
+  checkRoster,
+  checkStory,
+  parseMember,
+  parseRelations,
+  type Story
+} from './check-stories'
 
 const sheet = (id: string, name: string, kana: string, level: number, links: string) =>
   parseMember(
@@ -171,5 +178,34 @@ describe('checkRoster', () => {
     expect(checkRoster(members, bold, 'S', counts)).toEqual([
       'ao: シートがあるのに、名簿で新しい人物（太字）のまま'
     ])
+  })
+})
+
+describe('checkApp', () => {
+  const lines = {
+    name: 'あお',
+    choice: '選んだね！',
+    greeting: '青木あおです。',
+    win: '勝ち。',
+    lose: '負け。',
+    draw: '引き分け。'
+  }
+  const member = sheet('ao', '青木 あお', 'あおき あお', 4, '棒銀')
+  member.text += '選んだね！　青木あおです。 勝ち。 負け。 引き分け。'
+  const app = { story: 'apartment', id: 'ao', level: 4, style: 'bougin' } as const
+
+  it('レベル・戦法・口上が同じなら、何も言わない', () => {
+    expect(checkApp([member], [app], () => lines)).toEqual([])
+  })
+
+  it('レベル・戦法・口上の違いと、片方にしかいない人物を見つける', () => {
+    const wrong = { ...app, level: 5, style: 'yagura' } as const
+    expect(checkApp([member], [wrong], () => ({ ...lines, win: 'やった。' }))).toEqual([
+      'ao: アプリのレベルが違う（アプリ 5、シート 4）',
+      'ao: アプリの戦法「矢倉」がシートにない',
+      'ao: アプリの口上がシートと違う「やった。」'
+    ])
+    expect(checkApp([member], [], () => lines)).toEqual(['ao: シートがあるのに、アプリにいない'])
+    expect(checkApp([], [app], () => lines)).toEqual(['ao: アプリにいるのに、シートがない'])
   })
 })

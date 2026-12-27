@@ -8,6 +8,10 @@ export const allMembersOpen: StoryProgressRepository = {
   save: () => {}
 }
 
+/** URL の ?stories=all を読む。準備中のストーリーも選べるようにする。本番の画面では、いつも false */
+export const wantsAllStories = (search: string, enabled: boolean): boolean =>
+  enabled && new URLSearchParams(search).get('stories') === 'all'
+
 /** URL の ?open=all を読む。本番の画面では、いつも false */
 export const wantsAllOpen = (search: string, enabled: boolean): boolean =>
   enabled && new URLSearchParams(search).get('open') === 'all'

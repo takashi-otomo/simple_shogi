@@ -3,6 +3,8 @@ import type { KomorebiId } from '../../domain/cpu/stories/komorebi'
 import type { StoryText } from './types'
 
 export const KOMOREBI_TEXT: StoryText<KomorebiId> = {
+  name: 'こもれび町',
+  description: '動物と人が暮らす町の、将棋道場',
   avatarBackground: '#cfe3d4',
   characters: {
     fuuta: {

@@ -28,6 +28,7 @@ function renderDialog(
       open={open}
       settings={settings}
       wins={wins}
+      stories={['komorebi']}
       onStart={onStart}
       onCancel={onCancel}
     />
@@ -245,6 +246,7 @@ describe('GameStartDialog', () => {
           open={false}
           settings={SETTINGS}
           wins={winsUpTo()}
+          stories={['komorebi']}
           onStart={vi.fn()}
           onCancel={vi.fn()}
         />
@@ -254,6 +256,7 @@ describe('GameStartDialog', () => {
           open
           settings={SETTINGS}
           wins={winsUpTo()}
+          stories={['komorebi']}
           onStart={vi.fn()}
           onCancel={vi.fn()}
         />
