@@ -102,6 +102,35 @@ for (const viewport of [
   })
 }
 
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 360, height: 640 }
+]) {
+  test(`進行をリセットすると、1 人目からに戻り、読み込み直しても戻らない（幅 ${viewport.width}）`, async ({
+    page
+  }) => {
+    await page.setViewportSize(viewport)
+    await beatMembers(page, 3)
+    await page.goto('/')
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+    await page.getByRole('button', { name: '相手を変える' }).click()
+    const reset = page.getByRole('button', { name: '進行をリセット' })
+    await expect(reset).toBeInViewport({ ratio: 1 })
+    await reset.click()
+    const confirm = page.getByRole('dialog', { name: '進行をリセットしますか？' })
+    await expect(confirm.getByRole('button', { name: 'キャンセル' })).toBeFocused()
+    await expect(confirm.getByRole('button', { name: 'リセットする' })).toBeInViewport({ ratio: 1 })
+    await confirm.getByRole('button', { name: 'リセットする' }).click()
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('フウタ')
+    await page.getByRole('button', { name: '相手を変える' }).click()
+    await expect(reset).toBeDisabled()
+    expect(await page.evaluate(() => localStorage.getItem('shogi_story_progress_v1'))).toBe(
+      '{"komorebi":[]}'
+    )
+  })
+}
+
 test('振り駒の結果を知らせる', async ({ page }) => {
   await startCpuGame(page, '振り駒')
   await expect(page.getByText('振り駒の結果')).toBeVisible()

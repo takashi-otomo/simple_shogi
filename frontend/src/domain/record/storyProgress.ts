@@ -30,10 +30,15 @@ export interface StoryWin {
   readonly completed: boolean
 }
 
-/** 勝った人物を加える */
+/**
+ * 勝った人物を加える。対局の途中に別のタブで進行を消すと、まだ開いていない相手に勝つことがある。
+ * 数えると、その次の相手まで開いてしまうので、加えない
+ */
 export function beatMember(story: Story, beaten: readonly string[], id: string): StoryWin {
-  if (beaten.includes(id)) return { beaten, opened: null, completed: false }
   const before = openMembers(story, beaten)
+  if (beaten.includes(id) || !before.some((member) => member.id === id)) {
+    return { beaten, opened: null, completed: false }
+  }
   const after = [...beaten, id]
   return {
     beaten: after,

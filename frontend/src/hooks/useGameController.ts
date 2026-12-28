@@ -9,6 +9,7 @@ import {
   awardStoryWin,
   loadStoryWins,
   openStory,
+  resetStoryWins,
   selectNextOpponent,
   settleCharacters,
   settleStory
@@ -17,7 +18,7 @@ import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
 import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
-import type { CpuCharacter } from '../domain/cpu/character'
+import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import {
   isLosingStreak,
   suggestNextOpponent,
@@ -183,6 +184,9 @@ export function useGameController(
     [services, settings, wins, resetPace]
   )
 
+  const resetStory = (story: StoryId) =>
+    setWins(resetStoryWins(services.storyProgress, wins, story))
+
   const changeSpeed = (speed: WatchSpeed) => {
     const changed = { ...settings, watch: { ...settings.watch, speed } }
     setSettings(changed)
@@ -217,6 +221,8 @@ export function useGameController(
     settings,
     /** ストーリーごとの、勝った人物 */
     wins,
+    /** 1 つのストーリーの進行を消す */
+    resetStory,
     players,
     clock,
     history,

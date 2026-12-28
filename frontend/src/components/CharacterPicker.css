@@ -5,6 +5,11 @@
   overflow: hidden;
 }
 
+/* 押し間違えないように、「戻る」から離して左の端に置く */
+.character-picker__reset {
+  margin-right: auto;
+}
+
 .character-picker__list {
   display: grid;
   flex: 1;

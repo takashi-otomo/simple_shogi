@@ -88,6 +88,8 @@ export interface GameStartDialogProps {
   /** 選べるストーリー。1 つだけなら、ストーリーの欄を出さない */
   stories: readonly StoryId[]
   onStart: (settings: GameSettings) => void
+  /** ストーリーの進行を消す。「対局を始める」を待たずに、すぐ消える */
+  onResetStory: (story: StoryId) => void
   onCancel: () => void
 }
 
@@ -131,6 +133,7 @@ function GameStartContent({
   wins,
   stories,
   onStart,
+  onResetStory,
   onCancel
 }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
@@ -244,6 +247,11 @@ function GameStartContent({
         beaten={wins[draft.story] ?? []}
         onSelect={(character) => {
           setCpu({ character })
+          setPicking(null)
+        }}
+        onReset={() => {
+          onResetStory(draft.story)
+          change((d) => settleCharacters(d, { ...wins, [d.story]: [] }))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}

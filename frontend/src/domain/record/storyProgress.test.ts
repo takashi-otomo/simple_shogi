@@ -80,6 +80,16 @@ describe('beatMember（勝ったとき）', () => {
   })
 })
 
+describe('beatMember（対局の途中に、別のタブで進行を消したとき）', () => {
+  it('まだ開いていない相手に勝っても、数えない', () => {
+    expect(beatMember(story, [], all[5])).toEqual({ beaten: [], opened: null, completed: false })
+  })
+
+  it('1 人目に勝ったときは、数える', () => {
+    expect(beatMember(story, [], all[0]).beaten).toEqual([all[0]])
+  })
+})
+
 describe('beatenUpTo（前の版からの引き継ぎ）', () => {
   it('勝ったことのあるいちばん高いレベルまでの人物を、勝ったことにする', () => {
     const beaten = beatenUpTo(story, 2)
