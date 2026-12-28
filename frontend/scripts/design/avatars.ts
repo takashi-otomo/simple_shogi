@@ -12,8 +12,15 @@ import type { KomorebiId } from '../../src/domain/cpu/stories/komorebi'
 /** 切り出す正方形。元の絵（1024px 四方）の左・上・一辺。負の値は余白を足す */
 export type Crop = readonly [left: number, top: number, size: number]
 
-/** 丸で切り抜いても、耳や頭が欠けない範囲 */
-export const FULL_CROP: Crop = [-90, -150, 1204]
+/** 胸までの範囲。背景が透明な絵は、丸で切り抜いても耳や頭が欠けないよう、まわりに余白を足す */
+const DRAWN: Crop = [-90, -150, 1204]
+/** 写真は背景まで写っているので、余白を足さない（丸のふちに四角い境目が出るため） */
+const PHOTO: Crop = [0, 0, 1024]
+export const FULL_CROPS: Readonly<Record<StoryId, Crop>> = {
+  komorebi: DRAWN,
+  'girls-school': PHOTO,
+  apartment: PHOTO
+}
 
 const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
   fuuta: [80, -50, 860],
@@ -40,8 +47,8 @@ const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
 /** 顔だけの範囲。絵ができた人物から、ここに 1 行ずつ足す */
 export const FACE_CROPS: Readonly<Record<StoryId, Readonly<Record<string, Crop>>>> = {
   komorebi: KOMOREBI,
-  'girls-school': {},
-  apartment: {}
+  'girls-school': { shizuho: [248, 30, 540], tomoka: [268, 30, 500] },
+  apartment: { yoriko: [217, 0, 600] }
 }
 
 /** 元の絵の場所。こもれび町は、デザインのファイルから参照しているので、はじめの場所のまま */
@@ -74,7 +81,7 @@ async function main() {
       await mkdir(root(`frontend/src/assets/characters/${story}`), { recursive: true })
       const source = await readFile(root(sourceOf(story, id)), 'base64')
       for (const [kind, crop] of [
-        ['full', FULL_CROP],
+        ['full', FULL_CROPS[story]],
         ['face', face]
       ] as const) {
         const webp = await page.evaluate(
