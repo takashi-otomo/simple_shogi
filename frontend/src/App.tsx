@@ -36,6 +36,7 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
+import { STORIES } from './domain/cpu/story'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
@@ -260,7 +261,11 @@ export function App({ services, initialSession }: AppProps) {
         onOpenMenu={compact ? () => setSheet('menu') : undefined}
         slotRef={setHeaderSlot}
       />
-      <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <GuideDialog
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        people={{ story: STORIES[settings.story], beaten: wins[settings.story] ?? [] }}
+      />
 
       {mode === 'tsume' ? (
         <TsumeScreen
