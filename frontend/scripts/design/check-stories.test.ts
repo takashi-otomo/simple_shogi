@@ -142,6 +142,18 @@ describe('parseMember', () => {
     )
     expect(fullName).toBe('リン・グエン（りん ぐえん）')
   })
+
+  it('「○○が名前、△△が名字」と書いてあれば、名前が先の人として読む', () => {
+    const { name, surname, fullName } = parseMember(
+      'anu',
+      '# アヌ・コルホネン（`anu`）\n| 名前・読み | アヌ・コルホネン（あぬ こるほねん）。アヌが名前、コルホネンが名字 |\n'
+    )
+    expect([name, surname, fullName]).toEqual([
+      'アヌ',
+      'コルホネン',
+      'アヌ・コルホネン（あぬ こるほねん）'
+    ])
+  })
 })
 
 describe('parseRelations', () => {
