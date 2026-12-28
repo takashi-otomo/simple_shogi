@@ -138,4 +138,4 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 5. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
 6. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる
 
-絵ができたら、上の表の場所に `bust.webp`（1024px 四方、背景は透明）を置き、`avatars.ts` の `FACE_CROPS` に顔の範囲を足して切り出す。絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。
+絵ができたら、上の表の場所に `bust.webp`（1024px 四方。描いた絵は背景を透明に、写真は背景の灰色を付けたまま）を置き、`avatars.ts` の `FACE_CROPS` に顔の範囲を足して切り出す。絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。
