@@ -300,6 +300,39 @@ test('横向きでは、手前が後手でも、手前の側の帯が右の列�
   await expectOneScreen(page)
 })
 
+test('横向きの開始のダイアログは、設定に高さの 8 割を使い、ボタンも見える', async ({ page }) => {
+  // iPhone の Safari で、上下のバーが出ているときの大きさ
+  await page.setViewportSize({ width: 750, height: 342 })
+  await openFresh(page)
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('button', { name: 'キャンセル' })).toBeInViewport({ ratio: 1 })
+  const body = await dialog.locator('.game-start-dialog__body').boundingBox()
+  expect(body!.height).toBeGreaterThan(342 * 0.8)
+
+  await dialog.getByRole('button', { name: '相手を変える' }).click()
+  const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
+  await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
+  const list = await picker.locator('.character-picker__list').boundingBox()
+  expect(list!.height).toBeGreaterThan(342 * 0.8)
+})
+
+test('「次の相手」の印が、相手の顔に重ならない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await openFresh(page)
+  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  await dialog.getByRole('button', { name: '相手を変える' }).click()
+  const card = page.locator('.character-card', { has: page.locator('.character-card__mark--next') })
+  const mark = await card.locator('.character-card__mark--next').boundingBox()
+  const face = await card.locator('.cpu-avatar').boundingBox()
+  // 顔は、絵の上の 7 割に収まっている
+  expect(mark!.y).toBeGreaterThan(face!.y + face!.height * 0.7)
+  const name = await card.locator('strong').boundingBox()
+  expect(mark!.y + mark!.height).toBeLessThanOrEqual(name!.y + 3)
+})
+
 test('画面を回しても、対局と開いているダイアログが残る', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 })
   await openFresh(page)

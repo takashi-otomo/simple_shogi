@@ -413,9 +413,47 @@ p.game-start-guide {
 
 /* 横向きは幅があるので、欄を 2 列にする */
 @media (max-height: 500px) and (orientation: landscape) {
-  .dialog.game-start-dialog {
-    gap: 4px;
+  /* 高さが足りないので、見出しと操作を左の列に置き、右の列の高さをすべて設定に使う */
+  .dialog-scrim > .dialog.game-start-dialog {
+    display: grid;
+    grid-template-columns: clamp(148px, 24vw, 200px) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 4px 12px;
     padding: 8px 12px;
+    text-align: left;
+  }
+
+  .dialog.game-start-dialog > * {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-height: 0;
+  }
+
+  .game-start-dialog > .dialog__title {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 17px;
+  }
+
+  .game-start-dialog > .dialog__message {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dialog.game-start-dialog > .dialog__actions {
+    position: static;
+    flex-direction: column;
+    align-self: end;
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0;
+  }
+
+  .game-start-dialog .dialog__actions .button,
+  .game-start-dialog .dialog__actions .button[data-kind='primary'] {
+    flex: none;
+    width: 100%;
+    margin: 0;
   }
 
   .game-start-settings__row--three,
