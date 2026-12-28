@@ -1,3 +1,4 @@
+import type { Fullscreen } from '../hooks/useFullscreen'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import type { AppMode } from './AppHeader'
@@ -9,6 +10,8 @@ export interface AppMenuProps {
   showAttacks: boolean
   animatesMoves: boolean
   soundEnabled: boolean
+  /** 全画面の切り替え。使えないブラウザでは null で、項目を出さない */
+  fullscreen: Fullscreen | null
   onClose: () => void
   onReset: () => void
   onOpenKifu: () => void
@@ -26,6 +29,7 @@ export function AppMenu({
   showAttacks,
   animatesMoves,
   soundEnabled,
+  fullscreen,
   onClose,
   onReset,
   onOpenKifu,
@@ -80,6 +84,7 @@ export function AppMenu({
         {toggle('利き', '利き', showAttacks, onToggleAttacks)}
         {toggle('駒の動き', '動き', animatesMoves, onToggleAnimation)}
         {toggle('音', '音', soundEnabled, onToggleSound)}
+        {fullscreen && toggle('全画面', '全画面', fullscreen.active, fullscreen.toggle)}
         {item('遊び方', leave(onOpenGuide))}
       </div>
     </Dialog>
