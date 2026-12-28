@@ -265,14 +265,17 @@ export function checkRoster(
 /** 空白の幅の違いは、食い違いに数えない */
 const squeeze = (value: string) => value.replace(/\s+/g, ' ')
 
-/** アプリの人物が、設定シートと同じレベル・クセ・口上になっているか */
+/** アプリの人物が、設定シートと同じレベル・クセ・口上になっているか。「まだアプリにいない」と書いたシートは、いなくてよい */
 export function checkApp(
   members: Member[],
   characters: readonly CpuCharacter[],
   textOf: (character: CpuCharacter) => CharacterText = characterText
 ) {
   const errors = members
-    .filter(({ id }) => !characters.some((character) => character.id === id))
+    .filter(
+      ({ id, text }) =>
+        !text.includes('まだアプリにいない') && !characters.some((character) => character.id === id)
+    )
     .map(({ id }) => `${id}: シートがあるのに、アプリにいない`)
   for (const character of characters) {
     const { id, level, style } = character

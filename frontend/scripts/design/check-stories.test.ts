@@ -208,6 +208,8 @@ describe('checkApp', () => {
       'ao: アプリの口上がシートと違う「やった。」'
     ])
     expect(checkApp([member], [], () => lines)).toEqual(['ao: シートがあるのに、アプリにいない'])
+    const draft = { ...member, text: `${member.text}\n**まだアプリにいない。**` }
+    expect(checkApp([draft], [], () => lines)).toEqual([])
     expect(checkApp([], [app], () => lines)).toEqual(['ao: アプリにいるのに、シートがない'])
   })
 })
