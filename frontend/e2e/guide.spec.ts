@@ -56,6 +56,13 @@ test.describe('開閉', () => {
     await expectSelectionKept(page)
   })
 
+  test('ダイアログの外を押して閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await page.mouse.click(4, 4)
+    await expectSelectionKept(page)
+  })
+
   test('Esc で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
