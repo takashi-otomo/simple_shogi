@@ -9,6 +9,7 @@ const props = (change: Partial<AppMenuProps> = {}): AppMenuProps => ({
   showAttacks: false,
   animatesMoves: true,
   soundEnabled: true,
+  fullscreen: null,
   onClose: vi.fn(),
   onReset: vi.fn(),
   onOpenKifu: vi.fn(),
@@ -36,6 +37,17 @@ describe('AppMenu', () => {
       '遊び方',
       '閉じる'
     ])
+  })
+
+  it('全画面に対応したブラウザだけに、切り替えを出す', async () => {
+    const toggle = vi.fn()
+    const { rerender } = render(<AppMenu {...props()} />)
+    expect(screen.queryByRole('button', { name: '全画面' })).toBeNull()
+    rerender(<AppMenu {...props({ fullscreen: { active: false, toggle } })} />)
+    const button = screen.getByRole('button', { name: '全画面' })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(button)
+    expect(toggle).toHaveBeenCalledOnce()
   })
 
   it('詰将棋では、使える項目だけを出す', () => {

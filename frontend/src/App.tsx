@@ -39,6 +39,7 @@ import { GuideDialog } from './guide/GuideDialog'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
+import { useFullscreen } from './hooks/useFullscreen'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
 import { useResultReveal } from './hooks/useResultReveal'
@@ -95,6 +96,7 @@ export function App({ services, initialSession }: AppProps) {
   const [findsKeyMove, setFindsKeyMove] = useState(false)
   // スマホでは、棋譜と対局履歴をページに置かず、「メニュー」から開く（#213）
   const compact = useCompactLayout()
+  const fullscreen = useFullscreen()
   const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
   const closeSheet = () => setSheet(null)
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
@@ -330,6 +332,7 @@ export function App({ services, initialSession }: AppProps) {
         showAttacks={showAttacks}
         animatesMoves={animatesMoves}
         soundEnabled={sound.enabled}
+        fullscreen={fullscreen}
         onClose={closeSheet}
         onReset={() => setConfirmation({ kind: 'reset' })}
         onOpenKifu={() => setSheet('kifu')}

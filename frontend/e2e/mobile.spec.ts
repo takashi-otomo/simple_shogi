@@ -267,10 +267,13 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole('button', { name: '始める', exact: true }).click()
       await expect(cell(page, '２二')).toBeVisible()
       const menu = await openMenu(page)
+      // 「全画面」は、対応しているブラウザだけに出る（#479）
+      const fullscreen = await page.evaluate(() => document.fullscreenEnabled)
       await expect(menu.getByRole('button')).toHaveText([
         '利きなし',
         '動きあり',
         '音あり',
+        ...(fullscreen ? ['全画面なし'] : []),
         '遊び方',
         '閉じる'
       ])
@@ -579,3 +582,21 @@ for (const viewport of VIEWPORTS) {
     })
   })
 }
+
+test('ホーム画面に追加するための設定と、アイコンがそろっている', async ({ page }) => {
+  await page.goto('/')
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+  const manifest = await (await page.request.get(href!)).json()
+  expect(manifest).toMatchObject({ name: 'シンプル将棋', display: 'standalone', start_url: '/' })
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  const icons = [...manifest.icons, { src: apple!, sizes: '180x180' }]
+  for (const { src, sizes } of icons as { src: string; sizes: string }[]) {
+    const actual = await page.evaluate(async (url) => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      return `${image.naturalWidth}x${image.naturalHeight}`
+    }, src)
+    expect(actual, src).toBe(sizes)
+  }
+})
