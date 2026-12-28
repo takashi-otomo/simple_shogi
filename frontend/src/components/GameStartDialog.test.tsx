@@ -30,6 +30,7 @@ function renderDialog(
       wins={wins}
       stories={['komorebi']}
       onStart={onStart}
+      onResetStory={vi.fn()}
       onCancel={onCancel}
     />
   )
@@ -248,6 +249,7 @@ describe('GameStartDialog', () => {
           wins={winsUpTo()}
           stories={['komorebi']}
           onStart={vi.fn()}
+          onResetStory={vi.fn()}
           onCancel={vi.fn()}
         />
       )
@@ -258,6 +260,7 @@ describe('GameStartDialog', () => {
           wins={winsUpTo()}
           stories={['komorebi']}
           onStart={vi.fn()}
+          onResetStory={vi.fn()}
           onCancel={vi.fn()}
         />
       )

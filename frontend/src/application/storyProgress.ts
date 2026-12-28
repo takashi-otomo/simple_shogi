@@ -51,6 +51,20 @@ export function awardStoryWin(
   return result
 }
 
+/**
+ * 1 つのストーリーの進行を消して保存し、新しい進みを返す。wins は、保存を読めないときに使う。
+ * 保存ごと消すと、達成からの引き継ぎ（loadStoryWins）がまた働くので、空の一覧にする
+ */
+export function resetStoryWins(
+  storyProgress: StoryProgressRepository,
+  wins: StoryWins,
+  story: StoryId
+): StoryWins {
+  const reset = { ...(storyProgress.load() ?? wins), [story]: [] }
+  storyProgress.save(reset)
+  return reset
+}
+
 /** 開いている人物だけにしたストーリー。対局と観戦の相手は、ここから決める */
 export const openStory = (id: StoryId, wins: StoryWins): Story => ({
   ...STORIES[id],

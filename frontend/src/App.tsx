@@ -67,6 +67,7 @@ export function App({ services, initialSession }: AppProps) {
     start,
     settings,
     wins,
+    resetStory,
     players,
     clock,
     history,
@@ -352,6 +353,7 @@ export function App({ services, initialSession }: AppProps) {
         wins={wins}
         stories={services.stories}
         onStart={startGame}
+        onResetStory={resetStory}
         onCancel={() => setStartOpen(false)}
       />
 

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { STORIES } from '../domain/cpu/story'
@@ -10,16 +10,18 @@ const ids = story.members.map(({ id }) => id)
 
 function renderPicker(beaten: readonly string[]) {
   const onSelect = vi.fn()
+  const onReset = vi.fn()
   const { container } = render(
     <CharacterPicker
       selected={ids[beaten.length]}
       story={story}
       beaten={beaten}
       onSelect={onSelect}
+      onReset={onReset}
       onBack={vi.fn()}
     />
   )
-  return { onSelect, container }
+  return { onSelect, onReset, container }
 }
 
 describe('CharacterPicker', () => {
@@ -45,6 +47,31 @@ describe('CharacterPicker', () => {
       expect(container.innerHTML).not.toContain(characterText(member).name)
       expect(container.innerHTML).not.toContain(member.id)
     }
+  })
+
+  it('進行のリセットは、必ず確認する。はじめは「キャンセル」が選ばれている', async () => {
+    const { onReset } = renderPicker(ids.slice(0, 3))
+    const reset = screen.getByRole('button', { name: '進行をリセット' })
+    await userEvent.click(reset)
+    const confirm = screen.getByRole('dialog', { name: '進行をリセットしますか？' })
+    expect(confirm).toHaveTextContent(
+      '「こもれび町」で 3 人に勝った記録を消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。'
+    )
+    const cancel = within(confirm).getByRole('button', { name: 'キャンセル' })
+    expect(cancel).toHaveFocus()
+    await userEvent.click(cancel)
+    expect(confirm).not.toBeInTheDocument()
+    expect(onReset).not.toHaveBeenCalled()
+    expect(reset).toHaveFocus()
+
+    await userEvent.click(reset)
+    await userEvent.click(screen.getByRole('button', { name: 'リセットする' }))
+    expect(onReset).toHaveBeenCalledOnce()
+  })
+
+  it('進行がなければ、リセットを押せない', () => {
+    renderPicker([])
+    expect(screen.getByRole('button', { name: '進行をリセット' })).toBeDisabled()
   })
 
   it('全員に勝つと、次の相手の印がなくなる', () => {
