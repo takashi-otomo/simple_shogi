@@ -65,7 +65,7 @@ const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
 /** 顔だけの範囲。絵ができた人物から、ここに 1 行ずつ足す */
 export const FACE_CROPS: Readonly<Record<StoryId, Readonly<Record<string, Crop>>>> = {
   komorebi: KOMOREBI,
-  'girls-school': { shizuho: [248, 30, 540], tomoka: [268, 30, 500] },
+  'girls-school': { shizuho: [248, 30, 540], tomoka: [232, 0, 575] },
   apartment: { yoriko: [217, 0, 600] }
 }
 
