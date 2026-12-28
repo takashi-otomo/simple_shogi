@@ -48,7 +48,7 @@ describe('ストーリーの切り替え', () => {
     await click('相手を変える')
     const picker = screen.getByRole('dialog', { name: '相手を選ぶ' })
     expect(picker).toHaveTextContent('女子高校の文化祭。勝つと、次の相手が開きます。')
-    expect(picker).toHaveTextContent('全 20 人')
+    expect(picker).toHaveTextContent('全 37 人')
     expect(picker).not.toHaveTextContent('フウタ')
   })
 
@@ -76,17 +76,17 @@ describe('ストーリーの切り替え', () => {
     await click(/^７六/)
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
     expect(
-      await within(dialog).findByRole('button', { name: '拓真先生と対局する' })
+      await within(dialog).findByRole('button', { name: 'まひろと対局する' })
     ).toBeInTheDocument()
     expect(saved('shogi_story_progress_v1')).toEqual({ komorebi: [], 'girls-school': ['temari'] })
     const record = Object.entries(localStorage).find(([key]) => /record|history/.test(key))
     expect(JSON.stringify(record ?? '')).not.toMatch(/temari|girls-school/)
 
     await userEvent.click(within(dialog).getByRole('button', { name: '新しい対局を始める' }))
-    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('拓真先生')
+    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('まひろ')
     await click('ストーリーを変える')
     expect(screen.getByRole('button', { name: /女子高校/ })).toHaveTextContent(
-      '20 人のうち 1 人に勝ちました'
+      '37 人のうち 1 人に勝ちました'
     )
     await click(/こもれび町/)
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')

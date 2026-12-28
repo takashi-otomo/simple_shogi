@@ -120,6 +120,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 | 決まった絵 | `design/characters/<人物>/` | `design/stories/girls-school/<人物>/` | `design/stories/apartment/<人物>/` |
 | 姿 | 動物と人間 | 人間だけ | 人間だけ |
 | 画風 | 太い線のマスコット風（[指示書](../character-sheets/README.md)） | 実写風 | 実写風（[写真の撮り方](apartment/photo-style.md)） |
+| つり合いの検査 | しない（頭の大きさも絵の個性） | する | する |
 | 絵の背景 | `#cfe3d4` | `#c9d3df`（仮） | `#a9bcbc`（仮） |
 | 性別の割合 | 女性が 7 割ほど | 男性は数名 | 女性が 8 割ほど。住人は全員女性 |
 | 特に守ること | 訛り・民族衣装・料理だけで出身を表さない | 4 章の、未成年の人物の決まり | 全員 20 歳以上。手描き・手書きの物を入れない |
@@ -127,6 +128,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 - **どのストーリーでも同じ**: 権利の確認、口上の決まり、関係の名前、設定と絵のレビューの順番（[人物を足すときの手順](../character-sheets/adding.md)）
 - こもれび町のシートと絵だけ、置き場所の形が違う。デザインのファイルと多くの文書から参照しているので、動かさない
 - 絵の切り出しは、どのストーリーも `frontend/scripts/design/avatars.ts` で行う。1 つのストーリーだけなら、`npm run design:avatars -- apartment` のように id を付ける
+- [つり合いの検査](../character-sheets/review.md#つり合いの検査)の有無は、`frontend/scripts/design/check-balance.ts` の `BALANCE` で決める。変えたら、上の表も直す
 - `docs:characters` はこもれび町だけを、`docs:stories` は 3 つとも調べる。アプリにあるレベルで、人物がいないものは「注意」として出る
 
 ## アプリに入れる
@@ -135,7 +137,8 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 2. `frontend/src/domain/cpu/stories/<ストーリー>.ts` に、人物のレベルとクセを、レベルの低い順に書く
 3. `frontend/src/presentation/stories/<ストーリー>.ts` に、ストーリーの名前・ひとことの説明・絵の背景の色と、人物の名前・口上を書く
 4. `frontend/src/domain/cpu/story.ts` に、代表の 3 人と `status: 'draft'`（準備中）を付けて足す
-5. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
-6. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる
+5. `frontend/scripts/design/check-balance.ts` の `BALANCE` に、絵のつり合いを検査するか（`true`・`false`）を書く。書かないと型の検査で止まる
+6. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
+7. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる
 
 絵ができたら、上の表の場所に `bust.webp`（1024px 四方。描いた絵は背景を透明に、写真は背景の灰色を付けたまま）を置き、`avatars.ts` の `FACE_CROPS` に顔の範囲を足して切り出す。絵がない人物は、名前の 1 文字目の仮の絵になる。公開の条件は[切り替えの仕様の 6 章](../story-switching.md#6-公開の段階)にある。

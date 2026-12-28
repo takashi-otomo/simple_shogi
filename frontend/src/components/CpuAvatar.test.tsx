@@ -29,11 +29,11 @@ describe('CpuAvatar', () => {
   })
 
   it('絵がない人物は、ストーリーの色の丸に、名前の 1 文字目を出す', () => {
-    const temari = STORIES['girls-school'].members.find(({ id }) => id === 'temari')!
-    const { container } = render(<CpuAvatar character={temari} />)
+    const mayu = STORIES.apartment.members.find(({ id }) => id === 'mayu')!
+    const { container } = render(<CpuAvatar character={mayu} />)
     const avatar = container.firstElementChild!
-    expect(avatar).toHaveTextContent(/^て$/)
+    expect(avatar).toHaveTextContent(/^ま$/)
     expect(avatar).toHaveAttribute('aria-hidden', 'true')
-    expect(avatar).toHaveStyle({ background: '#c9d3df' })
+    expect(avatar).toHaveStyle({ background: '#a9bcbc' })
   })
 })
