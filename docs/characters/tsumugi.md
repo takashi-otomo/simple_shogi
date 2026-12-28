@@ -2,7 +2,7 @@
 
 のんびり話すが、手はいつも動いている。細かい違いに、だれよりも早く気づく。
 
-**設定の案。まだアプリにいない。**設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#426](https://github.com/takashi-otomo/simple_shogi/issues/426)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -64,9 +64,19 @@
 | 哀 | 負けたとき | 両耳の先がほおの横まで下がる。眉は八の字、目線を落とし、口は小さなへの字。糸の棒を両手で胸の前に寄せて持つ |
 | 楽 | 対局を楽しむ | 右手を顔の横に上げ、親指と人さし指をこすり合わせる。眉を両方とも高く上げ、目を丸く開き、口を小さく開けてほほえむ。左手は下ろし、糸の棒は描かない |
 
+### 絵
+
+2026-12-28 に登録した。レビューの指摘に合わせて直し、利用者が採用を決めた。レビューの結果は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/tsumugi/turnaround.webp)
+
+![バストアップ](../../design/characters/tsumugi/bust.webp)
+
+![喜怒哀楽](../../design/characters/tsumugi/emotions.webp)
+
 ## 口上
 
-アプリに入れる文の案。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

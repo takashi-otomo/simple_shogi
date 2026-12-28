@@ -24,7 +24,7 @@ describe('GameResultExtra', () => {
   it('開いた相手の、何人目か・名前・レベル・クセを出す', () => {
     render(<GameResultExtra earned={[]} opened={komorebiMember('nao')} />)
     expect(screen.getByTestId('opened-opponent')).toHaveTextContent(
-      '次の相手が開きました（5 人目）ナオレベル 3・飛車が好き'
+      '次の相手が開きました（7 人目）ナオレベル 3・飛車が好き'
     )
   })
 

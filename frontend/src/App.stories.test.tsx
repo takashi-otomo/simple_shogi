@@ -94,7 +94,7 @@ describe('ストーリーの切り替え', () => {
 
   it('進行のリセットは、選んでいるストーリーだけを、1 人目からに戻す', async () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu: { ...cpu, character: 'kakurou' } })
-    const wins = { komorebi: ['fuuta', 'nodoka'], 'girls-school': ['temari'] }
+    const wins = { komorebi: ['fuuta', 'nodoka', 'chikusa'], 'girls-school': ['temari'] }
     localStorage.setItem('shogi_story_progress_v1', JSON.stringify(wins))
     const { unmount } = renderAll()
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('カクロウ')
@@ -114,7 +114,7 @@ describe('ストーリーの切り替え', () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu: { ...cpu, character: 'kakurou' } })
     localStorage.setItem(
       'shogi_story_progress_v1',
-      JSON.stringify({ komorebi: ['fuuta', 'nodoka'] })
+      JSON.stringify({ komorebi: ['fuuta', 'nodoka', 'chikusa'] })
     )
     renderAll()
     await start()

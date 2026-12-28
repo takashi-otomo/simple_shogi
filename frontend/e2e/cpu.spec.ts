@@ -85,10 +85,10 @@ for (const viewport of [
     await page.goto('/')
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-    await expect(dialog.getByTestId('cpu-profile')).toContainText('クルミ')
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('カクロウ')
     await page.getByRole('button', { name: '相手を変える' }).click()
     const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
-    await expect(picker.getByRole('button', { name: /^まだ開いていない相手/ })).toHaveCount(15)
+    await expect(picker.getByRole('button', { name: /^まだ開いていない相手/ })).toHaveCount(33)
     await expect(picker).not.toContainText('ナオ')
     await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
     expect(
@@ -96,9 +96,9 @@ for (const viewport of [
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
       )
     ).toBeLessThanOrEqual(0)
-    await picker.getByRole('button', { name: /カクロウ/ }).click()
+    await picker.getByRole('button', { name: /チクサ/ }).click()
     await dialog.getByRole('button', { name: '対局を始める' }).click()
-    await expect(page.getByText('カクロウ（レベル 2）')).toBeVisible()
+    await expect(page.getByText('チクサ（レベル 1）')).toBeVisible()
   })
 }
 

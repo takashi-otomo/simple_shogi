@@ -47,7 +47,7 @@ describe('ストーリーで、次の相手を開く', () => {
 
     const second = await win()
     expect(
-      await within(second).findByRole('button', { name: 'カクロウと対局する' })
+      await within(second).findByRole('button', { name: 'チクサと対局する' })
     ).toBeInTheDocument()
   })
 
@@ -79,7 +79,7 @@ describe('ストーリーで、次の相手を開く', () => {
     await start()
     expect(screen.getByText('カクロウ（レベル 2）')).toBeInTheDocument()
     const dialog = await win()
-    await within(dialog).findByText('次の相手が開きました（4 人目）')
+    await within(dialog).findByText('次の相手が開きました（5 人目）')
     expect(savedCharacter()).toBe('random')
   })
 
@@ -92,12 +92,13 @@ describe('ストーリーで、次の相手を開く', () => {
       'おまかせ',
       'フウタ（レベル 1・歩が好き）',
       'ノドカ（レベル 1・駒取り好き）',
+      'チクサ（レベル 1・桂馬が好き）',
       'カクロウ（レベル 2・角が好き）'
     ])
   })
 
   it('最後の 1 人に勝つと、全員に勝ったことを知らせる', async () => {
-    saveWinsUpTo(9)
+    saveWinsUpTo(19)
     useSettings(vsCpu('chiyo'))
     renderApp({ services: { cpu: resigningCpu } })
     await start()

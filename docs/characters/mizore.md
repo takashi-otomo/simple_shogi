@@ -2,7 +2,7 @@
 
 無駄口は少ないが、面倒見がよい。頼まれた道具は、使う人の手を見てから作る。
 
-**設定の案。まだアプリにいない。**設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#423](https://github.com/takashi-otomo/simple_shogi/issues/423)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -68,9 +68,19 @@
 | 哀 | 負けたとき | 両耳を少し外へ倒し、目線を落とす。眉は八の字、口は小さなへの字。両手で、前掛けの上の端を軽く握る |
 | 楽 | 対局を楽しむ | 右手をあごの下に当て、少し前へ乗り出す。眉を両方とも高く上げ、目は丸く開き、口は閉じて両端を同じ高さに上げる |
 
+### 絵
+
+2026-12-28 に登録した。レビューの指摘に合わせて直し、利用者が採用を決めた。レビューの結果は、Issue のコメントにある。
+
+![三面図（正面・側面・背面）](../../design/characters/mizore/turnaround.webp)
+
+![バストアップ](../../design/characters/mizore/bust.webp)
+
+![喜怒哀楽](../../design/characters/mizore/emotions.webp)
+
 ## 口上
 
-アプリに入れる文の案。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|
