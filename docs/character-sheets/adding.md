@@ -44,6 +44,8 @@ Claude Code では `/check-character <id>` で、この手順を始められる�
 docker compose --profile guide run --rm --no-deps guide npm run docs:characters
 ```
 
+こもれび町のシートか関係の一覧を変えたら、アプリの「遊び方」に出す紹介の文を、同じ `guide` サービスの `npm run docs:profiles` で書き出し直す。`npm run docs:profiles -- --check` は、書き出さずに食い違いだけを調べる。
+
 ほかのストーリーの人物は `npm run docs:stories` で調べる。この検査は、アプリに入れたレベル・戦法・口上が、設定シートと同じかも見る。[ストーリー全体の検査](../stories/README.md#整合性の検査)も行う。
 
 文書だけの変更では CI が動かないので、**コミットの前に手元で実行する**。そのあと、設定の担当に全員分のシートを読ませる。1 人を足しただけでも、相手側のシートや仕事の重なりに影響するため。
