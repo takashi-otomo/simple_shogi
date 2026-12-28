@@ -9,11 +9,17 @@ import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
+import { Characters } from './Characters'
+import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
+import type { Story } from '../domain/cpu/story'
+import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
 
 export interface GuideDialogProps {
   open: boolean
   onClose: () => void
+  /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
+  people?: { story: Story; beaten: readonly string[] }
 }
 
 const sectionId = (id: string) => `guide-${id}`
@@ -248,28 +254,34 @@ function useActiveSection(body: RefObject<HTMLDivElement | null>, ids: string[])
 }
 
 /** アプリ内の「遊び方」 */
-export function GuideDialog({ open, onClose }: GuideDialogProps) {
+export function GuideDialog({ open, ...props }: GuideDialogProps) {
   if (!open) return null
-  return <GuideDialogContent onClose={onClose} />
+  return <GuideDialogContent {...props} />
 }
 
 const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectionId(section.id))
 
-function GuideDialogContent({ onClose }: { onClose: () => void }) {
+function GuideDialogContent({ onClose, people }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
+  const profiles = people && storyProfiles(people.story.id)
+  const hasCharacters = profiles !== undefined
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
-  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面）。今見ている位置の判定に使う
+  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人）。今見ている位置の判定に使う
   const ids = useMemo(
-    () =>
-      selectedTactic
+    () => [
+      ...SECTION_IDS,
+      ...(selectedTactic
         ? [
-            ...SECTION_IDS,
             tacticBlockId(selectedTactic.id),
             ...selectedTactic.scenes.map((scene) => sceneId(scene.id))
           ]
-        : SECTION_IDS,
-    [selectedTactic]
+        : []),
+      ...(hasCharacters ? [sectionId(CHARACTERS_SECTION.id)] : []),
+      ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : [])
+    ],
+    [selectedTactic, hasCharacters, selectedCharacterId]
   )
   const [active, choose] = useActiveSection(body, ids)
   // 目次で戦法を選んだら、本文に場面が描かれてから、そのまとまりへスクロールする
@@ -387,6 +399,21 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                   })}
                 </ul>
               </li>
+              {hasCharacters && (
+                <li>
+                  <a
+                    href={`#${sectionId(CHARACTERS_SECTION.id)}`}
+                    aria-current={
+                      active === sectionId(CHARACTERS_SECTION.id) || active === CHARACTER_BLOCK_ID
+                        ? 'location'
+                        : undefined
+                    }
+                    onClick={() => choose(sectionId(CHARACTERS_SECTION.id))}
+                  >
+                    {CHARACTERS_SECTION.title}
+                  </a>
+                </li>
+              )}
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
@@ -416,6 +443,20 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                 onBack={backToTactics}
               />
             </section>
+            {people && profiles && (
+              <section id={sectionId(CHARACTERS_SECTION.id)} className="guide__section">
+                <h3 className="guide__section-title">{CHARACTERS_SECTION.title}</h3>
+                <Characters
+                  {...people}
+                  profiles={profiles}
+                  selectedId={selectedCharacterId}
+                  onSelect={(id) => {
+                    setSelectedCharacterId(id)
+                    choose(CHARACTER_BLOCK_ID)
+                  }}
+                />
+              </section>
+            )}
             <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
           </div>
         </div>
