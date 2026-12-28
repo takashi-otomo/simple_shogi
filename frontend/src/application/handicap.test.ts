@@ -35,11 +35,11 @@ describe('対局の開始', () => {
   it('CPU が落とすなら CPU が上手、自分が落とすなら CPU が下手になる', () => {
     const choice = { ...DEFAULT_SETTINGS.cpu, side: 'sente' } as const
     const sideOf = (handicapSide: 'cpu' | 'human') =>
-      createCpuOpponent({ ...choice, handicapSide }, () => 0, 'two').side
+      createCpuOpponent(null, { ...choice, handicapSide }, () => 0, 'two').side
     expect([sideOf('cpu'), sideOf('human')]).toEqual(['gote', 'sente'])
   })
 
-  it('落とした駒を使う戦法は選ばず、選んだ戦法が使えなければおまかせにする', () => {
+  it('落とした駒を使う戦法は選ばず、使える戦法がなければ決まった戦法なしで指す', () => {
     expect(availableStyles(null, 'gote')).toEqual(CPU_STYLES)
     expect(availableStyles('two', 'sente')).toEqual(CPU_STYLES)
     const without = (...missing: CpuStyle[]) =>
@@ -50,11 +50,11 @@ describe('対局の開始', () => {
     )
     expect(availableStyles('lance', 'gote')).toEqual(without('ibisha-anaguma'))
     expect(availableStyles('rook', 'gote')).toEqual([])
-    const yagura = { ...DEFAULT_SETTINGS.cpu, character: 'yagura' } as const
-    const cpu = createCpuOpponent(yagura, () => 0, 'rook')
-    expect(cpu).toMatchObject({ character: 'fuuta', style: null })
+    const yagura = { ...DEFAULT_SETTINGS.cpu, level: 7, style: 'yagura' } as const
+    const cpu = createCpuOpponent(null, yagura, () => 0, 'rook')
+    expect(cpu).toEqual({ side: 'gote', level: 7, style: null })
     const names = playerNamesOf({ ...DEFAULT_SETTINGS, handicap: 'rook' }, cpu)
-    expect(names.gote).toBe('CPU（段階 1）')
+    expect(names.gote).toBe('CPU（レベル 7）')
   })
 })
 

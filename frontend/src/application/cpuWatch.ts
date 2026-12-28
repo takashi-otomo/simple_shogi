@@ -5,7 +5,7 @@ import type { GameSettings, WatchSpeed } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 
 /** 観戦の両方の CPU。指す側は欄の名前で決まるので、持たない */
-export type CpuWatch = Readonly<Record<Player, Pick<CpuOpponent, 'level' | 'style' | 'character'>>>
+export type CpuWatch = Readonly<Record<Player, Omit<CpuOpponent, 'side'>>>
 
 /** 対局の CPU。人と指す相手、観戦の両方、人どうし（null）のどれか 1 つ */
 export type SessionCpu = CpuOpponent | CpuWatch | null
@@ -32,8 +32,14 @@ export const WATCH_WAIT_MS: Readonly<Record<WatchSpeed, number>> = {
   fast: 700
 }
 
-/** 対局に使う設定。観戦は平手・持ち時間なしだけ。選んであった内容は保存に残すため、ここで外す */
+/**
+ * 対局に使う設定。観戦は平手・持ち時間なしだけ、ストーリーの人物とは平手だけで指す。
+ * 選んであった内容は保存に残すため、ここで外す
+ */
 export function settingsInPlay(settings: GameSettings): GameSettings {
+  if (settings.opponent === 'cpu' && settings.mode === 'story') {
+    return { ...settings, handicap: null }
+  }
   if (settings.opponent !== 'watch') return settings
   return { ...settings, handicap: null, timeControl: { mainSeconds: 0, byoyomiSeconds: 0 } }
 }

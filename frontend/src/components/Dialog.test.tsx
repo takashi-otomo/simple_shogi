@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Dialog, type DialogProps } from './Dialog'
@@ -140,6 +140,23 @@ describe('Dialog', () => {
     expect(button('本文内のボタン')).toHaveFocus()
     await user.tab({ shift: true })
     expect(button('進む')).toHaveFocus()
+  })
+
+  it('closeOnBackdrop でも、中で押し始めて背景で離したときは閉じない', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<Dialog {...makeProps({ onClose, closeOnBackdrop: true })} />)
+    const dialog = screen.getByRole('dialog')
+    const scrim = dialog.parentElement as HTMLElement
+    // 本文の文字をなぞって選び、外で離したときと同じ順。click は共通の親（背景）に届く
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: dialog },
+      { keys: '[/MouseLeft]', target: scrim }
+    ])
+    fireEvent.click(scrim)
+    expect(onClose).not.toHaveBeenCalled()
+    await user.click(scrim)
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('背景をクリックしても閉じない', async () => {

@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import { STORIES, type Story } from '../cpu/story'
+import { beatMember, beatenUpTo, nextMember, openMembers, resolveCharacter } from './storyProgress'
+
+const story = STORIES.komorebi
+const ids = (members: readonly { id: string }[]) => members.map(({ id }) => id)
+const all = ids(story.members)
+
+describe('openMembers（開いている相手）', () => {
+  it('はじめは 1 人目だけが開いている', () => {
+    expect(ids(openMembers(story, []))).toEqual([all[0]])
+  })
+
+  it('次の相手に勝つと、その次の 1 人が開く', () => {
+    expect(ids(openMembers(story, all.slice(0, 3)))).toEqual(all.slice(0, 4))
+  })
+
+  it('全員に勝っていれば、全員が開いている', () => {
+    expect(ids(openMembers(story, all))).toEqual(all)
+  })
+
+  it('勝った人の間に新しい人物が入っても、開いている相手は閉じず、新しい人物とも対局できる', () => {
+    const beaten = [all[0], all[2]]
+    expect(ids(openMembers(story, beaten))).toEqual(all.slice(0, 4))
+  })
+
+  it('間が 2 人あいたときは、手前の 1 人から開く', () => {
+    expect(ids(openMembers(story, [all[0], all[3]]))).toEqual([all[0], all[1], all[3], all[4]])
+  })
+
+  it('レベルが増えると、続きの 1 人が開く', () => {
+    const longer: Story = {
+      ...story,
+      members: [
+        ...story.members,
+        { ...story.members[0], id: 'new' },
+        { ...story.members[0], id: 'later' }
+      ]
+    }
+    expect(ids(openMembers(longer, all))).toEqual([...all, 'new'])
+  })
+
+  it('いなくなった人物に勝っていても、数えない', () => {
+    expect(ids(openMembers(story, ['gone']))).toEqual([all[0]])
+  })
+})
+
+describe('nextMember（次の相手）', () => {
+  it('順番の中で、まだ勝っていない最初の人', () => {
+    expect(nextMember(story, [])?.id).toBe(all[0])
+    expect(nextMember(story, [all[0], all[2]])?.id).toBe(all[1])
+  })
+
+  it('全員に勝っていれば、いない', () => {
+    expect(nextMember(story, all)).toBeNull()
+  })
+})
+
+describe('beatMember（勝ったとき）', () => {
+  it('次の相手に勝つと、開いた相手を返す', () => {
+    const result = beatMember(story, [], all[0])
+    expect(result.beaten).toEqual([all[0]])
+    expect(result.opened?.id).toBe(all[1])
+    expect(result.completed).toBe(false)
+  })
+
+  it('勝ったことのある相手にもう一度勝っても、何も開かない', () => {
+    const beaten = all.slice(0, 2)
+    expect(beatMember(story, beaten, all[0])).toEqual({ beaten, opened: null, completed: false })
+  })
+
+  it('最後の 1 人に勝つと、全員に勝ったことになる。もう一度勝っても、知らせない', () => {
+    const last = all[all.length - 1]
+    expect(beatMember(story, all.slice(0, -1), last)).toEqual({
+      beaten: all,
+      opened: null,
+      completed: true
+    })
+    expect(beatMember(story, all, last).completed).toBe(false)
+  })
+})
+
+describe('beatMember（対局の途中に、別のタブで進行を消したとき）', () => {
+  it('まだ開いていない相手に勝っても、数えない', () => {
+    expect(beatMember(story, [], all[5])).toEqual({ beaten: [], opened: null, completed: false })
+  })
+
+  it('1 人目に勝ったときは、数える', () => {
+    expect(beatMember(story, [], all[0]).beaten).toEqual([all[0]])
+  })
+})
+
+describe('beatenUpTo（前の版からの引き継ぎ）', () => {
+  it('勝ったことのあるいちばん高いレベルまでの人物を、勝ったことにする', () => {
+    const beaten = beatenUpTo(story, 2)
+    expect(beaten).toEqual(ids(story.members.filter(({ level }) => level <= 2)))
+  })
+
+  it('勝ったことがなければ、だれもいない', () => {
+    expect(beatenUpTo(story, null)).toEqual([])
+  })
+})
+
+describe('resolveCharacter（選んだ相手を、開いている相手にそろえる）', () => {
+  it('おまかせと、開いている相手は、そのまま', () => {
+    expect(resolveCharacter(story, [], 'random')).toBe('random')
+    expect(resolveCharacter(story, [all[0]], all[0])).toBe(all[0])
+  })
+
+  it('開いていない相手・いない相手・「次の相手」は、次の相手にする', () => {
+    for (const chosen of [all[9], 'gone', 'next']) {
+      expect(resolveCharacter(story, [all[0]], chosen)).toBe(all[1])
+    }
+  })
+
+  it('全員に勝っていて次の相手がいなければ、おまかせにする', () => {
+    expect(resolveCharacter(story, all, 'next')).toBe('random')
+  })
+})

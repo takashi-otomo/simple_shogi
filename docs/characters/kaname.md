@@ -2,7 +2,7 @@
 
 負けずぎらいで、目立ちたがり。約束は必ず守る。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#289](https://github.com/takashi-otomo/simple_shogi/issues/289)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#289](https://github.com/takashi-otomo/simple_shogi/issues/289)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 6（駒の損得はほとんど間違えない）。対局の前に変えられる |
+| 本来のレベル | 6（駒の損得はほとんど間違えない） |
 | 得意戦法 | 向かい飛車 |
 | 主に指すこと | 相手が伸ばした飛車先を、逆に攻める |
 | 弱点 | 大駒を交換したあと、玉が薄い |
@@ -82,7 +82,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

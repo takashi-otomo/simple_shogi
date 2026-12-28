@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d" font-family="'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif">
+<title id="t">CPU をさらに強くする順番</title>
+<desc id="d">確かめる土台、誤りの修正、王手の延長、読みの引き継ぎ、点の付け方の順に、1つずつ入れて新旧200局の対局で確かめる</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5b5852"/></marker></defs>
+<rect width="1200" height="600" rx="16" fill="#f4f2ec"/>
+<rect x="32" y="30" width="8" height="34" rx="4" fill="#b8352a"/>
+<text x="54" y="58" font-size="30" font-weight="700" fill="#1f1d1a">CPU をさらに強くする順番</text>
+<rect x="30" y="104" width="208" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M30 184V116a12 12 0 0 1 12 -12H226a12 12 0 0 1 12 12V184Z" fill="#5b5852"/>
+<text x="134" y="137" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">0</text>
+<text x="134" y="169" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">確かめる土台</text>
+<text x="134" y="224" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">新旧を切り替えて対局</text>
+<text x="134" y="256" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">詰将棋150問でふるい</text>
+<text x="134" y="336" font-size="17" font-weight="700" fill="#5b5852" text-anchor="middle">対局の前に</text>
+<path d="M240 229H259" stroke="#5b5852" stroke-width="3" marker-end="url(#a)"/>
+<rect x="262" y="104" width="208" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M262 184V116a12 12 0 0 1 12 -12H458a12 12 0 0 1 12 12V184Z" fill="#b8352a"/>
+<text x="366" y="137" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="366" y="169" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">誤りを直す</text>
+<text x="366" y="224" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">千日手の早合点</text>
+<text x="366" y="256" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">読んでいない手の減点</text>
+<text x="366" y="288" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">取り合いの順番</text>
+<text x="366" y="336" font-size="17" font-weight="700" fill="#b8352a" text-anchor="middle">小さな修正</text>
+<path d="M472 229H491" stroke="#5b5852" stroke-width="3" marker-end="url(#a)"/>
+<rect x="494" y="104" width="208" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M494 184V116a12 12 0 0 1 12 -12H690a12 12 0 0 1 12 12V184Z" fill="#1f6b45"/>
+<text x="598" y="137" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="598" y="169" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">王手の延長を絞る</text>
+<text x="598" y="224" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">損をしない王手だけ</text>
+<text x="598" y="256" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">応手が1つなら延ばす</text>
+<text x="598" y="336" font-size="17" font-weight="700" fill="#1f6b45" text-anchor="middle">いちばん有望</text>
+<path d="M704 229H723" stroke="#5b5852" stroke-width="3" marker-end="url(#a)"/>
+<rect x="726" y="104" width="208" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M726 184V116a12 12 0 0 1 12 -12H922a12 12 0 0 1 12 12V184Z" fill="#27406b"/>
+<text x="830" y="137" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="830" y="169" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">読みを引き継ぐ</text>
+<text x="830" y="224" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">読み直しで使う</text>
+<text x="830" y="256" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">次の手番でも使う</text>
+<text x="830" y="336" font-size="17" font-weight="700" fill="#27406b" text-anchor="middle">効果は未測定</text>
+<path d="M936 229H955" stroke="#5b5852" stroke-width="3" marker-end="url(#a)"/>
+<rect x="958" y="104" width="208" height="250" rx="12" fill="#ffffff" stroke="#d3d4cf" stroke-width="1.5"/>
+<path d="M958 184V116a12 12 0 0 1 12 -12H1154a12 12 0 0 1 12 12V184Z" fill="#b4532a"/>
+<text x="1062" y="137" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="1062" y="169" font-size="21" font-weight="700" fill="#fff" text-anchor="middle">点の付け方</text>
+<text x="1062" y="224" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">玉の危なさ×持ち駒</text>
+<text x="1062" y="256" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">と金・銀の減点を外す</text>
+<text x="1062" y="288" font-size="18" font-weight="500" fill="#1f1d1a" text-anchor="middle">逃げ道・序盤と終盤</text>
+<text x="1062" y="336" font-size="17" font-weight="700" fill="#b4532a" text-anchor="middle">効果は未測定・手間大</text>
+<path d="M366 378V398H1062V378" fill="none" stroke="#5b5852" stroke-width="2.5"/>
+<path d="M714 398V424" stroke="#5b5852" stroke-width="3" marker-end="url(#a)"/>
+<rect x="230" y="432" width="740" height="118" rx="12" fill="#ffffff" stroke="#1f6b45" stroke-width="2.5"/>
+<text x="600" y="476" font-size="23" font-weight="700" fill="#1f1d1a" text-anchor="middle">1つ入れるごとに、同じ局面数の新旧を平手で200局</text>
+<text x="600" y="519" font-size="21" font-weight="500" fill="#1f6b45" text-anchor="middle">55%以上なら残す　／　届かなければ元に戻す</text>
+</svg>

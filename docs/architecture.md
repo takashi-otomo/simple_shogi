@@ -31,7 +31,7 @@
 | `shogi` | 盤・駒・マス・利き・成り・合法手・千日手・棋譜の表記 |
 | `game` | 対局の集約（局面・棋譜・勝敗）と、指す・待った・投了・時間切れ |
 | `clock` | 消費時間・持ち時間・秒読み |
-| `record` | 終局した対局の記録と統計、達成と次の相手のすすめ、その Repository |
+| `record` | 終局した対局の記録と統計、達成と次の相手のすすめ、ストーリーの進み（だれに勝ち、だれと対局できるか）、その Repository |
 | `settings` | 対局の設定（対局者名・持ち時間・相手の CPU・駒落ち・観戦）、その Repository |
 | `tsume` | 詰将棋の問題と、答えの判定、最短の時間とその Repository |
 | `cpu` | CPU の思考（手を並べる・局面に点を付ける・手を選ぶ・投了を決める）と、形勢の計算。仕組みは `docs/cpu-player.md` |
@@ -105,7 +105,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
 | 達成 | `AchievementProgress` | 目標の達成と、戦法ごとの途中経過。保存先は `AchievementRepository`。対局履歴を消しても残る |
-| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方 |
+| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方。CPU との対局のしかた（`CpuMode`。ストーリーか自由対戦）と、両方の分の選択（`CpuSelection`）を持つ |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
 | 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |
 | 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
@@ -115,8 +115,9 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
-| 相手の CPU | `CpuOpponent` | CPU が指す側・段階・戦法・人物（`domain/cpu/opponent.ts`）。人どうしの対局では `null` |
-| CPU の人物 | `CpuCharacterId` | 本来の段階と、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。名前と口上は `presentation/cpuCharacters.ts`、絵は `assets/characters/` |
+| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。自由対戦では人物がいない。人どうしの対局では `null` |
+| ストーリー | `Story` | 全員がまとめて入れ替わる、CPU の人物の組（`domain/cpu/story.ts`）。人物は `domain/cpu/stories/<ストーリー>.ts`、名前・口上・絵の背景の色は `presentation/stories/<ストーリー>.ts`、絵は `assets/characters/<ストーリー>/` |
+| CPU の人物 | `CpuCharacter` | 本来のレベルと、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。ストーリーの id と人物の id で区別する。思考には、人物ではなくレベルとクセだけを渡す |
 | CPU の思考 | `CpuPlayer` | 局面を渡すと指し手が返る外部の機能。実装は Web Worker（`infrastructure/cpu/`） |
 | 振り駒 | `random`（`SideChoice`） | 人の手番を 2 分の 1 で決めること |
 | 外部の機能 | `AppServices` | 保存・音・時刻・ファイル・クリップボード・CPU の思考・乱数の一式。実装は `src/composition/` で選ぶ |

@@ -2,7 +2,7 @@
 
 気まぐれで、つかみどころがない。人のことはよく見ている。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#293](https://github.com/takashi-otomo/simple_shogi/issues/293)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#293](https://github.com/takashi-otomo/simple_shogi/issues/293)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 8（3手詰を逃さず、避ける）。対局の前に変えられる |
+| 本来のレベル | 8（3手詰を逃さず、避ける） |
 | 得意戦法 | 角交換四間飛車。ダイレクト向かい飛車も指す |
 | 主に指すこと | 角を持ち駒にして、すきを待つ |
 | 弱点 | 自陣にも角を打たれる |
@@ -40,7 +40,7 @@
 
 ## つながり
 
-- **なぞ**: [千代](chiyo.md)と、1 枚の角でつながっている。くわしくは[人物の設定](../cpu-characters.md)
+- **なぞ**: [千代](chiyo.md)は、祖母の昔の友だち。まだ、本人に言っていない。くわしくは[人物の設定](../cpu-characters.md)
 
 ## 見た目
 
@@ -78,7 +78,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

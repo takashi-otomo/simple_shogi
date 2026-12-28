@@ -2,7 +2,7 @@
 
 豪快に見えて、細やか。いつも機嫌がよい。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#291](https://github.com/takashi-otomo/simple_shogi/issues/291)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#291](https://github.com/takashi-otomo/simple_shogi/issues/291)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 7（相手の次の狙いに気づく）。対局の前に変えられる |
+| 本来のレベル | 7（相手の次の狙いに気づく） |
 | 得意戦法 | ゴキゲン中飛車。先手なら先手中飛車 |
 | 主に指すこと | 真ん中の歩を伸ばし、中央を押さえる |
 | 弱点 | 左右の端が手薄 |
@@ -78,7 +78,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

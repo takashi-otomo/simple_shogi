@@ -4,6 +4,7 @@ import type { CpuChoice, CpuPlayer, CpuRequest } from '../application/ports/cpuP
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
 import type { CpuLevel } from '../domain/cpu/levels'
+import type { CpuSelection } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { CPU_MIN_WAIT_MS } from '../application/cpuTurnTime'
 import { useGameController } from './useGameController'
@@ -28,14 +29,20 @@ function fakeCpu() {
 function renderController(
   humanSide: 'sente' | 'gote' | 'random',
   random = () => 0,
-  { level = 3, mainSeconds = 0 }: { level?: CpuLevel; mainSeconds?: number } = {}
+  {
+    level = 3,
+    style = 'random',
+    mainSeconds = 0
+  }: { level?: CpuLevel; style?: CpuSelection['style']; mainSeconds?: number } = {}
 ) {
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
   const { result } = renderHook(() => useGameController(services))
-  const cpu = { ...DEFAULT_SETTINGS.cpu, level, character: 'yagura', side: humanSide } as const
+  const cpu = { ...DEFAULT_SETTINGS.cpu, level, style, side: humanSide } as const
   const timeControl = { mainSeconds, byoyomiSeconds: 0 }
-  act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', cpu, timeControl }))
+  act(() =>
+    result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', mode: 'free', cpu, timeControl })
+  )
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
   const firstMove = () => listLegalMoves(result.current.session.game.position)[0]
   const moves = () => result.current.session.game.kifu.length
@@ -63,7 +70,7 @@ describe('useCpuTurn', () => {
   })
 
   it('人が先手なら、人が指してから考える', () => {
-    const { calls, play } = renderController('sente')
+    const { calls, play } = renderController('sente', () => 0, { level: 7, style: 'yagura' })
     expect(calls).toHaveLength(0)
     play([6, 2], [5, 2])
     expect(calls).toHaveLength(1)
@@ -112,7 +119,7 @@ describe('useCpuTurn', () => {
     expect(result.current.session.notice).toEqual({ kind: 'cpuFallback' })
   })
 
-  it('強い段階には、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
+  it('強いレベルには、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
     const { calls, wait } = renderController('gote', () => 0, { level: 9, mainSeconds: 300 })
     expect(calls[0].request.stopAfterMs).toBe(5970)
     expect(calls[0].request.thinking.longer).toBeDefined()
@@ -120,7 +127,7 @@ describe('useCpuTurn', () => {
     expect(calls).toHaveLength(1)
   })
 
-  it('弱い段階が時間を使い切ると、人の勝ちで終わる', async () => {
+  it('弱いレベルが時間を使い切ると、人の勝ちで終わる', async () => {
     const { result, calls, wait } = renderController('gote', () => 0, { mainSeconds: 300 })
     expect(calls[0].request.stopAfterMs).toBeUndefined()
     await wait(300_500)

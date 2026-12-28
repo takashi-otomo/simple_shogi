@@ -6,8 +6,14 @@ import { playingSession } from '../test/sessions'
 import { createGameSession, gameSessionReducer, canUndo, type GameSession } from './gameSession'
 import type { GameSessionAction } from './gameSession'
 import type { CpuOpponent } from '../domain/cpu/opponent'
+import { CPU_LEVELS } from '../domain/cpu/levels'
+import { CPU_STYLES, styleChoices } from '../domain/cpu/style'
+import type { CpuSettings } from '../domain/settings/types'
+import { HANDICAPS, type Handicap } from '../domain/shogi/handicap'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { createCpuOpponent, decideHumanSide, isCpuTurn, playerNamesOf } from './cpuOpponent'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
+import { STORIES } from '../domain/cpu/story'
 
 const cpu = (side: 'sente' | 'gote'): CpuOpponent => ({ side, level: 3, style: 'bougin' })
 const run = (session: GameSession, ...actions: GameSessionAction[]) =>
@@ -49,37 +55,71 @@ describe('decideHumanSide', () => {
 describe('createCpuOpponent', () => {
   const choice = { ...DEFAULT_SETTINGS.cpu, level: 7 } as const
 
-  it('人の手番の反対側が CPU になる', () => {
-    const fixed = { ...choice, character: 'yagura', side: 'sente' } as const
-    expect(createCpuOpponent(fixed, () => 0)).toEqual({
+  it('人の手番の反対側が CPU になり、選んだ人物の本来のレベルとクセで指す', () => {
+    const fixed = { ...choice, level: 2, character: 'yagura', side: 'sente' } as const
+    expect(createCpuOpponent(STORIES.komorebi, fixed, () => 0)).toEqual({
       side: 'gote',
-      level: 7,
-      character: 'yagura',
+      level: 18,
+      character: komorebiMember('yagura'),
       style: 'yagura'
     })
   })
 
-  it('おまかせなら、来た人物の本来の段階になる。選んであった段階は使わない', () => {
-    const drawn = [0, 0.35, 0.999].map((value) => createCpuOpponent(choice, () => value))
-    expect(drawn.map(({ character, level }) => [character, level])).toEqual([
+  it('おまかせなら、来た人物の本来のレベルになる。選んであったレベルは使わない', () => {
+    const drawn = [0, 0.25, 0.999].map((value) =>
+      createCpuOpponent(STORIES.komorebi, choice, () => value)
+    )
+    expect(drawn.map(({ character, level }) => [character?.id, level])).toEqual([
       ['fuuta', 1],
       ['ginta', 4],
-      ['chiyo', 10]
+      ['chiyo', 20]
     ])
   })
 
-  it('駒落ちで、選んだ人物が使えなければ来た人物の段階にする', () => {
-    const yagura = { ...choice, level: 2, character: 'yagura' } as const
-    expect(createCpuOpponent(yagura, () => 0, 'bishop')).toMatchObject({
-      character: 'fuuta',
-      level: 1,
-      style: null
+  describe('自由対戦', () => {
+    const free = (
+      change: Partial<CpuSettings>,
+      handicap: Handicap | null = null,
+      random = () => 0
+    ) =>
+      createCpuOpponent(
+        null,
+        { ...DEFAULT_SETTINGS.cpu, side: 'sente', ...change },
+        random,
+        handicap
+      )
+
+    it('人物はなく、選んだレベルと戦法で指す', () => {
+      const cpu = free({ level: 8, style: 'bougin', character: 'ginta' })
+      expect(cpu).toEqual({ side: 'gote', level: 8, style: 'bougin' })
+      expect(playerNamesOf(DEFAULT_SETTINGS, cpu).gote).toBe('CPU（棒銀・レベル 8）')
+    })
+
+    it('「おまかせ」は、レベル 4 からは使える戦法の 1 つ、レベル 3 までは戦法なし', () => {
+      expect(free({ level: 4 }).style).toBe(CPU_STYLES[0])
+      expect(free({ level: 4 }, null, () => 0.999).style).toBe(CPU_STYLES.at(-1))
+      expect(free({ level: 3 }).style).toBeNull()
+    })
+
+    it('どのレベルと手合割でも、CPU が指せる戦法だけになる', () => {
+      for (const level of CPU_LEVELS) {
+        for (const handicap of [null, ...HANDICAPS]) {
+          for (const handicapSide of ['cpu', 'human'] as const) {
+            for (const style of CPU_STYLES) {
+              const cpu = free({ level, style, handicapSide }, handicap)
+              const usable = styleChoices(level, handicap, cpu.side)
+              expect(cpu.level).toBe(level)
+              expect(cpu.style).toBe(usable.includes(style) ? style : (usable[0] ?? null))
+            }
+          }
+        }
+      }
     })
   })
 })
 
 describe('playerNamesOf', () => {
-  it('CPU の側には、戦法と段階の入った名前が付く', () => {
+  it('CPU の側には、戦法とレベルの入った名前が付く', () => {
     const settings = {
       ...DEFAULT_SETTINGS,
       players: { sente: 'A', gote: 'B' },
@@ -87,7 +127,7 @@ describe('playerNamesOf', () => {
     }
     expect(playerNamesOf(settings, null)).toEqual({ sente: 'A', gote: 'B' })
     expect(playerNamesOf(settings, cpu('sente'))).toEqual({
-      sente: 'CPU（棒銀・段階 3）',
+      sente: 'CPU（棒銀・レベル 3）',
       gote: '山田'
     })
   })

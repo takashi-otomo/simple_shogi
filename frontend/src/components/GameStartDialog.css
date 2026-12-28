@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 8px 16px;
   border-radius: var(--r-control);
   background: var(--surface-2);
 }
@@ -49,7 +49,7 @@ p.game-start-guide {
 }
 
 .game-start-settings__group legend {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   padding: 0;
   font-size: 14px;
   font-weight: 700;
@@ -103,13 +103,24 @@ p.game-start-guide {
   opacity: 0.6;
 }
 
+/* 戦法を戻したことを、読み上げだけで知らせる。画面では、欄の表示が変わる */
+.game-start-announce {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
 .game-start-time-rule {
   font-size: 13px;
   color: var(--ink-2);
 }
 
-/* 1 つを選ぶボタン（相手・難易度）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
+/* 1 つを選ぶボタン（相手・強さ）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
 .game-start-settings__choice {
   position: relative;
   min-width: 0;
@@ -148,16 +159,6 @@ p.game-start-guide {
   outline-offset: 2px;
 }
 
-/* 「おまかせ」の間は、難易度を選べない（デザイン CX-042） */
-fieldset:disabled .game-start-settings__levels {
-  opacity: 0.5;
-}
-
-fieldset:disabled .game-start-settings__choice,
-fieldset:disabled .game-start-settings__choice input {
-  cursor: not-allowed;
-}
-
 .game-start-settings__levels {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
@@ -183,11 +184,53 @@ fieldset:disabled .game-start-settings__choice input {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 72px;
+  min-height: 70px;
   padding: 7px 12px;
+  font-size: 13px;
+}
+
+/* ストーリーと相手を 1 つの枠にまとめる */
+.game-start-cpu {
   border: 1px solid var(--line);
   border-radius: var(--r-control);
+}
+
+.game-start-story {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px;
   font-size: 13px;
+}
+
+.game-start-story + .game-start-cpu-profile {
+  border-top: 1px solid var(--line);
+}
+
+.game-start-story p {
+  display: flex;
+  flex: 1;
+  color: var(--ink-2);
+  font-size: 12px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.game-start-story small {
+  font-size: inherit;
+}
+
+.game-start-story strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.game-start-story .button {
+  flex: none;
 }
 
 .game-start-cpu-profile p {
@@ -270,10 +313,6 @@ fieldset:disabled .game-start-settings__choice input {
     margin-bottom: 8px;
   }
 
-  .game-start-settings__group legend {
-    margin-bottom: 4px;
-  }
-
   .game-start-settings__row,
   .game-start-settings__row--three,
   .game-start-settings__row--four {
@@ -302,6 +341,10 @@ fieldset:disabled .game-start-settings__choice input {
     font-size: 16px;
   }
 
+  .game-start-settings__row--two {
+    grid-template-columns: 1fr 1fr;
+  }
+
   /* 速さと相手は、1 行に並べる。相手は、長い名前の「観戦」を広くする */
   .game-start-settings__row--three:has(.game-start-settings__choice) {
     grid-template-columns: repeat(3, 1fr);
@@ -319,6 +362,7 @@ fieldset:disabled .game-start-settings__choice input {
     grid-template-columns: repeat(5, 1fr);
   }
 
+  .game-start-story .button,
   .game-start-cpu-profile .button {
     min-height: 44px;
   }
@@ -346,6 +390,15 @@ fieldset:disabled .game-start-settings__choice input {
 }
 
 @media (max-width: 599px) {
+  .game-start-story p {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .game-start-story small {
+    font-size: 11px;
+  }
+
   /* ひとことを 1 行で読めるように、ボタンは下に置く */
   .game-start-cpu-profile {
     flex-wrap: wrap;

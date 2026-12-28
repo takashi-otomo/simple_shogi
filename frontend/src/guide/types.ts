@@ -25,6 +25,7 @@ export type ScenarioName =
   | 'timed'
   | 'timeout'
   | 'cpu-settings'
+  | 'cpu-free'
   | 'cpu-game'
 
 /**

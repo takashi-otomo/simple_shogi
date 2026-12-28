@@ -1,6 +1,8 @@
 # キャラクターシートの指示書
 
-CPU の人物 19 人（[設定](../cpu-characters.md)、[#264](https://github.com/takashi-otomo/simple_shogi/issues/264)）の絵を、Codex の画像生成で作るための指示書。アバター・カットイン・結果の画面で、同じ人物に見えるように、先にキャラクターシートを作り、使う絵はそこから作る。
+> 「こもれび町」の画風の指示書。ほかのストーリーは、[ストーリーごとの決まり](../stories/README.md#5-ストーリーごとの決まり)にある画風に従う。
+
+CPU の人物 37 人（[設定](../cpu-characters.md)、[#264](https://github.com/takashi-otomo/simple_shogi/issues/264)）の絵を、Codex の画像生成で作るための指示書。アバター・カットイン・結果の画面で、同じ人物に見えるように、先にキャラクターシートを作り、使う絵はそこから作る。
 
 **状態（2026-12-27）: ギンタが決まり、フウタ・ミミ・クマ吉の絵を登録した。残りの 15 人を同じ画風で作る。** 進み具合は、人物ごとの Issue（設定シートにリンクがある）で管理する。画風の見本は [`design/characters/ginta/`](../../design/characters/ginta/)。
 

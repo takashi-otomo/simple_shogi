@@ -2,7 +2,7 @@
 
 人をおどろかせるのが大好き。でも、すぐ顔に出る。
 
-**案。** まだアプリにはいない（[#266](https://github.com/takashi-otomo/simple_shogi/issues/266) で作る）。進み具合とレビューの結果は [#280](https://github.com/takashi-otomo/simple_shogi/issues/280)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#280](https://github.com/takashi-otomo/simple_shogi/issues/280)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 2（取れる駒は、ほぼ取る）。対局の前に変えられる |
+| 本来のレベル | 2（取れる駒は、ほぼ取る） |
 | 得意戦法 | なし。好きな手だけがある |
 | 主に指すこと | 角道を開け、すぐ角を交換して打ち込む |
 | 弱点 | 打った角がつかまる |
@@ -84,7 +84,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

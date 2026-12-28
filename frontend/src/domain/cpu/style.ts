@@ -217,6 +217,16 @@ export function availableStyles(handicap: Handicap | null, player: Player): read
   )
 }
 
+/** 自由対戦で戦法を選べる、いちばん低いレベル。これより下は、駒組みの戦法を使わない */
+export const STYLE_MIN_LEVEL = 4
+
+/** 自由対戦で、CPU に選べる戦法 */
+export const styleChoices = (
+  level: number,
+  handicap: Handicap | null,
+  player: Player
+): readonly CpuStyle[] => (level < STYLE_MIN_LEVEL ? [] : availableStyles(handicap, player))
+
 /**
  * 手順のうち、まだ指していなくて、いま指せる手。手順の順に並べる。
  * 前の手が損で指せないときに、次の手へ進めるよう、すべて返す

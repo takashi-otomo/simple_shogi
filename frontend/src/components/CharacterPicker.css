@@ -5,6 +5,11 @@
   overflow: hidden;
 }
 
+/* 押し間違えないように、「戻る」から離して左の端に置く */
+.character-picker__reset {
+  margin-right: auto;
+}
+
 .character-picker__list {
   display: grid;
   flex: 1;
@@ -19,6 +24,7 @@
 }
 
 .character-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -63,9 +69,53 @@
   outline-offset: 2px;
 }
 
-.character-card:disabled {
-  opacity: 0.5;
+/* まだ開いていない相手。文字の濃さを保つため、薄くしない */
+.character-card--locked {
+  background: var(--bg);
   cursor: not-allowed;
+}
+
+.character-card--locked strong {
+  color: var(--ink-2);
+}
+
+.character-card__lock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.character-card__lock svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* 「勝ち」「次の相手」の印 */
+.character-card__mark {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 4px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.character-card__mark--beaten {
+  background: #cfe3d4;
+  color: #1f2a24;
+}
+
+.character-card__mark--next {
+  background: var(--ai);
+  color: var(--on-ai);
 }
 
 /* 「おまかせ」の、だれか分からない相手 */
@@ -86,5 +136,19 @@
 @media (max-width: 599px) {
   .character-picker__list {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 低い画面（1280×720）でも、20 人分が動かさずに見えるように詰める */
+@media (min-width: 600px) and (min-height: 501px) and (max-height: 760px) {
+  .character-card {
+    padding: 4px;
+  }
+
+  .character-card .cpu-avatar,
+  .character-card .character-card__unknown,
+  .character-card__lock {
+    width: 56px;
+    height: 56px;
   }
 }

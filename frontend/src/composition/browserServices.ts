@@ -1,4 +1,5 @@
 import type { AppServices } from '../application/appServices'
+import { PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
@@ -9,6 +10,7 @@ import { createLocalStorageMoveAnimationSettingRepository } from '../infrastruct
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
+import { createLocalStorageStoryProgressRepository } from '../infrastructure/storage/localStorageStoryProgressRepository'
 import { createLocalStorageTsumeBestTimeRepository } from '../infrastructure/storage/localStorageTsumeBestTimeRepository'
 
 /** ブラウザで動かすときの実装を選ぶ */
@@ -16,6 +18,8 @@ export function createBrowserServices(): AppServices {
   return {
     records: createLocalStorageGameRecordRepository(),
     achievements: createLocalStorageAchievementRepository(),
+    storyProgress: createLocalStorageStoryProgressRepository(),
+    stories: PUBLIC_STORY_IDS,
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
     soundPlayer: createWebAudioSoundPlayer(),

@@ -6,6 +6,8 @@ import { createCpuWatch, createCpuOpponent, isCpuTurn, playerNamesOf } from './c
 import { cpuOf, isWatchOver, settingsInPlay, WATCH_MOVE_LIMIT, type CpuWatch } from './cpuWatch'
 import { canUndo, createGameSession, gameSessionReducer, type GameSession } from './gameSession'
 import { recordFinishedGame } from './recordFinishedGame'
+import { komorebiMember } from '../domain/cpu/stories/komorebi'
+import { STORIES } from '../domain/cpu/story'
 
 const watch: CpuWatch = {
   sente: { level: 2, style: 'bougin' },
@@ -27,7 +29,7 @@ function withMoves(session: GameSession, count: number): GameSession {
 }
 
 describe('観戦の対局', () => {
-  it('両方の側が CPU で、それぞれの段階と戦法を持つ', () => {
+  it('両方の側が CPU で、それぞれのレベルと戦法を持つ', () => {
     expect(cpuOf(watch, 'sente')).toEqual({ side: 'sente', level: 2, style: 'bougin' })
     expect(cpuOf(watch, 'gote')).toEqual({ side: 'gote', level: 8, style: 'yagura' })
     expect(isCpuTurn(started())).toBe(true)
@@ -40,19 +42,41 @@ describe('観戦の対局', () => {
     expect(isCpuTurn(next)).toBe(true)
   })
 
-  it('設定から作り、おまかせは、来た人物とその段階に決める', () => {
+  it('設定から作り、おまかせは、来た人物とそのレベルに決める', () => {
     const created = createCpuWatch(
-      { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura' } },
+      STORIES.komorebi,
+      { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura', style: 'random' } },
       () => 0
     )
-    expect(created.sente).toEqual({ level: 1, character: 'fuuta', style: null })
-    expect(created.gote).toEqual({ level: 5, character: 'yagura', style: 'yagura' })
+    expect(created.sente).toEqual({
+      level: 1,
+      character: komorebiMember('fuuta'),
+      style: null,
+      taste: 'pawn'
+    })
+    expect(created.gote).toEqual({
+      level: 18,
+      character: komorebiMember('yagura'),
+      style: 'yagura'
+    })
+  })
+
+  it('自由対戦では、先手と後手の強さと戦法を別々に決める', () => {
+    const watch = {
+      sente: { level: 6, character: 'ginta', style: 'shikenbisha' },
+      gote: { level: 3, character: 'random', style: 'random' },
+      speed: 'normal'
+    } as const
+    expect(createCpuWatch(null, watch, () => 0)).toEqual({
+      sente: { level: 6, style: 'shikenbisha' },
+      gote: { level: 3, style: null }
+    })
   })
 
   it('対局者名は両方とも CPU の名前', () => {
     expect(playerNamesOf(DEFAULT_SETTINGS, watch)).toEqual({
-      sente: 'CPU（棒銀・段階 2）',
-      gote: 'CPU（矢倉・段階 8）'
+      sente: 'CPU（棒銀・レベル 2）',
+      gote: 'CPU（矢倉・レベル 8）'
     })
   })
 
@@ -93,7 +117,11 @@ describe('観戦の対局', () => {
   })
 
   it('人と指す対局は、手数で打ち切らない', () => {
-    const cpu = createCpuOpponent({ ...DEFAULT_SETTINGS.cpu, side: 'gote' }, () => 0)
+    const cpu = createCpuOpponent(
+      STORIES.komorebi,
+      { ...DEFAULT_SETTINGS.cpu, side: 'gote' },
+      () => 0
+    )
     const session = gameSessionReducer(createGameSession(), { type: 'START', cpu })
     expect(isWatchOver(withMoves(session, WATCH_MOVE_LIMIT))).toBe(false)
   })
@@ -112,6 +140,11 @@ describe('観戦の対局', () => {
     })
     const vsHuman = { ...settings, opponent: 'human' as const }
     expect(settingsInPlay(vsHuman)).toBe(vsHuman)
+    const free = { ...settings, opponent: 'cpu' as const, mode: 'free' as const }
+    expect(settingsInPlay(free)).toBe(free)
+    // ストーリーの人物とは、いつも平手。持ち時間は使う
+    const story = { ...free, mode: 'story' as const }
+    expect(settingsInPlay(story)).toEqual({ ...story, handicap: null })
   })
 
   it('終局しても、対局履歴には足さない', () => {

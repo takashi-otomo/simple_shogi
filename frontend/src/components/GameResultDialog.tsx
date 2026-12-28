@@ -3,12 +3,13 @@ import { isWatch, type SessionCpu } from '../application/cpuWatch'
 import { sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
+import type { CpuCharacter } from '../domain/cpu/character'
 import { kingChar, opponent } from '../domain/shogi/pieces'
 import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
-import { CPU_CHARACTERS, cpuComment } from '../presentation/cpuCharacters'
+import { characterText, cpuComment } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -35,6 +36,9 @@ export interface GameResultDialogProps {
   /** 「この一手を見る」。記録を残さない対局では省く */
   onViewKeyMove?: () => void
   onNewGame: () => void
+  /** ストーリーで開いた次の相手。いれば、すぐに対局を始めるボタンを出す */
+  next?: CpuCharacter | null
+  onStartNext?: (next: CpuCharacter) => void
 }
 
 /** 「先手」、名前があれば「先手（山田）」 */
@@ -81,7 +85,9 @@ export function GameResultDialog({
   extra,
   onViewBoard,
   onViewKeyMove,
-  onNewGame
+  onNewGame,
+  next,
+  onStartNext
 }: GameResultDialogProps) {
   const label = (player: Player) =>
     cpu ? sideName(player, cpu, handicap) : labelWith(players, player, handicap)
@@ -102,22 +108,27 @@ export function GameResultDialog({
       open={open}
       title={title}
       message={isWatch(cpu) ? cause : `${cause}結果を対局履歴に保存しました。`}
-      className="game-result-dialog"
+      className={`game-result-dialog${next ? ' game-result-dialog--next' : ''}`}
       onClose={onViewBoard}
       actions={
         <>
           <Button onClick={onViewBoard}>盤面を見る</Button>
           {onViewKeyMove && <Button onClick={onViewKeyMove}>この一手を見る</Button>}
-          <Button kind="primary" onClick={onNewGame}>
+          <Button kind={next ? undefined : 'primary'} onClick={onNewGame}>
             新しい対局を始める
           </Button>
+          {next && (
+            <Button kind="primary" onClick={() => onStartNext?.(next)}>
+              {`${characterText(next).name}と対局する`}
+            </Button>
+          )}
         </>
       }
     >
       {opposing && (
         <div className="game-result-comment">
           <CpuAvatar character={opposing.character} />
-          <p>{`${CPU_CHARACTERS[opposing.character].name}「${cpuComment(opposing, winner)}」`}</p>
+          <p>{`${characterText(opposing.character).name}「${cpuComment(opposing, winner)}」`}</p>
         </div>
       )}
       <ul className="game-result-stats">

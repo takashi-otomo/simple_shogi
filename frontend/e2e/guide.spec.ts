@@ -56,6 +56,13 @@ test.describe('開閉', () => {
     await expectSelectionKept(page)
   })
 
+  test('ダイアログの外を押して閉じても駒の選択が残る', async ({ page }) => {
+    await openWithSelection(page)
+    await openGuide(page)
+    await page.mouse.click(4, 4)
+    await expectSelectionKept(page)
+  })
+
   test('Esc で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
@@ -531,10 +538,15 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   'cpu-settings': async (page) => {
     const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
     await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
-    await expect(dialog.getByRole('radio', { name: '段階 4' })).toBeChecked()
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀・平手')
+  },
+  'cpu-free': async (page) => {
+    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(dialog.getByRole('radio', { name: 'レベル 8' })).toBeChecked()
+    await expect(dialog.getByLabel('CPU の戦法')).toHaveValue('bougin')
   },
   'cpu-game': async (page) => {
-    await expect(page.getByText('ギンタ（段階4）')).toBeVisible()
+    await expect(page.getByText('ギンタ（レベル 4）')).toBeVisible()
     await expect(page.getByText('後手の番です')).toBeVisible()
   },
   timed: async (page) => {

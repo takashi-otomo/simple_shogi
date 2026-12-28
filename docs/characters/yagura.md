@@ -2,7 +2,7 @@
 
 落ち着いていて、ていねい。教えるより先に、よく聞く。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#290](https://github.com/takashi-otomo/simple_shogi/issues/290)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#290](https://github.com/takashi-otomo/simple_shogi/issues/290)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 7（相手の次の狙いに気づく）。対局の前に変えられる |
+| 本来のレベル | 18（1 手ごとに、およそ 25 万局面を調べる） |
 | 得意戦法 | 矢倉。相手が振り飛車なら左美濃 |
 | 主に指すこと | 受けてから、ゆっくり攻める |
 | 弱点 | 攻めの始まりが遅い |
@@ -41,7 +41,7 @@
 ## つながり
 
 - **師弟**: [千代](chiyo.md)の弟子で、[ギンタ](ginta.md)の師匠
-- **なぞ**: [ムジナ](mujina.md)と、昔、何かがあった。くわしくは[人物の設定](../cpu-characters.md)
+- **なぞ**: [ムジナ](mujina.md)とは、昔は互角だった。いまは、2 人が指す姿をだれも見たことがない。くわしくは[人物の設定](../cpu-characters.md)
 
 ## 見た目
 
@@ -83,7 +83,7 @@
 
 ## 口上
 
-アプリに入っている文。直すときは `frontend/src/presentation/cpuCharacters.ts` と一緒に直す。
+アプリに入っている文。直すときは `frontend/src/presentation/stories/komorebi.ts` と一緒に直す。
 
 | 場面 | 文 |
 |---|---|

@@ -14,13 +14,6 @@ export const CPU_TASTES: readonly CpuTaste[] = [
   'knight'
 ]
 
-/** 好きな手に欠かせない駒。駒落ちで落としていると、そのクセは出ない */
-export const TASTE_PIECE: Readonly<Partial<Record<CpuTaste, PieceType>>> = {
-  bishop: 'bishop',
-  rook: 'rook',
-  knight: 'knight'
-}
-
 /**
  * クセで強くなる分を戻すために、noise にかける倍率。書いていないクセは 1 倍。
  * 同じ段階のクセなしと対局させて決めた（scripts/cpu/tastes.ts）

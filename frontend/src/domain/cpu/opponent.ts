@@ -1,8 +1,9 @@
 /** 対局の相手の CPU と、その呼び名 */
 import type { Player } from '../shogi/types'
-import type { CpuCharacterId } from './character'
+import type { CpuCharacter } from './character'
 import type { CpuLevel } from './levels'
 import type { CpuStyle } from './style'
+import type { CpuTaste } from './taste'
 
 export interface CpuOpponent {
   /** CPU が指す側 */
@@ -10,8 +11,10 @@ export interface CpuOpponent {
   readonly level: CpuLevel
   /** 戦法のクセ。駒落ちで、使える戦法がなければ null */
   readonly style: CpuStyle | null
+  /** 好きな手のクセ。レベルを変えても変わらない */
+  readonly taste?: CpuTaste
   /** 相手の人物。いなければ null。対局の記録には入れない */
-  readonly character?: CpuCharacterId | null
+  readonly character?: CpuCharacter | null
 }
 
 const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {
@@ -31,9 +34,9 @@ const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {
 
 export const styleName = (style: CpuStyle): string => STYLE_NAMES[style]
 
-/** 「CPU 段階3」。帯や対局履歴のような狭い所で使う */
-export const cpuShortName = ({ level }: Pick<CpuOpponent, 'level'>): string => `CPU 段階${level}`
+/** 「CPU レベル 3」。帯や対局履歴のような狭い所で使う */
+export const cpuShortName = ({ level }: Pick<CpuOpponent, 'level'>): string => `CPU レベル ${level}`
 
-/** 「CPU（棒銀・段階 3）」、クセがなければ「CPU（段階 3）」。棋譜の対局者名に使う */
+/** 「CPU（棒銀・レベル 3）」、クセがなければ「CPU（レベル 3）」。棋譜の対局者名に使う */
 export const cpuFullName = ({ level, style }: Pick<CpuOpponent, 'level' | 'style'>): string =>
-  `CPU（${style ? `${styleName(style)}・` : ''}段階 ${level}）`
+  `CPU（${style ? `${styleName(style)}・` : ''}レベル ${level}）`

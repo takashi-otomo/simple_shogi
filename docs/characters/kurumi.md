@@ -2,7 +2,7 @@
 
 せっかちな働き者。片付けていないと落ち着かない。
 
-**案。** まだアプリにはいない（[#266](https://github.com/takashi-otomo/simple_shogi/issues/266) で作る）。進み具合とレビューの結果は [#281](https://github.com/takashi-otomo/simple_shogi/issues/281)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#281](https://github.com/takashi-otomo/simple_shogi/issues/281)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 2（取れる駒は、ほぼ取る）。対局の前に変えられる |
+| 本来のレベル | 2（取れる駒は、ほぼ取る） |
 | 得意戦法 | なし。好きな手だけがある |
 | 主に指すこと | 持ち駒をためず、すぐ盤に打つ |
 | 弱点 | ここぞの場面で駒がない |
@@ -80,7 +80,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

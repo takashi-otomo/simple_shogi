@@ -2,7 +2,7 @@
 
 のんびりで、がまん強い。怒ったところをだれも見たことがない。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#294](https://github.com/takashi-otomo/simple_shogi/issues/294)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#294](https://github.com/takashi-otomo/simple_shogi/issues/294)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 9（自分の次の狙いまで考える）。対局の前に変えられる |
+| 本来のレベル | 9（自分の次の狙いまで考える） |
 | 得意戦法 | 居飛車穴熊。相手も居飛車なら矢倉穴熊 |
 | 主に指すこと | 玉を固め切ってから、駒損を恐れず攻める |
 | 弱点 | 組み上がる前の急な攻め |
@@ -40,7 +40,7 @@
 
 ## つながり
 
-- **仲間**: [ムジナ](mujina.md)と、穴熊を研究している
+- **仲間**: [ムジナ](mujina.md)と、穴熊を研究している。強さは離れているが、冬になると盤を囲み、居飛車と四間飛車の穴熊を見せ合う
 
 ## 見た目
 
@@ -76,7 +76,7 @@
 
 ## 口上
 
-アプリに入っている文。直すときは `frontend/src/presentation/cpuCharacters.ts` と一緒に直す。
+アプリに入っている文。直すときは `frontend/src/presentation/stories/komorebi.ts` と一緒に直す。
 
 | 場面 | 文 |
 |---|---|

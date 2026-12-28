@@ -2,7 +2,7 @@
 
 せっかちで攻めたがる。考えるより先に足が出る。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#284](https://github.com/takashi-otomo/simple_shogi/issues/284)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#284](https://github.com/takashi-otomo/simple_shogi/issues/284)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 4（金銀は守るが、桂香を落とす）。対局の前に変えられる |
+| 本来のレベル | 4（金銀は守るが、桂香を落とす） |
 | 得意戦法 | 棒銀 |
 | 主に指すこと | 囲いは後回しで、銀を前へ出す |
 | 弱点 | 反撃に弱い |
@@ -76,7 +76,7 @@
 
 ## 口上
 
-アプリに入っている文。直すときは `frontend/src/presentation/cpuCharacters.ts` と一緒に直す。
+アプリに入っている文。直すときは `frontend/src/presentation/stories/komorebi.ts` と一緒に直す。
 
 | 場面 | 文 |
 |---|---|

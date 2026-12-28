@@ -4,6 +4,7 @@
 
 - **対象の版**: [`e9c0948`](https://github.com/takashi-otomo/simple_shogi/tree/e9c0948b31a19668a8ab84f07945bdb8bd811fd1)（2026-12-27）。コードへのリンクは、この版に固定しています
 - **状態**: 段階 1〜10 はアプリにあります。段階 11〜20 は案で、強さを測っている途中です。まだ画面からは選べません
+- **検査の結果**: 3 つのモデルの助言を確かめ、[強くする計画](cpu-strength-plan.md)にまとめました
 - ほかのモデルにそのまま渡すときは、コードの全文も入った [cpu-strength-review-bundle.md](cpu-strength-review-bundle.md) を使います。先入観を与えないよう、8 章は外してあります
 - 遊ぶ人向けの説明は [CPU の思考の仕組み](cpu-player.md)、ルールは[将棋のルール](shogi-rules.md)にあります
 
@@ -31,7 +32,7 @@
    - 戦法を持つ人物は、50 手目まで、駒組みの手順のうち損が 60 点以内の最初の手を指す（[`STYLE_TOLERANCE`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/chooseMove.ts#L46)）
    - それ以外は「点 + 0〜`noise` の一様乱数 + 好きな手の点」がいちばん高い手（[`pickByScore`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/chooseMove.ts#L98)）。最善との差が `noise` を超える手は選ばない
    - `noise` が 0 で好きな手もなければ、最善と同じ点の手から等しい割合で選ぶ
-4. **指した後に、相手の詰みがないかを確かめる。** 詰まされる手なら候補から外し、次の候補を試す。候補がなくなれば、外した手を除いて、**最初の 1/6 の局面数で**読み直す（6 回まで）。どの手でも詰まされるなら、最初に選んだ手を指す
+4. **指した後に、相手の詰みがないかを確かめる。** 詰まされる手なら候補から外し、次の候補を試す。候補がなくなれば、外した手を除いて、**最初の 1/6 の局面数で**読み直す（6 回まで）。それでも安全な手が見つからなければ、最初に選んだ手を指す（すべての手を確かめたとは限らない）
 
 確認に使う局面の数は、詰み探し 1 回の上限の 3 倍まで（[`SAFETY_BUDGET`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/chooseMove.ts#L59)）。詰み探しの局面は、読みの上限には含めない。段階 11〜20 では、最悪の場合の合計が読みの上限の約 3 倍になる（読み 1 + 自分の詰み 1/4 + 確認 3/4 + 読み直し 6 × 1/6）。
 
@@ -138,13 +139,13 @@
 | 後ろの手を省く | 残り 4 以下の静かな手で、`6 + 3 × 残り²` 手目から | [`LMP`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L321) |
 | 点の届かない手を省く | 同じ条件で、`点 + 120 + 130 × 残り ≤ alpha` | [`futility`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L322) |
 | 損をする手を省く | 残り 3 以下で、SEE が負の手（ただで取られる打つ手も） | [`SEE`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L326) |
-| 後ろの手を浅く読む | 残り 3 以上、4 手目からの静かな手。`trunc(0.6 + ln(残り) × ln(順番) / 2)` 手。PV・王手への対応・キラー・history の高い手は 1 減らす | [`REDUCTIONS`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L53) |
+| 後ろの手を浅く読む | 残り 3 以上、4 手目からの静かな手。`trunc(0.6 + ln(残り) × ln(順番) / 2)` 手。PV か王手への対応なら 1、キラーか history の高い手なら 1 減らす（合わせて最大 2） | [`REDUCTIONS`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L53) |
 | 王手の延長 | 王手をかける手は 1 手延ばす。いまの深さの 2 倍まで | [`check`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L334) |
 | SEE | 取り合いの損得。後ろから利く飛び道具も数える | [`exchangeGain`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L67) |
 
-省く工夫は、王手されているとき・王手をかける手・最初の手には使わない。4 手以内の「省く」2 つは、PV の節でも使わない。
+静的な点での打ち切りと null move は、PV の節・王手されているとき・beta が詰みの点のときには使わない。省く工夫は、王手されているとき・王手をかける手・最初の手には使わない。4 手以内の「省く」2 つは、PV の節でも使わない。
 
-**静止探索**（[`quiesce`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L198)）: 取る手と、歩・角・飛の成り。`点 + 得 + 150 ≤ alpha` の手と、SEE が負の手は読まない。王手されているときは、逃げる手をすべて読む。王手をかける手は読まない。手数の上限は、全体の 64 手だけ。
+**静止探索**（[`quiesce`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L198)）: 取る手と、歩・角・飛の成り。`点 + 得 + 150 ≤ alpha` の手と、SEE が負の手は読まない。王手されているときは、逃げる手をすべて読む。駒を取らない王手は読まない（歩・角・飛の成りを除く）。手数の上限は、全体の 64 手だけ。
 
 **千日手**（[`cycleScore`](https://github.com/takashi-otomo/simple_shogi/blob/e9c0948b31a19668a8ab84f07945bdb8bd811fd1/frontend/src/domain/cpu/deep/search.ts#L161)）: 読みの中では、**1 度同じ局面に戻っただけで**千日手とみなす。実際の対局に出た局面（直近 64 手）も含む。連続王手なら、かけた側を −30,000 点、それ以外は 0 点。いまの局面の 1 手目だけは、対局と同じ「4 回目」で判定する。
 

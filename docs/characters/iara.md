@@ -2,7 +2,7 @@
 
 明るくて、空模様をよく見ている。雨の日ほど調子がよい。
 
-**案。** まだアプリにはいない（[#266](https://github.com/takashi-otomo/simple_shogi/issues/266) で作る）。進み具合とレビューの結果は [#283](https://github.com/takashi-otomo/simple_shogi/issues/283)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#283](https://github.com/takashi-otomo/simple_shogi/issues/283)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 3（大駒は守るが、金銀を落とす）。対局の前に変えられる |
+| 本来のレベル | 3（大駒は守るが、金銀を落とす） |
 | 得意戦法 | なし。好きな手だけがある |
 | 主に指すこと | 早くから桂馬を跳ねる |
 | 弱点 | 跳ねた桂馬を歩で取られる |
@@ -78,7 +78,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

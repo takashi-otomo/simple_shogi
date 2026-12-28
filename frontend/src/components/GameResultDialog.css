@@ -64,6 +64,19 @@
     gap: 6px;
   }
 
+  /* 次の相手がいてボタンが 4 つのときは、見返す 2 つを横に並べる（デザイン M6b） */
+  .dialog.game-result-dialog--next .dialog__actions {
+    flex-flow: row wrap;
+  }
+
+  .game-result-dialog--next .dialog__actions > * {
+    flex: 1 1 40%;
+  }
+
+  .game-result-dialog--next .dialog__actions > :nth-last-child(-n + 2) {
+    flex-basis: 100%;
+  }
+
   .game-result-stats__label {
     font-size: 11px;
   }
@@ -79,5 +92,9 @@
   .game-result-dialog .dialog__actions {
     gap: 4px;
     padding: 4px 0 8px;
+  }
+
+  .game-result-dialog--next .dialog__actions > :nth-last-child(-n + 2) {
+    flex-basis: 40%;
   }
 }

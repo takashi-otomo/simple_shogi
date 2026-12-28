@@ -2,7 +2,7 @@
 
 軽やかで陽気。負けても笑って、次の話をする。
 
-**いまアプリにいる。** 本来の段階を付けるのは [#265](https://github.com/takashi-otomo/simple_shogi/issues/265)。進み具合とレビューの結果は [#285](https://github.com/takashi-otomo/simple_shogi/issues/285)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#285](https://github.com/takashi-otomo/simple_shogi/issues/285)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 4（金銀は守るが、桂香を落とす）。対局の前に変えられる |
+| 本来のレベル | 4（金銀は守るが、桂香を落とす） |
 | 得意戦法 | 四間飛車 |
 | 主に指すこと | 美濃囲いに入り、駒を交換して軽く動く |
 | 弱点 | 細かい駒損が増える |
@@ -82,7 +82,7 @@
 
 ## 口上
 
-アプリに入っている文。直すときは `frontend/src/presentation/cpuCharacters.ts` と一緒に直す。
+アプリに入っている文。直すときは `frontend/src/presentation/stories/komorebi.ts` と一緒に直す。
 
 | 場面 | 文 |
 |---|---|

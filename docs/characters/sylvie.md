@@ -2,7 +2,7 @@
 
 こつこつ型の職人。仕上がりにうるさい。
 
-**案。** まだアプリにはいない（[#267](https://github.com/takashi-otomo/simple_shogi/issues/267) で作る）。進み具合とレビューの結果は [#286](https://github.com/takashi-otomo/simple_shogi/issues/286)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#286](https://github.com/takashi-otomo/simple_shogi/issues/286)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -22,7 +22,7 @@
 
 | | |
 |---|---|
-| 本来の段階 | 5（歩の損くらいで済む）。対局の前に変えられる |
+| 本来のレベル | 5（歩の損くらいで済む） |
 | 得意戦法 | 雁木 |
 | 主に指すこと | 形が完成するまで攻めない |
 | 弱点 | 早い攻めに遅れる |
@@ -77,7 +77,7 @@
 
 ## 口上
 
-案。アプリに入れるときに見直す。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

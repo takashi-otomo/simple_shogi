@@ -1,11 +1,13 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CpuPlayer } from './application/ports/cpuPlayer'
 import { createGameSession, gameSessionReducer } from './application/gameSession'
 import type { CpuWatch } from './application/cpuWatch'
-import { CPU_CHARACTERS } from './presentation/cpuCharacters'
+import { komorebiMember } from './domain/cpu/stories/komorebi'
+import { KOMOREBI_TEXT } from './presentation/stories/komorebi'
 import { renderApp } from './test/renderApp'
+import { saveWinsUpTo } from './test/storyProgress'
 
 /** 指し手を返さない CPU */
 const idleCpu: CpuPlayer = { choose: () => new Promise(() => {}) }
@@ -20,10 +22,11 @@ const useSettings = (settings: object) =>
   localStorage.setItem('shogi_game_settings_v1', JSON.stringify(settings))
 const vsCpu = (character: string) => ({
   opponent: 'cpu',
-  cpu: { level: 3, side: 'sente', character }
+  cpu: { side: 'sente', character }
 })
 
 describe('CPU の相手', () => {
+  beforeEach(() => saveWinsUpTo())
   afterEach(() => localStorage.clear())
 
   it('対局者の欄に名前とアバターを出し、始めに名乗る。やり直すと出し直す', async () => {
@@ -31,9 +34,9 @@ describe('CPU の相手', () => {
     const { container } = renderApp({ services: { cpu: idleCpu } })
     await start()
     const plate = container.querySelector('.player-band--gote .player-plate')!
-    expect(plate).toHaveTextContent('クマ吉（段階3）')
+    expect(plate).toHaveTextContent('クマ吉（レベル 9）')
     expect(plate.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
-    expect(band()).toHaveTextContent(CPU_CHARACTERS.kumakichi.greeting)
+    expect(band()).toHaveTextContent(KOMOREBI_TEXT.characters.kumakichi.greeting)
 
     await userEvent.click(button('初めからやり直す'))
     await userEvent.click(
@@ -44,12 +47,24 @@ describe('CPU の相手', () => {
     expect(band()).toBeInTheDocument()
   })
 
-  it('「おまかせ」は、始まった対局の相手を、その人の段階で出す', async () => {
+  it('「おまかせ」は、始まった対局の相手を、その人のレベルで出す', async () => {
     useSettings(vsCpu('random'))
     renderApp({ services: { cpu: idleCpu, random: () => 0 } })
     await start()
-    expect(screen.getByText('フウタ（段階1）')).toBeInTheDocument()
+    expect(screen.getByText('フウタ（レベル 1）')).toBeInTheDocument()
     expect(band()).toHaveTextContent('フウタ')
+  })
+
+  it('自由対戦の CPU には人物がいないので、名前・絵・名乗りを出さない', async () => {
+    const cpu = { level: 8, side: 'sente', style: 'yagura', character: 'ginta' }
+    useSettings({ opponent: 'cpu', mode: 'free', cpu })
+    const { container } = renderApp({ services: { cpu: idleCpu } })
+    await start()
+    expect(container.querySelector('.player-band--gote .player-plate')).toHaveTextContent(
+      'CPU レベル 8'
+    )
+    expect(container.querySelector('.cpu-avatar')).not.toBeInTheDocument()
+    expect(band()).not.toBeInTheDocument()
   })
 
   it('「動き なし」では名乗りを出さない', async () => {
@@ -58,21 +73,21 @@ describe('CPU の相手', () => {
     await userEvent.click(within(startDialog()).getByRole('button', { name: 'キャンセル' }))
     await userEvent.click(screen.getByRole('button', { name: /^駒の動き/ }))
     await userEvent.click(button('対局を始める'))
-    expect(screen.getByText('ギンタ（段階3）')).toBeInTheDocument()
+    expect(screen.getByText('ギンタ（レベル 4）')).toBeInTheDocument()
     expect(band()).not.toBeInTheDocument()
   })
 
   it('観戦は対局者の欄だけに出し、名乗らない', async () => {
     const watch: CpuWatch = {
-      sente: { level: 2, character: 'furiko', style: 'shikenbisha' },
-      gote: { level: 8, character: 'yagura', style: 'yagura' }
+      sente: { level: 2, character: komorebiMember('furiko'), style: 'shikenbisha' },
+      gote: { level: 8, character: komorebiMember('yagura'), style: 'yagura' }
     }
     renderApp({
       initialSession: gameSessionReducer(createGameSession(), { type: 'START', cpu: watch }),
       services: { cpu: idleCpu }
     })
-    expect(screen.getByText('フリ子（段階2）')).toBeInTheDocument()
-    expect(screen.getByText('ヤグラ先生（段階8）')).toBeInTheDocument()
+    expect(screen.getByText('フリ子（レベル 2）')).toBeInTheDocument()
+    expect(screen.getByText('ヤグラ先生（レベル 8）')).toBeInTheDocument()
     expect(band()).not.toBeInTheDocument()
   })
 
@@ -97,18 +112,18 @@ describe('CPU の相手', () => {
     await userEvent.click(screen.getByRole('button', { name: /７七/ }))
     await userEvent.click(screen.getByRole('button', { name: /^７六/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
-    expect(dialog).toHaveTextContent(`ギンタ「${CPU_CHARACTERS.ginta.lose}」`)
+    expect(dialog).toHaveTextContent(`ギンタ「${KOMOREBI_TEXT.characters.ginta.lose}」`)
 
     await userEvent.click(within(dialog).getByRole('button', { name: '盤面を見る' }))
     await userEvent.click(button('棋譜をコピー'))
-    expect(copied).toContain('CPU（棒銀・段階 3）')
+    expect(copied).toContain('CPU（棒銀・レベル 4）')
     expect(copied).not.toContain('ギンタ')
     const saved = localStorage.getItem('shogi_game_history_v2')!
-    expect(saved).toContain('CPU（棒銀・段階 3）')
+    expect(saved).toContain('CPU（棒銀・レベル 4）')
     expect(saved).not.toContain('ギンタ')
     expect(saved).not.toContain('ginta')
     const history = screen.getByRole('region', { name: '対局履歴' })
-    expect(history).toHaveTextContent('CPU 段階3')
+    expect(history).toHaveTextContent('CPU レベル 4')
     expect(history).not.toHaveTextContent('ギンタ')
   })
 })

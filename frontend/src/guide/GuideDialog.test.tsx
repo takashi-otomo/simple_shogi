@@ -200,6 +200,21 @@ describe('GuideDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  it('ダイアログの外を押すと onClose を呼ぶ', async () => {
+    const onClose = vi.fn()
+    render(<GuideDialog open onClose={onClose} />)
+    const scrim = screen.getByRole('dialog').parentElement as HTMLElement
+    await userEvent.setup().click(scrim)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('本文を押しても閉じない', async () => {
+    const onClose = vi.fn()
+    render(<GuideDialog open onClose={onClose} />)
+    await userEvent.setup().click(screen.getByText(GUIDE.intro))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('Esc で閉じ、背後の画面には Esc を伝えない', async () => {
     const onClose = vi.fn()
     const behind = vi.fn()

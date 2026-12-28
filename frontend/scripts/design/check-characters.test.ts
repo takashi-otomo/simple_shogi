@@ -21,7 +21,7 @@ const sheetText = `# アオ（ネコ）
 
 | | |
 |---|---|
-| 本来の段階 | 4（説明）。対局の前に変えられる |
+| 本来のレベル | 4（説明）。対局の前に変えられる |
 | 得意戦法 | 棒銀 |
 | 主に指すこと | 銀を出す |
 | 弱点 | 反撃 |
@@ -54,7 +54,7 @@ const sheetText = `# アオ（ネコ）
 | 引き分け | 引き分けです。 |
 `
 const listRow = (s: Sheet) =>
-  `| ${s.fields['本来の段階'][0]} | [${s.name}](characters/${s.file}.md) | ${s.fields['フルネーム']}<br>${s.fields['読み'].split('（')[0]} | ${s.form} | ${s.fields['性別']} | ${parseInt(s.fields['年齢（人間換算）'])} | 棒銀 | 本屋 |`
+  `| ${s.fields['本来のレベル'][0]} | [${s.name}](characters/${s.file}.md) | ${s.fields['フルネーム']}<br>${s.fields['読み'].split('（')[0]} | ${s.form} | ${s.fields['性別']} | ${parseInt(s.fields['年齢（人間換算）'])} | 棒銀 | 本屋 |`
 
 const ao = () => parseSheet('ao', sheetText)
 const beni = () =>

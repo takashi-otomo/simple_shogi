@@ -1,0 +1,60 @@
+/** ストーリーの進み: だれに勝ったかと、だれと対局できるか（docs/story-switching.md の 3 章） */
+import type { CpuCharacter, StoryId } from '../cpu/character'
+import type { CpuLevel } from '../cpu/levels'
+import type { Story } from '../cpu/story'
+
+/** ストーリーごとの、勝った人物の id */
+export type StoryWins = Readonly<Partial<Record<StoryId, readonly string[]>>>
+
+/** 次の相手。順番の中で、まだ勝っていない最初の人。全員に勝っていれば null */
+export const nextMember = (
+  { members }: Pick<Story, 'members'>,
+  beaten: readonly string[]
+): CpuCharacter | null => members.find(({ id }) => !beaten.includes(id)) ?? null
+
+/** 開いている相手。勝った人の全員、次の相手、勝った人の中でいちばん後ろの人の次の人 */
+export function openMembers(story: Story, beaten: readonly string[]): readonly CpuCharacter[] {
+  const { members } = story
+  const next = nextMember(story, beaten)
+  const lastBeaten = members.findLastIndex(({ id }) => beaten.includes(id))
+  return members.filter(
+    (member, index) => beaten.includes(member.id) || member === next || index === lastBeaten + 1
+  )
+}
+
+export interface StoryWin {
+  readonly beaten: readonly string[]
+  /** 今回の勝ちで開いた相手 */
+  readonly opened: CpuCharacter | null
+  /** 今回の勝ちで、はじめて全員に勝ったか */
+  readonly completed: boolean
+}
+
+/**
+ * 勝った人物を加える。対局の途中に別のタブで進行を消すと、まだ開いていない相手に勝つことがある。
+ * 数えると、その次の相手まで開いてしまうので、加えない
+ */
+export function beatMember(story: Story, beaten: readonly string[], id: string): StoryWin {
+  const before = openMembers(story, beaten)
+  if (beaten.includes(id) || !before.some((member) => member.id === id)) {
+    return { beaten, opened: null, completed: false }
+  }
+  const after = [...beaten, id]
+  return {
+    beaten: after,
+    opened: openMembers(story, after).find((member) => !before.includes(member)) ?? null,
+    completed: nextMember(story, after) === null
+  }
+}
+
+/** level までの全員。順番に開くようになる前（#404）に勝っていた人の引き継ぎに使う */
+export const beatenUpTo = ({ members }: Story, level: CpuLevel | null): readonly string[] =>
+  members.filter((member) => level !== null && member.level <= level).map(({ id }) => id)
+
+/** 選んである相手を、対局できる相手にそろえる。開いていない相手と「next」は、次の相手にする */
+export function resolveCharacter(story: Story, beaten: readonly string[], chosen: string): string {
+  if (chosen === 'random' || openMembers(story, beaten).some(({ id }) => id === chosen)) {
+    return chosen
+  }
+  return nextMember(story, beaten)?.id ?? 'random'
+}
