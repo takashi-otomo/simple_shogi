@@ -22,8 +22,7 @@ export const FULL_CROPS: Readonly<Record<StoryId, Crop>> = {
   apartment: PHOTO
 }
 
-/** キリャは、絵の採用が決まったら足す */
-const KOMOREBI: Readonly<Record<Exclude<KomorebiId, 'killa'>, Crop>> = {
+const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
   fuuta: [80, -50, 860],
   nodoka: [90, -50, 880],
   kakurou: [90, -50, 860],
@@ -54,6 +53,7 @@ const KOMOREBI: Readonly<Record<Exclude<KomorebiId, 'killa'>, Crop>> = {
   tsumugi: [20, 10, 970],
   maya: [50, -85, 870],
   genzou: [25, -50, 980],
+  killa: [130, -25, 770],
   ritsu: [80, -60, 850],
   hasune: [55, -45, 910],
   towa: [145, -25, 800],
