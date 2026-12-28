@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { CpuAvatar } from '../components/CpuAvatar'
+import { LockIcon } from '../components/LockIcon'
 import type { CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
 import { openMembers } from '../domain/record/storyProgress'
@@ -57,8 +58,8 @@ export function Characters({
             </li>
           ) : (
             <li key={member.id} className="guide__character guide__character--locked">
-              <span className="guide__character-lock" aria-hidden="true">
-                ？
+              <span className="guide__character-lock">
+                <LockIcon />
               </span>
               <strong aria-label="まだ開いていない相手">{UNKNOWN_NAME}</strong>
               <span>レベル {member.level}</span>

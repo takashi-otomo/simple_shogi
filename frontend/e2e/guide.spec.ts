@@ -11,6 +11,7 @@ import { cell, hand, kifu, openFresh, startGame } from './helpers'
 
 const SECTION_TITLES = [
   '対局を始める',
+  'スマートフォンで広く使う',
   'CPU と対局する',
   '駒を動かす',
   '持ち駒を打つ',
@@ -127,10 +128,15 @@ test.describe('目次と画像', () => {
   test('目次に全セクションがそろっている', async ({ page }) => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     // 上の層だけ（戦法と場面は、その下の層に入れ子で並ぶ）
-    await expect(toc.locator(':scope > ul > li > a')).toHaveText([...SECTION_TITLES, '戦法'])
+    await expect(toc.locator(':scope > ul > li > a')).toHaveText([
+      ...SECTION_TITLES,
+      '戦法',
+      '人物'
+    ])
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
-      '戦法'
+      '戦法',
+      '人物'
     ])
   })
 
@@ -138,7 +144,7 @@ test.describe('目次と画像', () => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     const body = guide(page).locator('.guide__body')
     // 下へ順にたどった後、先頭へ戻る
-    for (const title of [...SECTION_TITLES.slice(1), '戦法', SECTION_TITLES[0]]) {
+    for (const title of [...SECTION_TITLES.slice(1), '戦法', '人物', SECTION_TITLES[0]]) {
       await toc.getByRole('link', { name: title, exact: true }).click()
       const heading = body.getByRole('heading', { name: title, exact: true, level: 3 })
       await expect(heading).toBeInViewport()
@@ -157,7 +163,8 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
-    const images = guide(page).locator('img')
+    // 人物の顔は飾りなので、代替テキストがない
+    const images = guide(page).locator('img:not(.cpu-avatar)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)
@@ -607,6 +614,38 @@ test.describe('撮影用シナリオ', () => {
       await expect(page.getByText('まだ対局の記録がありません')).toBeVisible()
       await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
       expect(errors).toEqual([])
+    })
+  }
+})
+
+test.describe('人物の紹介', () => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 664 },
+    { width: 750, height: 342 }
+  ]) {
+    test(`${viewport.width}×${viewport.height}: 選ぶと紹介へ移り、一覧へ戻れる`, async ({
+      page
+    }) => {
+      await openFresh(page)
+      await startGame(page)
+      await openGuide(page)
+      await page.setViewportSize(viewport)
+      const toc = guide(page).getByRole('navigation', { name: '目次' })
+      await toc.getByRole('link', { name: '人物', exact: true }).click()
+      const list = guide(page).getByRole('list', { name: '人物の一覧' })
+      // はじめは 1 人目だけが開いている
+      await expect(list.getByRole('button')).toHaveCount(1)
+      const card = list.getByRole('button', { name: /フウタ/ })
+      await card.click()
+      const profile = guide(page).getByRole('group', { name: 'フウタの紹介' })
+      await expect(profile.getByRole('heading', { name: 'フウタ' })).toBeInViewport()
+      await expect(profile).toContainText('育ての親と子：？？？')
+      await profile.getByRole('button', { name: '人物一覧へ戻る' }).click()
+      await expect(card).toBeFocused()
+      await expect(card).toBeInViewport()
+      const body = guide(page).locator('.guide__body')
+      expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
     })
   }
 })

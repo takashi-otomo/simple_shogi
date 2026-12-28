@@ -8,6 +8,7 @@ import { Button } from './Button'
 import { ConfirmDialog } from './ConfirmDialog'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
+import { LockIcon } from './LockIcon'
 import './CharacterPicker.css'
 
 export interface CharacterPickerProps {
@@ -164,10 +165,7 @@ function LockedCard({ level }: Pick<CpuCharacter, 'level'>) {
       aria-label={`まだ開いていない相手、レベル ${level}`}
     >
       <span className="character-card__lock">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-          <rect x="4" y="11" width="16" height="10" rx="2" />
-          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
+        <LockIcon />
       </span>
       <strong>？？？</strong>
       <span>レベル {level}</span>
