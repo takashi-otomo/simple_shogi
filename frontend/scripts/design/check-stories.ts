@@ -80,11 +80,14 @@ export function parseMember(id: string, text: string): Member {
     field('読み') || names.slice(heading.length).replace(/^（/, '')
   )?.[0]
   const parts = heading.split(/[ ・]/)
+  // 名前が先の国の人は、シートに「アヌが名前、コルホネンが名字」と書いてある
+  const given = /([^（）。、\s]+)が名前、/.exec(names)?.[1]
+  const name = given ?? parts.at(-1)!
   const age = field('性別・年齢') || field('年齢') || field('年齢（人間換算）')
   return {
     id,
-    name: bare(parts.at(-1)!),
-    surname: parts.length > 1 ? parts[0] : '',
+    name: bare(name),
+    surname: parts.length > 1 ? (given ? parts.at(-1)! : parts[0]) : '',
     fullName: `${heading}（${reading}）`,
     level: number(field('レベル') || field('レベル・クセ') || field('本来のレベル')),
     age: age.includes('ひみつ') ? null : number(age),
