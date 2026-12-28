@@ -92,6 +92,44 @@ describe('ストーリーの切り替え', () => {
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
   })
 
+  it('進行のリセットは、選んでいるストーリーだけを、1 人目からに戻す', async () => {
+    useSettings({ opponent: 'cpu', mode: 'story', cpu: { ...cpu, character: 'kakurou' } })
+    const wins = { komorebi: ['fuuta', 'nodoka'], 'girls-school': ['temari'] }
+    localStorage.setItem('shogi_story_progress_v1', JSON.stringify(wins))
+    const { unmount } = renderAll()
+    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('カクロウ')
+    await click('相手を変える')
+    await click('進行をリセット')
+    await click('リセットする')
+
+    expect(screen.getAllByRole('dialog')).toEqual([startDialog()])
+    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
+    expect(saved('shogi_story_progress_v1')).toEqual({ ...wins, komorebi: [] })
+    unmount()
+    renderAll()
+    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
+  })
+
+  it('対局の途中に、別のタブでリセットしたら、開いていない相手への勝ちは、進行に数えない', async () => {
+    useSettings({ opponent: 'cpu', mode: 'story', cpu: { ...cpu, character: 'kakurou' } })
+    localStorage.setItem(
+      'shogi_story_progress_v1',
+      JSON.stringify({ komorebi: ['fuuta', 'nodoka'] })
+    )
+    renderAll()
+    await start()
+    localStorage.setItem('shogi_story_progress_v1', JSON.stringify({ komorebi: [] }))
+    expect(screen.getByText('カクロウ（レベル 2）')).toBeInTheDocument()
+
+    await click(/７七/)
+    await click(/^７六/)
+    const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
+    expect(within(dialog).queryByRole('button', { name: /と対局する$/ })).not.toBeInTheDocument()
+    expect(saved('shogi_story_progress_v1')).toEqual({ komorebi: [] })
+    await userEvent.click(within(dialog).getByRole('button', { name: '新しい対局を始める' }))
+    expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
+  })
+
   it('観戦でも選べて、先手と後手の人物が入れ替わる。自由対戦では出さない', async () => {
     useSettings({ opponent: 'watch', mode: 'story' })
     renderAll()

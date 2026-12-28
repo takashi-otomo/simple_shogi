@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import type { CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
 import { nextMember, openMembers } from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
-import { characterText, profileText } from '../presentation/cpuCharacters'
+import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
+import { ConfirmDialog } from './ConfirmDialog'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
 import './CharacterPicker.css'
@@ -16,6 +18,8 @@ export interface CharacterPickerProps {
   /** 勝った人物の id */
   beaten: readonly string[]
   onSelect: (character: CpuSettings['character']) => void
+  /** このストーリーの進行を消す。確認は、この画面で済ませてから呼ぶ */
+  onReset: () => void
   onBack: () => void
 }
 
@@ -38,8 +42,10 @@ export function CharacterPicker({
   storyName,
   beaten,
   onSelect,
+  onReset,
   onBack
 }: CharacterPickerProps) {
+  const [confirming, setConfirming] = useState(false)
   const { members } = story
   const open = openMembers(story, beaten)
   const next = nextMember(story, beaten)
@@ -48,14 +54,26 @@ export function CharacterPicker({
     ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
     : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
 
-  return (
+  const picker = (
     <Dialog
       open
       title="相手を選ぶ"
       className="game-start-dialog character-picker"
       message={`${storyName ? `${storyName}。` : ''}${progress}`}
       onClose={onBack}
-      actions={<Button onClick={onBack}>戻る</Button>}
+      actions={
+        <>
+          <Button
+            kind="quiet"
+            className="character-picker__reset"
+            disabled={beatenCount === 0}
+            onClick={() => setConfirming(true)}
+          >
+            進行をリセット
+          </Button>
+          <Button onClick={onBack}>戻る</Button>
+        </>
+      }
     >
       <ul className="character-picker__list">
         <li>
@@ -88,6 +106,21 @@ export function CharacterPicker({
         ))}
       </ul>
     </Dialog>
+  )
+
+  return (
+    <>
+      {picker}
+      <ConfirmDialog
+        open={confirming}
+        title="進行をリセットしますか？"
+        message={`「${storyText(story.id).name}」で ${beatenCount} 人に勝った記録を消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。`}
+        confirmLabel="リセットする"
+        danger
+        onConfirm={onReset}
+        onCancel={() => setConfirming(false)}
+      />
+    </>
   )
 }
 

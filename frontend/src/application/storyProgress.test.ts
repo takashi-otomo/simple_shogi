@@ -12,6 +12,7 @@ import {
   awardStoryWin,
   loadStoryWins,
   openStory,
+  resetStoryWins,
   selectNextOpponent,
   settleCharacters
 } from './storyProgress'
@@ -64,6 +65,33 @@ describe('awardStoryWin', () => {
     expect(awardStoryWin(storyProgress, cpu, null).opened).toBeNull()
     expect(awardStoryWin(storyProgress, win.cpu!, win.winner).opened).toBeNull()
     expect(storyProgress.load()).toBeNull()
+  })
+})
+
+describe('resetStoryWins（進行のリセット）', () => {
+  it('選んだストーリーだけを、空の一覧にして保存する', () => {
+    const { storyProgress } = setup()
+    storyProgress.save({ komorebi: ids.slice(0, 3), 'girls-school': ['temari'] })
+    const expected = { komorebi: [], 'girls-school': ['temari'] }
+    expect(resetStoryWins(storyProgress, {}, 'komorebi')).toEqual(expected)
+    expect(storyProgress.load()).toEqual(expected)
+  })
+
+  it('消した後に読み直しても、達成からの引き継ぎは、もう働かない', () => {
+    const services = setup({ ...emptyProgress, achieved: { 'win-level-9': earned } })
+    const wins = loadStoryWins(services)
+    expect(wins.komorebi).not.toEqual([])
+    resetStoryWins(services.storyProgress, wins, 'komorebi')
+    expect(loadStoryWins(services).komorebi).toEqual([])
+  })
+
+  it('保存を読めないときは、画面の進行から、そのストーリーだけを消す', () => {
+    const storyProgress = { load: () => null, save: () => {} }
+    const wins = { komorebi: [ids[0]], apartment: ['mayu'] }
+    expect(resetStoryWins(storyProgress, wins, 'komorebi')).toEqual({
+      komorebi: [],
+      apartment: ['mayu']
+    })
   })
 })
 
