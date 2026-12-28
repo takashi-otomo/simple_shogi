@@ -2,7 +2,7 @@
 
 恥ずかしがりだが、やると決めたら思い切りがよい。
 
-**設定の案。まだアプリにいない。**設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#418](https://github.com/takashi-otomo/simple_shogi/issues/418)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -82,7 +82,7 @@
 
 ## 口上
 
-アプリに入れる文の案。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

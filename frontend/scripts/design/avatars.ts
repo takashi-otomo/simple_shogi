@@ -22,7 +22,8 @@ export const FULL_CROPS: Readonly<Record<StoryId, Crop>> = {
   apartment: PHOTO
 }
 
-const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
+/** キリャは、絵の採用が決まったら足す */
+const KOMOREBI: Readonly<Record<Exclude<KomorebiId, 'killa'>, Crop>> = {
   fuuta: [80, -50, 860],
   nodoka: [90, -50, 880],
   kakurou: [90, -50, 860],
@@ -41,7 +42,24 @@ const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
   miharu: [90, -30, 870],
   nadide: [40, -100, 960],
   mujina: [70, -80, 900],
-  chiyo: [80, -70, 860]
+  chiyo: [80, -70, 860],
+  chikusa: [90, 10, 840],
+  seri: [90, -100, 920],
+  takichi: [20, -60, 940],
+  ibuki: [50, -80, 920],
+  yomogi: [60, -10, 900],
+  mizore: [85, -55, 840],
+  ondrej: [125, -40, 770],
+  kotetsu: [55, -15, 870],
+  tsumugi: [20, 10, 970],
+  maya: [50, -85, 870],
+  genzou: [25, -50, 980],
+  ritsu: [80, -60, 850],
+  hasune: [55, -45, 910],
+  towa: [145, -25, 800],
+  shino: [65, -30, 840],
+  oto: [110, -50, 800],
+  ifeoma: [110, -10, 780]
 }
 
 /** 顔だけの範囲。絵ができた人物から、ここに 1 行ずつ足す */

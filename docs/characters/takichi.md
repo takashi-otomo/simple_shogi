@@ -2,7 +2,7 @@
 
 手先は早くて正確なのに、話はゆっくりで長い。
 
-**設定の案。まだアプリにいない。**設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
+**いまアプリにいる。**進み具合とレビューの結果は [#420](https://github.com/takashi-otomo/simple_shogi/issues/420)、設定の全体は[人物の設定](../cpu-characters.md)、強さの仕組みは[CPU の思考](../cpu-player.md)にある。
 
 ## 基本
 
@@ -78,7 +78,7 @@
 
 ## 口上
 
-アプリに入れる文の案。
+アプリに入っている文。直すときは、`frontend/src/presentation/stories/komorebi.ts` も一緒に直す。
 
 | 場面 | 文 |
 |---|---|

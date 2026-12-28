@@ -55,7 +55,7 @@ describe('観戦の対局', () => {
       taste: 'pawn'
     })
     expect(created.gote).toEqual({
-      level: 7,
+      level: 18,
       character: komorebiMember('yagura'),
       style: 'yagura'
     })

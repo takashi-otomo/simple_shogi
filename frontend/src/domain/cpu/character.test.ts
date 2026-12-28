@@ -10,23 +10,41 @@ describe('CPU の人物', () => {
     ).toEqual([
       ['fuuta', 1, 'pawn'],
       ['nodoka', 1, 'capture'],
+      ['chikusa', 1, 'knight'],
       ['kakurou', 2, 'bishop'],
       ['kurumi', 2, 'drop'],
+      ['seri', 2, 'rook'],
       ['nao', 3, 'rook'],
       ['iara', 3, 'knight'],
+      ['takichi', 3, 'pawn'],
       ['ginta', 4, 'bougin'],
       ['furiko', 4, 'shikenbisha'],
       ['sylvie', 5, 'gangi'],
       ['mimi', 5, 'sangenbisha'],
       ['boan', 6, 'hayakurigin'],
       ['kaname', 6, 'mukaibisha'],
-      ['yagura', 7, 'yagura'],
       ['daigo', 7, 'gokigen-nakabisha'],
+      ['ibuki', 7, 'yagura'],
       ['miharu', 8, 'migishikenbisha'],
       ['nadide', 8, 'kakukoukan-shikenbisha'],
       ['kumakichi', 9, 'ibisha-anaguma'],
-      ['mujina', 9, 'shikenbisha-anaguma'],
-      ['chiyo', 10, undefined]
+      ['yomogi', 9, 'shikenbisha-anaguma'],
+      ['mizore', 10, 'bougin'],
+      ['ondrej', 10, 'gangi'],
+      ['kotetsu', 11, 'hayakurigin'],
+      ['tsumugi', 11, 'sangenbisha'],
+      ['maya', 12, 'gokigen-nakabisha'],
+      ['genzou', 12, 'ibisha-anaguma'],
+      ['killa', 13, 'kakukoukan-shikenbisha'],
+      ['ritsu', 13, 'migishikenbisha'],
+      ['hasune', 14, 'mukaibisha'],
+      ['towa', 14, 'shikenbisha'],
+      ['shino', 15, 'yagura'],
+      ['oto', 16, 'sangenbisha'],
+      ['ifeoma', 17, 'hayakurigin'],
+      ['yagura', 18, 'yagura'],
+      ['mujina', 19, 'shikenbisha-anaguma'],
+      ['chiyo', 20, undefined]
     ])
   })
 
@@ -38,8 +56,8 @@ describe('CPU の人物', () => {
   })
 
   it('どの戦法にも、指す人物がいる', () => {
-    expect(KOMOREBI_MEMBERS.flatMap(({ style }) => style ?? []).sort()).toEqual(
-      [...CPU_STYLES].sort()
+    expect(new Set(KOMOREBI_MEMBERS.flatMap(({ style }) => style ?? []))).toEqual(
+      new Set(CPU_STYLES)
     )
   })
 })

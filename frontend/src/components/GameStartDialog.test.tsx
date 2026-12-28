@@ -428,7 +428,7 @@ describe('GameStartDialog', () => {
         expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
       }
       expect(screen.getByRole('radio', { name: 'ふつう（1.5 秒）' })).toBeChecked()
-      await user.selectOptions(screen.getByLabelText('先手の相手'), 'ヤグラ先生（レベル 7・矢倉）')
+      await user.selectOptions(screen.getByLabelText('先手の相手'), 'ヤグラ先生（レベル 18・矢倉）')
       await user.selectOptions(screen.getByLabelText('後手の相手'), 'ギンタ（レベル 4・棒銀）')
       await user.click(screen.getByRole('radio', { name: 'ゆっくり（3 秒）' }))
       await user.click(button('対局を始める'))
@@ -479,7 +479,7 @@ describe('GameStartDialog の CPU の相手', () => {
     renderDialog(true, settings)
     await pick(/ヤグラ先生/)
     expect(profile()).toHaveTextContent(
-      `ヤグラ先生レベル 7・矢倉・平手${KOMOREBI_TEXT.characters.yagura.choice}`
+      `ヤグラ先生レベル 18・矢倉・平手${KOMOREBI_TEXT.characters.yagura.choice}`
     )
     expect(profile()!.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
   })

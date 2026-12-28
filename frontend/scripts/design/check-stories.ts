@@ -227,13 +227,11 @@ export function checkStory(story: Story) {
   ]
 }
 
-/** moved は、決まったがアプリにまだ入っていないレベル（名前 → 新しいレベル） */
 export function checkRoster(
   members: Member[],
   roster: string,
   column: string,
-  counts: number[] = COUNTS,
-  moved = new Map<string, number>()
+  counts: number[] = COUNTS
 ) {
   const lines = roster.split('\n')
   const start = lines.findIndex((line) => /^\| Lv \|/.test(line))
@@ -256,11 +254,10 @@ export function checkRoster(
   for (const { id, name, level } of members) {
     const same = entries.filter((entry) => entry.name === name)
     const entry = same.find(({ isNew }) => !isNew) ?? same[0]
-    const want = moved.get(name) ?? level
     if (!entry) errors.push(`${id}: 名簿にいない`)
     else if (entry.isNew) errors.push(`${id}: シートがあるのに、名簿で新しい人物（太字）のまま`)
-    else if (entry.level !== want)
-      errors.push(`${id}: 名簿のレベルが違う（名簿 ${entry.level}、シート ${want}）`)
+    else if (entry.level !== level)
+      errors.push(`${id}: 名簿のレベルが違う（名簿 ${entry.level}、シート ${level}）`)
   }
   return errors
 }
@@ -339,13 +336,6 @@ async function main() {
   const docs = fileURLToPath(new URL('../../../docs/', import.meta.url))
   const read = (path: string) => readFile(docs + path, 'utf8')
   const roster = await read('stories/roster.md')
-  const moves = /^## こもれび町で、レベルが変わる.*?(?=^## )/ms.exec(roster)?.[0] ?? ''
-  const moved = new Map(
-    [...moves.matchAll(/^\| ([^|]+?) \| \d+ \| (\d+) \|/gm)].map(([, name, level]) => [
-      bare(name),
-      Number(level)
-    ])
-  )
   let total = 0
   for (const { id: storyId, title, dir, doc, diagram, ownList } of STORIES) {
     const files = (await readdir(docs + dir)).filter((file) => file.endsWith('.md')).sort()
@@ -363,7 +353,7 @@ async function main() {
         diagram: await read(`images/characters/${diagram}.svg`),
         ownList
       }),
-      ...checkRoster(members, roster, title, COUNTS, ownList ? moved : undefined),
+      ...checkRoster(members, roster, title),
       ...checkApp(members, APP_STORIES[storyId].members)
     ]
     const empty = emptyLevels(APP_STORIES[storyId].members)

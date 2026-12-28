@@ -59,20 +59,20 @@ describe('createCpuOpponent', () => {
     const fixed = { ...choice, level: 2, character: 'yagura', side: 'sente' } as const
     expect(createCpuOpponent(STORIES.komorebi, fixed, () => 0)).toEqual({
       side: 'gote',
-      level: 7,
+      level: 18,
       character: komorebiMember('yagura'),
       style: 'yagura'
     })
   })
 
   it('おまかせなら、来た人物の本来のレベルになる。選んであったレベルは使わない', () => {
-    const drawn = [0, 0.35, 0.999].map((value) =>
+    const drawn = [0, 0.25, 0.999].map((value) =>
       createCpuOpponent(STORIES.komorebi, choice, () => value)
     )
     expect(drawn.map(({ character, level }) => [character?.id, level])).toEqual([
       ['fuuta', 1],
       ['ginta', 4],
-      ['chiyo', 10]
+      ['chiyo', 20]
     ])
   })
 

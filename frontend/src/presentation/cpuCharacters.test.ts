@@ -19,30 +19,48 @@ describe('CPU の相手の文言', () => {
     expect(KOMOREBI_MEMBERS.map((member) => characterText(member).name)).toEqual([
       'フウタ',
       'ノドカ',
+      'チクサ',
       'カクロウ',
       'クルミ',
+      'セリ',
       'ナオ',
       'イアラ',
+      'タキチ',
       'ギンタ',
       'フリ子',
       'シルヴィ',
       'ミミ',
       'ボーアン',
       'カナメ',
-      'ヤグラ先生',
       'ダイゴ',
+      'イブキ',
       'ミハル',
       'ナディデ',
       'クマ吉',
+      'ヨモギ',
+      'ミゾレ',
+      'オンドレイ',
+      'コテツ',
+      'ツムギ',
+      'マヤ',
+      'ゲンゾウ',
+      'キリャ',
+      'リツ',
+      'ハスネ',
+      'トワ',
+      'シノ',
+      'オト',
+      'イフェオマ',
+      'ヤグラ先生',
       'ムジナ',
       '千代'
     ])
   })
 
   it('一覧には、レベルと、得意の戦法か好きな手を出す', () => {
-    expect(profileText(komorebiMember('yagura'))).toBe('レベル 7・矢倉')
+    expect(profileText(komorebiMember('yagura'))).toBe('レベル 18・矢倉')
     expect(profileText(komorebiMember('fuuta'))).toBe('レベル 1・歩が好き')
-    expect(profileText(komorebiMember('chiyo'))).toBe('レベル 10・何でも指す')
+    expect(profileText(komorebiMember('chiyo'))).toBe('レベル 20・何でも指す')
   })
 
   it('千代は、この対局の戦法を名乗りで告げる', () => {
