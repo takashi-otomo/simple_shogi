@@ -42,6 +42,8 @@ export function Dialog({
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  /** 背景で押し始めたか。中の文字をなぞって背景で離したときに、閉じないようにする */
+  const pressedBackdrop = useRef(false)
 
   useEffect(() => {
     if (!open) return
@@ -83,10 +85,13 @@ export function Dialog({
       className="dialog-scrim"
       // 背景を押してもダイアログ内のフォーカスを失わないようにする
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) event.preventDefault()
+        pressedBackdrop.current = event.target === event.currentTarget
+        if (pressedBackdrop.current) event.preventDefault()
       }}
       onClick={(event) => {
-        if (closeOnBackdrop && event.target === event.currentTarget) onClose?.()
+        const pressed = pressedBackdrop.current
+        pressedBackdrop.current = false
+        if (closeOnBackdrop && pressed && event.target === event.currentTarget) onClose?.()
       }}
     >
       <div

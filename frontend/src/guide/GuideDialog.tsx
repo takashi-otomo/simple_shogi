@@ -321,6 +321,7 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
         message={GUIDE.intro}
         className="guide-dialog"
         onClose={onClose}
+        closeOnBackdrop
         actions={<Button onClick={onClose}>閉じる</Button>}
       >
         <div className="guide">
