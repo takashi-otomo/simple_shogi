@@ -1,13 +1,22 @@
 /**
  * 人物の絵のつり合い（頭と体の大きさ）を測って、ほかの人物や設計と比べる。guide サービスで実行する。
- * - 写真: `npm run docs:balance -- faces <measure-face.swift の結果>`
- * - 三面図: `npm run docs:balance -- turnaround [id…]`（id がなければ全員）
+ * 使い方: `npm run docs:balance -- <ストーリーの id> [measure-face.swift の結果の JSON]`
  *
- * 頭身は、頭のてっぺん（耳・角・毛・帽子を除く）とあごを人が読み、docs/character-sheets/turnaround-marks.json に書くと測れる。
+ * 検査をするかどうかは、ストーリーごとに BALANCE で決める。
+ * 三面図の頭身は、頭のてっぺん（毛・帽子を除く）とあごを人が読み、
+ * docs/character-sheets/turnaround-marks.json に書くと測れる。
  */
 import { access, readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { StoryId } from '../../src/domain/cpu/character'
+
+/** つり合いを検査するか。アニメ調の絵は、頭の大きさも絵の個性なので検査しない */
+export const BALANCE: Readonly<Record<StoryId, boolean>> = {
+  komorebi: false,
+  'girls-school': true,
+  apartment: true
+}
 
 export interface Finding {
   readonly level: '直す' | '注意'
@@ -36,7 +45,6 @@ export const FACE_SIZE = 0.235
 const FACE_TOLERANCE = 0.1
 const HEIGHT_TOLERANCE = 0.03
 const HEAD_TOLERANCE = 0.05
-/** 採用ずみの絵も、設計より 0.2〜0.36 高く出る（ギンタ・キリャ・チクサ）。それを超えたら直す */
 const HEADS_TOLERANCE = 0.4
 const VIEW_NAMES = ['正面', '側面', '背面']
 
@@ -136,26 +144,39 @@ export function checkTurnaround(
 
 const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
 
-async function turnarounds(wanted: readonly string[]): Promise<Finding[]> {
+/** 検査するストーリーか。知らない id なら止める */
+export function wantsBalance(story: string | undefined): story is StoryId {
+  if (!story || !Object.hasOwn(BALANCE, story))
+    throw new Error(
+      `ストーリーの id を付ける（${Object.keys(BALANCE).join('・')}）: ${story ?? 'なし'}`
+    )
+  return BALANCE[story as StoryId]
+}
+
+/** 三面図のある人物を全員調べる */
+async function turnarounds(story: StoryId): Promise<Finding[]> {
   const marks = JSON.parse(
     await readFile(root('docs/character-sheets/turnaround-marks.json'), 'utf8')
-  ) as Record<string, Marks>
-  const ids = wanted.length ? wanted : (await readdir(root('design/characters'))).sort()
+  ) as Partial<Record<StoryId, Record<string, Marks>>>
+  const folder = root(`design/stories/${story}`)
+  const ids: string[] = []
+  for (const id of (await readdir(folder)).sort())
+    if (
+      await access(`${folder}/${id}/turnaround.webp`).then(
+        () => true,
+        () => false
+      )
+    )
+      ids.push(id)
+  console.log(`三面図: ${ids.length} 人`)
+  if (!ids.length) return []
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
     const found: Finding[] = []
     for (const id of ids) {
-      const file = root(`design/characters/${id}/turnaround.webp`)
-      if (
-        !(await access(file).then(
-          () => true,
-          () => wanted.length > 0
-        ))
-      )
-        continue
-      const source = await readFile(file, 'base64')
+      const source = await readFile(`${folder}/${id}/turnaround.webp`, 'base64')
       // 背景（左上の色）と違う所を 1 にした表を、文字列で受け取る
       const { width, height, cells } = await page.evaluate(async (source) => {
         const image = new Image()
@@ -176,8 +197,8 @@ async function turnarounds(wanted: readonly string[]): Promise<Finding[]> {
         return { width, height, cells }
       }, source)
       const views = viewsOf(width, height, (x, y) => cells[y * width + x] === '1')
-      const sheet = await readFile(root(`docs/characters/${id}.md`), 'utf8')
-      found.push(...checkTurnaround(id, views, headsOf(sheet), marks[id]))
+      const sheet = await readFile(root(`docs/stories/${story}/${id}.md`), 'utf8')
+      found.push(...checkTurnaround(id, views, headsOf(sheet), marks[story]?.[id]))
     }
     return found
   } finally {
@@ -186,17 +207,19 @@ async function turnarounds(wanted: readonly string[]): Promise<Finding[]> {
 }
 
 async function main() {
-  const [kind, ...rest] = process.argv.slice(2)
-  if (kind !== 'turnaround' && (kind !== 'faces' || !rest[0]))
-    throw new Error('使い方: npm run docs:balance -- faces <結果の JSON> | turnaround [id…]')
-  const found =
-    kind === 'faces'
-      ? checkFaces(JSON.parse(await readFile(resolve(rest[0]), 'utf8')) as Record<string, Face>)
-      : await turnarounds(rest)
-  // 全員を調べるときは、印のない人物を 1 人ずつは出さない
-  const quiet = kind === 'turnaround' && !rest.length
-  for (const { level, text } of found)
-    if (!quiet || !text.includes('印がない')) console.log(`${level} ${text}`)
+  const [story, faces] = process.argv.slice(2)
+  if (!wantsBalance(story)) {
+    console.log(`${story} は、つり合いを検査しない（check-balance.ts の BALANCE で決める）`)
+    return
+  }
+  const found = [
+    ...(faces
+      ? checkFaces(JSON.parse(await readFile(resolve(faces), 'utf8')) as Record<string, Face>)
+      : []),
+    ...(await turnarounds(story))
+  ]
+  if (!faces) console.log('写真の顔: 測った結果の JSON がないので、調べていない')
+  for (const { level, text } of found) console.log(`${level} ${text}`)
   const errors = found.filter(({ level }) => level === '直す').length
   console.log(`直す所は ${errors} 件、注意は ${found.length - errors} 件`)
   if (errors) process.exitCode = 1

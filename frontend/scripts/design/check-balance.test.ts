@@ -1,7 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { FACE_SIZE, checkFaces, checkTurnaround, headsOf, viewsOf } from './check-balance'
+import {
+  FACE_SIZE,
+  checkFaces,
+  checkTurnaround,
+  headsOf,
+  viewsOf,
+  wantsBalance
+} from './check-balance'
 
 const face = (scale: number) => ({ width: FACE_SIZE * scale, eyeToChin: FACE_SIZE * scale })
+
+describe('ストーリーごとの有無', () => {
+  it('写真のストーリーだけを検査し、アニメ調のこもれび町は検査しない', () => {
+    expect(wantsBalance('girls-school')).toBe(true)
+    expect(wantsBalance('apartment')).toBe(true)
+    expect(wantsBalance('komorebi')).toBe(false)
+  })
+
+  it('知らない id や、id なしは止める', () => {
+    expect(() => wantsBalance('nowhere')).toThrow('nowhere')
+    expect(() => wantsBalance(undefined)).toThrow('なし')
+  })
+})
 
 describe('写真の顔の大きさ', () => {
   it('ほかの人物とそろっていれば、何も出さない', () => {
