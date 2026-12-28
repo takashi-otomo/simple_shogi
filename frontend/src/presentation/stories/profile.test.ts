@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { KOMOREBI_MEMBERS } from '../../domain/cpu/stories/komorebi'
+import { KOMOREBI_TEXT } from './komorebi'
+import { KOMOREBI_PROFILES } from './komorebiProfiles'
+import { hideNames, relationsOf, type CharacterProfile } from './profile'
+import type { CharacterText } from './types'
+
+const { relations } = KOMOREBI_PROFILES
+const characters: Readonly<Record<string, CharacterProfile>> = KOMOREBI_PROFILES.characters
+const ids = KOMOREBI_MEMBERS.map(({ id }) => id)
+const texts: Readonly<Record<string, CharacterText>> = KOMOREBI_TEXT.characters
+const nameOf = (id: string) => texts[id].name
+
+describe('hideNames', () => {
+  it('長い名前から先に、すべて替える', () => {
+    expect(hideNames('ヤグラ先生とヤグラ、ギンタ', ['ヤグラ', 'ヤグラ先生'])).toBe(
+      '？？？と？？？、ギンタ'
+    )
+  })
+})
+
+describe('relationsOf', () => {
+  it('どちらの側から見ても、相手が分かる', () => {
+    const list = [{ label: '姉と弟', from: 'nao', to: ['kakurou'] }]
+    expect(relationsOf(list, 'nao')).toEqual([{ label: '姉と弟', others: ['kakurou'] }])
+    expect(relationsOf(list, 'kakurou')).toEqual([{ label: '姉と弟', others: ['nao'] }])
+    expect(relationsOf(list, 'fuuta')).toEqual([])
+  })
+})
+
+describe('こもれび町の紹介', () => {
+  it('アプリにいる全員の分がある', () => {
+    expect(Object.keys(characters).sort()).toEqual([...ids].sort())
+  })
+
+  it('つながりは、いる人どうしだけで、なぞは載せない', () => {
+    for (const { label, from, to } of relations) {
+      expect(label).not.toContain('なぞ')
+      for (const id of [from, ...to]) expect(ids).toContain(id)
+    }
+  })
+
+  it('ナディデの年齢は「ひみつ」にする', () => {
+    expect(characters.nadide.age).toBe('ひみつ')
+  })
+
+  it('文書の書き方の記号を残さない', () => {
+    expect(JSON.stringify(KOMOREBI_PROFILES)).not.toMatch(/\*\*|\]\(|<br>|`/)
+  })
+
+  // 名前が、ほかの言葉の一部と重なると、紹介の文が虫食いになる
+  it('ほかの人の名前が出てくるのは、分かっている所だけ', () => {
+    const found = ids.flatMap((id) => {
+      const text = Object.values(characters[id]).slice(2).join('\n')
+      return ids
+        .filter((other) => other !== id && text.includes(nameOf(other)))
+        .map((o) => `${id}:${o}`)
+    })
+    expect(found.sort()).toEqual(['fuuta:chiyo', 'yagura:chiyo'])
+  })
+})
