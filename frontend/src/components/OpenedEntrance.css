@@ -1,0 +1,15 @@
+/* 結果のダイアログ（z-index: 100）より手前に出し、押しても下に届く */
+.opened-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.opened-entrance .scene-stage {
+  width: min(94vw, 900px, 140vh);
+  border-radius: var(--r-control);
+  overflow: hidden;
+}

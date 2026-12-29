@@ -40,18 +40,20 @@ interface Tone {
   /** 長さ（秒） */
   length: number
   type: OscillatorType
+  /** 音の大きさ。省略すると 0.35 */
+  volume?: number
 }
 
 /** 短い音を順に鳴らす */
 function synthTones(ctx: AudioContext, tones: readonly Tone[]): void {
   const t = ctx.currentTime
-  tones.forEach(({ freq, at, length, type }) => {
+  tones.forEach(({ freq, at, length, type, volume = 0.35 }) => {
     const osc = ctx.createOscillator()
     osc.type = type
     osc.frequency.value = freq
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0.0001, t + at)
-    gain.gain.exponentialRampToValueAtTime(0.35, t + at + 0.01)
+    gain.gain.exponentialRampToValueAtTime(volume, t + at + 0.01)
     gain.gain.exponentialRampToValueAtTime(0.001, t + at + length)
     osc.connect(gain)
     gain.connect(ctx.destination)
@@ -66,6 +68,8 @@ const TONES: Record<Exclude<SoundKind, 'move'>, readonly Tone[]> = {
     { freq: 880, at: 0, length: 0.15, type: 'triangle' },
     { freq: 1175, at: 0.15, length: 0.15, type: 'triangle' }
   ],
+  // 口上の 1 文字: 続けて鳴るので、ごく短く小さく
+  letter: [{ freq: 680, at: 0, length: 0.045, type: 'square', volume: 0.025 }],
   // 残り 10 秒: 同じ高さの「ピッピッ」
   tenSeconds: [
     { freq: 660, at: 0, length: 0.1, type: 'sine' },

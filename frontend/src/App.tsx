@@ -10,6 +10,7 @@ import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
+import { OpenedEntrance } from './components/OpenedEntrance'
 import { GameResultDialog } from './components/GameResultDialog'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog } from './components/GameStartDialog'
@@ -301,7 +302,7 @@ export function App({ services, initialSession }: AppProps) {
                 handicap={handicap}
                 onSquareClick={selectSquare}
               />
-              <CpuCutIn cpu={intro} enabled={animatesMoves} />
+              <CpuCutIn cpu={intro} enabled={animatesMoves} playSound={playSound} />
             </div>
             {band(viewer)}
           </div>
@@ -401,6 +402,14 @@ export function App({ services, initialSession }: AppProps) {
             })
           }
           onNewGame={newGame}
+        />
+      )}
+
+      {resultOpen && reward?.opened && (
+        <OpenedEntrance
+          character={reward.opened}
+          enabled={animatesMoves}
+          random={services.random}
         />
       )}
 

@@ -1,0 +1,490 @@
+/* 人物の演出（#490）。16:10 の舞台の大きさ（cqw・cqh）に合わせて伸び縮みする。色は場面の絵なので、テーマで変えない */
+.scene-stage {
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff;
+}
+.scene * {
+  position: absolute;
+}
+.scene__word {
+  bottom: 8%;
+  left: 5%;
+  font: 800 17cqh/1.1 var(--font-piece);
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.8cqh #14100c;
+}
+@keyframes scene-hold {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes scene-name {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translateX(-6cqw);
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 左右の対決 */
+.scene__left,
+.scene__right {
+  inset: 0;
+  overflow: hidden;
+}
+.scene__left {
+  background: linear-gradient(120deg, #8f261d, #c9483b);
+  clip-path: polygon(0 0, 56% 0, 44% 100%, 0 100%);
+  animation: scene-from-left var(--d) both;
+}
+.scene__right {
+  background: linear-gradient(120deg, #35589a, #16264a);
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+  animation: scene-from-right var(--d) both;
+}
+.scene__left img {
+  bottom: -3cqh;
+  left: 3cqw;
+  height: 92cqh;
+  filter: drop-shadow(0 0 1.4cqh #ffd9a0aa);
+}
+.scene__right img {
+  right: -7cqw;
+  bottom: -6cqh;
+  height: 104cqh;
+}
+.scene--versus .scene__word {
+  bottom: 7%;
+  font-size: 9cqh;
+}
+.scene__right .scene__word {
+  right: 4%;
+  left: auto;
+}
+.scene__seam {
+  top: -10%;
+  left: 50%;
+  width: 1.2cqw;
+  height: 120%;
+  margin-left: -0.6cqw;
+  background: #fff;
+  box-shadow: 0 0 4cqw 1.4cqw #ffe9b0;
+  rotate: atan2(12cqw, 100cqh);
+  animation: scene-seam var(--d) both;
+}
+.scene__vs {
+  top: 50%;
+  left: 50%;
+  color: #e8b64c;
+  font: 800 24cqh/1 var(--font-piece);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1cqh #14100c;
+  animation: scene-stamp var(--d) both;
+}
+@keyframes scene-from-left {
+  0%,
+  100% {
+    transform: translateX(-100%);
+  }
+  18%,
+  86% {
+    transform: none;
+  }
+}
+@keyframes scene-from-right {
+  0%,
+  100% {
+    transform: translateX(100%);
+  }
+  18%,
+  86% {
+    transform: none;
+  }
+}
+@keyframes scene-seam {
+  0%,
+  16%,
+  90%,
+  100% {
+    opacity: 0;
+  }
+  19%,
+  84% {
+    opacity: 1;
+  }
+}
+@keyframes scene-stamp {
+  0%,
+  20% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+  30%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+/* 三連カット */
+.scene__panel {
+  top: 0;
+  width: 37%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
+  animation: scene-drop var(--d) both;
+}
+.scene__panel--back {
+  left: -4%;
+  background: #16264a;
+}
+.scene__panel--side {
+  left: 27.5%;
+  background: #8f261d;
+  animation-name: scene-rise;
+}
+.scene__panel--front {
+  left: 59%;
+  width: 46%;
+  background: #c9942f;
+  clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  animation-name: scene-drop-last;
+}
+.scene__panel img {
+  top: -5cqh;
+  left: 50%;
+  height: 122cqh;
+  translate: -50% 0;
+}
+.scene__panel--side img {
+  translate: calc(-50% + 15cqh) 0;
+}
+.scene--triple {
+  animation: scene-hold var(--d) both;
+}
+.scene--triple .scene__word {
+  left: 4%;
+  animation: scene-name var(--d) both;
+}
+@keyframes scene-drop {
+  0%,
+  6% {
+    transform: translateY(-100%);
+  }
+  13%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes scene-rise {
+  0%,
+  19% {
+    transform: translateY(100%);
+  }
+  26%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes scene-drop-last {
+  0%,
+  32% {
+    transform: translateY(-100%);
+  }
+  39%,
+  100% {
+    transform: none;
+  }
+}
+
+/* 登場。正面の絵 1 枚の 3 つと、振り向き */
+.scene--shadow,
+.scene--doors,
+.scene--koma,
+.scene--turn {
+  animation: scene-hold var(--d) both;
+}
+.scene--shadow > img,
+.scene--doors > img,
+.scene--turn > img {
+  top: -4cqh;
+  left: 50%;
+  height: 122cqh;
+  translate: -50% 0;
+  transform-origin: 50% 40%;
+}
+.scene--shadow .scene__word,
+.scene--doors .scene__word,
+.scene--koma .scene__word,
+.scene--turn .scene__word {
+  animation: scene-name var(--d) both;
+}
+.scene--shadow {
+  background: radial-gradient(circle at 50% 42%, #31508f, #0b1020 62%);
+}
+.scene--shadow > img {
+  animation: scene-shadow var(--d) ease-out both;
+}
+.scene__glow {
+  inset: 0;
+  background: #fff;
+  animation: scene-glow var(--d) both;
+}
+@keyframes scene-shadow {
+  0% {
+    filter: brightness(0);
+    transform: translateY(7cqh) scale(0.94);
+  }
+  44% {
+    filter: brightness(0);
+    transform: none;
+  }
+  50%,
+  100% {
+    filter: brightness(1);
+    transform: none;
+  }
+}
+@keyframes scene-glow {
+  0%,
+  42%,
+  62%,
+  100% {
+    opacity: 0;
+  }
+  46% {
+    opacity: 0.5;
+  }
+}
+.scene--doors {
+  background: linear-gradient(#f6e3b4, #d9a75a);
+}
+.scene--doors > img {
+  animation: scene-near var(--d) ease-out both;
+}
+.scene--doors .scene__word {
+  color: #16264a;
+  text-shadow: 0 0 1cqh #fff;
+  -webkit-text-stroke: 0;
+}
+.scene__door {
+  top: 0;
+  width: 50.2%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1.6cqh solid #3b2418;
+  background: linear-gradient(transparent 82%, #26406b 82%), #f4ecd9;
+}
+.scene__door::after {
+  position: absolute;
+  top: 50%;
+  width: 5cqh;
+  height: 5cqh;
+  border-radius: 50%;
+  background: #3b2418;
+  box-shadow: inset 0 0 0 0.8cqh #b98a4a;
+  content: '';
+}
+.scene__door--left {
+  left: 0;
+  animation: scene-door-left var(--d) cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.scene__door--left::after {
+  right: 3cqh;
+}
+.scene__door--right {
+  right: 0;
+  animation: scene-door-right var(--d) cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.scene__door--right::after {
+  left: 3cqh;
+}
+@keyframes scene-near {
+  0%,
+  14% {
+    transform: scale(0.86);
+  }
+  50%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes scene-door-left {
+  0%,
+  16% {
+    transform: none;
+  }
+  42%,
+  100% {
+    transform: translateX(-101%);
+  }
+}
+@keyframes scene-door-right {
+  0%,
+  16% {
+    transform: none;
+  }
+  42%,
+  100% {
+    transform: translateX(101%);
+  }
+}
+.scene--koma {
+  background: radial-gradient(circle, #8f261d, #2a0d0b 75%);
+}
+.scene__koma {
+  top: 3cqh;
+  left: 50%;
+  width: 84cqh;
+  height: 94cqh;
+  margin-left: -42cqh;
+  transform-style: preserve-3d;
+  animation: scene-flip var(--d) both;
+}
+.scene__koma-face {
+  inset: 0;
+  background: #7a4a1c;
+  backface-visibility: hidden;
+  clip-path: polygon(50% 0, 86% 13%, 100% 100%, 0 100%, 14% 13%);
+}
+.scene__koma-face > * {
+  display: grid;
+  inset: 0;
+  place-items: center;
+  background: #e6b96e;
+  color: #1d1a16;
+  font: 800 40cqh/1 var(--font-piece);
+  clip-path: polygon(50% 1.6%, 84.8% 14.2%, 98.2% 98.6%, 1.8% 98.6%, 15.2% 14.2%);
+}
+.scene__koma-face--rear {
+  transform: rotateY(180deg);
+}
+.scene__koma-face--rear img {
+  top: 1cqh;
+  left: 50%;
+  height: 104cqh;
+  translate: -50% 0;
+}
+@keyframes scene-flip {
+  0% {
+    transform: perspective(220cqh) translateY(-110cqh) rotateY(0);
+  }
+  18%,
+  28% {
+    transform: perspective(220cqh) rotateY(0);
+  }
+  22% {
+    transform: perspective(220cqh) translateY(-3cqh) rotateY(0);
+  }
+  50%,
+  100% {
+    transform: perspective(220cqh) rotateY(180deg);
+  }
+}
+.scene--turn {
+  background: radial-gradient(ellipse at 50% 100%, #3a4f86, #10162a 62%);
+}
+.scene__spot {
+  top: 0;
+  left: 50%;
+  width: 90cqh;
+  height: 100%;
+  margin-left: -45cqh;
+  background: linear-gradient(#ffe9b055, #ffe9b010);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+.scene--turn .scene__back {
+  animation: scene-turn-back var(--d) both;
+}
+.scene--turn .scene__side {
+  animation: scene-turn-side var(--d) both;
+}
+.scene--turn .scene__front {
+  animation: scene-turn-front var(--d) both;
+}
+@keyframes scene-turn-back {
+  0%,
+  40% {
+    opacity: 1;
+    transform: none;
+  }
+  43% {
+    opacity: 1;
+    transform: scaleX(0.5);
+  }
+  43.1%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+}
+@keyframes scene-turn-side {
+  0%,
+  43% {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+  43.1% {
+    opacity: 1;
+    transform: scaleX(0.5);
+  }
+  47% {
+    opacity: 1;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(0.5);
+  }
+  50.1%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+}
+@keyframes scene-turn-front {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+  50.1% {
+    opacity: 1;
+    transform: scaleX(0.5);
+  }
+  54%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-stage {
+    display: none;
+  }
+}
