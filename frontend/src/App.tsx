@@ -20,9 +20,12 @@ import { KifuExport } from './components/KifuExport'
 import { ReplayDialog } from './components/ReplayDialog'
 import { RecordPanel } from './components/RecordPanel'
 import { Komadai } from './components/Komadai'
+import { LinkMark } from './components/LinkMark'
 import { ModePicker } from './components/ModePicker'
 import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
+import { InvitationDialog, WaitingDialog } from './components/OnlineDialogs'
+import { LinkLost, PeerLost } from './components/OnlineStatus'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
 import { RecordDialog } from './components/RecordDialog'
@@ -47,6 +50,7 @@ import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
+import { useOnlineGame } from './hooks/useOnlineGame'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { cpuPlateName } from './presentation/cpuCharacters'
@@ -72,6 +76,7 @@ export function App({ services, initialSession }: AppProps) {
     watch,
     dispatch,
     start,
+    startOnline,
     reportLeave,
     settings,
     wins,
@@ -89,8 +94,10 @@ export function App({ services, initialSession }: AppProps) {
   const { position, inCheck, kifu, handicap } = game
   const latest = useLatestMove(kifu)
   const flip = useFlip(latest, animatesMoves, latest === session.cpuMove ? ARRIVAL_MS : 0)
-  // 盤の手前に置く側。CPU との対局では人の側、1 台を 2 人で使う対局と観戦では先手
-  const viewer = session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente'
+  const you = session.online?.you ?? null
+  // 盤の手前に置く側。CPU とオンラインの対局では自分の側、1 台を 2 人で使う対局と観戦では先手
+  const viewer =
+    you ?? (session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente')
   const result = game.status === 'finished' ? game.result : null
 
   /** 始めるまでの画面。mode は遊び方を選ぶ画面、ほかはその遊び方の設定。null なら閉じている */
@@ -107,6 +114,21 @@ export function App({ services, initialSession }: AppProps) {
   // スマホでは、棋譜と対局履歴をページに置かず、「メニュー」から開く（#213）
   const compact = useCompactLayout()
   const fullscreen = useFullscreen()
+  const online = useOnlineGame({
+    rooms: services.online,
+    session,
+    dispatch,
+    onStart: (begun) => {
+      setResultClosed(false)
+      setStartStep(null)
+      setMode('game')
+      startOnline(begun)
+    }
+  })
+  /** オンラインの対局が始まる前の画面を出しているか */
+  const entering = online.waiting !== null || online.invitation !== null
+  /** 自分の通信が切れていて、指せない */
+  const cutOff = online.playing && (online.link === 'lost' || online.stopped !== null)
   const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
   const closeSheet = () => setSheet(null)
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null)
@@ -128,7 +150,8 @@ export function App({ services, initialSession }: AppProps) {
     confirmation !== null ||
     pendingPromotion !== null ||
     sheet !== null ||
-    replayRecord !== null
+    replayRecord !== null ||
+    entering
 
   useEffect(() => {
     if (dialogOpen) return
@@ -143,20 +166,29 @@ export function App({ services, initialSession }: AppProps) {
   }, [dialogOpen, dispatch])
 
   const startGame = (chosen: GameSettings) => {
-    reportLeave()
-    dispatch({ type: 'RESET' })
-    setResultClosed(false)
+    clearGame()
     setStartStep(null)
     setMode('game')
     start(chosen)
   }
 
-  /** 終えた対局と同じ遊び方で、設定から始める */
-  const newGame = () => {
+  /** 別の対局に移る前に、いまの対局をやめる */
+  const quitGame = () => {
     reportLeave()
+    online.leave()
+  }
+
+  /** 相手を待つ間に、前の対局が裏で進まないようにする */
+  const clearGame = () => {
+    quitGame()
     dispatch({ type: 'RESET' })
     setResultClosed(false)
-    setStartStep(playModeOf(settings))
+  }
+
+  /** 終えた対局と同じ遊び方で、設定から始める */
+  const newGame = () => {
+    clearGame()
+    setStartStep(you ? 'human' : playModeOf(settings))
   }
 
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
@@ -177,9 +209,7 @@ export function App({ services, initialSession }: AppProps) {
     if (play !== 'tsume') return setStartStep(play)
     if (mode === 'tsume') return setStartStep(null)
     leaveGame(PLAY_MODE_NAMES.tsume, () => {
-      reportLeave()
-      dispatch({ type: 'RESET' })
-      setResultClosed(false)
+      clearGame()
       setStartStep(null)
       setMode('tsume')
     })
@@ -208,7 +238,10 @@ export function App({ services, initialSession }: AppProps) {
   const closeConfirmation = () => setConfirmation(null)
 
   const confirm = () => {
-    if (confirmation?.kind === 'resign') dispatch({ type: 'RESIGN' })
+    if (confirmation?.kind === 'resign') {
+      if (you) online.resign()
+      else dispatch({ type: 'RESIGN' })
+    }
     if (confirmation?.kind === 'reset') newGame()
     if (confirmation?.kind === 'delete') history.remove(confirmation.record.id)
     if (confirmation?.kind === 'clear') history.clear()
@@ -222,7 +255,9 @@ export function App({ services, initialSession }: AppProps) {
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
-  const selectSquare = (square: Square) => dispatch({ type: 'SELECT_SQUARE', square })
+  const selectSquare = (square: Square) => {
+    if (!cutOff) dispatch({ type: 'SELECT_SQUARE', square })
+  }
 
   const komadai = (owner: Player) => (
     <Komadai
@@ -233,7 +268,12 @@ export function App({ services, initialSession }: AppProps) {
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
       }
       selectable={
-        status === 'playing' && position.turn === owner && !pendingPromotion && !isCpuTurn(session)
+        status === 'playing' &&
+        position.turn === owner &&
+        !pendingPromotion &&
+        !isCpuTurn(session) &&
+        !cutOff &&
+        (!you || you === owner)
       }
       onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
     />
@@ -252,6 +292,16 @@ export function App({ services, initialSession }: AppProps) {
           cpu?.character && <CpuAvatar character={cpu.character} mood={session.battle.mood} />
         }
         limit={clock.limits?.[owner] ?? null}
+        connection={
+          online.playing &&
+          (owner === you ? (
+            <LinkMark state={cutOff ? 'lost' : online.link} />
+          ) : (
+            online.peerOfflineSince !== null && (
+              <span className="player-plate__offline">通信切れ</span>
+            )
+          ))
+        }
       />
     )
   }
@@ -262,6 +312,9 @@ export function App({ services, initialSession }: AppProps) {
       {komadai(owner)}
     </div>
   )
+
+  // オンラインの対局は、ひとりではやり直せない
+  const askReset = online.playing ? undefined : () => setConfirmation({ kind: 'reset' })
 
   const moveList = (
     <MoveList entries={kifu.map((entry) => entry.notation)} status={status} handicap={handicap} />
@@ -281,7 +334,9 @@ export function App({ services, initialSession }: AppProps) {
     <div className="app" data-mode={mode} data-animates={animatesMoves}>
       <AppHeader
         mode={mode}
-        modeName={PLAY_MODE_NAMES[mode === 'tsume' ? 'tsume' : playModeOf(settings)]}
+        modeName={
+          PLAY_MODE_NAMES[mode === 'tsume' ? 'tsume' : you ? 'human' : playModeOf(settings)]
+        }
         onOpenModes={() => setStartStep('mode')}
         status={status}
         elapsedSeconds={clock.elapsed}
@@ -290,7 +345,7 @@ export function App({ services, initialSession }: AppProps) {
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onEndWatch={watch && status === 'playing' ? newGame : undefined}
-        onReset={() => setConfirmation({ kind: 'reset' })}
+        onReset={askReset}
         soundEnabled={sound.enabled}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
         showAttacks={showAttacks}
@@ -322,10 +377,20 @@ export function App({ services, initialSession }: AppProps) {
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（相手の帯・状態の行・盤・手前の側の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
-          <div className="app__game" ref={areaRef}>
+          <div className="app__game" ref={areaRef} data-cut-off={cutOff || undefined}>
             {band(opponent(viewer))}
             <div className="app__status">
-              <TurnIndicator {...turnIndicator(game, session.cpu)} />
+              {cutOff ? (
+                <LinkLost stopped={online.stopped} />
+              ) : online.peerOfflineSince !== null && online.peerTurnSince !== null ? (
+                <PeerLost
+                  since={online.peerOfflineSince}
+                  turnSince={online.peerTurnSince}
+                  onClaim={online.claim}
+                />
+              ) : (
+                <TurnIndicator {...turnIndicator(game, session.cpu, session.online)} />
+              )}
               {watch && status === 'playing' && <WatchControls {...watch} />}
             </div>
             <div className="app__board">
@@ -386,7 +451,7 @@ export function App({ services, initialSession }: AppProps) {
         soundEnabled={sound.enabled}
         fullscreen={fullscreen}
         onClose={closeSheet}
-        onReset={() => setConfirmation({ kind: 'reset' })}
+        onReset={askReset}
         onOpenKifu={() => setSheet('kifu')}
         onOpenHistory={() => setSheet('history')}
         onToggleAttacks={toggleAttacks}
@@ -403,13 +468,13 @@ export function App({ services, initialSession }: AppProps) {
       </RecordDialog>
 
       <ModePicker
-        open={startStep === 'mode'}
+        open={startStep === 'mode' && !entering}
         story={STORIES[settings.story]}
         beaten={wins[settings.story] ?? []}
         onSelect={choosePlay}
         onClose={() => setStartStep(null)}
       />
-      {startStep !== null && startStep !== 'mode' && (
+      {startStep !== null && startStep !== 'mode' && !entering && (
         <GameStartDialog
           key={startStep}
           open
@@ -420,6 +485,43 @@ export function App({ services, initialSession }: AppProps) {
           onResetStory={resetStory}
           onBack={() => setStartStep('mode')}
           onChooseStory={() => setStartStep('story')}
+          invite={
+            online.available
+              ? {
+                  busy: online.busy,
+                  problem: online.problem,
+                  onInvite: (terms, side) =>
+                    leaveGame(PLAY_MODE_NAMES.human, () => {
+                      clearGame()
+                      void online.invite(terms, side)
+                    }),
+                  onChange: online.clearProblem
+                }
+              : undefined
+          }
+        />
+      )}
+      {online.waiting && (
+        <WaitingDialog
+          invites={online.waiting.invites}
+          invitationLink={online.waiting.link}
+          link={online.link}
+          stopped={online.stopped}
+          share={compact ? online.waiting.share : null}
+          onCopy={services.clipboard.write}
+          onCancel={online.leave}
+        />
+      )}
+      {online.invitation && (
+        <InvitationDialog
+          invitation={online.invitation}
+          busy={online.busy}
+          onAccept={() => {
+            clearGame()
+            void online.accept()
+          }}
+          onRetry={online.retry}
+          onDecline={online.decline}
         />
       )}
 
@@ -442,6 +544,7 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
+          you={you}
           typesComment={animatesMoves}
           extra={reward && <GameResultExtra {...reward} />}
           next={reward?.opened ?? null}
@@ -498,7 +601,8 @@ export function App({ services, initialSession }: AppProps) {
           confirmation,
           session.cpu ? viewer : position.turn,
           history.records.length,
-          handicap
+          handicap,
+          online.playing
         )}
         open={confirmation !== null}
         danger

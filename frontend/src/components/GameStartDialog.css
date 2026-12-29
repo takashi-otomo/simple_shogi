@@ -109,6 +109,12 @@ p.game-start-guide {
   color: var(--ink-2);
 }
 
+/* 招待を作れなかった理由 */
+.game-start-problem {
+  margin: 0;
+  color: var(--shu);
+}
+
 /* 1 つを選ぶボタン（相手・強さ）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
 .game-start-settings__choice {
   position: relative;

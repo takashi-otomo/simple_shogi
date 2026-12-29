@@ -85,6 +85,29 @@ export function advanceClock(
   return { ...clock, status, turn }
 }
 
+/**
+ * サーバーの時計に合わせる（オンラインの対局）。
+ * @param thinkMs at の時点で、いまの手番で考えた長さ
+ */
+export function syncClock(
+  clock: GameClock,
+  { spent, thinkMs }: Pick<GameClock, 'spent'> & { readonly thinkMs: number },
+  at: number
+): GameClock {
+  if (clock.status === 'idle') return clock
+  const turnStartedAt = clock.status === 'playing' ? at - thinkMs : clock.turnStartedAt || at
+  // 開き直した対局では、手元で計った分がないので、サーバーの分で補う
+  const usedMs = {
+    sente: Math.max(clock.usedMs.sente, spent.sente.chargedMs),
+    gote: Math.max(clock.usedMs.gote, spent.gote.chargedMs)
+  }
+  const startedAt = Math.min(
+    clock.startedAt ?? turnStartedAt,
+    turnStartedAt - usedMs.sente - usedMs.gote
+  )
+  return { ...clock, spent, turnStartedAt, usedMs, startedAt }
+}
+
 /** 表示と記録に使う、秒の値にする */
 export function readClock(clock: GameClock, now: number): ClockState {
   const { status, turn, startedAt, turnStartedAt, usedMs, spent, timeControl } = clock

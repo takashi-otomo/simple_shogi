@@ -16,7 +16,7 @@ export interface GameRecord {
   readonly startedAt: string
   /** ISO 8601 */
   readonly endedAt: string
-  /** 引き分け（endReason が repetition）のときだけ null */
+  /** 引き分け（endReason が repetition か moveLimit）のときだけ null */
   readonly winner: Player | null
   readonly endReason: EndReason
   readonly totalMoves: number
@@ -49,7 +49,7 @@ export interface HistoryStats {
   /** 平手の対局だけで数えた勝率。0〜100 の整数（四捨五入）。対局 0 件なら 0 */
   readonly senteWinRate: number
   readonly goteWinRate: number
-  /** 引き分け（千日手）の局数 */
+  /** 引き分けの局数 */
   readonly draws: number
   readonly checkmates: number
   readonly resigns: number

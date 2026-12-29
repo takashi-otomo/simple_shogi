@@ -13,7 +13,8 @@ export interface AppMenuProps {
   /** 全画面の切り替え。使えないブラウザでは null で、項目を出さない */
   fullscreen: Fullscreen | null
   onClose: () => void
-  onReset: () => void
+  /** 渡さなければ、項目を出さない */
+  onReset?: () => void
   onOpenKifu: () => void
   onOpenHistory: () => void
   onToggleAttacks: () => void
@@ -76,7 +77,7 @@ export function AppMenu({
       <div className="app-menu__items">
         {mode === 'game' && (
           <>
-            {item('初めからやり直す', leave(onReset), 'danger')}
+            {onReset && item('初めからやり直す', leave(onReset), 'danger')}
             {item('棋譜', leave(onOpenKifu))}
             {item('対局履歴', leave(onOpenHistory))}
           </>

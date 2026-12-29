@@ -1,19 +1,16 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useState } from 'react'
 import {
-  BYOYOMI_OPTIONS,
-  CONSIDERATION_OPTIONS,
-  MAIN_TIME_OPTIONS,
   MAX_NAME_LENGTH,
   normalizeSettings,
+  normalizeTimeControl,
   switchStory,
   WATCH_SPEEDS
 } from '../domain/settings/settings'
-import {
-  formatByoyomi,
-  formatConsideration,
-  formatMainTime,
-  WATCH_SPEED_LABELS
-} from '../presentation/format'
+import type { RoomTerms } from '../application/online/protocol'
+import type { RoomProblem } from '../application/ports/onlineRooms'
+import { WATCH_SPEED_LABELS } from '../presentation/format'
+import { PROBLEM_TEXTS } from '../presentation/onlineText'
+import { timeGuide } from '../presentation/timeGuide'
 import type {
   CpuSelection,
   CpuSettings,
@@ -45,7 +42,16 @@ import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
 import { StoryPicker } from './StoryPicker'
 import { ChoiceRow, SelectField } from './GameStartFields'
+import { TimeFields } from './TimeFields'
 import './GameStartDialog.css'
+
+const WAYS = [
+  { value: 'here', label: 'この端末で交代' },
+  { value: 'invite', label: 'リンクで招待' }
+] as const
+
+/** 招待の持ち時間の、はじめの値 */
+const ONLINE_TIME: TimeControl = { mainSeconds: 600, byoyomiSeconds: 30 }
 
 const SPEEDS = WATCH_SPEEDS.map((value) => ({ value, label: WATCH_SPEED_LABELS[value] }))
 
@@ -79,6 +85,14 @@ export interface GameStartDialogProps {
   onBack: () => void
   /** 勝った相手がいないときに、ストーリーの設定へ移る */
   onChooseStory: () => void
+  /** 対人戦の「リンクで招待」。使えない版では省く */
+  invite?: {
+    busy: boolean
+    /** 招待を作れなかった理由 */
+    problem: RoomProblem | null
+    onInvite: (terms: RoomTerms, side: SideChoice) => void
+    onChange: () => void
+  }
 }
 
 /** CPU と対局するときの、手番の説明 */
@@ -86,28 +100,6 @@ function cpuGuide(handicap: Handicap | null, cpu: CpuSettings): string {
   if (!handicap) return SIDE_GUIDE[cpu.side]
   const upper = cpu.handicapSide === 'cpu' ? 'CPU ' : 'あなた'
   return `${upper}が${removedText(handicap)}を落とし、先に指します。`
-}
-
-/** 選んだ持ち時間に合わせた「時間」の説明 */
-function timeGuide({ considerationCount = 0, counting, ...time }: TimeControl): string {
-  return [
-    baseTimeGuide(time),
-    time.byoyomiSeconds > 0 && considerationCount > 0 && `考慮時間 1 分×${considerationCount} 回`,
-    time.mainSeconds > 0 && counting === 'stopwatch' && '1 手ごとに 1 分未満は切り捨て'
-  ]
-    .filter(Boolean)
-    .join('。')
-}
-
-function baseTimeGuide({ mainSeconds, byoyomiSeconds }: TimeControl): string {
-  if (mainSeconds === 0 && byoyomiSeconds === 0) return '持ち時間はなく、使った時間を記録します'
-  if (byoyomiSeconds === 0) {
-    return `持ち時間 ${formatMainTime(mainSeconds)}。使い切ると負けです（切れ負け）`
-  }
-  if (mainSeconds === 0) {
-    return `持ち時間なし。1 手 ${byoyomiSeconds} 秒以内に指します（秒読み）`
-  }
-  return `持ち時間 ${formatMainTime(mainSeconds)}、使い切ったら 1 手 ${byoyomiSeconds} 秒以内（秒読み）`
 }
 
 export function GameStartDialog(props: GameStartDialogProps) {
@@ -123,19 +115,30 @@ function GameStartContent({
   onStart,
   onResetStory,
   onBack,
-  onChooseStory
+  onChooseStory,
+  invite
 }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
     settleCharacters(normalizeSettings(settings), wins)
   )
   const [picking, setPicking] = useState<'story' | 'character' | null>(null)
   const id = useId()
+  const [way, setWay] = useState<'here' | 'invite'>('here')
+  const [side, setSide] = useState<SideChoice>('random')
+  const [onlineTime, setOnlineTime] = useState<TimeControl>(ONLINE_TIME)
 
   const play = playModeOf(draft)
   /** 勝った相手がいないので、まだ始められないか */
   const locked = needsWin(play) && beatenStory(draft.story, wins).members.length === 0
 
-  const start = () => onStart(normalizeSettings(draft))
+  const inviting = invite !== undefined && play === 'human' && way === 'invite'
+
+  const start = () => {
+    if (!inviting) return onStart(normalizeSettings(draft))
+    const timeControl = normalizeTimeControl(onlineTime)
+    invite.onInvite({ timeControl, handicap: draft.handicap }, side)
+  }
+  const startByKey = useEffectEvent(start)
 
   useEffect(() => {
     if (picking || locked) return
@@ -148,11 +151,11 @@ function GameStartContent({
       if (event.target instanceof HTMLButtonElement) return
       if (event.target instanceof HTMLSelectElement) return
       event.preventDefault()
-      onStart(normalizeSettings(draft))
+      startByKey()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [draft, onStart, picking, locked])
+  }, [picking, locked])
 
   const change = (update: (current: GameSettings) => GameSettings) => setDraft(update(draft))
   const setName = (player: Player, value: string) =>
@@ -274,7 +277,20 @@ function GameStartContent({
     )
   }
 
-  const startLabel = watching ? '観戦を始める' : '対局を始める'
+  const startLabel = watching ? '観戦を始める' : inviting ? '招待のリンクを作る' : '対局を始める'
+
+  const wayRow = invite && play === 'human' && (
+    <ChoiceRow
+      legend="指し方"
+      name={`${id}-way`}
+      options={WAYS}
+      value={way}
+      onChange={(chosen) => {
+        setWay(chosen)
+        invite.onChange()
+      }}
+    />
+  )
 
   return (
     <Dialog
@@ -282,15 +298,17 @@ function GameStartContent({
       title={PLAY_MODE_NAMES[play]}
       className="game-start-dialog"
       message={
-        watching
-          ? '先手（手前側）から指します。「観戦を始める」を押すと対局が始まります。'
-          : `${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`
+        inviting
+          ? 'リンクを送った相手と、離れた所から指します。登録は要りません。'
+          : watching
+            ? '先手（手前側）から指します。「観戦を始める」を押すと対局が始まります。'
+            : `${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`
       }
       onClose={onBack}
       actions={
         <>
           <Button onClick={onBack}>戻る</Button>
-          <Button kind="primary" onClick={start}>
+          <Button kind="primary" disabled={inviting && invite.busy} onClick={start}>
             {startLabel}
           </Button>
         </>
@@ -299,7 +317,25 @@ function GameStartContent({
       {/* スマホでは、ここだけを動かして、見出しとボタンを固定する（#213） */}
       <div className="game-start-dialog__body">
         <div className="game-start-settings">
-          {watching ? (
+          {wayRow}
+          {inviting ? (
+            <div className="game-start-settings__row">
+              {handicapField}
+              <SelectField
+                id={`${id}-online-side`}
+                label="あなたの手番"
+                value={side}
+                onChange={(value) => setSide(value as SideChoice)}
+              >
+                <option value="random">振り駒</option>
+                {PLAYERS.map((player) => (
+                  <option key={player} value={player}>
+                    {sideTitle(player, handicap)}
+                  </option>
+                ))}
+              </SelectField>
+            </div>
+          ) : watching ? (
             <>
               {storyRow && <div className="game-start-cpu">{storyRow}</div>}
               {PLAYERS.map((player) => {
@@ -429,75 +465,17 @@ function GameStartContent({
             </fieldset>
           )}
           {!watching && (
-            <fieldset className="game-start-settings__group">
-              <legend>持ち時間</legend>
-              <div className="game-start-settings__row game-start-settings__row--four">
-                <label className="game-start-settings__field" htmlFor={`${id}-main`}>
-                  <span>持ち時間</span>
-                  <select
-                    id={`${id}-main`}
-                    value={draft.timeControl.mainSeconds}
-                    onChange={(e) => setTime({ mainSeconds: Number(e.target.value) })}
-                  >
-                    {MAIN_TIME_OPTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {formatMainTime(s)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="game-start-settings__field" htmlFor={`${id}-byoyomi`}>
-                  <span>秒読み</span>
-                  <select
-                    id={`${id}-byoyomi`}
-                    value={draft.timeControl.byoyomiSeconds}
-                    onChange={(e) => setTime({ byoyomiSeconds: Number(e.target.value) })}
-                  >
-                    {BYOYOMI_OPTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {formatByoyomi(s)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="game-start-settings__field" htmlFor={`${id}-consideration`}>
-                  <span>考慮時間</span>
-                  <select
-                    id={`${id}-consideration`}
-                    disabled={timeControl.byoyomiSeconds === 0}
-                    value={
-                      timeControl.byoyomiSeconds === 0 ? 0 : (timeControl.considerationCount ?? 0)
-                    }
-                    onChange={(e) => setTime({ considerationCount: Number(e.target.value) })}
-                  >
-                    {CONSIDERATION_OPTIONS.map((count) => (
-                      <option key={count} value={count}>
-                        {formatConsideration(count)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="game-start-settings__field" htmlFor={`${id}-counting`}>
-                  <span>計り方</span>
-                  <select
-                    id={`${id}-counting`}
-                    disabled={timeControl.mainSeconds === 0}
-                    value={timeControl.counting ?? 'chess'}
-                    onChange={(e) =>
-                      setTime({
-                        counting: e.target.value === 'stopwatch' ? 'stopwatch' : undefined
-                      })
-                    }
-                  >
-                    <option value="chess">チェスクロック</option>
-                    <option value="stopwatch">ストップウォッチ</option>
-                  </select>
-                </label>
-              </div>
-            </fieldset>
+            <TimeFields
+              // 選べる値が違うので、入れ替えたら欄を作り直す
+              key={inviting ? 'online' : 'here'}
+              id={id}
+              value={inviting ? onlineTime : timeControl}
+              onChange={inviting ? (time) => setOnlineTime({ ...onlineTime, ...time }) : setTime}
+              limited={inviting}
+            />
           )}
         </div>
-        {watching ? (
+        {inviting ? null : watching ? (
           <p className="game-start-guide">
             {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
           </p>
@@ -515,7 +493,18 @@ function GameStartContent({
             ))}
           </dl>
         )}
-        {!watching && <p className="game-start-time-rule">{timeGuide(timeControl)}</p>}
+        {!watching && (
+          <p className="game-start-time-rule">
+            {inviting
+              ? `${timeGuide(normalizeTimeControl(onlineTime))}。時間制限なしは選べません。`
+              : timeGuide(timeControl)}
+          </p>
+        )}
+        {inviting && invite.problem && (
+          <p className="game-start-problem" role="alert">
+            {PROBLEM_TEXTS[invite.problem]}
+          </p>
+        )}
       </div>
     </Dialog>
   )

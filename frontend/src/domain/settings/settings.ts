@@ -64,7 +64,7 @@ const toObject = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {}
 
 /** 使わない項目は省く。秒読みが無ければ、考慮時間は使えない */
-function normalizeTimeControl(value: unknown): TimeControl {
+export function normalizeTimeControl(value: unknown): TimeControl {
   const time = toObject(value)
   const byoyomiSeconds = pickOption(time.byoyomiSeconds, BYOYOMI_OPTIONS, 0)
   const considerationCount =

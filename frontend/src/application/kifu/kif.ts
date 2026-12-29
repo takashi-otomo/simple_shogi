@@ -86,15 +86,20 @@ export function toKif(input: KifInput): string {
         // 王手をかけ続けた側が負け。その行を指す側から見て、負けなら反則負け、勝ちなら反則勝ち
         lines.push(line(next, result.winner === mover ? '反則勝ち' : '反則負け'))
         break
+      case 'moveLimit':
+        // KIF に手数の上限の書き方がないので、同じく引き分けの「持将棋」で書く
+        lines.push(line(next, '持将棋'))
+        break
+      // 時間切れは手番の側が負ける。通信切れは KIF に決まった書き方がないので、同じに書く
       case 'timeout':
-        // 時間切れは手番の側が負ける
+      case 'abandoned':
         lines.push(line(next, '切れ負け'))
         break
     }
     lines.push(
       result.winner
         ? `まで${moves.length}手で${title(result.winner)}の勝ち`
-        : `まで${moves.length}手で千日手`
+        : `まで${moves.length}手で${result.endReason === 'moveLimit' ? '持将棋' : '千日手'}`
     )
   }
   return lines.join('\n')

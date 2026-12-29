@@ -1,5 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { advanceClock, idleClock, readClock, withTimeControl } from '../domain/clock/gameClock'
+import type { ServerClock } from '../application/gameSession'
+import {
+  advanceClock,
+  idleClock,
+  readClock,
+  syncClock,
+  withTimeControl
+} from '../domain/clock/gameClock'
 import { isUnlimited } from '../domain/clock/timeControl'
 import type { ClockState, TimeControl } from '../domain/clock/types'
 import type { GameStatus } from '../domain/game/types'
@@ -15,13 +22,21 @@ import type { Player } from '../domain/shogi/types'
 function createClockStore() {
   let clock = idleClock()
   let snapshot = readClock(clock, 0)
+  let served: ServerClock | null = null
   const listeners = new Set<() => void>()
 
   return {
-    sync(status: GameStatus, turn: Player, timeControl: TimeControl | undefined): void {
+    sync(
+      status: GameStatus,
+      turn: Player,
+      timeControl: TimeControl | undefined,
+      server: ServerClock | null
+    ): void {
       const now = Date.now()
       const configured = withTimeControl(clock, timeControl)
       clock = advanceClock(configured, status, turn, now)
+      if (server && server !== served) clock = syncClock(clock, server, server.receivedAt)
+      served = server
       if (clock !== configured) snapshot = readClock(clock, now)
     },
     tick(): void {
@@ -39,10 +54,12 @@ function createClockStore() {
 export function useGameClock(
   status: GameStatus,
   turn: Player,
-  timeControl?: TimeControl
+  timeControl?: TimeControl,
+  /** オンラインの対局の、サーバーの時計。届くたびに合わせる */
+  server: ServerClock | null = null
 ): ClockState {
   const [store] = useState(createClockStore)
-  store.sync(status, turn, timeControl)
+  store.sync(status, turn, timeControl, server)
   const limited = timeControl !== undefined && !isUnlimited(timeControl)
 
   useEffect(() => {

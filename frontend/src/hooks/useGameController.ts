@@ -24,6 +24,8 @@ import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { isLosingStreak } from '../domain/record/losingStreak'
 import type { AchievementId, GameRecord } from '../domain/record/types'
 import type { Game } from '../domain/game/game'
+import type { RoomTerms } from '../application/online/protocol'
+import type { Player } from '../domain/shogi/types'
 import type { GameSettings, WatchSpeed } from '../domain/settings/types'
 import { ARRIVAL_MS, prefersReducedMotion } from './useArrival'
 import { useCpuTurn } from './useCpuTurn'
@@ -44,7 +46,8 @@ export function useGameController(
     initialSession,
     (initial) => initial ?? createGameSession()
   )
-  const { game, cpu, cpuMove, usedUndo } = session
+  const { game, cpu, cpuMove, usedUndo, online } = session
+  const you = online?.you ?? null
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
   const [settings, setSettings] = useState<GameSettings>(() =>
     settleStory(services.settings.load(), services.stories)
@@ -53,7 +56,7 @@ export function useGameController(
   const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
   // 観戦を打ち切ったら、時計も止める
   const status = isWatchOver(session) ? 'finished' : game.status
-  const clock = useGameClock(status, game.position.turn, gameSettings.timeControl)
+  const clock = useGameClock(status, game.position.turn, gameSettings.timeControl, online?.clock)
   const { add: addRecord, ...history } = useGameHistory(services.records)
   const { play: playSound, ...sound } = useSound(services.soundPlayer, services.soundSetting)
 
@@ -89,8 +92,8 @@ export function useGameController(
     services.usage.report({
       name: 'game_end',
       params: {
-        ...gameUsage(gameSettings, cpu),
-        outcome: outcomeOf(cpu, game.result.winner),
+        ...gameUsage(gameSettings, cpu, you),
+        outcome: outcomeOf(cpu, game.result.winner, you),
         reason: game.result.endReason,
         moves: game.kifu.length
       }
@@ -126,7 +129,7 @@ export function useGameController(
       setSettings(changed)
       services.settings.save(changed)
     }
-  }, [game, clock, addRecord, services, gameSettings, players, cpu, usedUndo, settings])
+  }, [game, clock, addRecord, services, gameSettings, players, cpu, you, usedUndo, settings])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -198,12 +201,25 @@ export function useGameController(
     [services, wins, resetPace]
   )
 
+  /** オンラインの対局を始める。選んである設定は変えない */
+  const startOnline = ({ terms, you }: { terms: RoomTerms; you: Player }) => {
+    const inPlay: GameSettings = {
+      ...settings,
+      ...terms,
+      opponent: 'human',
+      players: { sente: '相手', gote: '相手', [you]: 'あなた' }
+    }
+    setGameSettings(inPlay)
+    startedAtRef.current = services.clock.now()
+    services.usage.report({ name: 'game_start', params: gameUsage(inPlay, null, you) })
+  }
+
   /** 終局の前に対局をやめるときに呼ぶ。対局中でなければ何もしない */
   const reportLeave = () => {
     if (status !== 'playing') return
     services.usage.report({
       name: 'game_leave',
-      params: { ...gameUsage(gameSettings, cpu), moves: game.kifu.length }
+      params: { ...gameUsage(gameSettings, cpu, you), moves: game.kifu.length }
     })
   }
 
@@ -241,6 +257,7 @@ export function useGameController(
       : null,
     dispatch,
     start,
+    startOnline,
     reportLeave,
     settings,
     /** ストーリーごとの、勝った人物 */

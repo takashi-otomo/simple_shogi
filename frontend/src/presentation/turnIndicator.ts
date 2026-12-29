@@ -2,12 +2,14 @@ import type { Game } from '../domain/game/game'
 import { isCpuTurn } from '../application/cpuOpponent'
 import { isWatch, isWatchOver, type SessionCpu } from '../application/cpuWatch'
 import { sideTitle } from '../domain/shogi/handicap'
-import { sideName } from './resultLabel'
+import type { OnlineSeat } from '../application/gameSession'
+import { personName, REASON_LABELS, sideName } from './resultLabel'
 
 /** 画面上部の手番表示 */
 export function turnIndicator(
   game: Game,
-  cpu: SessionCpu = null
+  cpu: SessionCpu = null,
+  online: OnlineSeat | null = null
 ): {
   state: 'idle' | 'turn' | 'check' | 'finished'
   label: string
@@ -15,10 +17,10 @@ export function turnIndicator(
 } {
   if (game.status === 'idle') return { state: 'idle', label: '対局前です', detail: null }
   if (game.status === 'finished') {
-    const { winner } = game.result
+    const { winner, endReason } = game.result
     const label = winner
-      ? `${sideName(winner, cpu, game.handicap)}の勝ちで終わりました`
-      : '千日手で引き分けになりました'
+      ? `${online ? personName(winner, online.you) : sideName(winner, cpu, game.handicap)}の勝ちで終わりました`
+      : `${REASON_LABELS[endReason]}で引き分けになりました`
     return { state: 'finished', label, detail: null }
   }
   if (isWatchOver({ game, cpu })) {
@@ -29,5 +31,8 @@ export function turnIndicator(
   // 観戦はいつも CPU の番で、止めている間もあるので、どちらの番かを出す
   if (!isWatch(cpu) && isCpuTurn({ game, cpu }))
     return { state: 'turn', label: 'CPU が考えています', detail }
+  if (online) {
+    return { state: 'turn', label: `${personName(game.position.turn, online.you)}の番です`, detail }
+  }
   return { state: 'turn', label: `${sideTitle(game.position.turn, game.handicap)}の番です`, detail }
 }

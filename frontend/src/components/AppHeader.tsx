@@ -31,7 +31,8 @@ export interface AppHeaderProps {
   onResign: () => void
   /** 渡すと、「投了」の代わりに「観戦を終える」を出す */
   onEndWatch?: () => void
-  onReset: () => void
+  /** 渡さなければ押せない */
+  onReset?: () => void
   onOpenGuide: () => void
   /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
   onOpenMenu?: () => void
@@ -135,7 +136,9 @@ export function AppHeader({
               {start}
               {undo}
               {endGame}
-              <Button onClick={onReset}>初めからやり直す</Button>
+              <Button disabled={!onReset} onClick={onReset}>
+                初めからやり直す
+              </Button>
             </div>
           </>
         )}

@@ -98,7 +98,9 @@ function playGame(
   const plies = game.kifu.length
   if (game.status !== 'finished') return { winner: null, end: 'maxPlies', plies, slowestMs }
   const { winner, endReason } = game.result
-  if (endReason === 'resign') throw new Error('CPU は投了しないはず')
+  if (endReason === 'resign' || endReason === 'abandoned' || endReason === 'moveLimit') {
+    throw new Error(`CPU どうしでは起きない終わり方: ${endReason}`)
+  }
   return { winner: winner && nameOf(winner), end: endReason, plies, slowestMs }
 }
 
