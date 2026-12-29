@@ -35,11 +35,13 @@ export function Characters({
   const selected = open.find(({ id }) => id === selectedId)
   const selectedCard = useRef<HTMLButtonElement>(null)
   const hidden = story.members.filter((member) => !open.includes(member)).map(nameOf)
+  const { name: storyName, notice } = storyText(story.id)
 
   return (
     <>
-      <p className="guide__story-name">{storyText(story.id).name}</p>
+      <p className="guide__story-name">{storyName}</p>
       <p>{hideNames(profiles.setting, hidden)}</p>
+      {notice && <p>{notice}</p>}
       <ul className="guide__characters" aria-label="人物の一覧">
         {story.members.map((member) =>
           open.includes(member) ? (

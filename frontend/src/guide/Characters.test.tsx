@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { STORIES } from '../domain/cpu/story'
+import { Characters } from './Characters'
 import { GuideDialog } from './GuideDialog'
 
 const story = STORIES.komorebi
@@ -22,6 +23,16 @@ describe('遊び方の「人物」', () => {
     expect(within(list).getAllByText('？？？')).toHaveLength(story.members.length - 1)
     // 何も選んでいないうちは、紹介を出さない
     expect(screen.queryByText('折原 フウタ（おりはら ふうた）')).not.toBeInTheDocument()
+  })
+
+  it('写真のストーリーだけ、人物が架空で、写真が画像生成であることを知らせる', () => {
+    const profiles = { setting: '海の見える町の高校。', characters: {}, relations: [] }
+    const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn() }
+    const notice = '人物は架空です。写真は画像生成で作りました。'
+    const { rerender } = render(<Characters story={STORIES['girls-school']} {...props} />)
+    expect(screen.getByText(notice)).toBeInTheDocument()
+    rerender(<Characters story={story} {...props} />)
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
   })
 
   it('選んだ人の紹介を出し、見出しへ移る。一覧へ戻ると、選んだ人に戻る', async () => {

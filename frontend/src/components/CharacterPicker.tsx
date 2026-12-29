@@ -60,7 +60,7 @@ export function CharacterPicker({
       open
       title="相手を選ぶ"
       className="game-start-dialog character-picker"
-      message={`${storyName ? `${storyName}。` : ''}${progress}`}
+      message={`${storyName ? `${storyName}。` : ''}${progress}${storyText(story.id).notice ?? ''}`}
       onClose={onBack}
       actions={
         <>
