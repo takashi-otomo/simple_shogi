@@ -166,6 +166,15 @@ test('本番を直す前のスナップショット: 直前と中身が同じな
   })
 })
 
+test('この依頼のスナップショットがもうあり、中身も同じなら、名前の順で最後でなくても使う', () => {
+  const path = 'design/snapshots/shogi-2026-12-19-CX-006-before.pen'
+  const existing = [
+    { path, hash: 'aaa' },
+    { path: 'design/snapshots/shogi-2026-12-19-layout-before.pen', hash: 'bbb' },
+  ]
+  assert.deepEqual(planSnapshot({ existing, currentHash: 'aaa', id: 'CX-006', date: '2026-12-19' }), { action: 'reuse', path })
+})
+
 test('スナップショットの名前がもうあれば上書きせずに止める', () => {
   const existing = [{ path: 'design/snapshots/shogi-2026-12-19-CX-006-before.pen', hash: 'aaa' }]
   assert.throws(() => planSnapshot({ existing, currentHash: 'zzz', id: 'CX-006', date: '2026-12-19' }), /上書き/)
