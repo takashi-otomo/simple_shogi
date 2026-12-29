@@ -1,5 +1,5 @@
 /**
- * まとめたファイルを、起動用のファイルから動かして確かめる。Windows と Mac の CI でも使う。
+ * まとめたファイルを、起動用のファイルから動かして確かめる。CI でも使う（PR では Linux、main では Mac）。
  * 空白と日本語を含むフォルダーに写し、別のフォルダーから起動する。使い方: npm run usi:smoke（usi:build の後）
  */
 import { spawn } from 'node:child_process'
@@ -14,10 +14,7 @@ const base = mkdtempSync(join(tmpdir(), 'usi-'))
 const folder = join(base, '将棋 ソフト')
 cpSync(fileURLToPath(new URL('../../dist-usi', import.meta.url)), folder, { recursive: true })
 
-const windows = process.platform === 'win32'
-const engine = windows
-  ? spawn(`"${join(folder, 'shogi-cpu.cmd')}"`, { shell: true, cwd: tmpdir() })
-  : spawn(join(folder, 'shogi-cpu.sh'), { cwd: tmpdir() })
+const engine = spawn(join(folder, 'shogi-cpu.sh'), { cwd: tmpdir() })
 engine.stderr.pipe(process.stderr)
 engine.on('error', (error) => {
   throw error

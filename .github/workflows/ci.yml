@@ -152,11 +152,11 @@ jobs:
         test "${{ needs.e2e-shard.result }}" = "success"
 
   usi:
-    # 将棋所などに登録するソフト（scripts/usi）が、Windows で起動して 1 手を返すことを確かめる。
+    # 将棋所などに登録するソフト（scripts/usi）が、起動して 1 手を返すことを確かめる。対応するのは Mac だけ。起動用のファイルは Linux でも動くので、PR では Linux で確かめる。
     # Mac は実行環境の空きがなく PR が止まることがあるので、マージの後に usi-mac.yml で確かめる
     if: github.actor != 'github-actions[bot]'
-    name: usi (windows-latest)
-    runs-on: windows-latest
+    name: usi
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
