@@ -119,7 +119,7 @@ describe('GuideDialog', () => {
     expect(note).not.toHaveTextContent('個人情報を集めません')
     expect(note).toHaveTextContent('Google Analytics で使われ方を調べています')
     expect(note).toHaveTextContent('IP アドレスも Google に届きます')
-    expect(note).toHaveTextContent('入力した名前と棋譜は送りません')
+    expect(note).toHaveTextContent('入力した名前と棋譜は Google に送りません')
     for (const name of ['Google での情報の扱い', '送らないようにする（Google のアドオン）']) {
       expect(within(note).getByRole('link', { name })).toBeInTheDocument()
     }
@@ -135,6 +135,17 @@ describe('GuideDialog', () => {
       'href',
       '/licenses/fonts.txt'
     )
+  })
+
+  it('オンラインの対局ができる版だけ、サーバーに残す記録を説明する', () => {
+    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    const note = () => screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    expect(note()).not.toHaveTextContent('サーバーに残し')
+    rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
+    expect(note()).toHaveTextContent('だれが指したかは残しません')
+    expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
+    expect(note()).toHaveTextContent('記録は 180 日で消します')
   })
 
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
