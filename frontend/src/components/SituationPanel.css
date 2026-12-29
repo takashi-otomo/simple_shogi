@@ -65,7 +65,7 @@
 .situation__graph svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 96px;
   overflow: visible;
   cursor: pointer;
 }
@@ -103,6 +103,14 @@
   margin-top: 2px;
   font-size: 13px;
   font-weight: 700;
+}
+
+/* いまの手の形勢と、大きく動いた手。欄が広いときは横に並べる（ReplayDialog.css） */
+.situation__foot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* 手が多いときは、この欄の中だけを動かす */
