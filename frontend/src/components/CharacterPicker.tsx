@@ -2,9 +2,16 @@ import { useState } from 'react'
 import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
-import { nextMember, openMembers, wornBy, type Badges } from '../domain/record/storyProgress'
+import {
+  masterLevels,
+  missingFor,
+  nextMember,
+  openMembers,
+  wornBy,
+  type Badges
+} from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
-import { CHALLENGE_NAMES, termsName } from '../presentation/challengeText'
+import { CHALLENGE_NAMES, missingText, termsName } from '../presentation/challengeText'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { BadgeSlots } from './ChallengeBadge'
@@ -12,6 +19,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
 import { LockIcon } from './LockIcon'
+import { MasterLevels } from './MasterLevels'
 import './CharacterPicker.css'
 
 export interface CharacterPickerProps {
@@ -62,13 +70,17 @@ export function CharacterPicker({
   const open = openMembers(story, beaten)
   const next = nextMember(story, beaten)
   const beatenCount = members.filter(({ id }) => beaten.includes(id)).length
-  const progress = challenge
-    ? `${CHALLENGE_NAMES[challenge]}。勝つと、その人物にバッジが着きます。`
-    : onlyBeaten
-      ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
-      : next
-        ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
-        : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
+  const missing = (id: string) => (challenge ? missingFor(challenge, badges, id) : [])
+  const progress =
+    challenge === 'master'
+      ? `${CHALLENGE_NAMES.master}。早指しと駒落ちのバッジがそろった人物に挑めます。`
+      : challenge
+        ? `${CHALLENGE_NAMES[challenge]}。勝つと、その人物にバッジが着きます。`
+        : onlyBeaten
+          ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
+          : next
+            ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
+            : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
 
   const picker = (
     <Dialog
@@ -93,6 +105,7 @@ export function CharacterPicker({
         </>
       }
     >
+      {challenge === 'master' && <MasterLevels levels={masterLevels(story, badges)} />}
       <ul className="character-picker__list">
         {!challenge && (
           <li>
@@ -127,10 +140,13 @@ export function CharacterPicker({
                           : null
                   }
                   profile={
-                    challenge
-                      ? `レベル ${member.level}・${termsName(challenge, member.level)}`
-                      : profileText(member)
+                    missing(member.id).length > 0
+                      ? `レベル ${member.level}・${missingText(missing(member.id))}`
+                      : challenge
+                        ? `レベル ${member.level}・${termsName(challenge === 'master' ? 'handicap' : challenge, member.level)}`
+                        : profileText(member)
                   }
+                  disabled={missing(member.id).length > 0}
                   worn={challenge ? wornBy(badges, member.id) : null}
                   selected={selected === member.id}
                   onSelect={onSelect}
@@ -168,6 +184,7 @@ function OpenCard({
   profile,
   worn,
   selected,
+  disabled,
   onSelect
 }: {
   member: CpuCharacter
@@ -176,6 +193,8 @@ function OpenCard({
   worn: readonly Challenge[] | null
   mark: keyof typeof MARKS | null
   selected: boolean
+  /** バッジが足りず、まだ挑めないか */
+  disabled: boolean
   onSelect: CharacterPickerProps['onSelect']
 }) {
   return (
@@ -183,6 +202,7 @@ function OpenCard({
       type="button"
       className="character-card"
       aria-pressed={selected}
+      disabled={disabled}
       onClick={() => onSelect(member.id)}
     >
       {mark && (

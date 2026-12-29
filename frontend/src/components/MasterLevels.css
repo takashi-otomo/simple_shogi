@@ -1,0 +1,42 @@
+.master-levels p {
+  margin: 0 0 4px;
+  color: var(--ai);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.master-levels small {
+  margin-left: 8px;
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.master-levels > div {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.master-levels span {
+  padding: 2px 0;
+  border: 1px dashed var(--ink-3);
+  border-radius: 4px;
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.master-levels .master-levels__done {
+  border: 1px solid #8a5c0c;
+  background: #8a5c0c;
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 599px) {
+  .master-levels > div {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}

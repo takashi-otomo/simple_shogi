@@ -131,6 +131,28 @@ describe('CharacterPicker', () => {
     expect(onSelect).toHaveBeenCalledWith('miharu')
   })
 
+  it('達人では、バッジが 2 つそろった人物だけを選べ、足りないものと達成したレベルを出す', () => {
+    render(
+      <CharacterPicker
+        selected="miharu"
+        story={story}
+        beaten={ids}
+        challenge="master"
+        badges={{ quick: ['miharu', 'fuuta'], handicap: ['miharu'], master: ['miharu'] }}
+        onSelect={vi.fn()}
+        onReset={vi.fn()}
+        onBack={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('button', { name: /ミハル/ })).toBeEnabled()
+    const fuuta = screen.getByRole('button', { name: /フウタ/ })
+    expect(fuuta).toBeDisabled()
+    expect(fuuta).toHaveTextContent('レベル 1・あと駒落ち')
+    expect(screen.getByRole('button', { name: /ナディデ/ })).toHaveTextContent('あと早指し・駒落ち')
+    expect(screen.getByText(/達人を達成したレベル 1 \/ 20/)).toBeVisible()
+    expect(screen.getByRole('img', { name: /^残りはレベル 1・2・.*7・9・/ })).toBeVisible()
+  })
+
   it('全員に勝つと、次の相手の印がなくなる', () => {
     renderPicker(ids)
     expect(screen.getByText(/^全員に勝ちました（全 37 人）/)).toBeVisible()

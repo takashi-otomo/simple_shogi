@@ -155,3 +155,8 @@
     top: 44px;
   }
 }
+
+/* バッジが足りず、まだ挑めない人物。何が要るかは読めるように、絵だけを薄くする */
+.character-card:disabled .cpu-avatar {
+  opacity: 0.45;
+}

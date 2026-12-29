@@ -6,7 +6,7 @@ import { createCast, NOTHING_HIDDEN } from '../domain/cpu/cast'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameStartDialog } from './GameStartDialog'
-import type { StoryWins } from '../domain/record/storyProgress'
+import type { StoryBadges, StoryWins } from '../domain/record/storyProgress'
 import { winsUpTo } from '../test/storyProgress'
 
 const SETTINGS: GameSettings = {
@@ -25,7 +25,8 @@ const WATCH: GameSettings = { ...SETTINGS, opponent: 'watch' }
 function renderDialog(
   open = true,
   settings: GameSettings = SETTINGS,
-  wins: StoryWins = winsUpTo()
+  wins: StoryWins = winsUpTo(),
+  badges: StoryBadges = {}
 ) {
   const onStart = vi.fn()
   const onBack = vi.fn()
@@ -35,6 +36,7 @@ function renderDialog(
       open={open}
       settings={settings}
       wins={wins}
+      badges={badges}
       cast={CAST}
       onStart={onStart}
       onResetStory={vi.fn()}
@@ -363,11 +365,29 @@ describe('GameStartDialog', () => {
       })
     })
 
-    it('この先の縛りは、名前を伏せて予告だけを出す', () => {
+    it('バッジが 2 つそろった人物がいなければ、達人は押せず、開く条件を出す', () => {
       renderDialog(true, STORY)
-      expect(screen.getByText('Coming soon')).toBeVisible()
-      expect(screen.getAllByRole('radio')).toHaveLength(3)
-      expect(screen.queryByText(/達人|鬼|名人/)).not.toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: '達人' })).toBeDisabled()
+      expect(screen.getByText(/1 人に早指しと駒落ちのバッジがそろうと/)).toBeVisible()
+      expect(screen.queryByText(/鬼|名人/)).not.toBeInTheDocument()
+    })
+
+    it('達人を選ぶと、挑める相手になり、条件と達成したレベルを出す。その先は名前を伏せる', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog(true, STORY, undefined, {
+        komorebi: { quick: ['miharu'], handicap: ['miharu'] }
+      })
+      await user.click(screen.getByRole('radio', { name: '達人' }))
+      const mission = screen.getByRole('region', { name: 'ミッション' })
+      expect(mission).toHaveTextContent('1 手 30 秒以内で、考慮時間はありません')
+      expect(mission).toHaveTextContent('達人を達成したレベル 0 / 20')
+      expect(mission).toHaveTextContent('Coming soon')
+      expect(mission).not.toHaveTextContent(/鬼|名人/)
+      await user.click(button('対局を始める'))
+      expect(onStart.mock.calls[0][0]).toMatchObject({
+        challenge: 'master',
+        cpu: { character: 'miharu' }
+      })
     })
   })
 
