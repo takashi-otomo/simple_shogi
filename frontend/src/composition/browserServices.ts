@@ -3,6 +3,7 @@ import { PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSoundPlayer'
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
+import { createGoogleAnalytics } from '../infrastructure/browser/googleAnalytics'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
@@ -31,6 +32,8 @@ export function createBrowserServices(): AppServices {
     fileSaver: createBrowserFileSaver(),
     cpu: createWorkerCpuPlayer(),
     analyst: createWorkerPositionAnalyst(),
+    // 開発中の操作は数えない
+    usage: createGoogleAnalytics(import.meta.env.PROD ? import.meta.env.VITE_GA_ID : undefined),
     random: Math.random
   }
 }

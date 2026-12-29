@@ -27,11 +27,24 @@ describe('公開の設定', () => {
     }
   })
 
-  it('通信先を自分のサイトだけに限り、ほかのサイトに埋め込ませない', () => {
+  it('通信先を自分のサイトと Google Analytics だけに限り、ほかのサイトに埋め込ませない', () => {
     const headers = read('public/_headers')
     const csp = /Content-Security-Policy: (.*)/.exec(headers)![1]
-    expect(csp).not.toMatch(/https?:|\*|unsafe-/)
-    for (const rule of ["default-src 'none'", "connect-src 'self'", "frame-ancestors 'none'"]) {
+    const outside = new Set(csp.match(/https?:[^ ;]+/g))
+    expect(outside).toEqual(
+      new Set([
+        'https://www.googletagmanager.com',
+        'https://*.google-analytics.com',
+        'https://*.google.com'
+      ])
+    )
+    expect(csp).toContain("script-src 'self' https://www.googletagmanager.com;")
+    expect(csp).not.toMatch(/unsafe-|http:/)
+    for (const rule of [
+      "default-src 'none'",
+      "media-src 'self' blob:;",
+      "frame-ancestors 'none'"
+    ]) {
       expect(csp).toContain(rule)
     }
   })
