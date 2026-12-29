@@ -8,7 +8,8 @@ export interface DialogProps {
   children?: ReactNode
   actions: ReactNode
   onClose?: () => void
-  initialFocus?: 'first' | 'last'
+  /** 開いたときに選ぶ所。content は中身の先頭、ほかは操作のボタン */
+  initialFocus?: 'first' | 'last' | 'content'
   className?: string
   /** 後ろの暗いところを押しても閉じる */
   closeOnBackdrop?: boolean
@@ -48,8 +49,11 @@ export function Dialog({
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
-    const buttons = actionsRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)')
-    buttons?.[initialFocus === 'first' ? 0 : buttons.length - 1]?.focus()
+    const buttons =
+      initialFocus === 'content'
+        ? dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE)
+        : actionsRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)')
+    buttons?.[initialFocus === 'last' ? buttons.length - 1 : 0]?.focus()
     return () => {
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus()
     }

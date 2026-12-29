@@ -48,8 +48,8 @@ async function openWithRecords(page: Page, list: GameRecord[]): Promise<void> {
 }
 
 async function closeStartDialog(page: Page): Promise<void> {
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('button', { name: 'キャンセル' }).click()
+  const dialog = page.getByRole('dialog', { name: '遊び方を選ぶ' })
+  await dialog.getByRole('button', { name: '閉じる' }).click()
   await expect(dialog).toBeHidden()
 }
 

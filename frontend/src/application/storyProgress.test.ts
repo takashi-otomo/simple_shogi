@@ -11,6 +11,7 @@ import { cpuRecord } from '../test/records'
 import {
   awardStoryWin,
   loadStoryWins,
+  beatenStory,
   openStory,
   resetStoryWins,
   selectNextOpponent,
@@ -104,6 +105,14 @@ describe('openStory', () => {
   })
 })
 
+describe('beatenStory', () => {
+  it('勝った人物だけになる', () => {
+    const beaten = beatenStory('komorebi', { komorebi: [ids[0], ids[2]] })
+    expect(beaten.members).toEqual([members[0], members[2]])
+    expect(beatenStory('komorebi', {}).members).toEqual([])
+  })
+})
+
 describe('selectNextOpponent（勝ったあとの選択）', () => {
   const choose = (character: string): GameSettings => ({
     ...DEFAULT_SETTINGS,
@@ -133,11 +142,15 @@ describe('settleCharacters', () => {
     }
   }
 
-  it('保存してあった相手が開いていなければ、対局も観戦も、次の相手にする', () => {
+  it('ストーリーは次の相手に、対 CPU 戦と観戦は、勝っていなければ「おまかせ」にする', () => {
+    const practice = (id: string) =>
+      settleCharacters({ ...settings, cpu: { ...settings.cpu, practice: id } }, wins).cpu.practice
     const { cpu, watch } = settleCharacters(settings, wins)
     expect(cpu.character).toBe(ids[1])
-    expect(watch.sente.character).toBe(ids[1])
+    expect(watch.sente.character).toBe('random')
     expect(watch.gote.character).toBe(ids[0])
+    expect(practice(ids[1])).toBe('random')
+    expect(practice(ids[0])).toBe(ids[0])
   })
 
   it('はじめて使う人は、1 人目が選ばれている', () => {

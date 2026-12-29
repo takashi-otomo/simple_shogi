@@ -103,17 +103,6 @@ p.game-start-guide {
   opacity: 0.6;
 }
 
-/* 戦法を戻したことを、読み上げだけで知らせる。画面では、欄の表示が変わる */
-.game-start-announce {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
 .game-start-time-rule {
   font-size: 13px;
@@ -157,26 +146,6 @@ p.game-start-guide {
 .game-start-settings__choice input:focus-visible + span {
   outline: 2px solid var(--ai);
   outline-offset: 2px;
-}
-
-.game-start-settings__levels {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
-}
-
-.game-start-settings__scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.game-start-settings__level-text {
-  color: var(--ink);
 }
 
 /* 選んだ人物。「おまかせ」と入れ替えても、高さが変わらないようにする */
@@ -345,30 +314,18 @@ p.game-start-guide {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* 速さと相手は、1 行に並べる。相手は、長い名前の「観戦」を広くする */
+  /* 速さは、1 行に並べる */
   .game-start-settings__row--three:has(.game-start-settings__choice) {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .game-start-settings__group:first-child .game-start-settings__row--three {
-    grid-template-columns: 1fr 1fr 2.2fr;
   }
 
   .game-start-settings__row--three .game-start-settings__choice span {
     font-size: 12px;
   }
 
-  .game-start-settings__levels {
-    grid-template-columns: repeat(5, 1fr);
-  }
-
   .game-start-story .button,
   .game-start-cpu-profile .button {
     min-height: 44px;
-  }
-
-  .game-start-settings__scale {
-    white-space: normal;
   }
 
   .game-start-time-rule {

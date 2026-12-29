@@ -3,13 +3,12 @@ import { parseMoveCode } from '../src/domain/shogi/moveCode'
 import { handPieceChar } from '../src/domain/shogi/pieces'
 import { squareName } from '../src/domain/shogi/square'
 import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
-import { cell, openFresh, startGame } from './helpers'
+import { cell, openFresh, pickMode, startGame, switchToTsume } from './helpers'
 
 /** 開始のダイアログを閉じて、詰将棋に切り替える */
 async function openTsume(page: Page) {
   await openFresh(page)
-  await page.getByRole('button', { name: 'キャンセル' }).click()
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await pickMode(page, '詰将棋')
   await begin(page)
   await expect(page.getByRole('region', { name: '詰将棋' })).toBeVisible()
 }
@@ -157,17 +156,17 @@ test('ヒントを 2 段階で見て解き、使った数が残る', async ({ pa
   ).toBeVisible()
 })
 
-test('対局中に切り替えると打ち切り、対局に戻ると対局前になる', async ({ page }) => {
+test('対局中に切り替えると、確かめてから打ち切る。対局も選び直せる', async ({ page }) => {
   await openFresh(page)
   await startGame(page)
   await cell(page, '７七').click()
   await cell(page, '７六').click()
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await switchToTsume(page)
   await begin(page)
   await expect(cell(page, '２三')).toHaveAccessibleName('２三 先手の歩')
-  await page.getByRole('button', { name: '対局', exact: true }).click()
+  await page.getByRole('button', { name: 'モード: 詰将棋' }).click()
+  await startGame(page)
   await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
-  await expect(page.getByRole('button', { name: '対局を始める' })).toBeVisible()
 })
 
 test('手数と難易度で問題を絞り込む', async ({ page }) => {
@@ -250,9 +249,9 @@ for (const { width, height, scrolls } of [
 test('始めてから詰むまでの時間を計り、最短の時間を開き直しても残す', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T09:00:00+09:00') })
   await openFresh(page)
-  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: '閉じる', exact: true }).click()
   await page.clock.pauseAt(new Date('2026-01-01T10:00:00+09:00'))
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await switchToTsume(page)
   await begin(page)
   await page.clock.runFor(12_400)
   await expect(page.getByRole('timer')).toHaveText('0:12')
@@ -266,8 +265,7 @@ test('始めてから詰むまでの時間を計り、最短の時間を開き�
   await expect(page.getByRole('timer')).toHaveText('0:12.4')
 
   await page.reload()
-  await page.getByRole('button', { name: 'キャンセル' }).click()
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await pickMode(page, '詰将棋')
   await expect(page.getByRole('dialog')).toContainText('0:12.4 / 目安1分 ◎ 優秀')
 })
 
@@ -279,10 +277,10 @@ for (const { width, height, fits } of [
   test(`${width}x${height}: 切り替えても盤が動かず、画面からはみ出さない`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openFresh(page)
-    await page.getByRole('button', { name: 'キャンセル' }).click()
+    await page.getByRole('button', { name: '閉じる', exact: true }).click()
     const board = page.getByRole('grid', { name: '将棋盤' })
     const before = await board.boundingBox()
-    await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+    await switchToTsume(page)
     await begin(page)
     // 広い画面では、対局と同じ場所・同じ大きさの盤を使う
     if (fits) expect(await board.boundingBox()).toEqual(before)

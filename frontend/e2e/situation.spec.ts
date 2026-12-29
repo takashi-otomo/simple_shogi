@@ -33,7 +33,7 @@ for (const viewport of [
 
     const open = async () => {
       await page.goto('/')
-      await page.getByRole('button', { name: 'キャンセル' }).click()
+      await page.getByRole('button', { name: '閉じる', exact: true }).click()
       await page.getByRole('button', { name: /再生/ }).click()
     }
     await open()

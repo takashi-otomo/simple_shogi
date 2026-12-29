@@ -21,7 +21,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     onReset: vi.fn(),
     onOpenGuide: vi.fn(),
     mode: 'game',
-    onChangeMode: vi.fn(),
+    modeName: 'ストーリー',
+    onOpenModes: vi.fn(),
     ...overrides
   }
   render(<AppHeader {...props} />)
@@ -55,7 +56,8 @@ describe('AppHeader', () => {
         onReset={vi.fn()}
         onOpenGuide={vi.fn()}
         mode="game"
-        onChangeMode={vi.fn()}
+        modeName="ストーリー"
+        onOpenModes={vi.fn()}
       />
     )
     const brand = container.querySelector('.app-header__brand')
@@ -97,13 +99,12 @@ describe('AppHeader', () => {
   })
 
   it.each(['idle', 'playing', 'finished'] as const)(
-    '%s: モードの切り替えで詰将棋を選べる',
+    '%s: いまのモード名を押すと、遊び方を選ぶ画面を開く',
     async (status) => {
       const props = renderHeader({ status })
-      expect(button('対局')).toHaveAttribute('aria-pressed', 'true')
-      expect(button('詰将棋')).toHaveAttribute('aria-pressed', 'false')
-      await userEvent.setup().click(button('詰将棋'))
-      expect(props.onChangeMode).toHaveBeenCalledWith('tsume')
+      expect(button('モード: ストーリー')).toHaveTextContent('ストーリー')
+      await userEvent.setup().click(button('モード: ストーリー'))
+      expect(props.onOpenModes).toHaveBeenCalledOnce()
     }
   )
 
@@ -119,9 +120,8 @@ describe('AppHeader', () => {
   })
 
   it('詰将棋モードでは、対局の操作と経過時間を出さず、利き・音・遊び方を残す', () => {
-    renderHeader({ mode: 'tsume', status: 'idle' })
+    renderHeader({ mode: 'tsume', modeName: '詰将棋', status: 'idle' })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual([
-      '対局',
       '詰将棋',
       '利き なし',
       '動き あり',
@@ -188,8 +188,7 @@ describe('AppHeader', () => {
     [
       'idle',
       [
-        '対局',
-        '詰将棋',
+        'ストーリー',
         '対局を始める',
         '待った',
         '投了',
@@ -203,8 +202,7 @@ describe('AppHeader', () => {
     [
       'playing',
       [
-        '対局',
-        '詰将棋',
+        'ストーリー',
         '待った',
         '投了',
         '初めからやり直す',
@@ -217,8 +215,7 @@ describe('AppHeader', () => {
     [
       'finished',
       [
-        '対局',
-        '詰将棋',
+        'ストーリー',
         '新しい対局を始める',
         '待った',
         '投了',

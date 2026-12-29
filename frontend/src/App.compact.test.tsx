@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { pickMode, startMode } from './test/playMode'
 import { renderApp } from './test/renderApp'
 
 const banner = () => within(screen.getByRole('banner'))
@@ -21,9 +22,7 @@ describe('スマホの画面', () => {
 
   const begin = async () => {
     renderApp()
-    await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: '対局を始める' })
-    )
+    await startMode('human')
   }
 
   it('棋譜と対局履歴は置かず、ヘッダーは対局の操作とメニューだけにする', async () => {
@@ -38,7 +37,7 @@ describe('スマホの画面', () => {
 
   it('対局前は「対局を始める」だけを出す', async () => {
     renderApp()
-    await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
+    await userEvent.click(screen.getByRole('button', { name: '閉じる' }))
     expect(actionNames()).toEqual(['対局を始める'])
   })
 
@@ -64,8 +63,7 @@ describe('スマホの画面', () => {
 
   it('詰将棋は、「一覧」をヘッダーに置き、問題の情報と下の操作を置く', async () => {
     renderApp()
-    await userEvent.click(screen.getByRole('button', { name: 'キャンセル' }))
-    await userEvent.click(screen.getByRole('button', { name: '詰将棋' }))
+    await pickMode('tsume')
     await userEvent.click(screen.getByRole('button', { name: '始める' }))
     const info = screen.getByRole('region', { name: '詰将棋' })
     expect(info).toHaveTextContent('1手詰 第1問')

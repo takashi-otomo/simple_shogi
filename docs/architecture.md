@@ -105,7 +105,8 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
 | 達成 | `AchievementProgress` | 目標の達成と、戦法ごとの途中経過。保存先は `AchievementRepository`。対局履歴を消しても残る |
-| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方。CPU との対局のしかた（`CpuMode`。ストーリーか自由対戦）と、両方の分の選択（`CpuSelection`）を持つ |
+| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方。CPU との対局のしかた（`CpuMode`。ストーリーか対 CPU 戦）と、両方の分の相手（`CpuSelection` と `practice`）を持つ |
+| 遊び方 | `PlayMode` | ストーリー・対 CPU 戦・対人戦・観戦。設定から読み取り、設定に書き戻す（`domain/settings/playMode.ts`）。詰将棋は対局ではないので含まない |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
 | 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |
 | 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
@@ -115,7 +116,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
-| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。自由対戦では人物がいない。人どうしの対局では `null` |
+| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。人どうしの対局では `null` |
 | ストーリー | `Story` | 全員がまとめて入れ替わる、CPU の人物の組（`domain/cpu/story.ts`）。人物は `domain/cpu/stories/<ストーリー>.ts`、名前・口上・絵の背景の色は `presentation/stories/<ストーリー>.ts`、絵は `assets/characters/<ストーリー>/` |
 | CPU の人物 | `CpuCharacter` | 本来のレベルと、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。ストーリーの id と人物の id で区別する。思考には、人物ではなくレベルとクセだけを渡す |
 | CPU の思考 | `CpuPlayer` | 局面を渡すと指し手が返る外部の機能。実装は Web Worker（`infrastructure/cpu/`） |

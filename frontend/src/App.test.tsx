@@ -6,6 +6,7 @@ import type { GameRecord } from './domain/record/types'
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { makePosition, sq } from './test/fixtures'
 import { memoryStorage } from './test/memoryStorage'
+import { pickMode, setupDialog, startMode, switchMode } from './test/playMode'
 import { renderApp } from './test/renderApp'
 import { playingSession } from './test/sessions'
 
@@ -38,7 +39,7 @@ async function clickInDialog(user: UserEvent, title: string, name: string) {
 async function startGame(): Promise<UserEvent> {
   const user = userEvent.setup()
   renderApp()
-  await clickInDialog(user, '対局を始めますか？', '対局を始める')
+  await startMode('human', user)
   return user
 }
 
@@ -94,7 +95,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('盤の左右に記録を置き、「棋譜」と「対局履歴」を同時に表示する（タブで切り替えない）', async () => {
       const user = userEvent.setup()
       renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
       expect(screen.getByRole('region', { name: '棋譜' })).toBeInTheDocument()
       expect(historyRegion()).toBeInTheDocument()
       expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
@@ -103,7 +104,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('中央の列は後手の帯・状態の行・盤・先手の帯、右の列は棋譜・対局履歴の順に並ぶ（リデザイン #99）', async () => {
       const user = userEvent.setup()
       const { container } = renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
       const game = container.querySelector('.app__game')
       const records = container.querySelector('.app__records')
       expect(game).not.toBeNull()
@@ -124,12 +125,13 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('対局履歴は、対局中は閉じ、対局前と終局後は開いている。見出しのボタンで開け閉めできる', async () => {
       const user = userEvent.setup()
       renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
       const toggle = () =>
         within(historyRegion()).getByRole('button', { name: /対局履歴を(開く|閉じる)/ })
       expect(toggle()).toHaveAttribute('aria-expanded', 'true')
 
       await user.click(button('対局を始める'))
+      await startMode('human', user)
       expect(toggle()).toHaveAttribute('aria-expanded', 'false')
       expect(
         within(historyRegion()).queryByText('まだ対局の記録がありません')
@@ -142,13 +144,13 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   })
 
   describe('対局の開始', () => {
-    it('起動直後に開始ダイアログが開き、「対局を始める」で対局が始まる', async () => {
+    it('起動直後に「遊び方を選ぶ」が開き、選んで「対局を始める」と対局が始まる', async () => {
       const user = userEvent.setup()
       renderApp()
 
-      expect(dialog('対局を始めますか？')).toBeInTheDocument()
+      expect(dialog('遊び方を選ぶ')).toBeInTheDocument()
 
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
 
       expect(queryDialog()).not.toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('先手の番です')
@@ -156,11 +158,11 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expectInitialPosition()
     })
 
-    it('キャンセルすると盤は反応せず、ヘッダーの「対局を始める」でダイアログなしに開始できる', async () => {
+    it('閉じると盤は反応せず、ヘッダーの「対局を始める」から選び直せる', async () => {
       const user = userEvent.setup()
       renderApp()
 
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
 
       expect(queryDialog()).not.toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('対局前です')
@@ -172,6 +174,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(cell('７七 先手の歩')).toBeInTheDocument()
 
       await user.click(button('対局を始める'))
+      await startMode('human', user)
 
       expect(queryDialog()).not.toBeInTheDocument()
       expect(turnStatus()).toHaveTextContent('先手の番です')
@@ -313,7 +316,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('StrictModeでも、終局した対局は1件だけ保存される', async () => {
       const user = userEvent.setup()
       renderApp({}, { reactStrictMode: true })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
 
       await user.click(button('投了'))
       await clickInDialog(user, '先手が投了しますか？', '投了する')
@@ -373,7 +376,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const scores = [0, 0, 900]
       const analyze = vi.fn(() => Promise.resolve({ score: scores.shift()! }))
       renderApp({ services: { analyst: { analyze } } })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
       await playOpening(user)
       await user.click(button('投了'))
       await clickInDialog(user, '先手が投了しますか？', '投了する')
@@ -518,10 +521,11 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     it('開始前と、1手も指していない対局中は無効', async () => {
       const user = userEvent.setup()
       renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
       expect(button('待った')).toBeDisabled()
 
       await user.click(button('対局を始める'))
+      await startMode('human', user)
       expect(button('待った')).toBeDisabled()
 
       await play(user, '７七 先手の歩', '７六')
@@ -543,7 +547,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       vi.useFakeTimers({ shouldAdvanceTime: true })
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
       const { container } = renderApp()
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
       const sente = () => container.querySelector('.player-band--sente .player-plate')
 
       act(() => {
@@ -572,7 +576,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(button('初めからやり直す'))
       await clickInDialog(user, '初めからやり直しますか？', 'やり直す')
 
-      expect(dialog('対局を始めますか？')).toBeInTheDocument()
+      expect(dialog('対人戦')).toBeInTheDocument()
       expect(queryDialog('初めからやり直しますか？')).not.toBeInTheDocument()
       expectInitialPosition()
       expect(screen.queryByRole('list', { name: '棋譜' })).not.toBeInTheDocument()
@@ -611,10 +615,11 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
   })
 
   describe('詰将棋モード', () => {
-    it('対局中に切り替えると対局を打ち切り、同じ場所の盤で解ける', async () => {
+    it('対局中に切り替えると、確かめてから対局を打ち切り、同じ場所の盤で解ける', async () => {
       const user = await startGame()
       await playOpening(user)
-      await user.click(button('詰将棋'))
+      await switchMode('tsume', user)
+      await clickInDialog(user, '今の対局を終了しますか？', '終了して切り替える')
 
       await clickInDialog(user, '1手詰 第1問', '始める')
       expect(screen.getAllByRole('grid', { name: '将棋盤' })).toHaveLength(1)
@@ -626,15 +631,16 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(storedHistory()).toEqual([])
     })
 
-    it('対局に戻ると対局前になり、新しい対局を始められる', async () => {
+    it('対局のモードを選び直すと、新しい対局を始められる', async () => {
       const user = await startGame()
       await playOpening(user)
-      await user.click(button('詰将棋'))
+      await switchMode('tsume', user)
+      await clickInDialog(user, '今の対局を終了しますか？', '終了して切り替える')
       await clickInDialog(user, '1手詰 第1問', 'キャンセル')
-      await user.click(button('対局'))
+      await switchMode('human', user)
+      await clickInDialog(user, '対人戦', '対局を始める')
 
       expect(cell('７七 先手の歩')).toBeInTheDocument()
-      await user.click(button('対局を始める'))
       await play(user, '７七 先手の歩', '７六')
       expect(kifuRows()).toHaveLength(1)
     })
@@ -645,11 +651,10 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       await user.click(button('投了'))
       await clickInDialog(user, '先手が投了しますか？', '投了する')
       await clickInDialog(user, '後手の勝ち', '盤面を見る')
-      await user.click(button('詰将棋'))
+      await switchMode('tsume', user)
       await clickInDialog(user, '1手詰 第1問', 'キャンセル')
-      await user.click(button('対局'))
+      await switchMode('human', user)
       expect(storedHistory()).toHaveLength(1)
-      expect(queryDialog()).not.toBeInTheDocument()
     })
   })
 
@@ -660,7 +665,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
         async () => {
           const user = userEvent.setup()
           renderApp()
-          await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+          await clickInDialog(user, '遊び方を選ぶ', '閉じる')
           return user
         }
       ],
@@ -697,7 +702,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const add = vi.spyOn(records, 'add')
       const user = userEvent.setup()
       renderApp({ services: { records } }, { reactStrictMode: true })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
       await user.click(button('投了'))
       await clickInDialog(user, '先手が投了しますか？', '投了する')
       expect(add).toHaveBeenCalledTimes(1)
@@ -707,7 +712,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       const playSound = vi.fn()
       const user = userEvent.setup()
       renderApp({ services: { soundPlayer: { play: playSound } } })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
       expect(playSound).not.toHaveBeenCalled()
       await play(user, '７七 先手の歩', '７六')
       expect(playSound).toHaveBeenCalledExactlyOnceWith('move')
@@ -721,7 +726,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       renderApp({
         services: { fileSaver: { save }, clock: { now: () => new Date(2026, 11, 22, 10, 0, 0) } }
       })
-      await clickInDialog(user, '対局を始めますか？', '対局を始める')
+      await startMode('human', user)
       await play(user, '７七 先手の歩', '７六')
       await user.click(button('棋譜を保存'))
       expect(save).toHaveBeenLastCalledWith(
@@ -766,7 +771,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       )
       const user = userEvent.setup()
       renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
       return user
     }
 
@@ -796,7 +801,7 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       localStorage.setItem(HISTORY_KEY, JSON.stringify([record('game_1', 10, overrides)]))
       const user = userEvent.setup()
       renderApp()
-      await clickInDialog(user, '対局を始めますか？', 'キャンセル')
+      await clickInDialog(user, '遊び方を選ぶ', '閉じる')
 
       await user.click(button('12月10日 21:38 の対局を削除'))
 
@@ -823,7 +828,8 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
     })
 
     async function startWithSettings(user: UserEvent, opts: { sente?: string; main?: string }) {
-      const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
+      await pickMode('human', user)
+      const dialog = setupDialog('human')
       if (opts.sente) await user.type(within(dialog).getByLabelText('先手の名前'), opts.sente)
       if (opts.main) await user.selectOptions(within(dialog).getByLabelText('持ち時間'), opts.main)
       await user.click(within(dialog).getByRole('button', { name: '対局を始める' }))
@@ -844,7 +850,8 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       unmount()
 
       renderApp()
-      const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
+      await pickMode('human', user)
+      const dialog = setupDialog('human')
       expect(within(dialog).getByLabelText('先手の名前')).toHaveValue('山田')
       expect(within(dialog).getByLabelText('持ち時間')).toHaveValue('600')
     })
@@ -890,7 +897,8 @@ describe('App（統合テスト）', { timeout: 20000 }, () => {
       expect(screen.getByRole('button', { name: '５八 先手の利き4' })).toBeInTheDocument()
       expect(localStorage.getItem('shogi_attack_display_v1')).toBe('true')
 
-      await user.click(screen.getByRole('button', { name: '詰将棋' }))
+      await switchMode('tsume', user)
+      await clickInDialog(user, '今の対局を終了しますか？', '終了して切り替える')
       // 始めるまでは駒が出ないので、利きも出ない
       expect(screen.getByRole('button', { name: '２二' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: '始める' }))

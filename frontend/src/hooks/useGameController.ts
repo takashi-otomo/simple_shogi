@@ -7,6 +7,7 @@ import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import {
   awardStoryWin,
+  beatenStory,
   loadStoryWins,
   openStory,
   resetStoryWins,
@@ -19,11 +20,7 @@ import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application
 import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
-import {
-  isLosingStreak,
-  suggestNextOpponent,
-  type NextOpponent
-} from '../domain/record/nextOpponent'
+import { isLosingStreak } from '../domain/record/losingStreak'
 import type { AchievementId, GameRecord } from '../domain/record/types'
 import type { Game } from '../domain/game/game'
 import type { GameSettings, WatchSpeed } from '../domain/settings/types'
@@ -67,7 +64,6 @@ export function useGameController(
   const [reward, setReward] = useState<{
     game: Game
     earned: readonly AchievementId[]
-    suggestion: NextOpponent | null
     opened: CpuCharacter | null
     completed: boolean
     suggestsPractice: boolean
@@ -105,14 +101,14 @@ export function useGameController(
     const records = [record, ...others]
     const inStory = gameSettings.mode === 'story'
     const story = awardStoryWin(services.storyProgress, cpu, record.winner)
+    const newWins = loadStoryWins(services)
     setReward({
       game,
       earned: awardGame(services.achievements, record),
-      suggestion: inStory ? null : suggestNextOpponent(records),
-      suggestsPractice: inStory && isLosingStreak(records),
+      // まだだれにも勝っていなければ、対 CPU 戦は選べない
+      suggestsPractice: isLosingStreak(records) && !!newWins[gameSettings.story]?.length,
       ...story
     })
-    const newWins = loadStoryWins(services)
     setWins(newWins)
     const won = record.winner !== null && record.winner !== record.cpu.side
     if (inStory && won) {
@@ -149,22 +145,18 @@ export function useGameController(
   }, [game, cpuMove, animatesMoves, playSound])
 
   const start = useCallback(
-    (chosen?: GameSettings) => {
-      const started = startGame(services, {
-        current: settleCharacters(settings, wins),
-        chosen: chosen && settleCharacters(chosen, wins)
-      })
+    (chosen: GameSettings) => {
+      const started = startGame(services, settleCharacters(chosen, wins))
       setSettings(started.settings)
       const inPlay = settingsInPlay(started.settings)
       setGameSettings(inPlay)
       startedAtRef.current = started.startedAt
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
-      const story = inPlay.mode === 'story' ? openStory(inPlay.story, wins) : null
       if (opponent === 'watch') {
         dispatch({
           type: 'START',
-          cpu: createCpuWatch(story, inPlay.watch, services.random)
+          cpu: createCpuWatch(beatenStory(inPlay.story, wins), inPlay.watch, services.random)
         })
         return
       }
@@ -172,7 +164,16 @@ export function useGameController(
         dispatch({ type: 'START', handicap })
         return
       }
-      const chosenCpu = createCpuOpponent(story, cpuSettings, services.random, handicap)
+      const [story, character] =
+        inPlay.mode === 'story'
+          ? [openStory(inPlay.story, wins), cpuSettings.character]
+          : [beatenStory(inPlay.story, wins), cpuSettings.practice]
+      const chosenCpu = createCpuOpponent(
+        story,
+        { ...cpuSettings, character },
+        services.random,
+        handicap
+      )
       setIntro(chosenCpu)
       dispatch({
         type: 'START',
@@ -181,7 +182,7 @@ export function useGameController(
         furigoma: handicap === null && cpuSettings.side === 'random'
       })
     },
-    [services, settings, wins, resetPace]
+    [services, wins, resetPace]
   )
 
   const resetStory = (story: StoryId) =>

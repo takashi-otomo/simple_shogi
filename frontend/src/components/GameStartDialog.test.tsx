@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
-import { cpuLevelText } from '../presentation/cpuLevelText'
 import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameStartDialog } from './GameStartDialog'
 import type { StoryWins } from '../domain/record/storyProgress'
@@ -16,13 +15,18 @@ const SETTINGS: GameSettings = {
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
 
+const STORY: GameSettings = { ...SETTINGS, opponent: 'cpu' }
+const VS_CPU: GameSettings = { ...STORY, mode: 'free' }
+const WATCH: GameSettings = { ...SETTINGS, opponent: 'watch' }
+
 function renderDialog(
   open = true,
   settings: GameSettings = SETTINGS,
   wins: StoryWins = winsUpTo()
 ) {
   const onStart = vi.fn()
-  const onCancel = vi.fn()
+  const onBack = vi.fn()
+  const onChooseStory = vi.fn()
   const view = render(
     <GameStartDialog
       open={open}
@@ -31,10 +35,11 @@ function renderDialog(
       stories={['komorebi']}
       onStart={onStart}
       onResetStory={vi.fn()}
-      onCancel={onCancel}
+      onBack={onBack}
+      onChooseStory={onChooseStory}
     />
   )
-  return { onStart, onCancel, view }
+  return { onStart, onBack, onChooseStory, view }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
@@ -47,7 +52,7 @@ describe('GameStartDialog', () => {
 
   it('タイトルと本文を表示する', () => {
     renderDialog()
-    const dialog = screen.getByRole('dialog', { name: '対局を始めますか？' })
+    const dialog = screen.getByRole('dialog', { name: '対人戦' })
     expect(dialog).toHaveTextContent(
       '先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。'
     )
@@ -86,60 +91,60 @@ describe('GameStartDialog', () => {
     expect(rule.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('キャンセルと対局を始めるボタンがあり、対局を始めるにフォーカスする', () => {
+  it('戻ると対局を始めるボタンがあり、対局を始めるにフォーカスする', () => {
     renderDialog()
-    expect(button('キャンセル')).toBeInTheDocument()
+    expect(button('戻る')).toBeInTheDocument()
     expect(button('対局を始める')).toHaveFocus()
   })
 
   it('「対局を始める」で onStart を呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
+    const { onStart, onBack } = renderDialog()
     await user.click(button('対局を始める'))
     expect(onStart).toHaveBeenCalledTimes(1)
     expect(onStart).toHaveBeenCalledWith(SETTINGS)
-    expect(onCancel).not.toHaveBeenCalled()
+    expect(onBack).not.toHaveBeenCalled()
   })
 
-  it('「キャンセル」で onCancel を呼ぶ', async () => {
+  it('「戻る」で onBack を呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
-    await user.click(button('キャンセル'))
-    expect(onCancel).toHaveBeenCalledTimes(1)
+    const { onStart, onBack } = renderDialog()
+    await user.click(button('戻る'))
+    expect(onBack).toHaveBeenCalledTimes(1)
     expect(onStart).not.toHaveBeenCalled()
   })
 
   it('Enter で onStart を 1 回だけ呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
+    const { onStart, onBack } = renderDialog()
     await user.keyboard('{Enter}')
     expect(onStart).toHaveBeenCalledTimes(1)
-    expect(onCancel).not.toHaveBeenCalled()
+    expect(onBack).not.toHaveBeenCalled()
   })
 
   it('ボタン以外にフォーカスがあるときの Enter でも onStart を呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
+    const { onStart, onBack } = renderDialog()
     button('対局を始める').blur()
     await user.keyboard('{Enter}')
     expect(onStart).toHaveBeenCalledTimes(1)
-    expect(onCancel).not.toHaveBeenCalled()
+    expect(onBack).not.toHaveBeenCalled()
   })
 
-  it('キャンセルにフォーカスがあるときの Enter は onCancel だけを呼ぶ', async () => {
+  it('戻るにフォーカスがあるときの Enter は onBack だけを呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
-    button('キャンセル').focus()
+    const { onStart, onBack } = renderDialog()
+    button('戻る').focus()
     await user.keyboard('{Enter}')
-    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(onBack).toHaveBeenCalledTimes(1)
     expect(onStart).not.toHaveBeenCalled()
   })
 
-  it('Esc で onCancel を呼ぶ', async () => {
+  it('Esc で onBack を呼ぶ', async () => {
     const user = userEvent.setup()
-    const { onStart, onCancel } = renderDialog()
+    const { onStart, onBack } = renderDialog()
     await user.keyboard('{Escape}')
-    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(onBack).toHaveBeenCalledTimes(1)
     expect(onStart).not.toHaveBeenCalled()
   })
 
@@ -250,7 +255,8 @@ describe('GameStartDialog', () => {
           stories={['komorebi']}
           onStart={vi.fn()}
           onResetStory={vi.fn()}
-          onCancel={vi.fn()}
+          onBack={vi.fn()}
+          onChooseStory={vi.fn()}
         />
       )
       view.rerender(
@@ -261,7 +267,8 @@ describe('GameStartDialog', () => {
           stories={['komorebi']}
           onStart={vi.fn()}
           onResetStory={vi.fn()}
-          onCancel={vi.fn()}
+          onBack={vi.fn()}
+          onChooseStory={vi.fn()}
         />
       )
       expect(screen.getByLabelText('先手の名前')).toHaveValue('')
@@ -281,7 +288,7 @@ describe('GameStartDialog', () => {
       expect(onStart.mock.calls[0][0].handicap).toBe('two')
     })
 
-    it('CPU との自由対戦では、手番の代わりに駒を落とす側を選ぶ', async () => {
+    it('対 CPU 戦では、手番の代わりに駒を落とす側を選ぶ', async () => {
       const user = userEvent.setup()
       const { onStart } = renderDialog(true, {
         ...SETTINGS,
@@ -298,25 +305,11 @@ describe('GameStartDialog', () => {
     })
   })
 
-  describe('CPU と対局', () => {
-    const chooseCpu = async () => {
+  describe('ストーリー', () => {
+    it('相手・手番・名前だけを選び、いつもその人のレベル・平手で始める', async () => {
       const user = userEvent.setup()
-      const { onStart } = renderDialog()
-      await user.click(screen.getByRole('radio', { name: 'CPU' }))
-      return { user, onStart }
-    }
-
-    it('最初は「人」を選んでいて、CPU の欄は出さない', () => {
-      renderDialog()
-      expect(screen.getByRole('radio', { name: '人' })).toBeChecked()
-      expect(screen.queryByRole('radio', { name: 'レベル 1' })).not.toBeInTheDocument()
-    })
-
-    it('ストーリーでは、相手・手番・名前だけを選び、いつもその人のレベル・平手で始める', async () => {
-      const { user, onStart } = await chooseCpu()
-      expect(screen.getByRole('radio', { name: 'ストーリー' })).toBeChecked()
-      expect(screen.queryByRole('radio', { name: /^レベル/ })).not.toBeInTheDocument()
-      for (const label of ['手合割', 'CPU の戦法', '先手の名前']) {
+      const { onStart } = renderDialog(true, STORY)
+      for (const label of ['手合割', '先手の名前']) {
         expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
       }
       await user.click(button('相手を変える'))
@@ -324,153 +317,82 @@ describe('GameStartDialog', () => {
       expect(screen.getByTestId('cpu-profile')).toHaveTextContent('レベル 4・四間飛車・平手')
       await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
       await user.type(screen.getByLabelText('あなたの名前'), '山田')
-      await user.click(screen.getByRole('button', { name: '対局を始める' }))
-      expect(onStart).toHaveBeenCalledWith({
-        ...SETTINGS,
-        opponent: 'cpu',
-        cpu: { ...DEFAULT_SETTINGS.cpu, character: 'furiko', side: 'gote', humanName: '山田' }
-      })
-    })
-
-    it('自由対戦では、強さ・戦法・手合割を選び、人物の欄は出さない', async () => {
-      const { user, onStart } = await chooseCpu()
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      expect(screen.queryByTestId('cpu-profile')).not.toBeInTheDocument()
-      expect(screen.getAllByRole('radio', { name: /^レベル/ })).toHaveLength(20)
-      await user.click(screen.getByRole('radio', { name: 'レベル 8' }))
-      expect(screen.getByRole('status')).toHaveTextContent(cpuLevelText(8))
-      await user.selectOptions(screen.getByLabelText('CPU の戦法'), '矢倉')
-      await user.selectOptions(screen.getByLabelText('手合割'), '香落ち')
       await user.click(button('対局を始める'))
       expect(onStart).toHaveBeenCalledWith({
-        ...SETTINGS,
-        opponent: 'cpu',
-        mode: 'free',
-        handicap: 'lance',
-        cpu: { ...SETTINGS.cpu, level: 8, style: 'yagura' }
+        ...STORY,
+        cpu: { ...STORY.cpu, character: 'furiko', side: 'gote', humanName: '山田' }
       })
-    })
-
-    it('ストーリーと自由対戦を行き来しても、それぞれで選んだものが残る', async () => {
-      const { user } = await chooseCpu()
-      await user.click(button('相手を変える'))
-      await user.click(screen.getByRole('button', { name: /ギンタ/ }))
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      await user.click(screen.getByRole('radio', { name: 'レベル 8' }))
-      await user.selectOptions(screen.getByLabelText('手合割'), '二枚落ち')
-      await user.click(screen.getByRole('radio', { name: 'ストーリー' }))
-      expect(screen.getByTestId('cpu-profile')).toHaveTextContent('ギンタレベル 4・棒銀・平手')
-      expect(screen.getByLabelText('あなたの手番')).toBeInTheDocument()
-      expect(screen.getByText(/振り駒で先手と後手を決めます/)).toBeInTheDocument()
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      expect(screen.getByRole('radio', { name: 'レベル 8' })).toBeChecked()
-      expect(screen.getByLabelText('手合割')).toHaveDisplayValue('二枚落ち')
-    })
-
-    it('戦法は、レベル 3 までは「レベル 4 から」、使える戦法のない手合割では「なし」で選べない', async () => {
-      const { user } = await chooseCpu()
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      const style = screen.getByLabelText('CPU の戦法')
-      expect(style).toBeDisabled()
-      expect(style).toHaveDisplayValue('レベル 4 から')
-      await user.click(screen.getByRole('radio', { name: 'レベル 4' }))
-      expect(style).toBeEnabled()
-      expect(style).toHaveDisplayValue('おまかせ')
-      expect(within(style).getAllByRole('option')).toHaveLength(13)
-      await user.selectOptions(screen.getByLabelText('手合割'), '飛車落ち')
-      expect(style).toBeDisabled()
-      expect(style).toHaveDisplayValue('なし')
-      await user.selectOptions(screen.getByLabelText('駒を落とす側'), 'あなた')
-      expect(style).toBeEnabled()
-    })
-
-    it('選んだ戦法が使えなくなったら「おまかせ」に戻して知らせる。元に戻しても復元しない', async () => {
-      const { user } = await chooseCpu()
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      await user.click(screen.getByRole('radio', { name: 'レベル 5' }))
-      const style = screen.getByLabelText('CPU の戦法')
-      await user.selectOptions(style, '矢倉')
-      await user.selectOptions(screen.getByLabelText('手合割'), '香落ち')
-      expect(style).toHaveDisplayValue('矢倉')
-      expect(screen.queryByText(/戦法を「おまかせ」に戻しました/)).not.toBeInTheDocument()
-      await user.selectOptions(screen.getByLabelText('手合割'), '角落ち')
-      expect(style).toHaveDisplayValue('おまかせ')
-      expect(within(style).queryByRole('option', { name: '矢倉' })).not.toBeInTheDocument()
-      expect(screen.getByText(/戦法を「おまかせ」に戻しました/)).toBeInTheDocument()
-      await user.selectOptions(screen.getByLabelText('手合割'), '平手')
-      expect(style).toHaveDisplayValue('おまかせ')
-      expect(screen.queryByText(/戦法を「おまかせ」に戻しました/)).not.toBeInTheDocument()
     })
 
     it('手番の選び方に合わせて説明が変わる', async () => {
-      const { user } = await chooseCpu()
+      const user = userEvent.setup()
+      renderDialog(true, STORY)
       expect(screen.getByText(/振り駒で先手と後手を決めます/)).toBeInTheDocument()
       await user.selectOptions(screen.getByLabelText('あなたの手番'), '後手')
       expect(screen.getByText(/CPU が先手で、最初に指します/)).toBeInTheDocument()
     })
   })
 
-  describe('CPU どうし（観戦）', () => {
-    const chooseWatch = async () => {
+  describe('対 CPU 戦', () => {
+    it('勝った相手だけから選び、手合割も選べる。ストーリーの相手は変えない', async () => {
       const user = userEvent.setup()
-      const { onStart } = renderDialog()
-      await user.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
-      return { user, onStart }
-    }
+      const { onStart } = renderDialog(true, VS_CPU, winsUpTo(4))
+      await user.click(button('相手を変える'))
+      expect(screen.queryByRole('button', { name: /ヤグラ先生/ })).not.toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /ギンタ/ }))
+      expect(screen.getByTestId('cpu-profile')).toHaveTextContent('レベル 4・棒銀')
+      expect(screen.getByTestId('cpu-profile')).not.toHaveTextContent('平手')
+      await user.selectOptions(screen.getByLabelText('手合割'), '香落ち')
+      await user.click(button('対局を始める'))
+      expect(onStart).toHaveBeenCalledWith({
+        ...VS_CPU,
+        handicap: 'lance',
+        cpu: { ...VS_CPU.cpu, practice: 'ginta' }
+      })
+    })
+  })
 
-    it('ストーリーでは、先手と後手の人物と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
-      const { user, onStart } = await chooseWatch()
-      for (const label of [
-        '手合割',
-        '持ち時間',
-        'あなたの手番',
-        'あなたの名前',
-        '先手の名前',
-        '先手の強さ'
-      ]) {
+  describe.each([
+    ['対 CPU 戦', 'その相手と対局できます'],
+    ['観戦', 'CPU どうしの対局を見られます']
+  ])('%s: まだだれにも勝っていないとき', (title, text) => {
+    const settings = title === '観戦' ? WATCH : VS_CPU
+
+    it('始められず、ストーリーへ案内する', async () => {
+      const { onStart, onBack, onChooseStory } = renderDialog(true, settings, {})
+      expect(screen.getByRole('dialog', { name: title })).toHaveTextContent(text)
+      expect(screen.queryByRole('button', { name: /を始める$/ })).not.toBeInTheDocument()
+      fireEvent.keyDown(document.body, { key: 'Enter' })
+      expect(onStart).not.toHaveBeenCalled()
+      await userEvent.click(button('ストーリーへ'))
+      expect(onChooseStory).toHaveBeenCalledOnce()
+      await userEvent.click(button('戻る'))
+      expect(onBack).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('観戦', () => {
+    it('先手と後手の人物と速さを選ぶ。手合割・持ち時間・手番・名前は出さない', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog(true, WATCH)
+      for (const label of ['手合割', '持ち時間', 'あなたの手番', 'あなたの名前', '先手の名前']) {
         expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
       }
       expect(screen.getByRole('radio', { name: 'ふつう（1.5 秒）' })).toBeChecked()
       await user.selectOptions(screen.getByLabelText('先手の相手'), 'ヤグラ先生（レベル 18・矢倉）')
       await user.selectOptions(screen.getByLabelText('後手の相手'), 'ギンタ（レベル 4・棒銀）')
       await user.click(screen.getByRole('radio', { name: 'ゆっくり（3 秒）' }))
-      await user.click(button('対局を始める'))
-      const { sente, gote } = DEFAULT_SETTINGS.watch
+      await user.click(button('観戦を始める'))
       expect(onStart).toHaveBeenCalledWith({
-        ...SETTINGS,
-        opponent: 'watch',
-        watch: {
-          sente: { ...sente, character: 'yagura' },
-          gote: { ...gote, character: 'ginta' },
-          speed: 'slow'
-        }
-      })
-    })
-
-    it('自由対戦では、先手と後手の強さと戦法を別々に選ぶ', async () => {
-      const { user, onStart } = await chooseWatch()
-      await user.click(screen.getByRole('radio', { name: '自由対戦' }))
-      expect(screen.queryByLabelText('先手の相手')).not.toBeInTheDocument()
-      expect(screen.getByLabelText('先手の戦法')).toBeDisabled()
-      await user.selectOptions(screen.getByLabelText('先手の強さ'), 'レベル 6')
-      await user.selectOptions(screen.getByLabelText('先手の戦法'), '四間飛車')
-      expect(screen.getByText(cpuLevelText(6))).toBeInTheDocument()
-      await user.selectOptions(screen.getByLabelText('後手の強さ'), 'レベル 8')
-      await user.click(button('対局を始める'))
-      const { sente, gote } = DEFAULT_SETTINGS.watch
-      expect(onStart.mock.calls[0][0]).toMatchObject({
-        mode: 'free',
-        watch: {
-          sente: { ...sente, level: 6, style: 'shikenbisha' },
-          gote: { ...gote, level: 8 }
-        }
+        ...WATCH,
+        watch: { sente: { character: 'yagura' }, gote: { character: 'ginta' }, speed: 'slow' }
       })
     })
   })
 })
 
 describe('GameStartDialog の CPU の相手', () => {
-  const settings: GameSettings = { ...SETTINGS, opponent: 'cpu' }
+  const settings = STORY
   const profile = () => screen.queryByTestId('cpu-profile')
 
   const pick = async (name: RegExp) => {
@@ -488,7 +410,7 @@ describe('GameStartDialog の CPU の相手', () => {
   })
 
   it('一覧は選んだ人物を示し、「戻る」と Esc では変えずに戻る。Enter で対局を始めない', async () => {
-    const { onStart, onCancel } = renderDialog(true, settings)
+    const { onStart, onBack } = renderDialog(true, settings)
     await pick(/クマ吉/)
     await userEvent.click(button('相手を変える'))
     expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toBeInTheDocument()
@@ -500,7 +422,7 @@ describe('GameStartDialog の CPU の相手', () => {
     await userEvent.keyboard('{Escape}')
     expect(profile()).toHaveTextContent('クマ吉')
     expect(onStart).not.toHaveBeenCalled()
-    expect(onCancel).not.toHaveBeenCalled()
+    expect(onBack).not.toHaveBeenCalled()
   })
 
   it('「おまかせ」では、だれが来るかを伏せる', async () => {
@@ -513,11 +435,9 @@ describe('GameStartDialog の CPU の相手', () => {
     expect(profile()).not.toHaveTextContent('ヤグラ先生')
   })
 
-  it('人・観戦では出さない', async () => {
-    renderDialog(true, settings)
-    await userEvent.click(screen.getByRole('radio', { name: '人' }))
-    expect(profile()).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('radio', { name: 'CPU どうし（観戦）' }))
+  it('対人戦と観戦では出さない', () => {
+    renderDialog(true, SETTINGS)
+    renderDialog(true, WATCH)
     expect(profile()).not.toBeInTheDocument()
   })
 })

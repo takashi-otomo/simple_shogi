@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { CpuPlayer } from './application/ports/cpuPlayer'
 import { createLocalStorageGameRecordRepository } from './infrastructure/storage/localStorageGameRecordRepository'
 import { cpuRecord } from './test/records'
+import { pickMode, setupDialog, startMode } from './test/playMode'
 import { renderApp } from './test/renderApp'
 import { saveWinsUpTo } from './test/storyProgress'
 
@@ -18,10 +19,8 @@ const vsCpu = (character?: string) => ({
 })
 const savedCharacter = () =>
   JSON.parse(localStorage.getItem('shogi_game_settings_v1')!).cpu.character
-const startDialog = () => screen.getByRole('dialog', { name: '対局を始めますか？' })
 const profile = () => screen.getByTestId('cpu-profile')
-const start = () =>
-  userEvent.click(within(startDialog()).getByRole('button', { name: '対局を始める' }))
+const start = () => startMode('story')
 /** 1 手指して、CPU に投了させる */
 const win = async () => {
   await userEvent.click(screen.getByRole('button', { name: /７七/ }))
@@ -35,8 +34,11 @@ describe('ストーリーで、次の相手を開く', () => {
   it('はじめは 1 人目が選ばれていて、勝つと次の相手が開き、そのまま対局できる', async () => {
     useSettings(vsCpu())
     renderApp({ services: { cpu: resigningCpu } })
+    await pickMode('story')
     expect(profile()).toHaveTextContent('フウタ')
-    await start()
+    await userEvent.click(
+      within(setupDialog('story')).getByRole('button', { name: '対局を始める' })
+    )
     const dialog = await win()
     expect(await within(dialog).findByText('次の相手が開きました（2 人目）')).toBeVisible()
     expect(dialog).not.toHaveTextContent('挑戦してみませんか')
@@ -75,14 +77,14 @@ describe('ストーリーで、次の相手を開く', () => {
     expect(profile()).toHaveTextContent('ノドカ')
     unmount()
     renderApp({ services: { cpu: resigningCpu } })
+    await pickMode('story')
     expect(profile()).toHaveTextContent('ノドカ')
   })
 
-  it('保存した相手が開いていなければ、画面を開かずに始めても、次の相手になる', async () => {
+  it('保存した相手が開いていなければ、次の相手になる', async () => {
     useSettings(vsCpu('chiyo'))
     renderApp({ services: { cpu: resigningCpu } })
-    await userEvent.click(within(startDialog()).getByRole('button', { name: 'キャンセル' }))
-    await userEvent.click(screen.getByRole('button', { name: '対局を始める' }))
+    await start()
     expect(screen.getByText('フウタ（レベル 1）')).toBeInTheDocument()
   })
 
@@ -97,17 +99,17 @@ describe('ストーリーで、次の相手を開く', () => {
     expect(savedCharacter()).toBe('random')
   })
 
-  it('観戦では、開いている相手だけを選べる', () => {
+  it('観戦では、勝った相手だけを選べる', async () => {
     saveWinsUpTo(1)
     useSettings({ opponent: 'watch', mode: 'story' })
     renderApp({ services: { cpu: resigningCpu } })
+    await pickMode('watch')
     const options = within(screen.getByLabelText('先手の相手')).getAllByRole('option')
     expect(options.map(({ textContent }) => textContent)).toEqual([
       'おまかせ',
       'フウタ（レベル 1・歩が好き）',
       'ノドカ（レベル 1・駒取り好き）',
-      'チクサ（レベル 1・桂馬が好き）',
-      'カクロウ（レベル 2・角が好き）'
+      'チクサ（レベル 1・桂馬が好き）'
     ])
   })
 
@@ -127,20 +129,22 @@ describe('ストーリーで、次の相手を開く', () => {
     createLocalStorageGameRecordRepository().add(cpuRecord())
     renderApp({ services: { cpu: resigningCpu } })
     createLocalStorageGameRecordRepository().clear()
+    await pickMode('story')
     expect(profile()).toHaveTextContent('カクロウ')
   })
 
-  it('同じレベルに 3 連敗すると、自由対戦の練習をすすめる', async () => {
+  it('同じレベルに 3 連敗すると、勝った相手との練習をすすめる', async () => {
+    saveWinsUpTo(1)
     useSettings(vsCpu())
     const records = createLocalStorageGameRecordRepository()
-    for (const id of ['a', 'b']) records.add({ ...cpuRecord({ level: 1, result: 'loss' }), id })
+    for (const id of ['a', 'b']) records.add({ ...cpuRecord({ level: 2, result: 'loss' }), id })
     renderApp({ services: { cpu: resigningCpu } })
     await start()
     await userEvent.click(screen.getByRole('button', { name: '投了' }))
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /投了/ }))
     expect(
       await screen.findByText(
-        '自由対戦で、低い強さや駒落ちの練習もできます。',
+        '対 CPU 戦で、勝った相手や駒落ちの練習もできます。',
         {},
         { timeout: 5000 }
       )

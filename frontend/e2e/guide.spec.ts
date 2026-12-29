@@ -7,7 +7,7 @@ import { GUIDE_TACTICS } from '../src/guide/tactics/content'
 import { TACTIC_MOVES } from '../src/guide/tactics/sequences'
 import timeline from '../src/guide/videoTimeline.json' with { type: 'json' }
 import type { ScenarioName } from '../src/guide/types'
-import { cell, hand, kifu, openFresh, startGame } from './helpers'
+import { cell, hand, kifu, modePicker, openFresh, pickMode, startGame } from './helpers'
 
 const SECTION_TITLES = [
   '対局を始める',
@@ -90,13 +90,14 @@ test.describe('開閉', () => {
 
   test('対局前でも開閉でき、閉じた後に対局を始められる', async ({ page }) => {
     await openFresh(page)
-    await page.getByRole('dialog').getByRole('button', { name: 'キャンセル' }).click()
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
     await openGuide(page)
     await page.keyboard.press('Escape')
     await expect(guide(page)).toBeHidden()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await page.getByRole('button', { name: '対局を始める' }).click()
+    await startGame(page)
     await cell(page, '７七').click()
     await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
   })
@@ -477,7 +478,7 @@ test.describe('操作動画', () => {
 /** シナリオごとに、再現されているはずの画面を確かめる */
 const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   start: async (page) => {
-    await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+    await expect(modePicker(page)).toBeVisible()
   },
   playing: async (page) => {
     expect(await kifu(page)).toEqual(['▲７六歩', '△３四歩'])
@@ -525,19 +526,17 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     await expect(cell(page, '８二')).toHaveAccessibleName('８二')
   },
   'start-settings': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    const dialog = await pickMode(page, '対人戦')
     await expect(dialog.getByLabel('先手の名前')).toHaveValue('山田')
     await expect(dialog.getByLabel('持ち時間')).toHaveValue('600')
   },
   'cpu-settings': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
+    const dialog = await pickMode(page, 'ストーリー')
     await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀・平手')
   },
   'cpu-free': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('radio', { name: 'レベル 8' })).toBeChecked()
-    await expect(dialog.getByLabel('CPU の戦法')).toHaveValue('bougin')
+    const dialog = await pickMode(page, '対 CPU 戦')
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀')
   },
   'cpu-game': async (page) => {
     await expect(page.getByText('ギンタ（レベル 4）')).toBeVisible()
@@ -597,7 +596,7 @@ test.describe('撮影用シナリオ', () => {
     test(`不明なシナリオ名「${name}」では通常の画面になる`, async ({ page }) => {
       const errors = collectErrors(page)
       await page.goto(`/?scenario=${name}`)
-      await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+      await expect(modePicker(page)).toBeVisible()
       await expect(page.getByText('まだ対局の記録がありません')).toBeVisible()
       await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
       expect(errors).toEqual([])

@@ -1,0 +1,140 @@
+/* 遊び方を選ぶ画面（デザイン CX-049） */
+.dialog.mode-picker {
+  width: 680px;
+}
+
+.mode-picker .dialog__title {
+  font-size: 24px;
+}
+
+.mode-picker__modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mode-picker__mode {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  text-align: left;
+}
+
+.mode-picker__mode--story {
+  grid-column: 1 / -1;
+  min-height: 112px;
+  border-color: var(--ai);
+  background: var(--ai);
+  color: var(--on-ai);
+}
+
+.mode-picker__mode .cpu-avatar {
+  width: 80px;
+  height: 80px;
+}
+
+.mode-picker__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.mode-picker__text strong {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.mode-picker__mode--story .mode-picker__text,
+.mode-picker__mode--story strong {
+  color: inherit;
+}
+
+.mode-picker__mode--story strong {
+  font-size: 22px;
+}
+
+@media (max-width: 599px) {
+  .mode-picker .dialog__title {
+    font-size: 20px;
+  }
+
+  .mode-picker__modes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .mode-picker__mode {
+    min-height: 72px;
+    padding: 10px 16px;
+  }
+
+  .mode-picker__mode--story {
+    min-height: 96px;
+  }
+
+  .mode-picker__mode .cpu-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .mode-picker__text strong {
+    font-size: 17px;
+  }
+
+  .mode-picker__mode--story strong {
+    font-size: 20px;
+  }
+}
+
+/* 横向きは高さが足りないので、ストーリーを左の列に置く */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dialog.mode-picker {
+    width: 100%;
+  }
+
+  .mode-picker .dialog__title {
+    font-size: 18px;
+  }
+
+  .mode-picker__modes {
+    grid-template-columns: 230px 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mode-picker__mode {
+    min-height: 64px;
+    padding: 8px 12px;
+  }
+
+  .mode-picker__mode--story {
+    flex-direction: column;
+    grid-row: 1 / 3;
+    grid-column: 1;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mode-picker__mode .cpu-avatar {
+    width: 56px;
+    height: 56px;
+  }
+
+  .mode-picker__text {
+    font-size: 13px;
+  }
+
+  .mode-picker__text strong {
+    font-size: 16px;
+  }
+}

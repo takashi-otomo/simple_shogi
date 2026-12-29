@@ -18,6 +18,8 @@ export interface CharacterPickerProps {
   storyName?: string
   /** 勝った人物の id */
   beaten: readonly string[]
+  /** 勝った人物だけを並べる（対 CPU 戦）。進行のリセットは出さない */
+  onlyBeaten?: boolean
   onSelect: (character: CpuSettings['character']) => void
   /** このストーリーの進行を消す。確認は、この画面で済ませてから呼ぶ */
   onReset: () => void
@@ -42,6 +44,7 @@ export function CharacterPicker({
   story,
   storyName,
   beaten,
+  onlyBeaten = false,
   onSelect,
   onReset,
   onBack
@@ -51,9 +54,11 @@ export function CharacterPicker({
   const open = openMembers(story, beaten)
   const next = nextMember(story, beaten)
   const beatenCount = members.filter(({ id }) => beaten.includes(id)).length
-  const progress = next
-    ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
-    : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
+  const progress = onlyBeaten
+    ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
+    : next
+      ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
+      : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
 
   const picker = (
     <Dialog
@@ -64,14 +69,16 @@ export function CharacterPicker({
       onClose={onBack}
       actions={
         <>
-          <Button
-            kind="quiet"
-            className="character-picker__reset"
-            disabled={beatenCount === 0}
-            onClick={() => setConfirming(true)}
-          >
-            進行をリセット
-          </Button>
+          {!onlyBeaten && (
+            <Button
+              kind="quiet"
+              className="character-picker__reset"
+              disabled={beatenCount === 0}
+              onClick={() => setConfirming(true)}
+            >
+              進行をリセット
+            </Button>
+          )}
           <Button onClick={onBack}>戻る</Button>
         </>
       }
@@ -88,23 +95,33 @@ export function CharacterPicker({
               ？
             </span>
             <strong>おまかせ</strong>
-            <span>開いた相手から</span>
+            <span>{onlyBeaten ? '勝った' : '開いた'}相手から</span>
           </button>
         </li>
-        {members.map((member) => (
-          <li key={member.id}>
-            {open.includes(member) ? (
-              <OpenCard
-                member={member}
-                mark={beaten.includes(member.id) ? 'beaten' : member === next ? 'next' : null}
-                selected={selected === member.id}
-                onSelect={onSelect}
-              />
-            ) : (
-              <LockedCard level={member.level} />
-            )}
-          </li>
-        ))}
+        {members
+          .filter(({ id }) => !onlyBeaten || beaten.includes(id))
+          .map((member) => (
+            <li key={member.id}>
+              {open.includes(member) ? (
+                <OpenCard
+                  member={member}
+                  mark={
+                    onlyBeaten
+                      ? null
+                      : beaten.includes(member.id)
+                        ? 'beaten'
+                        : member === next
+                          ? 'next'
+                          : null
+                  }
+                  selected={selected === member.id}
+                  onSelect={onSelect}
+                />
+              ) : (
+                <LockedCard level={member.level} />
+              )}
+            </li>
+          ))}
       </ul>
     </Dialog>
   )

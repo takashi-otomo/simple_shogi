@@ -3,16 +3,18 @@
  * 期待値は docs/feature-spec.md の 7-6〜7-9 に合わせる。
  */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { openFresh } from './helpers'
+import { modePicker, openFresh, pickMode } from './helpers'
 
-const startDialog = (page: Page): Locator =>
-  page.getByRole('dialog', { name: '対局を始めますか？' })
+/** 対人戦の設定を開く */
+const openSetup = async (page: Page) => {
+  await openFresh(page)
+  return pickMode(page, '対人戦')
+}
 const plate = (page: Page, side: 'sente' | 'gote'): Locator =>
   page.locator(`.player-band--${side} .player-plate`)
 
 test('名前と持ち時間を選んで始めると表示に出て、再読み込みしても設定が残る', async ({ page }) => {
-  await openFresh(page)
-  const dialog = startDialog(page)
+  const dialog = await openSetup(page)
   await dialog.getByLabel('先手の名前').fill('山田')
   await dialog.getByLabel('持ち時間').selectOption('600')
   await dialog.getByLabel('秒読み').selectOption('30')
@@ -24,15 +26,16 @@ test('名前と持ち時間を選んで始めると表示に出て、再読み�
   await expect(plate(page, 'gote')).toContainText('後手')
 
   await page.reload()
-  await expect(startDialog(page).getByLabel('先手の名前')).toHaveValue('山田')
-  await expect(startDialog(page).getByLabel('秒読み')).toHaveValue('30')
+  const reopened = await pickMode(page, '対人戦')
+  await expect(reopened.getByLabel('先手の名前')).toHaveValue('山田')
+  await expect(reopened.getByLabel('秒読み')).toHaveValue('30')
 })
 
 test('切れ負けで持ち時間を使い切ると、時間切れで終局して履歴に残る', async ({ page }) => {
   await page.clock.install()
-  await openFresh(page)
-  await startDialog(page).getByLabel('持ち時間').selectOption('300')
-  await startDialog(page).getByRole('button', { name: '対局を始める' }).click()
+  const dialog = await openSetup(page)
+  await dialog.getByLabel('持ち時間').selectOption('300')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
 
   await page.clock.runFor(299_000)
   await expect(plate(page, 'sente')).toContainText('0:01')
@@ -47,8 +50,7 @@ test('切れ負けで持ち時間を使い切ると、時間切れで終局し�
 
 test('秒読みを過ぎると考慮時間を使い、使い切ると時間切れになる', async ({ page }) => {
   await page.clock.install()
-  await openFresh(page)
-  const dialog = startDialog(page)
+  const dialog = await openSetup(page)
   await dialog.getByLabel('秒読み').selectOption('10')
   await dialog.getByLabel('考慮時間').selectOption('3')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
@@ -63,9 +65,9 @@ test('秒読みを過ぎると考慮時間を使い、使い切ると時間切�
 })
 
 test('二枚落ちは上手から指し、記録と再生でも駒落ちになる', async ({ page }) => {
-  await openFresh(page)
-  await startDialog(page).getByLabel('手合割').selectOption('二枚落ち')
-  await startDialog(page).getByRole('button', { name: '対局を始める' }).click()
+  const dialog = await openSetup(page)
+  await dialog.getByLabel('手合割').selectOption('二枚落ち')
+  await dialog.getByRole('button', { name: '対局を始める' }).click()
   await expect(page.getByText('上手の番です')).toBeVisible()
   await page.getByRole('button', { name: '３三 上手の歩' }).click()
   await page.getByRole('button', { name: '３四', exact: true }).click()
@@ -83,7 +85,7 @@ test('二枚落ちは上手から指し、記録と再生でも駒落ちにな�
 
 test('ヘッダーの「音」で切り替えると、再読み込みしても残る', async ({ page }) => {
   await openFresh(page)
-  await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()
+  await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
   const toggle = page.getByRole('banner').getByRole('button', { name: '音' })
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   await toggle.click()
