@@ -1,5 +1,5 @@
 /** Web Worker の中で動く、CPU の思考。1 つの依頼に 1 つの答えを返す */
-import { answerCpuRequest } from '../../application/cpuThinking'
+import { answerCpuRequest, randomOf } from '../../application/cpuThinking'
 import type { CpuChoice, CpuRequest } from '../../application/ports/cpuPlayer'
 
 export interface CpuWorkerAnswer {
@@ -11,7 +11,7 @@ export interface CpuWorkerAnswer {
 
 self.onmessage = ({ data }: MessageEvent<CpuRequest>) => {
   let score: number | null = null
-  const choice = answerCpuRequest(data, Math.random, undefined, (reading) => {
+  const choice = answerCpuRequest(data, randomOf(data), undefined, (reading) => {
     score = reading.score
   })
   self.postMessage({ choice, score } satisfies CpuWorkerAnswer)
