@@ -69,7 +69,7 @@ const GIRLS_SCHOOL: Readonly<Record<string, Crop>> = {
   takuma: [226, 13, 570],
   tsugumi: [221, 75, 570],
   hana: [219, 50, 570],
-  aoba: [217, 93, 570],
+  aoba: [207, 65, 590],
   minori: [229, 60, 570],
   noa: [229, 41, 570],
   shizuho: [248, 30, 540],
