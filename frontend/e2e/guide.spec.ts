@@ -133,13 +133,15 @@ test.describe('目次と画像', () => {
       ...SECTION_TITLES,
       '戦法',
       '人物',
-      '個人情報について'
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
     ])
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
       '戦法',
       '人物',
-      '個人情報について'
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
     ])
   })
 
@@ -151,7 +153,8 @@ test.describe('目次と画像', () => {
       ...SECTION_TITLES.slice(1),
       '戦法',
       '人物',
-      '個人情報について',
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）',
       SECTION_TITLES[0]
     ]) {
       await toc.getByRole('link', { name: title, exact: true }).click()

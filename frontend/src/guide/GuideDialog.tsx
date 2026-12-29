@@ -12,8 +12,8 @@ import { voiceCredit } from './steps'
 import { Characters } from './Characters'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
-import { Privacy } from './Privacy'
-import { PRIVACY_SECTION, sectionId } from './privacySection'
+import { Legal } from './Legal'
+import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
@@ -333,7 +333,7 @@ function GuideDialogContent({
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
-  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人 → 個人情報の章）。今見ている位置の判定に使う
+  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人 → 利用規約とサイトポリシーの章）。今見ている位置の判定に使う
   const ids = useMemo(
     () => [
       ...[...sections, TACTICS_SECTION].map((section) => sectionId(section.id)),
@@ -345,7 +345,7 @@ function GuideDialogContent({
         : []),
       ...(hasCharacters ? [sectionId(CHARACTERS_SECTION.id)] : []),
       ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : []),
-      sectionId(PRIVACY_SECTION.id)
+      ...LEGAL_SECTIONS.map(({ id }) => sectionId(id))
     ],
     [sections, selectedTactic, hasCharacters, selectedCharacterId]
   )
@@ -480,15 +480,17 @@ function GuideDialogContent({
                   </a>
                 </li>
               )}
-              <li>
-                <a
-                  href={`#${sectionId(PRIVACY_SECTION.id)}`}
-                  aria-current={active === sectionId(PRIVACY_SECTION.id) ? 'location' : undefined}
-                  onClick={() => choose(sectionId(PRIVACY_SECTION.id))}
-                >
-                  {PRIVACY_SECTION.title}
-                </a>
-              </li>
+              {LEGAL_SECTIONS.map(({ id, title }) => (
+                <li key={id}>
+                  <a
+                    href={`#${sectionId(id)}`}
+                    aria-current={active === sectionId(id) ? 'location' : undefined}
+                    onClick={() => choose(sectionId(id))}
+                  >
+                    {title}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
@@ -532,7 +534,7 @@ function GuideDialogContent({
                 />
               </section>
             )}
-            <Privacy sendsUsage={sendsUsage} playsOnline={playsOnline} />
+            <Legal sendsUsage={sendsUsage} playsOnline={playsOnline} />
             <p className="guide__credit">
               <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
                 書体の使用許諾

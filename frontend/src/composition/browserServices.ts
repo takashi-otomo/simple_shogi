@@ -15,6 +15,7 @@ import { createLocalStorageGameRecordRepository } from '../infrastructure/storag
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
 import { createLocalStorageStoryProgressRepository } from '../infrastructure/storage/localStorageStoryProgressRepository'
+import { createLocalStorageTermsReadingRepository } from '../infrastructure/storage/localStorageTermsReadingRepository'
 import { createLocalStorageTsumeBestTimeRepository } from '../infrastructure/storage/localStorageTsumeBestTimeRepository'
 
 const HAS_SERVER = import.meta.env.VITE_ONLINE === 'on'
@@ -42,6 +43,7 @@ export function createBrowserServices(): AppServices {
     usage: createGoogleAnalytics(import.meta.env.PROD ? import.meta.env.VITE_GA_ID : undefined),
     online: HAS_SERVER ? createBrowserOnlineRooms() : null,
     notices: HAS_SERVER ? browserNoticeBoard : null,
+    terms: HAS_SERVER ? createLocalStorageTermsReadingRepository() : null,
     random: Math.random
   }
 }
