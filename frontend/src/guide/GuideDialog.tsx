@@ -87,17 +87,63 @@ function Shot({
  */
 const CHAPTER_SEEK_OFFSET_SECONDS = 0.01
 
-function Video({ video }: { video: GuideVideo }) {
+/**
+ * 動画を、はじめて再生するときに丸ごと読み込む。
+ * 公開先（Cloudflare の静的ファイル配信）は動画の一部だけを返せない。そのまま渡すと、
+ * Safari では再生できず、ほかのブラウザーでも途中のチャプターへ移れない
+ */
+function useWholeVideo(url: string) {
   const player = useRef<HTMLVideoElement>(null)
-  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
-  const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
-  const seek = (startSeconds: number) => {
+  const status = useRef<'none' | 'loading' | 'ready'>('none')
+  const [loading, setLoading] = useState(false)
+  const blobUrl = useRef<string | null>(null)
+  const closed = useRef(false)
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = true
+      if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
+      blobUrl.current = null
+    }
+  }, [])
+
+  const playFrom = async (seconds: number) => {
     const element = player.current
-    if (!element) return
-    element.currentTime = startSeconds + CHAPTER_SEEK_OFFSET_SECONDS
+    if (!element || status.current === 'loading') return
+    if (status.current === 'none') {
+      status.current = 'loading'
+      setLoading(true)
+      element.pause()
+      try {
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`動画を読み込めません: ${response.status}`)
+        const blob = await response.blob()
+        if (closed.current) return
+        blobUrl.current = URL.createObjectURL(blob)
+        element.src = blobUrl.current
+      } catch {
+        // 読み込めなければ、元のファイルをそのまま再生してみる
+        if (closed.current) return
+      }
+      status.current = 'ready'
+      setLoading(false)
+    }
+    element.currentTime = seconds
     // 自動再生が拒否されても、コントローラから再生できるので無視する
     element.play()?.catch(() => {})
   }
+
+  const onPlay = () => {
+    if (status.current === 'none') void playFrom(player.current?.currentTime ?? 0)
+    else if (status.current === 'loading') player.current?.pause()
+  }
+  return { player, loading, playFrom, onPlay }
+}
+
+function Video({ video }: { video: GuideVideo }) {
+  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
+  const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
+  const { player, loading, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
 
   return (
     <figure className="guide__video">
@@ -110,17 +156,26 @@ function Video({ video }: { video: GuideVideo }) {
         src={`${urlBase}.mp4`}
         poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
         aria-label={video.title}
+        onPlay={onPlay}
       >
         {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
             スクリーンリーダーや、字幕を自分で選びたい利用者のために track 自体は残す */}
         <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
         <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
       </video>
+      {loading && (
+        <p className="guide__video-loading" role="status">
+          動画を読み込んでいます…
+        </p>
+      )}
       {chapters.length > 0 && (
         <ol className="guide__chapters" aria-label={`${video.title}のチャプター`}>
           {chapters.map((chapter) => (
             <li key={chapter.title}>
-              <button type="button" onClick={() => seek(chapter.startSeconds)}>
+              <button
+                type="button"
+                onClick={() => void playFrom(chapter.startSeconds + CHAPTER_SEEK_OFFSET_SECONDS)}
+              >
                 {`${formatTimestamp(chapter.startSeconds)} ${chapter.title}`}
               </button>
             </li>
@@ -457,6 +512,18 @@ function GuideDialogContent({ onClose, people }: Omit<GuideDialogProps, 'open'>)
                 />
               </section>
             )}
+            <section className="guide__privacy">
+              <h3>個人情報について</h3>
+              <p>
+                運営者は、個人情報を集めません。対局の記録と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
+                Cloudflare が IP アドレスなどを処理します。
+              </p>
+              <p>
+                <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
+                  書体の使用許諾
+                </a>
+              </p>
+            </section>
             <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
           </div>
         </div>

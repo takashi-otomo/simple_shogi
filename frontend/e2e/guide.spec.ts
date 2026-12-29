@@ -136,7 +136,8 @@ test.describe('目次と画像', () => {
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
       '戦法',
-      '人物'
+      '人物',
+      '個人情報について'
     ])
   })
 
@@ -440,16 +441,9 @@ test.describe('操作動画', () => {
 
   test('2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る', async ({ page }) => {
     const chapter = timeline['start-and-move'].chapters[1]
-    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    // 押すと動画を丸ごと読み込み、src が blob: に変わるので、名前で探す
+    const video = guide(page).locator('video[aria-label="対局の始め方と駒の動かし方"]')
     await video.scrollIntoViewIfNeeded()
-    await video.evaluate(
-      (el: HTMLVideoElement) =>
-        new Promise<void>((resolve) => {
-          if (el.readyState >= 1) return resolve()
-          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
-          el.load()
-        })
-    )
     await guide(page)
       .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
       .getByRole('button', { name: new RegExp(chapter.title) })
@@ -463,16 +457,9 @@ test.describe('操作動画', () => {
 
   test('チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る', async ({ page }) => {
     const chapter = timeline['start-and-move'].chapters[1]
-    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    // 押すと動画を丸ごと読み込み、src が blob: に変わるので、名前で探す
+    const video = guide(page).locator('video[aria-label="対局の始め方と駒の動かし方"]')
     await video.scrollIntoViewIfNeeded()
-    await video.evaluate(
-      (el: HTMLVideoElement) =>
-        new Promise<void>((resolve) => {
-          if (el.readyState >= 1) return resolve()
-          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
-          el.load()
-        })
-    )
     await guide(page)
       .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
       .getByRole('button', { name: new RegExp(chapter.title) })

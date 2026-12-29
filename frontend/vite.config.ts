@@ -4,6 +4,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // 書体の小さなファイルを CSS に埋め込まない。使う文字の分だけ読み込ませ、CSP でも data: を許さずに済ませる
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined)
+  },
   server: {
     host: '0.0.0.0',
     port: 8080,
