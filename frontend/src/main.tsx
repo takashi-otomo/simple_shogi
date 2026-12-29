@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
-import { createBrowserServices } from './composition/browserServices'
+import { createBrowserServices, openGuardedProgress } from './composition/browserServices'
 import { STORY_IDS } from './domain/cpu/story'
 import { allMembersOpen, wantsAllOpen, wantsAllStories } from './composition/openAllMembers'
 import { prepareScenario } from './guide/prepareScenario'
@@ -21,7 +21,8 @@ const scenariosEnabled = import.meta.env.DEV || import.meta.env.VITE_GUIDE_SCENA
 const { search } = window.location
 const services = {
   ...browserServices,
-  ...(wantsAllOpen(search, scenariosEnabled) && { storyProgress: allMembersOpen }),
+  ...(await openGuardedProgress()),
+  ...(wantsAllOpen(search, scenariosEnabled) && { storyProgress: allMembersOpen, referee: null }),
   ...(wantsAllStories(search, scenariosEnabled) && { stories: STORY_IDS })
 }
 const scenario = readScenario(search, scenariosEnabled)

@@ -2,6 +2,7 @@ import type { CpuCharacter } from '../domain/cpu/character'
 import { STORIES } from '../domain/cpu/story'
 import type { AchievementId } from '../domain/record/types'
 import { characterText, profileText } from '../presentation/cpuCharacters'
+import { PROOF_TEXTS } from '../presentation/onlineText'
 import { CpuAvatar } from './CpuAvatar'
 import { EarnedAchievements } from './EarnedAchievements'
 
@@ -11,6 +12,8 @@ export interface GameResultExtraProps {
   opened?: CpuCharacter | null
   /** ストーリーの全員に、はじめて勝ったか */
   completed?: boolean
+  /** 勝ちをサーバーで確かめている様子 */
+  proof?: keyof typeof PROOF_TEXTS
   /** 負けが続き、勝った相手との練習をすすめるか */
   suggestsPractice?: boolean
 }
@@ -20,11 +23,18 @@ export function GameResultExtra({
   earned,
   opened,
   completed,
+  proof,
   suggestsPractice
 }: GameResultExtraProps) {
   return (
     <>
       <EarnedAchievements ids={earned} />
+      {/* 後から文が替わるので、読み上げに知らせる */}
+      {proof && (
+        <p className="next-opponent" role="status">
+          {PROOF_TEXTS[proof]}
+        </p>
+      )}
       {opened && <OpenedOpponent character={opened} />}
       {completed && <p className="next-opponent next-opponent--completed">全員に勝ちました</p>}
       {suggestsPractice && (

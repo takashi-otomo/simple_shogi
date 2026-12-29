@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
 import { cpuOf, isWatch } from './application/cpuWatch'
@@ -48,7 +48,8 @@ import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
 import { useFlip, useLatestMove } from './hooks/useFlip'
-import { useGameController } from './hooks/useGameController'
+import { StoryError, type StoryProblem } from './application/ports/storyReferee'
+import { useGameController, type PreparedStory } from './hooks/useGameController'
 import { useBulletin } from './hooks/useBulletin'
 import { useOnlineGame } from './hooks/useOnlineGame'
 import { useResultReveal } from './hooks/useResultReveal'
@@ -60,6 +61,8 @@ import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
 import './App.compact.css'
 import './App.compact.tsume.css'
+
+const NO_ENTRY = { busy: false, problem: null }
 
 export interface AppProps {
   services: AppServices
@@ -84,6 +87,7 @@ export function App({ services, initialSession }: AppProps) {
     intro,
     watch,
     dispatch,
+    prepareStory,
     start,
     startOnline,
     reportLeave,
@@ -173,11 +177,45 @@ export function App({ services, initialSession }: AppProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [dialogOpen, dispatch])
 
-  const startGame = (chosen: GameSettings) => {
+  const beginGame = (chosen: GameSettings, prepared?: PreparedStory) => {
     clearGame()
     setStartStep(null)
     setMode('game')
-    start(chosen)
+    start(chosen, prepared)
+  }
+
+  /** ストーリーの対局の券をもらっている間と、もらえなかった理由 */
+  const [entry, setEntry] = useState<{ busy: boolean; problem: StoryProblem | null }>(NO_ENTRY)
+  /** 待っている間にやめたら、後から届いた券で始めないようにする */
+  const entryRef = useRef(0)
+  const cancelEntry = () => {
+    entryRef.current += 1
+    setEntry(NO_ENTRY)
+  }
+
+  const startGame = (chosen: GameSettings) => {
+    if (entry.busy) return
+    const preparing = prepareStory(chosen)
+    if (!preparing) return beginGame(chosen)
+    cancelEntry()
+    const turn = entryRef.current
+    setEntry({ busy: true, problem: null })
+    preparing.then(
+      (prepared) => {
+        if (turn !== entryRef.current) return
+        setEntry(NO_ENTRY)
+        beginGame(chosen, prepared)
+      },
+      (error: unknown) => {
+        if (turn !== entryRef.current) return
+        setEntry({
+          busy: false,
+          problem: error instanceof StoryError ? error.problem : 'unreachable'
+        })
+        // 結果の画面から始めたときは、設定の画面を開いて理由を出す
+        setStartStep('story')
+      }
+    )
   }
 
   /** 別の対局に移る前に、いまの対局をやめる */
@@ -494,7 +532,11 @@ export function App({ services, initialSession }: AppProps) {
           cast={cast}
           onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
           onResetStory={resetStory}
-          onBack={() => setStartStep('mode')}
+          onBack={() => {
+            cancelEntry()
+            setStartStep('mode')
+          }}
+          entry={services.referee ? entry : undefined}
           onChooseStory={() => setStartStep('story')}
           invite={
             online.available

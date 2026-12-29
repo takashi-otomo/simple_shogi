@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useReducer,
+  useRef,
+  useState
+} from 'react'
 import { awardGame, loadAchievements } from '../application/achievements'
 import type { AppServices } from '../application/appServices'
 import type { Cast } from '../domain/cpu/cast'
@@ -10,6 +18,7 @@ import { soundForChange } from '../application/soundForChange'
 import {
   awardStoryWin,
   beatenStory,
+  countWin,
   loadStoryWins,
   openStory,
   resetStoryWins,
@@ -17,8 +26,11 @@ import {
   settleCharacters,
   settleStory
 } from '../application/storyProgress'
+import type { StoryWins } from '../domain/record/storyProgress'
 import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
+import { reportWin, type CpuNotes, type StoryTicket } from '../application/online/storyProof'
+import type { ClaimResult } from '../application/ports/storyReferee'
 import { isWatch, isWatchOver, settingsInPlay, type SessionCpu } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
@@ -34,6 +46,19 @@ import { useGameClock } from './useGameClock'
 import { useGameHistory } from './useGameHistory'
 import { useSound } from './useSound'
 import { useWatchPace } from './useWatchPace'
+
+/** 始める前に決めておく、ストーリーの相手。もう勝った相手なら、確かめる勝ちがないので、券は要らない */
+export interface PreparedStory {
+  readonly cpu: CpuOpponent
+  readonly ticket: StoryTicket | null
+}
+
+/** サーバーで勝ちを確かめる対局 */
+interface GuardedGame {
+  readonly character: CpuCharacter
+  readonly ticket: StoryTicket
+  readonly notes: CpuNotes
+}
 
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(
@@ -73,7 +98,11 @@ export function useGameController(
     opened: CpuCharacter | null
     completed: boolean
     suggestsPractice: boolean
+    /** サーバーでの確かめの様子。確かめない対局では省く */
+    proof?: 'checking' | ClaimResult
   } | null>(null)
+  const { referee } = services
+  const [guard, setGuard] = useState<GuardedGame | null>(null)
 
   /** この画面で始めたばかりの、CPU との対局の相手。途中の状態から表示した対局では名乗らない */
   const [intro, setIntro] = useState<CpuOpponent | null>(null)
@@ -81,6 +110,33 @@ export function useGameController(
   // 対局中の状態から始めた場合は、表示した時刻を開始時刻にする
   const [mountedAt] = useState(() => services.clock.now())
   const startedAtRef = useRef(mountedAt)
+
+  // 前に送れなかった勝ちを送り直す
+  useEffect(() => referee?.watch(() => setWins(loadStoryWins(services))), [referee, services])
+
+  /** 勝った後に、開始の画面で「次の相手」が選ばれているようにする */
+  const chooseNext = (newWins: StoryWins) => {
+    const changed = selectNextOpponent(settings, newWins, cast.stories)
+    setSettings(changed)
+    services.settings.save(changed)
+  }
+
+  /** 確かめ終わった勝ちを、進みと結果の画面に反映する */
+  const settleClaim = useEffectEvent(
+    (ended: Game, { character }: GuardedGame, before: StoryWins, proof: ClaimResult) => {
+      const newWins = loadStoryWins(services)
+      const accepted = proof === 'accepted'
+      const { opened, completed } = accepted
+        ? countWin(character, before, cast.stories)
+        : { opened: null, completed: false }
+      setReward((current) =>
+        current?.game === ended ? { ...current, opened, completed, proof } : current
+      )
+      setWins(newWins)
+      if (accepted) chooseNext(newWins)
+    }
+  )
+  const selectNext = useEffectEvent(chooseNext)
 
   // 終局した対局を 1 回だけ保存する（StrictMode で effect が 2 回走っても重複させない）
   const savedRef = useRef(false)
@@ -115,7 +171,12 @@ export function useGameController(
     const others = services.records.load().filter(({ id }) => id !== record.id)
     const records = [record, ...others]
     const inStory = gameSettings.mode === 'story'
-    const story = awardStoryWin(services.storyProgress, cpu, record.winner, cast.stories)
+    const won = record.winner !== null && record.winner !== record.cpu.side
+    const claiming = won && referee ? guard : null
+    const before = loadStoryWins(services)
+    const story = claiming
+      ? { opened: null, completed: false, proof: 'checking' as const }
+      : awardStoryWin(services.storyProgress, cpu, record.winner, cast.stories)
     const newWins = loadStoryWins(services)
     setReward({
       game,
@@ -127,13 +188,25 @@ export function useGameController(
       ...story
     })
     setWins(newWins)
-    const won = record.winner !== null && record.winner !== record.cpu.side
-    if (inStory && won) {
-      const changed = selectNextOpponent(settings, newWins, cast.stories)
-      setSettings(changed)
-      services.settings.save(changed)
-    }
-  }, [game, clock, addRecord, services, gameSettings, players, cpu, you, usedUndo, settings, cast])
+    if (claiming) {
+      void referee
+        ?.claim(claiming.character.story, claiming.ticket, reportWin(game, claiming.notes))
+        .then((proof) => settleClaim(game, claiming, before, proof))
+    } else if (inStory && won) selectNext(newWins)
+  }, [
+    game,
+    clock,
+    addRecord,
+    services,
+    gameSettings,
+    players,
+    cpu,
+    you,
+    usedUndo,
+    cast,
+    guard,
+    referee
+  ])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -148,7 +221,11 @@ export function useGameController(
     clock.limits,
     gameSettings.timeControl.counting,
     dispatch,
-    isWatch(cpu) ? watch : undefined
+    isWatch(cpu) ? watch : undefined,
+    guard && {
+      seed: guard.ticket.seed,
+      onAnswer: (ply, how) => guard.notes.set(ply, how)
+    }
   )
 
   const lastGameRef = useRef(game)
@@ -161,8 +238,32 @@ export function useGameController(
     } else playSound(kind)
   }, [game, cpuMove, animatesMoves, playSound])
 
+  /**
+   * サーバーで勝ちを確かめる対局なら、始める前に相手を決めて、券をもらう。要らなければ null。
+   * もらえなければ、StoryError で失敗する
+   */
+  const prepareStory = (chosen: GameSettings): Promise<PreparedStory> | null => {
+    const inPlay = settingsInPlay(settleCharacters(chosen, wins, cast.stories))
+    if (!referee || inPlay.opponent !== 'cpu' || inPlay.mode !== 'story') return null
+    const story = openStory(inPlay.story, wins, cast.stories)
+    const cpu = createCpuOpponent(story, inPlay.cpu, services.random)
+    const { character } = cpu
+    if (!character || wins[inPlay.story]?.includes(character.id)) {
+      return Promise.resolve({ cpu, ticket: null })
+    }
+    return referee
+      .begin({ story: inPlay.story, character: character.id, cpuSide: cpu.side })
+      .then((ticket) => ({ cpu: { ...cpu, style: ticket.style }, ticket }))
+  }
+
   const start = useCallback(
-    (chosen: GameSettings) => {
+    (chosen: GameSettings, prepared: PreparedStory | null = null) => {
+      const character = prepared?.cpu.character
+      setGuard(
+        prepared?.ticket && character
+          ? { character, ticket: prepared.ticket, notes: new Map() }
+          : null
+      )
       const started = startGame(services, settleCharacters(chosen, wins, cast.stories))
       setSettings(started.settings)
       const inPlay = settingsInPlay(started.settings)
@@ -187,16 +288,13 @@ export function useGameController(
         dispatch({ type: 'START', handicap })
         return
       }
-      const [story, character] =
+      const [story, chosenId] =
         inPlay.mode === 'story'
           ? [openStory(inPlay.story, wins, cast.stories), cpuSettings.character]
           : [beatenStory(inPlay.story, wins, cast.stories), cpuSettings.practice]
-      const chosenCpu = createCpuOpponent(
-        story,
-        { ...cpuSettings, character },
-        services.random,
-        handicap
-      )
+      const chosenCpu =
+        prepared?.cpu ??
+        createCpuOpponent(story, { ...cpuSettings, character: chosenId }, services.random, handicap)
       reportStart(chosenCpu)
       setIntro(chosenCpu)
       dispatch({
@@ -217,6 +315,7 @@ export function useGameController(
       opponent: 'human',
       players: { sente: '相手', gote: '相手', [you]: 'あなた' }
     }
+    setGuard(null)
     setGameSettings(inPlay)
     startedAtRef.current = services.clock.now()
     services.usage.report({ name: 'game_start', params: gameUsage(inPlay, null, you) })
@@ -264,6 +363,7 @@ export function useGameController(
         }
       : null,
     dispatch,
+    prepareStory,
     start,
     startOnline,
     reportLeave,

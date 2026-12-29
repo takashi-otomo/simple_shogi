@@ -17,6 +17,14 @@ export interface CpuRequest {
   readonly seed?: string
 }
 
+/** 手を選んだときの様子 */
+export interface CpuThought {
+  /** CPU の側から見た読みの点。分からなければ null */
+  readonly score: number | null
+  /** 時間を確かめた何回目で、読むのをやめたか。最後まで読んだら null。同じ手を計算し直すために使う */
+  readonly stoppedAt: number | null
+}
+
 /** CPU の答え。受けがなければ、指さずに投了する */
 export type CpuChoice = MoveCommand | 'resign'
 
@@ -25,11 +33,11 @@ export interface CpuPlayer {
   /**
    * 指し手か投了を返す。考えられなければ、失敗した Promise を返す。
    * signal で中止したら考えるのを止める。そのときの Promise は、終わらなくても失敗してもよい。
-   * onScore には、答えを返す前に、CPU の側から見た読みの点を知らせる。分からなければ呼ばない
+   * onThought には、答えを返す前に、読んだ様子を知らせる
    */
   choose(
     request: CpuRequest,
     signal: AbortSignal,
-    onScore?: (score: number) => void
+    onThought?: (thought: CpuThought) => void
   ): Promise<CpuChoice>
 }
