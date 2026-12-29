@@ -16,6 +16,17 @@ services:
     stdin_open: true
     tty: true
 
+  # 公開するときと同じ組み立て・安全の設定で動かす（通常の `docker compose up` では起動しない）
+  #   docker compose --profile preview up -d --build preview
+  preview:
+    build:
+      context: ./frontend
+      target: production
+    image: simple_shogi-preview
+    profiles: ["preview"]
+    ports:
+      - "8081:80"
+
   # 遊び方ガイドの撮影用（通常の `docker-compose up` では起動しない）
   #   docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
   guide:
