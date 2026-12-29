@@ -17,6 +17,8 @@ export interface StoryText<Id extends string = string> {
   readonly name: string
   /** ひとことの説明 */
   readonly description: string
+  /** 本物の写真に見える絵のストーリーで、人物が架空であることを知らせる文 */
+  readonly notice?: string
   /** 人物の絵の丸い地の色。ライトでもダークでも同じにする */
   readonly avatarBackground: string
   readonly characters: Readonly<Record<Id, CharacterText>>

@@ -25,6 +25,21 @@ function renderPicker(beaten: readonly string[]) {
 }
 
 describe('CharacterPicker', () => {
+  it('写真のストーリーでは、人物が架空で、写真が画像生成であることを知らせる', () => {
+    const festival = STORIES['girls-school']
+    render(
+      <CharacterPicker
+        selected={festival.members[0].id}
+        story={festival}
+        beaten={[]}
+        onSelect={vi.fn()}
+        onReset={vi.fn()}
+        onBack={vi.fn()}
+      />
+    )
+    expect(screen.getByText(/人物は架空です。写真は画像生成で作りました。$/)).toBeVisible()
+  })
+
   it('勝った相手と次の相手に印を付け、次の相手が選ばれている', () => {
     renderPicker(ids.slice(0, 3))
     expect(

@@ -147,6 +147,7 @@
 | `id` | `komorebi`・`girls-school`・`apartment` |
 | `name`・`description` | 名前と、ひとことの説明 |
 | `status` | `public`（公開）か `draft`（準備中） |
+| `notice` | 本物の写真に見える絵のストーリーで、人物が架空であることを知らせる文（`frontend/src/presentation/stories`）。「相手を選ぶ」画面と、遊び方の「人物」の章に出す |
 | `faces` | 選ぶ画面に出す代表の 3 人 |
 | `avatarBackground` | 絵の背景の色 |
 | `members` | 対戦する順に並べた人物。id、名前、レベル、クセ、口上 |
