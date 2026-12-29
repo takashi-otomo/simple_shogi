@@ -43,13 +43,25 @@
   flex: none;
 }
 
-.story-card__faces .cpu-avatar {
+.story-card__faces > * {
   width: 44px;
   height: 44px;
+  border-radius: 50%;
   box-shadow: 0 0 0 2px var(--surface);
 }
 
-.story-card__faces .cpu-avatar + .cpu-avatar {
+/* まだ開いていない相手 */
+.story-card__unknown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.story-card__faces > * + * {
   margin-left: -10px;
 }
 

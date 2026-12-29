@@ -8,8 +8,6 @@ export interface Story {
   readonly id: StoryId
   /** draft は準備中。本番の画面には出さない */
   readonly status: 'public' | 'draft'
-  /** ストーリーを選ぶ画面に絵を出す、代表の 3 人の id */
-  readonly faces: readonly string[]
   /** レベルの低い順 */
   readonly members: readonly CpuCharacter[]
 }
@@ -18,19 +16,16 @@ export const STORIES: Readonly<Record<StoryId, Story>> = {
   komorebi: {
     id: 'komorebi',
     status: 'public',
-    faces: ['ginta', 'furiko', 'kumakichi'],
     members: KOMOREBI_MEMBERS
   },
   'girls-school': {
     id: 'girls-school',
     status: 'public',
-    faces: ['shizuho', 'tomoka', 'uta'],
     members: GIRLS_SCHOOL_MEMBERS
   },
   apartment: {
     id: 'apartment',
     status: 'draft',
-    faces: ['yoriko', 'shiho', 'izumi'],
     members: APARTMENT_MEMBERS
   }
 }

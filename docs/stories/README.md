@@ -136,7 +136,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 1. `frontend/src/domain/cpu/character.ts` の `StoryId` に id を足す
 2. `frontend/src/domain/cpu/stories/<ストーリー>.ts` に、人物のレベルとクセを、レベルの低い順に書く
 3. `frontend/src/presentation/stories/<ストーリー>.ts` に、ストーリーの名前・ひとことの説明・絵の背景の色と、人物の名前・口上を書く
-4. `frontend/src/domain/cpu/story.ts` に、代表の 3 人と `status: 'draft'`（準備中）を付けて足す
+4. `frontend/src/domain/cpu/story.ts` に、`status: 'draft'`（準備中）を付けて足す
 5. `frontend/scripts/design/check-balance.ts` の `BALANCE` に、絵のつり合いを検査するか（`true`・`false`）を書く。書かないと型の検査で止まる
 6. `npm run docs:stories` で、設定シートと食い違いがないかを確かめる
 7. 開発用の画面を `?stories=all` で開いて確かめる。`&open=all` も付けると、全員と対局できる

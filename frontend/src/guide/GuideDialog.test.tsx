@@ -530,6 +530,9 @@ describe('GuideDialog', () => {
           const element = document.getElementById(`guide-scene-${scene.id}`)!
           element.getBoundingClientRect = () => ({ top: 110 + (i - 2) * 600 }) as DOMRect
         })
+        // 個人情報の章は、まだ下にある
+        document.getElementById('guide-privacy')!.getBoundingClientRect = () =>
+          ({ top: 5000 }) as DOMRect
         fireEvent.wheel(body)
         fireEvent.scroll(body)
         const current = within(nav())

@@ -46,6 +46,27 @@ describe('ストーリーの切り替え', () => {
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
   })
 
+  it('一覧には 1 人目の顔を必ず出し、まだ開いていない相手は「？」にする', async () => {
+    useSettings({ opponent: 'cpu', mode: 'story', cpu })
+    const [first, second] = STORIES['girls-school'].members
+    localStorage.setItem(
+      'shogi_story_progress_v1',
+      JSON.stringify({ komorebi: [], 'girls-school': [first.id] })
+    )
+    await openStory(renderAll)
+    await click('ストーリーを変える')
+    const card = (name: RegExp) => screen.getByRole('button', { name })
+    const images = (name: RegExp) =>
+      Array.from(card(name).querySelectorAll('img'), (image) => image.getAttribute('src'))
+    expect(images(/こもれび町/)).toEqual([expect.stringContaining('fuuta')])
+    expect(within(card(/こもれび町/)).getAllByText('？')).toHaveLength(2)
+    expect(images(/女子高校の文化祭/)).toEqual([
+      expect.stringContaining(first.id),
+      expect.stringContaining(second.id)
+    ])
+    expect(within(card(/女子高校の文化祭/)).getAllByText('？')).toHaveLength(1)
+  })
+
   it('選ぶと、相手がそのストーリーの 1 人目に替わり、一覧も入れ替わる', async () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu })
     await openStory(renderAll)
