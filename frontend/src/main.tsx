@@ -4,6 +4,7 @@ import { App } from './App'
 import { createBrowserServices, openGuardedProgress } from './composition/browserServices'
 import { STORY_IDS } from './domain/cpu/story'
 import { allMembersOpen, wantsAllOpen, wantsAllStories } from './composition/openAllMembers'
+import { secureUrl } from './composition/secureUrl'
 import { prepareScenario } from './guide/prepareScenario'
 import { readScenario } from './guide/scenarioFromUrl'
 // 書体は自分のサイトから配る（見た人の IP アドレスを、書体の配布元に伝えないため）
@@ -14,6 +15,17 @@ import '@fontsource/shippori-mincho-b1/600.css'
 import '@fontsource/shippori-mincho-b1/700.css'
 import '@fontsource/shippori-mincho-b1/800.css'
 import './styles/global.css'
+
+const secure = secureUrl(
+  window.location.href,
+  window.isSecureContext,
+  import.meta.env.VITE_ONLINE === 'on'
+)
+if (secure) {
+  window.location.replace(secure)
+  // 移るまで、ここから先を動かさない
+  await new Promise(() => {})
+}
 
 const browserServices = createBrowserServices()
 /** ?scenario=<名前> と ?open=all、?stories=all は、開発時とガイドの撮影用ビルドでだけ使える */
