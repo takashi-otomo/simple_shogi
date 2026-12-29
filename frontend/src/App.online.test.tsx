@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { CLOSE, type ServerMessage } from './application/online/protocol'
 import { RoomError } from './application/ports/onlineRooms'
+import { fakeBoard } from './test/bulletin'
 import { CLOCK, createFakeRooms, ROOM, stateOf } from './test/fakeRooms'
+import { setupDialog } from './test/playMode'
 import { renderApp } from './test/renderApp'
 
 const SEAT = { room: ROOM, seat: 'b'.repeat(32), player: 'sente' } as const
@@ -282,9 +284,34 @@ describe('オンラインの対局', () => {
     expect(result).toHaveTextContent('運営が対局を終了しました。結果を対局履歴に保存しました。')
   })
 
+  it('閉じている入口だけ選べず、理由が出る', async () => {
+    const notices = fakeBoard({ closed: { match: true, invite: false } })
+    renderApp({ services: { online: createFakeRooms().rooms, notices } })
+    await click(/^対人戦/)
+    expect(await screen.findByText('「相手を探す」は、いま休止しています。')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '相手を探す' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('radio', { name: 'リンクで招待' }))
+    expect(screen.getByRole('button', { name: '招待のリンクを作る' })).toBeEnabled()
+  })
+
+  it('選んだあとに閉じたら、押せなくなる。この端末では指せる', async () => {
+    let close = () => {}
+    const { load, ...board } = fakeBoard({ closed: { match: true, invite: true } })
+    const told = new Promise<void>((resolve) => (close = resolve))
+    const notices = { ...board, load: () => told.then(load) }
+    renderApp({ services: { online: createFakeRooms().rooms, notices } })
+    await click(/^対人戦/)
+    await userEvent.click(screen.getByRole('radio', { name: '相手を探す' }))
+    close()
+    expect(await screen.findByText('オンラインの対局は、いま休止しています。')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '相手を探す' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('radio', { name: 'この端末で交代' }))
+    expect(within(setupDialog('human')).getByRole('button', { name: '対局を始める' })).toBeEnabled()
+  })
+
   it('お知らせを、遊び方を選ぶ画面に文字のまま出す', async () => {
     const text = '<b>新しい</b>ストーリーを足しました。'
-    const notices = { load: async () => [{ id: 'a', text, important: true }] }
+    const notices = fakeBoard({ notices: [{ id: 'a', text, important: true }] })
     renderApp({ services: { notices } })
     const list = await screen.findByRole('list', { name: '運営からのお知らせ' })
     expect(list).toHaveTextContent(`大事なお知らせ${text}`)

@@ -10,7 +10,7 @@ import type { RoomTerms } from '../application/online/protocol'
 import type { SearchStop } from '../application/online/searchOpponent'
 import type { RoomProblem } from '../application/ports/onlineRooms'
 import { WATCH_SPEED_LABELS } from '../presentation/format'
-import { PROBLEM_TEXTS, SEARCH_TEXTS } from '../presentation/onlineText'
+import { closedText, PROBLEM_TEXTS, SEARCH_TEXTS } from '../presentation/onlineText'
 import { timeGuide } from '../presentation/timeGuide'
 import type {
   CpuSelection,
@@ -21,7 +21,7 @@ import type {
 } from '../domain/settings/types'
 import type { StoryId } from '../domain/cpu/character'
 import type { StoryWins } from '../domain/record/storyProgress'
-import { STORIES } from '../domain/cpu/story'
+import type { Cast } from '../domain/cpu/cast'
 import {
   HANDICAPS,
   handicapName,
@@ -82,8 +82,8 @@ export interface GameStartDialogProps {
   settings: GameSettings
   /** ストーリーごとの、勝った人物。開いていない人物は選べない */
   wins: StoryWins
-  /** 選べるストーリー。1 つだけなら、ストーリーの欄を出さない */
-  stories: readonly StoryId[]
+  /** 選べるストーリーと人物。ストーリーが 1 つだけなら、ストーリーの欄を出さない */
+  cast: Cast
   onStart: (settings: GameSettings) => void
   /** ストーリーの進行を消す。「対局を始める」を待たずに、すぐ消える */
   onResetStory: (story: StoryId) => void
@@ -93,6 +93,8 @@ export interface GameStartDialogProps {
   onChooseStory: () => void
   /** 対人戦の「リンクで招待」と「相手を探す」。使えない版では省く */
   invite?: {
+    /** 運営が閉じている入口 */
+    closed: { readonly match: boolean; readonly invite: boolean }
     busy: boolean
     /** 招待を作れなかった理由 */
     problem: RoomProblem | null
@@ -122,7 +124,7 @@ function GameStartContent({
   open,
   settings,
   wins,
-  stories,
+  cast: { ids: storyIds, stories },
   onStart,
   onResetStory,
   onBack,
@@ -130,7 +132,7 @@ function GameStartContent({
   invite
 }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
-    settleCharacters(normalizeSettings(settings), wins)
+    settleCharacters(normalizeSettings(settings), wins, stories)
   )
   const [picking, setPicking] = useState<'story' | 'character' | null>(null)
   const id = useId()
@@ -140,12 +142,16 @@ function GameStartContent({
 
   const play = playModeOf(draft)
   /** 勝った相手がいないので、まだ始められないか */
-  const locked = needsWin(play) && beatenStory(draft.story, wins).members.length === 0
+  const locked = needsWin(play) && beatenStory(draft.story, wins, stories).members.length === 0
 
   const inviting = invite !== undefined && play === 'human' && way === 'invite'
   const searching = invite !== undefined && play === 'human' && way === 'search'
 
+  /** 選んである指し方が、閉じているか */
+  const closed = (searching && invite.closed.match) || (inviting && invite.closed.invite)
+
   const start = () => {
+    if (closed) return
     if (searching) return invite.onSearch()
     if (!inviting) return onStart(normalizeSettings(draft))
     const timeControl = normalizeTimeControl(onlineTime)
@@ -186,7 +192,7 @@ function GameStartContent({
   // 観戦では手合割と持ち時間を、ストーリーでは手合割を使わない
   const { handicap, timeControl } = settingsInPlay(draft)
   // 選べる人物だけ
-  const { members } = (inStory ? openStory : beatenStory)(draft.story, wins)
+  const { members } = (inStory ? openStory : beatenStory)(draft.story, wins, stories)
 
   // 選んである人物。「おまかせ」では、始まるまで伏せる
   const chosenId = inStory ? draft.cpu.character : draft.cpu.practice
@@ -211,7 +217,7 @@ function GameStartContent({
   )
 
   const { name: storyName, description } = storyText(draft.story)
-  const choosesStory = stories.length > 1
+  const choosesStory = storyIds.length > 1
 
   /** ストーリーの名前と、変えるボタン（デザイン 02l・02n・M3e） */
   const storyRow = choosesStory && (
@@ -228,11 +234,12 @@ function GameStartContent({
   if (picking === 'story') {
     return (
       <StoryPicker
+        ids={storyIds}
         stories={stories}
         selected={draft.story}
         wins={wins}
         onSelect={(story) => {
-          change((d) => settleCharacters(switchStory(d, story), wins))
+          change((d) => settleCharacters(switchStory(d, story), wins, stories))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}
@@ -244,7 +251,7 @@ function GameStartContent({
     return (
       <CharacterPicker
         selected={chosen?.id ?? 'random'}
-        story={STORIES[draft.story]}
+        story={stories[draft.story]}
         storyName={choosesStory ? storyName : undefined}
         beaten={wins[draft.story] ?? []}
         onlyBeaten={!inStory}
@@ -254,7 +261,7 @@ function GameStartContent({
         }}
         onReset={() => {
           onResetStory(draft.story)
-          change((d) => settleCharacters(d, { ...wins, [d.story]: [] }))
+          change((d) => settleCharacters(d, { ...wins, [d.story]: [] }, stories))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}
@@ -299,16 +306,26 @@ function GameStartContent({
         : '対局を始める'
 
   const wayRow = invite && play === 'human' && (
-    <ChoiceRow
-      legend="指し方"
-      name={`${id}-way`}
-      options={WAYS}
-      value={way}
-      onChange={(chosen) => {
-        setWay(chosen)
-        invite.onChange()
-      }}
-    />
+    <div>
+      <ChoiceRow
+        legend="指し方"
+        name={`${id}-way`}
+        options={WAYS.map((option) => ({
+          ...option,
+          disabled:
+            (option.value === 'search' && invite.closed.match) ||
+            (option.value === 'invite' && invite.closed.invite)
+        }))}
+        value={way}
+        onChange={(chosen) => {
+          setWay(chosen)
+          invite.onChange()
+        }}
+      />
+      {(invite.closed.match || invite.closed.invite) && (
+        <p className="game-start-settings__closed">{closedText(invite.closed)}</p>
+      )}
+    </div>
   )
 
   return (
@@ -329,7 +346,7 @@ function GameStartContent({
       actions={
         <>
           <Button onClick={onBack}>戻る</Button>
-          <Button kind="primary" disabled={inviting && invite.busy} onClick={start}>
+          <Button kind="primary" disabled={closed || (inviting && invite.busy)} onClick={start}>
             {startLabel}
           </Button>
         </>

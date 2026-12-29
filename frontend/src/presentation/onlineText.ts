@@ -35,6 +35,12 @@ export const STOP_TEXTS: Readonly<Record<StopReason, string>> = {
   gone: 'この対局は、サーバーに残っていません。'
 }
 
+/** 運営が閉じている入口の説明 */
+export function closedText({ match, invite }: { match: boolean; invite: boolean }): string {
+  const name = match && invite ? 'オンラインの対局' : match ? '「相手を探す」' : '「リンクで招待」'
+  return `${name}は、いま休止しています。`
+}
+
 /** 招待の条件を、見出しと値の組にする */
 export function termsRows(
   { handicap, timeControl }: RoomTerms,

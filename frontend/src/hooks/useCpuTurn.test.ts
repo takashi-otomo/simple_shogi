@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CpuChoice, CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
+import { WHOLE_CAST } from '../test/bulletin'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
@@ -33,7 +34,7 @@ function renderController(
   saveWinsUpTo()
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
-  const { result } = renderHook(() => useGameController(services))
+  const { result } = renderHook(() => useGameController(services, WHOLE_CAST))
   const cpu = { ...DEFAULT_SETTINGS.cpu, practice, side: humanSide } as const
   const timeControl = { mainSeconds, byoyomiSeconds: 0 }
   act(() =>

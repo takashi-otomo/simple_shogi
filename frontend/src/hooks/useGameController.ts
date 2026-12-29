@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { awardGame, loadAchievements } from '../application/achievements'
 import type { AppServices } from '../application/appServices'
+import type { Cast } from '../domain/cpu/cast'
 import { createGameSession, gameSessionReducer, type GameSession } from '../application/gameSession'
 import { exportGameKif, exportRecordKif, type KifFile } from '../application/kifu/exportKif'
 import { gameUsage, outcomeOf } from '../application/gameUsage'
@@ -37,6 +38,7 @@ import { useWatchPace } from './useWatchPace'
 /** 対局の進行を React の状態につなぎ、終局の記録・時間切れ・音のユースケースを呼ぶ */
 export function useGameController(
   services: AppServices,
+  cast: Cast,
   initialSession?: GameSession,
   /** CPU の駒を動かして見せるか。見せるなら、駒音は着いたときに鳴らす */
   animatesMoves = false
@@ -49,9 +51,9 @@ export function useGameController(
   const { game, cpu, cpuMove, usedUndo, online } = session
   const you = online?.you ?? null
   // 開始のダイアログで選ぶ設定（ブラウザに保存）と、いまの対局に使っている設定
-  const [settings, setSettings] = useState<GameSettings>(() =>
-    settleStory(services.settings.load(), services.stories)
-  )
+  const [chosenSettings, setSettings] = useState<GameSettings>(() => services.settings.load())
+  // 外したストーリーが選んであれば、替える。保存は変えず、戻したときに元の選択へ戻るようにする
+  const settings = useMemo(() => settleStory(chosenSettings, cast), [chosenSettings, cast])
   const [gameSettings, setGameSettings] = useState<GameSettings>(settings)
   const players = useMemo(() => playerNamesOf(gameSettings, cpu), [gameSettings, cpu])
   // 観戦を打ち切ったら、時計も止める
@@ -113,23 +115,25 @@ export function useGameController(
     const others = services.records.load().filter(({ id }) => id !== record.id)
     const records = [record, ...others]
     const inStory = gameSettings.mode === 'story'
-    const story = awardStoryWin(services.storyProgress, cpu, record.winner)
+    const story = awardStoryWin(services.storyProgress, cpu, record.winner, cast.stories)
     const newWins = loadStoryWins(services)
     setReward({
       game,
       earned: awardGame(services.achievements, record),
       // まだだれにも勝っていなければ、対 CPU 戦は選べない
-      suggestsPractice: isLosingStreak(records) && !!newWins[gameSettings.story]?.length,
+      suggestsPractice:
+        isLosingStreak(records) &&
+        beatenStory(gameSettings.story, newWins, cast.stories).members.length > 0,
       ...story
     })
     setWins(newWins)
     const won = record.winner !== null && record.winner !== record.cpu.side
     if (inStory && won) {
-      const changed = selectNextOpponent(settings, newWins)
+      const changed = selectNextOpponent(settings, newWins, cast.stories)
       setSettings(changed)
       services.settings.save(changed)
     }
-  }, [game, clock, addRecord, services, gameSettings, players, cpu, you, usedUndo, settings])
+  }, [game, clock, addRecord, services, gameSettings, players, cpu, you, usedUndo, settings, cast])
 
   // 時間を使い切ったら終局する（対局中で手番の側のときしか受け付けないので、二度送っても結果は同じ）
   const { timedOut } = clock
@@ -159,7 +163,7 @@ export function useGameController(
 
   const start = useCallback(
     (chosen: GameSettings) => {
-      const started = startGame(services, settleCharacters(chosen, wins))
+      const started = startGame(services, settleCharacters(chosen, wins, cast.stories))
       setSettings(started.settings)
       const inPlay = settingsInPlay(started.settings)
       setGameSettings(inPlay)
@@ -169,7 +173,11 @@ export function useGameController(
       const reportStart = (chosenCpu: SessionCpu) =>
         services.usage.report({ name: 'game_start', params: gameUsage(inPlay, chosenCpu) })
       if (opponent === 'watch') {
-        const pair = createCpuWatch(beatenStory(inPlay.story, wins), inPlay.watch, services.random)
+        const pair = createCpuWatch(
+          beatenStory(inPlay.story, wins, cast.stories),
+          inPlay.watch,
+          services.random
+        )
         reportStart(pair)
         dispatch({ type: 'START', cpu: pair })
         return
@@ -181,8 +189,8 @@ export function useGameController(
       }
       const [story, character] =
         inPlay.mode === 'story'
-          ? [openStory(inPlay.story, wins), cpuSettings.character]
-          : [beatenStory(inPlay.story, wins), cpuSettings.practice]
+          ? [openStory(inPlay.story, wins, cast.stories), cpuSettings.character]
+          : [beatenStory(inPlay.story, wins, cast.stories), cpuSettings.practice]
       const chosenCpu = createCpuOpponent(
         story,
         { ...cpuSettings, character },
@@ -198,7 +206,7 @@ export function useGameController(
         furigoma: handicap === null && cpuSettings.side === 'random'
       })
     },
-    [services, wins, resetPace]
+    [services, wins, cast, resetPace]
   )
 
   /** オンラインの対局を始める。選んである設定は変えない */

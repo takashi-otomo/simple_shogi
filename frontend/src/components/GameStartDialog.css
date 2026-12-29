@@ -149,6 +149,21 @@ p.game-start-guide {
   color: var(--on-ai);
 }
 
+.game-start-settings__choice input:disabled {
+  cursor: not-allowed;
+}
+
+.game-start-settings__choice input:disabled + span {
+  opacity: 0.45;
+}
+
+/* 運営が閉じている入口の説明 */
+.game-start-settings__closed {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
 .game-start-settings__choice input:focus-visible + span {
   outline: 2px solid var(--ai);
   outline-offset: 2px;
