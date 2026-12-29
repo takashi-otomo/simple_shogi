@@ -8,9 +8,11 @@ import { CPU_STYLES } from '../../domain/cpu/style'
 import { isHandicap } from '../../domain/shogi/handicap'
 import type { GameRecord } from '../../domain/record/types'
 
-/** 勝者がないのは引き分けのときだけ */
+/** 勝者がないのは、引き分けと、運営が終わらせた対局だけ */
 function isResult(winner: unknown, endReason: unknown): boolean {
-  if (endReason === 'repetition' || endReason === 'moveLimit') return winner === null
+  if (endReason === 'repetition' || endReason === 'moveLimit' || endReason === 'stopped') {
+    return winner === null
+  }
   return (
     (winner === 'sente' || winner === 'gote') &&
     (endReason === 'checkmate' ||

@@ -4,7 +4,8 @@ import type { GameRecord, HistoryStats } from './types'
 export function calculateStats(records: readonly GameRecord[]): HistoryStats {
   const total = records.length
   // 駒落ちは初めから差があるので、先手・後手の勝ちには数えない
-  const even = records.filter((r) => !r.handicap)
+  // 運営が終わらせた対局は勝敗がないので、勝率に入れない
+  const even = records.filter((r) => !r.handicap && r.endReason !== 'stopped')
   const senteWins = even.filter((r) => r.winner === 'sente').length
   const goteWins = even.filter((r) => r.winner === 'gote').length
   const countBy = (reason: EndReason): number =>
@@ -18,7 +19,7 @@ export function calculateStats(records: readonly GameRecord[]): HistoryStats {
     goteWins,
     senteWinRate: evenRate(senteWins),
     goteWinRate: evenRate(goteWins),
-    draws: records.filter((r) => r.winner === null).length,
+    draws: countBy('repetition') + countBy('moveLimit'),
     checkmates: countBy('checkmate'),
     resigns: countBy('resign'),
     perpetualChecks: countBy('perpetualCheck'),

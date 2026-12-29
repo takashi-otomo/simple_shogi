@@ -16,7 +16,7 @@ export interface GameRecord {
   readonly startedAt: string
   /** ISO 8601 */
   readonly endedAt: string
-  /** 引き分け（endReason が repetition か moveLimit）のときだけ null */
+  /** 引き分け（endReason が repetition か moveLimit）と、運営が終わらせた対局（stopped）だけ null */
   readonly winner: Player | null
   readonly endReason: EndReason
   readonly totalMoves: number

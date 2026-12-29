@@ -20,7 +20,9 @@ export function turnIndicator(
     const { winner, endReason } = game.result
     const label = winner
       ? `${online ? personName(winner, online.you) : sideName(winner, cpu, game.handicap)}の勝ちで終わりました`
-      : `${REASON_LABELS[endReason]}で引き分けになりました`
+      : endReason === 'stopped'
+        ? '運営が対局を終了しました'
+        : `${REASON_LABELS[endReason]}で引き分けになりました`
     return { state: 'finished', label, detail: null }
   }
   if (isWatchOver({ game, cpu })) {

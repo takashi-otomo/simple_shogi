@@ -1,6 +1,6 @@
 # オンライン対戦の設計（案）
 
-離れた 2 人が、それぞれのブラウザから同じ対局を指せるようにするための設計です。**まだ作っていません。** 2026-12-29 に、招待とマッチングの両方を作ること、名前などの個人情報をたずねないことを決めました。親の計画は [#79](https://github.com/takashi-otomo/simple_shogi/issues/79)。
+離れた 2 人が、それぞれのブラウザから同じ対局を指せるようにするための設計です。**招待とマッチングの画面・部屋はできていて、サーバーはまだ公開していません。** 2026-12-29 に、招待とマッチングの両方を作ること、名前などの個人情報をたずねないことを決めました。親の計画は [#79](https://github.com/takashi-otomo/simple_shogi/issues/79)。
 
 ## 結論
 
@@ -27,6 +27,8 @@
 
 - **条件は 1 つだけ。** 平手、10 分、切れたら 1 手 30 秒。人が少ないうちに条件を分けると、相手が見つからない。
 - **1 分ほど見つからなければ、**「待つ・CPU と指す・友だちを招待」から選べる。CPU を人のように見せて当てることはしない。
+- つながったらすぐ合図を送り、待っている間も続ける。返事で、部屋と同じように通信の状態を見分ける。
+- 1 分見つからなければ、「CPU と指す」「友だちを招待」もすすめる。
 - 画面を閉じたら、待合室から外す。待合室は、待っている人を保存しない。
 - 強さの数字と順位は付けない。将棋ソフトを使う不正を防げないため。
 
@@ -252,7 +254,7 @@ WebSocket で、JSON の短い通知を送り合う。
 
 | 置き場所 | 中身 |
 |---|---|
-| `frontend/src/application/online/` | 通知の形（`protocol.ts`）、つなぎ直しと通信の状態（`roomConnection.ts`）、届いた対局（`servedGame.ts`） |
+| `frontend/src/application/online/` | 通知の形（`protocol.ts`）、つなぎ直しと通信の状態（`keepLine.ts`。部屋は `roomConnection.ts`、待合室は `searchOpponent.ts`）、届いた対局（`servedGame.ts`） |
 | `frontend/src/application/ports/onlineRooms.ts` | 部屋を使う窓口 |
 | `frontend/src/infrastructure/online/` | 窓口の実装（HTTP・WebSocket・席の保存・招待のリンク） |
 | `frontend/src/hooks/useOnlineGame.ts` | 招待・待つ・受ける・対局の進行を、画面につなぐ |
@@ -262,6 +264,8 @@ WebSocket で、JSON の短い通知を送り合う。
 - 手元では、サーバー側のリポジトリの Docker Compose で動かす。Cloudflare のアカウントなしで開発とテストができる（Durable Objects は手元で動かせる〔8〕）。
 - **招待の画面は、組み立てるときに `VITE_ONLINE=on` を渡した版だけに出る。** サーバーを公開するまでは渡さない。
 - 開発用のサーバー（Vite）は、`ONLINE_SERVER=http://localhost:8787` のように渡すと、`/api` をそこへ取り次ぐ。
+- お知らせは `GET /api/notices` で受け取り（`browserNoticeBoard.ts`）、「遊び方を選ぶ」に出す。読めなければ何も出さず、対局はできるようにする。
+- 運営が対局を終わらせることがある（`stopped`）。勝敗なしで、履歴の局数には入れ、引き分けと勝率には入れない。
 - 対局の勝敗・時間切れ・残り時間は、サーバーから届いたものを正とし、画面では決めない。
 - 対局の記録はブラウザ、途中の状態は部屋が持つので、`docker-compose.yml` にある `database` の案は要らない。
 

@@ -222,4 +222,71 @@ describe('オンラインの対局', () => {
     resume('sente', { clock: { ...CLOCK, thinkMs: 90_000 } })
     expect(screen.getByText(/^8:(30|29)$/)).toBeInTheDocument()
   })
+
+  async function openSearch() {
+    const fake = createFakeRooms()
+    renderApp({ services: { online: fake.rooms } })
+    await click(/^対人戦/)
+    await userEvent.click(screen.getByRole('radio', { name: '相手を探す' }))
+    await click('相手を探す')
+    return fake
+  }
+
+  it('相手を探すと、見つかったらすぐに始まる', async () => {
+    const fake = await openSearch()
+    const dialog = screen.getByRole('dialog', { name: '相手を探しています' })
+    expect(dialog).toHaveTextContent('10分 ＋ 秒読み 30 秒')
+    fake.connect()
+    fake.receive('pong')
+    expect(dialog).toHaveTextContent('接続中')
+    fake.receive({ type: 'matched', ...SEAT, player: 'gote' })
+    expect(fake.lines).toHaveLength(2)
+    fake.connect()
+    fake.receive(stateOf('gote'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('あなたは後手です。相手から指します。')).toBeInTheDocument()
+  })
+
+  it('1 分見つからなければ、招待と CPU 戦もすすめる', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const fake = await openSearch()
+    expect(screen.queryByRole('button', { name: '友だちを招待' })).toBeNull()
+    fake.connect()
+    fake.receive('pong')
+    act(() => void vi.advanceTimersByTime(8_000))
+    for (let i = 0; i < 6; i++) {
+      act(() => void vi.advanceTimersByTime(10_000))
+      fake.receive('pong')
+    }
+    expect(screen.getByRole('dialog')).toHaveTextContent('まだ見つかっていません。')
+    await click('友だちを招待')
+    expect(fake.lines[0].closed).toBe(true)
+    expect(screen.getByRole('radio', { name: 'リンクで招待' })).toBeChecked()
+    vi.useRealTimers()
+  })
+
+  it('探すのをやめると設定に戻り、断られたら理由を出す', async () => {
+    const fake = await openSearch()
+    await click('やめる')
+    expect(fake.lines[0].closed).toBe(true)
+    expect(screen.getByRole('radio', { name: '相手を探す' })).toBeChecked()
+    await click('相手を探す')
+    fake.hangUp(CLOSE.tooMany)
+    expect(screen.getByRole('alert')).toHaveTextContent('いまは新しい対局を受け付けていません')
+  })
+
+  it('運営が終わらせた対局は、勝敗なしで終わる', async () => {
+    const fake = resume('sente', { moves: ['7776'] })
+    fake.receive({ type: 'ended', ending: { reason: 'stopped', winner: null } })
+    const result = await screen.findByRole('dialog', { name: '勝敗なし' })
+    expect(result).toHaveTextContent('運営が対局を終了しました。結果を対局履歴に保存しました。')
+  })
+
+  it('お知らせを、遊び方を選ぶ画面に文字のまま出す', async () => {
+    const text = '<b>新しい</b>ストーリーを足しました。'
+    const notices = { load: async () => [{ id: 'a', text, important: true }] }
+    renderApp({ services: { notices } })
+    const list = await screen.findByRole('list', { name: '運営からのお知らせ' })
+    expect(list).toHaveTextContent(`大事なお知らせ${text}`)
+  })
 })

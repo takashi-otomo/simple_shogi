@@ -1,4 +1,4 @@
-import type { LinkState } from '../application/online/roomConnection'
+import type { LinkState } from '../application/online/keepLine'
 import { LINK_LABELS } from '../presentation/onlineText'
 import './LinkMark.css'
 

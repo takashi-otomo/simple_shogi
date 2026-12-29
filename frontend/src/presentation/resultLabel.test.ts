@@ -29,6 +29,7 @@ describe('resultLabel', () => {
     ['gote', 'timeout', '後手の勝ち（時間切れ）'],
     ['gote', 'abandoned', '後手の勝ち（通信切れ）'],
     [null, 'moveLimit', '引き分け（手数の上限）'],
+    [null, 'stopped', '勝敗なし（運営による終了）'],
     ['sente', 'noMoves', '先手の勝ち（指せる手なし）']
   ] as const)('%s / %s → %s', (winner, endReason, expected) => {
     expect(resultLabel(record('a', { winner, endReason }))).toBe(expected)

@@ -11,6 +11,7 @@ export type GameStatus = 'idle' | 'playing' | 'finished'
  * - timeout: 時間切れ。持ち時間（と秒読み）を使い切った側の負け
  * - abandoned: オンラインの対局で、手番の側の通信が切れたままなので、相手が勝ちにした
  * - moveLimit: オンラインの対局で、手数の上限までに決着がつかず引き分け。winner は null
+ * - stopped: オンラインの対局を、運営が終わらせた。勝敗なし。winner は null
  */
 export type EndReason =
   | 'checkmate'
@@ -21,3 +22,4 @@ export type EndReason =
   | 'timeout'
   | 'abandoned'
   | 'moveLimit'
+  | 'stopped'

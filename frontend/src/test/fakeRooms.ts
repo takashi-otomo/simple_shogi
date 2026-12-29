@@ -1,8 +1,18 @@
 /** テスト用の、対局の部屋。届く通知は、テストから送る */
 import { act } from '@testing-library/react'
-import type { OnlineRooms, RoomLineHandlers, RoomSeat } from '../application/ports/onlineRooms'
+import type {
+  OnlineRooms,
+  RoomLine,
+  RoomLineHandlers,
+  RoomSeat
+} from '../application/ports/onlineRooms'
 import { UNSPENT } from '../domain/clock/timeControl'
-import type { ClientMessage, ClockView, ServerMessage } from '../application/online/protocol'
+import type {
+  ClientMessage,
+  ClockView,
+  LobbyMessage,
+  ServerMessage
+} from '../application/online/protocol'
 
 export const ROOM = 'a'.repeat(32)
 export const TERMS = { timeControl: { mainSeconds: 600, byoyomiSeconds: 30 }, handicap: null }
@@ -31,6 +41,17 @@ export function createFakeRooms(first: { seat?: RoomSeat | null; invited?: strin
   const lines: { handlers: RoomLineHandlers; sent: string[]; closed: boolean }[] = []
   const last = () => lines[lines.length - 1]
 
+  const openLine = (handlers: RoomLineHandlers): RoomLine => {
+    const line = { handlers, sent: [] as string[], closed: false }
+    lines.push(line)
+    return {
+      send: (text) => void line.sent.push(text),
+      close: () => {
+        line.closed = true
+      }
+    }
+  }
+
   const rooms: OnlineRooms = {
     create: async (terms, side) => ({
       room: ROOM,
@@ -40,16 +61,8 @@ export function createFakeRooms(first: { seat?: RoomSeat | null; invited?: strin
     }),
     find: async () => ({ terms: TERMS, free: 'gote' }),
     join: async (room) => ({ room, seat: 'c'.repeat(32), player: 'gote' }),
-    open(_room, handlers) {
-      const line = { handlers, sent: [] as string[], closed: false }
-      lines.push(line)
-      return {
-        send: (text) => void line.sent.push(text),
-        close: () => {
-          line.closed = true
-        }
-      }
-    },
+    open: (_room, handlers) => openLine(handlers),
+    openLobby: openLine,
     watchNetwork(listener) {
       network = listener
       return () => {
@@ -76,7 +89,7 @@ export function createFakeRooms(first: { seat?: RoomSeat | null; invited?: strin
         .sent.filter((text) => text !== 'ping')
         .map((text) => JSON.parse(text) as ClientMessage),
     connect: () => act(() => last().handlers.onOpen()),
-    receive: (message: ServerMessage | 'pong') =>
+    receive: (message: ServerMessage | LobbyMessage | 'pong') =>
       act(() => last().handlers.onText(message === 'pong' ? message : JSON.stringify(message))),
     hangUp: (code = 1006) => act(() => last().handlers.onClose(code)),
     network: (reachable: boolean) => act(() => network(reachable)),

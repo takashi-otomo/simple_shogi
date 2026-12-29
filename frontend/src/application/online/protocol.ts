@@ -21,6 +21,12 @@ export interface RoomTerms {
   readonly handicap: Handicap | null
 }
 
+/** 待合室で組ませる対局の条件。人が少ないうちは 1 つだけにする */
+export const MATCH_TERMS: RoomTerms = {
+  timeControl: { mainSeconds: 600, byoyomiSeconds: 30 },
+  handicap: null
+}
+
 export interface RoomEnding {
   readonly reason: EndReason
   /** 引き分けなら null */
@@ -78,7 +84,15 @@ export type ServerMessage =
     }
   | { readonly type: 'rejected'; readonly reason: RoomRejectReason | 'notAbandoned' }
 
-/** 部屋が接続を切るときの番号 */
+/** 待合室からの通知。2 人そろうと届く。両方の席は、もう決まっている */
+export interface LobbyMessage {
+  readonly type: 'matched'
+  readonly room: string
+  readonly seat: string
+  readonly player: Player
+}
+
+/** 部屋と待合室が接続を切るときの番号 */
 export const CLOSE = {
   /** 同じ人が、ほかの画面で開いた */
   replaced: 4000,

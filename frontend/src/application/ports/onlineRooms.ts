@@ -8,6 +8,8 @@ export interface RoomSeat {
   readonly room: string
   readonly seat: string
   readonly player: Player
+  /** 待合室で見つかった相手との対局 */
+  readonly matched?: true
   /** 自分が招待した対局。待っている間に、リンクを出す */
   readonly invites?: { readonly terms: RoomTerms; readonly side: SideChoice }
 }
@@ -47,6 +49,8 @@ export interface OnlineRooms {
   /** 空いた席に着く。先に埋まっていれば null。つながらなければ RoomError */
   join(room: string): Promise<RoomSeat | null>
   open(room: string, handlers: RoomLineHandlers): RoomLine
+  /** 待合室に入る。2 人そろうと LobbyMessage が届く */
+  openLobby(handlers: RoomLineHandlers): RoomLine
   /** 圏外になった（false）、戻ったか画面を開き直した（true）を知らせる。返り値で止める */
   watchNetwork(listener: (reachable: boolean) => void): () => void
   /** 着いている席。画面を開き直したときに続きから指すために残す */

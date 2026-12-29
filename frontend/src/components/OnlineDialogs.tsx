@@ -1,7 +1,8 @@
 /** オンラインの対局が始まる前の画面（デザイン 02x・02y） */
-import { useState } from 'react'
-import type { LinkState, StopReason } from '../application/online/roomConnection'
-import type { RoomTerms } from '../application/online/protocol'
+import { useEffect, useState } from 'react'
+import type { LinkState } from '../application/online/keepLine'
+import type { StopReason } from '../application/online/roomConnection'
+import { MATCH_TERMS, type RoomTerms } from '../application/online/protocol'
 import type { Invitation } from '../hooks/useOnlineGame'
 import type { SideChoice } from '../domain/settings/types'
 import {
@@ -11,12 +12,13 @@ import {
   termsRows,
   wishedSide
 } from '../presentation/onlineText'
+import { formatClock } from '../presentation/format'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { LinkMark } from './LinkMark'
 import './OnlineDialogs.css'
 
-function Terms({ rows }: { rows: ReturnType<typeof termsRows> }) {
+export function Terms({ rows }: { rows: ReturnType<typeof termsRows> }) {
   return (
     <dl className="online-terms">
       {rows.map(([label, value]) => (
@@ -124,6 +126,64 @@ export function WaitingDialog({
             ? 'この画面を開いたまま待ってください。リンクは 24 時間使えます。'
             : 'この画面を開いたまま待ってください。'}
         </p>
+        <LinkMark state={link} />
+      </div>
+    </Dialog>
+  )
+}
+
+/** 相手を探すときの条件 */
+export function MatchTerms() {
+  return <Terms rows={termsRows(MATCH_TERMS, { label: '手番', value: '振り駒' })} />
+}
+
+/** これだけ見つからなければ、ほかの遊び方もすすめる */
+const LONG_SEARCH_MS = 60_000
+
+export interface SearchDialogProps {
+  /** 探し始めた時刻（ミリ秒） */
+  since: number
+  link: LinkState
+  onCancel: () => void
+  onPlayCpu: () => void
+  onInvite: () => void
+}
+
+/** 相手を探している */
+export function SearchDialog({ since, link, onCancel, onPlayCpu, onInvite }: SearchDialogProps) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const waited = Math.max(0, now - since)
+  const long = waited >= LONG_SEARCH_MS
+  return (
+    <Dialog
+      open
+      title="相手を探しています"
+      className="online-dialog"
+      message={
+        long
+          ? 'まだ見つかっていません。このまま待つこともできます。'
+          : '見つかると、すぐに対局が始まります。'
+      }
+      initialFocus="content"
+      actions={
+        <>
+          <Button onClick={onCancel}>やめる</Button>
+          {long && (
+            <>
+              <Button onClick={onPlayCpu}>CPU と指す</Button>
+              <Button onClick={onInvite}>友だちを招待</Button>
+            </>
+          )}
+        </>
+      }
+    >
+      <MatchTerms />
+      <div className="online-note">
+        <p>{`探し始めてから ${formatClock(Math.floor(waited / 1000))}`}</p>
         <LinkMark state={link} />
       </div>
     </Dialog>

@@ -1,5 +1,7 @@
 /** オンラインの対局の文言 */
-import type { LinkState, StopReason } from '../application/online/roomConnection'
+import type { LinkState } from '../application/online/keepLine'
+import type { StopReason } from '../application/online/roomConnection'
+import type { SearchStop } from '../application/online/searchOpponent'
 import type { RoomTerms } from '../application/online/protocol'
 import type { SideChoice } from '../domain/settings/types'
 import { handicapName } from '../domain/shogi/handicap'
@@ -20,6 +22,12 @@ export const PROBLEM_TEXTS = {
   full: 'この招待は、もう使われています。新しい招待のリンクを送ってもらってください。',
   gone: 'この招待は見つかりません。作ってから 24 時間たったか、取りやめになっています。'
 } as const
+
+export const SEARCH_TEXTS: Readonly<Record<SearchStop, string>> = {
+  unreachable: PROBLEM_TEXTS.unreachable,
+  busy: 'いまは新しい対局を受け付けていません。時間をおいて、もう一度押してください。',
+  version: '新しい版が出ています。ページを読み込み直してください。'
+}
 
 export const STOP_TEXTS: Readonly<Record<StopReason, string>> = {
   replaced: 'ほかの画面でこの対局を開いたので、ここでは指せません。',
