@@ -104,23 +104,21 @@
 
 ### 将棋所などから CPU を呼ぶ
 
-CPU を、USI の考えるソフトとして動かせます（`frontend/scripts/usi/`）。考え方と時間の使い方は、アプリの CPU と同じコードです。
+CPU を、USI の考えるソフトとして、Mac で動かせます（`frontend/scripts/usi/`）。考え方と時間の使い方は、アプリの CPU と同じコードです。
 
-**用意するもの:** 動かす PC に [Node.js](https://nodejs.org/ja/download) 22 以上。
+**用意するもの:** 動かす Mac に [Node.js](https://nodejs.org/ja/download) 22 以上。
 
-1. リポジトリで次のコマンドを動かすと、`frontend/dist-usi/` に 3 つのファイルができます。
+1. リポジトリで次のコマンドを動かすと、`frontend/dist-usi/` に 2 つのファイルができます。
 
    ```bash
    docker compose exec frontend npm run usi:build
    ```
 
-2. `dist-usi` フォルダーを、好きな場所に写します。3 つのファイルは、同じフォルダーに置いたままにします。
-3. 将棋所の「対局」→「エンジン管理」→「追加」で、起動用のファイルを選びます。
-   - **Windows:** `shogi-cpu.cmd`（将棋所 5.0.1 以上）
-   - **Mac:** `shogi-cpu.sh`。止められたら、[将棋所 Mac の説明](https://shogidokoro2.stars.ne.jp/mac/registerengine.html)のとおりに許可します。
+2. `dist-usi` フォルダーを、好きな場所に写します。2 つのファイルは、同じフォルダーに置いたままにします。
+3. 将棋所の「対局」→「エンジン管理」→「追加」で、起動用のファイル `shogi-cpu.sh` を選びます。止められたら、[将棋所 Mac の説明](https://shogidokoro2.stars.ne.jp/mac/registerengine.html)のとおりに許可します。
 4. エンジンの設定で、強さ `Level`（1〜20）と、戦法のクセ `Style`（`none` はクセなし）を選びます。
 
-将棋所の画面での確認は、まだしていません。自動の確認では、Windows と Mac で起動して 1 手を返すところまでを見ています。
+将棋所の画面での確認は、まだしていません。自動の確認では、Mac で起動して 1 手を返すところまでを見ています。対応するのは Mac 版の将棋所だけです（2026-12-29 に決定）。
 
 | 項目 | 対応 | 中身 |
 |---|---|---|
