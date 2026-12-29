@@ -56,6 +56,15 @@ describe('GuideDialog', () => {
     expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(steps.length)
   })
 
+  it('オンラインの版でだけ、離れた人と対局する章を、CPU との対局の次に出す', () => {
+    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    const titles = () => topLinks().map((link) => link.textContent)
+    expect(titles()).not.toContain('離れた人と対局する')
+    rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(titles()[titles().indexOf('離れた人と対局する') - 1]).toBe('CPU と対局する')
+    expect(screen.getByRole('heading', { level: 4, name: '相手を探す' })).toBeInTheDocument()
+  })
+
   describe('目次の連動', () => {
     /** 本文の上端を 100 として、各セクションの上端を並べた位置に見せかける */
     function placeSections(tops: number[]) {
@@ -143,6 +152,7 @@ describe('GuideDialog', () => {
     expect(note()).not.toHaveTextContent('サーバーに残し')
     rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
     expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
+    expect(note()).toHaveTextContent('画面の種類、操作の回数と速さ')
     expect(note()).toHaveTextContent('だれが指したかは残しません')
     expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
     expect(note()).toHaveTextContent('記録は 180 日で消します')
