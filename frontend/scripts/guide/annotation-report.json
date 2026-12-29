@@ -1,25 +1,25 @@
 {
   "start-dialog": {
     "definition": "b23bc377204c",
-    "inputFingerprint": "278db8b0d4f363705e61060329d49ff43e1260ad64aa2b78500523e377daaa63",
+    "inputFingerprint": "0750c7bebc63b0e233733c2798f9dc86fb265af8db68ac767e3ba5db99355015",
     "findings": [],
     "priority": 0
   },
   "start-header": {
     "definition": "810ad0ad2784",
-    "inputFingerprint": "f9ba20c3916beb83e7490f42e48610bcf5424046d89ec6aa9fcc4d9799074251",
+    "inputFingerprint": "467601dd14d852678d6d432e996f1b13959827938921bb10541986c8d81cfc72",
     "findings": [],
     "priority": 0
   },
   "start-settings": {
     "definition": "43584ca2c924",
-    "inputFingerprint": "07ef14b0b48f88a15f0261a4cc167c10ad9b101f6e6a59ef23678a313c5d05ad",
+    "inputFingerprint": "8dfbae0de217d6dd319965ae006305b01fb08bdc35e685091a712ec4f9a1cc2f",
     "findings": [],
     "priority": 0
   },
   "handicap": {
     "definition": "81a3a9b90cfc",
-    "inputFingerprint": "33567769269a89bff351f10624fde34412d905ee704a9d33b1211984cf221142",
+    "inputFingerprint": "ab8250be040bc159b14a4b83224f87e672b9abd805bae1162a482989b94b7822",
     "findings": [
       {
         "check": "frame-covers-text",
@@ -32,56 +32,49 @@
   },
   "time-control": {
     "definition": "f091a14bc83f",
-    "inputFingerprint": "1be7e61b1d00fd5327e5caa91eb71f5b0399be472cdefa8c36076a85877efb53",
+    "inputFingerprint": "2051a56999edd283c8feb0bb989b8c189071308aba69c7ab5b2ebabd758e87ae",
     "findings": [],
     "priority": 0
   },
   "timeout-result": {
     "definition": "5499f26ca14b",
-    "inputFingerprint": "3806eb2af9dac2f6e87b907ee914d343920590f5559b523833426b4e78be6011",
+    "inputFingerprint": "ab9cf114519bb3d005a250a26559ac0522c175cb9fea97d25a4416f8ed5b1035",
     "findings": [],
     "priority": 0
   },
   "sound-toggle": {
     "definition": "64bdbe369746",
-    "inputFingerprint": "10eae12962159c20e39cfb0dfb56164c5e06befbf801a6e62061b8b917fa28c8",
+    "inputFingerprint": "031af6316b241fdca059a8029a10acb5c7dbd5780c09d43153e040e1b742d691",
     "findings": [],
     "priority": 0
   },
   "cpu-settings": {
     "definition": "7a32c50f6936",
-    "inputFingerprint": "ff4fce260a32888c0c8ae56b05c31ba104e9c9b95f0c7aeb2e0ba460065c3ad9",
+    "inputFingerprint": "420303b8aa051c303900e02ee284682ff153d37b2213a1a5bc62e54782e8b588",
     "findings": [],
     "priority": 0
   },
   "cpu-story": {
     "definition": "a379bc19c2fc",
-    "inputFingerprint": "4b7e79542b7e869ab15e84be0ada41aeaacca6ec14cdef3c396bee04083f6a86",
-    "findings": [
-      {
-        "check": "small-change-discarded",
-        "level": "recommend",
-        "message": "前の画像と 97 画素違いましたが、描画の揺れとみなして前の画像を残しました（違った範囲: x 360〜480・y 450〜563）。小さな見た目の変更なら、画像を消して撮り直してください",
-        "group": "region:000000000000100000000000"
-      }
-    ],
-    "priority": 3
+    "inputFingerprint": "078d1b35676b6c9b4c54e8c3fbc8df572e9a2df4e4c00b08de820a6d3c776a3a",
+    "findings": [],
+    "priority": 0
   },
   "cpu-open": {
     "definition": "8bade520e14e",
-    "inputFingerprint": "d90a0661970b48c7b4255bc1cdeb041fb02b01d5f63b8ca37957a38e10b0740a",
+    "inputFingerprint": "8dcd73cec584f3bb120f4d2f88ae88e2280d95a5bc00b33b47470e9f4a061b71",
     "findings": [],
     "priority": 0
   },
   "cpu-free": {
     "definition": "ffdb13b0d116",
-    "inputFingerprint": "596ba96c81aef168df85d8ec4dcf85e22440bcaed7b2cf76bf63ff5a225a6bf4",
+    "inputFingerprint": "da2db9e818275c309736878eca5b696fe13c5ecc406ce9e0202076c8d6fa90b1",
     "findings": [],
     "priority": 0
   },
   "cpu-game": {
     "definition": "26b07ce690fb",
-    "inputFingerprint": "3fea0c2ab7fd6d7f350c935e9c783363bbf9d77b8f56529d7335fc7608d1d8bb",
+    "inputFingerprint": "4d5a586e8c9e621f4b8d02c355a9e4c0b5875a0266a2cbc9baa3eaa88e0890dc",
     "findings": [
       {
         "check": "frame-covers-text",
@@ -94,25 +87,25 @@
   },
   "move-select": {
     "definition": "b97fa17904ff",
-    "inputFingerprint": "646a7a24749cefbf8264296bcb80b9a4a37d0eacc4979ae0e6f872572498fffa",
+    "inputFingerprint": "ab14513a5344584d3cb1f6f5cb6ce6e87053db32ce2661fe19b19a22cad92a67",
     "findings": [],
     "priority": 0
   },
   "move-done": {
     "definition": "18b9338a8879",
-    "inputFingerprint": "c7a184916c302bf836dbb79c411bdbc2362d5d037a4eee6dc6dbaf30c0ad90a5",
+    "inputFingerprint": "2a21578f9b02abb4a35f357edf63c6b6926bb1627e52defd5693fc07c326fb4c",
     "findings": [],
     "priority": 0
   },
   "drop-select": {
     "definition": "9dd651a5c090",
-    "inputFingerprint": "20f5548f104f457c5bfe8ec158b0a6d02438da96224c3489f8ba3fd9d89b6ef5",
+    "inputFingerprint": "3fb90a0d3f4eae424abf1b95c1e1ae979721ba2eb79b222717c07ce5b39c64fc",
     "findings": [],
     "priority": 0
   },
   "promotion-dialog": {
     "definition": "c2a0537ed467",
-    "inputFingerprint": "1d1849d6dc05a9c88f9539d39d542903a4ea5b4cfb4ca90bf765938f500678a8",
+    "inputFingerprint": "e9f70bb0bc52b933df0ee54585a7452b0d0026dac364b9c3151451db1f63242a",
     "findings": [
       {
         "check": "small-change-discarded",
@@ -125,13 +118,13 @@
   },
   "promotion-forced": {
     "definition": "7424dc7cd451",
-    "inputFingerprint": "209e08907f7ff4d86ea5fda6eab330a4f98ad0b6b1fd8a0eb95381adafdc7462",
+    "inputFingerprint": "ac257898ece797a366c0bc789d68cc24fc86cd8cc11e1256dfd18fdccedca9af",
     "findings": [],
     "priority": 0
   },
   "check-warning": {
     "definition": "e9d0d326e196",
-    "inputFingerprint": "d0cf8e754d95e36606679c149f401c1e9c4433de091dd4788684d786afd5f621",
+    "inputFingerprint": "f21f6142e16504c134539b6feb4be2cb38f851c709c79a8e867325f377107e53",
     "findings": [
       {
         "check": "low-contrast",
@@ -150,13 +143,13 @@
   },
   "checkmate-result": {
     "definition": "749a666cf71a",
-    "inputFingerprint": "fa8f6dce85b9c6a87d1d37f20f874abd90ccb305e56a49ace1c819e78f357274",
+    "inputFingerprint": "58f6bc3388c4eb303c189ff4417729a6bd72c9c6b06e36cff424b94d98a12752",
     "findings": [],
     "priority": 0
   },
   "checkmate-board": {
     "definition": "2c7623ebd132",
-    "inputFingerprint": "cad0e9e8e1adcb80a2391896b4d9a35998b0e347eb2c1d5bc4d3215f7af6657a",
+    "inputFingerprint": "42731c2ae84d26f93c179131535a87f8d8d1224978eb2d312dc5e11babc10a88",
     "findings": [
       {
         "check": "low-contrast",
@@ -169,13 +162,13 @@
   },
   "undo-done": {
     "definition": "698f4952c7e0",
-    "inputFingerprint": "088dc63bbd78441b99a5c3719cb0744f628e90e37c8697c017176a22ac2c14c7",
+    "inputFingerprint": "a38d7bc32958eafba7d252e1e533316e273f0f938d55df1bf4708dd953f75dae",
     "findings": [],
     "priority": 0
   },
   "resign-buttons": {
     "definition": "5767f7e32b61",
-    "inputFingerprint": "f95a44ec8c60a5c7caaeb549afedcd6d949519939c4057f479fba5d38669856c",
+    "inputFingerprint": "8c3e801331a7b5feb1092cf3715257f84def913f2795ef4e9cf05cc8e921d807",
     "findings": [
       {
         "check": "low-contrast",
@@ -188,7 +181,7 @@
   },
   "resign-confirm": {
     "definition": "a63e4db2a7b7",
-    "inputFingerprint": "5086a906e12d93dd129a2b9d637a0e6dab3cce9b3cc519f799867e90b8969510",
+    "inputFingerprint": "ab8b0695b565cd93f01b6ae708877275bf88e59e747e74274fd9c3af4898203e",
     "findings": [
       {
         "check": "low-contrast",
@@ -201,7 +194,7 @@
   },
   "reset-confirm": {
     "definition": "947ee5043475",
-    "inputFingerprint": "168a88d5fa762a0ada1c662b1440de47b73e95acedfda6cf0f1945a1107dbfa9",
+    "inputFingerprint": "a4948f23e03284112d2e501c8d0aaab913be026f513f0f57f01a0cddee5ab822",
     "findings": [
       {
         "check": "low-contrast",
@@ -214,7 +207,7 @@
   },
   "attack-display": {
     "definition": "6ac6d2f7a5f4",
-    "inputFingerprint": "9afa8882f3a93001c3dafcd3d436a3ee4423fa3479c3e83d3279685678447662",
+    "inputFingerprint": "5cc147d10f7bccf5020b4d450f71f3397302e907d91f807fba76b947ac72918d",
     "findings": [
       {
         "check": "frame-covers-text",
@@ -227,13 +220,13 @@
   },
   "repetition-result": {
     "definition": "c9d6b073e4e6",
-    "inputFingerprint": "3b9fecb5680650a93fa157c2844773f0226c9716fcd353daf902c30d03f7c560",
+    "inputFingerprint": "631df48f950e2c8122aad8c00aa5fa70d917d525b6b19c77c95c1c682d13356e",
     "findings": [],
     "priority": 0
   },
   "history-list": {
     "definition": "349b5ead306a",
-    "inputFingerprint": "c183abdfb7812f503eafe69e1caf33fec3737f885ff3b970ca437d798a173e0c",
+    "inputFingerprint": "7b977c2c7cec6cd166e6205580e64cda06fd449f70388cbb7512f81463551684",
     "findings": [
       {
         "check": "badge-covers-text",
@@ -246,25 +239,39 @@
   },
   "kifu-export": {
     "definition": "b698880639c7",
-    "inputFingerprint": "51e34dc9998c295c19054cc8f55e4de7e41291126ae2cd48e5f081943e9dd5d8",
+    "inputFingerprint": "b0d4e4e2826a05f842ca53d9c09ff89ef7acc7f5ec424d49d55a32dd81bce455",
     "findings": [],
     "priority": 0
   },
   "replay-dialog": {
     "definition": "c19b4f34ed95",
-    "inputFingerprint": "834c6a2dbd01b4f98b0d34852f2d9f0a40bf54ed2c094fd3e9570a3236b818ae",
-    "findings": [],
-    "priority": 0
+    "inputFingerprint": "6831c16c4bdfaf0cabd55d4f21694c8f901f22b1cd560e648ccbd711d0bd0e8b",
+    "findings": [
+      {
+        "check": "changed-without-definition",
+        "level": "recommend",
+        "message": "内容定義は前回と同じですが、画像の 40.8% が変わりました（変わった範囲: x 0〜1440・y 0〜900。画面の実装の変更なら想定どおりです）",
+        "group": "region:f1fffffffffbffffffffbfff"
+      }
+    ],
+    "priority": 4
   },
   "replay-situation": {
     "definition": "30717a1cc387",
-    "inputFingerprint": "1178cc141467ec52a23f90a07f3a3f7db77083bc7a65ebea0befe4389a9aa0c5",
-    "findings": [],
-    "priority": 0
+    "inputFingerprint": "8e3cd9c5909e586913ace2c8b3858fed81977694fc203495f62a23d304a7b34a",
+    "findings": [
+      {
+        "check": "changed-without-definition",
+        "level": "recommend",
+        "message": "内容定義は前回と同じですが、画像の 39.2% が変わりました（変わった範囲: x 0〜1440・y 0〜900。画面の実装の変更なら想定どおりです）",
+        "group": "region:f1fffffffffbffffffffbfff"
+      }
+    ],
+    "priority": 4
   },
   "history-delete": {
     "definition": "7f08f78f6b38",
-    "inputFingerprint": "b8d0f3bb205af45e78b84d24ad4d52918d4f6608b93a24a06c707ecdf5695eec",
+    "inputFingerprint": "45e4a3f4492ef5a38bcde54d54e12a14ca1acb46fdba5b2201516c516723e2e2",
     "findings": [
       {
         "check": "badge-covers-text",
@@ -295,1441 +302,1441 @@
   },
   "tsume-start": {
     "definition": "6f2ed23962c7",
-    "inputFingerprint": "799e58b7a3b3666ef7a63ecb2d63100b2f617f61629af50feac20a97354f39b5",
+    "inputFingerprint": "2340ac452a5154e5345b47e28af6d539d1e8016fe5b0abfca28faef5a71db550",
     "findings": [],
     "priority": 0
   },
   "tsume-problem": {
     "definition": "8683b56a0317",
-    "inputFingerprint": "d750679d39068e51aed0661183e7733e580f4da70aba2a7b4c6506620edbdc53",
+    "inputFingerprint": "d3c92d28d17fd4e27939c9a8f415f98610e80f1d74b10ade984df0ef292e3f2a",
     "findings": [],
     "priority": 0
   },
   "tsume-correct": {
     "definition": "251c141bdfe9",
-    "inputFingerprint": "ea6ca3cc7fbe9dc8054273d9451f6f18aa541f4b2bab4f64fff006120bc67385",
+    "inputFingerprint": "59b554a3a092dd99f6afba881bc5cf6820b588f5afd1ea0015b053abd77ab405",
     "findings": [],
     "priority": 0
   },
   "tsume-list": {
     "definition": "d36fa2ef53be",
-    "inputFingerprint": "671083465c83c32c8f860eae29d5f11ab4a3f6d1d7174374d9a050f108c5e3ef",
+    "inputFingerprint": "006922259f2ec723474fb2206afb712a56b20da01198452bda6c368243e1239e",
     "findings": [],
     "priority": 0
   },
   "bougin-01": {
     "definition": "4e976ecf2592",
-    "inputFingerprint": "225370f6aaf4031fae7c2367a17e4ca9ad2d475c26634c50c2ba05b9dfd52cf2",
+    "inputFingerprint": "453a8c5da286757af865a63f1be4635ca05dbe781f64ad98047175c584b0bc4a",
     "findings": [],
     "priority": 0
   },
   "bougin-02": {
     "definition": "bba8821a5460",
-    "inputFingerprint": "ae856ce6a28d8a627d2ae8257ffc3e67dc67a8511444b75727e4843ca3a943c2",
+    "inputFingerprint": "f23724a88be98b322e8597898a332e531f79b364563c1b8362837a0d6e8786b9",
     "findings": [],
     "priority": 0
   },
   "bougin-03": {
     "definition": "9090daff9a5e",
-    "inputFingerprint": "5725aa67d16a8172e4f907b20acde8072e7e9f3e9c9c04dd13d7281e9d2e6c55",
+    "inputFingerprint": "7ad6e3209612aea05001099c83e50c2b17a57553845b179801fa331f2066849b",
     "findings": [],
     "priority": 0
   },
   "bougin-04": {
     "definition": "3fbdd8e4dfa4",
-    "inputFingerprint": "b7af1fdf18bc26f53b6043bef36b6aaf470132425f8edbd32096bc5ed544faa3",
+    "inputFingerprint": "a39b38f20deeabf589800ae7f182bee3b35f86603ca5dc572a13adb564335035",
     "findings": [],
     "priority": 0
   },
   "bougin-05": {
     "definition": "c545d77d7fc3",
-    "inputFingerprint": "bc4931c8a94fe571ac495084e8357930e2f08a2be2b18a056c63bf47ee847919",
+    "inputFingerprint": "346a5d927acc6e81255c50b2092ff110cbfa0d90263c48f216a34daa4f528440",
     "findings": [],
     "priority": 0
   },
   "bougin-06": {
     "definition": "1adcaf1ca33b",
-    "inputFingerprint": "9363064c591b4759eec4f1c329aeff8a2aaca82e681bb14743ec3d246b48b840",
+    "inputFingerprint": "1c3f544531cf6d70e223829bf6cfe0ed3da6674b7965f2489f01b19ceda352ec",
     "findings": [],
     "priority": 0
   },
   "bougin-07": {
     "definition": "32fc1709fbeb",
-    "inputFingerprint": "a05390effb6473e0dfbfd6a1b76cc843052a05a9023b4e727acfae3f997720a5",
+    "inputFingerprint": "93de58c504ec9b12fbd4bb189bd8c0250935f17469b849a012388006d40f1386",
     "findings": [],
     "priority": 0
   },
   "bougin-08": {
     "definition": "82dae27281b9",
-    "inputFingerprint": "b834c7b141fcb5a45d267fb857a7db51f3af7652f93a968dbeb3f89e77a35594",
+    "inputFingerprint": "24ef3167027a338b2dcf63572eead05bcc13bb583f7551f38b2753b7cd1bd05c",
     "findings": [],
     "priority": 0
   },
   "bougin-09": {
     "definition": "a3bed750d4b6",
-    "inputFingerprint": "97ae6e2aac03c78d10ad84e35645edd9302db05437bd7cede43baed0159bc166",
+    "inputFingerprint": "85455f438c41f3d42a0b4f314ee8fa0fa40762fffb3f2cc77382f5870025d5ad",
     "findings": [],
     "priority": 0
   },
   "bougin-10": {
     "definition": "e1b5461bb2e7",
-    "inputFingerprint": "cdba2b73555fc7c72f79e2784b76604486f09f5bfdf1eaecbf3ed5d0ab869675",
+    "inputFingerprint": "ba2646f5375488fd1149c84916f70152b47cf58d4b8d224451daa8cd4aca8988",
     "findings": [],
     "priority": 0
   },
   "bougin-11": {
     "definition": "0c4b5ecd0856",
-    "inputFingerprint": "6b1a91db2078cfbd4743537b75b101d7fc1e64db6ff0a1b656181c25f021356f",
+    "inputFingerprint": "32f2bc8df170628c2cb4bf214fcf5e3cca71d69f2030e66a3d13b15739cd3ead",
     "findings": [],
     "priority": 0
   },
   "yagura-01": {
     "definition": "db9fc610465f",
-    "inputFingerprint": "9c52cce50667f09ee1640594da6fa27e5fc8e4f967aa163ffd706e55925dbb84",
+    "inputFingerprint": "51856bcfc19aa6bdf341a46120c49a733182881063f40ea43f29c12d8ad7e967",
     "findings": [],
     "priority": 0
   },
   "yagura-02": {
     "definition": "9aa553286560",
-    "inputFingerprint": "651a7a6fc5c2930c85763e958ec36b6bcbe4679fde2b187c060d06f9004e60f2",
+    "inputFingerprint": "e0904866b26a864c0e0786fdb7d13ca26def5ff1511d2d7611069260e6335663",
     "findings": [],
     "priority": 0
   },
   "yagura-03": {
     "definition": "9ca67f5f97b5",
-    "inputFingerprint": "dd39cf433bb3c457da049b6aac7679584928840e80ae95f5b8d5dc992e70d65b",
+    "inputFingerprint": "f6f08ddd2fe1fde45a0d2b14729bcd03225721bd887f13d78ca348c447a9c935",
     "findings": [],
     "priority": 0
   },
   "yagura-04": {
     "definition": "edbcc394e3de",
-    "inputFingerprint": "8deb2d2de22652ac780013e0e9949e98ed12bec7b9315e95d93a73fc85b51b84",
+    "inputFingerprint": "912bca0b6759092718c900ed9503467ec0e8e2d6ea577d03c5d0ad9c062ec2e4",
     "findings": [],
     "priority": 0
   },
   "yagura-05": {
     "definition": "e7ae6be4c801",
-    "inputFingerprint": "1bf313c1555f93c248f9fbffb93dda4cebe9df3b7b27763f5e52e163854f9717",
+    "inputFingerprint": "40aecbf92a35b78e4a9ca7db75a7a9a70faefb3fe9f12a23a3e6359d4c547d63",
     "findings": [],
     "priority": 0
   },
   "yagura-06": {
     "definition": "a55974617d0d",
-    "inputFingerprint": "ad45a8d9e83d08956325f1ab260e498fa4c78e84ff709844cd684f76b8d938a7",
+    "inputFingerprint": "4d3540773241b921f50d71046555df0f39e23670bbedd9cb40691f9cd965fec3",
     "findings": [],
     "priority": 0
   },
   "yagura-07": {
     "definition": "732f3150eb50",
-    "inputFingerprint": "9aaa2e5cdea709ba3a22e9362cc286cae2f91c945c8289edd3822b2563de9f79",
+    "inputFingerprint": "1c7d4167d53a3ce23371c06dc6c5ad8b7592629f2e8c1ba0a6860bb64c4eb0d2",
     "findings": [],
     "priority": 0
   },
   "yagura-08": {
     "definition": "d154ac3d6b1d",
-    "inputFingerprint": "9835789a746bd26b9e110372d006e2fd618d3f602fd9a2e1a5778e7ccad8a9a1",
+    "inputFingerprint": "fa92364276e647c4c4af25f1a14218854261af2d5f8f826b27df9758e928122f",
     "findings": [],
     "priority": 0
   },
   "yagura-09": {
     "definition": "2035498a1cca",
-    "inputFingerprint": "51116f913088c1a25678cbc9dd12be0ea23e321e77800230659b424dcb17fec3",
+    "inputFingerprint": "9f522e8bba9ce65fdd42b8eb75d95a3366af8647ad186ce6c82515e0a3251ed9",
     "findings": [],
     "priority": 0
   },
   "yagura-10": {
     "definition": "86c2f96b5c62",
-    "inputFingerprint": "052382bafb9eb5b4dc2d61a43aec304cb1b33097eec559c45287e860365af9ef",
+    "inputFingerprint": "9efa63d5fac4828a436c4cef57d67e1949f3cac19b819d67910b9f44c7c4d01b",
     "findings": [],
     "priority": 0
   },
   "yagura-11": {
     "definition": "9667660ff7bd",
-    "inputFingerprint": "5f4f165fd08058080f795c4989ef8723821a48868ce7deeaa01a6af3b228c973",
+    "inputFingerprint": "81da1316004b87ecedd5e6e50f8f2cea7208e32023cd45545aed3468772df0bc",
     "findings": [],
     "priority": 0
   },
   "yagura-12": {
     "definition": "93b1aeea64e6",
-    "inputFingerprint": "7dfde0876a48f8a7e61aefe68ceabf93cb8ef70f0bae7854b5b5bf6f815311a8",
+    "inputFingerprint": "b3012984137c713191025f2e8605fb4873c60ce2c9780d98d23b67d4abe1db2d",
     "findings": [],
     "priority": 0
   },
   "kakugawari-01": {
     "definition": "21722cbe3270",
-    "inputFingerprint": "6ee1ce404713b65fbb044a95c6b247f6395f6643cd75cf1a58b9113f5e025925",
+    "inputFingerprint": "872d7494b238c70d8367405df1e689195010178e754f5a038153718dda1bbaff",
     "findings": [],
     "priority": 0
   },
   "kakugawari-02": {
     "definition": "a3a91bdeab2f",
-    "inputFingerprint": "1ca965a427ffd892604cd71d628d41a0ac82a29b3af701ecc1e2470f9eb5bd66",
+    "inputFingerprint": "f6513384a00792261b29f446ecdb61a3b152c45023354b123f1152c49b34bde9",
     "findings": [],
     "priority": 0
   },
   "kakugawari-03": {
     "definition": "5160add935ec",
-    "inputFingerprint": "8d9db24a75ab2afedbe00b6c1557c456e98887b7b30226e41899bbb1bf43426b",
+    "inputFingerprint": "53107432508216c92ac6c9afb827a2f6945e36f6670fae58c726f99ff3bb6056",
     "findings": [],
     "priority": 0
   },
   "kakugawari-04": {
     "definition": "ffc3daa06cf6",
-    "inputFingerprint": "01d064142a7cb90432efaa57d19e4a5e50cfeff3d775079569c225ab3a8b8020",
+    "inputFingerprint": "a6167a2dc584e33dd1ba66b17ac8424b12cf123d543a959a2abb73f0239aa5fb",
     "findings": [],
     "priority": 0
   },
   "kakugawari-05": {
     "definition": "54fab54d3036",
-    "inputFingerprint": "f67fb2321830b540d05f0ad0fa1b66ceebc64fdc8228bf01ff6faacab6d05c9b",
+    "inputFingerprint": "ae63f5300b14dfea20fc5167489d8ece15f941ecbfea1c9e2f2d6e528f5a42b8",
     "findings": [],
     "priority": 0
   },
   "kakugawari-06": {
     "definition": "900815343900",
-    "inputFingerprint": "a1ffa6e60918460de33fa9cd46bed5504a0b591d8a3014669bfa74ebe5afa547",
+    "inputFingerprint": "5576ddd01eb0250b21ed37366e15dcfc1ae1589cab70d8b775a21eca4e8598ff",
     "findings": [],
     "priority": 0
   },
   "kakugawari-07": {
     "definition": "e3c50deb47d6",
-    "inputFingerprint": "0b8fa3cbe879d3b6491d64849f98f72b9223cf4744964e61bcb3f591b6535da2",
+    "inputFingerprint": "b122cbf8866a1207a801632a4545691ad16ce0789fd51ae00bfc877ca49c9081",
     "findings": [],
     "priority": 0
   },
   "kakugawari-08": {
     "definition": "b6be4465283d",
-    "inputFingerprint": "f7cf2b2a7fe559cd66ab14248f2e5a9a5eb987618c03d1c2aa280b278c06d525",
+    "inputFingerprint": "a3a484100b0f8ffaf6d5a37a8d1b3f46f437cae223715ff46d4c245aa87375f2",
     "findings": [],
     "priority": 0
   },
   "kakugawari-09": {
     "definition": "81e9430611a1",
-    "inputFingerprint": "15623b07890bdaad1adb579fc480fee0e7a6849f55ccfa6781ddf8ca3756da83",
+    "inputFingerprint": "fe1191e7f1122c6ce07208961846d96993d3add7a8d4952695a98b619142ef72",
     "findings": [],
     "priority": 0
   },
   "kakugawari-10": {
     "definition": "5ce4db988344",
-    "inputFingerprint": "ce030d4d2f010f212d4b0836b6fa56ad30f1c2a5f585750324339358861f9a3a",
+    "inputFingerprint": "90264f26dccb9bf817ec1f4aec401911a65698d1a62cd4e182312c815c46cfd0",
     "findings": [],
     "priority": 0
   },
   "kakugawari-11": {
     "definition": "3f7ff26bf31d",
-    "inputFingerprint": "a011ce8f568eb1f4cf0bf474bb841fc1e2c7ab7cace13d4d8bc1c49140b52d45",
+    "inputFingerprint": "2392b95e6c74a290686c24597d26b1d87fb8e1b6103628f661d95eb166f5ce93",
     "findings": [],
     "priority": 0
   },
   "kakugawari-12": {
     "definition": "27ccfb7dae29",
-    "inputFingerprint": "ae14b2b454616688fafb0ab71e4f3a36196a37beb4b6ed3851f4b95c7a643afc",
+    "inputFingerprint": "19d173ac6df85662c0328bf11bd21b19090df443e6505c0203ef2f01ea483fac",
     "findings": [],
     "priority": 0
   },
   "kakugawari-13": {
     "definition": "3da0e22455a7",
-    "inputFingerprint": "c644a8bb1d4aaa82d48e56563959c21942b1b031ee6413bb01bef6006ebb3ede",
+    "inputFingerprint": "9cc533601b182a2c918ed4c48f49e65196cdc3e19f40200a2f4e0b6589d3900e",
     "findings": [],
     "priority": 0
   },
   "kakugawari-14": {
     "definition": "4d9adff782db",
-    "inputFingerprint": "f70144a799820cf016eb0e7653035c6747a606f86b735991fde3b9c658998297",
+    "inputFingerprint": "4bd59142136fa94144c0e1d9f54e45eaf26b9f100647605ff14fca6dbc8993e1",
     "findings": [],
     "priority": 0
   },
   "aigakari-01": {
     "definition": "724be24c0bda",
-    "inputFingerprint": "4abe4ca51bb3264d7d956b4f15808ea8be6826337aecb1a2fe87c813a7dadbba",
+    "inputFingerprint": "6313337ad26d4ab0491a86f488606a0ad0eb31f5dd210bf103bee91eab531d5c",
     "findings": [],
     "priority": 0
   },
   "aigakari-02": {
     "definition": "455bedb972dc",
-    "inputFingerprint": "d57d3b8d3a1554388f91a9ac3b7984e9d0eaeb3d84595769273c22d7c7a1bbb1",
+    "inputFingerprint": "3a8aebfbee0b7bdf147bf5e3b9153806b2c61c0a1265e16baefe2bb1a25ee06d",
     "findings": [],
     "priority": 0
   },
   "aigakari-03": {
     "definition": "bcc2c36481b5",
-    "inputFingerprint": "14cd7549a894575e823997ab73db1f65492440b73ba254234c3adb3d9eec0307",
+    "inputFingerprint": "5814d26d2317149c2aabda0b7090b61786ca364c11afc53acf0c1b04808e5c78",
     "findings": [],
     "priority": 0
   },
   "aigakari-04": {
     "definition": "ed63ccd865e1",
-    "inputFingerprint": "b740a378661c8e0f8ccd6c433d69dcaa4ea35a52980e36d81337cb86dc30f7c1",
+    "inputFingerprint": "9cbc9075a2dd16b9dc2effc7dd6d92c0642e41f9fc64a0be817b465bf11da578",
     "findings": [],
     "priority": 0
   },
   "aigakari-05": {
     "definition": "85f3d98f9aa4",
-    "inputFingerprint": "3c91d486455e2a76680c54c34b9a8baad42b042bd4c8e05892f76b0bd875086c",
+    "inputFingerprint": "3fb490195fbb31476a3c17c001f245b81dd5b2979b1fa2697c9d53c73c8b0cbd",
     "findings": [],
     "priority": 0
   },
   "aigakari-06": {
     "definition": "b22295f7883a",
-    "inputFingerprint": "1b152223af672c83772ff8319dc3c6ce4c08b837d789ce6642cdd5f2f06ba211",
+    "inputFingerprint": "377e5ec8aef2934394e787b34eea05ed82cd43ed7552d6e2cc85a2846f736f14",
     "findings": [],
     "priority": 0
   },
   "aigakari-07": {
     "definition": "76bb0b788454",
-    "inputFingerprint": "20650badc5d43f350e4d28247771a7edd25a0dbde012ab6217744bb06c844a9c",
+    "inputFingerprint": "99cb8be97433b17ed4d6cc7e39b84c2489808ce6a328ca3c42893c47531f0b95",
     "findings": [],
     "priority": 0
   },
   "aigakari-08": {
     "definition": "a488de009493",
-    "inputFingerprint": "0c010410ed649ab607b1a42de6d86d9b1a0bd319ad3315ad512b7086b4b6ba2a",
+    "inputFingerprint": "12e32fbf257d96d9d125b729ab64f5800fb747ecfb49ac29b08763535e98a3e6",
     "findings": [],
     "priority": 0
   },
   "aigakari-09": {
     "definition": "1be3d243eaae",
-    "inputFingerprint": "1a8c5b56d53c59fb502b1b0a07ff57933fa69c3935ddefeac9f2c6baf8c60e38",
+    "inputFingerprint": "0205fc64ff85cbd26701edec4549d050015b82642632ef33196cefd335bdc8dd",
     "findings": [],
     "priority": 0
   },
   "aigakari-10": {
     "definition": "2be11b210d3c",
-    "inputFingerprint": "53b83554bdb50fc17578f174825aa8c470e7453d6fe35b62bcff16c84445f064",
+    "inputFingerprint": "85f66e796729ef1a93c9acce87753c2d34bbd4b9c3a871f8d6ee983df550bb15",
     "findings": [],
     "priority": 0
   },
   "aigakari-11": {
     "definition": "6cf70284c43e",
-    "inputFingerprint": "e49873c05cc161dbcda9c8973a26712e9cf83c2f1a3cb820db184daf00553af4",
+    "inputFingerprint": "97a8ba44e924f53c67b08f5205f43653f0d91a93f433728785fc394fb78aba0f",
     "findings": [],
     "priority": 0
   },
   "aigakari-12": {
     "definition": "accfd3dc190d",
-    "inputFingerprint": "21f5a4dc2269eb2d6bdab69fb611322ad393c88e31f22cc0eb297c6c60c19afe",
+    "inputFingerprint": "406280c92104cfce8ddcc312338efd3ac4a2052e11fed1da26f2d184b96783ff",
     "findings": [],
     "priority": 0
   },
   "aigakari-13": {
     "definition": "de4389459859",
-    "inputFingerprint": "a2034222c9318798830cbf6a76256f1db77646b5823cd1e333bbfb934bf42173",
+    "inputFingerprint": "b3bfa3f4d5ac27a1b44cf854451c2ad4c5f87d448269b797e7dfbba07c0268f5",
     "findings": [],
     "priority": 0
   },
   "yokofudori-01": {
     "definition": "c9ff97ae877f",
-    "inputFingerprint": "46d7f551e54a45e2ef3166cc5066f57513a484381ac1c4b1472ff439baa03d9b",
+    "inputFingerprint": "8d2b50aa2501047d948cd8fa35206d1813f7d39c45a98b6b7f712d1f1461ff67",
     "findings": [],
     "priority": 0
   },
   "yokofudori-02": {
     "definition": "d99a729243d8",
-    "inputFingerprint": "8edd3596b634a1238b9aba3589409b06d48badfd39f45c0a69c442cfcaca9061",
+    "inputFingerprint": "a4a480c8fbd8b144c20b99f31227d9b8c21033fca07a3e0b8e734a0f97aa263e",
     "findings": [],
     "priority": 0
   },
   "yokofudori-03": {
     "definition": "8e41e7432d90",
-    "inputFingerprint": "4975859f17b45c682ccaa8e025b8c636dead00df9dd35a061b7cbbc8e0c5f6d3",
+    "inputFingerprint": "5148a8c879124a688286b83869b614fd03f1b01d3851bbb42b92631cf067b638",
     "findings": [],
     "priority": 0
   },
   "yokofudori-04": {
     "definition": "2681023baa28",
-    "inputFingerprint": "9d477cf529b50fb3c55badde96eec92f9869facbdd05e74fdaeadf64082d715d",
+    "inputFingerprint": "a59ebdc9ccf1c6be3ff0f3f8cc81d502e3e7e7cf189d4318d58e23db936acd82",
     "findings": [],
     "priority": 0
   },
   "yokofudori-05": {
     "definition": "78fac1b697f0",
-    "inputFingerprint": "6d720069935d0867e2417c9935a99d17376d5546527288fca7375d2c19ee53d7",
+    "inputFingerprint": "528826617d0134d9390252d15317f3ce972b99111738e5620ec6876af4a343cc",
     "findings": [],
     "priority": 0
   },
   "yokofudori-06": {
     "definition": "0051c5d93d2a",
-    "inputFingerprint": "8682fae4970d118ca744dba1cf63242caa013cc9fc7598ab7e2eb0e43ade02f5",
+    "inputFingerprint": "7b8bdecb239c67cae02d899dc161b688ae3eee89c8e82e0d0257eb159ce3c8a2",
     "findings": [],
     "priority": 0
   },
   "yokofudori-07": {
     "definition": "809cda5e1f5b",
-    "inputFingerprint": "c43e55949aac4b7405f25062f7b02815bc8de3ef281dbbe2113087da9417c8a7",
+    "inputFingerprint": "f3b20c2bd0d72419b0211fc72a779dbc2995c78dad852bd3f44f5c81c86e5570",
     "findings": [],
     "priority": 0
   },
   "yokofudori-08": {
     "definition": "a57cd683588b",
-    "inputFingerprint": "2190f247f6490e935a48913d4dc4368df85e2fcd93550b2e7223f852d2089aad",
+    "inputFingerprint": "e2ff5f8aaabc8cd1e9846c8bf65e8e04340106cb17a59f9343660f824a3abf6b",
     "findings": [],
     "priority": 0
   },
   "yokofudori-09": {
     "definition": "5d8d39e0dc11",
-    "inputFingerprint": "6a95762bc8e706efce4a6380e5469a92c42d9b29f1dc5472741d81e4a7ddcb41",
+    "inputFingerprint": "84afd9a4f2ed114faeaf2e6782c5b2bcbd92fbfe719e8596a4ab6382ebb438fd",
     "findings": [],
     "priority": 0
   },
   "yokofudori-10": {
     "definition": "c089a32a8b6d",
-    "inputFingerprint": "69792e42757b6d95d2108f0f74c16e5e83a696aaaf29a4ee0dc676f6397cd98b",
+    "inputFingerprint": "1dd41afde44382a9a926258e9b7445744455627a92f8bb030a39052e88dffcee",
     "findings": [],
     "priority": 0
   },
   "yokofudori-11": {
     "definition": "65196d72d662",
-    "inputFingerprint": "3d6c7f707e4afa6ded8dd3b0dc56a8e1f6b4f9664e651a7fcf4d8865a939f333",
+    "inputFingerprint": "48f6e906842627f1ba4ed5be94f688f513b82f3ce5a71ccc8b651e4b05f68484",
     "findings": [],
     "priority": 0
   },
   "yokofudori-12": {
     "definition": "e08cd8693221",
-    "inputFingerprint": "f80440330e4029528204f934c875b229eccf52517f997943cf17f982bdb5b649",
+    "inputFingerprint": "3e6b8446254f4fde28c5981a906ea57ebcda808340a4f52b9f77bc09df53fd3b",
     "findings": [],
     "priority": 0
   },
   "yokofudori-13": {
     "definition": "13203c7e1a2b",
-    "inputFingerprint": "07ec2d683bd85f598450d823bbee0987940228ebc35fd15559c81e9246066d83",
+    "inputFingerprint": "9d35084556cc1dde57b65f7aff91fb4942ce1e8cacaad09dafdcddc8a70eab15",
     "findings": [],
     "priority": 0
   },
   "yokofudori-14": {
     "definition": "0e2f4d9b3cb8",
-    "inputFingerprint": "ba4c105ff31a8d0c830738e900c1e0de30a167c58abfe78a7e466066ef54aad8",
+    "inputFingerprint": "57e7d00ec42ed8fbaa1adb43fbb933b37e444f30a4ed96f8309e65bc002470be",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-01": {
     "definition": "c1dd8b43acef",
-    "inputFingerprint": "4a3006b6230b917245fdc6ee941aafb4968c19929d9ebece2343fe14974ff74d",
+    "inputFingerprint": "f78a4072990344f5e9947392a51e3a951cdccc8b922789656f44929017402c07",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-02": {
     "definition": "81e9c5b06672",
-    "inputFingerprint": "9665b5b3ffbdd9a11d16d504c622088c927685756dc60c8aaff1cf37a2815e78",
+    "inputFingerprint": "d7f667d30d5934fe69bcf2ab94581d794a5f8bb956aa4e73c9dc293bb8da9c0d",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-03": {
     "definition": "14cdb2a7aa4b",
-    "inputFingerprint": "ff8fb56170efe175d47b411a7b381661191ec350564bb1a5441fb53dddbee7f3",
+    "inputFingerprint": "d4770a3f6d097218c4ff368f78755aab6dac28b013f3f83cf4aba6ff22cec9d5",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-04": {
     "definition": "8625e8f754ee",
-    "inputFingerprint": "860750b942aef104e37a819a4b6fd474bf72eff669cf58113496793dfeca3864",
+    "inputFingerprint": "5b23ad776045d5b1d18e798b2b28d22a83d32018ae34834b46507950e2e7633b",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-05": {
     "definition": "a03adaac9399",
-    "inputFingerprint": "8ae5d9d4e5ae5cc53f80b141f9b49b2101fdf1d68cab0de1d6f1cfb7e5b50594",
+    "inputFingerprint": "d86152bde39c570bb910826dc89d798d5805986ac35d7eb1699df2b94f242791",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-06": {
     "definition": "5edfa4042e51",
-    "inputFingerprint": "7866cc0c04ac1acd52f8a6589d2d07ca19c26faca285d0a37c39ae6052bad091",
+    "inputFingerprint": "504b7a64fc18b45abfc420c18b34be1b61238c60caf6e189045dc7bb61095930",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-07": {
     "definition": "56d07484e5e3",
-    "inputFingerprint": "fbc90cff9b37d77fc3184bd4a0998b0254b872b1acb298ac01ee6116dab58a37",
+    "inputFingerprint": "af74b765052512125563aeafb823a98e4d4ff4e15a87f32c06ca11f9b023e365",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-08": {
     "definition": "a5881b0026ce",
-    "inputFingerprint": "7c6facf105d987dcbd529e2322631da554d72bde5d53ccc9d647564c179f5ba7",
+    "inputFingerprint": "7b99623a5c4ff881f90883565b39b1d5d39cef3e923ab61d3825479d23db8be0",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-09": {
     "definition": "fed7cbf0e739",
-    "inputFingerprint": "3f172c414b695e032a09bc0a1551b69d860aaf678f786fffbf200a570436a6aa",
+    "inputFingerprint": "bcf0226b80f184861802eb02a7d626742207041ddb40b1ce52a379bdeafd43e0",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-10": {
     "definition": "e0a7560cd73a",
-    "inputFingerprint": "e80c1fffd685f337ad2b2c4cdcddc47b18bbb4ab1de5e47869e9d65963af6813",
+    "inputFingerprint": "481edd4f1be331cf084d4d865c1278ea286e7a3010b8a22cb3d9e65f0195ce27",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-11": {
     "definition": "b0baedf1e43a",
-    "inputFingerprint": "293411a6d11d42e456c4ed47247d12badc7a86b00cffd8db1e76d7d6239d1e48",
+    "inputFingerprint": "3aa4eb27ea6db16b5b315e2a457b3a2ed724139ddcfe726b5e5e8b1df64283f2",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-12": {
     "definition": "2425cdf541e7",
-    "inputFingerprint": "24490defb88b3510b730e62cff2d28cec67d39a22cbe7a2ded5ea1b85de2faba",
+    "inputFingerprint": "163b13b0ee650a56d082f77de3f763c8651fafe586a41f7d64438685bcc7329d",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-13": {
     "definition": "f7cc40c92fb3",
-    "inputFingerprint": "af4021dc3f6034a91fb25451b757d513f3666f728738d0f55cde60e6f64f3a4c",
+    "inputFingerprint": "e8ad71bed774f2c12de1a8604cd379eea1e92450b937245c2de249375223e201",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-01": {
     "definition": "8cd6ee5d8e79",
-    "inputFingerprint": "d14d8b3a1b1db248c24e53b57a51751698cff2df9d8f8132ab5e1a0dd749152c",
+    "inputFingerprint": "d8a1429376bd0398c26d25cac4e05c57124daf5c3632d0c5a628bb586b99ae6c",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-02": {
     "definition": "c996f2821c57",
-    "inputFingerprint": "61b501b7767c9dbe2436a79313ab2cbc8a100e111e2f9a77a1462407f510d417",
+    "inputFingerprint": "48562209072a01e68b90d3204941c32c118ccbbd5fafa45c1121f478095f0cb2",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-03": {
     "definition": "9c935642d6ba",
-    "inputFingerprint": "ed5f6e0c8dc17299ef4de2ce2222825b45cab9bfd2bfca2caa1acb6b04aa3492",
+    "inputFingerprint": "d1f4561a9121b6d95a65cef08e6544a83744f5396e05ce3c3bb4ab4bbd45909d",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-04": {
     "definition": "d5cb1950dfec",
-    "inputFingerprint": "63a21713c4b0793775fe3581efda6c91a7181fb8327c7f3b2e15ebd9c2732988",
+    "inputFingerprint": "3ccfdeed931ae33b786fdb182e9db0e35a3502cfd79a0105e698a1bc144f5d9a",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-05": {
     "definition": "6e6879bf4ae8",
-    "inputFingerprint": "15719b60ef1da29ae8d64002639e7e8b26338df4d3bc5852db0faf211db4e822",
+    "inputFingerprint": "35ebcdb9c88a742a0e182fcca3b1fe7879d7bce76b923c5ec765ae08bb5c8cfb",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-06": {
     "definition": "19955ba0fb29",
-    "inputFingerprint": "7b4b5a753687c284f190a4f4ba11e0254b41741e6d8994c7ec3d2d4d7a9aed08",
+    "inputFingerprint": "2338fe91b959dabad1ec2d5189cc2338b3115519f553b95541959b5494f59950",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-07": {
     "definition": "843cb04a074b",
-    "inputFingerprint": "d20a3b27e7dbf7bbcf975cfd2ed12941054dc9335f7f190a1aef57e70082d64d",
+    "inputFingerprint": "07a4736df1bbe5ae0446efaa7e8e97ef034ed8fbb6653cd3d9cb95e0323b2b3b",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-08": {
     "definition": "1b3cc7fcc328",
-    "inputFingerprint": "8564f15fc2c86e87fc42d969f7f83cdda77240683cf5dee4e2d640d8dead9c49",
+    "inputFingerprint": "bbdbfade6d04a36158d559481db4455279e362e3653a1e7c75f3768df4d9b093",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-09": {
     "definition": "9314d442ebc8",
-    "inputFingerprint": "bf37cbfafda55e5938a19c479146c3c8a2cdd3015c28f9b8322afe0a5116f058",
+    "inputFingerprint": "7fc86543b5a388e7f878132d9e97981c580bc3d988957c8b9e89c0a910debad0",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-10": {
     "definition": "e3ed220ccc3b",
-    "inputFingerprint": "74bb3cde35ce5b0f79bc4e7565ccc27d69912fbc694740eab758464d2a1b1cf8",
+    "inputFingerprint": "afde19e77d0a7bbaf85eff3a3ed4127f18b76668996d6f534b09793ad036b3f5",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-11": {
     "definition": "14289d03b5ab",
-    "inputFingerprint": "ddbd7a3aa42eb2933921c639b9b173c0ce6c4bc16be8c778d0456c6a31886c43",
+    "inputFingerprint": "73fd61fb507ab3a6e41fc06566135ba7227636f381e29fc95424e2142cb09b3f",
     "findings": [],
     "priority": 0
   },
   "sangenbisha-12": {
     "definition": "0e537575ad71",
-    "inputFingerprint": "c8b6f40892eb66878bcd2995becdee95511af2a77a6842ca3348709f71f984f0",
+    "inputFingerprint": "983cb718b342a98dfd30c2e4c2b2b69e13a806dce7abca196c384866f4641f74",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-01": {
     "definition": "bae4f81a9349",
-    "inputFingerprint": "35ca888c3896d17166bdc0c40dbb586cc08c27a4db2ffe43079dc3d14580512b",
+    "inputFingerprint": "3be892d60dffa96e481289cd535b06e78df48ee288ad9d1628f522be542617e6",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-02": {
     "definition": "7c5f5d15f1dd",
-    "inputFingerprint": "6a5a2f6b014feea98a54d4fd2ae3919b7b3f073e149f982e3323071c3dae20d8",
+    "inputFingerprint": "cd82c1aa177b653d2fdd9dde554f4d5c03d6b727b545c012b6932a1be0a7d3e9",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-03": {
     "definition": "aab807fcdac9",
-    "inputFingerprint": "2e839da0c64655643720a3a0d8c6432f23cc06f341b7e6eb9f4df63dbe6105d7",
+    "inputFingerprint": "7f20649e85356397e72e53fdae09dd6a9c3a880f22e3fd2a230211e26a37b42d",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-04": {
     "definition": "ea9737a51d8d",
-    "inputFingerprint": "55727ebdf4bda4cd08852783753fbb7438476b2290e4b4bfdbd22fb504d73f1b",
+    "inputFingerprint": "b45fdd605ecba59bd5d081fc4ea588d405c24042a3217316b444c8aeb4f923d7",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-05": {
     "definition": "e516ef497eea",
-    "inputFingerprint": "eadc311d0efec8257788ffb8d01c7d83e5493810e442819e403920f196103f0e",
+    "inputFingerprint": "5c95a3bad544714c7228d06af3b01c3d838bacb9ab9db6e6fd1763da7f429b02",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-06": {
     "definition": "0a218cc1e679",
-    "inputFingerprint": "164f1d4f9220317f8d5341dcc034e481fd316ac271bda07dba7f8dfa3b03c74c",
+    "inputFingerprint": "671f6b080457c29e173bb86306a324851e6c22513f5fb1ec8d5a77dbe39002d1",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-07": {
     "definition": "0484924c06a0",
-    "inputFingerprint": "0930a190be1b23bd2d0a86b09074873bde15c0ee208043210f7a75f938de6407",
+    "inputFingerprint": "f3e51f972764e43664024b8a9d45b63c69c15cae3803b61eefe9253b755a1429",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-08": {
     "definition": "63fac6a03387",
-    "inputFingerprint": "947e7a917d13136cfb24fa046a4dfbb2e62d87b0007961c84c796270b26088d9",
+    "inputFingerprint": "c3e79d51c9ea93c763c973e7b1329226f642d0c5c89212eea6ffc78a609b3362",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-09": {
     "definition": "a904592a23be",
-    "inputFingerprint": "e3c2f813bac702ac426fcb76824c1d462e42600393d745c10a640cfd2d80fc25",
+    "inputFingerprint": "ea4337b25740032374570062b2e0b3dcd9a657e6f51fce58779f521a8ebab190",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-10": {
     "definition": "52dac4f01d01",
-    "inputFingerprint": "d77fa7199b40f694b138da1dbc8efcbdd18622a377cf9d8ff43a691462fa1eea",
+    "inputFingerprint": "5e4b410a5398acf2a2e84615b7cacb0c5d1ff536cd7d6118cefeb260b0c2ed33",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-11": {
     "definition": "69893c13ce2b",
-    "inputFingerprint": "b93c4a10421793418c17eddd104a2f26c839cab62f1fed381e4fec4d8cc7d840",
+    "inputFingerprint": "8e849174640f06470ace7c2148993e1a65b806e33b78de3456a9686f5fb8f329",
     "findings": [],
     "priority": 0
   },
   "gokigen-nakabisha-12": {
     "definition": "92e448dc92e2",
-    "inputFingerprint": "d9f3633b835d4d0e9210987676cec549bdd68eeb95928f881784b76e024d8a73",
+    "inputFingerprint": "f5824aa32392d8fb23c89ccd8ecdcccb24a7bf0c4bd8c903e1652c17bcdc9838",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-01": {
     "definition": "2fc0ce3928a2",
-    "inputFingerprint": "70c0f8388aac1e86e098cfbccaccef260f2a7aca29bfe01a1d66bbc26bf88745",
+    "inputFingerprint": "13540755899120ddac641109853b225e5ab88ab6b22c4f2eaaad82468c891da9",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-02": {
     "definition": "9984c37a406c",
-    "inputFingerprint": "ab53ec34d0fc4ae2408655856917f36d2f5e5d9bfe654bb26539316a8f8e3afa",
+    "inputFingerprint": "bcaa9be4eedfe9e665ba723e333a9afb6fc1df3644edea00c045bedf761f1347",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-03": {
     "definition": "66ca1ebc8959",
-    "inputFingerprint": "80330a3163c26656db757b58322239ebc3c80d03bbcda64392fbecec3befeeac",
+    "inputFingerprint": "133881599b733f128653cca4e1b0a3998b6e85c18d835f204f7d0270f55010fd",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-04": {
     "definition": "5303c920c68b",
-    "inputFingerprint": "5a05e4b86f15a395b35c0aad1bbac9542ae9592d30ce701b4295fcf6f71c9c2b",
+    "inputFingerprint": "d6b8514b90cf71ab308b0d500dfdbd339e6b7b53092668fd5c33da9ec8243986",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-05": {
     "definition": "90d4b2ed28e8",
-    "inputFingerprint": "605b6330fa1c5508645ea5b52b16a5c4aa4971b34c722cac7d805c8411353321",
+    "inputFingerprint": "177f240abaa60278dbf1f1c5692e73811b2193992f3f161c9e0cad2c9ff29967",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-06": {
     "definition": "125de58eb3dc",
-    "inputFingerprint": "dc50eaf4b1984136aa34d6398dc3d29dc8a2d50c6e3d714027e263693bc73523",
+    "inputFingerprint": "55fa26c5bc365c4b1f1602696ca10a9e309760b1ab1790f4572e797313af80ed",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-07": {
     "definition": "5e7995bd0635",
-    "inputFingerprint": "f0f973771b2bcb5700b4e7b553a9da2bfbc90745058c697ab6722a2decd6f37b",
+    "inputFingerprint": "5746b8becabd614312daecacdcd078512f9f178b28cee2fafb541423f97ccede",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-08": {
     "definition": "d549acffe553",
-    "inputFingerprint": "d25692aa886d5c56d0c8714fb97f38038ff587d581bda72dc16e9a8177bf4e00",
+    "inputFingerprint": "c352959a31d0cd5b375d51129b707398c7d9bfc6a5bae6466b6209836b8e7999",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-09": {
     "definition": "5231298e7ce8",
-    "inputFingerprint": "bb23022c5a476dc69ea37543fad129fc5b12eab8658cb8d193b9e1cde131e4a9",
+    "inputFingerprint": "9e419c5c1c38372bcb50bda7e9b91220436f87394c1bf96a3671ad362b00710a",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-10": {
     "definition": "79267049670f",
-    "inputFingerprint": "6716ca0a6c219d835c884610aa0623e3dd71304d44892513e985c239a9842808",
+    "inputFingerprint": "b4391f275c56e77b54d71fa64c461307b61d2f9c4dcc29f0532decd7c5db2dbf",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-11": {
     "definition": "e37e2b6de597",
-    "inputFingerprint": "f6ccd760f39e8b7a4d601c5fccf694acc748d38a1be99edb76fb9b768b530c4e",
+    "inputFingerprint": "0bcfd7e2e4f66fa64f96527dc26cf1d2e5b201bfaad78777b17ea4766975d02f",
     "findings": [],
     "priority": 0
   },
   "mukaibisha-12": {
     "definition": "2cdb85a33d6a",
-    "inputFingerprint": "b6d4ebb0b43f597b3dd5dafc15f5160b37496b8a22c6faa452a8d263c6e49b42",
+    "inputFingerprint": "3ff42cceb6fef16f533e7c1c65f4390adccdd057b8d5c917a76b039a8f6e5d84",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-01": {
     "definition": "5bc6e1dc3842",
-    "inputFingerprint": "420f6832bc60d13b4cbcdb1406114a6b56a93c7faa63c982da288ae51ccdef68",
+    "inputFingerprint": "453dbd457e940b99bbfc6ceaaf5601ef0b5f7df3c73714658f410969defbb324",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-02": {
     "definition": "0df809a9b6b1",
-    "inputFingerprint": "299dc5fd232199fa8cf2df1780687b6fd78c54bd36ec9ccb0d6ea3c4d6de9d0d",
+    "inputFingerprint": "ff7db5822e5d847fce11fb4d07593bea6b31532f1227ba925c73d94687eb9d7a",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-03": {
     "definition": "f618f5f45e0a",
-    "inputFingerprint": "92664aa2abb5785aa6307bb1cbccc21d5424ed3a2a33041ce814f9345a30d793",
+    "inputFingerprint": "bd7ef48c92b0d46db7cf6cd44754b9a2251e0637af1a29ccafa4d76bb02cdc3e",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-04": {
     "definition": "1fe18863ba81",
-    "inputFingerprint": "1b3a92c81e59bc3260c2d93089cd9ba17dc2385e0c8cb723dbcfaf13b235e8f7",
+    "inputFingerprint": "067b1d4244852ab7e22fdfcbfdd34fadb4bb73deffbfcb94926d154afc1a687f",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-05": {
     "definition": "4270123d4357",
-    "inputFingerprint": "8e521fff36c7f7aa18a22217b29e185f575463a6bead22be6389f318b9469882",
+    "inputFingerprint": "33a8b25f579b7dfd3ff168b952d09f2461c1fee30bfada94d848c3bc6b4d48da",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-06": {
     "definition": "18542bb485fc",
-    "inputFingerprint": "43f52653fe089d46cbab8f8a3efe438f6e3910a29fd14ec44658c76ab52f6d1f",
+    "inputFingerprint": "2eae08be3475c03ec83be64e755a03b77fe3775aa0b81f4c1b38ec133d962a5a",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-07": {
     "definition": "6f29637d4e1c",
-    "inputFingerprint": "f92d9af4a4f730bb29eb1ed5dba09355162a2fff1acdcf8d26c564cf43b5c700",
+    "inputFingerprint": "8b56804e62acb7b2e1f8001888a1fe6af1bed8bc04930745899beac0eba09f4a",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-08": {
     "definition": "2ef7102a258c",
-    "inputFingerprint": "ed7867e22f4bee224f9b1ce5bfab3368156180fd4bfcc7551d73600a0f784d53",
+    "inputFingerprint": "ae9dab3a92555c85ac687ed5a2abdd5496dda6011ae0415893f51c906510ebc1",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-09": {
     "definition": "f385d4db3908",
-    "inputFingerprint": "92f48a2a62cd4229d3a589cba6201bd404d71a9f9dd350aa6cf147e63f322e42",
+    "inputFingerprint": "ccaf33651397b90c8432c530932c8965638531003efb7778776fbe2708667f62",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-10": {
     "definition": "7e7fdfef12b6",
-    "inputFingerprint": "95eecb71483cce3242c26339d014817e21799807662658bc2c53a54a102f329d",
+    "inputFingerprint": "f386b6b9cec60dec75d7eb3618c0025c3eaf5370d3290c652a462217c126b3e3",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-11": {
     "definition": "863af2e77839",
-    "inputFingerprint": "a50ae2772e4eca2d735b2ac177d3be516e47f17b9e1e2a4d011e9697f4a2e6cf",
+    "inputFingerprint": "6390c0f1956ceaa04a79e4b32411a30b3e68bb5aa902187e0c6393d024b29fbb",
     "findings": [],
     "priority": 0
   },
   "ibisha-anaguma-12": {
     "definition": "5ff2247dee1c",
-    "inputFingerprint": "ed00d7f5fc571a8682e0159748c2c853882c7a4c1244a1f10e426d765668a732",
+    "inputFingerprint": "0365d0294318e725304959e5143b6fcd5f8939225f12c805ed8f50ea88d9d2d6",
     "findings": [],
     "priority": 0
   },
   "gangi-01": {
     "definition": "b508502c20ce",
-    "inputFingerprint": "fcd964fe633dc334bc2a5ccdfe23c0ef717d628dd1987ddbc6e9b253ff7be54f",
+    "inputFingerprint": "28c82a1ca6d989b71b61a58ec1391f5299e1f80193ad62363b767483212f8691",
     "findings": [],
     "priority": 0
   },
   "gangi-02": {
     "definition": "f77cad736a13",
-    "inputFingerprint": "9dfff10dd1e40633a7cbf367e44ad5b557469a909f299151835ce68754edf582",
+    "inputFingerprint": "dbc9fb3a81ed8dc02be67fd002d2e1d6734df37be126c1a6945933ad517c85b0",
     "findings": [],
     "priority": 0
   },
   "gangi-03": {
     "definition": "a3297019b7bc",
-    "inputFingerprint": "8969691b572cb92d8a060e3fe56a490a271d815782043564867de500da5048de",
+    "inputFingerprint": "eef48f7b9e82321c563781fd40cfceb86a8cbbf6c302e939e8b6640b6551f021",
     "findings": [],
     "priority": 0
   },
   "gangi-04": {
     "definition": "70acfe9a2038",
-    "inputFingerprint": "1d2bbec9e9e5a3961bb53c9224fdc3a8bdcfc75acab2c188591a07f14e3ae5ff",
+    "inputFingerprint": "46fefa54dde53ae72eee02bf0a0483145da90f857e05d226318a81d22eae445c",
     "findings": [],
     "priority": 0
   },
   "gangi-05": {
     "definition": "565f6494b534",
-    "inputFingerprint": "25d11cd41533c969fae3e3a804d6f3f4edb2d3880dec01dcdcc8900b4500144a",
+    "inputFingerprint": "afac89d74da72287fe19dfa5af5e38f52bcdee3ca1c9749c19ae6e5ae0f48ef4",
     "findings": [],
     "priority": 0
   },
   "gangi-06": {
     "definition": "2cb43b682308",
-    "inputFingerprint": "2d4715b2fd9437eb32629358503044a53fbdfd81591edd43d89f61530ffbb3e0",
+    "inputFingerprint": "f2a2097e86da44cfdf3dfa55ebbbe7b353e3660c98e14028bc199c118e92abd5",
     "findings": [],
     "priority": 0
   },
   "gangi-07": {
     "definition": "8a1197061dfa",
-    "inputFingerprint": "60ecb5bbafeec8bcd7587bc06f6f2873b2bfc8dfb141aafff3eef2c7dc417f0d",
+    "inputFingerprint": "2a7021a6c45b90ad3148fe3d6b26a25d99a036524d9744b4d522c909fe2f25cd",
     "findings": [],
     "priority": 0
   },
   "gangi-08": {
     "definition": "47d7f26fffd5",
-    "inputFingerprint": "785218ef32a7b59d3d8b3d01c4e1acd17e8088fcd0d1a314919a695f98f4afc9",
+    "inputFingerprint": "fa1125b0cb130eea449343b89c23220955bf893a56dc57dac4224718e09ce781",
     "findings": [],
     "priority": 0
   },
   "gangi-09": {
     "definition": "94ba7c31f26d",
-    "inputFingerprint": "58436deb5850fff78dbaab4208f66facb43430c371eb0d8c86fe05a23f504158",
+    "inputFingerprint": "0d2f681f89083be6e878c49903e63ba1ed1151d054a3758dac1c9826ed92a1c2",
     "findings": [],
     "priority": 0
   },
   "gangi-10": {
     "definition": "739b924b768d",
-    "inputFingerprint": "f91003e3c0bbc124d23c93204ec255db6e30b878877aafcfccdecb16859e18c9",
+    "inputFingerprint": "9d61489702e7f786572d02b1169ebf5e1904dead85bf21d9cd6e5c1b4d7b7daf",
     "findings": [],
     "priority": 0
   },
   "gangi-11": {
     "definition": "841b6b89318d",
-    "inputFingerprint": "4b583997c0322d5d61bf96b573d5528b7d310550a5ea106cb7992103d056a449",
+    "inputFingerprint": "b543f77cd86e6e3ad8bae434f1dd4761952126386737e04ed2f480658371cc37",
     "findings": [],
     "priority": 0
   },
   "gangi-12": {
     "definition": "1b3e708d6c9f",
-    "inputFingerprint": "98ff2fe2508fcc900884714dfa437f45010df242ebbb3b2e5b41f92fb51a659b",
+    "inputFingerprint": "2ec5c07e80c7e51c0669fd79dfe33cf2064ca2cc61ffb0ba58a18268553c1d0d",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-01": {
     "definition": "9491fbcf8b61",
-    "inputFingerprint": "2729933e70a0a508ceca7b5274ab2889c4124e7f96edf0a4cd5fa7ccefc722ab",
+    "inputFingerprint": "bd10a7aea8dc939654528b68cb8701970262ec7f049c738460919cc71b8a64ba",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-02": {
     "definition": "87cc2e244397",
-    "inputFingerprint": "fd2c86781e24d93912df81e1642f275a74ff78b96e35a6294e607d2d18596c50",
+    "inputFingerprint": "0ebc9d044dac7197f3d8a193c56af0e61a2cf882935bcdce2b953215586479ac",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-03": {
     "definition": "5d00d68f041d",
-    "inputFingerprint": "02b80884f5aa32678bc4e1065806795f220c68d85437a19dcc75a733f86f0e57",
+    "inputFingerprint": "9f3fa449bc56a7f8ef24b781ff655ae5e2acc98a5b8502190cf6fd5c7b95b9d3",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-04": {
     "definition": "9b0958fbdb13",
-    "inputFingerprint": "350bff25821d44e8bac930b3f76982a59c6445b4611f1b6c21ec5f567dba951f",
+    "inputFingerprint": "7f91ea4552a9bdf1f85fe53651d2535f37335eb82923d0345698fdc8aa632c36",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-05": {
     "definition": "bc36aca8499c",
-    "inputFingerprint": "b47f1859a0ffa40dcbbc1d633c256243d03b7367192f87dee4488a35e6ef13fd",
+    "inputFingerprint": "52ceae7b397fd7696113ca7d5377f18b6940c23eea1c95578c64572a779e1645",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-06": {
     "definition": "9f9735aa2697",
-    "inputFingerprint": "fd611dfff29ab181542846af9c861e3be1d03129837ac06e972170e82da290bf",
+    "inputFingerprint": "dcf86f97d73b1a86c622828aaede8244064c47ed867b8ac6c1d2ff25ad2a0bb3",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-07": {
     "definition": "d40d5027bfc7",
-    "inputFingerprint": "190fc529b0b74a40c9cc1bc359793b5d3ea07060b8a7b0957069a8e347106b0d",
+    "inputFingerprint": "7e179bef7c1d0f4cf6cb0ed68579d8a75f6c79691220509d06d915868d53f2b3",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-08": {
     "definition": "d7c837b66f95",
-    "inputFingerprint": "56a321f2e213af76030492be139258e08eddd5fbcee56c944645ec032e7c1b0b",
+    "inputFingerprint": "93e05d074bfcaf0c0f490ac5037c2b4e47dce7d4a353f034b99eabc63edde369",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-09": {
     "definition": "d9b2f204339e",
-    "inputFingerprint": "9d5ea4050b16f90faaac0c6e5618447928e7c3c6f5917a88dbb2d739270d1bbb",
+    "inputFingerprint": "3f1ac62202c61b582b2615adbd045c28e959911bd4a3cdc4b7702c8c71379d55",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-10": {
     "definition": "9f3deb8ca1b1",
-    "inputFingerprint": "7b04433a7dcbfa7e883e6910b5e6b1b97df6f35549e0bb240ab6781da5887477",
+    "inputFingerprint": "a04c1451781c5436a0f9d9db6817460d29ce28bfd5f63a4b587eb876d10bec86",
     "findings": [],
     "priority": 0
   },
   "hayakurigin-11": {
     "definition": "e7e0422905de",
-    "inputFingerprint": "00c7e2a3372431218079d85fcda42ff6575a28fbad91da218c23be590b6f7de2",
+    "inputFingerprint": "442dcc23f969d790c7ff4430655d6eee15bbf461971317ff90f72a70b2731872",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-01": {
     "definition": "928e18e04b6f",
-    "inputFingerprint": "16b9d345219e139308bf0596844a132f1b6a07b86bf18497933a04e8243ac91e",
+    "inputFingerprint": "aef7bbcd61415beb812f5d0ac72534d0e757378ee2a3c6c38357c210c31c8842",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-02": {
     "definition": "64a38e427795",
-    "inputFingerprint": "52651756219fcac2a0b69c836902453bc4ef9b7b6cd4e101861f3edc19ff6872",
+    "inputFingerprint": "e240a8f0210f7179b0efe90f7506426dd4097095a57c88032fd0b0c10c217a9d",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-03": {
     "definition": "08a2bf3efbd3",
-    "inputFingerprint": "5c8a567bec7b8c2d1cd0da6cd7b4b68b70976577f0191c766f3f456a43943c2d",
+    "inputFingerprint": "a8d08b3a62cf806e96eae3c79c6534d9e96bd413d8227be3ab31dd6e0c278bf0",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-04": {
     "definition": "63f58f6577fd",
-    "inputFingerprint": "3f0099a268f68dd4c03f6a37eacfb6c9a15c8190eca41f30b1190f6c9b897502",
+    "inputFingerprint": "e485d01d432cd6fe622df31714f69c0585177267a109b5d71aecbbc1caf720c4",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-05": {
     "definition": "360303d58f83",
-    "inputFingerprint": "f3dc1df64293f933993a38d687eae586ce64d4a567ec5c13715700cba440eeb6",
+    "inputFingerprint": "926bf49eeb27757a9b312d63c4e56c157367cd1560552c1fed0a50586edb45fa",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-06": {
     "definition": "af4fb37145b7",
-    "inputFingerprint": "7303ec312c232f6768d87850f35970b4c62ef64bbe2519e1b46025db2f9630e1",
+    "inputFingerprint": "08f6e95b8a1511427830c3338aaac89a5899af8984400d029e082510e3ccd145",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-07": {
     "definition": "582d683470d6",
-    "inputFingerprint": "6a7d1e3f8afe37493673c51ce8218bb23b022313f26c2ba21778e8347b753cde",
+    "inputFingerprint": "6fd5787fafdc2b5554dc2ca6d073f75cab80e4816e72b9830241d5d502bd466d",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-08": {
     "definition": "3ca80b00552f",
-    "inputFingerprint": "1f1866b1ed2556bff339b85bee6cfc1fe7c350a40e21d7928ca238d5b8210e21",
+    "inputFingerprint": "b6589c6451bc4cedc68c1e741bd7b0860e7f2669bf1bfb95924136f6740f9366",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-09": {
     "definition": "3aa326db3d19",
-    "inputFingerprint": "22cff6cc8dcc9b2e8e92c404335a6a843de88cf4b5898c5789fbec36ff5356ad",
+    "inputFingerprint": "add11f9c318dadff459edac91b21ec2b729fb6f3aa5ae49e068ae132b6c4cc11",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-10": {
     "definition": "3cd42934c459",
-    "inputFingerprint": "83bdc8039f1c7882abe318d61215a1004e2482f489849d28099cd0021939c41b",
+    "inputFingerprint": "4c43d27ad8a579d80b61fac7d2477647ccae2641bcc3fc9f8fc0c69167e46381",
     "findings": [],
     "priority": 0
   },
   "migishikenbisha-11": {
     "definition": "3eef7246985f",
-    "inputFingerprint": "eba19fe588b72bf4039a8abcbc2087cce42872acc0bff7b44a34b08aa7c5f336",
+    "inputFingerprint": "3e7d1d5555e48ce6c57be2056feb75f9431163619104b9c0bd8e0e7effee8955",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-01": {
     "definition": "1bddccaa8e6c",
-    "inputFingerprint": "4b9dedc309ca1157d430ad57a3a5f5094d5b2fd07f236261d9b2eae7e26a1b1c",
+    "inputFingerprint": "bf5583fd2debebfc915c9eaa2ba4df4b143ae260b4ccb4fd4796e53047156f67",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-02": {
     "definition": "f9234f1db120",
-    "inputFingerprint": "f934d401384724499af7727ec92b08399ca2cf7acd9b123c150da9b95385edf8",
+    "inputFingerprint": "af7a36e328f06a44aa7f35cc7849ab902cec02e28c439a438a3de23d44510ec9",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-03": {
     "definition": "75891fbd16e8",
-    "inputFingerprint": "f10d5cd96b063f5a4360acbc907c7e12f7b0371435ff1b0d3abedecb6d8434cf",
+    "inputFingerprint": "eae431eaac3ab1ec37d0fec041a61d582a338f394cb923121d726587fc85571b",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-04": {
     "definition": "64d353caf43b",
-    "inputFingerprint": "8b3bf598808221e55b74687d3b12274edd7693a537536eddf94cd507de0a30c1",
+    "inputFingerprint": "37e2a64028f9db3a6b1b39fb8675d8279d5e88f977fc07f1528a797b03f11fd4",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-05": {
     "definition": "4039f438178e",
-    "inputFingerprint": "3680d42e583562fd3377df2918141a52ff363010b6e1a6bdd060463fafc17191",
+    "inputFingerprint": "44e2fff2b0cda7c699561d2797dc9646be62fb85151f5994c6c5c2d306a1720a",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-06": {
     "definition": "76c80ff4132f",
-    "inputFingerprint": "f8fd62c484174211de796d45edaa5768a0fe363978d2f8f658e7c052095e97a8",
+    "inputFingerprint": "c2ef43ccc4c59134e97537111aedc17ccc8c5d6cfbb4c11c1c5987745428a8bc",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-07": {
     "definition": "c3b6d5b542f3",
-    "inputFingerprint": "7941bb82fd08e3f76453e7ccf4598aa52341790e581a389d749b681d85413c17",
+    "inputFingerprint": "179e854123d0fd2c0aa7add8b41b0cd8e6ab84a10daddd208bea0d5cb8a04fe1",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-08": {
     "definition": "22695eea3025",
-    "inputFingerprint": "83b359015f18e7f420e6962351111d262a7ba739aa34932560c62e8d937100fe",
+    "inputFingerprint": "0e3b0a45f2e3f229dba1a976568824a389bc4e5d0e34fc56ce20bfb6936446e5",
     "findings": [],
     "priority": 0
   },
   "funagakoi-kyusen-09": {
     "definition": "82fb1f9bf447",
-    "inputFingerprint": "5d8f30b866a901967c1185db2bc4b7fe2a5cb9c33384ac89c03a22d1b98f1aa3",
+    "inputFingerprint": "b5f8b055a4ecb9ec441ef719b1c84908eb1579bb7be9a76e9250f38f4e57562d",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-01": {
     "definition": "5fca102f2bad",
-    "inputFingerprint": "be30de9dc54fde6125d271fd9e9375400ca009f80611f10f8d358780efc18d79",
+    "inputFingerprint": "bfc4542ea7a42237a19dee52e0fd368b7b58f4c7940567b38b895fcb5106894c",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-02": {
     "definition": "1e1d2ed83d92",
-    "inputFingerprint": "80eb8933e033f7df256efe3d530126e4314ab32886dab8e7f64a0aca460585cb",
+    "inputFingerprint": "5714e53b540cb2a71f7af25269bab460949b756f6591198cfdb3706ffdbadef5",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-03": {
     "definition": "a52f9d36bb44",
-    "inputFingerprint": "410a0436a03e3713e8308fdb8858d12ebc9b3c9e87ca13cc4331a6bacdd630b0",
+    "inputFingerprint": "98d49e22ba45f224e009adcdea04ef13b194bc0d92cab4ec34c95ebc72a1e6b7",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-04": {
     "definition": "9effd4199a6c",
-    "inputFingerprint": "854f3905f53cac5a88f638c91999ab693c2094ce3076506cd9eff48969013fe9",
+    "inputFingerprint": "d222e15bc1f93d5c3681fc12962f7bfc33ad8530de3be15e9d67e58dfabac8ad",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-05": {
     "definition": "b000e96e42cb",
-    "inputFingerprint": "13d0dd5550f4c59039262cc157891234996099ee822afa025ff6f24d5bf0f45d",
+    "inputFingerprint": "64cff1d1077c9792be35beaec856d74f8526e51431ae58d3ceaa7321dfed6e9f",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-06": {
     "definition": "008755fa2d0c",
-    "inputFingerprint": "0c20faf0d219fc7917141009ca820cc6f7330b5b0280a85aecf6e8e1e91938e3",
+    "inputFingerprint": "d604580336d5688b22ca06bf48b5e8d4aefd1102d1dbc2173a6cc80592f84efe",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-07": {
     "definition": "b6b0bb89799e",
-    "inputFingerprint": "73e0b289cb1b7aed6253bd1a6858aada36b4fcf47fc8995049d698a696dc9f0a",
+    "inputFingerprint": "21d6847eed1a53b0458861bc118b616069ed96530231fb58384733cacd0e046d",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-08": {
     "definition": "0823da811276",
-    "inputFingerprint": "d7390df64da102ff6192368137796ab132c218476b43556b8b58a3e6690cf512",
+    "inputFingerprint": "68474deac925e668b3befb30c3e20c2a230f678525b85ba1a1b2971f903d9a01",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-09": {
     "definition": "6b6046417bdc",
-    "inputFingerprint": "c47a99f4577ae459610feffd230ad7bb11d0d83dcad18be42905f3c7b1e5da40",
+    "inputFingerprint": "143f623234498af87f83c384ce61fd3d9af848d78b64cc9d543a80d404296fcc",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-10": {
     "definition": "59a0b0740852",
-    "inputFingerprint": "51671aa322e9b26c838e1b4962b042907ee65c005ee6be8e51456a9bc7cfa9bd",
+    "inputFingerprint": "ddc3c95464313284f3bb4de4bdc8b9920e621e5e3a29cd0f8f612b0df62b3bfb",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-11": {
     "definition": "898bd3c1fbe3",
-    "inputFingerprint": "422f40faa22e1d553e9a4d325c7668ff0347e66e6c111ff55124c9c57503d3a2",
+    "inputFingerprint": "6a2ab942ff17f7ce884977d2b6d493ae1ded16e34e75191e286a572f8d9abf97",
     "findings": [],
     "priority": 0
   },
   "hidari-mino-12": {
     "definition": "42e8a5e0a04b",
-    "inputFingerprint": "e79d4b3f5692b7351d81e4b78e955f5739cc6fed42d52a2d07ba6acdc430917c",
+    "inputFingerprint": "fd6645d6dcc5c3be2d6e0f2b78d2fafa3b64e70b61959208349de1e0190ce989",
     "findings": [],
     "priority": 0
   },
   "fujii-system-01": {
     "definition": "5adf5762a270",
-    "inputFingerprint": "170312103df8210c7804e46bfb667db2e19817d001959def28e8b11f77677c67",
+    "inputFingerprint": "4b2078bdb47603ce07ef441d64b3abcd1c794eb2573f8dee809157c749b908ff",
     "findings": [],
     "priority": 0
   },
   "fujii-system-02": {
     "definition": "77e6222a4521",
-    "inputFingerprint": "e64a22cb1f363747312558c21c98970f7797899f39a5fb4675de73787bb82cd5",
+    "inputFingerprint": "5ac6d94541dc65054dac83a6052c89dc96d66eeebf659a4e47f03b96652db510",
     "findings": [],
     "priority": 0
   },
   "fujii-system-03": {
     "definition": "270cca21497c",
-    "inputFingerprint": "0897da7f81e2d021e30fcd0341d460202f7d08b2d4e87d210106b15ba2046fe3",
+    "inputFingerprint": "747bbc10839defcc458e192c2aa6dd965818bd778108fda2a9038395c9bbdba4",
     "findings": [],
     "priority": 0
   },
   "fujii-system-04": {
     "definition": "9a28a9230f41",
-    "inputFingerprint": "8260e100c3b53e535be48fe7e9d07428b0f13f4fbb1eff4a895daae1b52ada65",
+    "inputFingerprint": "1599b6fcf7317f99f23dd266a397c939f76017907aa0f45501601ef66ba04dba",
     "findings": [],
     "priority": 0
   },
   "fujii-system-05": {
     "definition": "ca63315c9b3d",
-    "inputFingerprint": "553565236de08df1b35c429b39b70b68100d1449881f9fd783a4247216611521",
+    "inputFingerprint": "d2ac974ba8a5b12f006bcf83d11e89be5b7da1187f15c099e34b8bd92b23df52",
     "findings": [],
     "priority": 0
   },
   "fujii-system-06": {
     "definition": "f803dec7f8df",
-    "inputFingerprint": "0c20e687bdf0024c7c56b10c2820164f8120aa0ed6f8624cfd57c9eae5722573",
+    "inputFingerprint": "78fd4a825237d0acb920c84c99676c3a2f211f456b121f7beb1a1f49165ddc01",
     "findings": [],
     "priority": 0
   },
   "fujii-system-07": {
     "definition": "4f8c6c4df895",
-    "inputFingerprint": "55358d9ee0b932105545e8b6f6bde8f971df3433f4d40c50677660a6e65d61fa",
+    "inputFingerprint": "9a4ab93198a4e74ce86e8c051ff9607e8096335d4124a7d7f0950a30ff5c878c",
     "findings": [],
     "priority": 0
   },
   "fujii-system-08": {
     "definition": "593ae46087b0",
-    "inputFingerprint": "dc30ba93a9d75f01407e6701d9fd991ef7258cb9d87719268b3b41ea6f14d5d6",
+    "inputFingerprint": "863957124ceb28392f17227b94d0faf65027e3de1ee2b622672cc36f31e6b507",
     "findings": [],
     "priority": 0
   },
   "fujii-system-09": {
     "definition": "fd5a27574fee",
-    "inputFingerprint": "1fc7b9eb5a486bc76ccbeab69df11c9020f2c413f9936af196e69f3e92da8769",
+    "inputFingerprint": "33e1ee81c511cc156a7a2fa4605b02f3278f85850ea512850f1622f75f599408",
     "findings": [],
     "priority": 0
   },
   "fujii-system-10": {
     "definition": "1dba119344a3",
-    "inputFingerprint": "92ab273e7562db9713af3fa6525c468da60fa8d51bacddf83474e19533017ee8",
+    "inputFingerprint": "8d7aa1276c7c578e43265a26a0eda53d372f7dabd66a45fdb002882133ef6252",
     "findings": [],
     "priority": 0
   },
   "fujii-system-11": {
     "definition": "d0c7709075d1",
-    "inputFingerprint": "ed1eb34703e9bcb90574e3ae5dd601464b1aae6071f0d75fe8978c3517aece60",
+    "inputFingerprint": "5dd9dea8db0a5b9703dab06281a473ad0dfbce4160c2296c78e8e762bc2e12ec",
     "findings": [],
     "priority": 0
   },
   "fujii-system-12": {
     "definition": "386beeb4c779",
-    "inputFingerprint": "8d083254510222e96cc7e818e78e80a960508849797db4138557afae7fd2e3c0",
+    "inputFingerprint": "3e93bf7b932658a747ff2d571d723daa5451bee15a6f8d808b6652e1ad32d365",
     "findings": [],
     "priority": 0
   },
   "fujii-system-13": {
     "definition": "551c621dd13d",
-    "inputFingerprint": "3882aaf53556a614964de115900112e46d1925f07e614612add5fc2c89d62eb7",
+    "inputFingerprint": "9d137dcf07e142588779def2eea8c3a71c15f239c7ce50072ddad870464aa5d9",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-01": {
     "definition": "54c35a9aeb63",
-    "inputFingerprint": "3c760583d847c5a152ccadc06b3208c0ea050daa009a64023424dfa72b0d31aa",
+    "inputFingerprint": "c7cf1e025ddafeeed9670ebb66615ef2bee0d4d87f2639509e15544c6decd96d",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-02": {
     "definition": "e8e54ef2f006",
-    "inputFingerprint": "6a807ab31d7e9a092c48c29f7abfa855d7ef2e03a0b073d72833300092e0c3b7",
+    "inputFingerprint": "0a5e1a6443c1d9d19367b961123c8b642625f90fcd5488c7126ba36c44fd79f1",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-03": {
     "definition": "a419b42df37c",
-    "inputFingerprint": "74bd54dfb08455266fca66f3f3a79c8844bdf5b9fe284bb2889f3e782e1e17ab",
+    "inputFingerprint": "00483cc34afe0016186ed8042253d29a6cbe83953a4ff9579c8d16598c467424",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-04": {
     "definition": "71eb65552c53",
-    "inputFingerprint": "05df3b1e9f48905ee02791ade382fcfc80ad0913040bdb9396fb0884197daf66",
+    "inputFingerprint": "d4675f69cf6fa18742aad991f6f842b25f4ae7a81d48a6652d6990ab4c7c8f58",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-05": {
     "definition": "2f7e92406245",
-    "inputFingerprint": "c8d99bf0f0f471cbca42ca1952359ff470dfdd5a556f9f476c9de53c063a6e00",
+    "inputFingerprint": "ca01861da78fe597df7268f2d4777b1c1b1325c7f8fae34071f4c5c0abf7f959",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-06": {
     "definition": "0d6bc27fa33d",
-    "inputFingerprint": "d2c642f88f804f64430196b3add0f8405b8539688e75d4737cccf123ee587d5f",
+    "inputFingerprint": "2da10a9d5892bfdbbe9ecd333d9cc5ee5bb77ddf4b5eec3febc6390f9004c949",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-07": {
     "definition": "a8a1826871bb",
-    "inputFingerprint": "ff39a86030db4e767b5fc2fef285c4e7cc8dc70fa36d982349340d07ac1cd527",
+    "inputFingerprint": "645561f1233f2dfcaf03f18383a85619e25b1c15454ee1af5bafb1f28a40bef0",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-08": {
     "definition": "8ce8a749f57e",
-    "inputFingerprint": "c1dfe401c70c63940d112313d857d321023c8a04d873eb21d471c54257bc4a82",
+    "inputFingerprint": "e1c155fef71e64fc5df657b37c8e115a50492cbcea5d457fed0e05be6c659db6",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-09": {
     "definition": "e6c40f16ed63",
-    "inputFingerprint": "fb2e8538aa56d463941954f316ba94873c5d528bb6afc6e5f2d39856d6de88f1",
+    "inputFingerprint": "20708065eb0a5212b18fbf8e4cf1fcce1647ebfd739b2cba2399349f54b907e0",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-10": {
     "definition": "efdb74d8ffd1",
-    "inputFingerprint": "bd7d52c6abd53a202659ad6edeb342eeace7a14e19da294472f71d56a7f608ee",
+    "inputFingerprint": "0239ce8037065a40ed22811418e5551c7e279ba87e2d7309d594bdb6b489f75b",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-11": {
     "definition": "c6de65a3d345",
-    "inputFingerprint": "ff89aaad25d010cf8a58a289b47310c43258d4823ebdcf5530310894b1588f03",
+    "inputFingerprint": "45ed2f2874436b41bff4c9b446c09d75b72db417631716f18fb6de865eb31c5c",
     "findings": [],
     "priority": 0
   },
   "kakukoukan-shikenbisha-12": {
     "definition": "4fd8169c8c80",
-    "inputFingerprint": "d0fb4950e9ca7de7105a00eec96101f34fab8046cf82ac1f2acc205bb23d43eb",
+    "inputFingerprint": "eea963b04ac0def323443a279cace9a736ea073334aa1cf359c16c4264881b0f",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-01": {
     "definition": "db65ec19d63c",
-    "inputFingerprint": "64b0d2c03f940f3557320fb6b12deef40d855087b06c20dbc05c4d9cf9db4b88",
+    "inputFingerprint": "e2f4c6a9313f9ca2ad3a704da6dd5c3d918a3a56001256c95205ddff3693d868",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-02": {
     "definition": "13c7a9c16624",
-    "inputFingerprint": "79b792864da99cc446b3d663354dacf4c3671b5cabafc414f5d196c8c3a766ad",
+    "inputFingerprint": "3973dcf632814cdf3f4e839b1b03cb8bc02ac2061c796ec79ec663afefed4fb3",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-03": {
     "definition": "b291a0d827d8",
-    "inputFingerprint": "50d8e84dde1e0b1bb44bc7b93f5160ab558eee0b4fc874ced8ddab00467c2659",
+    "inputFingerprint": "5481f388416516d87be0a508a84eefcef58c05f161a032be7e46eee9eec3020a",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-04": {
     "definition": "09b186634ffc",
-    "inputFingerprint": "5dac5ab2337e89e975cd2bf816d928455454fa1dd443bd2c1229d41ccebe50e4",
+    "inputFingerprint": "2cbae6f3f8c0c4aadc9e7e5ef15be0cc73d7910c2ca66bb9c142981890fdea05",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-05": {
     "definition": "3895f08923a5",
-    "inputFingerprint": "71e5e240810d78ab8aaf9b95d9eb4f14a2a82a5ff1768baf36917b69898c0e21",
+    "inputFingerprint": "d543b731536a3ae61d7be805fd05f3ab64f1175a7783ba149b88ec1df24e864f",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-06": {
     "definition": "68c97d8f8d85",
-    "inputFingerprint": "1a6b4cd348fb55def48ca4f96422b1a229bc8bca23b3564bb32340f4e1cdc375",
+    "inputFingerprint": "5b7062ae8ca3070fb5899740b3e8a70cf4ae0dfebe3df29d8eb3851d8b8bfc75",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-07": {
     "definition": "1d3a005dac0c",
-    "inputFingerprint": "f06cd5447f844efb72da8279e0393e0275d334b14518e91c1cb4b5bb2723677c",
+    "inputFingerprint": "ab092680e4f00e1035911a5a635d74c4c6ef530c56d1956e92c95944544bd383",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-08": {
     "definition": "87465f1c8792",
-    "inputFingerprint": "0113306457c0c0197259416ecd5ab2a79e35551e8978761894d82f2bd736071a",
+    "inputFingerprint": "fd00b328d99faddabaf0f88091bf02d08f96185ad822428e8f324717e1f1bcfe",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-09": {
     "definition": "20c0e4d3f078",
-    "inputFingerprint": "ddab2ffcc8ff100331f2a3ac2bbfef6cb03d71a87578161ce48f4fc5ba90fc62",
+    "inputFingerprint": "211d317798dc756925174181699a1d7962a8773b444d7da4eff8ddbea3b87391",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-10": {
     "definition": "9d515e982dec",
-    "inputFingerprint": "574b715f0e7adeb4ca26358878009aeed7f7e128210a5019947f16e5db0ed892",
+    "inputFingerprint": "4f8025dbe9f51abe62900a7b7fcd6ecc3c51782f4045a7b7dc2c7a9d93a5a9c4",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-11": {
     "definition": "65b5e6d18667",
-    "inputFingerprint": "dc7ab49cce6d2678a38a57b0624b2d99474927e446545f5ad62357d133ae4399",
+    "inputFingerprint": "f1b1d6de3d1f87a77a33b4e1601f1b9dd37ee4bfeb9451e208ae188f3aace00b",
     "findings": [],
     "priority": 0
   },
   "shikenbisha-anaguma-12": {
     "definition": "e1254a4ccd84",
-    "inputFingerprint": "890ab2b51a5970a6f85b9649e3c1a188e69501b68a8ad7f5f7eb7e9f4ffe961a",
+    "inputFingerprint": "c8fc0583ef08cde747a8f2cf2fd0f138510752b716dc6a4654a3a54b0c272aa5",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-01": {
     "definition": "84697b31a426",
-    "inputFingerprint": "ed8f906b94e659875f043b563e466ae97e94804bc2e02f51399cf96c127fd464",
+    "inputFingerprint": "26aaf39f47358ee1266ee7b61aa71919ea26197bfba7907a964d9190eb822ad9",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-02": {
     "definition": "b63f9e4fd4ec",
-    "inputFingerprint": "b4b60b70d519be84867a69bc62b0124a28fbaf17148a8eeacaa865c2e6eecf2f",
+    "inputFingerprint": "385896d5e11c2b225b709d5560d9b1ce240582befde26bea68a1b8c4ae8ee73c",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-03": {
     "definition": "0a822ee22242",
-    "inputFingerprint": "dc4349eb8b9e2642d81cadc3cb2c8004822659f0826ded7498f1d4d0b0082bf6",
+    "inputFingerprint": "4cc43d9e8f275487dc410f2945eb79d14864ebb27e13cad79812051326c5e6fb",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-04": {
     "definition": "3c9bee93d08b",
-    "inputFingerprint": "51b5ace69bd57d50111950d664d184d2ad829ab8a90ca233ca26758ca0cc2bd6",
+    "inputFingerprint": "2d333c160fb15b5d72374212a041292992aa6d6ad43fb5a76e33a4d641501385",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-05": {
     "definition": "1a11fda978e6",
-    "inputFingerprint": "60b2b741c901d44c01767e6b0113443f7c9006212b5476c0b68c3a610b25b282",
+    "inputFingerprint": "95b5ae7f43e539ab74801f19b0a387ba2b46f69ccf8e66773d23671a59e32ef7",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-06": {
     "definition": "d439eff62c18",
-    "inputFingerprint": "6df7e9551b4f7e4eb73322148ce6449ddcab141f404ff94c3426c53bb8c95501",
+    "inputFingerprint": "b0f56398004ae1e9265d0496d3374197ac46726af226cb89f99cf6c3a85a91a8",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-07": {
     "definition": "9b6190dc7803",
-    "inputFingerprint": "84e45d236b86688c56ddf7260e38112bdbb99cb3f7fcb52450586f91722e170d",
+    "inputFingerprint": "24defb03fd6761ce249c18674b6c7ac9c985d67cdbd6f9f77bf02e6507ffc5f6",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-08": {
     "definition": "cd317244ca5e",
-    "inputFingerprint": "fcfd82a0b94bb34a6ccf6ce736cc360480e6a86d19f234415c2d07e2b80a33e2",
+    "inputFingerprint": "bce77ca354ab43d82e768b54b23cfacdb9ceee73af7ba2f7458b3b7f96f22ae6",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-09": {
     "definition": "8422ccb91454",
-    "inputFingerprint": "f96557e762875ebe22c18fd6ce67b1e9dd4c5ac16235aad7f0de23bf574770db",
+    "inputFingerprint": "8bed5ed543228baf18ab74a4663bb6dda10f72e48689f6bcfc912595fbee1622",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-10": {
     "definition": "53a3c05f7fa1",
-    "inputFingerprint": "ae11ebce121ac32f88fa07e8101b548d3abd5d3070dade24d71aeb72c7908736",
+    "inputFingerprint": "ad07f1e7fd57e05483f6a7dfc27cd9b3601736acd9d443869aaab9d441f5380c",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-11": {
     "definition": "02ec7c19cee0",
-    "inputFingerprint": "17ed085ae712e20ef9f9048ea776b16e3da596c36e988b7b3511e6e12593a352",
+    "inputFingerprint": "96e031a2dbdab6d2309ab80b57dc321d2957c49fe0bc191c3da9b859e58166b5",
     "findings": [],
     "priority": 0
   },
   "aifuribisha-12": {
     "definition": "9d19e34d281d",
-    "inputFingerprint": "a02c1dbf26e43cb1fef45fcce1d1e725378fe9dbe963279744b1554036c2746c",
+    "inputFingerprint": "ffe45b000c489bccb0ae34144aeebfaac20464e7f42036dbfb31cfac7f933b08",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-01": {
     "definition": "ab63c743d821",
-    "inputFingerprint": "219ffcd853fb510ecb94929a918ef41d7648ec61052a6af73517e32beafaaa06",
+    "inputFingerprint": "5875c65a47636117024a0576fd0e56f6095e5ab2439426440e3c85e192078483",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-02": {
     "definition": "b66282e6694f",
-    "inputFingerprint": "3275919d8a1ba506c8c595b24e98d425e3a4949c82854c36ceefe4b4aa65bcc5",
+    "inputFingerprint": "8154a117e38ce96e0d72dd8a042278d15a23da5886a63273069164151589321a",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-03": {
     "definition": "e88e684e2139",
-    "inputFingerprint": "9b1411b54b5db17f88a9751ab3846cfbc541971bf4c931e18071f3ac190ac0fb",
+    "inputFingerprint": "6f2452150bbd01cc139661a85a8df8438cf266f4ae2e537dea5a74d992684fd1",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-04": {
     "definition": "014b6d0509dd",
-    "inputFingerprint": "f8cff63dda601aac91d2d7b616947b7f3ef477ace02ffd9dab729ea25cd6826e",
+    "inputFingerprint": "7444072cfccb89864f32564f4c3af4cf62a1109a90df010791eaf1741554faa3",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-05": {
     "definition": "310adc023558",
-    "inputFingerprint": "befab46d81193265437f4dc0df993b35744c04ed37ec1c445bd8dff82c9c87d8",
+    "inputFingerprint": "eca0544ebf174a33c98873a940d3ee4fc2ca4b06762022e3738d31ffca996eb9",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-06": {
     "definition": "c5926bdfbdb0",
-    "inputFingerprint": "f3d011ccbdf33a9f9d1856727f31a7599cecb0de8df3a8f677929cc66c4e0020",
+    "inputFingerprint": "0388fc8fee30dd03c76acb67296be3c7637a645b438ea1e57c65c57c8f196ac2",
     "findings": [],
     "priority": 0
   },
   "onigoroshi-07": {
     "definition": "5cc66ccdbdbd",
-    "inputFingerprint": "a4b1df48d7df62badcfe615a3ebaf00d6916a631a14873f0d6601189b06a4328",
+    "inputFingerprint": "1835c62d1a9f2c8bc5ab330a819d1bda59c43902939419a612d80baf1225d7d2",
     "findings": [],
     "priority": 0
   }
