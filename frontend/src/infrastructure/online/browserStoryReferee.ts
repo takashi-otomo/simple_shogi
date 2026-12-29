@@ -118,7 +118,8 @@ export async function openStoryReferee(
       const { proof } = answer.body as { proof?: unknown }
       if (!(await accept(story, proof))) return 'waiting'
       write(PROOFS_KEY, proofs)
-    } else if (answer?.status !== 422) return 'waiting'
+      // 422 は確かめられなかった勝ち、400 は壊れた記録。どちらも、送り直しても変わらない
+    } else if (answer?.status !== 422 && answer?.status !== 400) return 'waiting'
     dropClaim(ticket)
     return answer.status === 200 ? 'accepted' : 'rejected'
   }

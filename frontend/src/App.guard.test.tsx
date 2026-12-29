@@ -81,7 +81,7 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     })
 
     await answer('accepted')
-    expect(within(dialog).getByTestId('opened-opponent')).toHaveTextContent('ノドカ')
+    expect(await within(dialog).findByTestId('opened-opponent')).toHaveTextContent('ノドカ')
     expect(within(dialog).queryByText('勝ちを確かめています…')).not.toBeInTheDocument()
   })
 
@@ -94,8 +94,9 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await press()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     const dialog = await win()
+    await within(dialog).findByText('勝ちを確かめています…')
     await answer(result)
-    expect(within(dialog).getByText(text)).toBeVisible()
+    expect(await within(dialog).findByText(text)).toBeVisible()
     expect(within(dialog).queryByTestId('opened-opponent')).not.toBeInTheDocument()
   })
 

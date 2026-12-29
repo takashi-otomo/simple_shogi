@@ -96,9 +96,9 @@ describe('ストーリーの勝ちを確かめるサーバー', () => {
     })
   })
 
-  it('断られた勝ちは、送り直さない', async () => {
+  it.each([422, 400])('断られた勝ち（%i）は、送り直さない', async (status) => {
     const { referee, storyProgress } = await openStoryReferee(publicKey)
-    fetching.mockImplementation(answer(422))
+    fetching.mockImplementation(answer(status))
     await expect(referee.claim('komorebi', TICKET, REPORT)).resolves.toBe('rejected')
     expect(storyProgress.load()).toEqual({})
     referee.watch(() => {})()
