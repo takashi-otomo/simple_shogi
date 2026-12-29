@@ -1,0 +1,29 @@
+.terms-text {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.terms-text p {
+  margin: 0 0 6px;
+}
+
+.terms-text h4 {
+  margin: 0 0 2px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.terms-text ol {
+  margin: 0;
+  padding-left: 1.6em;
+}
+
+.terms-text ol > li {
+  margin-bottom: 10px;
+}
+
+.terms-text ol > li::marker {
+  color: var(--ink);
+  font-weight: 700;
+}
