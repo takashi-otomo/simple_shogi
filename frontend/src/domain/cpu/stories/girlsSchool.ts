@@ -1,4 +1,4 @@
-/** 「女子高校の文化祭」の人物の、レベルとクセ。設定は docs/stories/girls-school、口上は src/presentation/stories/girlsSchool.ts */
+/** 「澄浜女子高校の文化祭」の人物の、レベルとクセ。設定は docs/stories/girls-school、口上は src/presentation/stories/girlsSchool.ts */
 import { defineMembers } from './defineMembers'
 
 /** レベルの低い順。この順に並べて出す */

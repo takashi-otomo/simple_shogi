@@ -5,7 +5,7 @@ CPU の人物は、**ストーリー**という単位で全員が入れ替わる
 | ストーリー | 状態 | 資料 |
 |---|---|---|
 | こもれび町 | アプリにいる | [人物の設定](../cpu-characters.md) |
-| 女子高校の文化祭 | アプリにいる（2026-12-29 に公開） | [女子高校の文化祭のストーリー](girls-school.md) |
+| 澄浜女子高校の文化祭 | アプリにいる（2026-12-29 に公開） | [澄浜女子高校の文化祭のストーリー](girls-school.md) |
 | 古いアパートの将棋大会（仮） | はじめの 20 人の設定と相関図ができた。新しい 17 人は名前とレベルだけ | [古いアパートの将棋大会のストーリー](apartment.md) |
 
 3 つのストーリーの人物は、[名簿](roster.md)のとおり 37 人ずつに増やす（2026-12-28 に決定）。
@@ -112,7 +112,7 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 
 人物のエージェントは、仕事の前に、頼まれたストーリーの列を読む。
 
-| 項目 | こもれび町 | 女子高校の文化祭 | 古いアパートの将棋大会 |
+| 項目 | こもれび町 | 澄浜女子高校の文化祭 | 古いアパートの将棋大会 |
 |---|---|---|---|
 | id | `komorebi` | `girls-school` | `apartment` |
 | 一覧（舞台とつながり） | [cpu-characters.md](../cpu-characters.md) | [girls-school.md](girls-school.md) | [apartment.md](apartment.md) |
