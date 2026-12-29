@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { isWatch, type SessionCpu } from '../application/cpuWatch'
-import { personName, sideName } from '../presentation/resultLabel'
+import { personName, sideName, winnerlessTitle } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { CpuCharacter } from '../domain/cpu/character'
@@ -64,6 +64,7 @@ function causeText(
   endReason: EndReason,
   label: (player: Player) => string
 ): string {
+  if (endReason === 'stopped') return '運営が対局を終了しました。'
   if (endReason === 'moveLimit') return '手数の上限に達したため、引き分けになりました。'
   if (winner === null) {
     return `同じ局面が${REPETITION_COUNT}回現れたため、千日手で引き分けになりました。`
@@ -119,7 +120,7 @@ export function GameResultDialog({
       : cpu
         ? sideName(player, cpu, handicap)
         : labelWith(players, player, handicap)
-  const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
+  const title = winner === null ? winnerlessTitle(endReason) : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
   const opposing =

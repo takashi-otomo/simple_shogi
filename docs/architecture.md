@@ -100,7 +100,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 終局の結果 | `GameResult` | 終局理由と勝者。終局した対局だけが持つ |
 | 対局の状態 | `GameStatus` | 対局前（`idle`）・対局中（`playing`）・終局（`finished`） |
 | 待った | `undoMove` | 直前の 1 手を取り消す |
-| 終局理由 | `EndReason` | 詰み・指せる手がない・投了・千日手・連続王手の千日手・時間切れ。オンラインの対局だけに、通信切れ（`abandoned`）と手数の上限（`moveLimit`）がある |
+| 終局理由 | `EndReason` | 詰み・指せる手がない・投了・千日手・連続王手の千日手・時間切れ。オンラインの対局だけに、通信切れ（`abandoned`）と手数の上限（`moveLimit`）、運営による終了（`stopped`。勝敗なし）がある |
 | 千日手 | `repetition` | 同一局面が 4 回現れて引き分け |
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
@@ -116,6 +116,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 使われ方の記録先 | `UsageReporter` | 遊び方の選択や対局の始まりなどを送る先（`application/ports/usage.ts`）。送れる出来事は型で限る。実装は Google Analytics |
 | 対局の部屋 | `OnlineRooms` | オンラインの対局を置くサーバーの窓口（`application/ports/onlineRooms.ts`）。サーバーのない版では `null` |
 | 自分の側 | `OnlineSeat` | オンラインの対局で自分が指す側と、サーバーの時計 |
+| お知らせ | `Notice` | 運営からのお知らせ。窓口は `NoticeBoard`（`application/ports/noticeBoard.ts`）。サーバーのない版では `null` |
 | 通信の状態 | `LinkState` | 自分の端末がサーバーにつながっているか（接続中・不安定・通信切れ） |
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |

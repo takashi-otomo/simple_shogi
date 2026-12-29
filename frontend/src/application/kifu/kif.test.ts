@@ -90,6 +90,11 @@ describe('toKif', () => {
       expect(tail(kif, 2)).toEqual(['   3 切れ負け', 'まで2手で後手の勝ち'])
     })
 
+    it('運営による終了: 中断', () => {
+      const kif = toKif({ moves: base, result: { winner: null, endReason: 'stopped' } })
+      expect(tail(kif, 2)).toEqual(['   3 中断', 'まで2手で中断'])
+    })
+
     it('手数の上限: 引き分けの持将棋', () => {
       const kif = toKif({ moves: base, result: { winner: null, endReason: 'moveLimit' } })
       expect(tail(kif, 2)).toEqual(['   3 持将棋', 'まで2手で持将棋'])

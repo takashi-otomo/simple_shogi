@@ -7,9 +7,10 @@ import {
   WATCH_SPEEDS
 } from '../domain/settings/settings'
 import type { RoomTerms } from '../application/online/protocol'
+import type { SearchStop } from '../application/online/searchOpponent'
 import type { RoomProblem } from '../application/ports/onlineRooms'
 import { WATCH_SPEED_LABELS } from '../presentation/format'
-import { PROBLEM_TEXTS } from '../presentation/onlineText'
+import { PROBLEM_TEXTS, SEARCH_TEXTS } from '../presentation/onlineText'
 import { timeGuide } from '../presentation/timeGuide'
 import type {
   CpuSelection,
@@ -42,13 +43,18 @@ import { CharacterPicker } from './CharacterPicker'
 import { CpuAvatar } from './CpuAvatar'
 import { StoryPicker } from './StoryPicker'
 import { ChoiceRow, SelectField } from './GameStartFields'
+import { MatchTerms } from './OnlineDialogs'
 import { TimeFields } from './TimeFields'
 import './GameStartDialog.css'
 
 const WAYS = [
   { value: 'here', label: 'この端末で交代' },
-  { value: 'invite', label: 'リンクで招待' }
+  { value: 'invite', label: 'リンクで招待' },
+  { value: 'search', label: '相手を探す' }
 ] as const
+
+/** 対人戦の指し方 */
+export type Way = (typeof WAYS)[number]['value']
 
 /** 招待の持ち時間の、はじめの値 */
 const ONLINE_TIME: TimeControl = { mainSeconds: 600, byoyomiSeconds: 30 }
@@ -85,12 +91,17 @@ export interface GameStartDialogProps {
   onBack: () => void
   /** 勝った相手がいないときに、ストーリーの設定へ移る */
   onChooseStory: () => void
-  /** 対人戦の「リンクで招待」。使えない版では省く */
+  /** 対人戦の「リンクで招待」と「相手を探す」。使えない版では省く */
   invite?: {
     busy: boolean
     /** 招待を作れなかった理由 */
     problem: RoomProblem | null
+    /** 相手を探すのをやめた理由 */
+    searchProblem: SearchStop | null
+    /** 開いたときに選んでおく指し方 */
+    way: Way
     onInvite: (terms: RoomTerms, side: SideChoice) => void
+    onSearch: () => void
     onChange: () => void
   }
 }
@@ -123,7 +134,7 @@ function GameStartContent({
   )
   const [picking, setPicking] = useState<'story' | 'character' | null>(null)
   const id = useId()
-  const [way, setWay] = useState<'here' | 'invite'>('here')
+  const [way, setWay] = useState<Way>(invite?.way ?? 'here')
   const [side, setSide] = useState<SideChoice>('random')
   const [onlineTime, setOnlineTime] = useState<TimeControl>(ONLINE_TIME)
 
@@ -132,8 +143,10 @@ function GameStartContent({
   const locked = needsWin(play) && beatenStory(draft.story, wins).members.length === 0
 
   const inviting = invite !== undefined && play === 'human' && way === 'invite'
+  const searching = invite !== undefined && play === 'human' && way === 'search'
 
   const start = () => {
+    if (searching) return invite.onSearch()
     if (!inviting) return onStart(normalizeSettings(draft))
     const timeControl = normalizeTimeControl(onlineTime)
     invite.onInvite({ timeControl, handicap: draft.handicap }, side)
@@ -277,7 +290,13 @@ function GameStartContent({
     )
   }
 
-  const startLabel = watching ? '観戦を始める' : inviting ? '招待のリンクを作る' : '対局を始める'
+  const startLabel = watching
+    ? '観戦を始める'
+    : inviting
+      ? '招待のリンクを作る'
+      : searching
+        ? '相手を探す'
+        : '対局を始める'
 
   const wayRow = invite && play === 'human' && (
     <ChoiceRow
@@ -298,11 +317,13 @@ function GameStartContent({
       title={PLAY_MODE_NAMES[play]}
       className="game-start-dialog"
       message={
-        inviting
-          ? 'リンクを送った相手と、離れた所から指します。登録は要りません。'
-          : watching
-            ? '先手（手前側）から指します。「観戦を始める」を押すと対局が始まります。'
-            : `${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`
+        searching
+          ? 'いま相手を探している人と、離れた所から指します。登録は要りません。'
+          : inviting
+            ? 'リンクを送った相手と、離れた所から指します。登録は要りません。'
+            : watching
+              ? '先手（手前側）から指します。「観戦を始める」を押すと対局が始まります。'
+              : `${vsCpu ? '' : handicap ? '上手（奥側）から指します。' : '先手（手前側）から指します。'}「対局を始める」を押すと時計が動き出します。`
       }
       onClose={onBack}
       actions={
@@ -318,7 +339,9 @@ function GameStartContent({
       <div className="game-start-dialog__body">
         <div className="game-start-settings">
           {wayRow}
-          {inviting ? (
+          {searching ? (
+            <MatchTerms />
+          ) : inviting ? (
             <div className="game-start-settings__row">
               {handicapField}
               <SelectField
@@ -464,7 +487,7 @@ function GameStartContent({
               </div>
             </fieldset>
           )}
-          {!watching && (
+          {!watching && !searching && (
             <TimeFields
               // 選べる値が違うので、入れ替えたら欄を作り直す
               key={inviting ? 'online' : 'here'}
@@ -475,7 +498,7 @@ function GameStartContent({
             />
           )}
         </div>
-        {inviting ? null : watching ? (
+        {inviting || searching ? null : watching ? (
           <p className="game-start-guide">
             {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
           </p>
@@ -493,11 +516,16 @@ function GameStartContent({
             ))}
           </dl>
         )}
-        {!watching && (
+        {!watching && !searching && (
           <p className="game-start-time-rule">
             {inviting
               ? `${timeGuide(normalizeTimeControl(onlineTime))}。時間制限なしは選べません。`
               : timeGuide(timeControl)}
+          </p>
+        )}
+        {searching && invite.searchProblem && (
+          <p className="game-start-problem" role="alert">
+            {SEARCH_TEXTS[invite.searchProblem]}
           </p>
         )}
         {inviting && invite.problem && (

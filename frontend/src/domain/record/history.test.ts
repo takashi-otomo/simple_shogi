@@ -108,3 +108,14 @@ describe('時間切れの記録', () => {
     expect(calculateStats([r]).timeouts).toBe(1)
   })
 })
+
+describe('運営が終わらせた対局', () => {
+  it('局数には入れ、引き分けと勝率には入れない', () => {
+    const stats = calculateStats([
+      record('a', { winner: 'sente', endReason: 'resign' }),
+      record('b', { winner: null, endReason: 'stopped' }),
+      record('c', { winner: null, endReason: 'moveLimit' })
+    ])
+    expect(stats).toMatchObject({ total: 3, draws: 1, senteWinRate: 50 })
+  })
+})

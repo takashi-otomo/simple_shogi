@@ -1,7 +1,10 @@
 /** ブラウザーから、対局の部屋のサーバーにつなぐ */
+import { PROTOCOL_VERSION } from '../../application/online/protocol'
 import {
   RoomError,
   type OnlineRooms,
+  type RoomLine,
+  type RoomLineHandlers,
   type RoomProblem,
   type RoomSeat
 } from '../../application/ports/onlineRooms'
@@ -29,6 +32,17 @@ async function request<T>(path: string, expected: number, init?: RequestInit): P
   throw new RoomError((isJson && problems[response.status]) || 'unreachable')
 }
 
+function connect(path: string, { onOpen, onText, onClose }: RoomLineHandlers): RoomLine {
+  const socket = new WebSocket(location.origin.replace(/^http/, 'ws') + path)
+  socket.onopen = onOpen
+  socket.onmessage = ({ data }) => onText(String(data))
+  socket.onclose = ({ code }) => onClose(code)
+  return {
+    send: (text) => socket.send(text),
+    close: () => socket.close()
+  }
+}
+
 const post = (body?: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
 export function createBrowserOnlineRooms(): OnlineRooms {
@@ -42,16 +56,8 @@ export function createBrowserOnlineRooms(): OnlineRooms {
       const seat = await request<Omit<RoomSeat, 'room'>>(`/${room}/join`, 409, post())
       return seat && { ...seat, room }
     },
-    open(room, { onOpen, onText, onClose }) {
-      const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}${API}/${room}/socket`)
-      socket.onopen = onOpen
-      socket.onmessage = ({ data }) => onText(String(data))
-      socket.onclose = ({ code }) => onClose(code)
-      return {
-        send: (text) => socket.send(text),
-        close: () => socket.close()
-      }
-    },
+    open: (room, handlers) => connect(`${API}/${room}/socket`, handlers),
+    openLobby: (handlers) => connect(`/api/match/socket?v=${PROTOCOL_VERSION}`, handlers),
     watchNetwork(listener) {
       const offline = () => listener(false)
       const online = () => listener(true)

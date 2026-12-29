@@ -14,7 +14,7 @@ import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
 import { GameResultDialog } from './components/GameResultDialog'
 import { GameResultExtra } from './components/GameResultExtra'
-import { GameStartDialog } from './components/GameStartDialog'
+import { GameStartDialog, type Way } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
 import { KifuExport } from './components/KifuExport'
 import { ReplayDialog } from './components/ReplayDialog'
@@ -24,7 +24,7 @@ import { LinkMark } from './components/LinkMark'
 import { ModePicker } from './components/ModePicker'
 import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
-import { InvitationDialog, WaitingDialog } from './components/OnlineDialogs'
+import { InvitationDialog, SearchDialog, WaitingDialog } from './components/OnlineDialogs'
 import { LinkLost, PeerLost } from './components/OnlineStatus'
 import { PlayerPlate } from './components/PlayerPlate'
 import { PromotionDialog } from './components/PromotionDialog'
@@ -50,6 +50,7 @@ import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
+import { useNotices } from './hooks/useNotices'
 import { useOnlineGame } from './hooks/useOnlineGame'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
@@ -126,7 +127,11 @@ export function App({ services, initialSession }: AppProps) {
     }
   })
   /** オンラインの対局が始まる前の画面を出しているか */
-  const entering = online.waiting !== null || online.invitation !== null
+  const entering =
+    online.waiting !== null || online.invitation !== null || online.searchSince !== null
+  /** 対人戦の設定を開いたときに、選んでおく指し方 */
+  const [way, setWay] = useState<Way>('here')
+  const notices = useNotices(services.notices, startStep === 'mode')
   /** 自分の通信が切れていて、指せない */
   const cutOff = online.playing && (online.link === 'lost' || online.stopped !== null)
   const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
@@ -471,6 +476,7 @@ export function App({ services, initialSession }: AppProps) {
         open={startStep === 'mode' && !entering}
         story={STORIES[settings.story]}
         beaten={wins[settings.story] ?? []}
+        notices={notices}
         onSelect={choosePlay}
         onClose={() => setStartStep(null)}
       />
@@ -490,15 +496,39 @@ export function App({ services, initialSession }: AppProps) {
               ? {
                   busy: online.busy,
                   problem: online.problem,
+                  searchProblem: online.searchProblem,
+                  way,
                   onInvite: (terms, side) =>
                     leaveGame(PLAY_MODE_NAMES.human, () => {
                       clearGame()
                       void online.invite(terms, side)
                     }),
+                  onSearch: () =>
+                    leaveGame(PLAY_MODE_NAMES.human, () => {
+                      clearGame()
+                      // やめたときに、同じ指し方を選んだ設定へ戻す
+                      setWay('search')
+                      online.search()
+                    }),
                   onChange: online.clearProblem
                 }
               : undefined
           }
+        />
+      )}
+      {online.searchSince !== null && (
+        <SearchDialog
+          since={online.searchSince}
+          link={online.link}
+          onCancel={online.stopSearch}
+          onPlayCpu={() => {
+            online.stopSearch()
+            setStartStep('cpu')
+          }}
+          onInvite={() => {
+            online.stopSearch()
+            setWay('invite')
+          }}
         />
       )}
       {online.waiting && (

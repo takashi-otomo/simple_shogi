@@ -1,3 +1,4 @@
+import type { Notice } from '../application/ports/noticeBoard'
 import type { Story } from '../domain/cpu/story'
 import { nextMember } from '../domain/record/storyProgress'
 import type { PlayMode } from '../domain/settings/playMode'
@@ -6,6 +7,7 @@ import { PLAY_MODE_NAMES, playModeGuide, storyGuide } from '../presentation/play
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
+import { Notices } from './Notices'
 import './ModePicker.css'
 
 const OTHER_MODES = ['cpu', 'human', 'watch', 'tsume'] as const
@@ -16,12 +18,21 @@ export interface ModePickerProps {
   story: Story
   /** 勝った人物の id */
   beaten: readonly string[]
+  /** 運営からのお知らせ */
+  notices?: readonly Notice[]
   onSelect: (mode: PlayMode | 'tsume') => void
   onClose: () => void
 }
 
 /** 遊び方を 5 つから選ぶ画面。ストーリーを主役にする（デザイン CX-049） */
-export function ModePicker({ open, story, beaten, onSelect, onClose }: ModePickerProps) {
+export function ModePicker({
+  open,
+  story,
+  beaten,
+  notices = [],
+  onSelect,
+  onClose
+}: ModePickerProps) {
   const next = nextMember(story, beaten)
   const face = next ?? story.members[story.members.length - 1]
   const beatenCount = story.members.filter(({ id }) => beaten.includes(id)).length
@@ -34,6 +45,7 @@ export function ModePicker({ open, story, beaten, onSelect, onClose }: ModePicke
       onClose={onClose}
       actions={<Button onClick={onClose}>閉じる</Button>}
     >
+      <Notices notices={notices} />
       <div className="mode-picker__modes">
         <button
           type="button"

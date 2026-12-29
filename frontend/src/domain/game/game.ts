@@ -12,12 +12,12 @@ import type { KifuEntry, Player, Position } from '../shogi/types'
 import { revertMove } from './undo'
 import { advance } from './advance'
 
-type DrawReason = 'repetition' | 'moveLimit'
+type WinnerlessReason = 'repetition' | 'moveLimit' | 'stopped'
 
-/** 終局の結果。勝者がないのは引き分けのときだけ */
+/** 終局の結果。勝者がないのは、引き分けと、運営が終わらせたときだけ */
 export type GameResult =
-  | { readonly endReason: DrawReason; readonly winner: null }
-  | { readonly endReason: Exclude<EndReason, DrawReason>; readonly winner: Player }
+  | { readonly endReason: WinnerlessReason; readonly winner: null }
+  | { readonly endReason: Exclude<EndReason, WinnerlessReason>; readonly winner: Player }
 
 /** 対局の進み具合。結果は終局したときだけ持つ */
 export type GameProgress =

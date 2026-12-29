@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState, type Dispatch } from 'react'
 import { isAhead, type GameSession, type GameSessionAction } from '../application/gameSession'
 import type { RoomTerms, ServerMessage } from '../application/online/protocol'
+import type { LinkState } from '../application/online/keepLine'
 import {
   connectRoom,
-  type LinkState,
   type RoomConnection,
   type StopReason
 } from '../application/online/roomConnection'
+import { searchOpponent, type SearchStop } from '../application/online/searchOpponent'
 import { receive, type ServedGame } from '../application/online/servedGame'
 import {
   RoomError,
@@ -53,6 +54,9 @@ export function useOnlineGame({
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [problem, setProblem] = useState<RoomProblem | null>(null)
   const [busy, setBusy] = useState(false)
+  /** 相手を探し始めた時刻。探していなければ null */
+  const [searchSince, setSearchSince] = useState<number | null>(null)
+  const [searchProblem, setSearchProblem] = useState<SearchStop | null>(null)
 
   const connection = useRef<RoomConnection | null>(null)
   /** 描画を待たずに次の通知を重ねるため、最新の対局を持つ */
@@ -109,7 +113,7 @@ export function useOnlineGame({
         starts &&
         next.game.kifu.length === 0 &&
         next.terms.handicap === null &&
-        seat?.invites?.side === 'random'
+        (seat?.matched || seat?.invites?.side === 'random')
     })
     if (next.game.status === 'finished') {
       // 続きはないので、開き直しても戻らない
@@ -142,6 +146,23 @@ export function useOnlineGame({
       connection.current = null
     }
   }, [rooms, seat])
+
+  const handleMatched = useEffectEvent((matched: RoomSeat) => {
+    setSearchSince(null)
+    takeSeat({ ...matched, matched: true })
+  })
+  const searching = searchSince !== null
+  useEffect(() => {
+    if (!rooms || !searching) return
+    return searchOpponent(rooms, {
+      matched: handleMatched,
+      link: setLink,
+      stop: (reason) => {
+        setSearchSince(null)
+        setSearchProblem(reason)
+      }
+    })
+  }, [rooms, searching])
 
   const { game } = session
   const sendLatest = useEffectEvent(sendMove)
@@ -208,7 +229,19 @@ export function useOnlineGame({
       }
       setBusy(false)
     },
-    clearProblem: () => setProblem(null),
+    clearProblem: () => {
+      setProblem(null)
+      setSearchProblem(null)
+    },
+    searchSince,
+    /** 探すのをやめた理由 */
+    searchProblem,
+    search() {
+      setSearchProblem(null)
+      setLink('connecting')
+      setSearchSince(Date.now())
+    },
+    stopSearch: () => setSearchSince(null),
     async accept() {
       if (!rooms || !invitation || busy) return
       setBusy(true)

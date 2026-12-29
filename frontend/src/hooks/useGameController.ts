@@ -93,7 +93,7 @@ export function useGameController(
       name: 'game_end',
       params: {
         ...gameUsage(gameSettings, cpu, you),
-        outcome: outcomeOf(cpu, game.result.winner, you),
+        outcome: outcomeOf(cpu, game.result, you),
         reason: game.result.endReason,
         moves: game.kifu.length
       }
