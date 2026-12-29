@@ -2,6 +2,7 @@
 import type { LinkState } from '../application/online/keepLine'
 import type { StopReason } from '../application/online/roomConnection'
 import type { SearchStop } from '../application/online/searchOpponent'
+import type { ClaimResult, StoryProblem } from '../application/ports/storyReferee'
 import type { RoomTerms } from '../application/online/protocol'
 import type { SideChoice } from '../domain/settings/types'
 import { handicapName } from '../domain/shogi/handicap'
@@ -22,6 +23,22 @@ export const PROBLEM_TEXTS = {
   full: 'この招待は、もう使われています。新しい招待のリンクを送ってもらってください。',
   gone: 'この招待は見つかりません。作ってから 24 時間たったか、取りやめになっています。'
 } as const
+
+export const STORY_PROBLEM_TEXTS: Readonly<Record<StoryProblem, string>> = {
+  unreachable: PROBLEM_TEXTS.unreachable,
+  tooFast: '続けて対局を始めすぎています。1 分ほど待って、もう一度押してください。',
+  stopped: 'ストーリーの対局は、いま始められません。時間をおいて、もう一度押してください。',
+  outdated: 'アプリの内容が新しくなっています。ページを読み込み直してください。'
+}
+
+/** 勝ちをサーバーで確かめている様子。記録できたら、開いた相手を出すので、何も書かない */
+export const PROOF_TEXTS: Readonly<Record<'checking' | ClaimResult, string | null>> = {
+  checking: '勝ちを確かめています…',
+  accepted: null,
+  waiting:
+    'サーバーにつながらないので、勝ちをまだ記録していません。つながったら、自動で記録します。',
+  rejected: 'この勝ちは確かめられなかったので、ストーリーの進みには記録しませんでした。'
+}
 
 export const SEARCH_TEXTS: Readonly<Record<SearchStop, string>> = {
   unreachable: PROBLEM_TEXTS.unreachable,

@@ -13,6 +13,7 @@ import type { NoticeBoard } from './ports/noticeBoard'
 import type { OnlineRooms } from './ports/onlineRooms'
 import type { PositionAnalyst } from './ports/positionAnalyst'
 import type { UsageReporter } from './ports/usage'
+import type { StoryReferee } from './ports/storyReferee'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
@@ -20,6 +21,8 @@ export interface AppServices {
   records: GameRecordRepository
   achievements: AchievementRepository
   storyProgress: StoryProgressRepository
+  /** ストーリーの勝ちを確かめるサーバー。サーバーのない版では null で、進みは端末だけで決める */
+  referee: StoryReferee | null
   /** 選べるストーリー。準備中のものは、開発用の画面でだけ入れる */
   stories: readonly StoryId[]
   settings: GameSettingsRepository

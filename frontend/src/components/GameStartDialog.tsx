@@ -9,8 +9,14 @@ import {
 import type { RoomTerms } from '../application/online/protocol'
 import type { SearchStop } from '../application/online/searchOpponent'
 import type { RoomProblem } from '../application/ports/onlineRooms'
+import type { StoryProblem } from '../application/ports/storyReferee'
 import { WATCH_SPEED_LABELS } from '../presentation/format'
-import { closedText, PROBLEM_TEXTS, SEARCH_TEXTS } from '../presentation/onlineText'
+import {
+  closedText,
+  PROBLEM_TEXTS,
+  SEARCH_TEXTS,
+  STORY_PROBLEM_TEXTS
+} from '../presentation/onlineText'
 import { timeGuide } from '../presentation/timeGuide'
 import type {
   CpuSelection,
@@ -91,6 +97,8 @@ export interface GameStartDialogProps {
   onBack: () => void
   /** 勝った相手がいないときに、ストーリーの設定へ移る */
   onChooseStory: () => void
+  /** ストーリーの対局の券をもらっている間と、もらえなかった理由。サーバーのない版では省く */
+  entry?: { busy: boolean; problem: StoryProblem | null }
   /** 対人戦の「リンクで招待」と「相手を探す」。使えない版では省く */
   invite?: {
     /** 運営が閉じている入口 */
@@ -129,6 +137,7 @@ function GameStartContent({
   onResetStory,
   onBack,
   onChooseStory,
+  entry,
   invite
 }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
@@ -151,7 +160,7 @@ function GameStartContent({
   const closed = (searching && invite.closed.match) || (inviting && invite.closed.invite)
 
   const start = () => {
-    if (closed) return
+    if (closed || entry?.busy) return
     if (searching) return invite.onSearch()
     if (!inviting) return onStart(normalizeSettings(draft))
     const timeControl = normalizeTimeControl(onlineTime)
@@ -346,7 +355,11 @@ function GameStartContent({
       actions={
         <>
           <Button onClick={onBack}>戻る</Button>
-          <Button kind="primary" disabled={closed || (inviting && invite.busy)} onClick={start}>
+          <Button
+            kind="primary"
+            disabled={closed || entry?.busy || (inviting && invite.busy)}
+            onClick={start}
+          >
             {startLabel}
           </Button>
         </>
@@ -538,6 +551,11 @@ function GameStartContent({
             {inviting
               ? `${timeGuide(normalizeTimeControl(onlineTime))}。時間制限なしは選べません。`
               : timeGuide(timeControl)}
+          </p>
+        )}
+        {inStory && entry?.problem && (
+          <p className="game-start-problem" role="alert">
+            {STORY_PROBLEM_TEXTS[entry.problem]}
           </p>
         )}
         {searching && invite.searchProblem && (

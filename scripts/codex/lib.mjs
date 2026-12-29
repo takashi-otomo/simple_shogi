@@ -123,6 +123,8 @@ export function planSnapshot({ existing, currentHash, id, date }) {
   const path = `design/snapshots/shogi-${date}-${id}-before.pen`
   const last = existing.at(-1)
   if (last && last.hash === currentHash) return { action: 'reuse', path: last.path }
+  // この依頼の控えが、名前の順で最後になるとは限らない（例: 後に「layout」がある）
+  if (existing.some((e) => e.path === path && e.hash === currentHash)) return { action: 'reuse', path }
   if (existing.some((e) => e.path === path)) throw new Error(`スナップショットがもうある（上書きしない）: ${path}`)
   return { action: 'copy', path }
 }

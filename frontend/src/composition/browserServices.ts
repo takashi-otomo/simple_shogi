@@ -7,6 +7,7 @@ import { createGoogleAnalytics } from '../infrastructure/browser/googleAnalytics
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
 import { browserNoticeBoard } from '../infrastructure/online/browserNoticeBoard'
 import { createBrowserOnlineRooms } from '../infrastructure/online/browserOnlineRooms'
+import { openStoryReferee } from '../infrastructure/online/browserStoryReferee'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
@@ -24,6 +25,7 @@ export function createBrowserServices(): AppServices {
     records: createLocalStorageGameRecordRepository(),
     achievements: createLocalStorageAchievementRepository(),
     storyProgress: createLocalStorageStoryProgressRepository(),
+    referee: null,
     stories: PUBLIC_STORY_IDS,
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
@@ -42,4 +44,10 @@ export function createBrowserServices(): AppServices {
     notices: HAS_SERVER ? browserNoticeBoard : null,
     random: Math.random
   }
+}
+
+/** サーバーのある版で、勝ち進みを確かめる部品に差し替える。署名を確かめるので、画面を出す前に待つ */
+export async function openGuardedProgress(): Promise<Partial<AppServices>> {
+  const key = import.meta.env.VITE_STORY_KEY
+  return HAS_SERVER && key ? openStoryReferee(key) : {}
 }

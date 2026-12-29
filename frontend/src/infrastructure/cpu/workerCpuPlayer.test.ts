@@ -50,15 +50,18 @@ describe('createWorkerCpuPlayer', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('読みの点を、答えの前に知らせる。点がなければ知らせない', async () => {
+  it('読みの点と、読むのをやめた所を、答えの前に知らせる', async () => {
     const cpu = player()
-    const onScore = vi.fn()
+    const onThought = vi.fn()
     for (const score of [120, null]) {
-      const chosen = cpu.choose(request, new AbortController().signal, onScore)
-      workers[0].onmessage?.({ data: { choice: MOVE, score } })
+      const chosen = cpu.choose(request, new AbortController().signal, onThought)
+      workers[0].onmessage?.({ data: { choice: MOVE, score, stoppedAt: 3 } })
       await chosen
     }
-    expect(onScore.mock.calls).toEqual([[120]])
+    expect(onThought.mock.calls).toEqual([
+      [{ score: 120, stoppedAt: 3 }],
+      [{ score: null, stoppedAt: 3 }]
+    ])
   })
 
   it('投了の答えも、そのまま返す', async () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CpuCharacter } from '../domain/cpu/character'
 import { prefersReducedMotion } from '../hooks/useArrival'
@@ -26,30 +26,34 @@ export interface OpenedEntranceProps {
 
 type Step = { readonly character: CpuCharacter; readonly kind: SceneKind }
 
-/** 絵がある分だけ、立ち去る・登場するの順に並べる */
-function stepsOf({ leaving, opened, random }: OpenedEntranceProps): readonly Step[] {
-  const steps: Step[] = []
-  if (leaving && hasBody(leaving)) steps.push({ character: leaving, kind: 'leave' })
-  if (opened && hasScene(opened)) {
-    const kind = entranceScene(opened, hasViews(opened), random(), last)
-    steps.push({ character: opened, kind })
-  }
-  return steps
-}
+/** 絵があれば、立ち去る */
+const leaveStep = (leaving: CpuCharacter | null | undefined): readonly Step[] =>
+  leaving && hasBody(leaving) ? [{ character: leaving, kind: 'leave' }] : []
+
+/** 絵があれば、登場する */
+const entranceStep = (opened: CpuCharacter | null, random: () => number): readonly Step[] =>
+  opened && hasScene(opened)
+    ? [{ character: opened, kind: entranceScene(opened, hasViews(opened), random(), last) }]
+    : []
 
 /**
  * 人が勝ったときに、結果のダイアログの手前で 1 回だけ見せる演出。負けた相手が立ち去り、次の相手が開いていれば登場する。
+ * 勝ちをサーバーで確かめる版では、次の相手が後から届くので、届いてから続ける。
  * 押すと今の演出を飛ばし、下のボタンはそのまま押せる
  */
 export function OpenedEntrance(props: OpenedEntranceProps) {
-  const [steps] = useState(() => stepsOf(props))
+  const { opened, random } = props
+  const [leaves] = useState(() => leaveStep(props.leaving))
+  const [entrance, setEntrance] = useState(() => ({ opened, steps: entranceStep(opened, random) }))
+  if (entrance.opened !== opened) setEntrance({ opened, steps: entranceStep(opened, random) })
+  const steps = useMemo(() => [...leaves, ...entrance.steps], [leaves, entrance])
   /** いま見せている順番。始まる前は -1 */
   const [index, setIndex] = useState(-1)
   const active = props.enabled && index < steps.length && !prefersReducedMotion()
   useDismissOnInput(
     active,
     // 始まる前に押したら、もう結果を読み終えているので、何も出さない
-    useCallback(() => setIndex((now) => (now < 0 ? steps.length : now + 1)), [steps])
+    useCallback(() => setIndex((now) => (now < 0 ? Infinity : now + 1)), [])
   )
 
   useEffect(() => {

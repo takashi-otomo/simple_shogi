@@ -16,6 +16,10 @@
   font-size: 13px;
 }
 
+.next-opponent:empty {
+  display: none;
+}
+
 .next-opponent--completed {
   color: var(--ai);
   font-size: 16px;

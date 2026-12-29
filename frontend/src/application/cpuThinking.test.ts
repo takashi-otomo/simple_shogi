@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chooseMove } from '../domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf } from '../domain/cpu/levels'
 import { createGame, playMove, startGame, type Game } from '../domain/game/game'
-import { answerCpuRequest, cpuRequestOf, randomOf } from './cpuThinking'
+import { answerCpuRequest, cpuRequestOf, randomOf, thinkOver } from './cpuThinking'
 import type { CpuChoice } from './ports/cpuPlayer'
 import type { CpuLevel } from '../domain/cpu/levels'
 
@@ -72,6 +72,20 @@ describe('CPU の 1 手の考え方', () => {
       for (const { at: before, level, choice } of asked.reverse()) {
         expect(answer(before, level)).toEqual(choice)
       }
+    })
+
+    it('時間で切り上げた手も、やめた所が分かれば、時計を見ずに同じ手になる', () => {
+      const seat = { level: 16, style: null } as const
+      let stopped = 0
+      for (const stopAfterMs of [0, 5, 20, 60]) {
+        const request = cpuRequestOf(game, seat, { thinksLonger: false, stopAfterMs }, 'seed')
+        const { choice, score, stoppedAt } = thinkOver(request)
+        if (stoppedAt === null) continue
+        stopped += 1
+        const again = cpuRequestOf(game, seat, { thinksLonger: false }, 'seed')
+        expect(thinkOver(again, stoppedAt)).toEqual({ choice, score, stoppedAt })
+      }
+      expect(stopped).toBeGreaterThan(1)
     })
 
     it('SEED がなければ、これまでどおり毎回違う乱数を使う', () => {

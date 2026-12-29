@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_GA_ID?: string
   /** 'on' なら、オンラインの対局を使える。サーバー（/api）があるときだけ渡す */
   readonly VITE_ONLINE?: string
+  /** ストーリーの勝ち進みの署名を確かめる、サーバーの公開鍵（「x.y」）。なければ、進みを端末だけで決める */
+  readonly VITE_STORY_KEY?: string
 }

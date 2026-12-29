@@ -1,5 +1,5 @@
 /** ストーリーの進みの読み込みと、勝ったときの保存、選んだ相手のそろえ方 */
-import type { StoryId } from '../domain/cpu/character'
+import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import type { Cast, Stories } from '../domain/cpu/cast'
 import { DEFAULT_STORY, STORIES, type Story } from '../domain/cpu/story'
@@ -36,6 +36,19 @@ export function loadStoryWins({
   return wins
 }
 
+/** 人物への勝ちを加えた進み。サーバーも、これで加える */
+export function countWin(
+  { story, id }: Pick<CpuCharacter, 'story' | 'id'>,
+  wins: StoryWins,
+  stories: Stories = STORIES
+): StoryWin {
+  // 指している間に外された人物に勝っても、勝ちは残す
+  const inPlay = stories[story].members.some((member) => member.id === id) ? stories : STORIES
+  const win = beatMember(inPlay[story], wins[story] ?? [], id)
+  const { opened } = win
+  return { ...win, opened: opened && stories[story].members.includes(opened) ? opened : null }
+}
+
 /** 終わった対局を進みに加えて保存する。人物に勝ったとき以外は、何も変えない */
 export function awardStoryWin(
   storyProgress: StoryProgressRepository,
@@ -46,13 +59,10 @@ export function awardStoryWin(
   if (!cpu || isWatch(cpu) || !cpu.character || winner === null || winner === cpu.side) {
     return { opened: null, completed: false }
   }
-  const { story, id } = cpu.character
   const wins = storyProgress.load() ?? {}
-  // 指している間に外された人物に勝っても、勝ちは残す
-  const inPlay = stories[story].members.some((member) => member.id === id) ? stories : STORIES
-  const { beaten, opened, completed } = beatMember(inPlay[story], wins[story] ?? [], id)
-  storyProgress.save({ ...wins, [story]: beaten })
-  return { opened: opened && stories[story].members.includes(opened) ? opened : null, completed }
+  const { beaten, opened, completed } = countWin(cpu.character, wins, stories)
+  storyProgress.save({ ...wins, [cpu.character.story]: beaten })
+  return { opened, completed }
 }
 
 /**
