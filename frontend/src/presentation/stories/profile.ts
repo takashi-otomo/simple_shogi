@@ -18,6 +18,8 @@ export interface Relation {
   readonly label: string
   readonly from: string
   readonly to: readonly string[]
+  /** 3 人以上の、向きのない関係。だれから見ても、残りの全員とつながる */
+  readonly mutual?: true
 }
 
 export interface StoryProfiles<Id extends string = string> {
@@ -25,6 +27,13 @@ export interface StoryProfiles<Id extends string = string> {
   readonly setting: string
   readonly characters: Readonly<Record<Id, CharacterProfile>>
   readonly relations: readonly Relation[]
+  /** work の見出し。学生が多いストーリーでは「立場」 */
+  readonly workTerm: '仕事' | '立場'
+  /**
+   * 舞台と紹介の文に、ほかの人の名前が出るか。false なら伏せ字にしない。
+   * 「ここ」「のあ」のような名前が、ふつうの文（「対局のあと」）に重なるため
+   */
+  readonly namesInText: boolean
 }
 
 export const UNKNOWN_NAME = '？？？'
@@ -41,7 +50,9 @@ export function relationsOf(
   relations: readonly Relation[],
   id: string
 ): readonly { label: string; others: readonly string[] }[] {
-  return relations.flatMap(({ label, from, to }) => {
+  return relations.flatMap(({ label, from, to, mutual }) => {
+    if (mutual && to.includes(id))
+      return [{ label, others: [from, ...to].filter((other) => other !== id) }]
     if (from === id) return [{ label, others: to }]
     return to.includes(id) ? [{ label, others: [from] }] : []
   })

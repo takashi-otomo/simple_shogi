@@ -26,7 +26,13 @@ describe('遊び方の「人物」', () => {
   })
 
   it('写真のストーリーだけ、人物が架空で、写真が画像生成であることを知らせる', () => {
-    const profiles = { setting: '海の見える町の高校。', characters: {}, relations: [] }
+    const profiles = {
+      setting: '海の見える町の高校。',
+      characters: {},
+      relations: [],
+      workTerm: '立場',
+      namesInText: false
+    } as const
     const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn() }
     const notice = '人物は架空です。写真は画像生成で作りました。'
     const { rerender } = render(<Characters story={STORIES['girls-school']} {...props} />)
@@ -75,6 +81,21 @@ describe('遊び方の「人物」', () => {
     expect(within(toc).getByRole('link', { name: '人物' })).toHaveAttribute(
       'aria-current',
       'location'
+    )
+  })
+
+  it('文化祭でも読める。ふつうの文は伏せ字にせず、開いていない相手はつながりにも出さない', async () => {
+    const festival = STORIES['girls-school']
+    const beaten = festival.members.slice(0, 17).map(({ id }) => id)
+    render(<GuideDialog open onClose={vi.fn()} people={{ story: festival, beaten }} />)
+    const list = screen.getByRole('list', { name: '人物の一覧' })
+    await userEvent.click(within(list).getByRole('button', { name: /リン/ }))
+    const lin = screen.getByRole('group', { name: 'リンの紹介' })
+    expect(lin).toHaveTextContent('対局のあとに')
+    expect(within(lin).getByText('立場')).toBeInTheDocument()
+    await userEvent.click(within(list).getByRole('button', { name: /てまり/ }))
+    expect(screen.getByRole('group', { name: 'てまりの紹介' })).toHaveTextContent(
+      '仲良し 3 人組：？？？・すみれ'
     )
   })
 

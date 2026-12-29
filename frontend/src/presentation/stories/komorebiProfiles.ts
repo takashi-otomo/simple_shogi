@@ -3,6 +3,8 @@ import type { KomorebiId } from '../../domain/cpu/stories/komorebi'
 import type { StoryProfiles } from './profile'
 
 export const KOMOREBI_PROFILES: StoryProfiles<KomorebiId> = {
+  workTerm: '仕事',
+  namesInText: true,
   setting:
     '森と池と坂に囲まれた、動物も人も、となり同士で暮らす小さな町。真ん中に、千代が開いた「こもれび道場」がある。学校や仕事の帰りにだれでも寄れて、強い人も弱い人も同じ部屋で指す。プレイヤーは、この道場に新しく通い始めた人。',
   characters: {

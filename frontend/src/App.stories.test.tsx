@@ -28,13 +28,13 @@ describe('ストーリーの切り替え', () => {
 
   it('公開したストーリーが 1 つだけなら、選ぶ欄と、準備中のストーリーを出さない', () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu })
-    renderApp()
+    renderApp({ services: { stories: ['komorebi'] } })
     expect(screen.queryByRole('button', { name: 'ストーリーを変える' })).not.toBeInTheDocument()
     expect(startDialog()).not.toHaveTextContent('こもれび町')
   })
 
   it('準備中のストーリーが保存されていたら、こもれび町に戻す', () => {
-    useSettings({ opponent: 'cpu', mode: 'story', story: 'girls-school', cpu })
+    useSettings({ opponent: 'cpu', mode: 'story', story: 'apartment', cpu })
     renderApp()
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
   })

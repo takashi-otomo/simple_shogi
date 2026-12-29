@@ -34,7 +34,9 @@ export function Characters({
   const open = openMembers(story, beaten)
   const selected = open.find(({ id }) => id === selectedId)
   const selectedCard = useRef<HTMLButtonElement>(null)
-  const hidden = story.members.filter((member) => !open.includes(member)).map(nameOf)
+  const hidden = profiles.namesInText
+    ? story.members.filter((member) => !open.includes(member)).map(nameOf)
+    : []
   const { name: storyName, notice } = storyText(story.id)
 
   return (
@@ -92,7 +94,7 @@ function Profile({
 }: {
   member: CpuCharacter
   open: readonly CpuCharacter[]
-  /** まだ開いていない相手の名前 */
+  /** 文の中で「？？？」にする、まだ開いていない相手の名前 */
   hidden: readonly string[]
   profiles: StoryProfiles
   onBack: () => void
@@ -143,7 +145,7 @@ function Profile({
         </div>
         <dl className="guide__profile-list">
           <Item term="年齢">{show(profile.age)}</Item>
-          <Item term="仕事">{show(profile.work)}</Item>
+          <Item term={profiles.workTerm}>{show(profile.work)}</Item>
           <Item term="将棋を始めたきっかけ">{show(profile.origin)}</Item>
           <Item term="好きなもの">{show(profile.likes)}</Item>
           <Item term="苦手なもの">{show(profile.dislikes)}</Item>

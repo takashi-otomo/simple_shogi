@@ -23,9 +23,11 @@ async function expectFits(page: Page) {
 }
 
 test('準備中のストーリーは、ふだんの画面に出ない', async ({ page }) => {
-  await openWith(page, { ...story, story: 'girls-school' }, '')
+  await openWith(page, { ...story, story: 'apartment' }, '')
   await expect(page.getByTestId('cpu-profile')).toContainText('フウタ')
-  await expect(page.getByRole('button', { name: 'ストーリーを変える' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'ストーリーを変える' }).click()
+  await expect(page.getByRole('button', { name: /女子高校の文化祭/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /古いアパート/ })).toHaveCount(0)
 })
 
 for (const viewport of [
@@ -36,7 +38,7 @@ for (const viewport of [
     page
   }) => {
     await page.setViewportSize(viewport)
-    await openWith(page, story)
+    await openWith(page, story, '')
     await expectFits(page)
     const change = page.getByRole('button', { name: 'ストーリーを変える' })
     await change.focus()
