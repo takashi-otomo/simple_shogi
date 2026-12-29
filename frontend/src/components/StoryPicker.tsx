@@ -1,5 +1,5 @@
 import type { StoryId } from '../domain/cpu/character'
-import { STORIES } from '../domain/cpu/story'
+import type { Stories } from '../domain/cpu/cast'
 import type { StoryWins } from '../domain/record/storyProgress'
 import { storyProgressText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
@@ -8,7 +8,8 @@ import { Dialog } from './Dialog'
 import './StoryPicker.css'
 
 export interface StoryPickerProps {
-  stories: readonly StoryId[]
+  ids: readonly StoryId[]
+  stories: Stories
   selected: StoryId
   wins: StoryWins
   onSelect: (story: StoryId) => void
@@ -16,7 +17,7 @@ export interface StoryPickerProps {
 }
 
 /** ストーリーの一覧。押すと選んだことになる（デザイン 02m・M3f） */
-export function StoryPicker({ stories, selected, wins, onSelect, onBack }: StoryPickerProps) {
+export function StoryPicker({ ids, stories, selected, wins, onSelect, onBack }: StoryPickerProps) {
   return (
     <Dialog
       open
@@ -27,8 +28,8 @@ export function StoryPicker({ stories, selected, wins, onSelect, onBack }: Story
       actions={<Button onClick={onBack}>戻る</Button>}
     >
       <ul className="story-picker__list">
-        {stories.map((id) => {
-          const { faces, members } = STORIES[id]
+        {ids.map((id) => {
+          const { faces, members } = stories[id]
           const { name, description } = storyText(id)
           return (
             <li key={id}>

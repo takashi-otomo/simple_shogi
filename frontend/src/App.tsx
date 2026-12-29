@@ -43,14 +43,13 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
-import { STORIES } from './domain/cpu/story'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { useGameController } from './hooks/useGameController'
-import { useNotices } from './hooks/useNotices'
+import { useBulletin } from './hooks/useBulletin'
 import { useOnlineGame } from './hooks/useOnlineGame'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
@@ -70,6 +69,15 @@ export interface AppProps {
 
 export function App({ services, initialSession }: AppProps) {
   const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
+  /** 始めるまでの画面。mode は遊び方を選ぶ画面、ほかはその遊び方の設定。null なら閉じている */
+  const [startStep, setStartStep] = useState<'mode' | PlayMode | null>(
+    initialSession && initialSession.game.status !== 'idle' ? null : 'mode'
+  )
+  const { notices, closed, cast, castKey } = useBulletin(
+    services.notices,
+    startStep !== null,
+    services.stories
+  )
   const {
     session,
     status,
@@ -89,7 +97,7 @@ export function App({ services, initialSession }: AppProps) {
     sound,
     playSound,
     ...kif
-  } = useGameController(services, initialSession, animatesMoves)
+  } = useGameController(services, cast, initialSession, animatesMoves)
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
   const { position, inCheck, kifu, handicap } = game
@@ -101,10 +109,6 @@ export function App({ services, initialSession }: AppProps) {
     you ?? (session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente')
   const result = game.status === 'finished' ? game.result : null
 
-  /** 始めるまでの画面。mode は遊び方を選ぶ画面、ほかはその遊び方の設定。null なら閉じている */
-  const [startStep, setStartStep] = useState<'mode' | PlayMode | null>(
-    status === 'idle' ? 'mode' : null
-  )
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
@@ -131,7 +135,6 @@ export function App({ services, initialSession }: AppProps) {
     online.waiting !== null || online.invitation !== null || online.searchSince !== null
   /** 対人戦の設定を開いたときに、選んでおく指し方 */
   const [way, setWay] = useState<Way>('here')
-  const notices = useNotices(services.notices, startStep === 'mode')
   /** 自分の通信が切れていて、指せない */
   const cutOff = online.playing && (online.link === 'lost' || online.stopped !== null)
   const [sheet, setSheet] = useState<'menu' | 'kifu' | 'history' | null>(null)
@@ -366,7 +369,7 @@ export function App({ services, initialSession }: AppProps) {
         onClose={() => setGuideOpen(false)}
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
-        people={{ story: STORIES[settings.story], beaten: wins[settings.story] ?? [] }}
+        people={{ story: cast.stories[settings.story], beaten: wins[settings.story] ?? [] }}
       />
 
       {mode === 'tsume' ? (
@@ -475,7 +478,7 @@ export function App({ services, initialSession }: AppProps) {
 
       <ModePicker
         open={startStep === 'mode' && !entering}
-        story={STORIES[settings.story]}
+        story={cast.stories[settings.story]}
         beaten={wins[settings.story] ?? []}
         notices={notices}
         onSelect={choosePlay}
@@ -483,11 +486,12 @@ export function App({ services, initialSession }: AppProps) {
       />
       {startStep !== null && startStep !== 'mode' && !entering && (
         <GameStartDialog
-          key={startStep}
+          // 外すものが変わったら、選び直してもらう
+          key={startStep + castKey}
           open
           settings={withPlayMode(settings, startStep)}
           wins={wins}
-          stories={services.stories}
+          cast={cast}
           onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
           onResetStory={resetStory}
           onBack={() => setStartStep('mode')}
@@ -495,6 +499,7 @@ export function App({ services, initialSession }: AppProps) {
           invite={
             online.available
               ? {
+                  closed,
                   busy: online.busy,
                   problem: online.problem,
                   searchProblem: online.searchProblem,

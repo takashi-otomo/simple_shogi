@@ -29,7 +29,7 @@ export function SelectField({ id, label, value, disabled, onChange, children }: 
 export interface ChoiceRowProps<T extends string> {
   legend: string
   name: string
-  options: readonly { readonly value: T; readonly label: string }[]
+  options: readonly { readonly value: T; readonly label: string; readonly disabled?: boolean }[]
   value: T
   onChange: (value: T) => void
 }
@@ -53,6 +53,7 @@ export function ChoiceRow<T extends string>({
               type="radio"
               name={name}
               checked={value === option.value}
+              disabled={option.disabled}
               onChange={() => onChange(option.value)}
             />
             <span>{option.label}</span>

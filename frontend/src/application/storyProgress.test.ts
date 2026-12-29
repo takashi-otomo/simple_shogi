@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { STORIES } from '../domain/cpu/story'
+import { createCast } from '../domain/cpu/cast'
+import { STORIES, PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { emptyProgress } from '../domain/record/achievements'
 import type { AchievementProgress } from '../domain/record/types'
 import type { StoryWins } from '../domain/record/storyProgress'
@@ -57,6 +58,16 @@ describe('awardStoryWin', () => {
   it('人物に勝つと、保存して、開いた相手を返す', () => {
     const { storyProgress } = setup()
     expect(awardStoryWin(storyProgress, cpu, win.winner).opened).toBe(members[1])
+    expect(storyProgress.load()).toEqual({ komorebi: [ids[0]] })
+  })
+
+  it('指している間に外された人物に勝っても、勝ちは残す。外した人物は、次の相手にしない', () => {
+    const { storyProgress } = setup()
+    const { stories } = createCast(PUBLIC_STORY_IDS, {
+      stories: [],
+      members: [`komorebi/${ids[0]}`, `komorebi/${ids[1]}`]
+    })
+    expect(awardStoryWin(storyProgress, cpu, win.winner, stories).opened).toBeNull()
     expect(storyProgress.load()).toEqual({ komorebi: [ids[0]] })
   })
 

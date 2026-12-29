@@ -117,6 +117,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 対局の部屋 | `OnlineRooms` | オンラインの対局を置くサーバーの窓口（`application/ports/onlineRooms.ts`）。サーバーのない版では `null` |
 | 自分の側 | `OnlineSeat` | オンラインの対局で自分が指す側と、サーバーの時計 |
 | お知らせ | `Notice` | 運営からのお知らせ。窓口は `NoticeBoard`（`application/ports/noticeBoard.ts`）。サーバーのない版では `null` |
+| いま出す人物 | `Cast` | 運営が一時的に外したもの（`Hidden`）を除いた、ストーリーと人物の一覧（`domain/cpu/cast.ts`） |
 | 通信の状態 | `LinkState` | 自分の端末がサーバーにつながっているか（接続中・不安定・通信切れ） |
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |

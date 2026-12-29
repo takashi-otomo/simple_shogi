@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { GameSettings } from '../domain/settings/types'
+import { createCast, NOTHING_HIDDEN } from '../domain/cpu/cast'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { KOMOREBI_TEXT } from '../presentation/stories/komorebi'
 import { GameStartDialog } from './GameStartDialog'
@@ -14,6 +15,8 @@ const SETTINGS: GameSettings = {
   players: { sente: '', gote: '' },
   timeControl: { mainSeconds: 0, byoyomiSeconds: 0 }
 }
+
+const CAST = createCast(['komorebi'], NOTHING_HIDDEN)
 
 const STORY: GameSettings = { ...SETTINGS, opponent: 'cpu' }
 const VS_CPU: GameSettings = { ...STORY, mode: 'free' }
@@ -32,7 +35,7 @@ function renderDialog(
       open={open}
       settings={settings}
       wins={wins}
-      stories={['komorebi']}
+      cast={CAST}
       onStart={onStart}
       onResetStory={vi.fn()}
       onBack={onBack}
@@ -252,7 +255,7 @@ describe('GameStartDialog', () => {
           open={false}
           settings={SETTINGS}
           wins={winsUpTo()}
-          stories={['komorebi']}
+          cast={CAST}
           onStart={vi.fn()}
           onResetStory={vi.fn()}
           onBack={vi.fn()}
@@ -264,7 +267,7 @@ describe('GameStartDialog', () => {
           open
           settings={SETTINGS}
           wins={winsUpTo()}
-          stories={['komorebi']}
+          cast={CAST}
           onStart={vi.fn()}
           onResetStory={vi.fn()}
           onBack={vi.fn()}

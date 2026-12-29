@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
+import { WHOLE_CAST } from '../test/bulletin'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
@@ -24,7 +25,7 @@ function renderWatch(speed: WatchSpeed = 'normal') {
     cpu: player,
     settings: { load: () => DEFAULT_SETTINGS, save }
   }
-  const { result } = renderHook(() => useGameController(services))
+  const { result } = renderHook(() => useGameController(services, WHOLE_CAST))
   act(() =>
     result.current.start({
       ...DEFAULT_SETTINGS,
