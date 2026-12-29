@@ -4,7 +4,7 @@ import type { StoryText } from './types'
 
 export const GIRLS_SCHOOL_TEXT: StoryText<GirlsSchoolId> = {
   name: '女子高校の文化祭',
-  description: '海の見える町の、将棋対決の会場',
+  description: '海の見える澄浜女子高校の、将棋対決の会場',
   notice: '人物は架空です。写真は画像生成で作りました。',
   avatarBackground: '#c9d3df',
   characters: {

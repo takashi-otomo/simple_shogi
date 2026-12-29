@@ -43,7 +43,7 @@ describe('ストーリーの切り替え', () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu })
     renderAll()
     await pickStory(/女子高校の文化祭/)
-    expect(startDialog()).toHaveTextContent('海の見える町の、将棋対決の会場')
+    expect(startDialog()).toHaveTextContent('海の見える澄浜女子高校の、将棋対決の会場')
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('てまり')
     await click('相手を変える')
     const picker = screen.getByRole('dialog', { name: '相手を選ぶ' })
