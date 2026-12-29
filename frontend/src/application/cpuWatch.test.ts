@@ -45,7 +45,7 @@ describe('観戦の対局', () => {
   it('設定から作り、おまかせは、来た人物とそのレベルに決める', () => {
     const created = createCpuWatch(
       STORIES.komorebi,
-      { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura', style: 'random' } },
+      { ...DEFAULT_SETTINGS.watch, gote: { character: 'yagura' } },
       () => 0
     )
     expect(created.sente).toEqual({
@@ -58,18 +58,6 @@ describe('観戦の対局', () => {
       level: 18,
       character: komorebiMember('yagura'),
       style: 'yagura'
-    })
-  })
-
-  it('自由対戦では、先手と後手の強さと戦法を別々に決める', () => {
-    const watch = {
-      sente: { level: 6, character: 'ginta', style: 'shikenbisha' },
-      gote: { level: 3, character: 'random', style: 'random' },
-      speed: 'normal'
-    } as const
-    expect(createCpuWatch(null, watch, () => 0)).toEqual({
-      sente: { level: 6, style: 'shikenbisha' },
-      gote: { level: 3, style: null }
     })
   })
 

@@ -3,10 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CpuChoice, CpuPlayer, CpuRequest } from '../application/ports/cpuPlayer'
 import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
-import type { CpuLevel } from '../domain/cpu/levels'
-import type { CpuSelection } from '../domain/settings/types'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import { CPU_MIN_WAIT_MS } from '../application/cpuTurnTime'
+import { saveWinsUpTo } from '../test/storyProgress'
 import { useGameController } from './useGameController'
 
 /** 依頼を記録し、答えるときを試験の側で決める CPU */
@@ -29,16 +28,13 @@ function fakeCpu() {
 function renderController(
   humanSide: 'sente' | 'gote' | 'random',
   random = () => 0,
-  {
-    level = 3,
-    style = 'random',
-    mainSeconds = 0
-  }: { level?: CpuLevel; style?: CpuSelection['style']; mainSeconds?: number } = {}
+  { practice = 'nao', mainSeconds = 0 }: { practice?: string; mainSeconds?: number } = {}
 ) {
+  saveWinsUpTo()
   const { player, calls } = fakeCpu()
   const services = { ...createBrowserServices(), cpu: player, random }
   const { result } = renderHook(() => useGameController(services))
-  const cpu = { ...DEFAULT_SETTINGS.cpu, level, style, side: humanSide } as const
+  const cpu = { ...DEFAULT_SETTINGS.cpu, practice, side: humanSide } as const
   const timeControl = { mainSeconds, byoyomiSeconds: 0 }
   act(() =>
     result.current.start({ ...DEFAULT_SETTINGS, opponent: 'cpu', mode: 'free', cpu, timeControl })
@@ -70,7 +66,7 @@ describe('useCpuTurn', () => {
   })
 
   it('人が先手なら、人が指してから考える', () => {
-    const { calls, play } = renderController('sente', () => 0, { level: 7, style: 'yagura' })
+    const { calls, play } = renderController('sente', () => 0, { practice: 'yagura' })
     expect(calls).toHaveLength(0)
     play([6, 2], [5, 2])
     expect(calls).toHaveLength(1)
@@ -120,7 +116,10 @@ describe('useCpuTurn', () => {
   })
 
   it('強いレベルには、残り時間から決めた時間で切り上げさせる。考えている間に時計が進んでも頼み直さない', async () => {
-    const { calls, wait } = renderController('gote', () => 0, { level: 9, mainSeconds: 300 })
+    const { calls, wait } = renderController('gote', () => 0, {
+      practice: 'kumakichi',
+      mainSeconds: 300
+    })
     expect(calls[0].request.stopAfterMs).toBe(5970)
     expect(calls[0].request.thinking.longer).toBeDefined()
     await wait(3000)

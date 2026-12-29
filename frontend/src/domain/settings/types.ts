@@ -1,7 +1,5 @@
 /** 対局の設定の型 */
 import type { TimeControl } from '../clock/types'
-import type { CpuLevel } from '../cpu/levels'
-import type { CpuStyle } from '../cpu/style'
 import type { StoryId } from '../cpu/character'
 import type { Handicap } from '../shogi/handicap'
 import type { Player } from '../shogi/types'
@@ -15,24 +13,22 @@ export interface PlayerNames {
 /** 人の手番の決め方。random は振り駒 */
 export type SideChoice = Player | 'random'
 
-/** CPU との対局のしかた。story は人物を選び、free は強さ・戦法・手合割を選ぶ */
+/** CPU との対局のしかた。story は次の相手に挑み、free は勝った相手と手合割を選ぶ */
 export type CpuMode = 'story' | 'free'
 
-/** CPU 1 人分の選択。切り替えて戻っても消えないように、両方のしかたの分を持つ */
+/** CPU 1 人分の選択 */
 export interface CpuSelection {
   /**
    * ストーリーの人物の id。random は「おまかせ」で、対局を始めるたびに決める。
    * next は、まだ勝っていない次の相手
    */
   readonly character: string
-  /** 自由対戦の強さ */
-  readonly level: CpuLevel
-  /** 自由対戦の戦法。random は「おまかせ」で、対局を始めるたびに、使える戦法から決める */
-  readonly style: CpuStyle | 'random'
 }
 
 /** CPU と対局するときの設定 */
 export interface CpuSettings extends CpuSelection {
+  /** 対 CPU 戦で選んだ、勝った相手の id。random は「おまかせ」 */
+  readonly practice: string
   /** 人の手番。平手のときだけ使う */
   readonly side: SideChoice
   /** 駒を落とす側。駒落ちのときだけ使う */
@@ -53,6 +49,7 @@ export interface WatchSettings {
 /** 1 つのストーリーで選んだ人物の id */
 export interface StoryChoice {
   readonly cpu: string
+  readonly practice: string
   readonly sente: string
   readonly gote: string
 }
@@ -63,7 +60,7 @@ export interface GameSettings {
   readonly opponent: 'human' | 'cpu' | 'watch'
   /** CPU との対局のしかた。対局と観戦で共通 */
   readonly mode: CpuMode
-  /** 駒落ち。平手なら null。人どうしと自由対戦だけで使う */
+  /** 駒落ち。平手なら null。人どうしと対 CPU 戦だけで使う */
   readonly handicap: Handicap | null
   readonly players: PlayerNames
   /** CPU の人物のストーリー。対局と観戦で共通 */

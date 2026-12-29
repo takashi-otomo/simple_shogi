@@ -40,6 +40,25 @@ describe('CharacterPicker', () => {
     expect(screen.getByText(/人物は架空です。写真は画像生成で作りました。$/)).toBeVisible()
   })
 
+  it('対 CPU 戦では、勝った相手だけを並べ、リセットは出さない', () => {
+    render(
+      <CharacterPicker
+        selected={ids[1]}
+        story={story}
+        beaten={ids.slice(0, 2)}
+        onlyBeaten
+        onSelect={vi.fn()}
+        onReset={vi.fn()}
+        onBack={vi.fn()}
+      />
+    )
+    expect(screen.getByText(/勝った相手 2 人から選べます/)).toBeVisible()
+    expect(screen.getByRole('button', { name: /フウタ/ })).toBeVisible()
+    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('ノドカ')
+    expect(screen.queryByRole('button', { name: /^まだ開いていない/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '進行をリセット' })).not.toBeInTheDocument()
+  })
+
   it('勝った相手と次の相手に印を付け、次の相手が選ばれている', () => {
     renderPicker(ids.slice(0, 3))
     expect(

@@ -40,10 +40,33 @@ export async function openFresh(page: Page, path = '/'): Promise<void> {
   await page.goto(path)
 }
 
-/** 開始ダイアログから対局を始める */
+type Mode = 'ストーリー' | '対 CPU 戦' | '対人戦' | '観戦' | '詰将棋'
+
+/** 遊び方を選ぶ画面 */
+export const modePicker = (page: Page) => page.getByRole('dialog', { name: '遊び方を選ぶ' })
+
+/** 遊び方を選び、その設定の画面を返す */
+export async function pickMode(page: Page, mode: Mode): Promise<Locator> {
+  await modePicker(page)
+    .getByRole('button', { name: new RegExp(`^${mode}`) })
+    .click()
+  return page.getByRole('dialog', { name: mode, exact: true })
+}
+
+/** ヘッダーのモード名から、詰将棋に切り替える。対局中なら、終えることを確かめる */
+export async function switchToTsume(page: Page): Promise<void> {
+  const resign = page.getByRole('button', { name: '投了', exact: true })
+  const playing = (await resign.isVisible()) && (await resign.isEnabled())
+  await page.getByRole('button', { name: /^モード: / }).click()
+  await pickMode(page, '詰将棋')
+  if (playing) await page.getByRole('button', { name: '終了して切り替える' }).click()
+}
+
+/** 対局を始める。遊び方を選んでいなければ、対人戦にする */
 export async function startGame(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  if (await modePicker(page).isVisible()) await pickMode(page, '対人戦')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
   await expect(dialog).toBeHidden()
 }

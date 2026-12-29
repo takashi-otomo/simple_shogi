@@ -1,5 +1,6 @@
 /** 駒落ち（#217）の対局の開始・記録・棋譜・形勢 */
 import { describe, expect, it } from 'vitest'
+import { STORIES } from '../domain/cpu/story'
 import { turningPoints } from '../domain/cpu/analysis'
 import { availableStyles, CPU_STYLES, type CpuStyle } from '../domain/cpu/style'
 import { calculateStats } from '../domain/record/history'
@@ -35,7 +36,7 @@ describe('対局の開始', () => {
   it('CPU が落とすなら CPU が上手、自分が落とすなら CPU が下手になる', () => {
     const choice = { ...DEFAULT_SETTINGS.cpu, side: 'sente' } as const
     const sideOf = (handicapSide: 'cpu' | 'human') =>
-      createCpuOpponent(null, { ...choice, handicapSide }, () => 0, 'two').side
+      createCpuOpponent(STORIES.komorebi, { ...choice, handicapSide }, () => 0, 'two').side
     expect([sideOf('cpu'), sideOf('human')]).toEqual(['gote', 'sente'])
   })
 
@@ -50,11 +51,11 @@ describe('対局の開始', () => {
     )
     expect(availableStyles('lance', 'gote')).toEqual(without('ibisha-anaguma'))
     expect(availableStyles('rook', 'gote')).toEqual([])
-    const yagura = { ...DEFAULT_SETTINGS.cpu, level: 7, style: 'yagura' } as const
-    const cpu = createCpuOpponent(null, yagura, () => 0, 'rook')
-    expect(cpu).toEqual({ side: 'gote', level: 7, style: null })
+    const yagura = { ...DEFAULT_SETTINGS.cpu, character: 'yagura' } as const
+    const cpu = createCpuOpponent(STORIES.komorebi, yagura, () => 0, 'rook')
+    expect(cpu).toMatchObject({ side: 'gote', level: 18, style: null })
     const names = playerNamesOf({ ...DEFAULT_SETTINGS, handicap: 'rook' }, cpu)
-    expect(names.gote).toBe('CPU（レベル 7）')
+    expect(names.gote).toBe('CPU（レベル 18）')
   })
 })
 

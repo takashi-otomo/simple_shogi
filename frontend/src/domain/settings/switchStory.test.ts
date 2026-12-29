@@ -41,7 +41,7 @@ describe('switchStory', () => {
     saved.otherStories.komorebi.cpu = 'nobody'
     saved.otherStories.unknown = { cpu: 'x' }
     expect(normalizeSettings(saved).otherStories).toEqual({
-      komorebi: { cpu: 'next', sente: 'furiko', gote: 'random' }
+      komorebi: { cpu: 'next', practice: 'random', sente: 'furiko', gote: 'random' }
     })
   })
 })

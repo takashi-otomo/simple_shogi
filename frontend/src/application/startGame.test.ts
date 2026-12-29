@@ -9,20 +9,12 @@ const chosen = {
   players: { sente: 'あ', gote: 'い' },
   timeControl: { mainSeconds: 600, byoyomiSeconds: 0 }
 }
-const current = { ...chosen, players: { sente: '', gote: '' } }
 
 describe('startGame', () => {
   it('選んだ設定を保存し、その設定と開始時刻を返す', () => {
     const save = vi.fn()
-    const result = startGame({ settings: { save }, clock }, { current, chosen })
+    const result = startGame({ settings: { save }, clock }, chosen)
     expect(save).toHaveBeenCalledExactlyOnceWith(chosen)
     expect(result).toEqual({ settings: chosen, startedAt: now })
-  })
-
-  it('設定を選ばなければ、いまの設定で始め、保存しない', () => {
-    const save = vi.fn()
-    const result = startGame({ settings: { save }, clock }, { current })
-    expect(save).not.toHaveBeenCalled()
-    expect(result).toEqual({ settings: current, startedAt: now })
   })
 })

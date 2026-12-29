@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { pickMode } from './helpers'
 
 const openWith = async (page: Page, settings: object, query = '?stories=all') => {
   await page.addInitScript(
@@ -6,6 +7,7 @@ const openWith = async (page: Page, settings: object, query = '?stories=all') =>
     settings
   )
   await page.goto(`/${query}`)
+  await pickMode(page, 'ストーリー')
 }
 const story = { opponent: 'cpu', mode: 'story', cpu: { side: 'sente' } }
 

@@ -11,6 +11,8 @@ export type Confirmation =
   | { kind: 'reset' }
   | { kind: 'delete'; record: GameRecord }
   | { kind: 'clear' }
+  /** 対局中に、別の対局か詰将棋を始める。name は移る先の遊び方 */
+  | { kind: 'switch'; name: string; start: () => void }
 
 /** 確認ダイアログの文言 */
 export function confirmationText(
@@ -47,6 +49,13 @@ export function confirmationText(
         title: '対局履歴をすべて削除しますか？',
         message: `${recordCount}局の記録と統計がすべて消えます。元に戻せません。`,
         confirmLabel: 'すべて削除する'
+      }
+    case 'switch':
+      return {
+        title: '今の対局を終了しますか？',
+        message: `この対局は履歴に残りません。「${confirmation.name}」に切り替えます。`,
+        confirmLabel: '終了して切り替える',
+        cancelLabel: '対局に戻る'
       }
     default:
       // ダイアログは閉じているので表示されない

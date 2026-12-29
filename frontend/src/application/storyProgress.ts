@@ -14,7 +14,7 @@ import {
 } from '../domain/record/storyProgress'
 import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
 import { switchStory } from '../domain/settings/settings'
-import type { CpuSelection, GameSettings } from '../domain/settings/types'
+import type { GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 import { isWatch, type SessionCpu } from './cpuWatch'
 
@@ -71,6 +71,12 @@ export const openStory = (id: StoryId, wins: StoryWins): Story => ({
   members: openMembers(STORIES[id], wins[id] ?? [])
 })
 
+/** 勝った人物だけにしたストーリー。対 CPU 戦と観戦の相手は、ここから決める */
+export const beatenStory = (id: StoryId, wins: StoryWins): Story => ({
+  ...STORIES[id],
+  members: STORIES[id].members.filter((member) => wins[id]?.includes(member.id))
+})
+
 /**
  * 勝ったあとに開始の画面を開いたとき、「次の相手」が選ばれているようにする。
  * 「おまかせ」と、全員に勝ったあとは、選んであるまま
@@ -86,16 +92,22 @@ export function selectNextOpponent(settings: GameSettings, wins: StoryWins): Gam
 export const settleStory = (settings: GameSettings, stories: readonly StoryId[]): GameSettings =>
   stories.includes(settings.story) ? settings : switchStory(settings, DEFAULT_STORY)
 
-/** 選んである人物を、開いている人物にそろえる */
+/** 選んである人物を、選べる人物にそろえる。対 CPU 戦と観戦では、勝った相手でなければ「おまかせ」にする */
 export function settleCharacters(settings: GameSettings, wins: StoryWins): GameSettings {
   const { cpu, watch, story } = settings
-  const settle = <T extends CpuSelection>(choice: T): T => ({
-    ...choice,
-    character: resolveCharacter(STORIES[story], wins[story] ?? [], choice.character)
-  })
+  const beaten = wins[story] ?? []
+  const settle = (id: string) => (beaten.includes(id) ? id : 'random')
   return {
     ...settings,
-    cpu: settle(cpu),
-    watch: { ...watch, sente: settle(watch.sente), gote: settle(watch.gote) }
+    cpu: {
+      ...cpu,
+      character: resolveCharacter(STORIES[story], beaten, cpu.character),
+      practice: settle(cpu.practice)
+    },
+    watch: {
+      ...watch,
+      sente: { character: settle(watch.sente.character) },
+      gote: { character: settle(watch.gote.character) }
+    }
   }
 }

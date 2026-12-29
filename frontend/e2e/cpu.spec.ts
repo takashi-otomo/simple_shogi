@@ -2,6 +2,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { KOMOREBI_MEMBERS } from '../src/domain/cpu/stories/komorebi'
 import { cpuPlateName } from '../src/presentation/cpuCharacters'
+import { modePicker, pickMode } from './helpers'
 
 const cells = (page: Page) => page.getByRole('grid', { name: '将棋盤' }).getByRole('button')
 const kifu = (page: Page) => page.getByRole('list', { name: '棋譜' }).getByRole('listitem')
@@ -27,8 +28,7 @@ const beatMembers = (page: Page, count = KOMOREBI_MEMBERS.length) =>
 async function startCpuGame(page: Page, side: '先手' | '後手' | '振り駒') {
   await beatMembers(page)
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  const dialog = await pickMode(page, 'ストーリー')
   await chooseGinta(page)
   await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀・平手')
   await dialog.getByLabel('あなたの手番').selectOption(side)
@@ -62,8 +62,7 @@ test('後手なら CPU から指し、盤は自分の駒が手前になる。下
 test('「おまかせ」では、来た人物のレベルで始まる', async ({ page }) => {
   await beatMembers(page)
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  const dialog = await pickMode(page, 'ストーリー')
   await page.getByRole('button', { name: '相手を変える' }).click()
   await page.getByRole('button', { name: /おまかせ/ }).click()
   await dialog.getByRole('button', { name: '対局を始める' }).click()
@@ -83,8 +82,7 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await beatMembers(page, 3)
     await page.goto('/')
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+    const dialog = await pickMode(page, 'ストーリー')
     await expect(dialog.getByTestId('cpu-profile')).toContainText('カクロウ')
     await page.getByRole('button', { name: '相手を変える' }).click()
     const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
@@ -112,8 +110,7 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await beatMembers(page, 3)
     await page.goto('/')
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+    const dialog = await pickMode(page, 'ストーリー')
     await page.getByRole('button', { name: '相手を変える' }).click()
     const reset = page.getByRole('button', { name: '進行をリセット' })
     await expect(reset).toBeInViewport({ ratio: 1 })
@@ -137,32 +134,33 @@ test('振り駒の結果を知らせる', async ({ page }) => {
   await expect(page.getByText(/あなたは(先手|後手)です/)).toBeVisible()
 })
 
-test('キーボードだけで自由対戦に切り替え、強さと戦法を選んで始められる', async ({ page }) => {
+test('キーボードだけで対 CPU 戦を選び、勝った相手と始められる', async ({ page }) => {
+  await beatMembers(page, 1)
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+  await modePicker(page)
+    .getByRole('button', { name: /^対 CPU 戦/ })
+    .press('Enter')
+  const dialog = page.getByRole('dialog', { name: '対 CPU 戦' })
   await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(dialog.getByRole('radio', { name: '人', exact: true })).toBeFocused()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Tab')
-  await expect(dialog.getByRole('radio', { name: 'ストーリー' })).toBeFocused()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Tab')
-  await expect(dialog.getByRole('radio', { name: 'レベル 3' })).toBeFocused()
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Tab')
-  await expect(dialog.getByLabel('CPU の戦法')).toBeFocused()
-  await page.keyboard.type('矢倉')
-  await dialog.getByLabel('あなたの名前').focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByText('CPU レベル 4')).toBeVisible()
+  await expect(page.getByText('フウタ（レベル 1）')).toBeVisible()
 })
 
-test('自由対戦で CPU が駒を落とすと、CPU が先に指す', async ({ page }) => {
+test('はじめての人は、対 CPU 戦と観戦からストーリーへ案内される', async ({ page }) => {
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  await dialog.getByRole('radio', { name: '自由対戦' }).check()
+  for (const mode of ['対 CPU 戦', '観戦'] as const) {
+    const dialog = await pickMode(page, mode)
+    await expect(dialog.getByRole('button', { name: /を始める$/ })).toHaveCount(0)
+    await dialog.getByRole('button', { name: '戻る' }).click()
+  }
+  await (await pickMode(page, '観戦')).getByRole('button', { name: 'ストーリーへ' }).click()
+  await expect(page.getByRole('dialog', { name: 'ストーリー' })).toContainText('フウタ')
+})
+
+test('対 CPU 戦で CPU が駒を落とすと、CPU が先に指す', async ({ page }) => {
+  await beatMembers(page, 1)
+  await page.goto('/')
+  const dialog = await pickMode(page, '対 CPU 戦')
   await dialog.getByLabel('手合割').selectOption('六枚落ち')
   await dialog.getByRole('button', { name: '対局を始める' }).click()
   await expect(kifu(page)).toHaveCount(1)
@@ -181,48 +179,27 @@ test('投了すると CPU の勝ちになり、履歴に CPU のレベルが残�
   await expect(history.getByText('CPU レベル 4')).toBeVisible()
 })
 
-test('スマホ幅でも、開始ダイアログの強さが横にはみ出さない', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 })
-  await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
-  await dialog.getByRole('radio', { name: '自由対戦' }).check()
-  const box = await dialog.getByRole('radio', { name: 'レベル 20' }).boundingBox()
-  expect(box!.x + box!.width).toBeLessThanOrEqual(360)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
-
-  // どのレベルの説明も 1 行で、「弱い」「強い」を押し出さない
-  for (let level = 1; level <= 20; level += 1) {
-    await dialog.getByRole('radio', { name: `レベル ${level}`, exact: true }).check()
-    const scale = dialog.locator('.game-start-settings__scale')
-    expect(await scale.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
-    expect((await scale.boundingBox())!.height).toBeLessThan(24)
-  }
-})
-
 test('最小の画面（1280×720）で、どの設定の組み合わせもスクロールしない', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
+  await beatMembers(page)
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  const expectFits = async () => {
+  const expectFits = async (dialog: Locator) => {
     expect(await dialog.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0)
-    await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
+    await expect(dialog.getByRole('button', { name: /を始める$/ })).toBeInViewport({ ratio: 1 })
   }
-  for (const opponent of ['CPU', 'CPU どうし（観戦）']) {
-    await dialog.getByRole('radio', { name: opponent, exact: true }).check()
-    for (const mode of ['ストーリー', '自由対戦']) {
-      await dialog.getByRole('radio', { name: mode }).check()
-      await expectFits()
-    }
+  for (const mode of ['ストーリー', '観戦', '対人戦', '対 CPU 戦'] as const) {
+    const dialog = await pickMode(page, mode)
+    await expectFits(dialog)
+    if (mode !== '対 CPU 戦') await dialog.getByRole('button', { name: '戻る' }).click()
   }
   // 駒落ちと、説明が 2 行になる持ち時間を足した、いちばん背が高い設定
-  await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
+  const dialog = page.getByRole('dialog', { name: '対 CPU 戦' })
   await dialog.getByLabel('手合割').selectOption('二枚落ち')
   await dialog.getByLabel('持ち時間').selectOption('3600')
   await dialog.getByLabel('秒読み').selectOption('60')
   await dialog.getByLabel('考慮時間').selectOption({ index: 3 })
   await dialog.getByLabel('計り方').selectOption('stopwatch')
-  await expectFits()
+  await expectFits(dialog)
 })
 
 const REPLAY_RECORD = {
@@ -254,7 +231,7 @@ async function openReplay(page: Page, moves: string[]) {
     [{ ...REPLAY_RECORD, moves, totalMoves: moves.length }]
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: '閉じる', exact: true }).click()
   await page.getByRole('button', { name: /を再生$/ }).click()
   await page.getByRole('button', { name: '1手戻る' }).click()
 }
@@ -299,7 +276,7 @@ for (const animates of [true, false]) {
     })
     await beatMembers(page)
     await page.goto('/')
-    await page.getByRole('button', { name: 'キャンセル' }).click()
+    await page.getByRole('button', { name: '閉じる', exact: true }).click()
     if (!animates) await page.getByRole('button', { name: '駒の動き' }).click()
     await startCpuGame(page, '後手')
     await expect(kifu(page)).toHaveCount(1)
@@ -311,11 +288,11 @@ for (const animates of [true, false]) {
 test('観戦: CPU どうしが指し、一時停止して 1 手ずつ進められる。終えても履歴に残らない', async ({
   page
 }) => {
+  await beatMembers(page)
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU どうし（観戦）' }).check()
+  const dialog = await pickMode(page, '観戦')
   await dialog.getByRole('radio', { name: '速い（0.7 秒）' }).check()
-  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await dialog.getByRole('button', { name: '観戦を始める' }).click()
   await expect(cells(page).first()).toHaveAccessibleName(/^９一/)
   await expect(kifu(page).nth(1)).toBeVisible()
 
@@ -325,20 +302,21 @@ test('観戦: CPU どうしが指し、一時停止して 1 手ずつ進めら�
   await expect(kifu(page)).toHaveCount(count + 1)
 
   await page.getByRole('button', { name: '観戦を終える' }).click()
-  await page.getByRole('button', { name: 'キャンセル' }).click()
+  await page.getByRole('button', { name: '戻る' }).click()
+  await page.getByRole('button', { name: '閉じる', exact: true }).click()
   await expect(page.getByRole('region', { name: '対局履歴' }).getByText('0局')).toBeVisible()
 })
 
 test('最小の画面（1280×720）でも、観戦の設定と操作が画面に収まる', async ({ page }) => {
+  await beatMembers(page)
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
-  const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-  await dialog.getByRole('radio', { name: 'CPU どうし（観戦）' }).check()
-  await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
-  await expect(dialog.getByRole('heading', { name: '対局を始めますか？' })).toBeInViewport({
+  const dialog = await pickMode(page, '観戦')
+  await expect(dialog.getByRole('button', { name: '観戦を始める' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('heading', { name: '観戦' })).toBeInViewport({
     ratio: 1
   })
-  await dialog.getByRole('button', { name: '対局を始める' }).click()
+  await dialog.getByRole('button', { name: '観戦を始める' }).click()
   await expect(page.getByRole('group', { name: '観戦の操作' })).toBeInViewport({ ratio: 1 })
   expect(
     await page.evaluate(

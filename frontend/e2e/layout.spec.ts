@@ -83,7 +83,7 @@ test.describe('画面幅ごとの表示', () => {
 
       test('対局前（開始ダイアログを閉じた後）にはみ出しがない', async ({ page }) => {
         await page.goto('/')
-        await page.getByRole('dialog').getByRole('button', { name: 'キャンセル' }).click()
+        await page.getByRole('dialog').getByRole('button', { name: '閉じる', exact: true }).click()
         await expectNoOverflow(page)
       })
 
@@ -123,7 +123,7 @@ test.describe('画面幅ごとの表示', () => {
           expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
           expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
         }
-        await fits('対局を始めますか？')
+        await fits('遊び方を選ぶ')
         await startGame(page)
         if (viewport.width < 600) await page.getByRole('button', { name: 'メニュー' }).click()
         await page.getByRole('button', { name: '遊び方' }).click()
@@ -275,7 +275,8 @@ test.describe('エラーと通信', () => {
     await startGame(page)
     await page.getByRole('button', { name: '初めからやり直す' }).click()
     await dialogButton('やり直す').click()
-    await dialogButton('キャンセル').click()
+    await dialogButton('戻る').click()
+    await dialogButton('閉じる').click()
 
     // 履歴の削除
     await page.getByRole('button', { name: /の対局を削除$/ }).click()
@@ -301,7 +302,13 @@ test.describe('キーボード操作', () => {
 
   test('Tab と Enter / Space だけで対局を始めて 1 手指せる', async ({ page }) => {
     await page.goto('/')
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    await expect(page.getByRole('dialog', { name: '遊び方を選ぶ' })).toBeVisible()
+    await expect(page.locator('[data-mode="story"]')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(page.locator('[data-mode="human"]')).toBeFocused()
+    await page.keyboard.press('Space')
+    const dialog = page.getByRole('dialog', { name: '対人戦' })
     await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(dialog).toBeHidden()

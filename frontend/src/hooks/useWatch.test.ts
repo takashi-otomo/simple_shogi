@@ -5,6 +5,7 @@ import { createBrowserServices } from '../composition/browserServices'
 import { listLegalMoves } from '../domain/cpu/legalMoves'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { WatchSpeed } from '../domain/settings/types'
+import { saveWinsUpTo } from '../test/storyProgress'
 import { useGameController } from './useGameController'
 
 function renderWatch(speed: WatchSpeed = 'normal') {
@@ -16,6 +17,7 @@ function renderWatch(speed: WatchSpeed = 'normal') {
       return Promise.resolve(listLegalMoves(request.position)[0])
     }
   }
+  saveWinsUpTo()
   const save = vi.fn()
   const services = {
     ...createBrowserServices(),
@@ -116,7 +118,7 @@ describe('観戦の進み方', () => {
     act(() => watch().onTogglePause())
     act(() => result.current.dispatch({ type: 'RESET' }))
     expect(result.current.watch).toBeNull()
-    act(() => result.current.start())
+    act(() => result.current.start({ ...DEFAULT_SETTINGS, opponent: 'watch' }))
     expect(result.current.session.game.status).toBe('playing')
   })
 })

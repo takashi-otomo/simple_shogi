@@ -1,5 +1,7 @@
 # 自由対戦の開始画面の設計
 
+> **いまは使っていない（2026-12-29）。** 自由対戦と強さの欄をなくし、「遊び方を選ぶ」画面と、勝った相手と指す「対 CPU 戦」に置き換えた（[#496](https://github.com/takashi-otomo/simple_shogi/issues/496)）。経緯として残す。
+
 > **実装済み（2026-12-28）。** 決まりは [#392](https://github.com/takashi-otomo/simple_shogi/issues/392)、ストーリーとの関係は[ストーリーを増やすときの観点](stories/README.md)にある。画像は、実装の前に、画面の部品と CSS で組んだ見本。デザインは `design/shogi.pen` の 02g（ストーリー）・02h（自由対戦）・02i（戦法を選べないとき）・02j（観戦の自由対戦）・M3c（スマホの自由対戦）にある（[CX-043](design-handoffs/CX-043-result.md)）。
 
 ## 考え方

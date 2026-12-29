@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
 import { cpuOf, isWatch } from './application/cpuWatch'
@@ -20,6 +20,7 @@ import { KifuExport } from './components/KifuExport'
 import { ReplayDialog } from './components/ReplayDialog'
 import { RecordPanel } from './components/RecordPanel'
 import { Komadai } from './components/Komadai'
+import { ModePicker } from './components/ModePicker'
 import { MoveList } from './components/MoveList'
 import { NoticeToast } from './components/NoticeToast'
 import { PlayerPlate } from './components/PlayerPlate'
@@ -31,6 +32,7 @@ import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
 import { opponent } from './domain/shogi/pieces'
 import type { CpuCharacter } from './domain/cpu/character'
+import { playModeOf, withPlayMode, type PlayMode } from './domain/settings/playMode'
 import { displayName } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
@@ -49,6 +51,7 @@ import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
+import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import './App.css'
 import './App.compact.css'
@@ -89,7 +92,10 @@ export function App({ services, initialSession }: AppProps) {
   const viewer = session.cpu && !isWatch(session.cpu) ? opponent(session.cpu.side) : 'sente'
   const result = game.status === 'finished' ? game.result : null
 
-  const [startOpen, setStartOpen] = useState(status === 'idle')
+  /** 始めるまでの画面。mode は遊び方を選ぶ画面、ほかはその遊び方の設定。null なら閉じている */
+  const [startStep, setStartStep] = useState<'mode' | PlayMode | null>(
+    status === 'idle' ? 'mode' : null
+  )
   const [resultClosed, setResultClosed] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
@@ -116,7 +122,7 @@ export function App({ services, initialSession }: AppProps) {
   const finishedRecord = result && !watch && kifu.length > 0 ? history.records[0] : undefined
   const resultOpen = useResultReveal(resultClosed ? null : result, arrival !== null, animatesMoves)
   const dialogOpen =
-    startOpen ||
+    startStep !== null ||
     resultOpen ||
     confirmation !== null ||
     pendingPromotion !== null ||
@@ -135,33 +141,43 @@ export function App({ services, initialSession }: AppProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [dialogOpen, dispatch])
 
-  const startGame = useCallback(
-    (chosen?: GameSettings) => {
-      setStartOpen(false)
-      start(chosen)
-    },
-    [start]
-  )
+  const startGame = (chosen: GameSettings) => {
+    dispatch({ type: 'RESET' })
+    setResultClosed(false)
+    setStartStep(null)
+    setMode('game')
+    start(chosen)
+  }
 
+  /** 終えた対局と同じ遊び方で、設定から始める */
   const newGame = () => {
     dispatch({ type: 'RESET' })
     setResultClosed(false)
-    setStartOpen(true)
+    setStartStep(playModeOf(settings))
   }
 
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
   const startNext = ({ id }: CpuCharacter) => {
-    dispatch({ type: 'RESET' })
-    setResultClosed(false)
     startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
   }
 
-  /** モードを替える。進行中の対局は打ち切り、記録に残さない（#146 の決定）。戻ると対局前になる */
-  const changeMode = (next: AppMode) => {
-    if (next === mode) return
-    dispatch({ type: 'RESET' })
-    setResultClosed(false)
-    setMode(next)
+  /** 対局中なら、終えてよいかを確かめてから進む */
+  const leaveGame = (name: string, next: () => void) => {
+    if (status === 'playing' && mode === 'game') {
+      setConfirmation({ kind: 'switch', name, start: next })
+    } else next()
+  }
+
+  /** 遊び方を選んだとき。詰将棋は、設定を選ばずに画面を替える */
+  const choosePlay = (play: PlayMode | 'tsume') => {
+    if (play !== 'tsume') return setStartStep(play)
+    if (mode === 'tsume') return setStartStep(null)
+    leaveGame(PLAY_MODE_NAMES.tsume, () => {
+      dispatch({ type: 'RESET' })
+      setResultClosed(false)
+      setStartStep(null)
+      setMode('tsume')
+    })
   }
 
   const toggleAttacks = () => {
@@ -181,6 +197,7 @@ export function App({ services, initialSession }: AppProps) {
     if (confirmation?.kind === 'reset') newGame()
     if (confirmation?.kind === 'delete') history.remove(confirmation.record.id)
     if (confirmation?.kind === 'clear') history.clear()
+    if (confirmation?.kind === 'switch') confirmation.start()
     closeConfirmation()
   }
 
@@ -249,11 +266,12 @@ export function App({ services, initialSession }: AppProps) {
     <div className="app" data-mode={mode} data-animates={animatesMoves}>
       <AppHeader
         mode={mode}
-        onChangeMode={changeMode}
+        modeName={PLAY_MODE_NAMES[mode === 'tsume' ? 'tsume' : playModeOf(settings)]}
+        onOpenModes={() => setStartStep('mode')}
         status={status}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(session)}
-        onStart={status === 'finished' ? newGame : () => startGame()}
+        onStart={status === 'finished' ? newGame : () => setStartStep('mode')}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onEndWatch={watch && status === 'playing' ? newGame : undefined}
@@ -367,15 +385,26 @@ export function App({ services, initialSession }: AppProps) {
         {historyPanel}
       </RecordDialog>
 
-      <GameStartDialog
-        open={startOpen}
-        settings={settings}
-        wins={wins}
-        stories={services.stories}
-        onStart={startGame}
-        onResetStory={resetStory}
-        onCancel={() => setStartOpen(false)}
+      <ModePicker
+        open={startStep === 'mode'}
+        story={STORIES[settings.story]}
+        beaten={wins[settings.story] ?? []}
+        onSelect={choosePlay}
+        onClose={() => setStartStep(null)}
       />
+      {startStep !== null && startStep !== 'mode' && (
+        <GameStartDialog
+          key={startStep}
+          open
+          settings={withPlayMode(settings, startStep)}
+          wins={wins}
+          stories={services.stories}
+          onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
+          onResetStory={resetStory}
+          onBack={() => setStartStep('mode')}
+          onChooseStory={() => setStartStep('story')}
+        />
+      )}
 
       {pendingPromotion && promotingPiece && (
         <PromotionDialog
