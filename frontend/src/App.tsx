@@ -8,6 +8,7 @@ import { AppHeader, type AppMode } from './components/AppHeader'
 import { AppMenu } from './components/AppMenu'
 import { Board } from './components/Board'
 import { ConfirmDialog } from './components/ConfirmDialog'
+import { BattleCutIn } from './components/BattleCutIn'
 import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
@@ -212,7 +213,9 @@ export function App({ services, initialSession }: AppProps) {
         totalSeconds={clock[owner]}
         thinkSeconds={clock.currentThink}
         name={cpu ? cpuPlateName(cpu) : displayName(players, owner, handicap)}
-        avatar={cpu?.character && <CpuAvatar character={cpu.character} />}
+        avatar={
+          cpu?.character && <CpuAvatar character={cpu.character} mood={session.battle.mood} />
+        }
         limit={clock.limits?.[owner] ?? null}
       />
     )
@@ -240,7 +243,7 @@ export function App({ services, initialSession }: AppProps) {
   )
 
   return (
-    <div className="app" data-mode={mode}>
+    <div className="app" data-mode={mode} data-animates={animatesMoves}>
       <AppHeader
         mode={mode}
         onChangeMode={changeMode}
@@ -303,6 +306,11 @@ export function App({ services, initialSession }: AppProps) {
                 onSquareClick={selectSquare}
               />
               <CpuCutIn cpu={intro} enabled={animatesMoves} playSound={playSound} />
+              <BattleCutIn
+                character={cpuOf(session.cpu, opponent(viewer))?.character}
+                cue={session.battle.cue}
+                enabled={animatesMoves}
+              />
             </div>
             {band(viewer)}
           </div>

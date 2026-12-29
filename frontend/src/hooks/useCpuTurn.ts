@@ -48,23 +48,35 @@ export function useCpuTurn(
       const timer = setTimeout(resolve, time.waitMs)
       controller.signal.addEventListener('abort', () => clearTimeout(timer))
     })
-    const chosen = cpuPlayer.choose(cpuRequestOf(game, seat, time), controller.signal).then(
-      (command) => ({ command, fallback: false }),
-      () =>
-        controller.signal.aborted
-          ? null
-          : {
-              command: chooseMove(game.position, Math.random, FALLBACK, game),
-              fallback: true
-            }
-    )
+    let score: number | null = null
+    const onScore = (read: number) => {
+      score = read
+    }
+    const chosen = cpuPlayer
+      .choose(cpuRequestOf(game, seat, time), controller.signal, onScore)
+      .then(
+        (command) => ({ command, fallback: false }),
+        () =>
+          controller.signal.aborted
+            ? null
+            : {
+                command: chooseMove(game.position, Math.random, FALLBACK, game),
+                fallback: true
+              }
+      )
     void Promise.all([chosen, waited]).then(([result]) => {
       if (controller.signal.aborted || !result?.command) return
       if (result.command === 'resign') {
         dispatch({ type: 'CPU_RESIGN', game })
         return
       }
-      dispatch({ type: 'CPU_MOVE', game, command: result.command, fallback: result.fallback })
+      dispatch({
+        type: 'CPU_MOVE',
+        game,
+        command: result.command,
+        fallback: result.fallback,
+        score
+      })
     })
     return () => controller.abort()
   }, [cpuPlayer, game, cpu, running, dispatch])

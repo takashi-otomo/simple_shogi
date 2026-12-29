@@ -127,7 +127,10 @@ export function GameResultDialog({
     >
       {opposing && (
         <div className="game-result-comment">
-          <CpuAvatar character={opposing.character} />
+          <CpuAvatar
+            character={opposing.character}
+            mood={winner === null ? 'fun' : winner === opposing.side ? 'joy' : 'sorrow'}
+          />
           <p>{`${characterText(opposing.character).name}「${cpuComment(opposing, winner)}」`}</p>
         </div>
       )}

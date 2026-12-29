@@ -22,7 +22,12 @@ export type CpuChoice = MoveCommand | 'resign'
 export interface CpuPlayer {
   /**
    * 指し手か投了を返す。考えられなければ、失敗した Promise を返す。
-   * signal で中止したら考えるのを止める。そのときの Promise は、終わらなくても失敗してもよい
+   * signal で中止したら考えるのを止める。そのときの Promise は、終わらなくても失敗してもよい。
+   * onScore には、答えを返す前に、CPU の側から見た読みの点を知らせる。分からなければ呼ばない
    */
-  choose(request: CpuRequest, signal: AbortSignal): Promise<CpuChoice>
+  choose(
+    request: CpuRequest,
+    signal: AbortSignal,
+    onScore?: (score: number) => void
+  ): Promise<CpuChoice>
 }

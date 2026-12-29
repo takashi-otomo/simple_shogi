@@ -1,4 +1,5 @@
 /** 人物の演出の選び方と時間（#490）。見た目は components/CharacterScene.css */
+import type { CueKind } from '../application/battleMood'
 import type { CpuCharacter } from '../domain/cpu/character'
 
 /** 対局の始め。versus は左右の対決、triple は後ろ・横・正面の三連カット */
@@ -40,6 +41,14 @@ export function entranceScene(
   if (level >= SPECIAL_LEVEL && hasViews) return 'turn'
   const choices = FRONT_ENTRANCES.filter((scene) => scene !== last)
   return choices[Math.floor(random * choices.length)]
+}
+
+/** 対局中のカットインの長さと言葉 */
+export const CUE_MS: Readonly<Record<CueKind, number>> = { check: 1400, decisive: 1500, mate: 1700 }
+export const CUE_WORDS: Readonly<Record<CueKind, string>> = {
+  check: '王手',
+  decisive: '勝負！',
+  mate: '……見えた'
 }
 
 const CHAR_MS = 58
