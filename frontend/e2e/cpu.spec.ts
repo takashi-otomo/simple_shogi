@@ -347,7 +347,7 @@ test('最小の画面（1280×720）でも、観戦の設定と操作が画面�
   ).toBeLessThanOrEqual(0)
 })
 
-test('始めの名乗りの帯が出ていても盤を押せて、帯は消える', async ({ page }) => {
+test('始めの演出が出ていても盤を押せて、演出は消える', async ({ page }) => {
   await startCpuGame(page, '先手')
   const band = page.getByTestId('cpu-cut-in')
   await expect(band).toContainText('キツネのギンタだ！')
