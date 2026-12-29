@@ -34,6 +34,14 @@ const SHAPES: Readonly<Record<Challenge, ReactNode>> = {
         strokeDasharray="4 5.6"
       />
     </>
+  ),
+  master: (
+    <>
+      <circle cx="24" cy="24" r="23" fill="#8a5c0c" stroke="#fff" strokeWidth="2" />
+      <path d="M24 37L6.5 22A23 23 0 0 1 41.5 22Z" fill="#fff" />
+      <path d="M24 36L15 16.5M24 36V14M24 36L33 16.5" stroke="#8a5c0c" strokeWidth="2.4" />
+      <circle cx="24" cy="36.5" r="3.4" fill="#fff" />
+    </>
   )
 }
 
@@ -46,7 +54,7 @@ export function ChallengeBadge({ challenge }: { challenge: Challenge }) {
   )
 }
 
-/** バッジの並び。まだないものは点線の丸、いちばん右の「？」は、この先の予告 */
+/** バッジの並び。まだないものは点線の丸 */
 export function BadgeSlots({ worn }: { worn: readonly Challenge[] }) {
   const names = worn.map((challenge) => CHALLENGE_NAMES[challenge]).join('と')
   return (
@@ -58,7 +66,6 @@ export function BadgeSlots({ worn }: { worn: readonly Challenge[] }) {
           <span key={challenge} className="badge-slots__empty" />
         )
       )}
-      <span className="badge-slots__empty">？</span>
     </span>
   )
 }

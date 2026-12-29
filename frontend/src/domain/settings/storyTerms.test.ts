@@ -17,4 +17,13 @@ describe('ストーリーの縛り', () => {
     })
     expect(storyTerms('handicap', 8)).toEqual({ handicap: 'two', timeControl: free })
   })
+
+  it('達人は、駒落ちと同じ駒を落として 1 手 30 秒。考慮時間はない', () => {
+    for (const level of [1, 8, 15, 20] as const) {
+      expect(storyTerms('master', level)).toEqual({
+        handicap: challengeHandicap(level),
+        timeControl: { mainSeconds: 0, byoyomiSeconds: 30 }
+      })
+    }
+  })
 })

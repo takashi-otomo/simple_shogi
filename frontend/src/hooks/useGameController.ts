@@ -265,7 +265,7 @@ export function useGameController(
    * もらえなければ、StoryError で失敗する
    */
   const prepareStory = (chosen: GameSettings): Promise<PreparedStory> | null => {
-    const settled = settleCharacters(chosen, wins, cast.stories)
+    const settled = settleCharacters(chosen, wins, badges, cast.stories)
     if (!referee || settled.opponent !== 'cpu' || settled.mode !== 'story') return null
     const story = openStory(settled.story, wins, cast.stories)
     const cpu = createStoryOpponent(story, settled, services.random)
@@ -297,7 +297,7 @@ export function useGameController(
             }
           : null
       )
-      const started = startGame(services, settleCharacters(chosen, wins, cast.stories))
+      const started = startGame(services, settleCharacters(chosen, wins, badges, cast.stories))
       setSettings(started.settings)
       const storyCpu =
         started.settings.opponent === 'cpu' && started.settings.mode === 'story'
@@ -348,7 +348,7 @@ export function useGameController(
           handicap === null && (cpuSettings.side === 'random' || chosenCpu.challenge !== undefined)
       })
     },
-    [services, wins, cast, resetPace]
+    [services, wins, badges, cast, resetPace]
   )
 
   /** オンラインの対局を始める。選んである設定は変えない */

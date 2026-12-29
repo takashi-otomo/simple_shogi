@@ -13,7 +13,7 @@ import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
 import { GameResultDialog } from './components/GameResultDialog'
-import { wornBy } from './domain/record/storyProgress'
+import { masterLevels, wornBy } from './domain/record/storyProgress'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog, type Way } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -326,7 +326,8 @@ export function App({ services, initialSession }: AppProps) {
       ? {
           character: challenger,
           challenge: reward.badge,
-          worn: wornBy(badges[challenger.story] ?? {}, challenger.id)
+          worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
+          levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
         }
       : null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')

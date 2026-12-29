@@ -152,7 +152,7 @@ describe('ストーリーで、次の相手を開く', () => {
     expect(await within(dialog).findByTestId('earned-badge')).toHaveTextContent(
       'フウタに、早指しのバッジが着きました'
     )
-    expect(dialog).toHaveTextContent('この先に、まだ何かがあるようです')
+    expect(dialog).toHaveTextContent('バッジが 2 つそろいました。達人に挑めます')
     await userEvent.click(within(dialog).getByRole('button', { name: '次の相手を選ぶ' }))
     expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toHaveTextContent('早指し')
   })
