@@ -207,6 +207,25 @@ describe('オンラインの対局', () => {
     expect(JSON.parse(localStorage.getItem('shogi_game_history_v2')!)).toHaveLength(1)
   })
 
+  it('終局したら、操作の数だけを 1 度送る', async () => {
+    const fake = resume('sente', { moves: ['7776', '3334'] })
+    // 指せない所 → ２七の歩を選ぶ → ６七の歩に選び直す
+    await userEvent.click(cell('５五'))
+    await userEvent.click(cell('２七'))
+    await userEvent.click(cell('６七'))
+    fake.receive({ type: 'ended', ending: { reason: 'resign', winner: 'sente' } })
+    const reports = fake.sent().filter(({ type }) => type === 'operations')
+    expect(reports).toEqual([
+      {
+        type: 'operations',
+        screen: 'pc',
+        reselects: 1,
+        misses: 1,
+        firstTouchMs: expect.any(Number)
+      }
+    ])
+  })
+
   it('対局中は、待ったとやり直しができない', () => {
     resume('sente', { moves: ['7776', '3334'] })
     expect(screen.getByRole('button', { name: '待った' })).toBeDisabled()

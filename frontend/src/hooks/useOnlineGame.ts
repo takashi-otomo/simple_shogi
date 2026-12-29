@@ -1,5 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState, type Dispatch } from 'react'
 import { isAhead, type GameSession, type GameSessionAction } from '../application/gameSession'
+import {
+  countTap,
+  NO_OPERATIONS,
+  reportOperations,
+  type Tap
+} from '../application/online/operations'
 import type { RoomTerms, ServerMessage } from '../application/online/protocol'
 import type { LinkState } from '../application/online/keepLine'
 import {
@@ -18,6 +24,7 @@ import {
 import { encodeMove } from '../domain/shogi/moveCode'
 import type { SideChoice } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
+import { screenKind } from './useCompactLayout'
 
 /** 開いた招待のリンク。terms が null の間は、部屋を確かめている */
 export interface Invitation {
@@ -65,12 +72,15 @@ export function useOnlineGame({
   const rejected = useRef(false)
   /** 投了を送った。届く前に切れたら、つなぎ直して送り直す */
   const resigning = useRef(false)
+  /** この対局での操作の数 */
+  const operations = useRef(NO_OPERATIONS)
 
   const takeSeat = (next: RoomSeat | null) => {
     rooms?.saveSeat(next)
     latest.current = null
     rejected.current = false
     resigning.current = false
+    operations.current = NO_OPERATIONS
     setServed(null)
     setStopped(null)
     setLink('connecting')
@@ -118,6 +128,10 @@ export function useOnlineGame({
     if (next.game.status === 'finished') {
       // 続きはないので、開き直しても戻らない
       rooms?.saveSeat(null)
+      connection.current?.send({
+        type: 'operations',
+        ...reportOperations(operations.current, screenKind())
+      })
       connection.current?.close()
       return
     }
@@ -256,6 +270,13 @@ export function useOnlineGame({
     },
     retry: () => invitation && lookAt(invitation.room),
     decline: () => setInvitation(null),
+    /** 盤か持ち駒を押した。操作の数を数えるだけで、駒は動かさない */
+    noteTap(tap: Tap) {
+      const now = latest.current
+      if (!now) return
+      const turnMs = Date.now() - now.clock.receivedAt + now.clock.thinkMs
+      operations.current = countTap(operations.current, session, tap, turnMs)
+    },
     resign() {
       resigning.current = true
       connection.current?.send({ type: 'resign' })

@@ -40,6 +40,18 @@ export type RoomRejectReason =
   /** 手の番号が合わない。いまの局面を送り直す */
   | 'outOfStep'
 
+/** 画面の種類。スマホの扱いにする画面は、縦と横に分ける */
+export type ScreenKind = 'pc' | 'tall' | 'wide'
+
+/** 1 局の操作のまとめ（operations.ts） */
+export interface OperationReport {
+  readonly screen: ScreenKind
+  readonly reselects: number
+  readonly misses: number
+  /** 触らずに終わったら null */
+  readonly firstTouchMs: number | null
+}
+
 export type ClientMessage =
   | { readonly type: 'hello'; readonly version: number; readonly seat: string }
   /** ply は何手指した後の手か（最初の手は 0） */
@@ -50,6 +62,8 @@ export type ClientMessage =
   | { readonly type: 'checkPeer' }
   /** 始まる前に、招待をやめる */
   | { readonly type: 'cancel' }
+  /** 終局の後に 1 度だけ送る。答えはない */
+  | ({ readonly type: 'operations' } & OperationReport)
 
 export interface ClockView {
   readonly spent: Readonly<Record<Player, Spent>>
