@@ -7,6 +7,7 @@ import { DEFAULT_STORY, STORIES, type Story } from '../domain/cpu/story'
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import {
   addBadge,
+  challengeMember,
   beatenUpTo,
   beatMember,
   challengesOpen,
@@ -145,19 +146,36 @@ export const settleStory = (settings: GameSettings, { ids }: Pick<Cast, 'ids'>):
     ? settings
     : switchStory(settings, ids.includes(DEFAULT_STORY) ? DEFAULT_STORY : ids[0])
 
+/**
+ * 縛りを、挑める相手と一緒に選ぶ。挑める相手がいなければ、普通にする
+ */
+export function chooseChallenge(
+  settings: GameSettings,
+  challenge: Challenge | null,
+  badges: StoryBadges,
+  stories: Stories = STORIES
+): GameSettings {
+  const { cpu, story } = settings
+  const character =
+    challenge && challengeMember(stories[story], badges[story] ?? {}, challenge, cpu.character)
+  return character
+    ? { ...settings, challenge, cpu: { ...cpu, character } }
+    : { ...settings, challenge: null }
+}
+
 /** 選んである人物と縛りを、選べるものにそろえる。対 CPU 戦と観戦では、勝った相手でなければ「おまかせ」にする */
 export function settleCharacters(
   settings: GameSettings,
   wins: StoryWins,
+  badges: StoryBadges,
   stories: Stories = STORIES
 ): GameSettings {
   const { cpu, watch, story } = settings
   const beaten = wins[story] ?? []
   const { members } = beatenStory(story, wins, stories)
   const settle = (chosen: string) => (members.some(({ id }) => id === chosen) ? chosen : 'random')
-  return {
+  const settled = {
     ...settings,
-    challenge: challengesOpen(stories[story], beaten) ? settings.challenge : null,
     cpu: {
       ...cpu,
       character: resolveCharacter(stories[story], beaten, cpu.character),
@@ -169,4 +187,6 @@ export function settleCharacters(
       gote: { character: settle(watch.gote.character) }
     }
   }
+  const challenge = challengesOpen(stories[story], beaten) ? settings.challenge : null
+  return chooseChallenge(settled, challenge, badges, stories)
 }

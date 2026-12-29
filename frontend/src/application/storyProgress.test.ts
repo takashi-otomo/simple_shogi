@@ -3,7 +3,7 @@ import { createCast } from '../domain/cpu/cast'
 import { STORIES, PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { emptyProgress } from '../domain/record/achievements'
 import type { AchievementProgress } from '../domain/record/types'
-import type { StoryWins } from '../domain/record/storyProgress'
+import type { StoryBadges, StoryWins } from '../domain/record/storyProgress'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { GameSettings } from '../domain/settings/types'
 import { createLocalStorageStoryProgressRepository } from '../infrastructure/storage/localStorageStoryProgressRepository'
@@ -101,8 +101,18 @@ describe('縛り', () => {
 
   it('全員に勝つまでは、縛りを選んであっても普通に戻す', () => {
     const settings = { ...DEFAULT_SETTINGS, challenge: 'handicap' as const }
-    expect(settleCharacters(settings, { komorebi: ids.slice(1) }).challenge).toBeNull()
-    expect(settleCharacters(settings, { komorebi: ids }).challenge).toBe('handicap')
+    expect(settleCharacters(settings, { komorebi: ids.slice(1) }, {}).challenge).toBeNull()
+    expect(settleCharacters(settings, { komorebi: ids }, {}).challenge).toBe('handicap')
+  })
+
+  it('達人は、バッジがそろった人物を相手にする。だれもいなければ普通に戻す', () => {
+    const settings = { ...DEFAULT_SETTINGS, challenge: 'master' as const }
+    const settle = (badges: StoryBadges) => settleCharacters(settings, { komorebi: ids }, badges)
+    expect(settle({}).challenge).toBeNull()
+    expect(settle({ komorebi: { quick: [ids[3]], handicap: [ids[3]] } })).toMatchObject({
+      challenge: 'master',
+      cpu: { character: ids[3] }
+    })
   })
 
   it('進行を消すと、そのストーリーのバッジも消える', () => {
@@ -199,8 +209,9 @@ describe('settleCharacters', () => {
 
   it('ストーリーは次の相手に、対 CPU 戦と観戦は、勝っていなければ「おまかせ」にする', () => {
     const practice = (id: string) =>
-      settleCharacters({ ...settings, cpu: { ...settings.cpu, practice: id } }, wins).cpu.practice
-    const { cpu, watch } = settleCharacters(settings, wins)
+      settleCharacters({ ...settings, cpu: { ...settings.cpu, practice: id } }, wins, {}).cpu
+        .practice
+    const { cpu, watch } = settleCharacters(settings, wins, {})
     expect(cpu.character).toBe(ids[1])
     expect(watch.sente.character).toBe('random')
     expect(watch.gote.character).toBe(ids[0])
@@ -209,6 +220,6 @@ describe('settleCharacters', () => {
   })
 
   it('はじめて使う人は、1 人目が選ばれている', () => {
-    expect(settleCharacters(DEFAULT_SETTINGS, {}).cpu.character).toBe(ids[0])
+    expect(settleCharacters(DEFAULT_SETTINGS, {}, {}).cpu.character).toBe(ids[0])
   })
 })

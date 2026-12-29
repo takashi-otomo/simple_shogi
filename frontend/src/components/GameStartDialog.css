@@ -274,26 +274,6 @@ p.game-start-guide {
   margin-left: -4px;
 }
 
-/* まだ開いていない縛りの予告。押せない */
-.challenge-soon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  border: 1px dashed var(--ink-3);
-  border-radius: var(--r-control);
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.challenge-soon small {
-  font-size: 10px;
-  font-weight: 400;
-}
-
 /* PC とタブレットでは、包みがないのと同じに並べる */
 .game-start-dialog__body {
   display: contents;
@@ -385,10 +365,6 @@ p.game-start-guide {
   /* 縛りは、予告まで 1 行に並べる */
   .game-start-settings__row--four:has(.game-start-settings__choice) {
     grid-template-columns: repeat(4, 1fr);
-  }
-
-  .challenge-soon {
-    height: 44px;
   }
 
   .game-start-story .button,

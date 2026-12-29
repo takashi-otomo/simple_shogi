@@ -3,6 +3,9 @@ import { STORIES, type Story } from '../cpu/story'
 import {
   beatMember,
   beatenUpTo,
+  challengeMember,
+  masterLevels,
+  missingFor,
   nextMember,
   openMembers,
   resolveCharacter,
@@ -134,5 +137,32 @@ describe('resolveCharacter（選んだ相手を、開いている相手にそろ
 
   it('全員に勝っていて次の相手がいなければ、おまかせにする', () => {
     expect(resolveCharacter(story, all, 'next')).toBe('random')
+  })
+})
+
+describe('達人', () => {
+  const [first, second, third] = all
+  const badges = { quick: [first, second, third], handicap: [second, third] }
+
+  it('早指しと駒落ちのバッジが、その人物に 2 つそろうと挑める。ほかの縛りには要らない', () => {
+    expect(missingFor('master', badges, first)).toEqual(['handicap'])
+    expect(missingFor('master', badges, second)).toEqual([])
+    expect(missingFor('quick', {}, first)).toEqual([])
+  })
+
+  it('選んである人物に挑めなければ、挑める人のうち、まだ達人のバッジのない人にする', () => {
+    expect(challengeMember(story, badges, 'master', third)).toBe(third)
+    expect(challengeMember(story, badges, 'master', first)).toBe(second)
+    expect(challengeMember(story, { ...badges, master: [second] }, 'master', first)).toBe(third)
+    expect(challengeMember(story, {}, 'master', first)).toBeNull()
+  })
+
+  it('レベルごとに、だれか 1 人でよい。レベル 20 だけでは 1 / 20', () => {
+    const count = (master: readonly string[]) =>
+      masterLevels(story, { master }).filter(({ mastered }) => mastered).length
+    expect(masterLevels(story, {})).toHaveLength(20)
+    expect(count([first, second])).toBe(1)
+    expect(count([all[all.length - 1]])).toBe(1)
+    expect(count(all)).toBe(20)
   })
 })

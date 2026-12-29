@@ -13,7 +13,7 @@ import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
 import { GameResultDialog } from './components/GameResultDialog'
-import { wornBy } from './domain/record/storyProgress'
+import { masterLevels, wornBy } from './domain/record/storyProgress'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog, type Way } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -59,6 +59,8 @@ import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
+import { TermsDialog } from './components/TermsDialog'
+import { TERMS_VERSION } from './presentation/terms'
 import './App.css'
 import './App.compact.css'
 import './App.compact.tsume.css'
@@ -120,6 +122,14 @@ export function App({ services, initialSession }: AppProps) {
   const [picksOpponent, setPicksOpponent] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
+  /** 前に読んだ規約の版。いまの版でなければ、先に読んでもらう */
+  const [readTerms, setReadTerms] = useState(() =>
+    services.terms ? services.terms.load() : TERMS_VERSION
+  )
+  const agreeToTerms = () => {
+    services.terms?.save(TERMS_VERSION)
+    setReadTerms(TERMS_VERSION)
+  }
   const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
   const [mode, setMode] = useState<AppMode>('game')
   const [replayRecord, setReplayRecord] = useState<GameRecord | null>(null)
@@ -316,7 +326,8 @@ export function App({ services, initialSession }: AppProps) {
       ? {
           character: challenger,
           challenge: reward.badge,
-          worn: wornBy(badges[challenger.story] ?? {}, challenger.id)
+          worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
+          levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
         }
       : null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
@@ -716,6 +727,16 @@ export function App({ services, initialSession }: AppProps) {
         onConfirm={confirm}
         onCancel={closeConfirmation}
       />
+
+      {/* いちばん手前に出す。続きから指しているオンラインの対局は時計が進むので、終わるまで待つ */}
+      {readTerms !== TERMS_VERSION && !online.playing && (
+        <TermsDialog
+          updated={readTerms !== null}
+          sendsUsage={services.usage.enabled}
+          playsOnline={services.online !== null}
+          onAgree={agreeToTerms}
+        />
+      )}
     </div>
   )
 }

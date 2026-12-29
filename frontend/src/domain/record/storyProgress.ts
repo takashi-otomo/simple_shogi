@@ -1,6 +1,6 @@
 /** ストーリーの進み: だれに勝ったかと、だれと対局できるか（docs/story-switching.md の 3 章） */
 import type { CpuCharacter, StoryId } from '../cpu/character'
-import { CHALLENGES, type Challenge } from '../cpu/challenge'
+import { CHALLENGES, MASTER_NEEDS, type Challenge } from '../cpu/challenge'
 import type { CpuLevel } from '../cpu/levels'
 import type { Story } from '../cpu/story'
 
@@ -30,6 +30,47 @@ export function addBadge(badges: Badges, challenge: Challenge, id: string): Badg
 /** その人物に着いているバッジ */
 export const wornBy = (badges: Badges, id: string): readonly Challenge[] =>
   CHALLENGES.filter((challenge) => badges[challenge]?.includes(id))
+
+/** その縛りに挑むために、まだ足りないバッジ。達人だけは、その人物の早指しと駒落ちが要る */
+export const missingFor = (
+  challenge: Challenge,
+  badges: Badges,
+  id: string
+): readonly Challenge[] =>
+  challenge === 'master' ? MASTER_NEEDS.filter((need) => !badges[need]?.includes(id)) : []
+
+/**
+ * 縛りで指す相手。選んである人物に挑めなければ、挑める人のうち、まだバッジのない最初の人にする。
+ * 挑める人がいなければ null
+ */
+export function challengeMember(
+  { members }: Pick<Story, 'members'>,
+  badges: Badges,
+  challenge: Challenge,
+  chosen: string
+): string | null {
+  const ready = members.filter(({ id }) => missingFor(challenge, badges, id).length === 0)
+  const fresh = ready.find(({ id }) => !badges[challenge]?.includes(id))
+  return (ready.find(({ id }) => id === chosen) ?? fresh ?? ready[0])?.id ?? null
+}
+
+export interface StoryLevel {
+  readonly level: CpuLevel
+  /** だれか 1 人に達人のバッジが着いているか */
+  readonly mastered: boolean
+}
+
+/** ストーリーにあるレベルと、達人を達成したか。同じレベルの、だれか 1 人でよい */
+export function masterLevels(
+  { members }: Pick<Story, 'members'>,
+  badges: Badges
+): readonly StoryLevel[] {
+  const mastered = members.filter(({ id }) => badges.master?.includes(id))
+  return [...new Set(members.map(({ level }) => level))].map((level) => ({
+    level,
+    mastered: mastered.some((member) => member.level === level)
+  }))
+}
 
 /** 開いている相手。勝った人の全員、次の相手、勝った人の中でいちばん後ろの人の次の人 */
 export function openMembers(story: Story, beaten: readonly string[]): readonly CpuCharacter[] {

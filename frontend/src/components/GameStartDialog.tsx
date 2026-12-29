@@ -28,7 +28,9 @@ import type {
 } from '../domain/settings/types'
 import type { StoryId } from '../domain/cpu/character'
 import {
+  challengeMember,
   challengesOpen,
+  masterLevels,
   wornBy,
   type StoryBadges,
   type StoryWins
@@ -43,7 +45,12 @@ import {
 } from '../domain/shogi/handicap'
 import { playerMark } from '../domain/shogi/pieces'
 import type { Player } from '../domain/shogi/types'
-import { beatenStory, openStory, settleCharacters } from '../application/storyProgress'
+import {
+  beatenStory,
+  chooseChallenge,
+  openStory,
+  settleCharacters
+} from '../application/storyProgress'
 import { settingsInPlay, WATCH_MOVE_LIMIT } from '../application/cpuWatch'
 import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
@@ -75,11 +82,6 @@ export type Way = (typeof WAYS)[number]['value']
 const ONLINE_TIME: TimeControl = { mainSeconds: 600, byoyomiSeconds: 30 }
 
 const SPEEDS = WATCH_SPEEDS.map((value) => ({ value, label: WATCH_SPEED_LABELS[value] }))
-
-const CHALLENGE_OPTIONS = [
-  { value: 'normal', label: '普通' },
-  ...CHALLENGES.map((value) => ({ value, label: CHALLENGE_NAMES[value] }))
-] as const
 
 const PLAYERS: readonly Player[] = ['sente', 'gote']
 
@@ -161,7 +163,7 @@ function GameStartContent({
   invite
 }: GameStartDialogProps) {
   const [draft, setDraft] = useState<GameSettings>(() =>
-    settleCharacters(normalizeSettings(settings), wins, stories)
+    settleCharacters(normalizeSettings(settings), wins, allBadges, stories)
   )
   const [picking, setPicking] = useState<'story' | 'character' | null>(
     picksOpponent ? 'character' : null
@@ -232,15 +234,19 @@ function GameStartContent({
   const badges = allBadges[draft.story] ?? {}
   const opensChallenges = inStory && challengesOpen(stories[draft.story], wins[draft.story] ?? [])
   const challenge = opensChallenges ? draft.challenge : null
-  /** 縛りでは相手を 1 人に決める。「おまかせ」だったら、まだバッジのない最初の人にする */
-  const chooseChallenge = (next: Challenge | null) =>
-    change((d) => {
-      const all = stories[d.story].members
-      const { character } = d.cpu
-      if (!next || all.some(({ id }) => id === character)) return { ...d, challenge: next }
-      const first = all.find(({ id }) => !badges[next]?.includes(id)) ?? all[0]
-      return { ...d, challenge: next, cpu: { ...d.cpu, character: first.id } }
-    })
+  /** 縛りの選択肢。挑める相手がまだいないものは押せない */
+  const challengeOptions: readonly {
+    value: Challenge | 'normal'
+    label: string
+    disabled?: boolean
+  }[] = [
+    { value: 'normal', label: '普通' },
+    ...CHALLENGES.map((value) => ({
+      value,
+      label: CHALLENGE_NAMES[value],
+      disabled: challengeMember(stories[draft.story], badges, value, '') === null
+    }))
+  ]
 
   const handicapField = (
     <SelectField
@@ -284,7 +290,7 @@ function GameStartContent({
         selected={draft.story}
         wins={wins}
         onSelect={(story) => {
-          change((d) => settleCharacters(switchStory(d, story), wins, stories))
+          change((d) => settleCharacters(switchStory(d, story), wins, allBadges, stories))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}
@@ -308,7 +314,7 @@ function GameStartContent({
         }}
         onReset={() => {
           onResetStory(draft.story)
-          change((d) => settleCharacters(d, { ...wins, [d.story]: [] }, stories))
+          change((d) => settleCharacters(d, { ...wins, [d.story]: [] }, allBadges, stories))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}
@@ -502,13 +508,12 @@ function GameStartContent({
                 <ChoiceRow
                   legend="縛り"
                   name={`${id}-challenge`}
-                  options={CHALLENGE_OPTIONS}
+                  options={challengeOptions}
                   value={challenge ?? 'normal'}
-                  onChange={(value) => chooseChallenge(value === 'normal' ? null : value)}
-                  extra={
-                    <span className="challenge-soon">
-                      ？？？<small>Coming soon</small>
-                    </span>
+                  onChange={(value) =>
+                    change((d) =>
+                      chooseChallenge(d, value === 'normal' ? null : value, allBadges, stories)
+                    )
                   }
                 />
               )}
@@ -583,6 +588,8 @@ function GameStartContent({
               challenge={challenge}
               level={chosen?.level ?? null}
               open={opensChallenges}
+              masterOpen={!challengeOptions.some(({ disabled }) => disabled)}
+              levels={masterLevels(stories[draft.story], badges)}
               count={
                 challenge
                   ? stories[draft.story].members.filter(({ id }) => badges[challenge]?.includes(id))

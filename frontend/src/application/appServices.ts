@@ -14,6 +14,7 @@ import type { OnlineRooms } from './ports/onlineRooms'
 import type { PositionAnalyst } from './ports/positionAnalyst'
 import type { UsageReporter } from './ports/usage'
 import type { StoryReferee } from './ports/storyReferee'
+import type { TermsReadingRepository } from './ports/termsReading'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
@@ -41,6 +42,8 @@ export interface AppServices {
   online: OnlineRooms | null
   /** 運営からのお知らせ。サーバーのない版では null */
   notices: NoticeBoard | null
+  /** 読んだ規約の版。公開しない版では null で、読んでもらう画面を出さない */
+  terms: TermsReadingRepository | null
   /** 0 以上 1 未満の乱数。振り駒に使う */
   random: () => number
 }
