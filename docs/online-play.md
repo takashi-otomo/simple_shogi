@@ -140,6 +140,8 @@
 
 - 合図への返事は、部屋を起こさずに返る。待っている間の費用を増やさないため。
 - 招待を作るときと受けるときにつながらなければ、その場で「サーバーにつながりません」と出す。
+- 切れている間は、盤を薄くして指せないようにする。指した手が届く前に切れたら、つなぎ直したときに送り直す。
+- 端末が圏外から戻ったときと、画面を開き直したときは、次の合図を待たずに確かめる。
 
 ## 通信が切れたとき
 
@@ -157,6 +159,7 @@ WebSocket で、JSON の短い通知を送り合う。
 | ブラウザ → 部屋 | `hello` | 版、座席の合言葉 |
 | | `move` | 手の番号、`moveCode`（例: `7776`） |
 | | `resign`・`claimAbandoned` | 投了、相手がいないので勝ちにする |
+| | `checkPeer`・`cancel` | 相手がつながっているかをたずねる、始まる前に招待をやめる |
 | 部屋 → ブラウザ | `state` | 局面のすべて（指し手の列、残り時間、名前、状態）。つないだとき・食い違ったとき |
 | | `moved` | 手の番号、`moveCode`、両者の残り時間 |
 | | `ended`・`presence`・`rejected` | 終局、相手の接続、断った理由 |
@@ -249,13 +252,17 @@ WebSocket で、JSON の短い通知を送り合う。
 
 | 置き場所 | 中身 |
 |---|---|
-| `frontend/src/domain/online/` | 部屋の決まり。時刻は引数で受け取る |
-| `frontend/src/application/online/` | 通知の形と、ブラウザ側の進行。通信のポート |
-| `frontend/src/infrastructure/online/` | WebSocket の実装 |
-| 非公開の別のリポジトリ | Worker と Durable Object、勝ちの確認。このリポジトリを submodule で入れ、`domain` と `application` のコードを、画面と同じ版で使う |
+| `frontend/src/application/online/` | 通知の形（`protocol.ts`）、つなぎ直しと通信の状態（`roomConnection.ts`）、届いた対局（`servedGame.ts`） |
+| `frontend/src/application/ports/onlineRooms.ts` | 部屋を使う窓口 |
+| `frontend/src/infrastructure/online/` | 窓口の実装（HTTP・WebSocket・席の保存・招待のリンク） |
+| `frontend/src/hooks/useOnlineGame.ts` | 招待・待つ・受ける・対局の進行を、画面につなぐ |
+| 非公開の別のリポジトリ | 部屋の決まり、Worker と Durable Object、勝ちの確認。このリポジトリを submodule で入れ、`domain` と `application` のコードを、画面と同じ版で使う |
 
 - ブラウザに配るコードは隠せないので、このリポジトリに置く。隠す効果があるサーバーの中だけを分ける。
 - 手元では、サーバー側のリポジトリの Docker Compose で動かす。Cloudflare のアカウントなしで開発とテストができる（Durable Objects は手元で動かせる〔8〕）。
+- **招待の画面は、組み立てるときに `VITE_ONLINE=on` を渡した版だけに出る。** サーバーを公開するまでは渡さない。
+- 開発用のサーバー（Vite）は、`ONLINE_SERVER=http://localhost:8787` のように渡すと、`/api` をそこへ取り次ぐ。
+- 対局の勝敗・時間切れ・残り時間は、サーバーから届いたものを正とし、画面では決めない。
 - 対局の記録はブラウザ、途中の状態は部屋が持つので、`docker-compose.yml` にある `database` の案は要らない。
 
 ## 先に確かめること

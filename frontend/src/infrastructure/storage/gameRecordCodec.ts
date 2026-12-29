@@ -8,16 +8,17 @@ import { CPU_STYLES } from '../../domain/cpu/style'
 import { isHandicap } from '../../domain/shogi/handicap'
 import type { GameRecord } from '../../domain/record/types'
 
-/** 勝者がないのは千日手の引き分けのときだけ */
+/** 勝者がないのは引き分けのときだけ */
 function isResult(winner: unknown, endReason: unknown): boolean {
-  if (endReason === 'repetition') return winner === null
+  if (endReason === 'repetition' || endReason === 'moveLimit') return winner === null
   return (
     (winner === 'sente' || winner === 'gote') &&
     (endReason === 'checkmate' ||
       endReason === 'noMoves' ||
       endReason === 'resign' ||
       endReason === 'perpetualCheck' ||
-      endReason === 'timeout')
+      endReason === 'timeout' ||
+      endReason === 'abandoned')
   )
 }
 

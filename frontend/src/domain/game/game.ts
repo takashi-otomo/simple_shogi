@@ -12,10 +12,12 @@ import type { KifuEntry, Player, Position } from '../shogi/types'
 import { revertMove } from './undo'
 import { advance } from './advance'
 
-/** 終局の結果。勝者がないのは千日手の引き分けのときだけ */
+type DrawReason = 'repetition' | 'moveLimit'
+
+/** 終局の結果。勝者がないのは引き分けのときだけ */
 export type GameResult =
-  | { readonly endReason: 'repetition'; readonly winner: null }
-  | { readonly endReason: Exclude<EndReason, 'repetition'>; readonly winner: Player }
+  | { readonly endReason: DrawReason; readonly winner: null }
+  | { readonly endReason: Exclude<EndReason, DrawReason>; readonly winner: Player }
 
 /** 対局の進み具合。結果は終局したときだけ持つ */
 export type GameProgress =
@@ -157,4 +159,9 @@ export function timeout(game: Game, loser: Player): Game {
     status: 'finished',
     result: { winner: opponent(loser), endReason: 'timeout' }
   }
+}
+
+/** 対局の外で決まった結果で終える（オンラインの対局で、サーバーが決めた勝敗）。対局中でなければ何も変えない */
+export function endGame(game: Game, result: GameResult): Game {
+  return game.status === 'playing' ? { ...game, status: 'finished', result } : game
 }

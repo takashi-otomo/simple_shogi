@@ -21,6 +21,7 @@ import { opponent } from '../domain/shogi/pieces'
 import { afterCpuMove, CALM, type BattleMood } from './battleMood'
 import { isCpuTurn } from './cpuOpponent'
 import { isWatch, isWatchOver, type SessionCpu } from './cpuWatch'
+import type { Spent } from '../domain/clock/timeControl'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
 import type { HandPieceType, KifuEntry, Player, Square, Move } from '../domain/shogi/types'
 
@@ -49,6 +50,8 @@ export interface CpuFallbackNotice {
 export interface FurigomaNotice {
   kind: 'furigoma'
   humanSide: Player
+  /** 相手が、オンラインの人 */
+  online?: boolean
 }
 
 /** 観戦を手数の上限で打ち切ったことの通知 */
@@ -57,6 +60,19 @@ export interface WatchLimitNotice {
 }
 
 export type Notice = ForcedPromotionNotice | CpuFallbackNotice | FurigomaNotice | WatchLimitNotice
+
+/** サーバーの時計の値と、受け取った時刻（ミリ秒） */
+export interface ServerClock {
+  readonly spent: Readonly<Record<Player, Spent>>
+  readonly thinkMs: number
+  readonly receivedAt: number
+}
+
+/** オンラインの対局での、自分の側 */
+export interface OnlineSeat {
+  readonly you: Player
+  readonly clock: ServerClock
+}
 
 export interface GameSession {
   game: Game
@@ -67,12 +83,14 @@ export interface GameSession {
   notice: Notice | null
   /** 対局の CPU。人どうしの対局では null、観戦では両方の側 */
   cpu: SessionCpu
-  /** 直前に CPU が指した手。駒を動かして見せるために使う。対局が次に変わると null に戻る */
+  /** 直前に CPU かオンラインの相手が指した手。駒を動かして見せるために使う。対局が次に変わると null に戻る */
   cpuMove: Move | null
   /** この対局で待ったを使った。記録と達成に残す */
   usedUndo: boolean
   /** CPU の人物の表情とカットイン。観戦では使わない */
   battle: BattleMood
+  /** オンラインの対局でなければ null */
+  online: OnlineSeat | null
 }
 
 export type GameSessionAction =
@@ -102,6 +120,11 @@ export type GameSessionAction =
   | { type: 'UNDO' }
   /** 時間切れ: loser の負けで終局する（対局中で、loser が手番のときだけ有効） */
   | { type: 'TIMEOUT'; loser: Player }
+  /**
+   * サーバーの対局に合わせる。自分の手がまだ届いていないだけなら、手元の対局を残す
+   * force: 手が断られたので、届いていない手も捨てる
+   */
+  | { type: 'SYNC'; game: Game; online: OnlineSeat; force?: boolean; furigoma?: boolean }
   | { type: 'DISMISS_NOTICE' }
 
 /** 何も選んでいない状態で、対局を操作し始める */
@@ -109,7 +132,8 @@ export function createGameSession(
   game: Game = createGame(),
   cpu: SessionCpu = null,
   usedUndo = false,
-  battle: BattleMood = CALM
+  battle: BattleMood = CALM,
+  online: OnlineSeat | null = null
 ): GameSession {
   return {
     game,
@@ -120,7 +144,8 @@ export function createGameSession(
     cpu,
     cpuMove: null,
     usedUndo,
-    battle
+    battle,
+    online
   }
 }
 
@@ -145,10 +170,13 @@ export function playInSession(
   return {
     ok: true,
     session: {
-      ...createGameSession(result.game, session.cpu, session.usedUndo, {
-        ...session.battle,
-        cue: null
-      }),
+      ...createGameSession(
+        result.game,
+        session.cpu,
+        session.usedUndo,
+        { ...session.battle, cue: null },
+        session.online
+      ),
       notice: noticeOf(result.entry)
     }
   }
@@ -206,8 +234,8 @@ export function canUndo(session: GameSession): boolean {
 }
 
 /** 待ったで戻る対局。CPU との対局では、人が最後に指す前まで戻す。戻せなければ、いまの対局のまま */
-function undoneGame({ game, cpu }: GameSession): Game {
-  if (!canUndoMove(game) || isWatch(cpu)) return game
+function undoneGame({ game, cpu, online }: GameSession): Game {
+  if (!canUndoMove(game) || isWatch(cpu) || online) return game
   if (!cpu) return undoMove(game)
   const count = game.position.turn === cpu.side ? 1 : 2
   if (game.kifu.length < count) return game
@@ -220,13 +248,48 @@ function withGame(session: GameSession, game: Game): GameSession {
   return createGameSession(game, session.cpu, session.usedUndo, { ...session.battle, cue: null })
 }
 
+/** 自分の指した手が、まだサーバーに届いていない */
+export function isAhead(game: Game, served: Game, you: Player): boolean {
+  return (
+    served.status === 'playing' &&
+    game.kifu.length === served.kifu.length + 1 &&
+    game.kifu.at(-1)?.move.player === you
+  )
+}
+
+function syncSession(
+  session: GameSession,
+  { game: served, online, force, furigoma }: Extract<GameSessionAction, { type: 'SYNC' }>
+): GameSession {
+  const { game } = session
+  if (session.online && !force) {
+    if (isAhead(game, served, online.you)) return session
+    if (game.kifu.length === served.kifu.length && game.status === served.status) {
+      return { ...session, online }
+    }
+  }
+  const last = served.kifu.at(-1)
+  const arrived =
+    session.online && last?.move.player !== online.you && served.kifu.length > game.kifu.length
+  return {
+    ...createGameSession(served, null, false, CALM, online),
+    cpuMove: (arrived && last?.move) || null,
+    notice: furigoma
+      ? { kind: 'furigoma', humanSide: online.you, online: true }
+      : arrived && last
+        ? noticeOf(last)
+        : null
+  }
+}
+
 export function gameSessionReducer(session: GameSession, action: GameSessionAction): GameSession {
   const { game, pendingPromotion } = session
   const selectable =
     game.status === 'playing' &&
     pendingPromotion === null &&
     !isWatch(session.cpu) &&
-    !isCpuTurn(session)
+    !isCpuTurn(session) &&
+    (!session.online || session.online.you === game.position.turn)
   switch (action.type) {
     case 'START':
       if (game.status !== 'idle') return session
@@ -278,11 +341,12 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       if (!pendingPromotion) return session
       return tryPlay(session, { kind: 'move', ...pendingPromotion, promote: action.promote })
     case 'RESIGN':
-      if (isWatch(session.cpu)) return session
+      // オンラインの対局の勝敗と時間切れは、サーバーが決める
+      if (isWatch(session.cpu) || session.online) return session
       // CPU が考えている間に投了しても、負けるのは人
       return withGame(session, resign(game, session.cpu ? opponent(session.cpu.side) : undefined))
     case 'TIMEOUT':
-      return withGame(session, timeout(game, action.loser))
+      return session.online ? session : withGame(session, timeout(game, action.loser))
     case 'RESET':
       return createGameSession()
     case 'UNDO':
@@ -294,6 +358,8 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
             battle: { ...session.battle, mood: 'neutral', cue: null }
           }
         : session
+    case 'SYNC':
+      return syncSession(session, action)
     case 'DISMISS_NOTICE':
       return { ...session, notice: null }
   }

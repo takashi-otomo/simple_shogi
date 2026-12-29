@@ -1,0 +1,90 @@
+.online-dialog .dialog__message {
+  color: var(--ink);
+}
+
+.online-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.online-link input {
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.online-link .button {
+  min-width: 140px;
+  min-height: 44px;
+}
+
+.online-terms {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+
+.online-terms > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.online-terms dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.online-terms dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.online-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.online-note p,
+.online-hint {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.online-problem {
+  margin: 0;
+  color: var(--shu);
+}
+
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .online-dialog .dialog__title {
+    font-size: 20px;
+    text-align: center;
+  }
+
+  /* 共有とコピーを、リンクの下に並べる */
+  .online-link:has(.button + .button) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .online-link:has(.button + .button) input {
+    grid-column: 1 / -1;
+  }
+
+  .online-link .button {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,35 @@
+.link-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.link-mark path {
+  fill: currentcolor;
+}
+
+.link-mark[data-state='connecting'] path,
+.link-mark[data-state='unstable'] path:not(:first-child) {
+  opacity: 0.25;
+}
+
+.link-mark[data-state='unstable'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.link-mark[data-state='lost'] {
+  color: var(--shu);
+  font-weight: 700;
+}
+
+.link-mark .link-mark__cut {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}

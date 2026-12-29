@@ -85,6 +85,16 @@ describe('toKif', () => {
       expect(kif).toContain('まで0手で後手の勝ち')
     })
 
+    it('通信切れ: 手番の側の切れ負け', () => {
+      const kif = toKif({ moves: base, result: { winner: 'gote', endReason: 'abandoned' } })
+      expect(tail(kif, 2)).toEqual(['   3 切れ負け', 'まで2手で後手の勝ち'])
+    })
+
+    it('手数の上限: 引き分けの持将棋', () => {
+      const kif = toKif({ moves: base, result: { winner: null, endReason: 'moveLimit' } })
+      expect(tail(kif, 2)).toEqual(['   3 持将棋', 'まで2手で持将棋'])
+    })
+
     it('指せる手がない負け: 手番の側が負ける「詰み」と書く', () => {
       const kif = toKif({ moves: base, result: { winner: 'gote', endReason: 'noMoves' } })
       expect(tail(kif, 2)).toEqual(['   3 詰み', 'まで2手で後手の勝ち'])

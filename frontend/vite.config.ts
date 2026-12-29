@@ -13,6 +13,10 @@ export default defineConfig({
     port: 8080,
     // ガイド撮影用の guide コンテナから http://frontend:8080 で開くため
     allowedHosts: ['frontend'],
+    // オンラインの対局を手元で試すとき、サーバーの場所を渡す（例: http://localhost:8787）
+    proxy: process.env.ONLINE_SERVER
+      ? { '/api': { target: process.env.ONLINE_SERVER, ws: true } }
+      : undefined,
     watch: {
       usePolling: true // Docker環境でのホットリロード用
     }

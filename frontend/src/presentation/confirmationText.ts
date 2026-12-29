@@ -19,10 +19,19 @@ export function confirmationText(
   confirmation: Confirmation | null,
   turn: Player,
   recordCount: number,
-  handicap: Handicap | null = null
+  handicap: Handicap | null = null,
+  online = false
 ): { title: string; message: string; confirmLabel: string; cancelLabel?: string } {
   switch (confirmation?.kind) {
     case 'resign':
+      if (online) {
+        return {
+          title: '投了しますか？',
+          message: '投了すると、相手の勝ちで対局が終わります。結果は対局履歴に保存されます。',
+          confirmLabel: '投了する',
+          cancelLabel: '対局を続ける'
+        }
+      }
       return {
         title: `${sideTitle(turn, handicap)}が投了しますか？`,
         message: `投了すると${sideTitle(opponent(turn), handicap)}の勝ちで対局が終わり、結果が対局履歴に保存されます。`,
@@ -53,7 +62,7 @@ export function confirmationText(
     case 'switch':
       return {
         title: '今の対局を終了しますか？',
-        message: `この対局は履歴に残りません。「${confirmation.name}」に切り替えます。`,
+        message: `${online ? '相手の勝ちになり、' : ''}この対局は履歴に残りません。「${confirmation.name}」に切り替えます。`,
         confirmLabel: '終了して切り替える',
         cancelLabel: '対局に戻る'
       }

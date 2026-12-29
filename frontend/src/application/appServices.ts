@@ -9,6 +9,7 @@ import type { MoveAnimationSettingRepository } from './ports/moveAnimation'
 import type { Clock } from './ports/clock'
 import type { CpuPlayer } from './ports/cpuPlayer'
 import type { ClipboardWriter, TextFileSaver } from './ports/kifuOutput'
+import type { OnlineRooms } from './ports/onlineRooms'
 import type { PositionAnalyst } from './ports/positionAnalyst'
 import type { UsageReporter } from './ports/usage'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
@@ -32,6 +33,8 @@ export interface AppServices {
   cpu: CpuPlayer
   analyst: PositionAnalyst
   usage: UsageReporter
+  /** オンラインの対局。サーバーのない版では null */
+  online: OnlineRooms | null
   /** 0 以上 1 未満の乱数。振り駒に使う */
   random: () => number
 }

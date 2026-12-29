@@ -18,7 +18,7 @@ export function calculateStats(records: readonly GameRecord[]): HistoryStats {
     goteWins,
     senteWinRate: evenRate(senteWins),
     goteWinRate: evenRate(goteWins),
-    draws: countBy('repetition'),
+    draws: records.filter((r) => r.winner === null).length,
     checkmates: countBy('checkmate'),
     resigns: countBy('resign'),
     perpetualChecks: countBy('perpetualCheck'),

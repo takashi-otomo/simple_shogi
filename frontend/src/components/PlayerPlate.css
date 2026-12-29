@@ -39,6 +39,21 @@
   flex: none;
 }
 
+/* 相手の通信が切れている */
+.player-plate__offline {
+  color: var(--shu);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 横向きのスマホは帯が狭い。通信の具合が悪い間は、「指す番」の代わりに通信の状態を見せる */
+@media (max-height: 500px) and (orientation: landscape) {
+  .player-plate:has(.link-mark:is([data-state='unstable'], [data-state='lost']))
+    .player-plate__status {
+    display: none;
+  }
+}
+
 /* 小さいアバター。名前の行の高さを変えない */
 .player-plate__name .cpu-avatar {
   align-self: center;

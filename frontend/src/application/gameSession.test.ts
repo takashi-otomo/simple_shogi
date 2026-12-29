@@ -76,7 +76,8 @@ describe('createGameSession', () => {
       cpu: null,
       cpuMove: null,
       usedUndo: false,
-      battle: { mood: 'neutral', cue: null, shown: [] }
+      battle: { mood: 'neutral', cue: null, shown: [] },
+      online: null
     })
   })
 })

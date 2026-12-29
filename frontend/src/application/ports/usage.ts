@@ -5,7 +5,7 @@ import type { PlayMode } from '../../domain/settings/playMode'
 
 /** 対局の種類。名前・棋譜・指し手は入れない */
 export interface GameUsage {
-  play_mode: PlayMode
+  play_mode: PlayMode | 'online'
   story?: StoryId
   /** CPU の人物の id。人の名前ではない */
   character?: string

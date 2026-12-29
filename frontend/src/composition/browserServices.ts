@@ -5,6 +5,7 @@ import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
 import { createGoogleAnalytics } from '../infrastructure/browser/googleAnalytics'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
+import { createBrowserOnlineRooms } from '../infrastructure/online/browserOnlineRooms'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
@@ -34,6 +35,7 @@ export function createBrowserServices(): AppServices {
     analyst: createWorkerPositionAnalyst(),
     // 開発中の操作は数えない
     usage: createGoogleAnalytics(import.meta.env.PROD ? import.meta.env.VITE_GA_ID : undefined),
+    online: import.meta.env.VITE_ONLINE === 'on' ? createBrowserOnlineRooms() : null,
     random: Math.random
   }
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { isWatch, type SessionCpu } from '../application/cpuWatch'
-import { sideName } from '../presentation/resultLabel'
+import { personName, sideName } from '../presentation/resultLabel'
 import { formatClock, formatDuration } from '../presentation/format'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { CpuCharacter } from '../domain/cpu/character'
@@ -19,7 +19,7 @@ import './GameResultDialog.css'
 
 export interface GameResultDialogProps {
   open: boolean
-  /** 引き分け（千日手）のときは null */
+  /** 引き分けのときは null */
   winner: Player | null
   endReason: EndReason
   totalMoves: number
@@ -32,6 +32,8 @@ export interface GameResultDialogProps {
   handicap?: Handicap | null
   /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
   cpu?: SessionCpu
+  /** オンラインの対局での自分の側 */
+  you?: Player | null
   /** 相手のひとことを、1 文字ずつ出すか（「動き あり」） */
   typesComment?: boolean
   /** 統計の下に足して出すもの */
@@ -62,11 +64,13 @@ function causeText(
   endReason: EndReason,
   label: (player: Player) => string
 ): string {
+  if (endReason === 'moveLimit') return '手数の上限に達したため、引き分けになりました。'
   if (winner === null) {
     return `同じ局面が${REPETITION_COUNT}回現れたため、千日手で引き分けになりました。`
   }
   const loser = label(opponent(winner))
   if (endReason === 'timeout') return `${loser}の持ち時間が切れました。`
+  if (endReason === 'abandoned') return `${loser}の通信が切れたままでした。`
   if (endReason === 'noMoves') return `${loser}の指せる手がなくなりました。`
   if (endReason === 'resign') return `${loser}が投了しました。`
   if (endReason === 'perpetualCheck') {
@@ -100,6 +104,7 @@ export function GameResultDialog({
   players,
   handicap = null,
   cpu = null,
+  you = null,
   typesComment = false,
   extra,
   onViewBoard,
@@ -109,7 +114,11 @@ export function GameResultDialog({
   onStartNext
 }: GameResultDialogProps) {
   const label = (player: Player) =>
-    cpu ? sideName(player, cpu, handicap) : labelWith(players, player, handicap)
+    you
+      ? personName(player, you)
+      : cpu
+        ? sideName(player, cpu, handicap)
+        : labelWith(players, player, handicap)
   const title = winner === null ? '引き分け' : `${label(winner)}の勝ち`
   const cause = causeText(winner, endReason, label)
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
