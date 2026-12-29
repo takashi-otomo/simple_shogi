@@ -132,7 +132,8 @@ test.describe('目次と画像', () => {
     await expect(toc.locator(':scope > ul > li > a')).toHaveText([
       ...SECTION_TITLES,
       '戦法',
-      '人物'
+      '人物',
+      '個人情報について'
     ])
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
@@ -146,7 +147,13 @@ test.describe('目次と画像', () => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     const body = guide(page).locator('.guide__body')
     // 下へ順にたどった後、先頭へ戻る
-    for (const title of [...SECTION_TITLES.slice(1), '戦法', '人物', SECTION_TITLES[0]]) {
+    for (const title of [
+      ...SECTION_TITLES.slice(1),
+      '戦法',
+      '人物',
+      '個人情報について',
+      SECTION_TITLES[0]
+    ]) {
       await toc.getByRole('link', { name: title, exact: true }).click()
       const heading = body.getByRole('heading', { name: title, exact: true, level: 3 })
       await expect(heading).toBeInViewport()
