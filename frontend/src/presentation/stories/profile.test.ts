@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { KOMOREBI_MEMBERS } from '../../domain/cpu/stories/komorebi'
+import { GIRLS_SCHOOL_MEMBERS } from '../../domain/cpu/stories/girlsSchool'
+import { GIRLS_SCHOOL_PROFILES } from './girlsSchoolProfiles'
 import { KOMOREBI_TEXT } from './komorebi'
 import { KOMOREBI_PROFILES } from './komorebiProfiles'
 import { hideNames, relationsOf, type CharacterProfile } from './profile'
@@ -25,6 +27,12 @@ describe('relationsOf', () => {
     expect(relationsOf(list, 'nao')).toEqual([{ label: '姉と弟', others: ['kakurou'] }])
     expect(relationsOf(list, 'kakurou')).toEqual([{ label: '姉と弟', others: ['nao'] }])
     expect(relationsOf(list, 'fuuta')).toEqual([])
+  })
+
+  it('3 人の仲間は、だれから見ても残りの 2 人とつながる', () => {
+    const list = [{ label: '仲良し', from: 'a', to: ['b', 'c'], mutual: true as const }]
+    expect(relationsOf(list, 'a')).toEqual([{ label: '仲良し', others: ['b', 'c'] }])
+    expect(relationsOf(list, 'b')).toEqual([{ label: '仲良し', others: ['a', 'c'] }])
   })
 })
 
@@ -57,5 +65,32 @@ describe('こもれび町の紹介', () => {
         .map((o) => `${id}:${o}`)
     })
     expect(found.sort()).toEqual(['fuuta:chiyo', 'yagura:chiyo'])
+  })
+})
+
+describe('文化祭の紹介', () => {
+  const members = GIRLS_SCHOOL_MEMBERS.map(({ id }) => id)
+  const profiles: Readonly<Record<string, CharacterProfile>> = GIRLS_SCHOOL_PROFILES.characters
+
+  it('アプリにいる全員の分があり、文書の書き方の記号も、なぞの関係も残さない', () => {
+    expect(Object.keys(profiles).sort()).toEqual([...members].sort())
+    expect(JSON.stringify(GIRLS_SCHOOL_PROFILES)).not.toMatch(/\*\*|\]\(|<br>|`|なぞ|秘密/)
+    for (const { from, to } of GIRLS_SCHOOL_PROFILES.relations)
+      for (const id of [from, ...to]) expect(members).toContain(id)
+  })
+
+  // 伏せ字にしないので、ほかの人の名前を書くと、開いていない相手が分かってしまう
+  it('紹介の文に、ほかの人の名前を書かない', () => {
+    // 名前と同じ並びが、ふつうの言葉に出る所（「対局のあと」「プリント」「人の顔はなかなか」）
+    const plain = /のあ[とるいんた]|、のあ|プリント|はなかなか/g
+    const found = members.flatMap((id) => {
+      const text = Object.values(profiles[id]).slice(2).join('\n').replace(plain, '')
+      return members
+        .filter((other) => other !== id)
+        .flatMap((other) => profiles[other].fullName.split(/[ ・]/))
+        .filter((name) => text.includes(name))
+        .map((name) => `${id}:${name}`)
+    })
+    expect(found).toEqual([])
   })
 })

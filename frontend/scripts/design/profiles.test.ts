@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRelations, profileOf } from './profiles'
+import { festivalProfileOf, parseRelations, profileOf } from './profiles'
 
 const names = new Map([
   ['ナオ', 'nao'],
@@ -20,6 +20,47 @@ describe('人物の紹介の書き出し', () => {
       { label: '姉と弟', from: 'nao', to: ['kakurou'] },
       { label: '担任', from: 'mimi', to: ['nao', 'kakurou'] }
     ])
+  })
+
+  it('3 人以上の、向きのない関係は、全員がつながる印を付ける', () => {
+    const text = table('| 仲良し | ナオ・カクロウ・ミミ | 3 人組 |')
+    expect(parseRelations(text, names)).toEqual([
+      { label: '仲良し', from: 'nao', to: ['kakurou', 'mimi'], mutual: true }
+    ])
+  })
+
+  it.each([
+    ['名前・読み', '戸波 静穂（となみ しずほ）'],
+    ['読み', 'となみ しずほ']
+  ])('文化祭のシートを読む（%s）', (key, reading) => {
+    const sheet = `# 戸波 静穂（\`shizuho\`）
+
+| 項目 | 内容 |
+|---|---|
+| ${key} | ${reading} |
+| 性別・年齢 | 女、16 歳 |
+| 立場 | 2 年生 |
+| ひとこと | 段取りが好き |
+| 始めたきっかけ | 待ち時間 |
+| 好きなもの | 栗 |
+| 苦手なもの | わさび |
+| 小さな秘密 | 言えないこと |
+
+## 6. 見た目
+
+| 好きなもの | 読まない |
+`
+    expect(festivalProfileOf('shizuho', sheet)).toEqual({
+      fullName: '戸波 静穂',
+      reading: 'となみ しずほ',
+      age: '16 歳',
+      work: '2 年生',
+      personality: '段取りが好き。',
+      origin: '待ち時間',
+      likes: '栗',
+      dislikes: 'わさび'
+    })
+    expect(() => festivalProfileOf('shizuho', sheet.replace('立場', '仕事'))).toThrow('立場')
   })
 
   it('関係の一覧に知らない名前があれば止める', () => {

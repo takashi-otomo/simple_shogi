@@ -23,7 +23,7 @@ describe('ストーリー', () => {
   })
 
   it('だれでも選べるのは、公開したストーリーだけ', () => {
-    expect(PUBLIC_STORY_IDS).toEqual(['komorebi'])
+    expect(PUBLIC_STORY_IDS).toEqual(['komorebi', 'girls-school'])
   })
 
   it('同じレベルでも、ストーリーが違えば別のクセで指す', () => {

@@ -23,7 +23,7 @@ export const STORIES: Readonly<Record<StoryId, Story>> = {
   },
   'girls-school': {
     id: 'girls-school',
-    status: 'draft',
+    status: 'public',
     faces: ['shizuho', 'tomoka', 'uta'],
     members: GIRLS_SCHOOL_MEMBERS
   },
