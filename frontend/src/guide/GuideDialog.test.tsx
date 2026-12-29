@@ -48,13 +48,18 @@ describe('GuideDialog', () => {
     expect(links.map((link) => link.textContent)).toEqual([
       ...GUIDE.sections.map((s) => s.title),
       '戦法',
-      '個人情報について'
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
     ])
     for (const [i, section] of GUIDE.sections.entries()) {
       const heading = within(dialog).getByRole('heading', { level: 3, name: section.title })
       expect(links[i]).toHaveAttribute('href', `#${heading.closest('section')!.id}`)
     }
-    expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(steps.length)
+    // 利用規約とサイトポリシーの小見出しは、手順ではないので除く
+    const stepHeadings = within(dialog)
+      .getAllByRole('heading', { level: 4 })
+      .filter((heading) => !heading.closest('.guide__privacy'))
+    expect(stepHeadings).toHaveLength(steps.length)
   })
 
   it('オンラインの版でだけ、離れた人と対局する章を、CPU との対局の次に出す', () => {
@@ -104,7 +109,7 @@ describe('GuideDialog', () => {
       Object.defineProperty(body, 'clientHeight', { configurable: true, value: 600 })
       body.scrollTop = 4400
       fireEvent.scroll(body)
-      expect(current()).toEqual(['個人情報について'])
+      expect(current()).toEqual(['サイトポリシー（個人情報の扱い）'])
     })
 
     it('目次の項目を押すと、すぐにその項目が選ばれる', async () => {
@@ -125,7 +130,9 @@ describe('GuideDialog', () => {
 
   it('使われ方を送るときは、送るもの・送らないもの・止め方を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} sendsUsage />)
-    const note = screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    const note = screen.getByRole('heading', {
+      name: 'サイトポリシー（個人情報の扱い）'
+    }).parentElement!
     expect(note).not.toHaveTextContent('個人情報を集めません')
     expect(note).toHaveTextContent('Google Analytics で使われ方を調べています')
     expect(note).toHaveTextContent('IP アドレスも Google に届きます')
@@ -137,7 +144,9 @@ describe('GuideDialog', () => {
 
   it('送らないときは、個人情報を集めないことと、配信のために処理される情報を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
-    const note = screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    const note = screen.getByRole('heading', {
+      name: 'サイトポリシー（個人情報の扱い）'
+    }).parentElement!
     expect(note).toHaveTextContent('運営者は、個人情報を集めません')
     expect(note).toHaveTextContent('このブラウザーの中だけに保存')
     expect(note).toHaveTextContent('Cloudflare が IP アドレスなどを処理します')
@@ -149,7 +158,8 @@ describe('GuideDialog', () => {
 
   it('オンラインの対局ができる版だけ、サーバーに残す記録を説明する', () => {
     const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
-    const note = () => screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    const note = () =>
+      screen.getByRole('heading', { name: 'サイトポリシー（個人情報の扱い）' }).parentElement!
     expect(note()).not.toHaveTextContent('サーバーに残し')
     rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
     expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
@@ -530,9 +540,10 @@ describe('GuideDialog', () => {
           const element = document.getElementById(`guide-scene-${scene.id}`)!
           element.getBoundingClientRect = () => ({ top: 110 + (i - 2) * 600 }) as DOMRect
         })
-        // 個人情報の章は、まだ下にある
-        document.getElementById('guide-privacy')!.getBoundingClientRect = () =>
-          ({ top: 5000 }) as DOMRect
+        // 利用規約とサイトポリシーの章は、まだ下にある
+        for (const id of ['guide-terms', 'guide-privacy']) {
+          document.getElementById(id)!.getBoundingClientRect = () => ({ top: 5000 }) as DOMRect
+        }
         fireEvent.wheel(body)
         fireEvent.scroll(body)
         const current = within(nav())
