@@ -25,9 +25,11 @@ jobs:
   update-guide:
     # fork からの PR は GITHUB_TOKEN が読み取り専用になり push できないため対象外。
     # このワークフロー自身（github-actions[bot]）のコミットでは動かさない（2 重起動の防止）
+    # リリースのときは撮らない。画像は、develop に入る前の PR でそろっている
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'github-actions[bot]'
+      github.actor != 'github-actions[bot]' &&
+      !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # 読み上げ用の VOICEVOX エンジン。ジョブは runner 上で直接動くので、公開したポートへ 127.0.0.1 で接続する。
