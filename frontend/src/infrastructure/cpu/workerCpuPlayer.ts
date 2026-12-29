@@ -16,14 +16,15 @@ export function createWorkerCpuPlayer(createWorker: () => Worker = createBrowser
   })
   return {
     // 対局の状態には Worker に渡さなくてよいものもあるので、要るものだけを送る
-    choose: async ({ position, past, thinking, resign, stopAfterMs }, signal, onScore) => {
+    choose: async ({ position, past, thinking, resign, stopAfterMs, seed }, signal, onScore) => {
       const { choice, score } = await ask(
         {
           position,
           past: { positionHistory: past.positionHistory, kifu: past.kifu },
           thinking,
           resign,
-          stopAfterMs
+          stopAfterMs,
+          seed
         },
         signal
       )
