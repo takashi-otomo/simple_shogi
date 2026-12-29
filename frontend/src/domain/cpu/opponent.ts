@@ -1,5 +1,6 @@
 /** 対局の相手の CPU と、その呼び名 */
 import type { Player } from '../shogi/types'
+import type { Challenge } from './challenge'
 import type { CpuCharacter } from './character'
 import type { CpuLevel } from './levels'
 import type { CpuStyle } from './style'
@@ -15,6 +16,8 @@ export interface CpuOpponent {
   readonly taste?: CpuTaste
   /** 相手の人物。いなければ null。対局の記録には入れない */
   readonly character?: CpuCharacter | null
+  /** ストーリーの縛り。なければ省く。対局の記録には入れない */
+  readonly challenge?: Challenge
 }
 
 const STYLE_NAMES: Readonly<Record<CpuStyle, string>> = {

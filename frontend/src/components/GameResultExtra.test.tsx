@@ -19,7 +19,7 @@ describe('GameResultExtra', () => {
 
   it('全員に勝ったことを出す', () => {
     render(<GameResultExtra earned={[]} completed />)
-    expect(screen.getByText('全員に勝ちました')).toBeVisible()
+    expect(screen.getByText('全員に勝ちました。早指しと駒落ちの縛りに挑めます')).toBeVisible()
   })
 
   it('負けが続いたら、勝った相手との練習をすすめる', () => {

@@ -130,9 +130,16 @@ describe('観戦の対局', () => {
     expect(settingsInPlay(vsHuman)).toBe(vsHuman)
     const free = { ...settings, opponent: 'cpu' as const, mode: 'free' as const }
     expect(settingsInPlay(free)).toBe(free)
-    // ストーリーの人物とは、いつも平手。持ち時間は使う
+    // ストーリーは、いつも決まった条件で指す
     const story = { ...free, mode: 'story' as const }
-    expect(settingsInPlay(story)).toEqual({ ...story, handicap: null })
+    const none = { mainSeconds: 0, byoyomiSeconds: 0 }
+    expect(settingsInPlay(story, 8)).toEqual({ ...story, handicap: null, timeControl: none })
+    const challenge = { ...story, challenge: 'handicap' as const }
+    expect(settingsInPlay(challenge, 8)).toEqual({
+      ...challenge,
+      handicap: 'two',
+      timeControl: none
+    })
   })
 
   it('終局しても、対局履歴には足さない', () => {

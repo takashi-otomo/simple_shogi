@@ -32,6 +32,8 @@ export interface ChoiceRowProps<T extends string> {
   options: readonly { readonly value: T; readonly label: string; readonly disabled?: boolean }[]
   value: T
   onChange: (value: T) => void
+  /** 選べるものの後に、同じ並びで置くもの */
+  extra?: ReactNode
 }
 
 /** 横に並べたボタンから 1 つを選ぶ欄 */
@@ -40,9 +42,10 @@ export function ChoiceRow<T extends string>({
   name,
   options,
   value,
-  onChange
+  onChange,
+  extra
 }: ChoiceRowProps<T>) {
-  const columns = options.length === 2 ? 'two' : 'three'
+  const columns = extra ? 'four' : options.length === 2 ? 'two' : 'three'
   return (
     <fieldset className="game-start-settings__group">
       <legend>{legend}</legend>
@@ -59,6 +62,7 @@ export function ChoiceRow<T extends string>({
             <span>{option.label}</span>
           </label>
         ))}
+        {extra}
       </div>
     </fieldset>
   )
