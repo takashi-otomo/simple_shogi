@@ -140,10 +140,11 @@ describe('GuideDialog', () => {
   it('オンラインの対局ができる版だけ、サーバーに残す記録を説明する', () => {
     const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
     const note = () => screen.getByRole('heading', { name: '個人情報について' }).parentElement!
-    expect(note()).not.toHaveTextContent('サーバーに残します')
+    expect(note()).not.toHaveTextContent('サーバーに残し')
     rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
     expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
     expect(note()).toHaveTextContent('だれが指したかは残しません')
+    expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
     expect(note()).toHaveTextContent('記録は 180 日で消します')
   })
 
