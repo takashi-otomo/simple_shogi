@@ -2,10 +2,10 @@ name: USI on Mac
 
 # 将棋所などに登録するソフト（scripts/usi）が、Mac で起動して 1 手を返すことを確かめる。
 # GitHub の Mac の実行環境は空きがなく打ち切られることがあるので、PR を止めないよう CI と分け、
-# main に入ったあと、USI か CPU の思考が変わったときだけ動かす。失敗したら理由を見て、空き不足なら再実行する。
+# develop に入ったあと、USI か CPU の思考が変わったときだけ動かす。失敗したら理由を見て、空き不足なら再実行する。
 on:
   push:
-    branches: [ main ]
+    branches: [ develop ]
     paths:
       - 'frontend/scripts/usi/**'
       - 'frontend/scripts/cpu/usi.ts'
