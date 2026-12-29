@@ -13,6 +13,8 @@ export interface CpuRequest {
   readonly resign: MateLimits
   /** 考え始めてからこれだけたったら、読むのをやめて指す（ミリ秒）。省略すると、最後まで読む */
   readonly stopAfterMs?: number
+  /** 手を後から確かめられるようにする SEED。省略すると、毎回違う乱数で選ぶ */
+  readonly seed?: string
 }
 
 /** CPU の答え。受けがなければ、指さずに投了する */

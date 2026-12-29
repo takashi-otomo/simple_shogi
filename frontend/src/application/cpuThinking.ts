@@ -8,6 +8,7 @@ import type { Past } from '../domain/cpu/search'
 import type { Position } from '../domain/shogi/types'
 import type { CpuTurnTime } from './cpuTurnTime'
 import type { CpuChoice, CpuRequest } from './ports/cpuPlayer'
+import { seededRandom } from '../domain/cpu/seededRandom'
 
 /** 手番の CPU のレベルと、使ってよい時間から、思考への依頼を作る */
 export function cpuRequestOf(
@@ -21,7 +22,8 @@ export function cpuRequestOf(
     readonly style: CpuStyle | null
     readonly taste?: CpuTaste
   },
-  { stopAfterMs, thinksLonger }: Omit<CpuTurnTime, 'waitMs'>
+  { stopAfterMs, thinksLonger }: Omit<CpuTurnTime, 'waitMs'>,
+  seed?: string
 ): CpuRequest {
   return {
     position: game.position,
@@ -32,9 +34,14 @@ export function cpuRequestOf(
       taste
     },
     resign: resignLimitsOf(level),
-    stopAfterMs
+    stopAfterMs,
+    seed
   }
 }
+
+/** 依頼に答えるときに使う乱数。SEED があれば、SEED と手数で決まる */
+export const randomOf = ({ seed, past }: Pick<CpuRequest, 'seed' | 'past'>): (() => number) =>
+  seed === undefined ? Math.random : seededRandom(seed, past.kifu.length)
 
 /**
  * 指し手か投了を選ぶ。指せる手がなければ null
