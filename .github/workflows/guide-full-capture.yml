@@ -1,7 +1,7 @@
 # 遊び方ガイドの全数撮影（#66 の手順 3）。手動でだけ動かす（週 1 回の自動実行は 2026-12-25 にやめた）。
 # 普段の Update Guide は入力の指紋が変わった画像・動画だけを撮る。指紋に入らない変化（撮影の環境、ブラウザの描画、
 # 指紋の作り方の漏れ）で画像がずれていないかを、全数を撮り直して確かめる。
-# 差分が出たら「指紋の漏れ」として、撮り直した画像をブランチに push し、Issue を作る（main には直接 push しない）。
+# 差分が出たら「指紋の漏れ」として、撮り直した画像をブランチに push し、Issue を作る（develop には直接 push しない）。
 # Actions から PR を作る設定はリポジトリで無効のため、PR は Issue を見た人が作る。
 name: Guide Full Capture
 
@@ -30,13 +30,13 @@ jobs:
         working-directory: frontend
 
     steps:
-      - name: main を取得
-        uses: actions/checkout@v7
+      - name: develop を取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: develop
 
       - name: Node.js を用意
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.15.0'
           cache: npm
@@ -52,7 +52,7 @@ jobs:
             | sudo tee /etc/apt/apt.conf.d/99-keep-archives > /dev/null
 
       - name: ブラウザと FFmpeg のキャッシュ
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cache/ms-playwright
@@ -133,6 +133,6 @@ jobs:
           git commit -m "docs: 全数撮影で見つかった遊び方ガイドの差分を反映"
           git push origin "${BRANCH}"
           BODY="$(printf '全数撮影（Guide Full Capture）で、画像・動画に %s 件の差分が出ました。\n\n撮る前の計画（指紋の上で撮るもの）: 画像 %s 枚・動画 %s 本。計画で撮る予定でなかったものは、入力の指紋の漏れです。原因（撮影の環境、ブラウザ、指紋に入っていないファイルなど）を調べ、指紋に取り込んでから、ブランチから PR を作るか、ブランチを消してください（#66）。\n\n差分:\n%s\n\n実行: %s\n' "${COUNT}" "${PLANNED_IMAGES}" "${PLANNED_VIDEOS}" "$(printf '%s\n' "${CHANGED}" | sed 's/^/- /')" "${RUN_URL}")"
-          COMPARE="${{ github.server_url }}/${{ github.repository }}/compare/main...${BRANCH}"
+          COMPARE="${{ github.server_url }}/${{ github.repository }}/compare/develop...${BRANCH}"
           gh issue create --title "全数撮影で遊び方ガイドに差分（指紋の漏れの確認）" --body "${BODY}
           撮り直した画像のブランチ: \`${BRANCH}\`（比較: ${COMPARE}）"
