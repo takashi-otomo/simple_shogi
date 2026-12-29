@@ -22,7 +22,12 @@ export interface GuideDialogProps {
   people?: { story: Story; beaten: readonly string[] }
   /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
   sendsUsage?: boolean
+  /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
+  playsOnline?: boolean
 }
+
+/** オンラインの対局の記録を、サーバーに残す日数。サーバーの設定とそろえる */
+const GAME_LOG_DAYS = 180
 
 const sectionId = (id: string) => `guide-${id}`
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
@@ -321,7 +326,8 @@ const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectio
 function GuideDialogContent({
   onClose,
   people,
-  sendsUsage = false
+  sendsUsage = false,
+  playsOnline = false
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
   const profiles = people && storyProfiles(people.story.id)
@@ -530,7 +536,8 @@ function GuideDialogContent({
                     で、同じブラウザーかどうかを見分けます。
                   </p>
                   <p>
-                    入力した名前と棋譜は送りません。対局の記録と設定は、このブラウザーの中だけに保存します。広告には使いません。画面を届けるために、配信会社の
+                    入力した名前と棋譜は Google
+                    に送りません。対局履歴と設定は、このブラウザーの中だけに保存します。広告には使いません。画面を届けるために、配信会社の
                     Cloudflare も IP アドレスなどを処理します。
                   </p>
                   <p>
@@ -553,8 +560,13 @@ function GuideDialogContent({
                 </>
               ) : (
                 <p>
-                  運営者は、個人情報を集めません。対局の記録と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
+                  運営者は、個人情報を集めません。対局履歴と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
                   Cloudflare が IP アドレスなどを処理します。
+                </p>
+              )}
+              {playsOnline && (
+                <p>
+                  {`オンラインの対局では、使いやすくするために、棋譜、考慮時間、相手が見つかるまでの時間、通信が切れた回数、終わり方、画面の種類、操作の回数をサーバーに残します。だれが指したかは残しません。始まった時刻は 1 時間単位に丸め、記録は ${GAME_LOG_DAYS} 日で消します。`}
                 </p>
               )}
               <p>

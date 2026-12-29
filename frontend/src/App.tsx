@@ -365,6 +365,7 @@ export function App({ services, initialSession }: AppProps) {
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
         sendsUsage={services.usage.enabled}
+        playsOnline={services.online !== null}
         people={{ story: STORIES[settings.story], beaten: wins[settings.story] ?? [] }}
       />
 
