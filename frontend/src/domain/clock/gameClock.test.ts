@@ -28,14 +28,14 @@ describe('対局前', () => {
 })
 
 describe('消費時間の積算', () => {
-  it('対局中は、経過とこの手の時間が進み、合計にはまだ足さない', () => {
+  it('対局中は、経過・この手の時間・手番の側の合計が、いっしょに進む', () => {
     const clock = run(undefined, ['playing', 'sente', 0])
-    expect(read(clock, 5999)).toMatchObject({ elapsed: 5, sente: 0, gote: 0, currentThink: 5 })
+    expect(read(clock, 5999)).toMatchObject({ elapsed: 5, sente: 5, gote: 0, currentThink: 5 })
   })
 
   it('手番が変わると、直前の手番の合計に足す', () => {
     const clock = run(undefined, ['playing', 'sente', 0], ['playing', 'gote', 5000])
-    expect(read(clock, 8000)).toMatchObject({ elapsed: 8, sente: 5, gote: 0, currentThink: 3 })
+    expect(read(clock, 8000)).toMatchObject({ elapsed: 8, sente: 5, gote: 3, currentThink: 3 })
   })
 
   it('積算の途中では秒に切り捨てない', () => {
@@ -89,7 +89,7 @@ describe('終局', () => {
     const idle = run(undefined, ['playing', 'sente', 0], ['idle', 'sente', 5000])
     expect(read(idle, 6000)).toEqual(ZERO)
     const next = advanceClock(idle, 'playing', 'sente', T0 + 30_000)
-    expect(read(next, 33_000)).toMatchObject({ elapsed: 3, sente: 0, currentThink: 3 })
+    expect(read(next, 33_000)).toMatchObject({ elapsed: 3, sente: 3, currentThink: 3 })
   })
 })
 

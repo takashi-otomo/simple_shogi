@@ -46,15 +46,36 @@ describe('ストーリーの切り替え', () => {
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('フウタ')
   })
 
+  it('一覧には 1 人目の顔を必ず出し、まだ開いていない相手は「？」にする', async () => {
+    useSettings({ opponent: 'cpu', mode: 'story', cpu })
+    const [first, second] = STORIES['girls-school'].members
+    localStorage.setItem(
+      'shogi_story_progress_v1',
+      JSON.stringify({ komorebi: [], 'girls-school': [first.id] })
+    )
+    await openStory(renderAll)
+    await click('ストーリーを変える')
+    const card = (name: RegExp) => screen.getByRole('button', { name })
+    const images = (name: RegExp) =>
+      Array.from(card(name).querySelectorAll('img'), (image) => image.getAttribute('src'))
+    expect(images(/こもれび町/)).toEqual([expect.stringContaining('fuuta')])
+    expect(within(card(/こもれび町/)).getAllByText('？')).toHaveLength(2)
+    expect(images(/澄浜女子高校の文化祭/)).toEqual([
+      expect.stringContaining(first.id),
+      expect.stringContaining(second.id)
+    ])
+    expect(within(card(/澄浜女子高校の文化祭/)).getAllByText('？')).toHaveLength(1)
+  })
+
   it('選ぶと、相手がそのストーリーの 1 人目に替わり、一覧も入れ替わる', async () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu })
     await openStory(renderAll)
-    await pickStory(/女子高校の文化祭/)
-    expect(startDialog()).toHaveTextContent('海の見える澄浜女子高校の、将棋対決の会場')
+    await pickStory(/澄浜女子高校の文化祭/)
+    expect(startDialog()).toHaveTextContent('海の見える学校の、将棋対決の会場')
     expect(screen.getByTestId('cpu-profile')).toHaveTextContent('てまり')
     await click('相手を変える')
     const picker = screen.getByRole('dialog', { name: '相手を選ぶ' })
-    expect(picker).toHaveTextContent('女子高校の文化祭。勝つと、次の相手が開きます。')
+    expect(picker).toHaveTextContent('澄浜女子高校の文化祭。勝つと、次の相手が開きます。')
     expect(picker).toHaveTextContent('全 37 人')
     expect(picker).not.toHaveTextContent('フウタ')
   })
@@ -75,7 +96,7 @@ describe('ストーリーの切り替え', () => {
   it('進みはストーリーごとに別で、記録にはストーリーと人物を残さない', async () => {
     useSettings({ opponent: 'cpu', mode: 'story', cpu })
     await openStory(renderAll)
-    await pickStory(/女子高校の文化祭/)
+    await pickStory(/澄浜女子高校の文化祭/)
     await start()
     expect(screen.getByText('てまり（レベル 1）')).toBeInTheDocument()
     await click(/７七/)

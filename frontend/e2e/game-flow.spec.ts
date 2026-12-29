@@ -655,7 +655,7 @@ test.describe('対局時計', () => {
     await openWithPausedClock(page)
   })
 
-  test('手番側の「この手」だけが進み、指すと消費時間に加わる', async ({ page }) => {
+  test('手番側の「この手」と消費時間が進み、指すと止まる', async ({ page }) => {
     const sente = plate(page, '▲ 先手')
     const gote = plate(page, '△ 後手')
 
@@ -663,7 +663,7 @@ test.describe('対局時計', () => {
     await expect(headerTime(page)).toHaveText('1:05')
     await expect(sente).toContainText('この手 1:05')
     await expect(sente).toContainText('指す番')
-    await expect(sente.locator('.player-plate__total')).toHaveText('0:00')
+    await expect(sente.locator('.player-plate__total')).toHaveText('1:05')
     await expect(gote.locator('.player-plate__total')).toHaveText('0:00')
     await expect(gote).not.toContainText('この手')
 
@@ -674,6 +674,7 @@ test.describe('対局時計', () => {
 
     await page.clock.runFor(7_000)
     await expect(gote).toContainText('この手 0:07')
+    await expect(gote.locator('.player-plate__total')).toHaveText('0:07')
     await expect(sente.locator('.player-plate__total')).toHaveText('1:05')
     await expect(headerTime(page)).toHaveText('1:12')
 

@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { STORIES, type Story } from '../cpu/story'
-import { beatMember, beatenUpTo, nextMember, openMembers, resolveCharacter } from './storyProgress'
+import {
+  beatMember,
+  beatenUpTo,
+  nextMember,
+  openMembers,
+  resolveCharacter,
+  storyFaces
+} from './storyProgress'
 
 const story = STORIES.komorebi
 const ids = (members: readonly { id: string }[]) => members.map(({ id }) => id)
 const all = ids(story.members)
+
+describe('storyFaces（ストーリーを選ぶ画面の顔）', () => {
+  it.each([
+    [0, [0, null, null]],
+    [1, [0, 1, null]],
+    [2, [0, 1, 2]],
+    [5, [0, 4, 5]]
+  ])('%i 人に勝ったとき、1 人目と、最近開いた 2 人を出す', (count, expected) => {
+    const faces = storyFaces(story, all.slice(0, count)).map((member) => member?.id ?? null)
+    expect(faces).toEqual(expected.map((index) => (index === null ? null : all[index])))
+  })
+})
 
 describe('openMembers（開いている相手）', () => {
   it('はじめは 1 人目だけが開いている', () => {

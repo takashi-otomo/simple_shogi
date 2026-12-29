@@ -16,9 +16,8 @@ describe('ストーリー', () => {
     }
   )
 
-  it.each(STORY_IDS)('%s: 代表の 3 人がいて、12 の戦法がそろっている', (id) => {
-    const { faces, members } = STORIES[id]
-    expect(members.filter((member) => faces.includes(member.id))).toHaveLength(3)
+  it.each(STORY_IDS)('%s: 12 の戦法がそろっている', (id) => {
+    const { members } = STORIES[id]
     expect(new Set(members.flatMap(({ style }) => style ?? []))).toEqual(new Set(CPU_STYLES))
   })
 

@@ -12,6 +12,8 @@ import { voiceCredit } from './steps'
 import { Characters } from './Characters'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
+import { Privacy } from './Privacy'
+import { PRIVACY_SECTION, sectionId } from './privacySection'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
@@ -27,10 +29,6 @@ export interface GuideDialogProps {
   playsOnline?: boolean
 }
 
-/** オンラインの対局の記録を、サーバーに残す日数。サーバーの設定とそろえる */
-const GAME_LOG_DAYS = 180
-
-const sectionId = (id: string) => `guide-${id}`
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
 const tacticBlockId = (id: string) => `guide-tactic-${id}`
 const sceneId = (id: string) => `guide-scene-${id}`
@@ -335,7 +333,7 @@ function GuideDialogContent({
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
-  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人）。今見ている位置の判定に使う
+  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人 → 個人情報の章）。今見ている位置の判定に使う
   const ids = useMemo(
     () => [
       ...[...sections, TACTICS_SECTION].map((section) => sectionId(section.id)),
@@ -346,7 +344,8 @@ function GuideDialogContent({
           ]
         : []),
       ...(hasCharacters ? [sectionId(CHARACTERS_SECTION.id)] : []),
-      ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : [])
+      ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : []),
+      sectionId(PRIVACY_SECTION.id)
     ],
     [sections, selectedTactic, hasCharacters, selectedCharacterId]
   )
@@ -481,6 +480,15 @@ function GuideDialogContent({
                   </a>
                 </li>
               )}
+              <li>
+                <a
+                  href={`#${sectionId(PRIVACY_SECTION.id)}`}
+                  aria-current={active === sectionId(PRIVACY_SECTION.id) ? 'location' : undefined}
+                  onClick={() => choose(sectionId(PRIVACY_SECTION.id))}
+                >
+                  {PRIVACY_SECTION.title}
+                </a>
+              </li>
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
@@ -524,58 +532,13 @@ function GuideDialogContent({
                 />
               </section>
             )}
-            <section className="guide__privacy">
-              <h3>個人情報について</h3>
-              {sendsUsage ? (
-                <>
-                  <p>
-                    遊びやすくするために、Google Analytics
-                    で使われ方を調べています。選んだ遊び方、CPU
-                    の相手、対局の結果と手数、解いた詰将棋、遊び方や再生を開いたこと、どのページから来たか、端末とブラウザーの種類、画面の大きさ、言語、おおまかな地域を
-                    Google に送ります。IP アドレスも Google に届きます。Cookie
-                    で、同じブラウザーかどうかを見分けます。
-                  </p>
-                  <p>
-                    入力した名前と棋譜は Google
-                    に送りません。対局履歴と設定は、このブラウザーの中だけに保存します。広告には使いません。画面を届けるために、配信会社の
-                    Cloudflare も IP アドレスなどを処理します。
-                  </p>
-                  <p>
-                    <a
-                      href="https://policies.google.com/technologies/partner-sites?hl=ja"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Google での情報の扱い
-                    </a>
-                    <br />
-                    <a
-                      href="https://tools.google.com/dlpage/gaoptout?hl=ja"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      送らないようにする（Google のアドオン）
-                    </a>
-                  </p>
-                </>
-              ) : (
-                <p>
-                  運営者は、個人情報を集めません。対局履歴と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
-                  Cloudflare が IP アドレスなどを処理します。
-                </p>
-              )}
-              {playsOnline && (
-                <p>
-                  {`オンラインの対局では、使いやすくするために、棋譜、考慮時間、相手が見つかるまでの時間、通信が切れた回数、終わり方、画面の種類、操作の回数と速さをサーバーに残し、運営が使う Notion にも写します。だれが指したかは残しません。始まった時刻は 1 時間単位に丸め、記録は ${GAME_LOG_DAYS} 日で消します。`}
-                </p>
-              )}
-              <p>
-                <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
-                  書体の使用許諾
-                </a>
-              </p>
-            </section>
-            <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
+            <Privacy sendsUsage={sendsUsage} playsOnline={playsOnline} />
+            <p className="guide__credit">
+              <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
+                書体の使用許諾
+              </a>
+              音声: {voiceCredit(GUIDE.voice)}
+            </p>
           </div>
         </div>
       </Dialog>

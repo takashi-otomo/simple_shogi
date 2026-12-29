@@ -1,6 +1,6 @@
 import type { StoryId } from '../domain/cpu/character'
 import type { Stories } from '../domain/cpu/cast'
-import type { StoryWins } from '../domain/record/storyProgress'
+import { storyFaces, type StoryWins } from '../domain/record/storyProgress'
 import { storyProgressText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
@@ -29,7 +29,8 @@ export function StoryPicker({ ids, stories, selected, wins, onSelect, onBack }: 
     >
       <ul className="story-picker__list">
         {ids.map((id) => {
-          const { faces, members } = stories[id]
+          const { members } = stories[id]
+          const beaten = wins[id] ?? []
           const { name, description } = storyText(id)
           return (
             <li key={id}>
@@ -40,16 +41,20 @@ export function StoryPicker({ ids, stories, selected, wins, onSelect, onBack }: 
                 onClick={() => onSelect(id)}
               >
                 <span className="story-card__faces">
-                  {members
-                    .filter((member) => faces.includes(member.id))
-                    .map((member) => (
+                  {storyFaces(stories[id], beaten).map((member, index) =>
+                    member ? (
                       <CpuAvatar key={member.id} character={member} kind="full" />
-                    ))}
+                    ) : (
+                      <span key={index} className="story-card__unknown" aria-hidden="true">
+                        ？
+                      </span>
+                    )
+                  )}
                 </span>
                 <span className="story-card__text">
                   <strong>{name}</strong>
                   <span>{description}</span>
-                  <small>{storyProgressText({ members }, wins[id] ?? [])}</small>
+                  <small>{storyProgressText({ members }, beaten)}</small>
                 </span>
               </button>
             </li>

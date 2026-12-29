@@ -1,10 +1,10 @@
-/** 「女子高校の文化祭」の人物の名前と口上。設定は docs/stories/girls-school */
+/** 「澄浜女子高校の文化祭」の人物の名前と口上。設定は docs/stories/girls-school */
 import type { GirlsSchoolId } from '../../domain/cpu/stories/girlsSchool'
 import type { StoryText } from './types'
 
 export const GIRLS_SCHOOL_TEXT: StoryText<GirlsSchoolId> = {
-  name: '女子高校の文化祭',
-  description: '海の見える澄浜女子高校の、将棋対決の会場',
+  name: '澄浜女子高校の文化祭',
+  description: '海の見える学校の、将棋対決の会場',
   notice: '人物は架空です。写真は画像生成で作りました。',
   avatarBackground: '#c9d3df',
   characters: {

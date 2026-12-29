@@ -22,6 +22,19 @@ export function openMembers(story: Story, beaten: readonly string[]): readonly C
   )
 }
 
+/**
+ * ストーリーを選ぶ画面に顔を出す 3 つの枠。1 人目はいつも出し、残りは最近開いた 2 人。
+ * まだ開いていない枠は null にして、だれがいるかを先に見せない
+ */
+export function storyFaces(
+  story: Story,
+  beaten: readonly string[]
+): readonly (CpuCharacter | null)[] {
+  const [first, ...rest] = openMembers(story, beaten)
+  const recent = rest.slice(-2)
+  return [first, recent[0] ?? null, recent[1] ?? null]
+}
+
 export interface StoryWin {
   readonly beaten: readonly string[]
   /** 今回の勝ちで開いた相手 */

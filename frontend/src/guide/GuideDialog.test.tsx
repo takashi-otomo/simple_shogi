@@ -47,7 +47,8 @@ describe('GuideDialog', () => {
     const links = topLinks()
     expect(links.map((link) => link.textContent)).toEqual([
       ...GUIDE.sections.map((s) => s.title),
-      '戦法'
+      '戦法',
+      '個人情報について'
     ])
     for (const [i, section] of GUIDE.sections.entries()) {
       const heading = within(dialog).getByRole('heading', { level: 3, name: section.title })
@@ -103,7 +104,7 @@ describe('GuideDialog', () => {
       Object.defineProperty(body, 'clientHeight', { configurable: true, value: 600 })
       body.scrollTop = 4400
       fireEvent.scroll(body)
-      expect(current()).toEqual(['戦法'])
+      expect(current()).toEqual(['個人情報について'])
     })
 
     it('目次の項目を押すと、すぐにその項目が選ばれる', async () => {
@@ -140,7 +141,7 @@ describe('GuideDialog', () => {
     expect(note).toHaveTextContent('運営者は、個人情報を集めません')
     expect(note).toHaveTextContent('このブラウザーの中だけに保存')
     expect(note).toHaveTextContent('Cloudflare が IP アドレスなどを処理します')
-    expect(within(note).getByRole('link', { name: '書体の使用許諾' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '書体の使用許諾' })).toHaveAttribute(
       'href',
       '/licenses/fonts.txt'
     )
@@ -529,6 +530,9 @@ describe('GuideDialog', () => {
           const element = document.getElementById(`guide-scene-${scene.id}`)!
           element.getBoundingClientRect = () => ({ top: 110 + (i - 2) * 600 }) as DOMRect
         })
+        // 個人情報の章は、まだ下にある
+        document.getElementById('guide-privacy')!.getBoundingClientRect = () =>
+          ({ top: 5000 }) as DOMRect
         fireEvent.wheel(body)
         fireEvent.scroll(body)
         const current = within(nav())
