@@ -3,17 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from './application/ports/cpuPlayer'
 import { StoryError, type ClaimResult, type StoryReferee } from './application/ports/storyReferee'
-import type { StoryWins } from './domain/record/storyProgress'
+import { STORIES } from './domain/cpu/story'
+import type { StoryBadges, StoryWins } from './domain/record/storyProgress'
 import { pickMode, setupDialog } from './test/playMode'
 import { renderApp } from './test/renderApp'
 
 /** 答えを試験の側で決めるサーバーと、すぐ投了する CPU */
-function setup(beaten: readonly string[] = []) {
+function setup(beaten: readonly string[] = [], settings: object = {}) {
   localStorage.setItem(
     'shogi_game_settings_v1',
-    JSON.stringify({ opponent: 'cpu', mode: 'story', cpu: { side: 'sente' } })
+    JSON.stringify({ opponent: 'cpu', mode: 'story', cpu: { side: 'sente' }, ...settings })
   )
   let wins: StoryWins = { komorebi: beaten }
+  let badges: StoryBadges = {}
   const seeds: (string | undefined)[] = []
   const cpu: CpuPlayer = {
     choose: async ({ seed }: CpuRequest, _signal, onThought) => {
@@ -37,13 +39,19 @@ function setup(beaten: readonly string[] = []) {
       referee: { begin, claim, watch: () => () => {} },
       storyProgress: {
         load: () => wins,
-        save: () => {}
+        save: () => {},
+        loadBadges: () => badges,
+        saveBadges: () => {}
       }
     }
   })
   const answer = (result: ClaimResult) =>
     act(async () => {
-      if (result === 'accepted') wins = { komorebi: [...beaten, 'fuuta'] }
+      if (result === 'accepted') {
+        const { challenge } = begin.mock.calls[0][0]
+        if (challenge) badges = { komorebi: { [challenge]: ['fuuta'] } }
+        else wins = { komorebi: [...beaten, 'fuuta'] }
+      }
       settle(result)
     })
   return { begin, claim, seeds, answer }
@@ -142,5 +150,26 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     expect(begin).not.toHaveBeenCalled()
     expect(claim).not.toHaveBeenCalled()
     expect(seeds).toEqual([undefined])
+  })
+
+  it('駒落ちの縛りは、縛りを伝えて券をもらい、認められたらバッジが着く', async () => {
+    const everyone = STORIES.komorebi.members.map(({ id }) => id)
+    const { begin, answer } = setup(everyone, {
+      challenge: 'handicap',
+      cpu: { character: 'fuuta' }
+    })
+    await pickMode('story')
+    await press()
+    expect(begin).toHaveBeenCalledWith({
+      story: 'komorebi',
+      character: 'fuuta',
+      cpuSide: 'sente',
+      challenge: 'handicap'
+    })
+    await userEvent.click(await screen.findByRole('button', { name: /３三/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^３四/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
+    await answer('accepted')
+    expect(dialog).toHaveTextContent('フウタに、駒落ちのバッジが着きました')
   })
 })

@@ -10,7 +10,7 @@ import {
 import type { StoryId } from '../../domain/cpu/character'
 import { STORY_IDS } from '../../domain/cpu/story'
 import { CPU_VERSION } from '../../domain/cpu/version'
-import type { StoryWins } from '../../domain/record/storyProgress'
+import type { StoryBadges, StoryWins } from '../../domain/record/storyProgress'
 import type { StoryProgressRepository } from '../../domain/record/storyProgressRepository'
 
 const PROOFS_KEY = 'shogi_story_proofs_v1'
@@ -90,6 +90,7 @@ export async function openStoryReferee(
   const key = await importPublicKey(publicKey)
   let proofs: Proofs = {}
   let wins: StoryWins = {}
+  let badges: StoryBadges = {}
 
   /** 署名が正しいものだけを取り入れる */
   const accept = async (story: StoryId, text: unknown): Promise<boolean> => {
@@ -98,6 +99,7 @@ export async function openStoryReferee(
     if (proof?.story !== story) return false
     proofs = { ...proofs, [story]: text }
     wins = { ...wins, [story]: proof.beaten }
+    badges = { ...badges, [story]: proof.badges ?? {} }
     return true
   }
 
@@ -145,13 +147,17 @@ export async function openStoryReferee(
           if (next[story]?.length !== 0 || !proofs[story]) continue
           proofs = { ...proofs, [story]: undefined }
           wins = { ...wins, [story]: [] }
+          badges = { ...badges, [story]: {} }
           write(PROOFS_KEY, proofs)
           write(
             CLAIMS_KEY,
             loadClaims().filter((claim) => claim.story !== story)
           )
         }
-      }
+      },
+      loadBadges: () => badges,
+      // バッジも claim で加わり、進行と一緒に消える
+      saveBadges: () => {}
     },
     referee: {
       async begin(request) {

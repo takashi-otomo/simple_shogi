@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
-import { nextMember, openMembers } from '../domain/record/storyProgress'
+import { nextMember, openMembers, wornBy, type Badges } from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
+import { CHALLENGE_NAMES, termsName } from '../presentation/challengeText'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
+import { BadgeSlots } from './ChallengeBadge'
 import { ConfirmDialog } from './ConfirmDialog'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -20,6 +23,9 @@ export interface CharacterPickerProps {
   beaten: readonly string[]
   /** 勝った人物だけを並べる（対 CPU 戦）。進行のリセットは出さない */
   onlyBeaten?: boolean
+  /** 選んである縛り。あれば、条件とバッジを出し、相手を 1 人に決めてもらう */
+  challenge?: Challenge | null
+  badges?: Badges
   onSelect: (character: CpuSettings['character']) => void
   /** このストーリーの進行を消す。確認は、この画面で済ませてから呼ぶ */
   onReset: () => void
@@ -45,6 +51,8 @@ export function CharacterPicker({
   storyName,
   beaten,
   onlyBeaten = false,
+  challenge = null,
+  badges = {},
   onSelect,
   onReset,
   onBack
@@ -54,11 +62,13 @@ export function CharacterPicker({
   const open = openMembers(story, beaten)
   const next = nextMember(story, beaten)
   const beatenCount = members.filter(({ id }) => beaten.includes(id)).length
-  const progress = onlyBeaten
-    ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
-    : next
-      ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
-      : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
+  const progress = challenge
+    ? `${CHALLENGE_NAMES[challenge]}。勝つと、その人物にバッジが着きます。`
+    : onlyBeaten
+      ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
+      : next
+        ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
+        : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
 
   const picker = (
     <Dialog
@@ -69,7 +79,7 @@ export function CharacterPicker({
       onClose={onBack}
       actions={
         <>
-          {!onlyBeaten && (
+          {!onlyBeaten && !challenge && (
             <Button
               kind="quiet"
               className="character-picker__reset"
@@ -84,20 +94,22 @@ export function CharacterPicker({
       }
     >
       <ul className="character-picker__list">
-        <li>
-          <button
-            type="button"
-            className="character-card"
-            aria-pressed={selected === 'random'}
-            onClick={() => onSelect('random')}
-          >
-            <span className="character-card__unknown" aria-hidden="true">
-              ？
-            </span>
-            <strong>おまかせ</strong>
-            <span>{onlyBeaten ? '勝った' : '開いた'}相手から</span>
-          </button>
-        </li>
+        {!challenge && (
+          <li>
+            <button
+              type="button"
+              className="character-card"
+              aria-pressed={selected === 'random'}
+              onClick={() => onSelect('random')}
+            >
+              <span className="character-card__unknown" aria-hidden="true">
+                ？
+              </span>
+              <strong>おまかせ</strong>
+              <span>{onlyBeaten ? '勝った' : '開いた'}相手から</span>
+            </button>
+          </li>
+        )}
         {members
           .filter(({ id }) => !onlyBeaten || beaten.includes(id))
           .map((member) => (
@@ -106,7 +118,7 @@ export function CharacterPicker({
                 <OpenCard
                   member={member}
                   mark={
-                    onlyBeaten
+                    onlyBeaten || challenge
                       ? null
                       : beaten.includes(member.id)
                         ? 'beaten'
@@ -114,6 +126,12 @@ export function CharacterPicker({
                           ? 'next'
                           : null
                   }
+                  profile={
+                    challenge
+                      ? `レベル ${member.level}・${termsName(challenge, member.level)}`
+                      : profileText(member)
+                  }
+                  worn={challenge ? wornBy(badges, member.id) : null}
                   selected={selected === member.id}
                   onSelect={onSelect}
                 />
@@ -132,7 +150,7 @@ export function CharacterPicker({
       <ConfirmDialog
         open={confirming}
         title="進行をリセットしますか？"
-        message={`「${storyText(story.id).name}」で ${beatenCount} 人に勝った記録を消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。`}
+        message={`「${storyText(story.id).name}」で ${beatenCount} 人に勝った記録と、着いたバッジを消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。`}
         confirmLabel="リセットする"
         danger
         onConfirm={onReset}
@@ -147,10 +165,15 @@ const MARKS = { beaten: '勝ち', next: '次の相手' } as const
 function OpenCard({
   member,
   mark,
+  profile,
+  worn,
   selected,
   onSelect
 }: {
   member: CpuCharacter
+  profile: string
+  /** 着いているバッジ。バッジを出さないときは null */
+  worn: readonly Challenge[] | null
   mark: keyof typeof MARKS | null
   selected: boolean
   onSelect: CharacterPickerProps['onSelect']
@@ -167,7 +190,8 @@ function OpenCard({
       )}
       <CpuAvatar character={member} kind="full" />
       <strong>{characterText(member).name}</strong>
-      <ProfileLine text={profileText(member)} />
+      <ProfileLine text={profile} />
+      {worn && <BadgeSlots worn={worn} />}
     </button>
   )
 }

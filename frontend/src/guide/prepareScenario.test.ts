@@ -12,7 +12,12 @@ function repositories() {
     ...createLocalStorageGameRecordRepository(memoryStorage())
   } satisfies GameRecordRepository
   const settings = { load: vi.fn(), save: vi.fn() } satisfies GameSettingsRepository
-  const storyProgress = { load: vi.fn(), save: vi.fn() } satisfies StoryProgressRepository
+  const storyProgress = {
+    load: vi.fn(),
+    save: vi.fn(),
+    loadBadges: vi.fn(() => ({})),
+    saveBadges: vi.fn()
+  } satisfies StoryProgressRepository
   return { records, settings, storyProgress }
 }
 

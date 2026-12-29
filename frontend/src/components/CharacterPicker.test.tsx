@@ -89,7 +89,7 @@ describe('CharacterPicker', () => {
     await userEvent.click(reset)
     const confirm = screen.getByRole('dialog', { name: '進行をリセットしますか？' })
     expect(confirm).toHaveTextContent(
-      '「こもれび町」で 3 人に勝った記録を消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。'
+      '「こもれび町」で 3 人に勝った記録と、着いたバッジを消し、1 人目からやり直します。元に戻せません。対局履歴と達成は、そのまま残ります。'
     )
     const cancel = within(confirm).getByRole('button', { name: 'キャンセル' })
     expect(cancel).toHaveFocus()
@@ -106,6 +106,29 @@ describe('CharacterPicker', () => {
   it('進行がなければ、リセットを押せない', () => {
     renderPicker([])
     expect(screen.getByRole('button', { name: '進行をリセット' })).toBeDisabled()
+  })
+
+  it('縛りでは、条件と着いたバッジを出し、おまかせとリセットは出さない', async () => {
+    const onSelect = vi.fn()
+    render(
+      <CharacterPicker
+        selected="miharu"
+        story={story}
+        beaten={ids}
+        challenge="handicap"
+        badges={{ quick: ['miharu'], handicap: ['fuuta'] }}
+        onSelect={onSelect}
+        onReset={vi.fn()}
+        onBack={vi.fn()}
+      />
+    )
+    expect(screen.getByText(/勝つと、その人物にバッジが着きます/)).toBeVisible()
+    const miharu = screen.getByRole('button', { name: /ミハル/ })
+    expect(miharu).toHaveTextContent('レベル 8・二枚落ち')
+    expect(within(miharu).getByRole('img', { name: '早指しのバッジ' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /おまかせ|リセット/ })).not.toBeInTheDocument()
+    await userEvent.click(miharu)
+    expect(onSelect).toHaveBeenCalledWith('miharu')
   })
 
   it('全員に勝つと、次の相手の印がなくなる', () => {

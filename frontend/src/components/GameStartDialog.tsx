@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useId, useState } from 'react'
+import { CHALLENGES, type Challenge } from '../domain/cpu/challenge'
 import {
   MAX_NAME_LENGTH,
   normalizeSettings,
@@ -26,7 +27,12 @@ import type {
   WatchSettings
 } from '../domain/settings/types'
 import type { StoryId } from '../domain/cpu/character'
-import type { StoryWins } from '../domain/record/storyProgress'
+import {
+  challengesOpen,
+  wornBy,
+  type StoryBadges,
+  type StoryWins
+} from '../domain/record/storyProgress'
 import type { Cast } from '../domain/cpu/cast'
 import {
   HANDICAPS,
@@ -43,9 +49,12 @@ import type { TimeControl } from '../domain/clock/types'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
+import { CHALLENGE_NAMES, termsName } from '../presentation/challengeText'
 import { PLAY_MODE_NAMES } from '../presentation/playModeText'
 import { needsWin, playModeOf } from '../domain/settings/playMode'
+import { ChallengeBadge } from './ChallengeBadge'
 import { CharacterPicker } from './CharacterPicker'
+import { MissionPanel } from './MissionPanel'
 import { CpuAvatar } from './CpuAvatar'
 import { StoryPicker } from './StoryPicker'
 import { ChoiceRow, SelectField } from './GameStartFields'
@@ -66,6 +75,11 @@ export type Way = (typeof WAYS)[number]['value']
 const ONLINE_TIME: TimeControl = { mainSeconds: 600, byoyomiSeconds: 30 }
 
 const SPEEDS = WATCH_SPEEDS.map((value) => ({ value, label: WATCH_SPEED_LABELS[value] }))
+
+const CHALLENGE_OPTIONS = [
+  { value: 'normal', label: '普通' },
+  ...CHALLENGES.map((value) => ({ value, label: CHALLENGE_NAMES[value] }))
+] as const
 
 const PLAYERS: readonly Player[] = ['sente', 'gote']
 
@@ -88,6 +102,10 @@ export interface GameStartDialogProps {
   settings: GameSettings
   /** ストーリーごとの、勝った人物。開いていない人物は選べない */
   wins: StoryWins
+  /** ストーリーごとの、縛りで勝った人物 */
+  badges?: StoryBadges
+  /** 開いたときに、相手の一覧から始めるか */
+  picksOpponent?: boolean
   /** 選べるストーリーと人物。ストーリーが 1 つだけなら、ストーリーの欄を出さない */
   cast: Cast
   onStart: (settings: GameSettings) => void
@@ -132,6 +150,8 @@ function GameStartContent({
   open,
   settings,
   wins,
+  badges: allBadges = {},
+  picksOpponent = false,
   cast: { ids: storyIds, stories },
   onStart,
   onResetStory,
@@ -143,7 +163,9 @@ function GameStartContent({
   const [draft, setDraft] = useState<GameSettings>(() =>
     settleCharacters(normalizeSettings(settings), wins, stories)
   )
-  const [picking, setPicking] = useState<'story' | 'character' | null>(null)
+  const [picking, setPicking] = useState<'story' | 'character' | null>(
+    picksOpponent ? 'character' : null
+  )
   const id = useId()
   const [way, setWay] = useState<Way>(invite?.way ?? 'here')
   const [side, setSide] = useState<SideChoice>('random')
@@ -207,6 +229,19 @@ function GameStartContent({
   const chosenId = inStory ? draft.cpu.character : draft.cpu.practice
   const chosen = members.find(({ id }) => id === chosenId)
 
+  const badges = allBadges[draft.story] ?? {}
+  const opensChallenges = inStory && challengesOpen(stories[draft.story], wins[draft.story] ?? [])
+  const challenge = opensChallenges ? draft.challenge : null
+  /** 縛りでは相手を 1 人に決める。「おまかせ」だったら、まだバッジのない最初の人にする */
+  const chooseChallenge = (next: Challenge | null) =>
+    change((d) => {
+      const all = stories[d.story].members
+      const { character } = d.cpu
+      if (!next || all.some(({ id }) => id === character)) return { ...d, challenge: next }
+      const first = all.find(({ id }) => !badges[next]?.includes(id)) ?? all[0]
+      return { ...d, challenge: next, cpu: { ...d.cpu, character: first.id } }
+    })
+
   const handicapField = (
     <SelectField
       id={`${id}-handicap`}
@@ -234,7 +269,8 @@ function GameStartContent({
       <p>
         <small>ストーリー</small>
         <strong>{storyName}</strong>
-        <span>{description}</span>
+        {/* 縛りを選べるようになると欄が増えるので、狭い画面では省く */}
+        <span data-optional={opensChallenges || undefined}>{description}</span>
       </p>
       <Button onClick={() => setPicking('story')}>ストーリーを変える</Button>
     </div>
@@ -264,6 +300,8 @@ function GameStartContent({
         storyName={choosesStory ? storyName : undefined}
         beaten={wins[draft.story] ?? []}
         onlyBeaten={!inStory}
+        challenge={challenge}
+        badges={badges}
         onSelect={(character) => {
           setCpu(inStory ? { character } : { practice: character })
           setPicking(null)
@@ -427,7 +465,16 @@ function GameStartContent({
                 {storyRow}
                 <div className="game-start-cpu-profile" data-testid="cpu-profile">
                   {chosen ? (
-                    <CpuAvatar character={chosen} kind="full" />
+                    <span className="game-start-cpu-profile__face">
+                      <CpuAvatar character={chosen} kind="full" />
+                      {opensChallenges && (
+                        <span className="game-start-cpu-profile__badges">
+                          {wornBy(badges, chosen.id).map((worn) => (
+                            <ChallengeBadge key={worn} challenge={worn} />
+                          ))}
+                        </span>
+                      )}
+                    </span>
                   ) : (
                     <span className="character-card__unknown" aria-hidden="true">
                       ？
@@ -437,7 +484,7 @@ function GameStartContent({
                     <strong>{chosen ? characterText(chosen).name : 'おまかせ'}</strong>
                     <small>
                       {chosen
-                        ? `${profileText(chosen)}${inStory ? '・平手' : ''}`
+                        ? `${profileText(chosen)}${inStory ? `・${termsName(challenge, chosen.level)}` : ''}`
                         : inStory
                           ? '平手'
                           : ''}
@@ -451,11 +498,25 @@ function GameStartContent({
                   <Button onClick={() => setPicking('character')}>相手を変える</Button>
                 </div>
               </div>
+              {opensChallenges && (
+                <ChoiceRow
+                  legend="縛り"
+                  name={`${id}-challenge`}
+                  options={CHALLENGE_OPTIONS}
+                  value={challenge ?? 'normal'}
+                  onChange={(value) => chooseChallenge(value === 'normal' ? null : value)}
+                  extra={
+                    <span className="challenge-soon">
+                      ？？？<small>Coming soon</small>
+                    </span>
+                  }
+                />
+              )}
               <div
                 className={`game-start-settings__row game-start-settings__cpu${inStory ? '' : ' game-start-settings__row--three'}`}
               >
                 {!inStory && handicapField}
-                {handicap ? (
+                {challenge ? null : handicap ? (
                   <SelectField
                     id={`${id}-handicap-side`}
                     label="駒を落とす側"
@@ -517,7 +578,21 @@ function GameStartContent({
               </div>
             </fieldset>
           )}
-          {!watching && !searching && (
+          {inStory && (
+            <MissionPanel
+              challenge={challenge}
+              level={chosen?.level ?? null}
+              open={opensChallenges}
+              count={
+                challenge
+                  ? stories[draft.story].members.filter(({ id }) => badges[challenge]?.includes(id))
+                      .length
+                  : 0
+              }
+              total={stories[draft.story].members.length}
+            />
+          )}
+          {!watching && !searching && !inStory && (
             <TimeFields
               // 選べる値が違うので、入れ替えたら欄を作り直す
               key={inviting ? 'online' : 'here'}
@@ -533,9 +608,11 @@ function GameStartContent({
             {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
           </p>
         ) : vsCpu ? (
-          <p className="game-start-guide">
-            {cpuGuide(handicap, draft.cpu)}自分の駒は、いつも手前に置きます。
-          </p>
+          challenge ? null : (
+            <p className="game-start-guide">
+              {cpuGuide(handicap, draft.cpu)}自分の駒は、いつも手前に置きます。
+            </p>
+          )
         ) : (
           <dl className="game-start-guide">
             {PLAYERS.map((player) => (
@@ -546,7 +623,7 @@ function GameStartContent({
             ))}
           </dl>
         )}
-        {!watching && !searching && (
+        {!watching && !searching && !inStory && (
           <p className="game-start-time-rule">
             {inviting
               ? `${timeGuide(normalizeTimeControl(onlineTime))}。時間制限なしは選べません。`

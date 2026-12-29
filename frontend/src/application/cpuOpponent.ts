@@ -1,6 +1,7 @@
 /** CPU との対局の決まり: どちらが CPU か、いま CPU の番か */
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { cpuFullName } from '../domain/cpu/opponent'
+import { storyTerms } from '../domain/settings/storyTerms'
 import { decideStyle } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
 import { availableStyles, type CpuStyle } from '../domain/cpu/style'
@@ -44,15 +45,35 @@ export function createCpuOpponent(
   }
 }
 
+/** ストーリーの相手を決める。縛りでは、手番と駒を落とす側も決まっている */
+export function createStoryOpponent(
+  story: Story,
+  { cpu, challenge }: Pick<GameSettings, 'cpu' | 'challenge'>,
+  random: () => number
+): CpuOpponent {
+  if (!challenge) return createCpuOpponent(story, cpu, random)
+  const character = pickMember(story, cpu, random)
+  const { handicap } = storyTerms(challenge, character.level)
+  const settings: CpuSettings = {
+    ...cpu,
+    character: character.id,
+    side: 'random',
+    handicapSide: 'human'
+  }
+  return { ...createCpuOpponent(story, settings, random, handicap), challenge }
+}
+
+const pickMember = ({ members }: Story, { character }: CpuSelection, random: () => number) =>
+  members.find(({ id }) => id === character) ?? members[Math.floor(random() * members.length)]
+
 /** その人のレベルとクセで指す相手。駒落ちで使えない戦法なら、決まった戦法なしで指す */
 function decideCharacter(
-  { members }: Story,
-  { character: chosen }: CpuSelection,
+  story: Story,
+  selection: CpuSelection,
   random: () => number,
   usable: readonly CpuStyle[]
 ): Omit<CpuOpponent, 'side'> {
-  const character =
-    members.find(({ id }) => id === chosen) ?? members[Math.floor(random() * members.length)]
+  const character = pickMember(story, selection, random)
   const style = decideStyle(character, usable, random)
   return {
     level: character.level,

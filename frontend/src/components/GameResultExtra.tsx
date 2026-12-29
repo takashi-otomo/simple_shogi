@@ -5,6 +5,7 @@ import { characterText, profileText } from '../presentation/cpuCharacters'
 import { PROOF_TEXTS } from '../presentation/onlineText'
 import { CpuAvatar } from './CpuAvatar'
 import { EarnedAchievements } from './EarnedAchievements'
+import { EarnedBadge, type EarnedBadgeProps } from './EarnedBadge'
 
 export interface GameResultExtraProps {
   earned: readonly AchievementId[]
@@ -12,6 +13,8 @@ export interface GameResultExtraProps {
   opened?: CpuCharacter | null
   /** ストーリーの全員に、はじめて勝ったか */
   completed?: boolean
+  /** 縛りの勝ちで着いたバッジ */
+  earnedBadge?: EarnedBadgeProps | null
   /** 勝ちをサーバーで確かめている様子 */
   proof?: keyof typeof PROOF_TEXTS
   /** 負けが続き、勝った相手との練習をすすめるか */
@@ -23,6 +26,7 @@ export function GameResultExtra({
   earned,
   opened,
   completed,
+  earnedBadge,
   proof,
   suggestsPractice
 }: GameResultExtraProps) {
@@ -36,7 +40,12 @@ export function GameResultExtra({
         </p>
       )}
       {opened && <OpenedOpponent character={opened} />}
-      {completed && <p className="next-opponent next-opponent--completed">全員に勝ちました</p>}
+      {completed && (
+        <p className="next-opponent next-opponent--completed">
+          全員に勝ちました。早指しと駒落ちの縛りに挑めます
+        </p>
+      )}
+      {earnedBadge && <EarnedBadge {...earnedBadge} />}
       {suggestsPractice && (
         <p className="next-opponent">対 CPU 戦で、勝った相手や駒落ちの練習もできます。</p>
       )}

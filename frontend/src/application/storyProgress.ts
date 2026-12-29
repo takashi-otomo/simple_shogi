@@ -1,15 +1,19 @@
 /** ストーリーの進みの読み込みと、勝ったときの保存、選んだ相手のそろえ方 */
+import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import type { Cast, Stories } from '../domain/cpu/cast'
 import { DEFAULT_STORY, STORIES, type Story } from '../domain/cpu/story'
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import {
+  addBadge,
   beatenUpTo,
   beatMember,
+  challengesOpen,
   nextMember,
   openMembers,
   resolveCharacter,
+  type StoryBadges,
   type StoryWin,
   type StoryWins
 } from '../domain/record/storyProgress'
@@ -49,24 +53,52 @@ export function countWin(
   return { ...win, opened: opened && stories[story].members.includes(opened) ? opened : null }
 }
 
+/** ストーリーの対局の勝ちで、新しく手に入るもの */
+export interface StoryReward extends Pick<StoryWin, 'opened' | 'completed'> {
+  /** 今回の勝ちで着いたバッジ */
+  readonly badge: Challenge | null
+}
+
+export const NO_REWARD: StoryReward = { opened: null, completed: false, badge: null }
+
+/** 勝った相手から、新しく手に入るものを決める。保存はしない */
+export function rewardOf(
+  { character, challenge = null }: { character: CpuCharacter; challenge?: Challenge | null },
+  { wins, badges }: { wins: StoryWins; badges: StoryBadges },
+  stories: Stories = STORIES
+): StoryReward {
+  if (challenge) {
+    const has = badges[character.story]?.[challenge]?.includes(character.id)
+    return { ...NO_REWARD, badge: has ? null : challenge }
+  }
+  const { opened, completed } = countWin(character, wins, stories)
+  return { ...NO_REWARD, opened, completed }
+}
+
 /** 終わった対局を進みに加えて保存する。人物に勝ったとき以外は、何も変えない */
 export function awardStoryWin(
   storyProgress: StoryProgressRepository,
   cpu: SessionCpu,
   winner: Player | null,
   stories: Stories = STORIES
-): Pick<StoryWin, 'opened' | 'completed'> {
+): StoryReward {
   if (!cpu || isWatch(cpu) || !cpu.character || winner === null || winner === cpu.side) {
-    return { opened: null, completed: false }
+    return NO_REWARD
   }
+  const { character, challenge } = cpu
+  const { story, id } = character
   const wins = storyProgress.load() ?? {}
-  const { beaten, opened, completed } = countWin(cpu.character, wins, stories)
-  storyProgress.save({ ...wins, [cpu.character.story]: beaten })
-  return { opened, completed }
+  const badges = storyProgress.loadBadges()
+  if (challenge) {
+    storyProgress.saveBadges({ ...badges, [story]: addBadge(badges[story] ?? {}, challenge, id) })
+  } else {
+    storyProgress.save({ ...wins, [story]: countWin(character, wins, stories).beaten })
+  }
+  return rewardOf({ character, challenge }, { wins, badges }, stories)
 }
 
 /**
- * 1 つのストーリーの進行を消して保存し、新しい進みを返す。wins は、保存を読めないときに使う。
+ * 1 つのストーリーの進行とバッジを消して保存し、新しい進みを返す。wins は、保存を読めないときに使う。
  * 保存ごと消すと、達成からの引き継ぎ（loadStoryWins）がまた働くので、空の一覧にする
  */
 export function resetStoryWins(
@@ -76,6 +108,7 @@ export function resetStoryWins(
 ): StoryWins {
   const reset = { ...(storyProgress.load() ?? wins), [story]: [] }
   storyProgress.save(reset)
+  storyProgress.saveBadges({ ...storyProgress.loadBadges(), [story]: {} })
   return reset
 }
 
@@ -112,7 +145,7 @@ export const settleStory = (settings: GameSettings, { ids }: Pick<Cast, 'ids'>):
     ? settings
     : switchStory(settings, ids.includes(DEFAULT_STORY) ? DEFAULT_STORY : ids[0])
 
-/** 選んである人物を、選べる人物にそろえる。対 CPU 戦と観戦では、勝った相手でなければ「おまかせ」にする */
+/** 選んである人物と縛りを、選べるものにそろえる。対 CPU 戦と観戦では、勝った相手でなければ「おまかせ」にする */
 export function settleCharacters(
   settings: GameSettings,
   wins: StoryWins,
@@ -124,6 +157,7 @@ export function settleCharacters(
   const settle = (chosen: string) => (members.some(({ id }) => id === chosen) ? chosen : 'random')
   return {
     ...settings,
+    challenge: challengesOpen(stories[story], beaten) ? settings.challenge : null,
     cpu: {
       ...cpu,
       character: resolveCharacter(stories[story], beaten, cpu.character),
