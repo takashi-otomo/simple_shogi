@@ -353,7 +353,9 @@ describe('GameStartDialog', () => {
       expect(mission).toHaveTextContent('四枚落ちで勝つ')
       expect(mission).toHaveTextContent('待ったを使えません')
       expect(mission).toHaveTextContent('駒落ちのバッジ 0 / 37 人')
-      expect(screen.queryByLabelText('あなたの手番')).not.toBeInTheDocument()
+      for (const label of ['あなたの手番', '駒を落とす側', '手合割']) {
+        expect(screen.queryByLabelText(label)).not.toBeInTheDocument()
+      }
       await user.click(button('対局を始める'))
       expect(onStart.mock.calls[0][0]).toMatchObject({
         challenge: 'handicap',

@@ -269,7 +269,8 @@ function GameStartContent({
       <p>
         <small>ストーリー</small>
         <strong>{storyName}</strong>
-        <span>{description}</span>
+        {/* 縛りを選べるようになると欄が増えるので、狭い画面では省く */}
+        <span data-optional={opensChallenges || undefined}>{description}</span>
       </p>
       <Button onClick={() => setPicking('story')}>ストーリーを変える</Button>
     </div>
@@ -515,7 +516,7 @@ function GameStartContent({
                 className={`game-start-settings__row game-start-settings__cpu${inStory ? '' : ' game-start-settings__row--three'}`}
               >
                 {!inStory && handicapField}
-                {handicap ? (
+                {challenge ? null : handicap ? (
                   <SelectField
                     id={`${id}-handicap-side`}
                     label="駒を落とす側"
@@ -527,7 +528,7 @@ function GameStartContent({
                     <option value="cpu">CPU</option>
                     <option value="human">あなた</option>
                   </SelectField>
-                ) : challenge ? null : (
+                ) : (
                   <SelectField
                     id={`${id}-side`}
                     label="あなたの手番"

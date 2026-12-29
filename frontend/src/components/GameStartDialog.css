@@ -415,6 +415,10 @@ p.game-start-guide {
 }
 
 @media (max-width: 599px) {
+  .game-start-story [data-optional] {
+    display: none;
+  }
+
   .game-start-story p {
     flex-direction: column;
     align-items: flex-start;

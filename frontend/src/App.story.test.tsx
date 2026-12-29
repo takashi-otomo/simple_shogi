@@ -149,7 +149,9 @@ describe('ストーリーで、次の相手を開く', () => {
     await userEvent.click(screen.getByRole('button', { name: /^２六/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
     expect(dialog).toHaveTextContent('早指しで勝ちました')
-    expect(dialog).toHaveTextContent('フウタに、早指しのバッジが着きました')
+    expect(await within(dialog).findByTestId('earned-badge')).toHaveTextContent(
+      'フウタに、早指しのバッジが着きました'
+    )
     expect(dialog).toHaveTextContent('この先に、まだ何かがあるようです')
     await userEvent.click(within(dialog).getByRole('button', { name: '次の相手を選ぶ' }))
     expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toHaveTextContent('早指し')
