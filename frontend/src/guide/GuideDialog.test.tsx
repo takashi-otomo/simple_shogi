@@ -1,6 +1,15 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+  type MockInstance
+} from 'vitest'
 import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
@@ -104,6 +113,18 @@ describe('GuideDialog', () => {
     expect(body.lastElementChild).toBe(credit)
   })
 
+  it('個人情報を集めないことと、配信のために処理される情報を説明する', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const note = screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    expect(note).toHaveTextContent('運営者は、個人情報を集めません')
+    expect(note).toHaveTextContent('このブラウザーの中だけに保存')
+    expect(note).toHaveTextContent('Cloudflare が IP アドレスなどを処理します')
+    expect(within(note).getByRole('link', { name: '書体の使用許諾' })).toHaveAttribute(
+      'href',
+      '/licenses/fonts.txt'
+    )
+  })
+
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     for (const shot of shots) {
@@ -157,20 +178,71 @@ describe('GuideDialog', () => {
     }
   })
 
-  it('チャプターのボタンを押すと、開始時刻の少し先に移して再生する', async () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
-    render(<GuideDialog open onClose={vi.fn()} />)
+  describe('動画の読み込み', () => {
     const video = GUIDE.sections.find((s) => s.id === 'start')!.video!
-    const chapter = timeline[video.id].chapters[1]
-    const list = screen.getByRole('list', { name: `${video.title}のチャプター` })
-    await userEvent.setup().click(within(list).getAllByRole('button')[1])
-    // 開始時刻ちょうどだと前の字幕の終わりと重なり、2 つの字幕が同時に出るため
-    expect((screen.getByLabelText(video.title) as HTMLVideoElement).currentTime).toBeCloseTo(
-      chapter.startSeconds + 0.01,
-      5
-    )
-    expect(play).toHaveBeenCalledTimes(1)
-    play.mockRestore()
+    const chapters = timeline[video.id].chapters
+    const player = () => screen.getByLabelText(video.title) as HTMLVideoElement
+    const chapterButton = (index: number) =>
+      within(screen.getByRole('list', { name: `${video.title}のチャプター` })).getAllByRole(
+        'button'
+      )[index]
+    let play: MockInstance<() => Promise<void>>
+    let fetchVideo: Mock
+
+    beforeEach(() => {
+      play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue(undefined)
+      fetchVideo = vi.fn(async () => new Response('mp4'))
+      vi.stubGlobal('fetch', fetchVideo)
+      URL.createObjectURL = vi.fn(() => 'blob:whole')
+      URL.revokeObjectURL = vi.fn()
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    // 公開先は動画の一部だけを返せないので、Safari で再生できず、ほかでも途中へ移れないため
+    it('再生を押すと、動画を丸ごと読み込んでから再生する', async () => {
+      let arrive: (response: Response) => void = () => {}
+      fetchVideo.mockReturnValue(new Promise<Response>((resolve) => (arrive = resolve)))
+      render(<GuideDialog open onClose={vi.fn()} />)
+      expect(fetchVideo).not.toHaveBeenCalled()
+      fireEvent.play(player())
+      expect(await screen.findByText('動画を読み込んでいます…')).toBeInTheDocument()
+      expect(play).not.toHaveBeenCalled()
+      arrive(new Response('mp4'))
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      expect(player()).toHaveAttribute('src', 'blob:whole')
+      expect(screen.queryByText('動画を読み込んでいます…')).toBeNull()
+      fireEvent.play(player())
+      expect(fetchVideo).toHaveBeenCalledExactlyOnceWith(`/guide/videos/${video.id}.mp4`)
+    })
+
+    it('チャプターのボタンを押すと、開始時刻の少し先に移して再生する', async () => {
+      const user = userEvent.setup()
+      render(<GuideDialog open onClose={vi.fn()} />)
+      for (const [n, index] of [1, 0].entries()) {
+        await user.click(chapterButton(index))
+        await waitFor(() => expect(play).toHaveBeenCalledTimes(n + 1))
+        // 開始時刻ちょうどだと前の字幕の終わりと重なり、2 つの字幕が同時に出るため
+        expect(player().currentTime).toBeCloseTo(chapters[index].startSeconds + 0.01, 5)
+      }
+      expect(fetchVideo).toHaveBeenCalledTimes(1)
+    })
+
+    it('丸ごと読み込めないときは、元のファイルをそのまま再生する', async () => {
+      fetchVideo.mockResolvedValue(new Response('', { status: 404 }))
+      render(<GuideDialog open onClose={vi.fn()} />)
+      fireEvent.play(player())
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      expect(player()).toHaveAttribute('src', `/guide/videos/${video.id}.mp4`)
+    })
+
+    it('閉じたら、読み込んだ動画を手放す', async () => {
+      const { unmount } = render(<GuideDialog open onClose={vi.fn()} />)
+      fireEvent.play(player())
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      unmount()
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:whole')
+    })
   })
 
   it('字幕の track は default ではなく（焼き込んだ字幕と二重に出さない）、動画の下に字幕の帯がない', () => {

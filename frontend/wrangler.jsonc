@@ -1,0 +1,11 @@
+{
+  // Cloudflare での公開の設定。画面のファイルを配るだけで、サーバーのプログラムは動かさない
+  "name": "simple-shogi",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  // アドレスはここに書かず、公開するときに指定する。それまでは外から開けない
+  "workers_dev": false,
+  "preview_urls": false,
+  // アクセスの記録を残さない
+  "observability": { "enabled": false }
+}
