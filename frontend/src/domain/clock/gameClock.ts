@@ -116,10 +116,13 @@ export function readClock(clock: GameClock, now: number): ClockState {
   // 終局後は、終局した時刻で止める
   const at = playing ? now : turnStartedAt
   const thinkMs = at - turnStartedAt
+  // 考えている間も止まって見えないように、手番の側の合計には、いまの手番の分も足す
+  const usedBy = (player: Player) =>
+    toSeconds(usedMs[player] + (playing && player === turn ? thinkMs : 0))
   const seconds = {
     elapsed: toSeconds(at - startedAt),
-    sente: toSeconds(usedMs.sente),
-    gote: toSeconds(usedMs.gote),
+    sente: usedBy('sente'),
+    gote: usedBy('gote'),
     currentThink: toSeconds(thinkMs)
   }
   if (timeControl === null) return { ...seconds, limits: null, timedOut: null }
