@@ -162,6 +162,32 @@
   background: var(--ai-soft);
 }
 
+.guide__video-loading {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.guide__privacy {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.guide__privacy h3,
+.guide__privacy p {
+  margin: 0 0 4px;
+}
+
+.guide__privacy h3 {
+  font-size: 14px;
+}
+
+.guide__privacy a {
+  color: inherit;
+}
+
 .guide__credit {
   margin: 0;
   padding-top: 8px;
