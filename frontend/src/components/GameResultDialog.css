@@ -51,6 +51,18 @@
   margin: 0;
 }
 
+/* 全文の場所を先に取り、1 文字ずつ見せる */
+.game-result-comment i {
+  font-style: normal;
+  animation: game-result-letter 1ms linear both;
+}
+
+@keyframes game-result-letter {
+  from {
+    opacity: 0;
+  }
+}
+
 /* スマホ（デザイン M6）。ボタンは縦に並べる */
 @media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
   .dialog.game-result-dialog .dialog__title {

@@ -1,11 +1,13 @@
 /** 人物の演出の選び方と時間（#490）。見た目は components/CharacterScene.css */
+import type { CueKind } from '../application/battleMood'
 import type { CpuCharacter } from '../domain/cpu/character'
 
 /** 対局の始め。versus は左右の対決、triple は後ろ・横・正面の三連カット */
 export type StartScene = 'versus' | 'triple'
 /** 相手が新しく開いたとき。shadow・doors・koma は正面の絵だけ、turn は振り向く */
 export type EntranceScene = 'shadow' | 'doors' | 'koma' | 'turn'
-export type SceneKind = StartScene | EntranceScene
+/** 負けた相手が、振り返って歩き去る */
+export type SceneKind = StartScene | EntranceScene | 'leave'
 
 /** 演出の長さ。CSS には --d で渡す */
 export const SCENE_MS: Readonly<Record<SceneKind, number>> = {
@@ -14,7 +16,8 @@ export const SCENE_MS: Readonly<Record<SceneKind, number>> = {
   shadow: 2600,
   doors: 2600,
   koma: 2800,
-  turn: 2600
+  turn: 2600,
+  leave: 3000
 }
 
 /** このレベルからは 1 レベルに 1 人だけなので、特別な演出にする */
@@ -40,6 +43,14 @@ export function entranceScene(
   if (level >= SPECIAL_LEVEL && hasViews) return 'turn'
   const choices = FRONT_ENTRANCES.filter((scene) => scene !== last)
   return choices[Math.floor(random * choices.length)]
+}
+
+/** 対局中のカットインの長さと言葉 */
+export const CUE_MS: Readonly<Record<CueKind, number>> = { check: 1400, decisive: 1500, mate: 1700 }
+export const CUE_WORDS: Readonly<Record<CueKind, string>> = {
+  check: '王手',
+  decisive: '勝負！',
+  mate: '……見えた'
 }
 
 const CHAR_MS = 58

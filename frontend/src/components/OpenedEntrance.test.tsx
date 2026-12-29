@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { STORIES } from '../domain/cpu/story'
 import { komorebiMember } from '../domain/cpu/stories/komorebi'
 import { SCENE_MS } from '../presentation/scenes'
 import { ENTRANCE_DELAY_MS, OpenedEntrance } from './OpenedEntrance'
@@ -8,7 +9,7 @@ const kumakichi = komorebiMember('kumakichi')
 const entrance = () => screen.queryByTestId('opened-entrance')
 const kind = () => entrance()!.querySelector('[data-scene]')!.getAttribute('data-scene')
 const show = (enabled = true) =>
-  render(<OpenedEntrance character={kumakichi} enabled={enabled} random={() => 0} />)
+  render(<OpenedEntrance opened={kumakichi} enabled={enabled} random={() => 0} />)
 const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
 describe('OpenedEntrance', () => {
@@ -29,6 +30,38 @@ describe('OpenedEntrance', () => {
     show()
     pass(ENTRANCE_DELAY_MS)
     expect(kind()).not.toBe(first)
+  })
+
+  it('負けた相手が立ち去ってから、次の相手が登場する。押すと 1 つずつ飛ばす', () => {
+    render(
+      <OpenedEntrance
+        leaving={komorebiMember('ginta')}
+        opened={kumakichi}
+        enabled
+        random={() => 0}
+      />
+    )
+    pass(ENTRANCE_DELAY_MS)
+    expect(kind()).toBe('leave')
+    act(() => void document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })))
+    expect(entrance()).toHaveTextContent('クマ吉')
+    act(() => void document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })))
+    expect(entrance()).not.toBeInTheDocument()
+  })
+
+  it('次の相手が開かなければ、立ち去るだけ。全身の絵がない相手は、立ち去らない', () => {
+    const { unmount } = render(
+      <OpenedEntrance leaving={komorebiMember('ginta')} opened={null} enabled random={() => 0} />
+    )
+    pass(ENTRANCE_DELAY_MS)
+    expect(kind()).toBe('leave')
+    pass(SCENE_MS.leave)
+    expect(entrance()).not.toBeInTheDocument()
+    unmount()
+    const suyon = STORIES['girls-school'].members.find(({ id }) => id === 'suyon')!
+    render(<OpenedEntrance leaving={suyon} opened={null} enabled random={() => 0} />)
+    pass(ENTRANCE_DELAY_MS)
+    expect(entrance()).not.toBeInTheDocument()
   })
 
   it('始まる前に押したら出さない', () => {

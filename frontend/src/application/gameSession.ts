@@ -18,6 +18,7 @@ import {
 import { getLegalDropTargets, getLegalMoveTargets } from '../domain/shogi/rules'
 import type { Handicap } from '../domain/shogi/handicap'
 import { opponent } from '../domain/shogi/pieces'
+import { afterCpuMove, CALM, type BattleMood } from './battleMood'
 import { isCpuTurn } from './cpuOpponent'
 import { isWatch, isWatchOver, type SessionCpu } from './cpuWatch'
 import type { MoveCommand } from '../domain/shogi/moveCommand'
@@ -70,6 +71,8 @@ export interface GameSession {
   cpuMove: Move | null
   /** この対局で待ったを使った。記録と達成に残す */
   usedUndo: boolean
+  /** CPU の人物の表情とカットイン。観戦では使わない */
+  battle: BattleMood
 }
 
 export type GameSessionAction =
@@ -78,8 +81,15 @@ export type GameSessionAction =
   /**
    * CPU の手を指す。game は考え始めたときの対局で、いまの対局と違えば指さない
    * fallback: 思考が動かず、簡単な読みで代わりに選んだ手
+   * score: CPU の側から見た読みの点。分からなければ省く
    */
-  | { type: 'CPU_MOVE'; game: Game; command: MoveCommand; fallback: boolean }
+  | {
+      type: 'CPU_MOVE'
+      game: Game
+      command: MoveCommand
+      fallback: boolean
+      score?: number | null
+    }
   /** CPU が投了する。考え始めたときの対局でなければ何もしない */
   | { type: 'CPU_RESIGN'; game: Game }
   | { type: 'SELECT_SQUARE'; square: Square }
@@ -98,7 +108,8 @@ export type GameSessionAction =
 export function createGameSession(
   game: Game = createGame(),
   cpu: SessionCpu = null,
-  usedUndo = false
+  usedUndo = false,
+  battle: BattleMood = CALM
 ): GameSession {
   return {
     game,
@@ -108,7 +119,8 @@ export function createGameSession(
     notice: null,
     cpu,
     cpuMove: null,
-    usedUndo
+    usedUndo,
+    battle
   }
 }
 
@@ -133,7 +145,10 @@ export function playInSession(
   return {
     ok: true,
     session: {
-      ...createGameSession(result.game, session.cpu, session.usedUndo),
+      ...createGameSession(result.game, session.cpu, session.usedUndo, {
+        ...session.battle,
+        cue: null
+      }),
       notice: noticeOf(result.entry)
     }
   }
@@ -201,7 +216,8 @@ function undoneGame({ game, cpu }: GameSession): Game {
 
 /** 対局の操作の結果を反映する。対局が変わらなければ、途中の状態もそのまま残す */
 function withGame(session: GameSession, game: Game): GameSession {
-  return game === session.game ? session : createGameSession(game, session.cpu, session.usedUndo)
+  if (game === session.game) return session
+  return createGameSession(game, session.cpu, session.usedUndo, { ...session.battle, cue: null })
 }
 
 export function gameSessionReducer(session: GameSession, action: GameSessionAction): GameSession {
@@ -228,7 +244,21 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       if (action.game !== game || !isCpuTurn(session)) return session
       const result = playInSession(session, action.command)
       if (!result.ok) return session
-      const moved = { ...result.session, cpuMove: result.session.game.kifu.at(-1)?.move ?? null }
+      const { game: next } = result.session
+      const moved = {
+        ...result.session,
+        cpuMove: next.kifu.at(-1)?.move ?? null,
+        // 詰みで終わったら、カットインを出さずに結果の画面に任せる
+        battle:
+          isWatch(session.cpu) || next.status !== 'playing'
+            ? { ...session.battle, cue: null }
+            : afterCpuMove(session.battle, {
+                score: action.score ?? null,
+                wasInCheck: game.inCheck,
+                givesCheck: next.inCheck,
+                ply: next.kifu.length
+              })
+      }
       if (isWatchOver(moved)) return { ...moved, notice: { kind: 'watchLimit' } }
       if (action.fallback) return { ...moved, notice: { kind: 'cpuFallback' } }
       // 振り駒の結果は、CPU がすぐに初手を指しても読めるように残す
@@ -257,7 +287,12 @@ export function gameSessionReducer(session: GameSession, action: GameSessionActi
       return createGameSession()
     case 'UNDO':
       return canUndo(session)
-        ? { ...withGame(session, undoneGame(session)), usedUndo: true }
+        ? {
+            ...withGame(session, undoneGame(session)),
+            usedUndo: true,
+            // 戻した局面の形勢は分からないので、普段の顔に戻す
+            battle: { ...session.battle, mood: 'neutral', cue: null }
+          }
         : session
     case 'DISMISS_NOTICE':
       return { ...session, notice: null }

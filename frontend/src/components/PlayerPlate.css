@@ -114,3 +114,24 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* CPU の表情が変わったときに、1 回だけ小さく跳ねる（#490） */
+.app[data-animates='true'] .player-plate .cpu-avatar:not([data-mood='neutral']) {
+  animation: avatar-react 450ms ease-out;
+}
+
+@keyframes avatar-react {
+  30% {
+    transform: translateY(-4px);
+  }
+
+  60% {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .player-plate .cpu-avatar:not([data-mood='neutral']) {
+    animation: none;
+  }
+}

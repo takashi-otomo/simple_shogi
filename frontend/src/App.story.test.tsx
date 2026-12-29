@@ -51,13 +51,15 @@ describe('ストーリーで、次の相手を開く', () => {
     ).toBeInTheDocument()
   })
 
-  it('次の相手が開くと、結果の手前で登場し、押すと消えて、下のボタンもそのまま押せる', async () => {
+  it('勝つと、結果の手前で相手が立ち去り、次の相手が登場する。押すと飛ばし、下のボタンも押せる', async () => {
     useSettings(vsCpu())
     renderApp({ services: { cpu: resigningCpu, random: () => 0 } })
     await start()
     const dialog = await win()
     const entrance = await screen.findByTestId('opened-entrance', {}, { timeout: 3000 })
-    expect(entrance).toHaveTextContent('ノドカ')
+    expect(entrance).toHaveTextContent('また、指そう')
+    await userEvent.click(within(dialog).getByRole('heading', { name: 'あなたの勝ち' }))
+    expect(screen.getByTestId('opened-entrance')).toHaveTextContent('ノドカ')
     await userEvent.click(within(dialog).getByRole('button', { name: 'ノドカと対局する' }))
     expect(screen.queryByTestId('opened-entrance')).not.toBeInTheDocument()
     expect(screen.getByText('ノドカ（レベル 1）')).toBeInTheDocument()

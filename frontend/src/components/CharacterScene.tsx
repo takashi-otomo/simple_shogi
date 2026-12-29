@@ -72,6 +72,16 @@ export function CharacterScene({ character, kind }: { character: CpuCharacter; k
           {word}
         </>
       )}
+      {kind === 'leave' && (
+        <>
+          <div className="scene__walk">
+            {image('body-front')}
+            {image('body-side')}
+            {image('body-back')}
+          </div>
+          <b className="scene__word">また、指そう</b>
+        </>
+      )}
       {kind === 'turn' && (
         <>
           <i className="scene__spot" />

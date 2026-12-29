@@ -9,7 +9,9 @@ import { REPETITION_COUNT } from '../domain/shogi/repetition'
 import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
+import { prefersReducedMotion } from '../hooks/useArrival'
 import { characterText, cpuComment } from '../presentation/cpuCharacters'
+import { typing } from '../presentation/scenes'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -30,6 +32,8 @@ export interface GameResultDialogProps {
   handicap?: Handicap | null
   /** 対局の CPU。CPU との対局では「あなた」「CPU」と表示する。観戦は記録に残さない */
   cpu?: SessionCpu
+  /** 相手のひとことを、1 文字ずつ出すか（「動き あり」） */
+  typesComment?: boolean
   /** 統計の下に足して出すもの */
   extra?: ReactNode
   onViewBoard: () => void
@@ -71,6 +75,20 @@ function causeText(
   return `${loser}の${kingChar(opponent(winner))}が詰みました。`
 }
 
+/** 相手のひとこと。読み上げには、はじめから全文を渡す */
+function Comment({ text, types }: { text: string; types: boolean }) {
+  if (!types) return <p>{text}</p>
+  return (
+    <p role="img" aria-label={text}>
+      {typing(text).chars.map(({ char, at }, index) => (
+        <i key={index} style={{ animationDelay: `${at}ms` }}>
+          {char}
+        </i>
+      ))}
+    </p>
+  )
+}
+
 export function GameResultDialog({
   open,
   winner,
@@ -82,6 +100,7 @@ export function GameResultDialog({
   players,
   handicap = null,
   cpu = null,
+  typesComment = false,
   extra,
   onViewBoard,
   onViewKeyMove,
@@ -127,8 +146,14 @@ export function GameResultDialog({
     >
       {opposing && (
         <div className="game-result-comment">
-          <CpuAvatar character={opposing.character} />
-          <p>{`${characterText(opposing.character).name}「${cpuComment(opposing, winner)}」`}</p>
+          <CpuAvatar
+            character={opposing.character}
+            mood={winner === null ? 'fun' : winner === opposing.side ? 'joy' : 'sorrow'}
+          />
+          <Comment
+            text={`${characterText(opposing.character).name}「${cpuComment(opposing, winner)}」`}
+            types={typesComment && !prefersReducedMotion()}
+          />
         </div>
       )}
       <ul className="game-result-stats">

@@ -37,7 +37,7 @@ describe('createWorkerCpuPlayer', () => {
     const cpu = player()
     for (let i = 0; i < 2; i += 1) {
       const chosen = cpu.choose(request, new AbortController().signal)
-      workers[0].onmessage?.({ data: MOVE })
+      workers[0].onmessage?.({ data: { choice: MOVE, score: 120 } })
       await expect(chosen).resolves.toEqual(MOVE)
     }
     expect(workers).toHaveLength(1)
@@ -50,9 +50,20 @@ describe('createWorkerCpuPlayer', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
+  it('読みの点を、答えの前に知らせる。点がなければ知らせない', async () => {
+    const cpu = player()
+    const onScore = vi.fn()
+    for (const score of [120, null]) {
+      const chosen = cpu.choose(request, new AbortController().signal, onScore)
+      workers[0].onmessage?.({ data: { choice: MOVE, score } })
+      await chosen
+    }
+    expect(onScore.mock.calls).toEqual([[120]])
+  })
+
   it('投了の答えも、そのまま返す', async () => {
     const chosen = player().choose(request, new AbortController().signal)
-    workers[0].onmessage?.({ data: 'resign' })
+    workers[0].onmessage?.({ data: { choice: 'resign', score: null } })
     await expect(chosen).resolves.toBe('resign')
   })
 
@@ -70,7 +81,7 @@ describe('createWorkerCpuPlayer', () => {
 
   it.each<[string, (worker: FakeWorker) => void]>([
     ['Worker のエラー', (worker) => worker.onerror?.()],
-    ['指せる手がない', (worker) => worker.onmessage?.({ data: null })],
+    ['指せる手がない', (worker) => worker.onmessage?.({ data: { choice: null, score: null } })],
     ['答えが返らない', () => vi.advanceTimersByTime(30_000)]
   ])('失敗したら知らせて Worker を捨てる: %s', async (_, happen) => {
     const chosen = player().choose(request, new AbortController().signal)

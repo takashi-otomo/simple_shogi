@@ -1,6 +1,7 @@
 """人物の演出（#490）で大きく見せる絵を書き出す（800px、背景は透明）。
 使い方（Mac。numpy と Pillow が要る）: python3 frontend/scripts/design/scenes/scenes.py <ストーリー>/<id> …
   正面は bust.webp から、横顔と後ろ姿は side.webp・back.webp があれば、正面と頭の位置・大きさをそろえて作る。
+  こもれび町は、喜怒哀楽の絵 emotions.webp から、対局中の表情とカットインの絵も切り出す。
   写真は髪の透け具合ごと抜く（matte.py）。イラストは、つながった地の色だけを抜く。
 書き出したら、色の付いた地に重ねて、毛先・えり・髪の間を目で確かめる"""
 import os,sys
@@ -40,17 +41,33 @@ def gray(a):   # 三つ編みと首の間の、明るい灰色
     y,x=np.mgrid[0:800,0:800]; c=a[...,:3]; m=(((x>450)&(y>375)&(y<438)&(x<530))|((x>480)&(x<620)&(y>430)&(y<660)))&(c.min(2)>125)&(c.max(2)-c.min(2)<22)
     m=np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)))/255; a[...,3]*=1-m
 
+def gap(im):
+    """スヨンの正面だけ: 首と三つ編みの間に残る、灰色の地を抜く（白いえりと肌は残す）"""
+    a=np.asarray(im).astype(float); y,x=np.mgrid[0:800,0:800]; c=a[...,:3]; m=(x>478)&(x<548)&(y>368)&(y<484)&~((x<510)&(y>422))&(c.min(2)>118)&(c.max(2)<212)&(c.max(2)-c.min(2)<16)
+    m=np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1)))/255; a[...,3]*=1-m; return Image.fromarray(a.clip(0,255).astype('uint8'))
+
 def collar(a,src):
     """れいなの横顔だけ: 髪とリボンの間の白いえりを、抜く前の絵から戻す"""
     y,x=np.mgrid[0:800,0:800]; box=(x>255)&(x<322)&(y>470)&(y<590); c=src[...,:3]
     m=box&(c.min(2)>150)&((c.sum(2)>640)|(c[...,0]-c[...,2]>8)); m=np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(.7)))/255
     a[...,:3]=np.where((m>.3)[...,None],c,a[...,:3]); a[...,3]=np.maximum(a[...,3],m*255)
 
+MOODS=('joy','anger','sorrow','fun')
+def moods(target):
+    """こもれび町の喜怒哀楽（2×2）から、対局者の欄の顔（120px）と、カットインの「怒」（512px）を切り出す"""
+    n=target.split('/')[1]; e=Image.open(f'{ROOT}/design/characters/{n}/emotions.webp').convert('RGBA'); half=e.width//2
+    for k,mood in enumerate(MOODS):
+        x,y=k%2*half,k//2*half; c=e.crop((x,y,x+half,y+half)); a=np.asarray(c)[...,3]>40
+        rows=np.where(a.sum(1)>40)[0]; top=int(rows[0]); h=int(rows[-1])-top   # 頭のあたりの中心に合わせて、正方形に切る
+        xs=np.where(a[top+int(h*.2):top+int(h*.5)].mean(0)>.3)[0]; cx=(int(xs[0])+int(xs[-1]))/2; s=h*.74; t=top-h*.02
+        c.crop((int(cx-s/2),int(t),int(cx+s/2),int(t+s))).resize((120,120),Image.LANCZOS).save(f'{ROOT}/frontend/src/assets/characters/komorebi/{n}-{mood}.webp',quality=86,method=6)
+        if mood=='anger': c.save(f'{ROOT}/frontend/src/assets/scenes/komorebi/{n}-anger.webp',quality=84,method=6)
+
 def main(targets):
     for target in targets:
         story,n=target.split('/'); photo=story!='komorebi'; d=f'{ROOT}/design/'+(f'stories/{story}/{n}/' if photo else f'characters/{n}/'); out=f'{ROOT}/frontend/src/assets/scenes/{story}'; os.makedirs(out,exist_ok=True)
         save=lambda im,view: im.save(f'{out}/{n}-{view}.webp',quality=82,method=6)
-        bust=Image.open(d+'bust.webp'); save((matte(bust.convert('RGB')) if photo else bust.convert('RGBA')).resize((SIZE,SIZE),Image.LANCZOS),'front')
+        bust=Image.open(d+'bust.webp'); front=(matte(bust.convert('RGB')) if photo else bust.convert('RGBA')).resize((SIZE,SIZE),Image.LANCZOS); save(gap(front) if n=='suyon' else front,'front')
         marks=(FESTIVAL if photo else KOMOREBI).get(n)
         for i,view in ((1,'side'),(2,'back')):
             if not marks or not os.path.exists(d+view+'.webp'): continue
@@ -58,5 +75,6 @@ def main(targets):
             if (n,view) in (('suyon','side'),('reina','side')):
                 a=np.asarray(im).astype(float); gray(a) if n=='suyon' else collar(a,np.asarray(placed(src,front,marks[i])).astype(float)); im=Image.fromarray(a.clip(0,255).astype('uint8'))
             save(im,view)
+        if not photo: moods(target)
         print(target,'書き出し')
 if __name__=='__main__': main(sys.argv[1:])

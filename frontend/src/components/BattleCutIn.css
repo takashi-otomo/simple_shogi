@@ -1,0 +1,259 @@
+/* 対局中のカットイン（#490）。盤を囲む要素に重ね、押しても下の盤に届く。色は場面の絵なので、テーマで変えない */
+.battle-cut-in {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cue__dim {
+  inset: 0;
+  background: #0b1020;
+  animation: cue-dim var(--d) linear both;
+}
+@keyframes cue-dim {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 0.62;
+  }
+}
+
+/* 王手: 筆文字が打ち込まれる */
+.cue__stamp {
+  top: 46%;
+  left: 50%;
+  color: #b8352a;
+  font: 800 46cqh/1 var(--font-piece);
+  white-space: nowrap;
+  -webkit-text-stroke: 1.6cqh #fff8ec;
+  paint-order: stroke fill;
+  animation: cue-stamp var(--d) both;
+}
+.cue__ring {
+  top: 46%;
+  left: 50%;
+  width: 60cqh;
+  height: 60cqh;
+  margin: -30cqh;
+  border: 1.2cqh solid #fff;
+  border-radius: 50%;
+  animation: cue-ring var(--d) both;
+}
+.cue--check img {
+  right: 2%;
+  bottom: 0;
+  height: calc(46cqh * var(--zoom));
+  animation: cue-face-check var(--d) both;
+}
+@keyframes cue-stamp {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3) rotate(-10deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.94) rotate(-5deg);
+  }
+  22%,
+  84% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.08) rotate(-5deg);
+  }
+}
+@keyframes cue-ring {
+  0%,
+  15% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes cue-face-check {
+  0%,
+  22%,
+  100% {
+    transform: translateX(60cqw);
+  }
+  34%,
+  86% {
+    transform: none;
+  }
+}
+
+/* 勝負どころ: 斜めの帯と集中線 */
+.cue__band {
+  top: 24%;
+  left: -10%;
+  width: 120%;
+  height: 52%;
+  overflow: hidden;
+  border-block: 1cqh solid #d9a441;
+  background: linear-gradient(90deg, #16264a, #35589a 55%, #16264a);
+  rotate: -7deg;
+  animation: cue-band var(--d) both;
+}
+.cue__lines {
+  inset: -60%;
+  background: repeating-conic-gradient(
+    from 0deg at 62% 50%,
+    #fff0 0 3deg,
+    #ffffff59 3.4deg 4.2deg,
+    #fff0 4.8deg 7deg
+  );
+  mask: radial-gradient(circle at 62% 50%, #0000 14%, #000 34%);
+  animation: cue-lines var(--d) steps(14) both;
+}
+.cue__band img {
+  top: 50%;
+  left: 62%;
+  height: calc(150cqh * var(--zoom));
+  animation: cue-face-band var(--d) both;
+}
+.cue--decisive .scene__word {
+  top: 40%;
+  bottom: auto;
+  left: 7%;
+  rotate: -7deg;
+  animation: cue-word var(--d) both;
+}
+@keyframes cue-band {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  14%,
+  84% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes cue-lines {
+  to {
+    rotate: 14deg;
+  }
+}
+@keyframes cue-face-band {
+  0%,
+  6% {
+    transform: translate(var(--x), var(--y)) translateX(70cqw) scale(1.25);
+  }
+  20% {
+    transform: translate(var(--x), var(--y)) translateX(-2cqw);
+  }
+  26% {
+    transform: translate(var(--x), var(--y));
+  }
+  84% {
+    transform: translate(var(--x), var(--y)) translateX(-1.6cqw) scale(1.03);
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) translateX(-90cqw);
+  }
+}
+@keyframes cue-word {
+  0%,
+  18% {
+    opacity: 0;
+    transform: translateX(-12cqw);
+  }
+  27%,
+  84% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-30cqw);
+  }
+}
+
+/* 詰みが見えた: 目元だけの細い帯 */
+.cue__slit {
+  top: 34%;
+  right: 0;
+  left: 0;
+  height: 32%;
+  overflow: hidden;
+  border-block: 0.5cqh solid #fff;
+  background: #1b2336;
+  animation: cue-slit var(--d) both;
+}
+.cue__slit img {
+  top: 50%;
+  left: 50%;
+  height: calc(190cqh * var(--zoom));
+  animation: cue-face-slit var(--d) linear both;
+}
+.cue__flash {
+  top: 0;
+  bottom: 0;
+  left: -20cqw;
+  width: 18cqw;
+  background: linear-gradient(90deg, #fff0, #fffb, #fff0);
+  rotate: 12deg;
+  animation: cue-flash var(--d) both;
+}
+.cue--mate .scene__word {
+  right: 5%;
+  bottom: 12%;
+  left: auto;
+  font-size: 10cqh;
+  animation: cue-late var(--d) both;
+}
+@keyframes cue-slit {
+  0%,
+  100% {
+    clip-path: inset(50% 0);
+  }
+  18%,
+  86% {
+    clip-path: inset(0);
+  }
+}
+@keyframes cue-face-slit {
+  from {
+    transform: translate(var(--x), var(--y)) translateX(3cqw);
+  }
+  to {
+    transform: translate(var(--x), var(--y)) translateX(-3cqw);
+  }
+}
+@keyframes cue-flash {
+  0%,
+  28% {
+    transform: none;
+  }
+  52%,
+  100% {
+    transform: translateX(140cqw);
+  }
+}
+@keyframes cue-late {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  55%,
+  86% {
+    opacity: 1;
+  }
+}
