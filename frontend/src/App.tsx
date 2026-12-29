@@ -184,6 +184,9 @@ export function App({ services, initialSession }: AppProps) {
     closeConfirmation()
   }
 
+  // 人に負けた相手。結果の手前で、立ち去る姿を見せる
+  const beaten = result && result.winner === viewer ? cpuOf(session.cpu, opponent(viewer)) : null
+  const leaving = beaten?.character ?? null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
@@ -393,6 +396,7 @@ export function App({ services, initialSession }: AppProps) {
           players={players}
           handicap={handicap}
           cpu={session.cpu}
+          typesComment={animatesMoves}
           extra={reward && <GameResultExtra {...reward} />}
           next={reward?.opened ?? null}
           onStartNext={startNext}
@@ -413,9 +417,10 @@ export function App({ services, initialSession }: AppProps) {
         />
       )}
 
-      {resultOpen && reward?.opened && (
+      {resultOpen && reward && (leaving || reward.opened) && (
         <OpenedEntrance
-          character={reward.opened}
+          leaving={leaving}
+          opened={reward.opened}
           enabled={animatesMoves}
           random={services.random}
         />

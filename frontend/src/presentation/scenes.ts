@@ -6,7 +6,8 @@ import type { CpuCharacter } from '../domain/cpu/character'
 export type StartScene = 'versus' | 'triple'
 /** 相手が新しく開いたとき。shadow・doors・koma は正面の絵だけ、turn は振り向く */
 export type EntranceScene = 'shadow' | 'doors' | 'koma' | 'turn'
-export type SceneKind = StartScene | EntranceScene
+/** 負けた相手が、振り返って歩き去る */
+export type SceneKind = StartScene | EntranceScene | 'leave'
 
 /** 演出の長さ。CSS には --d で渡す */
 export const SCENE_MS: Readonly<Record<SceneKind, number>> = {
@@ -15,7 +16,8 @@ export const SCENE_MS: Readonly<Record<SceneKind, number>> = {
   shadow: 2600,
   doors: 2600,
   koma: 2800,
-  turn: 2600
+  turn: 2600,
+  leave: 3000
 }
 
 /** このレベルからは 1 レベルに 1 人だけなので、特別な演出にする */

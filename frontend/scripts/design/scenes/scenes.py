@@ -41,6 +41,11 @@ def gray(a):   # 三つ編みと首の間の、明るい灰色
     y,x=np.mgrid[0:800,0:800]; c=a[...,:3]; m=(((x>450)&(y>375)&(y<438)&(x<530))|((x>480)&(x<620)&(y>430)&(y<660)))&(c.min(2)>125)&(c.max(2)-c.min(2)<22)
     m=np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)))/255; a[...,3]*=1-m
 
+def gap(im):
+    """スヨンの正面だけ: 首と三つ編みの間に残る、灰色の地を抜く（白いえりと肌は残す）"""
+    a=np.asarray(im).astype(float); y,x=np.mgrid[0:800,0:800]; c=a[...,:3]; m=(x>478)&(x<548)&(y>368)&(y<484)&~((x<510)&(y>422))&(c.min(2)>118)&(c.max(2)<212)&(c.max(2)-c.min(2)<16)
+    m=np.asarray(Image.fromarray((m*255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1)))/255; a[...,3]*=1-m; return Image.fromarray(a.clip(0,255).astype('uint8'))
+
 def collar(a,src):
     """れいなの横顔だけ: 髪とリボンの間の白いえりを、抜く前の絵から戻す"""
     y,x=np.mgrid[0:800,0:800]; box=(x>255)&(x<322)&(y>470)&(y<590); c=src[...,:3]
@@ -62,7 +67,7 @@ def main(targets):
     for target in targets:
         story,n=target.split('/'); photo=story!='komorebi'; d=f'{ROOT}/design/'+(f'stories/{story}/{n}/' if photo else f'characters/{n}/'); out=f'{ROOT}/frontend/src/assets/scenes/{story}'; os.makedirs(out,exist_ok=True)
         save=lambda im,view: im.save(f'{out}/{n}-{view}.webp',quality=82,method=6)
-        bust=Image.open(d+'bust.webp'); save((matte(bust.convert('RGB')) if photo else bust.convert('RGBA')).resize((SIZE,SIZE),Image.LANCZOS),'front')
+        bust=Image.open(d+'bust.webp'); front=(matte(bust.convert('RGB')) if photo else bust.convert('RGBA')).resize((SIZE,SIZE),Image.LANCZOS); save(gap(front) if n=='suyon' else front,'front')
         marks=(FESTIVAL if photo else KOMOREBI).get(n)
         for i,view in ((1,'side'),(2,'back')):
             if not marks or not os.path.exists(d+view+'.webp'): continue

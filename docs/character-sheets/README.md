@@ -122,5 +122,7 @@ codex exec --cd <空のフォルダー> --skip-git-repo-check --sandbox workspac
 
 - 正面は `bust.webp` から作ります。レベル 15〜20 の人物は、胸から上の横顔 `side.webp`（左向き）と後ろ姿 `back.webp` も `design/` に登録します。
 - 絵を登録・変更したら、Mac で `python3 frontend/scripts/design/scenes/scenes.py <ストーリー>/<id>` を実行します（numpy と Pillow が要ります）。写真は髪の透け具合ごと抜き、横顔と後ろ姿は正面と頭の位置をそろえます。
+- こもれび町では、同じ道具が `emotions.webp` から、対局者の欄の表情（`frontend/src/assets/characters/komorebi/<id>-joy.webp` など）とカットインの「怒」も切り出します。カットインで合わせる目の位置は `frontend/src/presentation/sceneEyes.ts` に書きます。
+- 立ち去る演出の全身の絵は、`python3 frontend/scripts/design/scenes/bodies.py <ストーリー>/<id>` で `turnaround.webp` から切り分けます。
 - 横顔と後ろ姿の頭の位置は、`scenes.py` の表に人物ごとに書きます。
 - 書き出したら、色の付いた地に重ねて、毛先・えり・髪の間の欠けや残りを目で確かめます。

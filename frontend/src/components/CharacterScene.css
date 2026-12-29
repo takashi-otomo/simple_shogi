@@ -488,3 +488,128 @@
     display: none;
   }
 }
+
+/* 立ち去る: 夕方の道を、振り返って歩いていく */
+.scene--leave {
+  background: linear-gradient(#e0884f, #f2c48a 55%, #8a5a45 56%, #5d3b30);
+  animation: scene-hold var(--d) both;
+}
+.scene__walk {
+  inset: 0;
+  transform-origin: 50% 60%;
+  animation: scene-walk var(--d) both;
+}
+.scene__walk::before {
+  position: absolute;
+  bottom: 2cqh;
+  left: 50%;
+  width: 40cqh;
+  height: 5cqh;
+  margin-left: -20cqh;
+  border-radius: 50%;
+  background: #2a1810;
+  content: '';
+  filter: blur(1cqh);
+  opacity: 0.45;
+}
+.scene__walk img {
+  bottom: 4cqh;
+  left: 50%;
+  height: 88cqh;
+  translate: -50% 0;
+  opacity: 0;
+}
+.scene__walk .scene__body-front {
+  animation: scene-leave-front var(--d) steps(1) both;
+}
+.scene__walk .scene__body-side {
+  animation: scene-leave-side var(--d) steps(1) both;
+}
+.scene__walk .scene__body-back {
+  animation: scene-leave-back var(--d) steps(1) both;
+}
+.scene--leave .scene__word {
+  top: 12%;
+  bottom: auto;
+  font-size: 10cqh;
+  animation: scene-name var(--d) both;
+}
+@keyframes scene-leave-front {
+  0% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes scene-leave-side {
+  0%,
+  29%,
+  100% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+}
+@keyframes scene-leave-back {
+  0% {
+    opacity: 0;
+  }
+  29%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes scene-walk {
+  0%,
+  34% {
+    transform: none;
+  }
+  38.7% {
+    transform: translate(1cqw, -2.6cqh) scale(0.95);
+  }
+  43.3% {
+    opacity: 1;
+    transform: translate(0, -2.3cqh) scale(0.92);
+  }
+  48.0% {
+    transform: translate(-1cqw, -4.9cqh) scale(0.86);
+  }
+  52.7% {
+    opacity: 1;
+    transform: translate(0, -4.7cqh) scale(0.83);
+  }
+  57.3% {
+    transform: translate(1cqw, -7.2cqh) scale(0.78);
+  }
+  62.0% {
+    opacity: 1;
+    transform: translate(0, -7cqh) scale(0.75);
+  }
+  66.7% {
+    transform: translate(-1cqw, -9.6cqh) scale(0.7);
+  }
+  71.3% {
+    opacity: 1;
+    transform: translate(0, -9.3cqh) scale(0.67);
+  }
+  76.0% {
+    transform: translate(1cqw, -11.9cqh) scale(0.61);
+  }
+  80.7% {
+    opacity: 1;
+    transform: translate(0, -11.7cqh) scale(0.58);
+  }
+  85.3% {
+    transform: translate(-1cqw, -14.2cqh) scale(0.53);
+  }
+  90.0% {
+    opacity: 1;
+    transform: translate(0, -14cqh) scale(0.5);
+  }
+  100% {
+    transform: translate(0, -14cqh) scale(0.48);
+  }
+}

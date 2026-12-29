@@ -2,7 +2,9 @@
 import type { CpuCharacter } from '../domain/cpu/character'
 import { EYES } from './sceneEyes'
 
-export type SceneView = 'front' | 'side' | 'back'
+type Turn = 'front' | 'side' | 'back'
+/** body- は全身 */
+export type SceneView = Turn | `body-${Turn}`
 
 const IMAGES: Readonly<Record<string, string | undefined>> = import.meta.glob<string>(
   '../assets/scenes/*/*.webp',
@@ -23,6 +25,8 @@ export const eyesOf = ({ story, id }: CpuCharacter): readonly [number, number] =
 
 /** 演出に使う絵があるか。なければ演出を出さない */
 export const hasScene = (character: CpuCharacter): boolean => !!sceneImage(character, 'front')
+/** 全身の絵があるか。文化祭は、三面図のある人物だけ */
+export const hasBody = (character: CpuCharacter): boolean => !!sceneImage(character, 'body-back')
 /** 横顔と後ろ姿もあるか */
 export const hasViews = (character: CpuCharacter): boolean =>
   !!sceneImage(character, 'side') && !!sceneImage(character, 'back')
