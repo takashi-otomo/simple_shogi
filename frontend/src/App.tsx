@@ -302,7 +302,9 @@ export function App({ services, initialSession }: AppProps) {
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
   const selectSquare = (square: Square) => {
-    if (!cutOff) dispatch({ type: 'SELECT_SQUARE', square })
+    if (cutOff) return
+    online.noteTap({ square })
+    dispatch({ type: 'SELECT_SQUARE', square })
   }
 
   const komadai = (owner: Player) => (
@@ -321,7 +323,10 @@ export function App({ services, initialSession }: AppProps) {
         !cutOff &&
         (!you || you === owner)
       }
-      onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
+      onSelect={(pieceType) => {
+        online.noteTap({ hand: pieceType })
+        dispatch({ type: 'SELECT_HAND', pieceType })
+      }}
     />
   )
 

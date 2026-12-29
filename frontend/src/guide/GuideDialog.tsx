@@ -11,6 +11,7 @@ import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types
 import { voiceCredit } from './steps'
 import { Characters } from './Characters'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
+import { guideSections } from './onlineSection'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
@@ -321,8 +322,6 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
   return <GuideDialogContent {...props} />
 }
 
-const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectionId(section.id))
-
 function GuideDialogContent({
   onClose,
   people,
@@ -332,13 +331,14 @@ function GuideDialogContent({
   const body = useRef<HTMLDivElement>(null)
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
+  const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
   // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人）。今見ている位置の判定に使う
   const ids = useMemo(
     () => [
-      ...SECTION_IDS,
+      ...[...sections, TACTICS_SECTION].map((section) => sectionId(section.id)),
       ...(selectedTactic
         ? [
             tacticBlockId(selectedTactic.id),
@@ -348,7 +348,7 @@ function GuideDialogContent({
       ...(hasCharacters ? [sectionId(CHARACTERS_SECTION.id)] : []),
       ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : [])
     ],
-    [selectedTactic, hasCharacters, selectedCharacterId]
+    [sections, selectedTactic, hasCharacters, selectedCharacterId]
   )
   const [active, choose] = useActiveSection(body, ids)
   // 目次で戦法を選んだら、本文に場面が描かれてから、そのまとまりへスクロールする
@@ -406,7 +406,7 @@ function GuideDialogContent({
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
             <ul>
-              {GUIDE.sections.map((section) => (
+              {sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${sectionId(section.id)}`}
@@ -485,7 +485,7 @@ function GuideDialogContent({
           </nav>
           {/* キーボードでもスクロールできるようにする */}
           <div className="guide__body" tabIndex={0} ref={body}>
-            {GUIDE.sections.map((section) => (
+            {sections.map((section) => (
               <section key={section.id} id={sectionId(section.id)} className="guide__section">
                 <h3 className="guide__section-title">{section.title}</h3>
                 {section.intro && <p>{section.intro}</p>}
@@ -566,7 +566,7 @@ function GuideDialogContent({
               )}
               {playsOnline && (
                 <p>
-                  {`オンラインの対局では、使いやすくするために、棋譜、考慮時間、相手が見つかるまでの時間、通信が切れた回数、終わり方、画面の種類、操作の回数をサーバーに残し、運営が使う Notion にも写します。だれが指したかは残しません。始まった時刻は 1 時間単位に丸め、記録は ${GAME_LOG_DAYS} 日で消します。`}
+                  {`オンラインの対局では、使いやすくするために、棋譜、考慮時間、相手が見つかるまでの時間、通信が切れた回数、終わり方、画面の種類、操作の回数と速さをサーバーに残し、運営が使う Notion にも写します。だれが指したかは残しません。始まった時刻は 1 時間単位に丸め、記録は ${GAME_LOG_DAYS} 日で消します。`}
                 </p>
               )}
               <p>
