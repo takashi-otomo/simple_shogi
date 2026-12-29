@@ -64,6 +64,20 @@ describe('OpenedEntrance', () => {
     expect(entrance()).not.toBeInTheDocument()
   })
 
+  it('次の相手が後から届いたら、立ち去ったあとに続けて登場する', () => {
+    const scene = (opened: typeof kumakichi | null) => (
+      <OpenedEntrance leaving={komorebiMember('ginta')} opened={opened} enabled random={() => 0} />
+    )
+    const { rerender } = render(scene(null))
+    pass(ENTRANCE_DELAY_MS)
+    rerender(scene(kumakichi))
+    expect(kind()).toBe('leave')
+    pass(SCENE_MS.leave)
+    expect(entrance()).toHaveTextContent('クマ吉')
+    pass(SCENE_MS.koma)
+    expect(entrance()).not.toBeInTheDocument()
+  })
+
   it('始まる前に押したら出さない', () => {
     show()
     act(() => void document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })))
