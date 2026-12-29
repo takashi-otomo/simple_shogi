@@ -28,7 +28,7 @@ test('準備中のストーリーは、ふだんの画面に出ない', async ({
   await openWith(page, { ...story, story: 'apartment' }, '')
   await expect(page.getByTestId('cpu-profile')).toContainText('フウタ')
   await page.getByRole('button', { name: 'ストーリーを変える' }).click()
-  await expect(page.getByRole('button', { name: /女子高校の文化祭/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /澄浜女子高校の文化祭/ })).toBeVisible()
   await expect(page.getByRole('button', { name: /古いアパート/ })).toHaveCount(0)
 })
 
@@ -46,7 +46,7 @@ for (const viewport of [
     await change.focus()
     await change.press('Enter')
     await expectFits(page)
-    const school = page.getByRole('button', { name: /女子高校の文化祭/ })
+    const school = page.getByRole('button', { name: /澄浜女子高校の文化祭/ })
     await expect(school).toHaveAttribute('aria-pressed', 'false')
     await school.focus()
     await school.press('Enter')

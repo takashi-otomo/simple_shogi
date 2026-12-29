@@ -318,7 +318,7 @@ const STORIES: readonly {
   },
   {
     id: 'girls-school',
-    title: '女子高校の文化祭',
+    title: '澄浜女子高校の文化祭',
     dir: 'stories/girls-school',
     doc: 'stories/girls-school.md',
     diagram: 'festival-relations'

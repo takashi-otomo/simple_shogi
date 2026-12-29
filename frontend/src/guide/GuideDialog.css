@@ -168,24 +168,17 @@
   color: var(--ink-2);
 }
 
+/* 目次から飛んだときに、前の章と並ばないよう、本文の高さいっぱいを使う（下のクレジットの分だけ引く） */
 .guide__privacy {
-  margin-top: 24px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--ink-2);
+  min-height: calc(100% - 28px);
 }
 
-.guide__privacy h3,
 .guide__privacy p {
-  margin: 0 0 4px;
-}
-
-.guide__privacy h3 {
-  font-size: 14px;
+  margin: 12px 0 0;
 }
 
 .guide__privacy a {
-  color: inherit;
+  color: var(--ai);
 }
 
 .guide__credit {
@@ -195,6 +188,11 @@
   font-size: 12px;
   color: var(--ink-3);
   text-align: right;
+}
+
+.guide__credit a {
+  margin-right: 16px;
+  color: inherit;
 }
 
 /* 戦法の一覧。選んだ戦法は色だけでなく太い線でも示す */

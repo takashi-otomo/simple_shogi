@@ -152,6 +152,7 @@ function ReplayView({
   )
 
   // 対局と同じ配置（リデザイン #101、デザイン 21）: 左の列に相手の帯・盤・手前の側の帯と操作、右の列に棋譜と書き出し。
+  // 形勢は、画面が高ければ操作の下、低ければ右の列の上に、CSS で置く
   // 「閉じる」はダイアログの操作の欄に置き、CSS で見出しの右に寄せる
   return (
     <Dialog
@@ -216,43 +217,41 @@ function ReplayView({
             />
           </div>
         </div>
-        <div className="replay-dialog__side-column">
-          <SituationPanel
-            positions={positions}
-            handicap={handicap}
-            analysis={record.analysis}
-            analyst={analyst}
-            onAnalyzed={(analysis) => {
-              onAnalyzed(analysis)
-              if (findsKeyMove) go(keyStep(analysis))
-            }}
-            findsKeyMove={findsKeyMove}
-            step={step}
-            onSelect={go}
-          />
-          <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
-            <h3 id="replay-kifu-title" className="replay-dialog__records-title">
-              棋譜
-            </h3>
-            <ol className="replay-dialog__kifu" aria-label="棋譜">
-              {entries.map((item, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    ref={i + 1 === step ? currentRef : undefined}
-                    className="replay-dialog__kifu-row"
-                    aria-current={i + 1 === step ? 'step' : undefined}
-                    onClick={() => go(i + 1)}
-                  >
-                    <span className="replay-dialog__kifu-num">{i + 1}</span>
-                    {item.notation}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
-          </section>
-        </div>
+        <SituationPanel
+          positions={positions}
+          handicap={handicap}
+          analysis={record.analysis}
+          analyst={analyst}
+          onAnalyzed={(analysis) => {
+            onAnalyzed(analysis)
+            if (findsKeyMove) go(keyStep(analysis))
+          }}
+          findsKeyMove={findsKeyMove}
+          step={step}
+          onSelect={go}
+        />
+        <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
+          <h3 id="replay-kifu-title" className="replay-dialog__records-title">
+            棋譜
+          </h3>
+          <ol className="replay-dialog__kifu" aria-label="棋譜">
+            {entries.map((item, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  ref={i + 1 === step ? currentRef : undefined}
+                  className="replay-dialog__kifu-row"
+                  aria-current={i + 1 === step ? 'step' : undefined}
+                  onClick={() => go(i + 1)}
+                >
+                  <span className="replay-dialog__kifu-num">{i + 1}</span>
+                  {item.notation}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
+        </section>
       </div>
     </Dialog>
   )
