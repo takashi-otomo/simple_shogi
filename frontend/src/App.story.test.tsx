@@ -119,8 +119,40 @@ describe('ストーリーで、次の相手を開く', () => {
     renderApp({ services: { cpu: resigningCpu } })
     await start()
     const dialog = await win()
-    expect(await within(dialog).findByText('全員に勝ちました')).toBeVisible()
+    expect(await within(dialog).findByText(/^全員に勝ちました。/)).toBeVisible()
     expect(within(dialog).queryByRole('button', { name: /と対局する$/ })).not.toBeInTheDocument()
+  })
+
+  it('早指しと駒落ちに勝つとバッジが 2 つそろい、続けて相手を選べる。縛りでは待ったを使えない', async () => {
+    saveWinsUpTo()
+    useSettings({ ...vsCpu('fuuta'), challenge: 'quick' })
+    localStorage.setItem(
+      'shogi_story_badges_v1',
+      JSON.stringify({ komorebi: { handicap: ['fuuta'] } })
+    )
+    let resigns = false
+    const cpu: CpuPlayer = {
+      choose: async () =>
+        resigns
+          ? 'resign'
+          : { kind: 'move', from: { row: 2, col: 6 }, to: { row: 3, col: 6 }, promote: false }
+    }
+    renderApp({ services: { cpu, random: () => 0 } })
+    await start()
+    expect(screen.getAllByText('秒読み残り')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: /７七/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^７六/ }))
+    await screen.findByText(/３四歩/, {}, { timeout: 5000 })
+    expect(screen.getByRole('button', { name: '待った' })).toBeDisabled()
+    resigns = true
+    await userEvent.click(screen.getByRole('button', { name: /２七/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^２六/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
+    expect(dialog).toHaveTextContent('早指しで勝ちました')
+    expect(dialog).toHaveTextContent('フウタに、早指しのバッジが着きました')
+    expect(dialog).toHaveTextContent('この先に、まだ何かがあるようです')
+    await userEvent.click(within(dialog).getByRole('button', { name: '次の相手を選ぶ' }))
+    expect(screen.getByRole('dialog', { name: '相手を選ぶ' })).toHaveTextContent('早指し')
   })
 
   it('対局の記録を消しても、進みは残る', async () => {

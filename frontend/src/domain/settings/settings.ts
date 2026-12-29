@@ -1,4 +1,5 @@
 import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../cpu/story'
+import { CHALLENGES } from '../cpu/challenge'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
 import type { CpuSelection, CpuSettings, GameSettings, PlayerNames, StoryChoice } from './types'
@@ -21,6 +22,7 @@ const DEFAULT_SELECTION: CpuSelection = { character: 'random' }
 export const DEFAULT_SETTINGS: GameSettings = {
   opponent: 'human',
   mode: 'story',
+  challenge: null,
   handicap: null,
   players: { sente: '', gote: '' },
   story: DEFAULT_STORY,
@@ -174,6 +176,7 @@ export function normalizeSettings(value: unknown): GameSettings {
       isOld && opponent === 'cpu' && handicap
         ? 'free'
         : pickOption(obj.mode, ['story', 'free'], DEFAULT_SETTINGS.mode),
+    challenge: pickOption(obj.challenge, [null, ...CHALLENGES], null),
     handicap,
     players: { sente: cleanName(players.sente), gote: cleanName(players.gote) },
     story,

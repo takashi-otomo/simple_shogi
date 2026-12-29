@@ -1,16 +1,35 @@
 /** ストーリーの進み: だれに勝ったかと、だれと対局できるか（docs/story-switching.md の 3 章） */
 import type { CpuCharacter, StoryId } from '../cpu/character'
+import { CHALLENGES, type Challenge } from '../cpu/challenge'
 import type { CpuLevel } from '../cpu/levels'
 import type { Story } from '../cpu/story'
 
 /** ストーリーごとの、勝った人物の id */
 export type StoryWins = Readonly<Partial<Record<StoryId, readonly string[]>>>
 
+/** 1 つのストーリーの、縛りごとの、バッジが着いた人物の id */
+export type Badges = Readonly<Partial<Record<Challenge, readonly string[]>>>
+export type StoryBadges = Readonly<Partial<Record<StoryId, Badges>>>
+
 /** 次の相手。順番の中で、まだ勝っていない最初の人。全員に勝っていれば null */
 export const nextMember = (
   { members }: Pick<Story, 'members'>,
   beaten: readonly string[]
 ): CpuCharacter | null => members.find(({ id }) => !beaten.includes(id)) ?? null
+
+/** 縛りに挑めるか。全員に勝つと開く */
+export const challengesOpen = (story: Story, beaten: readonly string[]): boolean =>
+  nextMember(story, beaten) === null
+
+/** 勝った人物にバッジを着ける。もう着いていれば、そのまま返す */
+export function addBadge(badges: Badges, challenge: Challenge, id: string): Badges {
+  const wearing = badges[challenge] ?? []
+  return wearing.includes(id) ? badges : { ...badges, [challenge]: [...wearing, id] }
+}
+
+/** その人物に着いているバッジ */
+export const wornBy = (badges: Badges, id: string): readonly Challenge[] =>
+  CHALLENGES.filter((challenge) => badges[challenge]?.includes(id))
 
 /** 開いている相手。勝った人の全員、次の相手、勝った人の中でいちばん後ろの人の次の人 */
 export function openMembers(story: Story, beaten: readonly string[]): readonly CpuCharacter[] {

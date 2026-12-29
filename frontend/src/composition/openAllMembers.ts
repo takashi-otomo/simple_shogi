@@ -5,7 +5,9 @@ import { STORIES, STORY_IDS } from '../domain/cpu/story'
 export const allMembersOpen: StoryProgressRepository = {
   load: () =>
     Object.fromEntries(STORY_IDS.map((id) => [id, STORIES[id].members.map((member) => member.id)])),
-  save: () => {}
+  save: () => {},
+  loadBadges: () => ({}),
+  saveBadges: () => {}
 }
 
 /** URL の ?stories=all を読む。準備中のストーリーも選べるようにする。本番の画面では、いつも false */

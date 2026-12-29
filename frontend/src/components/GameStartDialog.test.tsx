@@ -336,6 +336,39 @@ describe('GameStartDialog', () => {
     })
   })
 
+  describe('ストーリーの縛り', () => {
+    it('全員に勝つまでは選べず、開く条件を知らせる。持ち時間は、いつも選べない', () => {
+      renderDialog(true, STORY, winsUpTo(19))
+      expect(screen.getByRole('region', { name: 'ミッション' })).toHaveTextContent('平手で勝つ')
+      expect(screen.getByText(/全員に勝つと、早指しと駒落ちの縛りが開きます/)).toBeVisible()
+      expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('秒読み')).not.toBeInTheDocument()
+    })
+
+    it('縛りを選ぶと、相手のレベルに合う条件と、手番のない設定になる', async () => {
+      const user = userEvent.setup()
+      const { onStart } = renderDialog(true, STORY)
+      await user.click(screen.getByRole('radio', { name: '駒落ち' }))
+      const mission = screen.getByRole('region', { name: 'ミッション' })
+      expect(mission).toHaveTextContent('四枚落ちで勝つ')
+      expect(mission).toHaveTextContent('待ったを使えません')
+      expect(mission).toHaveTextContent('駒落ちのバッジ 0 / 37 人')
+      expect(screen.queryByLabelText('あなたの手番')).not.toBeInTheDocument()
+      await user.click(button('対局を始める'))
+      expect(onStart.mock.calls[0][0]).toMatchObject({
+        challenge: 'handicap',
+        cpu: { character: 'fuuta' }
+      })
+    })
+
+    it('この先の縛りは、名前を伏せて予告だけを出す', () => {
+      renderDialog(true, STORY)
+      expect(screen.getByText('Coming soon')).toBeVisible()
+      expect(screen.getAllByRole('radio')).toHaveLength(3)
+      expect(screen.queryByText(/達人|鬼|名人/)).not.toBeInTheDocument()
+    })
+  })
+
   describe('対 CPU 戦', () => {
     it('勝った相手だけから選び、手合割も選べる。ストーリーの相手は変えない', async () => {
       const user = userEvent.setup()

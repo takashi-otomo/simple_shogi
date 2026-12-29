@@ -10,6 +10,7 @@ import type { EndReason } from '../domain/game/types'
 import type { Player } from '../domain/shogi/types'
 import type { PlayerNames } from '../domain/settings/types'
 import { prefersReducedMotion } from '../hooks/useArrival'
+import { termsName } from '../presentation/challengeText'
 import { characterText, cpuComment } from '../presentation/cpuCharacters'
 import { typing } from '../presentation/scenes'
 import { Button } from './Button'
@@ -45,6 +46,8 @@ export interface GameResultDialogProps {
   /** ストーリーで開いた次の相手。いれば、すぐに対局を始めるボタンを出す */
   next?: CpuCharacter | null
   onStartNext?: (next: CpuCharacter) => void
+  /** 縛りでバッジが着いたときに、続けて挑む相手を選ぶ */
+  onChooseNext?: () => void
 }
 
 /** 「先手」、名前があれば「先手（山田）」 */
@@ -112,7 +115,8 @@ export function GameResultDialog({
   onViewKeyMove,
   onNewGame,
   next,
-  onStartNext
+  onStartNext,
+  onChooseNext
 }: GameResultDialogProps) {
   const label = (player: Player) =>
     you
@@ -121,7 +125,12 @@ export function GameResultDialog({
         ? sideName(player, cpu, handicap)
         : labelWith(players, player, handicap)
   const title = winner === null ? winnerlessTitle(endReason) : `${label(winner)}の勝ち`
-  const cause = causeText(winner, endReason, label)
+  const challenger = cpu && !isWatch(cpu) && cpu.challenge ? cpu : null
+  const cause =
+    challenger?.challenge && winner !== null && winner !== challenger.side
+      ? `${termsName(challenger.challenge, challenger.level)}で勝ちました。`
+      : causeText(winner, endReason, label)
+  const goesOn = !!next || !!onChooseNext
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
   const opposing =
     cpu && !isWatch(cpu) && cpu.character ? { ...cpu, character: cpu.character } : null
@@ -137,15 +146,20 @@ export function GameResultDialog({
       open={open}
       title={title}
       message={isWatch(cpu) ? cause : `${cause}結果を対局履歴に保存しました。`}
-      className={`game-result-dialog${next ? ' game-result-dialog--next' : ''}`}
+      className={`game-result-dialog${goesOn ? ' game-result-dialog--next' : ''}`}
       onClose={onViewBoard}
       actions={
         <>
           <Button onClick={onViewBoard}>盤面を見る</Button>
           {onViewKeyMove && <Button onClick={onViewKeyMove}>この一手を見る</Button>}
-          <Button kind={next ? undefined : 'primary'} onClick={onNewGame}>
+          <Button kind={goesOn ? undefined : 'primary'} onClick={onNewGame}>
             新しい対局を始める
           </Button>
+          {onChooseNext && (
+            <Button kind="primary" onClick={onChooseNext}>
+              次の相手を選ぶ
+            </Button>
+          )}
           {next && (
             <Button kind="primary" onClick={() => onStartNext?.(next)}>
               {`${characterText(next).name}と対局する`}

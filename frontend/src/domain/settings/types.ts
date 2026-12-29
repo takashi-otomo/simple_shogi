@@ -1,5 +1,6 @@
 /** 対局の設定の型 */
 import type { TimeControl } from '../clock/types'
+import type { Challenge } from '../cpu/challenge'
 import type { StoryId } from '../cpu/character'
 import type { Handicap } from '../shogi/handicap'
 import type { Player } from '../shogi/types'
@@ -60,6 +61,8 @@ export interface GameSettings {
   readonly opponent: 'human' | 'cpu' | 'watch'
   /** CPU との対局のしかた。対局と観戦で共通 */
   readonly mode: CpuMode
+  /** ストーリーの縛り。なければ null */
+  readonly challenge: Challenge | null
   /** 駒落ち。平手なら null。人どうしと対 CPU 戦だけで使う */
   readonly handicap: Handicap | null
   readonly players: PlayerNames

@@ -256,6 +256,44 @@ p.game-start-guide {
   flex: none;
 }
 
+/* 縛りのバッジを、絵の右下に重ねる */
+.game-start-cpu-profile__face {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.game-start-cpu-profile__badges {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: flex;
+}
+
+.game-start-cpu-profile__badges .challenge-badge + .challenge-badge {
+  margin-left: -4px;
+}
+
+/* まだ開いていない縛りの予告。押せない */
+.challenge-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: 1px dashed var(--ink-3);
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.challenge-soon small {
+  font-size: 10px;
+  font-weight: 400;
+}
+
 /* PC とタブレットでは、包みがないのと同じに並べる */
 .game-start-dialog__body {
   display: contents;
@@ -342,6 +380,15 @@ p.game-start-guide {
 
   .game-start-settings__row--three .game-start-settings__choice span {
     font-size: 12px;
+  }
+
+  /* 縛りは、予告まで 1 行に並べる */
+  .game-start-settings__row--four:has(.game-start-settings__choice) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .challenge-soon {
+    height: 44px;
   }
 
   .game-start-story .button,

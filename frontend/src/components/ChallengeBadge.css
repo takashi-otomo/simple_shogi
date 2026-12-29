@@ -1,0 +1,23 @@
+.challenge-badge {
+  flex: none;
+  width: var(--badge-size, 20px);
+  height: var(--badge-size, 20px);
+}
+
+.badge-slots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.badge-slots__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--badge-size, 20px);
+  height: var(--badge-size, 20px);
+  border: 1px dashed var(--ink-3);
+  border-radius: 50%;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1;
+}

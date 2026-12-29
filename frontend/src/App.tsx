@@ -13,6 +13,7 @@ import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
 import { GameResultDialog } from './components/GameResultDialog'
+import { wornBy } from './domain/record/storyProgress'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog, type Way } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -93,6 +94,7 @@ export function App({ services, initialSession }: AppProps) {
     reportLeave,
     settings,
     wins,
+    badges,
     resetStory,
     players,
     clock,
@@ -114,6 +116,8 @@ export function App({ services, initialSession }: AppProps) {
   const result = game.status === 'finished' ? game.result : null
 
   const [resultClosed, setResultClosed] = useState(false)
+  /** 設定の画面を、相手の一覧から始めるか */
+  const [picksOpponent, setPicksOpponent] = useState(false)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
   const [showAttacks, setShowAttacks] = useState(() => services.attackDisplay.load())
@@ -234,7 +238,14 @@ export function App({ services, initialSession }: AppProps) {
   /** 終えた対局と同じ遊び方で、設定から始める */
   const newGame = () => {
     clearGame()
+    setPicksOpponent(false)
     setStartStep(you ? 'human' : playModeOf(settings))
+  }
+
+  /** 縛りで勝った後に、同じ縛りで挑む次の相手を選ぶ */
+  const chooseNext = () => {
+    newGame()
+    setPicksOpponent(true)
   }
 
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
@@ -251,6 +262,7 @@ export function App({ services, initialSession }: AppProps) {
 
   /** 遊び方を選んだとき。詰将棋は、設定を選ばずに画面を替える */
   const choosePlay = (play: PlayMode | 'tsume') => {
+    setPicksOpponent(false)
     services.usage.report({ name: 'mode_select', params: { play_mode: play } })
     if (play !== 'tsume') return setStartStep(play)
     if (mode === 'tsume') return setStartStep(null)
@@ -298,6 +310,15 @@ export function App({ services, initialSession }: AppProps) {
   // 人に負けた相手。結果の手前で、立ち去る姿を見せる
   const beaten = result && result.winner === viewer ? cpuOf(session.cpu, opponent(viewer)) : null
   const leaving = beaten?.character ?? null
+  const challenger = session.cpu && !isWatch(session.cpu) ? session.cpu.character : null
+  const earnedBadge =
+    reward?.badge && challenger
+      ? {
+          character: challenger,
+          challenge: reward.badge,
+          worn: wornBy(badges[challenger.story] ?? {}, challenger.id)
+        }
+      : null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
   const promotingPiece = pendingPromotion && pieceAt(position.board, pendingPromotion.from)
 
@@ -534,6 +555,8 @@ export function App({ services, initialSession }: AppProps) {
           open
           settings={withPlayMode(settings, startStep)}
           wins={wins}
+          badges={badges}
+          picksOpponent={picksOpponent}
           cast={cast}
           onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
           onResetStory={resetStory}
@@ -629,7 +652,8 @@ export function App({ services, initialSession }: AppProps) {
           cpu={session.cpu}
           you={you}
           typesComment={animatesMoves}
-          extra={reward && <GameResultExtra {...reward} />}
+          extra={reward && <GameResultExtra {...reward} earnedBadge={earnedBadge} />}
+          onChooseNext={earnedBadge ? chooseNext : undefined}
           next={reward?.opened ?? null}
           onStartNext={startNext}
           totalMoves={kifu.length}

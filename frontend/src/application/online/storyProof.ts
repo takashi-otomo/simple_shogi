@@ -1,8 +1,10 @@
 /** ストーリーの勝ちを、サーバーで確かめるためにやり取りするもの。サーバーと同じ型を使う */
+import type { Challenge } from '../../domain/cpu/challenge'
 import type { StoryId } from '../../domain/cpu/character'
 import type { CpuStyle } from '../../domain/cpu/style'
 import type { Game } from '../../domain/game/game'
 import { encodeMove } from '../../domain/shogi/moveCode'
+import type { Badges } from '../../domain/record/storyProgress'
 import type { Player } from '../../domain/shogi/types'
 
 /** 1 つのストーリーの、確かめ終わった勝ち進み。署名を付けて、使う人のブラウザーに置く */
@@ -10,6 +12,8 @@ export interface StoryProof {
   readonly story: StoryId
   /** 勝った人物の id */
   readonly beaten: readonly string[]
+  /** 縛りで勝った人物。まだなければ省く */
+  readonly badges?: Badges
 }
 
 /** 対局の始めに送る */
@@ -19,6 +23,8 @@ export interface TicketRequest {
   readonly story: StoryId
   readonly character: string
   readonly cpuSide: Player
+  /** 縛り。なければ省く */
+  readonly challenge?: Challenge
   /** 署名の付いた StoryProof。まだなければ null */
   readonly proof: string | null
 }

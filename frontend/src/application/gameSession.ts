@@ -237,6 +237,7 @@ export function canUndo(session: GameSession): boolean {
 function undoneGame({ game, cpu, online }: GameSession): Game {
   if (!canUndoMove(game) || isWatch(cpu) || online) return game
   if (!cpu) return undoMove(game)
+  if (cpu.challenge) return game
   const count = game.position.turn === cpu.side ? 1 : 2
   if (game.kifu.length < count) return game
   return count === 1 ? undoMove(game) : undoMove(undoMove(game))

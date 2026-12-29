@@ -80,6 +80,45 @@ describe('awardStoryWin', () => {
   })
 })
 
+describe('縛り', () => {
+  const [character] = members
+  const win = cpuRecord({ level: character.level })
+  const cpu = { ...win.cpu!, character, challenge: 'quick' as const }
+
+  it('勝つと、進みは変えずに、その人物にバッジを着ける。2 度目は何も増えない', () => {
+    const { storyProgress } = setup()
+    storyProgress.save({ komorebi: ids })
+    expect(awardStoryWin(storyProgress, cpu, win.winner)).toEqual({
+      opened: null,
+      completed: false,
+      badge: 'quick'
+    })
+    expect(storyProgress.loadBadges()).toEqual({ komorebi: { quick: [character.id] } })
+    expect(storyProgress.load()).toEqual({ komorebi: ids })
+    expect(awardStoryWin(storyProgress, cpu, win.winner).badge).toBeNull()
+    expect(awardStoryWin(storyProgress, cpu, cpu.side).badge).toBeNull()
+  })
+
+  it('全員に勝つまでは、縛りを選んであっても普通に戻す', () => {
+    const settings = { ...DEFAULT_SETTINGS, challenge: 'handicap' as const }
+    expect(settleCharacters(settings, { komorebi: ids.slice(1) }).challenge).toBeNull()
+    expect(settleCharacters(settings, { komorebi: ids }).challenge).toBe('handicap')
+  })
+
+  it('進行を消すと、そのストーリーのバッジも消える', () => {
+    const { storyProgress } = setup()
+    storyProgress.saveBadges({
+      komorebi: { quick: ['fuuta'] },
+      'girls-school': { quick: ['temari'] }
+    })
+    resetStoryWins(storyProgress, {}, 'komorebi')
+    expect(storyProgress.loadBadges()).toEqual({
+      komorebi: {},
+      'girls-school': { quick: ['temari'] }
+    })
+  })
+})
+
 describe('resetStoryWins（進行のリセット）', () => {
   it('選んだストーリーだけを、空の一覧にして保存する', () => {
     const { storyProgress } = setup()
@@ -98,7 +137,12 @@ describe('resetStoryWins（進行のリセット）', () => {
   })
 
   it('保存を読めないときは、画面の進行から、そのストーリーだけを消す', () => {
-    const storyProgress = { load: () => null, save: () => {} }
+    const storyProgress = {
+      load: () => null,
+      save: () => {},
+      loadBadges: () => ({}),
+      saveBadges: () => {}
+    }
     const wins = { komorebi: [ids[0]], apartment: ['mayu'] }
     expect(resetStoryWins(storyProgress, wins, 'komorebi')).toEqual({
       komorebi: [],
