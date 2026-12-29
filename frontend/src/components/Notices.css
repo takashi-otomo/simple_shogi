@@ -7,7 +7,7 @@
   text-align: left;
 }
 
-.notices li {
+.notices__item {
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -27,13 +27,29 @@
   text-align: center;
 }
 
-.notices li[data-important] strong {
+.notices__item[data-important] strong {
   background: var(--shu-soft);
   color: var(--shu);
 }
 
-.notices span {
+.notices__text {
+  display: grid;
+  gap: 4px;
   min-width: 0;
   padding-top: 2px;
   overflow-wrap: anywhere;
+}
+
+.notices__text p,
+.notices__text ul {
+  margin: 0;
+}
+
+.notices__text ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.notices__text a {
+  color: var(--ai);
 }
