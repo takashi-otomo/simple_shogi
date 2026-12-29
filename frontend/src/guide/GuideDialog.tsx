@@ -20,6 +20,8 @@ export interface GuideDialogProps {
   onClose: () => void
   /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
   people?: { story: Story; beaten: readonly string[] }
+  /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
+  sendsUsage?: boolean
 }
 
 const sectionId = (id: string) => `guide-${id}`
@@ -316,7 +318,11 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
 
 const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectionId(section.id))
 
-function GuideDialogContent({ onClose, people }: Omit<GuideDialogProps, 'open'>) {
+function GuideDialogContent({
+  onClose,
+  people,
+  sendsUsage = false
+}: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
@@ -514,10 +520,43 @@ function GuideDialogContent({ onClose, people }: Omit<GuideDialogProps, 'open'>)
             )}
             <section className="guide__privacy">
               <h3>個人情報について</h3>
-              <p>
-                運営者は、個人情報を集めません。対局の記録と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
-                Cloudflare が IP アドレスなどを処理します。
-              </p>
+              {sendsUsage ? (
+                <>
+                  <p>
+                    遊びやすくするために、Google Analytics
+                    で使われ方を調べています。選んだ遊び方、CPU
+                    の相手、対局の結果と手数、解いた詰将棋、遊び方や再生を開いたこと、どのページから来たか、端末とブラウザーの種類、画面の大きさ、言語、おおまかな地域を
+                    Google に送ります。IP アドレスも Google に届きます。Cookie
+                    で、同じブラウザーかどうかを見分けます。
+                  </p>
+                  <p>
+                    入力した名前と棋譜は送りません。対局の記録と設定は、このブラウザーの中だけに保存します。広告には使いません。画面を届けるために、配信会社の
+                    Cloudflare も IP アドレスなどを処理します。
+                  </p>
+                  <p>
+                    <a
+                      href="https://policies.google.com/technologies/partner-sites?hl=ja"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Google での情報の扱い
+                    </a>
+                    <br />
+                    <a
+                      href="https://tools.google.com/dlpage/gaoptout?hl=ja"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      送らないようにする（Google のアドオン）
+                    </a>
+                  </p>
+                </>
+              ) : (
+                <p>
+                  運営者は、個人情報を集めません。対局の記録と設定は、このブラウザーの中だけに保存します。画面を届けるために、配信会社の
+                  Cloudflare が IP アドレスなどを処理します。
+                </p>
+              )}
               <p>
                 <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
                   書体の使用許諾

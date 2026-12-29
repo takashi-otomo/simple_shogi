@@ -113,7 +113,19 @@ describe('GuideDialog', () => {
     expect(body.lastElementChild).toBe(credit)
   })
 
-  it('個人情報を集めないことと、配信のために処理される情報を説明する', () => {
+  it('使われ方を送るときは、送るもの・送らないもの・止め方を説明する', () => {
+    render(<GuideDialog open onClose={vi.fn()} sendsUsage />)
+    const note = screen.getByRole('heading', { name: '個人情報について' }).parentElement!
+    expect(note).not.toHaveTextContent('個人情報を集めません')
+    expect(note).toHaveTextContent('Google Analytics で使われ方を調べています')
+    expect(note).toHaveTextContent('IP アドレスも Google に届きます')
+    expect(note).toHaveTextContent('入力した名前と棋譜は送りません')
+    for (const name of ['Google での情報の扱い', '送らないようにする（Google のアドオン）']) {
+      expect(within(note).getByRole('link', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('送らないときは、個人情報を集めないことと、配信のために処理される情報を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const note = screen.getByRole('heading', { name: '個人情報について' }).parentElement!
     expect(note).toHaveTextContent('運営者は、個人情報を集めません')

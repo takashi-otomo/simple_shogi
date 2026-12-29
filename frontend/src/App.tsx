@@ -72,6 +72,7 @@ export function App({ services, initialSession }: AppProps) {
     watch,
     dispatch,
     start,
+    reportLeave,
     settings,
     wins,
     resetStory,
@@ -142,6 +143,7 @@ export function App({ services, initialSession }: AppProps) {
   }, [dialogOpen, dispatch])
 
   const startGame = (chosen: GameSettings) => {
+    reportLeave()
     dispatch({ type: 'RESET' })
     setResultClosed(false)
     setStartStep(null)
@@ -151,6 +153,7 @@ export function App({ services, initialSession }: AppProps) {
 
   /** 終えた対局と同じ遊び方で、設定から始める */
   const newGame = () => {
+    reportLeave()
     dispatch({ type: 'RESET' })
     setResultClosed(false)
     setStartStep(playModeOf(settings))
@@ -170,9 +173,11 @@ export function App({ services, initialSession }: AppProps) {
 
   /** 遊び方を選んだとき。詰将棋は、設定を選ばずに画面を替える */
   const choosePlay = (play: PlayMode | 'tsume') => {
+    services.usage.report({ name: 'mode_select', params: { play_mode: play } })
     if (play !== 'tsume') return setStartStep(play)
     if (mode === 'tsume') return setStartStep(null)
     leaveGame(PLAY_MODE_NAMES.tsume, () => {
+      reportLeave()
       dispatch({ type: 'RESET' })
       setResultClosed(false)
       setStartStep(null)
@@ -188,6 +193,16 @@ export function App({ services, initialSession }: AppProps) {
   const toggleAnimation = () => {
     services.moveAnimation.save(!animatesMoves)
     setAnimatesMoves(!animatesMoves)
+  }
+
+  const openGuide = () => {
+    services.usage.report({ name: 'guide_open', params: {} })
+    setGuideOpen(true)
+  }
+
+  const openReplay = (record: GameRecord) => {
+    services.usage.report({ name: 'replay_open', params: {} })
+    setReplayRecord(record)
   }
 
   const closeConfirmation = () => setConfirmation(null)
@@ -256,7 +271,7 @@ export function App({ services, initialSession }: AppProps) {
     <HistoryPanel
       records={history.records}
       onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
-      onReplay={setReplayRecord}
+      onReplay={openReplay}
       onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
       extraActions={<AchievementsButton repository={services.achievements} />}
     />
@@ -282,13 +297,14 @@ export function App({ services, initialSession }: AppProps) {
         onToggleAttacks={toggleAttacks}
         animatesMoves={animatesMoves}
         onToggleAnimation={toggleAnimation}
-        onOpenGuide={() => setGuideOpen(true)}
+        onOpenGuide={openGuide}
         onOpenMenu={compact ? () => setSheet('menu') : undefined}
         slotRef={setHeaderSlot}
       />
       <GuideDialog
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
+        sendsUsage={services.usage.enabled}
         people={{ story: STORIES[settings.story], beaten: wins[settings.story] ?? [] }}
       />
 
@@ -297,6 +313,7 @@ export function App({ services, initialSession }: AppProps) {
           clock={services.clock}
           bestTimeRepository={services.tsumeBestTimes}
           achievementRepository={services.achievements}
+          usage={services.usage}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
           compact={compact}
@@ -375,7 +392,7 @@ export function App({ services, initialSession }: AppProps) {
         onToggleAttacks={toggleAttacks}
         onToggleAnimation={toggleAnimation}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
-        onOpenGuide={() => setGuideOpen(true)}
+        onOpenGuide={openGuide}
       />
       <RecordDialog open={sheet === 'kifu'} title="棋譜" onClose={closeSheet}>
         {moveList}
@@ -439,7 +456,7 @@ export function App({ services, initialSession }: AppProps) {
             (() => {
               setResultClosed(true)
               setFindsKeyMove(true)
-              setReplayRecord(finishedRecord)
+              openReplay(finishedRecord)
             })
           }
           onNewGame={newGame}

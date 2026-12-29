@@ -74,6 +74,10 @@ docker compose --profile preview up -d --build preview
 
 困ったときは [Docker の説明](docs/docker-setup.md) を見てください。
 
+### 使われ方の記録
+
+公開版では、Google Analytics で使われ方を調べます。手元で動かすときは、測定 ID を渡さない限り何も送りません。送るものは [使われ方の記録](docs/analytics.md) にあります。
+
 ## 開発する
 
 進め方の決まりは [CLAUDE.md](CLAUDE.md)、コードを置く場所の決まりは [設計](docs/architecture.md) にあります。作業ブランチを切り、先にテストを書き、PR で main に入れます。

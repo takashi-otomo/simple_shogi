@@ -3,6 +3,7 @@ import { awardGame, loadAchievements } from '../application/achievements'
 import type { AppServices } from '../application/appServices'
 import { createGameSession, gameSessionReducer, type GameSession } from '../application/gameSession'
 import { exportGameKif, exportRecordKif, type KifFile } from '../application/kifu/exportKif'
+import { gameUsage, outcomeOf } from '../application/gameUsage'
 import { recordFinishedGame } from '../application/recordFinishedGame'
 import { soundForChange } from '../application/soundForChange'
 import {
@@ -17,7 +18,7 @@ import {
 } from '../application/storyProgress'
 import { startGame } from '../application/startGame'
 import { createCpuOpponent, createCpuWatch, playerNamesOf } from '../application/cpuOpponent'
-import { isWatch, isWatchOver, settingsInPlay } from '../application/cpuWatch'
+import { isWatch, isWatchOver, settingsInPlay, type SessionCpu } from '../application/cpuWatch'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { isLosingStreak } from '../domain/record/losingStreak'
@@ -85,6 +86,15 @@ export function useGameController(
     }
     if (savedRef.current) return
     savedRef.current = true
+    services.usage.report({
+      name: 'game_end',
+      params: {
+        ...gameUsage(gameSettings, cpu),
+        outcome: outcomeOf(cpu, game.result.winner),
+        reason: game.result.endReason,
+        moves: game.kifu.length
+      }
+    })
     const record = recordFinishedGame(
       { records: { add: addRecord }, clock: services.clock },
       {
@@ -153,14 +163,16 @@ export function useGameController(
       startedAtRef.current = started.startedAt
       resetPace()
       const { opponent, handicap, cpu: cpuSettings } = inPlay
+      const reportStart = (chosenCpu: SessionCpu) =>
+        services.usage.report({ name: 'game_start', params: gameUsage(inPlay, chosenCpu) })
       if (opponent === 'watch') {
-        dispatch({
-          type: 'START',
-          cpu: createCpuWatch(beatenStory(inPlay.story, wins), inPlay.watch, services.random)
-        })
+        const pair = createCpuWatch(beatenStory(inPlay.story, wins), inPlay.watch, services.random)
+        reportStart(pair)
+        dispatch({ type: 'START', cpu: pair })
         return
       }
       if (opponent !== 'cpu') {
+        reportStart(null)
         dispatch({ type: 'START', handicap })
         return
       }
@@ -174,6 +186,7 @@ export function useGameController(
         services.random,
         handicap
       )
+      reportStart(chosenCpu)
       setIntro(chosenCpu)
       dispatch({
         type: 'START',
@@ -184,6 +197,15 @@ export function useGameController(
     },
     [services, wins, resetPace]
   )
+
+  /** 終局の前に対局をやめるときに呼ぶ。対局中でなければ何もしない */
+  const reportLeave = () => {
+    if (status !== 'playing') return
+    services.usage.report({
+      name: 'game_leave',
+      params: { ...gameUsage(gameSettings, cpu), moves: game.kifu.length }
+    })
+  }
 
   const resetStory = (story: StoryId) =>
     setWins(resetStoryWins(services.storyProgress, wins, story))
@@ -219,6 +241,7 @@ export function useGameController(
       : null,
     dispatch,
     start,
+    reportLeave,
     settings,
     /** ストーリーごとの、勝った人物 */
     wins,
