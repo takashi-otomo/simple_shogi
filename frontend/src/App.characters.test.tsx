@@ -33,7 +33,7 @@ describe('CPU の相手', () => {
     const { container } = renderApp({ services: { cpu: idleCpu } })
     await start()
     const plate = container.querySelector('.player-band--gote .player-plate')!
-    expect(plate).toHaveTextContent('クマ吉（レベル 9）')
+    expect(plate).toHaveTextContent('モヘイ（レベル 9）')
     expect(plate.querySelector('img')).toHaveAttribute('aria-hidden', 'true')
     expect(band()).toHaveTextContent(KOMOREBI_TEXT.characters.kumakichi.greeting)
 
