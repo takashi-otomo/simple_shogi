@@ -7,6 +7,9 @@ import { squareName } from '../src/domain/shogi/square'
 import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
 import { cell, modePicker, move, openFresh, pickMode, startGame } from './helpers'
 
+// 位置と大きさを測るので、出てくる途中の動きを止める（動きは motion.spec.ts で確かめる）
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 const VIEWPORTS = [
   { width: 390, height: 664 },
   { width: 360, height: 640 },

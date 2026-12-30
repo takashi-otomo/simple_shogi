@@ -33,6 +33,20 @@ export function Terms({ rows }: { rows: ReturnType<typeof termsRows> }) {
   )
 }
 
+/** 条件が届く前に、同じ大きさで先に出しておく骨組み */
+function TermsSkeleton() {
+  return (
+    <div className="online-terms" data-testid="terms-skeleton" aria-hidden="true">
+      {['3em', '9em', '7em'].map((width) => (
+        <div key={width}>
+          <span className="skeleton" style={{ width: '4em' }} />
+          <span className="skeleton" style={{ width }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export interface WaitingDialogProps {
   /** 自分が招待したときの条件。招待を受けた側では null */
   invites: NonNullable<RoomSeat['invites']> | null
@@ -201,6 +215,7 @@ export function InvitationDialog({
         </>
       }
     >
+      {!known && !problem && <TermsSkeleton />}
       {known && (
         <>
           <Terms

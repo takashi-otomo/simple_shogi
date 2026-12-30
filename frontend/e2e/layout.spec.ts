@@ -4,6 +4,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { cell, drop, hand, kifu, move, startGame } from './helpers'
 
+// 位置と大きさを測るので、出てくる途中の動きを止める（動きは motion.spec.ts で確かめる）
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
