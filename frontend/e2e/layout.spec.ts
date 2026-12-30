@@ -499,3 +499,19 @@ test.describe('対局の再生（リデザイン #101）', () => {
     })
   }
 })
+
+test('1280px の終局後でも、長い名前と 1 時間を超えた時間で、ヘッダーが 1 段に収まる', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?scenario=checkmate')
+  const banner = page.getByRole('banner')
+  await expect(banner.getByRole('button', { name: '新しい対局を始める' })).toBeVisible()
+  await banner.evaluate((header) => {
+    header.querySelector('.app-header__mode')!.firstChild!.textContent = 'ストーリー'
+    header.querySelector('.app-header__time-value')!.textContent = '1:23:45'
+  })
+  const guide = await banner.getByRole('button', { name: '遊び方' }).boundingBox()
+  expect(guide!.x + guide!.width).toBeLessThanOrEqual(1280 - 24)
+  expect((await banner.boundingBox())!.height).toBeLessThanOrEqual(65)
+})

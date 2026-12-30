@@ -43,8 +43,32 @@
   color: var(--shu);
 }
 
-.app-menu__state {
-  color: var(--ai);
+/* 行の区切り線を、まっすぐ端まで引く */
+.app-menu .toggle {
+  border-radius: 0;
+}
+
+/* 指で押すので、ヘッダーより大きくする */
+.app-menu .toggle__switch {
+  width: 58px;
+  height: 28px;
+  padding-left: 25px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 26px;
+}
+
+.app-menu .toggle__switch::before {
+  width: 18px;
+  height: 18px;
+}
+
+.app-menu .toggle[aria-pressed='true'] .toggle__switch {
+  padding-left: 6px;
+}
+
+.app-menu .toggle[aria-pressed='true'] .toggle__switch::before {
+  translate: 30px 0;
 }
 
 .app-menu .dialog__actions {

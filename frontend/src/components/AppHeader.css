@@ -70,6 +70,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 1280px の画面でも、長い遊び方の名前と 1 時間を超えた時間を、1 段のまま収める。
+   2 段になるタブレットの幅でも詰めて、3 段に増やさない。スマホの形（App.tsx の compact）には効かせない */
+@media (min-width: 600px) and (min-height: 501px) and (max-width: 1359px) {
+  .app-header__actions {
+    gap: 16px;
+  }
+
+  .app-header__time {
+    margin-right: 0;
+  }
+
+  .app-header__group .button {
+    padding: 0 11px;
+  }
+}
+
 /* 狭い画面: 1 段目にロゴと手番表示、2 段目に時間と操作を置き、横にはみ出さないようにする */
 /* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1270px 必要）では、ヘッダーを 2 段にする */
 @media (max-width: 1279px) {
@@ -102,6 +118,10 @@
   .app-header__group {
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .app-header__group--sub {
+    gap: 0;
   }
 
   .app-header__time {
