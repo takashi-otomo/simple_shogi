@@ -10,6 +10,7 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
 import { Characters } from './Characters'
+import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
@@ -506,6 +507,7 @@ function GuideDialogContent({
                     {step.body.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
                     ))}
+                    {step.moves && <PieceMoveFigures moves={step.moves} />}
                     {step.shot && <Shot shot={step.shot} />}
                   </div>
                 ))}

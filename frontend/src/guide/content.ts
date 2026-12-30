@@ -373,6 +373,73 @@ export const GUIDE: Guide = {
       ]
     },
     {
+      id: 'pieces',
+      title: '駒ごとの動き方',
+      intro:
+        '丸の付いたマスが、その駒の行けるマスです。図は駒のまわりだけを切り出したもので、上が相手のいる側です。全部を覚えなくても、対局で駒を押せば、動けるマスに点が出ます。',
+      steps: [
+        {
+          title: '前へ進む駒',
+          body: ['3 つとも、後ろへは戻れません。桂馬だけは、間に駒があっても飛び越えて進めます。'],
+          moves: [
+            { type: 'pawn', name: '歩（ふ）', caption: '前へ 1 マス' },
+            { type: 'lance', name: '香車（きょうしゃ）', caption: '前へまっすぐ、何マスでも' },
+            {
+              type: 'knight',
+              name: '桂馬（けいま）',
+              caption: '2 マス前の、1 つ左か 1 つ右'
+            }
+          ]
+        },
+        {
+          title: 'まわりへ 1 マス動く駒',
+          body: [
+            '王様は、相手に追いつめられると負けになる、一番大事な駒です。盤の上では「王」や「玉」と書きます。'
+          ],
+          moves: [
+            { type: 'king', name: '王様（おうさま）', caption: 'まわりのどこへでも 1 マス' },
+            { type: 'gold', name: '金（きん）', caption: 'ななめ後ろ以外へ 1 マス' },
+            { type: 'silver', name: '銀（ぎん）', caption: '前と、ななめ 4 方向へ 1 マス' }
+          ]
+        },
+        {
+          title: '遠くまで動く駒',
+          body: [
+            '何マスでも進めますが、駒は飛び越えられません。相手の駒があれば、そこで取って止まります。'
+          ],
+          moves: [
+            { type: 'rook', name: '飛車（ひしゃ）', caption: 'たてとよこへ、何マスでも' },
+            { type: 'bishop', name: '角（かく）', caption: 'ななめへ、何マスでも' }
+          ]
+        },
+        {
+          title: '成った駒の動き方',
+          body: [
+            '敵陣（奥の 3 段）に入ると、駒は裏返って「成る」ことができます。王様と金は成りません。',
+            '飛車と角は、元の動きに加えて、まわりのどこへでも 1 マス動けるようになります。銀・桂馬・香車・歩は、金と同じ動きに変わります。'
+          ],
+          moves: [
+            {
+              type: 'rook',
+              promoted: true,
+              name: '龍（りゅう）',
+              caption: '飛車の動きと、ななめへ 1 マス'
+            },
+            {
+              type: 'bishop',
+              promoted: true,
+              name: '馬（うま）',
+              caption: '角の動きと、前後左右へ 1 マス'
+            },
+            { type: 'silver', promoted: true, name: '成銀（なりぎん）', caption: '金と同じ' },
+            { type: 'knight', promoted: true, name: '成桂（なりけい）', caption: '金と同じ' },
+            { type: 'lance', promoted: true, name: '成香（なりきょう）', caption: '金と同じ' },
+            { type: 'pawn', promoted: true, name: 'と（と金）', caption: '金と同じ' }
+          ]
+        }
+      ]
+    },
+    {
       id: 'drop',
       title: '持ち駒を打つ',
       video: {
