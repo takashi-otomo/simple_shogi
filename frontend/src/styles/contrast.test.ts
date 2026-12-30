@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import css from './tokens.css?raw'
 
-const css = readFileSync('src/styles/tokens.css', 'utf8')
 const [lightCss, darkCss] = css.split('@media (prefers-color-scheme: dark)')
 
 /** #rrggbb か #rrggbbaa を、[赤, 緑, 青, 不透明度] にする */
