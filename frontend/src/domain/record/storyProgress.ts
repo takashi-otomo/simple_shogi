@@ -72,6 +72,32 @@ export function masterLevels(
   }))
 }
 
+const twoDigits = (value: number): string => String(value).padStart(2, '0')
+
+/**
+ * 届いた段の名前。運営が、どこまで進んだ人が何人いるかを数えるのに使う。
+ * - L01〜 … そのレベルの、だれか 1 人に勝った
+ * - all … 全員に勝った
+ * - quick・handicap・master … その縛りのバッジが 1 つ以上ある
+ * - M01〜 … 達人を達成したレベルの数
+ * @param shown 外した人物を除いたストーリー。全員に勝ったかは、これで決める
+ */
+export function reachedSteps(
+  story: Pick<Story, 'members'>,
+  beaten: readonly string[],
+  badges: Badges,
+  shown: Pick<Story, 'members'> = story
+): readonly string[] {
+  const won = story.members.filter(({ id }) => beaten.includes(id))
+  const mastered = masterLevels(story, badges).filter((each) => each.mastered)
+  return [
+    ...new Set(won.map(({ level }) => `L${twoDigits(level)}`)),
+    ...(nextMember(shown, beaten) === null ? ['all'] : []),
+    ...CHALLENGES.filter((challenge) => badges[challenge]?.length),
+    ...mastered.map((_, index) => `M${twoDigits(index + 1)}`)
+  ]
+}
+
 /** 開いている相手。勝った人の全員、次の相手、勝った人の中でいちばん後ろの人の次の人 */
 export function openMembers(story: Story, beaten: readonly string[]): readonly CpuCharacter[] {
   const { members } = story

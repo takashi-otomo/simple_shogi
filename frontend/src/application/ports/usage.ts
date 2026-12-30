@@ -28,6 +28,8 @@ export type UsageEvent =
     }
   /** 終局の前に、対局をやめた */
   | { name: 'game_leave'; params: GameUsage & { moves: number } }
+  /** ストーリーで、はじめて届いた段。step の名前は domain/record/storyProgress.ts の reachedSteps */
+  | { name: 'story_step'; params: { story: StoryId; step: string } }
   | { name: 'tsume_start'; params: { problem: string; moves: number } }
   | {
       name: 'tsume_solve'

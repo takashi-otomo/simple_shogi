@@ -4,10 +4,13 @@
  * 次に開いたとき、もう一度読んでもらう。誤字など、中身の変わらない直しでは、版を変えない。
  * サイトポリシー（components/SitePolicy.tsx）の中身を変えたときも、同じにする
  */
-export const TERMS_VERSION = '2026-12-29'
+export const TERMS_VERSION = '2026-12-30'
 
 /** 前の版から変わった点。最初の版では空 */
-export const TERMS_CHANGES: readonly string[] = []
+export const TERMS_CHANGES: readonly string[] = [
+  'ストーリーで、それぞれのレベルや縛りまで進んだ人数の合計を、サーバーに残すようにしました。だれが進んだかは残しません。',
+  'Google Analytics に送るものに、ストーリーでどのレベルや縛りまで進んだかを足しました。'
+]
 
 export const TERMS_TITLE = '利用規約'
 export const POLICY_TITLE = 'サイトポリシー（個人情報の扱い）'

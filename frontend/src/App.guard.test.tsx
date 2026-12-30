@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from './application/ports/cpuPlayer'
 import { StoryError, type ClaimResult, type StoryReferee } from './application/ports/storyReferee'
+import type { UsageEvent } from './application/ports/usage'
 import { STORIES } from './domain/cpu/story'
 import type { StoryBadges, StoryWins } from './domain/record/storyProgress'
 import { pickMode, setupDialog } from './test/playMode'
@@ -33,9 +34,13 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
         settle = resolve
       })
   )
+  const report = vi.fn<(event: UsageEvent) => void>()
+  const steps = () =>
+    report.mock.calls.flatMap(([event]) => (event.name === 'story_step' ? [event.params] : []))
   renderApp({
     services: {
       cpu,
+      usage: { enabled: true, report },
       referee: { begin, claim, watch: () => () => {} },
       storyProgress: {
         load: () => wins,
@@ -45,8 +50,10 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
       }
     }
   })
-  const answer = (result: ClaimResult) =>
-    act(async () => {
+  const answer = async (result: ClaimResult) => {
+    // 結果の画面は、勝ちを送る前に出ることがある。送る前に答えると、答えが捨てられる
+    await waitFor(() => expect(claim).toHaveBeenCalled())
+    await act(async () => {
       if (result === 'accepted') {
         const { challenge } = begin.mock.calls[0][0]
         if (challenge) badges = { komorebi: { [challenge]: ['fuuta'] } }
@@ -54,7 +61,8 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
       }
       settle(result)
     })
-  return { begin, claim, seeds, answer }
+  }
+  return { begin, claim, seeds, answer, steps }
 }
 
 const press = () =>
@@ -91,6 +99,17 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await answer('accepted')
     expect(await within(dialog).findByTestId('opened-opponent')).toHaveTextContent('ノドカ')
     expect(within(dialog).queryByText('勝ちを確かめています…')).not.toBeInTheDocument()
+  })
+
+  it('認められてはじめて届いた段だけを、使われ方として送る', async () => {
+    const { answer, steps } = setup()
+    await pickMode('story')
+    await press()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await win()
+    expect(steps()).toEqual([])
+    await answer('accepted')
+    await waitFor(() => expect(steps()).toEqual([{ story: 'komorebi', step: 'L01' }]))
   })
 
   it.each<[ClaimResult, RegExp]>([
@@ -170,6 +189,6 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await userEvent.click(screen.getByRole('button', { name: /^３四/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
     await answer('accepted')
-    expect(dialog).toHaveTextContent('フウタに、駒落ちのバッジが着きました')
+    await waitFor(() => expect(dialog).toHaveTextContent('フウタに、駒落ちのバッジが着きました'))
   })
 })
