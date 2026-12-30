@@ -19,6 +19,7 @@ import {
   awardStoryWin,
   beatenStory,
   loadStoryWins,
+  newSteps,
   NO_REWARD,
   openStory,
   resetStoryWins,
@@ -102,13 +103,21 @@ export function useGameController(
   const [wins, setWins] = useState(() => loadStoryWins(services))
   /** 縛りで勝った人物 */
   const [badges, setBadges] = useState(() => services.storyProgress.loadBadges())
+  /** 使われ方として、もう送った（または開いたときに届いていた）進み */
+  const reportedRef = useRef({ wins, badges })
   /** 保存が変わった後に、画面の進みをそろえる。新しい進みを返す */
   const reloadProgress = useCallback(() => {
     const newWins = loadStoryWins(services)
+    const newBadges = services.storyProgress.loadBadges()
+    const next = { wins: newWins, badges: newBadges }
+    for (const step of newSteps(reportedRef.current, next, cast.stories)) {
+      services.usage.report({ name: 'story_step', params: step })
+    }
+    reportedRef.current = next
     setWins(newWins)
-    setBadges(services.storyProgress.loadBadges())
+    setBadges(newBadges)
     return newWins
-  }, [services])
+  }, [services, cast])
   /** 終わった対局の、新しい達成と次の相手 */
   const [reward, setReward] = useState<
     | (StoryReward & {
