@@ -60,7 +60,7 @@ import { noticeMessage } from './presentation/notices'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
-import { TERMS_VERSION } from './presentation/terms'
+import { TERMS_VERSION, termsChangesSince } from './presentation/terms'
 import './App.css'
 import './App.compact.css'
 import './App.compact.tsume.css'
@@ -453,6 +453,7 @@ export function App({ services, initialSession }: AppProps) {
           bestTimeRepository={services.tsumeBestTimes}
           achievementRepository={services.achievements}
           usage={services.usage}
+          tally={services.tsumeTally}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
           compact={compact}
@@ -732,6 +733,7 @@ export function App({ services, initialSession }: AppProps) {
       {readTerms !== TERMS_VERSION && !online.playing && (
         <TermsDialog
           updated={readTerms !== null}
+          changes={termsChangesSince(readTerms)}
           sendsUsage={services.usage.enabled}
           playsOnline={services.online !== null}
           onAgree={agreeToTerms}

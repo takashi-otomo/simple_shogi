@@ -65,11 +65,27 @@ describe('利用規約とサイトポリシーを読んでもらう画面（#524
   })
 
   it('サーバーに残す人数の合計は、サーバーのある版のサイトポリシーだけに書く', () => {
-    const text = /進んだ人数の合計だけを、サーバーに残します。だれが、いつ進んだかは残しません/
+    const text =
+      /進んだ人数の合計だけを、サーバーに残します。だれが、いつ進んだかは残しません.*詰将棋を解いた人数.*だれが、いつ解いたかは残しません/
     const { rerender } = render(<TermsDialog updated sendsUsage playsOnline onAgree={vi.fn()} />)
     expect(screen.getByRole('region', { name: '規約の本文' })).toHaveTextContent(text)
     rerender(<TermsDialog updated sendsUsage playsOnline={false} onAgree={vi.fn()} />)
     expect(screen.getByRole('region', { name: '規約の本文' })).not.toHaveTextContent(text)
+  })
+
+  it('変わった点は、読んだ版より後の分だけを出す', () => {
+    const story = /ストーリーで、それぞれのレベルや縛りまで進んだ人数/
+    const tsume = /詰将棋を解いた人数と/
+    localStorage.setItem(TERMS_STORAGE_KEY, '2026-12-30')
+    const { unmount } = renderApp({ services: { terms: stored() } })
+    const changes = () => screen.getByRole('heading', { name: '変わった点' }).parentElement
+    expect(changes()).toHaveTextContent(tsume)
+    expect(changes()).not.toHaveTextContent(story)
+    unmount()
+    localStorage.setItem(TERMS_STORAGE_KEY, '2026-12-29')
+    renderApp({ services: { terms: stored() } })
+    expect(changes()).toHaveTextContent(tsume)
+    expect(changes()).toHaveTextContent(story)
   })
 
   it('続きから指しているオンラインの対局では、終わるまで待つ', async () => {

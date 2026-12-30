@@ -8,6 +8,7 @@ import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure
 import { browserNoticeBoard } from '../infrastructure/online/browserNoticeBoard'
 import { createBrowserOnlineRooms } from '../infrastructure/online/browserOnlineRooms'
 import { openStoryReferee } from '../infrastructure/online/browserStoryReferee'
+import { createBrowserTsumeTally } from '../infrastructure/online/browserTsumeTally'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
@@ -30,6 +31,7 @@ export function createBrowserServices(): AppServices {
     stories: PUBLIC_STORY_IDS,
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
+    tsumeTally: HAS_SERVER ? createBrowserTsumeTally() : null,
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
     attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
