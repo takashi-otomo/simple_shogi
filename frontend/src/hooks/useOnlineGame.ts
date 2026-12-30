@@ -220,8 +220,7 @@ export function useOnlineGame({
       seat && (!served || served.game.status === 'idle')
         ? {
             invites: seat.invites ?? null,
-            link: rooms?.linkTo(seat.room) ?? '',
-            share: rooms?.share ?? null
+            link: rooms?.linkTo(seat.room) ?? ''
           }
         : null,
     link,

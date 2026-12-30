@@ -119,6 +119,7 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 勝ちの確かめ | `StoryReferee` | ストーリーの対局の券をもらい、勝ちを送るサーバーの窓口（`application/ports/storyReferee.ts`）。サーバーのない版では `null` |
 | 券 | `StoryTicket` | まだ勝っていない相手と対局するために、サーバーが渡すもの。SEED と戦法が入る |
 | 証明 | `StoryProof` | サーバーが確かめた勝ち進み。署名が付き、ブラウザに置く |
+| 招待を渡す窓口 | `InvitationSender` | 招待の QR コードの画像を作り、保存・コピー・共有する（`application/ports/invitationSender.ts`）。文と共有先のリンクは `presentation/invitation.ts` |
 | お知らせ | `Notice` | 運営からのお知らせ。窓口は `NoticeBoard`（`application/ports/noticeBoard.ts`）。サーバーのない版では `null` |
 | いま出す人物 | `Cast` | 運営が一時的に外したもの（`Hidden`）を除いた、ストーリーと人物の一覧（`domain/cpu/cast.ts`） |
 | 通信の状態 | `LinkState` | 自分の端末がサーバーにつながっているか（接続中・不安定・通信切れ） |

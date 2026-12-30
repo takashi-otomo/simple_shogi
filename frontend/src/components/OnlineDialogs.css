@@ -78,19 +78,19 @@
   color: var(--shu);
 }
 
+/* 共有とコピーを、リンクの下に並べる */
+.online-link:has(.button + .button) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.online-link:has(.button + .button) input {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
   .online-dialog .dialog__title {
     font-size: 20px;
     text-align: center;
-  }
-
-  /* 共有とコピーを、リンクの下に並べる */
-  .online-link:has(.button + .button) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .online-link:has(.button + .button) input {
-    grid-column: 1 / -1;
   }
 
   .online-link .button {

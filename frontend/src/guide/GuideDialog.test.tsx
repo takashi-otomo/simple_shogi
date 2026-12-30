@@ -162,6 +162,10 @@ describe('GuideDialog', () => {
       screen.getByRole('heading', { name: 'サイトポリシー（個人情報の扱い）' }).parentElement!
     expect(note()).not.toHaveTextContent('サーバーに残し')
     rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(screen.getByRole('link', { name: 'QR コードの部品の使用許諾' })).toHaveAttribute(
+      'href',
+      '/licenses/qrcode-generator.txt'
+    )
     expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
     expect(note()).toHaveTextContent('画面の種類、操作の回数と速さ')
     expect(note()).toHaveTextContent('だれが指したかは残しません')
@@ -264,7 +268,8 @@ describe('GuideDialog', () => {
       arrive(new Response('mp4'))
       await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
       expect(player()).toHaveAttribute('src', 'blob:whole')
-      expect(screen.queryByText('動画を読み込んでいます…')).toBeNull()
+      // 再生を始めた後に、次の描画で消える
+      await waitFor(() => expect(screen.queryByText('動画を読み込んでいます…')).toBeNull())
       fireEvent.play(player())
       expect(fetchVideo).toHaveBeenCalledExactlyOnceWith(`/guide/videos/${video.id}.mp4`)
     })

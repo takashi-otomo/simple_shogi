@@ -4,6 +4,7 @@ import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSound
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
 import { createGoogleAnalytics } from '../infrastructure/browser/googleAnalytics'
+import { createInvitationSender } from '../infrastructure/browser/invitationSender'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
 import { browserNoticeBoard } from '../infrastructure/online/browserNoticeBoard'
 import { createBrowserOnlineRooms } from '../infrastructure/online/browserOnlineRooms'
@@ -44,6 +45,7 @@ export function createBrowserServices(): AppServices {
     // 開発中の操作は数えない
     usage: createGoogleAnalytics(import.meta.env.PROD ? import.meta.env.VITE_GA_ID : undefined),
     online: HAS_SERVER ? createBrowserOnlineRooms() : null,
+    invitations: createInvitationSender(),
     notices: HAS_SERVER ? browserNoticeBoard : null,
     terms: HAS_SERVER ? createLocalStorageTermsReadingRepository() : null,
     random: Math.random
