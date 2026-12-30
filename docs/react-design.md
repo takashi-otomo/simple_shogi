@@ -17,7 +17,7 @@
 | 言語 | TypeScript 6.0.3（typescript-eslint 8.75 の対応範囲が `<6.1.0` のため 7.x は使わない） |
 | テスト | Vitest 5.1.2 + jsdom 31 + Testing Library（react 16.3 / user-event 14.6 / jest-dom 8.0） |
 | 品質 | ESLint 10.16（flat config）+ typescript-eslint + react-hooks、Prettier 3.10 |
-| スタイル | コンポーネントごとの CSS ファイル（`Foo.tsx` と `Foo.css`）。色・角丸・書体は `src/styles/tokens.css` の CSS 変数だけを使う |
+| スタイル | コンポーネントごとの CSS ファイル（`Foo.tsx` と `Foo.css`）。色・角丸・書体は `src/styles/tokens.css` の CSS 変数だけを使う。一覧・ボタン・骨組みなど、部品をまたぐ動きは `src/styles/motion.css` にまとめ、「動きを減らす」設定と「駒の動き なし」をそこで一度に見る |
 
 テストの実行（Docker）:
 

@@ -252,6 +252,9 @@ export function App({ services, initialSession }: AppProps) {
     setStartStep(you ? 'human' : playModeOf(settings))
   }
 
+  /** 次の対局の始め方を選ぶ。終えた対局があれば、同じ遊び方から */
+  const openStart = () => (status === 'finished' ? newGame() : setStartStep('mode'))
+
   /** 縛りで勝った後に、同じ縛りで挑む次の相手を選ぶ */
   const chooseNext = () => {
     newGame()
@@ -409,6 +412,14 @@ export function App({ services, initialSession }: AppProps) {
       onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
       onReplay={openReplay}
       onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+      onStartFirst={
+        status === 'playing'
+          ? undefined
+          : () => {
+              setSheet(null)
+              openStart()
+            }
+      }
       extraActions={<AchievementsButton repository={services.achievements} />}
     />
   )
@@ -424,7 +435,7 @@ export function App({ services, initialSession }: AppProps) {
         status={status}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(session)}
-        onStart={status === 'finished' ? newGame : () => setStartStep('mode')}
+        onStart={openStart}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onEndWatch={watch && status === 'playing' ? newGame : undefined}

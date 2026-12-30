@@ -57,6 +57,7 @@ import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { CHALLENGE_NAMES, termsName } from '../presentation/challengeText'
+import { morph } from '../hooks/morph'
 import { PLAY_MODE_NAMES } from '../presentation/playModeText'
 import { needsWin, playModeOf } from '../domain/settings/playMode'
 import { ChallengeBadge } from './ChallengeBadge'
@@ -141,6 +142,15 @@ function cpuGuide(handicap: Handicap | null, cpu: CpuSettings): string {
   if (!handicap) return SIDE_GUIDE[cpu.side]
   const upper = cpu.handicapSide === 'cpu' ? 'CPU ' : 'あなた'
   return `${upper}が${removedText(handicap)}を落とし、先に指します。`
+}
+
+/** 相手の一覧の、選んである人物の絵。一覧の外に隠れているときは null */
+function pickedAvatar(): HTMLElement | null {
+  const list = document.querySelector('.character-picker__list')
+  const avatar = list?.querySelector<HTMLElement>('[aria-pressed="true"] .cpu-avatar')
+  if (!list || !avatar) return null
+  const [outer, inner] = [list.getBoundingClientRect(), avatar.getBoundingClientRect()]
+  return inner.top >= outer.top && inner.bottom <= outer.bottom ? avatar : null
 }
 
 export function GameStartDialog(props: GameStartDialogProps) {
@@ -501,7 +511,17 @@ function GameStartContent({
                         : `${inStory ? '開いた' : '勝った'}相手から。だれが来るかは、始まってからのお楽しみ`}
                     </span>
                   </p>
-                  <Button onClick={() => setPicking('character')}>相手を変える</Button>
+                  <Button
+                    onClick={({ currentTarget }) =>
+                      morph(
+                        currentTarget.parentElement!.querySelector<HTMLElement>('.cpu-avatar'),
+                        () => setPicking('character'),
+                        pickedAvatar
+                      )
+                    }
+                  >
+                    相手を変える
+                  </Button>
                 </div>
               </div>
               {opensChallenges && (
