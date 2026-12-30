@@ -53,7 +53,7 @@ export function greetingOf(character: CpuCharacter, style: CpuStyle | null): str
   return greetingWith && style ? greetingWith(styleName(style)) : greeting
 }
 
-/** 対局者の欄の「クマ吉（レベル 3）」。人物がいなければ「CPU レベル 3」 */
+/** 対局者の欄の「モヘイ（レベル 3）」。人物がいなければ「CPU レベル 3」 */
 export const cpuPlateName = (cpu: Pick<CpuOpponent, 'level' | 'character'>): string =>
   cpu.character ? `${characterText(cpu.character).name}（レベル ${cpu.level}）` : cpuShortName(cpu)
 

@@ -22,22 +22,10 @@ export interface NameCheck {
 
 export const NAME_CHECKS: Readonly<Record<string, NameCheck>> = records
 
-/** この検査を作ったときに、すでにアプリにいて、利用者の決定を待っていた人物。**足さない。** 決まったら外す */
-export const UNDECIDED_WHEN_ADDED: readonly string[] = [
-  'kumakichi',
-  'yuzu',
-  'mimi',
-  'anu',
-  'sylvie',
-  'mujina',
-  'ilona'
-]
-
 export function checkNames(
   /** フルネームは、人物の紹介があるストーリーだけで分かる */
   characters: readonly { id: string; name: string; fullName?: string }[],
-  checks: Readonly<Record<string, NameCheck>>,
-  undecided: readonly string[]
+  checks: Readonly<Record<string, NameCheck>>
 ) {
   return characters.flatMap(({ id, name, fullName }) => {
     const check = checks[id]
@@ -52,10 +40,8 @@ export function checkNames(
         errors.push(`${id}: 調べた名前（${checked}）と、いまの名前（${now}）が違う。調べ直す`)
     const missing = SOURCES.filter((source) => !check.sources.includes(source))
     if (missing.length) errors.push(`${id}: まだ調べていない所がある（${missing.join('・')}）`)
-    const waiting = check.result !== 'none' && !check.decidedOn
-    if (waiting && !undecided.includes(id))
+    if (check.result !== 'none' && !check.decidedOn)
       errors.push(`${id}: 名前の重なりがあるのに、利用者の決定がない。返事があるまで入れない`)
-    if (!waiting && undecided.includes(id)) errors.push(`${id}: 決まったので、待ちの一覧から外す`)
     return errors
   })
 }

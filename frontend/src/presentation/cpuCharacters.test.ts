@@ -36,7 +36,7 @@ describe('CPU の相手の文言', () => {
       'イブキ',
       'ミハル',
       'ナディデ',
-      'クマ吉',
+      'モヘイ',
       'ヨモギ',
       'ミゾレ',
       'オンドレイ',
@@ -77,7 +77,7 @@ describe('CPU の相手の文言', () => {
 
   it('対局者の欄の名前は「名前（レベル N）」。人物がいなければ「CPU レベル N」', () => {
     expect(cpuPlateName({ level: 3, character: komorebiMember('kumakichi') })).toBe(
-      'クマ吉（レベル 3）'
+      'モヘイ（レベル 3）'
     )
     expect(cpuPlateName({ level: 3, character: null })).toBe('CPU レベル 3')
   })
