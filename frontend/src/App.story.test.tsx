@@ -42,6 +42,9 @@ describe('ストーリーで、次の相手を開く', () => {
     const dialog = await win()
     expect(await within(dialog).findByText('次の相手が開きました（2 人目）')).toBeVisible()
     expect(dialog).not.toHaveTextContent('挑戦してみませんか')
+    expect(
+      within(dialog).queryByRole('button', { name: 'もう一度対局する' })
+    ).not.toBeInTheDocument()
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'ノドカと対局する' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

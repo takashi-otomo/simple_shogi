@@ -266,6 +266,18 @@ export function App({ services, initialSession }: AppProps) {
     startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
   }
 
+  /** 負けた CPU の相手。勝ち・引き分け・観戦・人どうしでは無い */
+  const lostTo =
+    session.cpu && !isWatch(session.cpu) && result?.winner === session.cpu.side
+      ? session.cpu.character
+      : null
+
+  /** 負けた相手と、同じ条件で、すぐに対局を始める。「おまかせ」で決まった相手も、替えない */
+  const rematch = ({ id }: CpuCharacter) => {
+    const chosen = settings.mode === 'story' ? { character: id } : { practice: id }
+    startGame({ ...settings, cpu: { ...settings.cpu, ...chosen } })
+  }
+
   /** 対局中なら、終えてよいかを確かめてから進む */
   const leaveGame = (name: string, next: () => void) => {
     if (status === 'playing' && mode === 'game') {
@@ -679,6 +691,7 @@ export function App({ services, initialSession }: AppProps) {
           onChooseNext={earnedBadge ? chooseNext : undefined}
           next={reward?.opened ?? null}
           onStartNext={startNext}
+          onRematch={lostTo ? () => rematch(lostTo) : undefined}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
