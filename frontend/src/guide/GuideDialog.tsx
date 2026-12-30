@@ -541,6 +541,11 @@ function GuideDialogContent({
               <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
                 書体の使用許諾
               </a>
+              {playsOnline && (
+                <a href="/licenses/qrcode-generator.txt" target="_blank" rel="noreferrer">
+                  QR コードの部品の使用許諾
+                </a>
+              )}
               音声: {voiceCredit(GUIDE.voice)}
             </p>
           </div>

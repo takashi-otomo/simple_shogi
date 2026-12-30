@@ -180,4 +180,4 @@ PR を出すと、GitHub Actions が次を行います。
 
 ## ライセンス
 
-[MIT License](LICENSE)。動画の読み上げは VOICEVOX:冥鳴ひまり、ロゴの字形は Yuji Syuku（SIL Open Font License 1.1）を使っています。
+[MIT License](LICENSE)。動画の読み上げは VOICEVOX:冥鳴ひまり、ロゴの字形は Yuji Syuku（SIL Open Font License 1.1）、QR コードは [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT License）を使っています。QR コードは株式会社デンソーウェーブの登録商標です。
