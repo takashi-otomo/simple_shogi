@@ -268,7 +268,8 @@ describe('GuideDialog', () => {
       arrive(new Response('mp4'))
       await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
       expect(player()).toHaveAttribute('src', 'blob:whole')
-      expect(screen.queryByText('動画を読み込んでいます…')).toBeNull()
+      // 再生を始めた後に、次の描画で消える
+      await waitFor(() => expect(screen.queryByText('動画を読み込んでいます…')).toBeNull())
       fireEvent.play(player())
       expect(fetchVideo).toHaveBeenCalledExactlyOnceWith(`/guide/videos/${video.id}.mp4`)
     })
