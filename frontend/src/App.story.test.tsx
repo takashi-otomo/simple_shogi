@@ -99,6 +99,24 @@ describe('ストーリーで、次の相手を開く', () => {
     expect(savedCharacter()).toBe('random')
   })
 
+  it('ストーリーでは、縛りがなくても待ったを使えない', async () => {
+    useSettings(vsCpu())
+    const cpu: CpuPlayer = {
+      choose: async () => ({
+        kind: 'move',
+        from: { row: 2, col: 6 },
+        to: { row: 3, col: 6 },
+        promote: false
+      })
+    }
+    renderApp({ services: { cpu, random: () => 0 } })
+    await start()
+    await userEvent.click(screen.getByRole('button', { name: /７七/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^７六/ }))
+    await screen.findByText(/３四歩/, {}, { timeout: 5000 })
+    expect(screen.getByRole('button', { name: '待った' })).toBeDisabled()
+  })
+
   it('観戦では、勝った相手だけを選べる', async () => {
     saveWinsUpTo(1)
     useSettings({ opponent: 'watch', mode: 'story' })

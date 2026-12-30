@@ -233,11 +233,14 @@ export function canUndo(session: GameSession): boolean {
   return undoneGame(session) !== session.game && session.pendingPromotion === null
 }
 
-/** 待ったで戻る対局。CPU との対局では、人が最後に指す前まで戻す。戻せなければ、いまの対局のまま */
+/**
+ * 待ったで戻る対局。戻せなければ、いまの対局のまま。
+ * ストーリー・観戦・オンラインでは使えない。CPU との対局では、人が最後に指す前まで戻す
+ */
 function undoneGame({ game, cpu, online }: GameSession): Game {
   if (!canUndoMove(game) || isWatch(cpu) || online) return game
   if (!cpu) return undoMove(game)
-  if (cpu.challenge) return game
+  if (cpu.inStory) return game
   const count = game.position.turn === cpu.side ? 1 : 2
   if (game.kifu.length < count) return game
   return count === 1 ? undoMove(game) : undoMove(undoMove(game))
