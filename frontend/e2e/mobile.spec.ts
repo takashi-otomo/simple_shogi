@@ -287,10 +287,10 @@ for (const viewport of VIEWPORTS) {
       // 「全画面」は、対応しているブラウザだけに出る（#479）
       const fullscreen = await page.evaluate(() => document.fullscreenEnabled)
       await expect(menu.getByRole('button')).toHaveText([
-        '利きなし',
-        '動きあり',
-        '音あり',
-        ...(fullscreen ? ['全画面なし'] : []),
+        '利き なし',
+        '動き あり',
+        '音 あり',
+        ...(fullscreen ? ['全画面 なし'] : []),
         '遊び方',
         '閉じる'
       ])
