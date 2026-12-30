@@ -9,6 +9,7 @@ import { chooseMove, type Thinking } from '../../../src/domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf } from '../../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, timeout, type Game } from '../../../src/domain/game/game'
 import type { Player } from '../../../src/domain/shogi/types'
+import { installKernelFromFile } from '../kernel'
 import { createMemories, parseThinking, seededRandom } from '../match'
 import type { Conditions, Contender, GameOutcome } from './types'
 
@@ -98,7 +99,14 @@ function playGame(
   const plies = game.kifu.length
   if (game.status !== 'finished') return { winner: null, end: 'maxPlies', plies, slowestMs }
   const { winner, endReason } = game.result
-  if (endReason === 'resign') throw new Error('CPU は投了しないはず')
+  if (
+    endReason === 'resign' ||
+    endReason === 'abandoned' ||
+    endReason === 'moveLimit' ||
+    endReason === 'stopped'
+  ) {
+    throw new Error(`CPU どうしでは起きない終わり方: ${endReason}`)
+  }
   return { winner: winner && nameOf(winner), end: endReason, plies, slowestMs }
 }
 
@@ -127,6 +135,7 @@ export function playCase(conditions: Conditions, pairs: number, seed: number): G
 }
 
 if (process.argv[1]?.endsWith('playCase.ts')) {
+  installKernelFromFile()
   const [conditions, pairs, seed] = process.argv.slice(2)
   console.log(JSON.stringify(playCase(JSON.parse(conditions), Number(pairs), Number(seed))))
 }

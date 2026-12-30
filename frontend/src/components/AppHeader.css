@@ -18,31 +18,19 @@
   white-space: nowrap;
 }
 
-.app-header__modes {
+.app-header__mode {
   display: flex;
-  overflow: hidden;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
-}
-
-.app-header__mode {
-  height: 32px;
-  padding: 0 14px;
-  border: 0;
   background: var(--surface);
-  color: var(--ink-2);
+  color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 700;
   white-space: nowrap;
-}
-
-.app-header__mode:focus-visible {
-  outline-offset: -3px;
-}
-
-.app-header__mode[aria-pressed='true'] {
-  background: var(--ai);
-  color: var(--on-ai);
 }
 
 .app-header__actions {
@@ -99,7 +87,7 @@
     grid-area: brand;
   }
 
-  .app-header__modes {
+  .app-header__mode {
     grid-area: modes;
     justify-self: end;
   }

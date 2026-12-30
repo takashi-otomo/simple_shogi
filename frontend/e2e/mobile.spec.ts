@@ -1,10 +1,11 @@
 /** スマートフォンの画面（#213）。対局の画面を、動かさずに操作できることを確かめる */
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { KOMOREBI_MEMBERS } from '../src/domain/cpu/stories/komorebi'
 import { parseMoveCode } from '../src/domain/shogi/moveCode'
 import { handPieceChar } from '../src/domain/shogi/pieces'
 import { squareName } from '../src/domain/shogi/square'
 import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
-import { cell, move, openFresh, startGame } from './helpers'
+import { cell, modePicker, move, openFresh, pickMode, startGame } from './helpers'
 
 const VIEWPORTS = [
   { width: 390, height: 664 },
@@ -77,7 +78,22 @@ async function expectPlateTextVisible(page: Page): Promise<void> {
   expect(clipped).toEqual([])
 }
 
-const startDialog = (page: Page) => page.getByRole('dialog', { name: '対局を始めますか？' })
+/** ストーリーの全員に勝ったことにして、開き直す */
+async function winAll(page: Page) {
+  await page.evaluate(
+    (ids) => localStorage.setItem('shogi_story_progress_v1', JSON.stringify({ komorebi: ids })),
+    KOMOREBI_MEMBERS.map(({ id }) => id)
+  )
+  await page.reload()
+}
+
+const expectNoScroll = async (dialog: Locator) =>
+  expect(
+    await dialog.evaluate((el) => [
+      el.scrollHeight - el.clientHeight,
+      el.scrollWidth - el.clientWidth
+    ])
+  ).toEqual([0, 0])
 
 const openMenu = async (page: Page) => {
   await page.getByRole('banner').getByRole('button', { name: 'メニュー' }).click()
@@ -115,7 +131,7 @@ for (const viewport of VIEWPORTS) {
       test(`長い名前は省略し、${title}収まる`, async ({ page }) => {
         await page.clock.install({ time: new Date('2026-01-01T09:00:00+09:00') })
         await openFresh(page)
-        const dialog = startDialog(page)
+        const dialog = await pickMode(page, '対人戦')
         await dialog.getByLabel('先手の名前').fill('とても長い名前の対局者です')
         await dialog.getByLabel('後手の名前').fill('もうひとりの長い名前の対局者')
         await dialog.getByLabel('秒読み').selectOption('30')
@@ -139,7 +155,7 @@ for (const viewport of VIEWPORTS) {
 
     test('CPU との対局でも収まる', async ({ page }) => {
       await openFresh(page)
-      await startDialog(page).getByRole('radio', { name: 'CPU', exact: true }).check()
+      await pickMode(page, 'ストーリー')
       await startGame(page)
       await expectOneScreen(page)
       await expectTallTargets(page)
@@ -147,8 +163,8 @@ for (const viewport of VIEWPORTS) {
 
     test('観戦でも、観戦の操作まで収まる', async ({ page }) => {
       await openFresh(page)
-      await startDialog(page).getByRole('radio', { name: 'CPU どうし（観戦）' }).check()
-      await startDialog(page).getByRole('button', { name: '対局を始める' }).click()
+      await winAll(page)
+      await (await pickMode(page, '観戦')).getByRole('button', { name: '観戦を始める' }).click()
       await page.getByRole('button', { name: '一時停止' }).click()
       await expect(page.getByRole('button', { name: '1手進める' })).toBeVisible()
       await expect(page.getByRole('button', { name: '観戦を終える' })).toBeVisible()
@@ -161,7 +177,7 @@ for (const viewport of VIEWPORTS) {
       page
     }) => {
       await openFresh(page)
-      await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()
+      await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
       const actions = page.getByRole('group', { name: '対局の操作' }).getByRole('button')
       await expect(actions).toHaveText(['対局を始める'])
       await expectOneScreen(page)
@@ -173,46 +189,45 @@ for (const viewport of VIEWPORTS) {
 
     test('開始のダイアログは、どの相手でも「対局を始める」が見える', async ({ page }) => {
       await openFresh(page)
-      const dialog = startDialog(page)
-      const check = async () => {
-        await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({
-          ratio: 1
-        })
-        await expect(dialog.getByRole('button', { name: 'キャンセル' })).toBeInViewport({
-          ratio: 1
-        })
-        const over = await dialog.evaluate((el) => [
-          el.scrollHeight - el.clientHeight,
-          el.scrollWidth - el.clientWidth
-        ])
-        expect(over).toEqual([0, 0])
+      await winAll(page)
+      const check = async (dialog: Locator) => {
+        for (const name of [/を始める$/, '戻る']) {
+          await expect(dialog.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+        }
+        await expectNoScroll(dialog)
         await expectTallTargets(page, '.game-start-dialog')
       }
-      await dialog.getByRole('radio', { name: '人', exact: true }).check()
-      await check()
-      for (const name of ['CPU', 'CPU どうし（観戦）']) {
-        await dialog.getByRole('radio', { name, exact: true }).check()
-        for (const mode of ['自由対戦', 'ストーリー']) {
-          await dialog.getByRole('radio', { name: mode }).check()
-          await check()
-        }
+      for (const mode of ['対人戦', '観戦', 'ストーリー'] as const) {
+        const dialog = await pickMode(page, mode)
+        await check(dialog)
+        if (mode !== 'ストーリー') await dialog.getByRole('button', { name: '戻る' }).click()
       }
-      await dialog.getByRole('radio', { name: 'CPU', exact: true }).check()
       // 相手の一覧も、見出しと「戻る」が画面に収まる
-      await dialog.getByRole('button', { name: '相手を変える' }).click()
+      await page.getByRole('button', { name: '相手を変える' }).click()
       const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
       await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
       await expectTallTargets(page, '.character-picker')
       await picker.getByRole('button', { name: /フウタ/ }).click()
-      // 自由対戦に、駒落ちと持ち時間を足した、いちばん長い設定
-      await dialog.getByRole('radio', { name: '自由対戦' }).check()
+      await page.getByRole('button', { name: '戻る' }).click()
+      // 対 CPU 戦に、駒落ちと持ち時間を足した、いちばん長い設定
+      const dialog = await pickMode(page, '対 CPU 戦')
       await dialog.getByLabel('手合割').selectOption({ index: 1 })
       await dialog.getByLabel('秒読み').selectOption({ index: 2 })
       await dialog.getByLabel('考慮時間').selectOption({ index: 1 })
-      await check()
+      await check(dialog)
       // 最後の欄まで、動かして届く
       await dialog.getByLabel('計り方').scrollIntoViewIfNeeded()
-      await expect(dialog.getByLabel('計り方')).toBeInViewport({ ratio: 1 })
+      // 端数の分だけ欠けて数えられることがある
+      await expect(dialog.getByLabel('計り方')).toBeInViewport({ ratio: 0.98 })
+    })
+
+    test('遊び方を選ぶ画面は、5 つのボタンも「閉じる」も、動かさずに押せる', async ({ page }) => {
+      await openFresh(page)
+      const buttons = modePicker(page).getByRole('button')
+      await expect(buttons).toHaveCount(6)
+      for (const button of await buttons.all()) await expect(button).toBeInViewport({ ratio: 1 })
+      await expectNoScroll(modePicker(page))
+      await expectTallTargets(page, '.mode-picker')
     })
 
     test('メニューから、棋譜・対局履歴・切り替えが使える', async ({ page }) => {
@@ -262,15 +277,17 @@ for (const viewport of VIEWPORTS) {
 
     test('詰将棋では、メニューに使える項目だけを出す', async ({ page }) => {
       await openFresh(page)
-      await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()
-      await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+      await pickMode(page, '詰将棋')
       await page.getByRole('button', { name: '始める', exact: true }).click()
       await expect(cell(page, '２二')).toBeVisible()
       const menu = await openMenu(page)
+      // 「全画面」は、対応しているブラウザだけに出る（#479）
+      const fullscreen = await page.evaluate(() => document.fullscreenEnabled)
       await expect(menu.getByRole('button')).toHaveText([
         '利きなし',
         '動きあり',
         '音あり',
+        ...(fullscreen ? ['全画面なし'] : []),
         '遊び方',
         '閉じる'
       ])
@@ -289,8 +306,7 @@ async function expectOneScreenBehind(page: Page): Promise<void> {
 test('横向きでは、手前が後手でも、手前の側の帯が右の列に出る', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 })
   await openFresh(page)
-  await startDialog(page).getByRole('radio', { name: 'CPU', exact: true }).check()
-  await startDialog(page).getByLabel('あなたの手番').selectOption('gote')
+  await (await pickMode(page, 'ストーリー')).getByLabel('あなたの手番').selectOption('gote')
   await startGame(page)
   const board = (await page.locator('.board__grid').boundingBox())!
   const bands = page.locator('.app__game .player-band')
@@ -298,6 +314,37 @@ test('横向きでは、手前が後手でも、手前の側の帯が右の列�
   await expect(bands.last()).toHaveClass(/player-band--gote/)
   expect((await bands.last().boundingBox())!.x).toBeGreaterThan(board.x + board.width)
   await expectOneScreen(page)
+})
+
+test('横向きの開始のダイアログは、設定に高さの 8 割を使い、ボタンも見える', async ({ page }) => {
+  // iPhone の Safari で、上下のバーが出ているときの大きさ
+  await page.setViewportSize({ width: 750, height: 342 })
+  await openFresh(page)
+  const dialog = await pickMode(page, 'ストーリー')
+  await expect(dialog.getByRole('button', { name: '対局を始める' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
+  const body = await dialog.locator('.game-start-dialog__body').boundingBox()
+  expect(body!.height).toBeGreaterThan(342 * 0.8)
+
+  await dialog.getByRole('button', { name: '相手を変える' }).click()
+  const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
+  await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
+  const list = await picker.locator('.character-picker__list').boundingBox()
+  expect(list!.height).toBeGreaterThan(342 * 0.8)
+})
+
+test('「次の相手」の印が、相手の顔に重ならない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await openFresh(page)
+  const dialog = await pickMode(page, 'ストーリー')
+  await dialog.getByRole('button', { name: '相手を変える' }).click()
+  const card = page.locator('.character-card', { has: page.locator('.character-card__mark--next') })
+  const mark = await card.locator('.character-card__mark--next').boundingBox()
+  const face = await card.locator('.cpu-avatar').boundingBox()
+  // 顔は、絵の上の 7 割に収まっている
+  expect(mark!.y).toBeGreaterThan(face!.y + face!.height * 0.7)
+  const name = await card.locator('strong').boundingBox()
+  expect(mark!.y + mark!.height).toBeLessThanOrEqual(name!.y + 3)
 })
 
 test('画面を回しても、対局と開いているダイアログが残る', async ({ page }) => {
@@ -364,8 +411,7 @@ const boardBox = (page: Page) => page.locator('.app__game .board__grid').boundin
 
 async function openTsume(page: Page) {
   await openFresh(page)
-  await startDialog(page).getByRole('button', { name: 'キャンセル' }).click()
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await pickMode(page, '詰将棋')
   await page.getByRole('button', { name: '始める', exact: true }).click()
 }
 
@@ -546,3 +592,21 @@ for (const viewport of VIEWPORTS) {
     })
   })
 }
+
+test('ホーム画面に追加するための設定と、アイコンがそろっている', async ({ page }) => {
+  await page.goto('/')
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href')
+  const manifest = await (await page.request.get(href!)).json()
+  expect(manifest).toMatchObject({ name: 'シンプル将棋', display: 'standalone', start_url: '/' })
+  const apple = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href')
+  const icons = [...manifest.icons, { src: apple!, sizes: '180x180' }]
+  for (const { src, sizes } of icons as { src: string; sizes: string }[]) {
+    const actual = await page.evaluate(async (url) => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      return `${image.naturalWidth}x${image.naturalHeight}`
+    }, src)
+    expect(actual, src).toBe(sizes)
+  }
+})

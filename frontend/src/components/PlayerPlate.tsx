@@ -17,6 +17,8 @@ export interface PlayerPlateProps {
   avatar?: ReactNode
   /** 持ち時間があるときの残り時間。null や省略なら使った合計を大きく表示する */
   limit?: PlayerClockLimit | null
+  /** 通信の状態（オンラインの対局） */
+  connection?: ReactNode
 }
 
 export function PlayerPlate({
@@ -26,7 +28,8 @@ export function PlayerPlate({
   thinkSeconds,
   name,
   avatar,
-  limit
+  limit,
+  connection
 }: PlayerPlateProps) {
   const label = name || playerName(owner)
   // 大きく出す数字（持ち時間があれば残り、なければ使った合計）と、添える小さな文字
@@ -64,6 +67,7 @@ export function PlayerPlate({
           {avatar}
           <span className="player-plate__label">{label}</span>
         </span>
+        {connection}
         {active && (
           <span className="player-plate__status">
             <span className="player-plate__think">この手 {formatClock(thinkSeconds)}</span>

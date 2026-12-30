@@ -18,7 +18,10 @@ interface NoticeMessage {
 export function noticeMessage(notice: Notice): NoticeMessage {
   if (notice.kind === 'forcedPromotion') return forcedPromotionMessage(notice)
   if (notice.kind === 'furigoma') {
-    const first = notice.humanSide === 'sente' ? 'あなたから指します' : 'CPU から指します'
+    const first =
+      notice.humanSide === 'sente'
+        ? 'あなたから指します'
+        : `${notice.online ? '相手' : 'CPU '}から指します`
     return {
       title: '振り駒の結果',
       body: `あなたは${playerName(notice.humanSide)}です。${first}。`

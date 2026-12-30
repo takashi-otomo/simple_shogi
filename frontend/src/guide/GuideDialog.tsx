@@ -9,14 +9,26 @@ import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
+import { Characters } from './Characters'
+import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
+import { guideSections } from './onlineSection'
+import { Legal } from './Legal'
+import { LEGAL_SECTIONS, sectionId } from './legalSections'
+import type { Story } from '../domain/cpu/story'
+import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
 
 export interface GuideDialogProps {
   open: boolean
   onClose: () => void
+  /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
+  people?: { story: Story; beaten: readonly string[] }
+  /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
+  sendsUsage?: boolean
+  /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
+  playsOnline?: boolean
 }
 
-const sectionId = (id: string) => `guide-${id}`
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
 const tacticBlockId = (id: string) => `guide-tactic-${id}`
 const sceneId = (id: string) => `guide-scene-${id}`
@@ -81,17 +93,63 @@ function Shot({
  */
 const CHAPTER_SEEK_OFFSET_SECONDS = 0.01
 
-function Video({ video }: { video: GuideVideo }) {
+/**
+ * 動画を、はじめて再生するときに丸ごと読み込む。
+ * 公開先（Cloudflare の静的ファイル配信）は動画の一部だけを返せない。そのまま渡すと、
+ * Safari では再生できず、ほかのブラウザーでも途中のチャプターへ移れない
+ */
+function useWholeVideo(url: string) {
   const player = useRef<HTMLVideoElement>(null)
-  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
-  const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
-  const seek = (startSeconds: number) => {
+  const status = useRef<'none' | 'loading' | 'ready'>('none')
+  const [loading, setLoading] = useState(false)
+  const blobUrl = useRef<string | null>(null)
+  const closed = useRef(false)
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = true
+      if (blobUrl.current) URL.revokeObjectURL(blobUrl.current)
+      blobUrl.current = null
+    }
+  }, [])
+
+  const playFrom = async (seconds: number) => {
     const element = player.current
-    if (!element) return
-    element.currentTime = startSeconds + CHAPTER_SEEK_OFFSET_SECONDS
+    if (!element || status.current === 'loading') return
+    if (status.current === 'none') {
+      status.current = 'loading'
+      setLoading(true)
+      element.pause()
+      try {
+        const response = await fetch(url)
+        if (!response.ok) throw new Error(`動画を読み込めません: ${response.status}`)
+        const blob = await response.blob()
+        if (closed.current) return
+        blobUrl.current = URL.createObjectURL(blob)
+        element.src = blobUrl.current
+      } catch {
+        // 読み込めなければ、元のファイルをそのまま再生してみる
+        if (closed.current) return
+      }
+      status.current = 'ready'
+      setLoading(false)
+    }
+    element.currentTime = seconds
     // 自動再生が拒否されても、コントローラから再生できるので無視する
     element.play()?.catch(() => {})
   }
+
+  const onPlay = () => {
+    if (status.current === 'none') void playFrom(player.current?.currentTime ?? 0)
+    else if (status.current === 'loading') player.current?.pause()
+  }
+  return { player, loading, playFrom, onPlay }
+}
+
+function Video({ video }: { video: GuideVideo }) {
+  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
+  const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
+  const { player, loading, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
 
   return (
     <figure className="guide__video">
@@ -104,17 +162,26 @@ function Video({ video }: { video: GuideVideo }) {
         src={`${urlBase}.mp4`}
         poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
         aria-label={video.title}
+        onPlay={onPlay}
       >
         {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
             スクリーンリーダーや、字幕を自分で選びたい利用者のために track 自体は残す */}
         <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
         <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
       </video>
+      {loading && (
+        <p className="guide__video-loading" role="status">
+          動画を読み込んでいます…
+        </p>
+      )}
       {chapters.length > 0 && (
         <ol className="guide__chapters" aria-label={`${video.title}のチャプター`}>
           {chapters.map((chapter) => (
             <li key={chapter.title}>
-              <button type="button" onClick={() => seek(chapter.startSeconds)}>
+              <button
+                type="button"
+                onClick={() => void playFrom(chapter.startSeconds + CHAPTER_SEEK_OFFSET_SECONDS)}
+              >
                 {`${formatTimestamp(chapter.startSeconds)} ${chapter.title}`}
               </button>
             </li>
@@ -248,28 +315,39 @@ function useActiveSection(body: RefObject<HTMLDivElement | null>, ids: string[])
 }
 
 /** アプリ内の「遊び方」 */
-export function GuideDialog({ open, onClose }: GuideDialogProps) {
+export function GuideDialog({ open, ...props }: GuideDialogProps) {
   if (!open) return null
-  return <GuideDialogContent onClose={onClose} />
+  return <GuideDialogContent {...props} />
 }
 
-const SECTION_IDS = [...GUIDE.sections, TACTICS_SECTION].map((section) => sectionId(section.id))
-
-function GuideDialogContent({ onClose }: { onClose: () => void }) {
+function GuideDialogContent({
+  onClose,
+  people,
+  sendsUsage = false,
+  playsOnline = false
+}: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
+  const profiles = people && storyProfiles(people.story.id)
+  const hasCharacters = profiles !== undefined
+  const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
-  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面）。今見ている位置の判定に使う
+  // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人 → 利用規約とサイトポリシーの章）。今見ている位置の判定に使う
   const ids = useMemo(
-    () =>
-      selectedTactic
+    () => [
+      ...[...sections, TACTICS_SECTION].map((section) => sectionId(section.id)),
+      ...(selectedTactic
         ? [
-            ...SECTION_IDS,
             tacticBlockId(selectedTactic.id),
             ...selectedTactic.scenes.map((scene) => sceneId(scene.id))
           ]
-        : SECTION_IDS,
-    [selectedTactic]
+        : []),
+      ...(hasCharacters ? [sectionId(CHARACTERS_SECTION.id)] : []),
+      ...(selectedCharacterId ? [CHARACTER_BLOCK_ID] : []),
+      ...LEGAL_SECTIONS.map(({ id }) => sectionId(id))
+    ],
+    [sections, selectedTactic, hasCharacters, selectedCharacterId]
   )
   const [active, choose] = useActiveSection(body, ids)
   // 目次で戦法を選んだら、本文に場面が描かれてから、そのまとまりへスクロールする
@@ -327,7 +405,7 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
             <ul>
-              {GUIDE.sections.map((section) => (
+              {sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${sectionId(section.id)}`}
@@ -387,11 +465,37 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                   })}
                 </ul>
               </li>
+              {hasCharacters && (
+                <li>
+                  <a
+                    href={`#${sectionId(CHARACTERS_SECTION.id)}`}
+                    aria-current={
+                      active === sectionId(CHARACTERS_SECTION.id) || active === CHARACTER_BLOCK_ID
+                        ? 'location'
+                        : undefined
+                    }
+                    onClick={() => choose(sectionId(CHARACTERS_SECTION.id))}
+                  >
+                    {CHARACTERS_SECTION.title}
+                  </a>
+                </li>
+              )}
+              {LEGAL_SECTIONS.map(({ id, title }) => (
+                <li key={id}>
+                  <a
+                    href={`#${sectionId(id)}`}
+                    aria-current={active === sectionId(id) ? 'location' : undefined}
+                    onClick={() => choose(sectionId(id))}
+                  >
+                    {title}
+                  </a>
+                </li>
+              ))}
             </ul>
           </nav>
           {/* キーボードでもスクロールできるようにする */}
           <div className="guide__body" tabIndex={0} ref={body}>
-            {GUIDE.sections.map((section) => (
+            {sections.map((section) => (
               <section key={section.id} id={sectionId(section.id)} className="guide__section">
                 <h3 className="guide__section-title">{section.title}</h3>
                 {section.intro && <p>{section.intro}</p>}
@@ -416,7 +520,27 @@ function GuideDialogContent({ onClose }: { onClose: () => void }) {
                 onBack={backToTactics}
               />
             </section>
-            <p className="guide__credit">音声: {voiceCredit(GUIDE.voice)}</p>
+            {people && profiles && (
+              <section id={sectionId(CHARACTERS_SECTION.id)} className="guide__section">
+                <h3 className="guide__section-title">{CHARACTERS_SECTION.title}</h3>
+                <Characters
+                  {...people}
+                  profiles={profiles}
+                  selectedId={selectedCharacterId}
+                  onSelect={(id) => {
+                    setSelectedCharacterId(id)
+                    choose(CHARACTER_BLOCK_ID)
+                  }}
+                />
+              </section>
+            )}
+            <Legal sendsUsage={sendsUsage} playsOnline={playsOnline} />
+            <p className="guide__credit">
+              <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
+                書体の使用許諾
+              </a>
+              音声: {voiceCredit(GUIDE.voice)}
+            </p>
           </div>
         </div>
       </Dialog>

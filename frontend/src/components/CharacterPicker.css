@@ -90,12 +90,6 @@
   background: var(--surface-2);
 }
 
-.character-card__lock svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-}
-
 /* 「勝ち」「次の相手」の印 */
 .character-card__mark {
   position: absolute;
@@ -113,7 +107,12 @@
   color: #1f2a24;
 }
 
+/* 長い印なので、顔に重ならないように、絵の下の縁に置く。64 は絵の高さ、8 はカードの余白 */
 .character-card__mark--next {
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   background: var(--ai);
   color: var(--on-ai);
 }
@@ -151,4 +150,13 @@
     width: 56px;
     height: 56px;
   }
+
+  .character-card__mark--next {
+    top: 44px;
+  }
+}
+
+/* バッジが足りず、まだ挑めない人物。何が要るかは読めるように、絵だけを薄くする */
+.character-card:disabled .cpu-avatar {
+  opacity: 0.45;
 }

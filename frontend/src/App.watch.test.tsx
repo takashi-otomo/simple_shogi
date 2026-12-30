@@ -35,9 +35,10 @@ describe('観戦の画面', () => {
   })
 
   it('「観戦を終える」で、記録に残さず対局前に戻る', () => {
+    localStorage.setItem('shogi_game_settings_v1', JSON.stringify({ opponent: 'watch' }))
     renderApp({ initialSession: session(), services })
     fireEvent.click(button('観戦を終える'))
-    expect(screen.getByRole('dialog', { name: '対局を始めますか？' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: '観戦' })).toBeInTheDocument()
     expect(screen.getByText('対局前です')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: '一時停止' })).not.toBeInTheDocument()
   })

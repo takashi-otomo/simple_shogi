@@ -100,22 +100,32 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 終局の結果 | `GameResult` | 終局理由と勝者。終局した対局だけが持つ |
 | 対局の状態 | `GameStatus` | 対局前（`idle`）・対局中（`playing`）・終局（`finished`） |
 | 待った | `undoMove` | 直前の 1 手を取り消す |
-| 終局理由 | `EndReason` | 詰み・指せる手がない・投了・千日手・連続王手の千日手・時間切れ |
+| 終局理由 | `EndReason` | 詰み・指せる手がない・投了・千日手・連続王手の千日手・時間切れ。オンラインの対局だけに、通信切れ（`abandoned`）と手数の上限（`moveLimit`）、運営による終了（`stopped`。勝敗なし）がある |
 | 千日手 | `repetition` | 同一局面が 4 回現れて引き分け |
 | 強制成り | `forcedPromotion` | 行き所のない駒になるため、自動で成ること |
 | 対局の記録 | `GameRecord` | 終局した対局の結果。対局履歴の 1 件 |
 | 達成 | `AchievementProgress` | 目標の達成と、戦法ごとの途中経過。保存先は `AchievementRepository`。対局履歴を消しても残る |
-| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方。CPU との対局のしかた（`CpuMode`。ストーリーか自由対戦）と、両方の分の選択（`CpuSelection`）を持つ |
+| 対局の設定 | `GameSettings` | 対局者名・持ち時間・相手・手合割・観戦の選び方。CPU との対局のしかた（`CpuMode`。ストーリーか対 CPU 戦）と、両方の分の相手（`CpuSelection` と `practice`）を持つ |
+| 遊び方 | `PlayMode` | ストーリー・対 CPU 戦・対人戦・観戦。設定から読み取り、設定に書き戻す（`domain/settings/playMode.ts`）。詰将棋は対局ではないので含まない |
 | 持ち時間・秒読み | `TimeControl` | `mainSeconds` が持ち時間、`byoyomiSeconds` が秒読み |
 | 対局履歴の保存先 | `GameRecordRepository` | 記録の読み込み・追加・置き換え・削除。上限は 100 件（`MAX_RECORDS`） |
 | 設定の保存先 | `GameSettingsRepository` | 対局の設定の読み込みと保存 |
 | 詰将棋の最短の時間の保存先 | `TsumeBestTimeRepository` | 問題ごとの最短の時間（`TsumeBestTimes`、ミリ秒）の読み込みと保存 |
 | 詰将棋の問題 | `TsumeProblem` | 攻方（先手）と玉方（後手）の駒、攻方の持ち駒、正解の手。作り方は `docs/tsume-composition.md` |
 | 答えの判定 | `TsumeJudgement` | 正解・不正解と、答えとして数えない手（指せない・成るかどうかが未定） |
+| 使われ方の記録先 | `UsageReporter` | 遊び方の選択や対局の始まりなどを送る先（`application/ports/usage.ts`）。送れる出来事は型で限る。実装は Google Analytics |
+| 対局の部屋 | `OnlineRooms` | オンラインの対局を置くサーバーの窓口（`application/ports/onlineRooms.ts`）。サーバーのない版では `null` |
+| 自分の側 | `OnlineSeat` | オンラインの対局で自分が指す側と、サーバーの時計 |
+| 勝ちの確かめ | `StoryReferee` | ストーリーの対局の券をもらい、勝ちを送るサーバーの窓口（`application/ports/storyReferee.ts`）。サーバーのない版では `null` |
+| 券 | `StoryTicket` | まだ勝っていない相手と対局するために、サーバーが渡すもの。SEED と戦法が入る |
+| 証明 | `StoryProof` | サーバーが確かめた勝ち進み。署名が付き、ブラウザに置く |
+| お知らせ | `Notice` | 運営からのお知らせ。窓口は `NoticeBoard`（`application/ports/noticeBoard.ts`）。サーバーのない版では `null` |
+| いま出す人物 | `Cast` | 運営が一時的に外したもの（`Hidden`）を除いた、ストーリーと人物の一覧（`domain/cpu/cast.ts`） |
+| 通信の状態 | `LinkState` | 自分の端末がサーバーにつながっているか（接続中・不安定・通信切れ） |
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |
 | 局面の点 | `evaluate` | CPU が局面の良し悪しを表す数。歩 1 枚の得を 100 とする |
 | 時計 | `GameClock` | 使った時間の積算と時間切れの判定（`domain/clock/gameClock.ts`）。表示と記録には、秒にした `ClockState` を使う |
-| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。自由対戦では人物がいない。人どうしの対局では `null` |
+| 相手の CPU | `CpuOpponent` | CPU が指す側・レベル・戦法・人物（`domain/cpu/opponent.ts`）。人どうしの対局では `null` |
 | ストーリー | `Story` | 全員がまとめて入れ替わる、CPU の人物の組（`domain/cpu/story.ts`）。人物は `domain/cpu/stories/<ストーリー>.ts`、名前・口上・絵の背景の色は `presentation/stories/<ストーリー>.ts`、絵は `assets/characters/<ストーリー>/` |
 | CPU の人物 | `CpuCharacter` | 本来のレベルと、得意の戦法か好きな手（`CpuTaste`）を持つ相手（`domain/cpu/character.ts`）。ストーリーの id と人物の id で区別する。思考には、人物ではなくレベルとクセだけを渡す |
 | CPU の思考 | `CpuPlayer` | 局面を渡すと指し手が返る外部の機能。実装は Web Worker（`infrastructure/cpu/`） |

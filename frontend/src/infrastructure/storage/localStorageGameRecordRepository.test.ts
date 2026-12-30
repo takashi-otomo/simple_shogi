@@ -103,7 +103,7 @@ describe('引き分けと連続王手の千日手の記録', () => {
     expect(load(record('a', { winner: 'sente', endReason: 'repetition' }))).toEqual([])
   })
 
-  it.each(['checkmate', 'noMoves', 'resign', 'perpetualCheck', 'timeout'] as const)(
+  it.each(['checkmate', 'noMoves', 'resign', 'perpetualCheck', 'timeout', 'abandoned'] as const)(
     '勝者がないのに %s の記録は捨てる',
     (endReason) => {
       expect(load(record('a', { winner: null, endReason }))).toEqual([])

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { awardTsume } from '../application/achievements'
 import type { Clock } from '../application/ports/clock'
+import type { UsageReporter } from '../application/ports/usage'
 import {
   countHints,
   createTsumeSession,
@@ -22,7 +23,8 @@ export function useTsumeSession(
   firstProblem: TsumeProblem,
   clock: Clock,
   repository: TsumeBestTimeRepository,
-  achievements?: AchievementRepository
+  achievements?: AchievementRepository,
+  usage?: UsageReporter
 ) {
   const [session, setSession] = useState(() => createTsumeSession(firstProblem))
   const [bestTimes, setBestTimes] = useState(() => repository.load())
@@ -58,10 +60,17 @@ export function useTsumeSession(
     const next = tsumeSessionReducer(session, action, at)
     setNow(at)
     setSession(next)
+    const about = { problem: next.problem.id, moves: next.problem.solution.length }
+    if (session.startedAt === null && next.startedAt !== null) {
+      usage?.report({ name: 'tsume_start', params: about })
+    }
     if (session.solvedMs === null && next.solvedMs !== null) {
+      const hints = countHints(next)
+      const seconds = Math.round(next.solvedMs / 1000)
+      usage?.report({ name: 'tsume_solve', params: { ...about, hints, seconds } })
       const result = addSolvedTime(bestTimes, next.problem.id, {
         ms: next.solvedMs,
-        hints: countHints(next)
+        hints
       })
       setBestTimes(result.best)
       setImproved(result.improved)

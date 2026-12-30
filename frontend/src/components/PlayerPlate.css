@@ -39,6 +39,21 @@
   flex: none;
 }
 
+/* 相手の通信が切れている */
+.player-plate__offline {
+  color: var(--shu);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 横向きのスマホは帯が狭い。通信の具合が悪い間は、「指す番」の代わりに通信の状態を見せる */
+@media (max-height: 500px) and (orientation: landscape) {
+  .player-plate:has(.link-mark:is([data-state='unstable'], [data-state='lost']))
+    .player-plate__status {
+    display: none;
+  }
+}
+
 /* 小さいアバター。名前の行の高さを変えない */
 .player-plate__name .cpu-avatar {
   align-self: center;
@@ -113,4 +128,25 @@
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* CPU の表情が変わったときに、1 回だけ小さく跳ねる（#490） */
+.app[data-animates='true'] .player-plate .cpu-avatar:not([data-mood='neutral']) {
+  animation: avatar-react 450ms ease-out;
+}
+
+@keyframes avatar-react {
+  30% {
+    transform: translateY(-4px);
+  }
+
+  60% {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .player-plate .cpu-avatar:not([data-mood='neutral']) {
+    animation: none;
+  }
 }

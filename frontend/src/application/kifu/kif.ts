@@ -49,6 +49,13 @@ function moveText(move: Move, prev: Move | null): string {
 
 const line = (n: number, text: string): string => `${String(n).padStart(4, ' ')} ${text}`
 
+/** 勝者のない終わり方の、KIF での書き方 */
+const WINNERLESS: Partial<Record<EndReason, string>> = {
+  repetition: '千日手',
+  moveLimit: '持将棋',
+  stopped: '中断'
+}
+
 export function toKif(input: KifInput): string {
   const { moves, startedAt, endedAt, handicap = null, players, result } = input
   const title = (player: Player) => sideTitle(player, handicap)
@@ -86,15 +93,23 @@ export function toKif(input: KifInput): string {
         // 王手をかけ続けた側が負け。その行を指す側から見て、負けなら反則負け、勝ちなら反則勝ち
         lines.push(line(next, result.winner === mover ? '反則勝ち' : '反則負け'))
         break
+      case 'stopped':
+        lines.push(line(next, '中断'))
+        break
+      case 'moveLimit':
+        // KIF に手数の上限の書き方がないので、同じく引き分けの「持将棋」で書く
+        lines.push(line(next, '持将棋'))
+        break
+      // 時間切れは手番の側が負ける。通信切れは KIF に決まった書き方がないので、同じに書く
       case 'timeout':
-        // 時間切れは手番の側が負ける
+      case 'abandoned':
         lines.push(line(next, '切れ負け'))
         break
     }
     lines.push(
       result.winner
         ? `まで${moves.length}手で${title(result.winner)}の勝ち`
-        : `まで${moves.length}手で千日手`
+        : `まで${moves.length}手で${WINNERLESS[result.endReason]}`
     )
   }
   return lines.join('\n')

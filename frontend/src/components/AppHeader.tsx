@@ -7,14 +7,12 @@ import './AppHeader.css'
 /** 画面のモード。対局と詰将棋を、同じ盤の場所で切り替える */
 export type AppMode = 'game' | 'tsume'
 
-const MODES: { mode: AppMode; label: string }[] = [
-  { mode: 'game', label: '対局' },
-  { mode: 'tsume', label: '詰将棋' }
-]
-
 export interface AppHeaderProps {
   mode: AppMode
-  onChangeMode: (mode: AppMode) => void
+  /** いまの遊び方の名前 */
+  modeName: string
+  /** 遊び方を選ぶ画面を開く */
+  onOpenModes: () => void
   status: GameStatus
   elapsedSeconds: number
   /** 「待った」で戻せる手があるか */
@@ -33,7 +31,8 @@ export interface AppHeaderProps {
   onResign: () => void
   /** 渡すと、「投了」の代わりに「観戦を終える」を出す */
   onEndWatch?: () => void
-  onReset: () => void
+  /** 渡さなければ押せない */
+  onReset?: () => void
   onOpenGuide: () => void
   /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
   onOpenMenu?: () => void
@@ -43,7 +42,8 @@ export interface AppHeaderProps {
 
 export function AppHeader({
   mode,
-  onChangeMode,
+  modeName,
+  onOpenModes,
   status,
   elapsedSeconds,
   canUndo,
@@ -91,19 +91,18 @@ export function AppHeader({
           <span>シンプル将棋</span>
         </div>
       )}
-      <div className="app-header__modes" role="group" aria-label="モード">
-        {MODES.map((item) => (
-          <button
-            key={item.mode}
-            type="button"
-            className="app-header__mode"
-            aria-pressed={mode === item.mode}
-            onClick={() => onChangeMode(item.mode)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <button
+        type="button"
+        className="app-header__mode"
+        aria-label={`モード: ${modeName}`}
+        aria-haspopup="dialog"
+        onClick={onOpenModes}
+      >
+        {modeName}
+        <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+          <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </button>
       <div className="app-header__actions">
         {mode === 'game' && compact && (
           <div className="app-header__group" role="group" aria-label="対局の操作">
@@ -137,7 +136,9 @@ export function AppHeader({
               {start}
               {undo}
               {endGame}
-              <Button onClick={onReset}>初めからやり直す</Button>
+              <Button disabled={!onReset} onClick={onReset}>
+                初めからやり直す
+              </Button>
             </div>
           </>
         )}

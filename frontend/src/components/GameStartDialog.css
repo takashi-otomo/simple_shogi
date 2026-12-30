@@ -103,21 +103,16 @@ p.game-start-guide {
   opacity: 0.6;
 }
 
-/* 戦法を戻したことを、読み上げだけで知らせる。画面では、欄の表示が変わる */
-.game-start-announce {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* 選んだ時間のルール。ボタンのすぐ上に 1 行で出す */
 .game-start-time-rule {
   font-size: 13px;
   color: var(--ink-2);
+}
+
+/* 招待を作れなかった理由 */
+.game-start-problem {
+  margin: 0;
+  color: var(--shu);
 }
 
 /* 1 つを選ぶボタン（相手・強さ）。ラジオボタンの丸は隠し、文字の枠全体を押せるようにする */
@@ -154,29 +149,24 @@ p.game-start-guide {
   color: var(--on-ai);
 }
 
+.game-start-settings__choice input:disabled {
+  cursor: not-allowed;
+}
+
+.game-start-settings__choice input:disabled + span {
+  opacity: 0.45;
+}
+
+/* 運営が閉じている入口の説明 */
+.game-start-settings__closed {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
 .game-start-settings__choice input:focus-visible + span {
   outline: 2px solid var(--ai);
   outline-offset: 2px;
-}
-
-.game-start-settings__levels {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
-}
-
-.game-start-settings__scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--ink-2);
-  white-space: nowrap;
-}
-
-.game-start-settings__level-text {
-  color: var(--ink);
 }
 
 /* 選んだ人物。「おまかせ」と入れ替えても、高さが変わらないようにする */
@@ -266,6 +256,24 @@ p.game-start-guide {
   flex: none;
 }
 
+/* 縛りのバッジを、絵の右下に重ねる */
+.game-start-cpu-profile__face {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.game-start-cpu-profile__badges {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: flex;
+}
+
+.game-start-cpu-profile__badges .challenge-badge + .challenge-badge {
+  margin-left: -4px;
+}
+
 /* PC とタブレットでは、包みがないのと同じに並べる */
 .game-start-dialog__body {
   display: contents;
@@ -345,30 +353,23 @@ p.game-start-guide {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* 速さと相手は、1 行に並べる。相手は、長い名前の「観戦」を広くする */
+  /* 速さは、1 行に並べる */
   .game-start-settings__row--three:has(.game-start-settings__choice) {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .game-start-settings__group:first-child .game-start-settings__row--three {
-    grid-template-columns: 1fr 1fr 2.2fr;
   }
 
   .game-start-settings__row--three .game-start-settings__choice span {
     font-size: 12px;
   }
 
-  .game-start-settings__levels {
-    grid-template-columns: repeat(5, 1fr);
+  /* 縛りは、予告まで 1 行に並べる */
+  .game-start-settings__row--four:has(.game-start-settings__choice) {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .game-start-story .button,
   .game-start-cpu-profile .button {
     min-height: 44px;
-  }
-
-  .game-start-settings__scale {
-    white-space: normal;
   }
 
   .game-start-time-rule {
@@ -390,6 +391,10 @@ p.game-start-guide {
 }
 
 @media (max-width: 599px) {
+  .game-start-story [data-optional] {
+    display: none;
+  }
+
   .game-start-story p {
     flex-direction: column;
     align-items: flex-start;
@@ -413,9 +418,47 @@ p.game-start-guide {
 
 /* 横向きは幅があるので、欄を 2 列にする */
 @media (max-height: 500px) and (orientation: landscape) {
-  .dialog.game-start-dialog {
-    gap: 4px;
+  /* 高さが足りないので、見出しと操作を左の列に置き、右の列の高さをすべて設定に使う */
+  .dialog-scrim > .dialog.game-start-dialog {
+    display: grid;
+    grid-template-columns: clamp(148px, 24vw, 200px) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 4px 12px;
     padding: 8px 12px;
+    text-align: left;
+  }
+
+  .dialog.game-start-dialog > * {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-height: 0;
+  }
+
+  .game-start-dialog > .dialog__title {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 17px;
+  }
+
+  .game-start-dialog > .dialog__message {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dialog.game-start-dialog > .dialog__actions {
+    position: static;
+    flex-direction: column;
+    align-self: end;
+    grid-column: 1;
+    grid-row: 3;
+    padding: 0;
+  }
+
+  .game-start-dialog .dialog__actions .button,
+  .game-start-dialog .dialog__actions .button[data-kind='primary'] {
+    flex: none;
+    width: 100%;
+    margin: 0;
   }
 
   .game-start-settings__row--three,

@@ -45,7 +45,7 @@ describe('観戦の対局', () => {
   it('設定から作り、おまかせは、来た人物とそのレベルに決める', () => {
     const created = createCpuWatch(
       STORIES.komorebi,
-      { ...DEFAULT_SETTINGS.watch, gote: { level: 5, character: 'yagura', style: 'random' } },
+      { ...DEFAULT_SETTINGS.watch, gote: { character: 'yagura' } },
       () => 0
     )
     expect(created.sente).toEqual({
@@ -58,18 +58,6 @@ describe('観戦の対局', () => {
       level: 18,
       character: komorebiMember('yagura'),
       style: 'yagura'
-    })
-  })
-
-  it('自由対戦では、先手と後手の強さと戦法を別々に決める', () => {
-    const watch = {
-      sente: { level: 6, character: 'ginta', style: 'shikenbisha' },
-      gote: { level: 3, character: 'random', style: 'random' },
-      speed: 'normal'
-    } as const
-    expect(createCpuWatch(null, watch, () => 0)).toEqual({
-      sente: { level: 6, style: 'shikenbisha' },
-      gote: { level: 3, style: null }
     })
   })
 
@@ -142,9 +130,16 @@ describe('観戦の対局', () => {
     expect(settingsInPlay(vsHuman)).toBe(vsHuman)
     const free = { ...settings, opponent: 'cpu' as const, mode: 'free' as const }
     expect(settingsInPlay(free)).toBe(free)
-    // ストーリーの人物とは、いつも平手。持ち時間は使う
+    // ストーリーは、いつも決まった条件で指す
     const story = { ...free, mode: 'story' as const }
-    expect(settingsInPlay(story)).toEqual({ ...story, handicap: null })
+    const none = { mainSeconds: 0, byoyomiSeconds: 0 }
+    expect(settingsInPlay(story, 8)).toEqual({ ...story, handicap: null, timeControl: none })
+    const challenge = { ...story, challenge: 'handicap' as const }
+    expect(settingsInPlay(challenge, 8)).toEqual({
+      ...challenge,
+      handicap: 'two',
+      timeControl: none
+    })
   })
 
   it('終局しても、対局履歴には足さない', () => {

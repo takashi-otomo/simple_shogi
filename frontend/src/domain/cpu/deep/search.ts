@@ -28,6 +28,7 @@ import {
 } from './board'
 import { EXCHANGE, PROMOTION_GAIN, evaluateDeep, termsOf } from './evaluate'
 import { exchangeGain as exchangeGainInOrder } from './exchange'
+import { kernelFor, type KernelSearch } from './kernel'
 import { SearchMemory, TABLE_SIZE } from './memory'
 import type { DeepTrial } from './trials'
 
@@ -39,8 +40,10 @@ const orderBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 /** 実際に読んだ静かな手の、history の位置 */
 const triedBuffer = new Int32Array((MAX_PLY + 2) * MOVES_PER_PLY)
 
-/** 読んだ局面の表を渡されなかったときに使う。手番ごとに消す */
-const sharedMemory = new SearchMemory()
+/** 読んだ局面の表を渡されなかったときに使う。手番ごとに消す。場所を取るので、使うときに作る */
+let sharedMemory: SearchMemory | undefined
+/** WebAssembly の版に任せるときの、使わない表 */
+const NO_MEMORY = new SearchMemory(0)
 /** 表に入れる点の種類 */
 const EXACT = 1
 const LOWER = 2
@@ -51,7 +54,7 @@ const PERPETUAL = 30_000
 /** これまでの対局で、同じ局面を探す手数 */
 const MAX_HISTORY = 64
 
-const REDUCTIONS = Array.from({ length: 64 }, (_, depth) =>
+export const REDUCTIONS = Array.from({ length: 64 }, (_, depth) =>
   Array.from({ length: 64 }, (_, index) =>
     depth && index ? Math.trunc(0.6 + (Math.log(depth) * Math.log(index)) / 2) : 0
   )
@@ -134,15 +137,16 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   const punishesOnlyTried = tries('history')
   const terms = termsOf(limits.trials ?? [])
   const exchangeGain = tries('exchange') ? exchangeGainInOrder : exchangeGainAtOnce
+  const kernel = kernelFor(limits)
   let nodes = 0
   let isLate = false
   let canStop = false
   let maxDepth = 1
   const killers = new Int32Array((MAX_PLY + 2) * 2)
-  const table = limits.memory ?? sharedMemory
+  const table = kernel ? NO_MEMORY : (limits.memory ?? (sharedMemory ??= new SearchMemory()))
   const carries = tries('carry') && limits.memory !== undefined
   if (carries && !limits.continues) table.now += 1
-  else if (!(limits.continues && (carries || tries('retry')))) table.clear()
+  else if (!kernel && !(limits.continues && (carries || tries('retry')))) table.clear()
   const { now } = table
   /** 千日手で点が決まった回数。増えていれば、その間に読んだ局面の点は手順で変わりうる */
   let cycles = 0
@@ -469,22 +473,41 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
   if (roots.length === 0) return { candidates: [], depth: 0, nodes }
 
   remember(0, board.isChecked(board.turn))
+  /** 最初の手の先を読む部分。WebAssembly の版が使えれば、そちらに任せる。答えはどちらも同じ */
+  const reader: KernelSearch = kernel?.search(
+    board,
+    { lows, highs, checks, rootIndex },
+    limits
+  ) ?? {
+    make: (move) => board.make(move),
+    unmake: (move) => board.unmake(move),
+    setDepth: (depth) => {
+      maxDepth = depth
+    },
+    allowStop: () => {
+      canStop = true
+    },
+    read: (depth, alpha, beta, inCheck) => negamax(depth, alpha, beta, 1, inCheck, true),
+    isLate: () => isLate,
+    nodes: () => nodes
+  }
   let finished = 0
   /** 読み終えた手。深さの途中でやめたときも、先頭の手を読み終えていれば使う */
   let ranked: Root[] = roots
   let reading: Root[] = []
   try {
     for (let depth = 1; depth <= Math.min(limits.depth, MAX_PLY - 8); depth += 1) {
-      maxDepth = depth
+      reader.setDepth(depth)
       reading = []
       let best = -Infinity
       for (const [index, root] of ranked.entries()) {
         const alpha = Math.max(-MATE_SCORE, best - margin - 1)
         let score = root.fixed
         if (score === null) {
-          board.make(root.move)
+          reader.make(root.move)
           const next = depth - 1
-          const read = (d: number, high: number) => -negamax(d, -high, -alpha, 1, root.check, true)
+          // -0 を残さないよう、0 から引く
+          const read = (d: number, high: number) => 0 - reader.read(d, -high, -alpha, root.check)
           if (index === 0) score = read(next, MATE_SCORE)
           else {
             const isQuiet = dropOf(root.move) !== 0 || root.score < best - 200
@@ -492,16 +515,16 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
             score = read(next - reduction, alpha + 1)
             if (score > alpha) score = read(next, MATE_SCORE)
           }
-          board.unmake(root.move)
+          reader.unmake(root.move)
         }
         best = Math.max(best, score)
         reading.push({ ...root, score })
       }
       ranked = [...reading].sort((a, b) => b.score - a.score)
       finished = depth
-      canStop = true
+      reader.allowStop()
       // 詰みが見つかったら、それ以上深く読んでも結果は変わらない
-      if (isLate || Math.abs(best) > MATE_SCORE / 2) break
+      if (reader.isLate() || Math.abs(best) > MATE_SCORE / 2) break
     }
   } catch (error) {
     if (!(error instanceof LimitReached)) throw error
@@ -512,6 +535,6 @@ export function searchDeep(position: Position, limits: SearchLimits, past?: Past
       .filter(({ score }) => score >= ranked[0].score - margin)
       .map(({ command, score }) => ({ command, score })),
     depth: finished,
-    nodes
+    nodes: reader.nodes()
   }
 }

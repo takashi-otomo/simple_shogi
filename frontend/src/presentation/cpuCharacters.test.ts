@@ -93,10 +93,10 @@ describe('CPU の相手の文言', () => {
   it('ストーリーの進みを、人数で出す', () => {
     const { members } = STORIES['girls-school']
     const ids = members.map(({ id }) => id)
-    expect(storyProgressText({ members }, [])).toBe('レベル 1〜20・20 人・これから')
+    expect(storyProgressText({ members }, [])).toBe('レベル 1〜20・37 人・これから')
     expect(storyProgressText({ members }, ids.slice(0, 3))).toBe(
-      'レベル 1〜20・20 人のうち 3 人に勝ちました'
+      'レベル 1〜20・37 人のうち 3 人に勝ちました'
     )
-    expect(storyProgressText({ members }, ids)).toBe('レベル 1〜20・20 人の全員に勝ちました')
+    expect(storyProgressText({ members }, ids)).toBe('レベル 1〜20・37 人の全員に勝ちました')
   })
 })

@@ -7,10 +7,11 @@ import { GUIDE_TACTICS } from '../src/guide/tactics/content'
 import { TACTIC_MOVES } from '../src/guide/tactics/sequences'
 import timeline from '../src/guide/videoTimeline.json' with { type: 'json' }
 import type { ScenarioName } from '../src/guide/types'
-import { cell, hand, kifu, openFresh, startGame } from './helpers'
+import { cell, hand, kifu, modePicker, openFresh, pickMode, startGame } from './helpers'
 
 const SECTION_TITLES = [
   '対局を始める',
+  'スマートフォンで広く使う',
   'CPU と対局する',
   '駒を動かす',
   '持ち駒を打つ',
@@ -89,13 +90,14 @@ test.describe('開閉', () => {
 
   test('対局前でも開閉でき、閉じた後に対局を始められる', async ({ page }) => {
     await openFresh(page)
-    await page.getByRole('dialog').getByRole('button', { name: 'キャンセル' }).click()
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
     await openGuide(page)
     await page.keyboard.press('Escape')
     await expect(guide(page)).toBeHidden()
     await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await page.getByRole('button', { name: '対局を始める' }).click()
+    await startGame(page)
     await cell(page, '７七').click()
     await expect(cell(page, '７七')).toHaveAttribute('data-state', 'selected')
   })
@@ -127,10 +129,19 @@ test.describe('目次と画像', () => {
   test('目次に全セクションがそろっている', async ({ page }) => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     // 上の層だけ（戦法と場面は、その下の層に入れ子で並ぶ）
-    await expect(toc.locator(':scope > ul > li > a')).toHaveText([...SECTION_TITLES, '戦法'])
+    await expect(toc.locator(':scope > ul > li > a')).toHaveText([
+      ...SECTION_TITLES,
+      '戦法',
+      '人物',
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
+    ])
     await expect(guide(page).getByRole('heading', { level: 3 })).toHaveText([
       ...SECTION_TITLES,
-      '戦法'
+      '戦法',
+      '人物',
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
     ])
   })
 
@@ -138,7 +149,14 @@ test.describe('目次と画像', () => {
     const toc = guide(page).getByRole('navigation', { name: '目次' })
     const body = guide(page).locator('.guide__body')
     // 下へ順にたどった後、先頭へ戻る
-    for (const title of [...SECTION_TITLES.slice(1), '戦法', SECTION_TITLES[0]]) {
+    for (const title of [
+      ...SECTION_TITLES.slice(1),
+      '戦法',
+      '人物',
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）',
+      SECTION_TITLES[0]
+    ]) {
       await toc.getByRole('link', { name: title, exact: true }).click()
       const heading = body.getByRole('heading', { name: title, exact: true, level: 3 })
       await expect(heading).toBeInViewport()
@@ -157,7 +175,8 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
-    const images = guide(page).locator('img')
+    // 人物の顔は飾りなので、代替テキストがない
+    const images = guide(page).locator('img:not(.cpu-avatar)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)
@@ -433,16 +452,9 @@ test.describe('操作動画', () => {
 
   test('2 つ目のチャプター「駒を動かす」を押すと、その開始位置へ移る', async ({ page }) => {
     const chapter = timeline['start-and-move'].chapters[1]
-    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    // 押すと動画を丸ごと読み込み、src が blob: に変わるので、名前で探す
+    const video = guide(page).locator('video[aria-label="対局の始め方と駒の動かし方"]')
     await video.scrollIntoViewIfNeeded()
-    await video.evaluate(
-      (el: HTMLVideoElement) =>
-        new Promise<void>((resolve) => {
-          if (el.readyState >= 1) return resolve()
-          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
-          el.load()
-        })
-    )
     await guide(page)
       .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
       .getByRole('button', { name: new RegExp(chapter.title) })
@@ -456,16 +468,9 @@ test.describe('操作動画', () => {
 
   test('チャプター「駒を動かす」を押すと、開始 + 0.01 秒付近に移る', async ({ page }) => {
     const chapter = timeline['start-and-move'].chapters[1]
-    const video = guide(page).locator('video[src="/guide/videos/start-and-move.mp4"]')
+    // 押すと動画を丸ごと読み込み、src が blob: に変わるので、名前で探す
+    const video = guide(page).locator('video[aria-label="対局の始め方と駒の動かし方"]')
     await video.scrollIntoViewIfNeeded()
-    await video.evaluate(
-      (el: HTMLVideoElement) =>
-        new Promise<void>((resolve) => {
-          if (el.readyState >= 1) return resolve()
-          el.addEventListener('loadedmetadata', () => resolve(), { once: true })
-          el.load()
-        })
-    )
     await guide(page)
       .getByRole('list', { name: '対局の始め方と駒の動かし方のチャプター' })
       .getByRole('button', { name: new RegExp(chapter.title) })
@@ -483,7 +488,7 @@ test.describe('操作動画', () => {
 /** シナリオごとに、再現されているはずの画面を確かめる */
 const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
   start: async (page) => {
-    await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+    await expect(modePicker(page)).toBeVisible()
   },
   playing: async (page) => {
     expect(await kifu(page)).toEqual(['▲７六歩', '△３四歩'])
@@ -531,19 +536,17 @@ const SCENARIO_CHECKS: Record<ScenarioName, (page: Page) => Promise<void>> = {
     await expect(cell(page, '８二')).toHaveAccessibleName('８二')
   },
   'start-settings': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
+    const dialog = await pickMode(page, '対人戦')
     await expect(dialog.getByLabel('先手の名前')).toHaveValue('山田')
     await expect(dialog.getByLabel('持ち時間')).toHaveValue('600')
   },
   'cpu-settings': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('radio', { name: 'CPU', exact: true })).toBeChecked()
+    const dialog = await pickMode(page, 'ストーリー')
     await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀・平手')
   },
   'cpu-free': async (page) => {
-    const dialog = page.getByRole('dialog', { name: '対局を始めますか？' })
-    await expect(dialog.getByRole('radio', { name: 'レベル 8' })).toBeChecked()
-    await expect(dialog.getByLabel('CPU の戦法')).toHaveValue('bougin')
+    const dialog = await pickMode(page, '対 CPU 戦')
+    await expect(dialog.getByTestId('cpu-profile')).toContainText('レベル 4・棒銀')
   },
   'cpu-game': async (page) => {
     await expect(page.getByText('ギンタ（レベル 4）')).toBeVisible()
@@ -603,10 +606,42 @@ test.describe('撮影用シナリオ', () => {
     test(`不明なシナリオ名「${name}」では通常の画面になる`, async ({ page }) => {
       const errors = collectErrors(page)
       await page.goto(`/?scenario=${name}`)
-      await expect(page.getByRole('dialog', { name: '対局を始めますか？' })).toBeVisible()
+      await expect(modePicker(page)).toBeVisible()
       await expect(page.getByText('まだ対局の記録がありません')).toBeVisible()
       await expect(cell(page, '７七')).toHaveAccessibleName('７七 先手の歩')
       expect(errors).toEqual([])
+    })
+  }
+})
+
+test.describe('人物の紹介', () => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 664 },
+    { width: 750, height: 342 }
+  ]) {
+    test(`${viewport.width}×${viewport.height}: 選ぶと紹介へ移り、一覧へ戻れる`, async ({
+      page
+    }) => {
+      await openFresh(page)
+      await startGame(page)
+      await openGuide(page)
+      await page.setViewportSize(viewport)
+      const toc = guide(page).getByRole('navigation', { name: '目次' })
+      await toc.getByRole('link', { name: '人物', exact: true }).click()
+      const list = guide(page).getByRole('list', { name: '人物の一覧' })
+      // はじめは 1 人目だけが開いている
+      await expect(list.getByRole('button')).toHaveCount(1)
+      const card = list.getByRole('button', { name: /フウタ/ })
+      await card.click()
+      const profile = guide(page).getByRole('group', { name: 'フウタの紹介' })
+      await expect(profile.getByRole('heading', { name: 'フウタ' })).toBeInViewport()
+      await expect(profile).toContainText('育ての親と子：？？？')
+      await profile.getByRole('button', { name: '人物一覧へ戻る' }).click()
+      await expect(card).toBeFocused()
+      await expect(card).toBeInViewport()
+      const body = guide(page).locator('.guide__body')
+      expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
     })
   }
 })

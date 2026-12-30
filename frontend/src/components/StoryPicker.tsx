@@ -1,6 +1,6 @@
 import type { StoryId } from '../domain/cpu/character'
-import { STORIES } from '../domain/cpu/story'
-import type { StoryWins } from '../domain/record/storyProgress'
+import type { Stories } from '../domain/cpu/cast'
+import { storyFaces, type StoryWins } from '../domain/record/storyProgress'
 import { storyProgressText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
@@ -8,7 +8,8 @@ import { Dialog } from './Dialog'
 import './StoryPicker.css'
 
 export interface StoryPickerProps {
-  stories: readonly StoryId[]
+  ids: readonly StoryId[]
+  stories: Stories
   selected: StoryId
   wins: StoryWins
   onSelect: (story: StoryId) => void
@@ -16,7 +17,7 @@ export interface StoryPickerProps {
 }
 
 /** ストーリーの一覧。押すと選んだことになる（デザイン 02m・M3f） */
-export function StoryPicker({ stories, selected, wins, onSelect, onBack }: StoryPickerProps) {
+export function StoryPicker({ ids, stories, selected, wins, onSelect, onBack }: StoryPickerProps) {
   return (
     <Dialog
       open
@@ -27,8 +28,9 @@ export function StoryPicker({ stories, selected, wins, onSelect, onBack }: Story
       actions={<Button onClick={onBack}>戻る</Button>}
     >
       <ul className="story-picker__list">
-        {stories.map((id) => {
-          const { faces, members } = STORIES[id]
+        {ids.map((id) => {
+          const { members } = stories[id]
+          const beaten = wins[id] ?? []
           const { name, description } = storyText(id)
           return (
             <li key={id}>
@@ -39,16 +41,20 @@ export function StoryPicker({ stories, selected, wins, onSelect, onBack }: Story
                 onClick={() => onSelect(id)}
               >
                 <span className="story-card__faces">
-                  {members
-                    .filter((member) => faces.includes(member.id))
-                    .map((member) => (
+                  {storyFaces(stories[id], beaten).map((member, index) =>
+                    member ? (
                       <CpuAvatar key={member.id} character={member} kind="full" />
-                    ))}
+                    ) : (
+                      <span key={index} className="story-card__unknown" aria-hidden="true">
+                        ？
+                      </span>
+                    )
+                  )}
                 </span>
                 <span className="story-card__text">
                   <strong>{name}</strong>
                   <span>{description}</span>
-                  <small>{storyProgressText({ members }, wins[id] ?? [])}</small>
+                  <small>{storyProgressText({ members }, beaten)}</small>
                 </span>
               </button>
             </li>

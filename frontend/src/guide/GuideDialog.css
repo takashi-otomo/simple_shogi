@@ -162,6 +162,25 @@
   background: var(--ai-soft);
 }
 
+.guide__video-loading {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* 目次から飛んだときに、前の章と並ばないよう、本文の高さいっぱいを使う（下のクレジットの分だけ引く） */
+.guide__privacy {
+  min-height: calc(100% - 28px);
+}
+
+.guide__privacy > p {
+  margin: 12px 0 0;
+}
+
+.guide__privacy a {
+  color: var(--ai);
+}
+
 .guide__credit {
   margin: 0;
   padding-top: 8px;
@@ -169,6 +188,11 @@
   font-size: 12px;
   color: var(--ink-3);
   text-align: right;
+}
+
+.guide__credit a {
+  margin-right: 16px;
+  color: inherit;
 }
 
 /* 戦法の一覧。選んだ戦法は色だけでなく太い線でも示す */

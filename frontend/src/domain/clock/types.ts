@@ -38,7 +38,7 @@ export interface PlayerClockLimit {
 export interface ClockState {
   /** 対局開始からの経過秒 */
   readonly elapsed: number
-  /** 完了した手番の消費秒の合計（現在の手番の考慮時間は含まない。終局時に加算される） */
+  /** 消費秒の合計。対局中の手番の側は、いまの手番で考えている分も含む */
   readonly sente: number
   readonly gote: number
   /** 現在の手番の考慮秒（対局中のみ。終局後と対局前は 0） */

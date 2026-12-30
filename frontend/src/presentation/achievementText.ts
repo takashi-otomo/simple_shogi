@@ -1,7 +1,5 @@
-/** 達成と、次の相手のすすめの文 */
-import type { NextOpponent } from '../domain/record/nextOpponent'
+/** 達成の文 */
 import type { Achievement, AchievementId } from '../domain/record/types'
-import { handicapName } from '../domain/shogi/handicap'
 import { formatRecordDate } from './format'
 
 const NAMES: Record<Exclude<AchievementId, `win-level-${number}`>, string> = {
@@ -23,11 +21,4 @@ export function achievementState(achievement: Achievement | undefined): string {
   if (!achievement) return '未達成'
   const undo = achievement.usedUndo ? '待ったあり・' : ''
   return `達成済み（${undo}${formatRecordDate(achievement.achievedAt)}）`
-}
-
-/** 自由対戦のあとの、次の相手のすすめ */
-export function nextOpponentText(next: NextOpponent): string {
-  return next.kind === 'level'
-    ? `次はレベル ${next.level} の CPU に挑戦してみませんか。`
-    : `次は、${handicapName(next.handicap)}（CPU が駒を落とす）で指してみませんか。`
 }

@@ -41,7 +41,9 @@ describe('turnIndicator', () => {
     [{ winner: 'sente', endReason: 'checkmate' }, '先手の勝ちで終わりました'],
     [{ winner: 'gote', endReason: 'perpetualCheck' }, '後手の勝ちで終わりました'],
     [{ winner: 'gote', endReason: 'timeout' }, '後手の勝ちで終わりました'],
-    [{ winner: null, endReason: 'repetition' }, '千日手で引き分けになりました']
+    [{ winner: null, endReason: 'repetition' }, '千日手で引き分けになりました'],
+    [{ winner: null, endReason: 'moveLimit' }, '手数の上限で引き分けになりました'],
+    [{ winner: null, endReason: 'stopped' }, '運営が対局を終了しました']
   ] as const)('終局 %j', (result, label) => {
     const game: Game = { ...createGame(), status: 'finished', result }
     expect(turnIndicator(game)).toEqual({ state: 'finished', label, detail: null })

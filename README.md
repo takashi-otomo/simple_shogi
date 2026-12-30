@@ -16,9 +16,9 @@
 
 | 機能 | 内容 |
 |---|---|
-| 相手 | 人どうし、CPU、CPU どうしの観戦 |
-| CPU の強さ | レベル 1〜20。どんな相手かを、選ぶときにひとことで示す |
-| CPU の相手 | 「ストーリー」では、弱い順に 1 人ずつ対戦し、勝つと次の相手が開く。進行は「相手を選ぶ」画面でリセットできる。その人のレベル・平手で指す。「自由対戦」では、強さ・戦法・手合割を自分で決める。人物ごとに、本来のレベルと得意の戦法（棒銀・四間飛車・雁木・三間飛車・矢倉・居飛車穴熊など 12 種類）か、好きな手（歩・駒取り・角・持ち駒・飛車・桂馬）がある |
+| 遊び方 | はじめに、ストーリー・対 CPU 戦・対人戦・観戦・詰将棋の 5 つから選ぶ。画面上部の遊び方の名前から、いつでも選び直せる |
+| CPU の強さ | レベル 1〜20。人物ごとに決まっている |
+| CPU の相手 | 「ストーリー」は「こもれび町」と「澄浜女子高校の文化祭」から選べる。弱い順に 1 人ずつ対戦し、勝つと次の相手が開く。進行は「相手を選ぶ」画面でリセットできる。オンラインの版では、勝ちをサーバーで確かめてから次の相手が開く（[決まり](docs/online-play.md#ストーリーの勝ち進み)）。その人のレベル・平手・時間制限なしで指す。全員に勝つと、早指しと駒落ちの縛りに挑め、勝った人物にバッジが着く。2 つそろった人物には、駒落ちを 1 手 30 秒で指す「達人」に挑める（[設計](docs/story-challenges.md)）。「対 CPU 戦」では、ストーリーで勝った相手と、駒落ちも選んで何度でも指せる。人物ごとに、本来のレベルと得意の戦法（棒銀・四間飛車・雁木・三間飛車・矢倉・居飛車穴熊など 12 種類）か、好きな手（歩・駒取り・角・持ち駒・飛車・桂馬）がある |
 | 手番 | 先手・後手・振り駒。自分の駒はいつも手前に置く |
 | 駒落ち | 香落ちから十枚落ちまでの 9 種類。CPU とも指せる |
 | 持ち時間 | 持ち時間・秒読み・考慮時間（1 分 × 回数）。計り方はチェスクロックとストップウォッチ |
@@ -41,7 +41,7 @@
 
 ### 学ぶ
 
-アプリの「遊び方」に、操作の説明と 20 の戦法の解説があります。戦法には、どれも読み上げ付きの動画があります。「閉じる」・Esc キーのほか、ダイアログの外を押しても閉じます。
+アプリの「遊び方」に、操作の説明と 20 の戦法の解説、CPU の人物の紹介があります。戦法には、どれも読み上げ付きの動画があります。「閉じる」・Esc キーのほか、ダイアログの外を押しても閉じます。
 
 くわしい動きは [機能仕様](docs/feature-spec.md) に、これからの予定は [計画](docs/roadmap.md) にあります。
 
@@ -57,7 +57,26 @@ docker compose up -d --build
 
 ブラウザで http://localhost:8080 を開きます。止めるときは `docker compose down` です。
 
+公開するときと同じ組み立てと安全の設定で確かめるときは、次のコマンドで動かし、http://localhost:8081 を開きます。止めるときは `docker compose --profile preview stop preview` です。
+
+```bash
+docker compose --profile preview up -d --build preview
+```
+
+### スマートフォンで開く
+
+同じ Wi-Fi につないだスマートフォンで、`http://<PC の IP アドレス>:8080` を開きます。アドレスバーを隠すと、横向きでも盤が大きくなります。
+
+- **iPhone:** Safari の共有ボタンから「ホーム画面に追加」を選び、できたアイコンから開きます。
+- **Android:** Chrome で開き、「メニュー」の「全画面」を「あり」にします。https で公開した場合は、ホーム画面にも追加できます。
+
+動かすには通信が要ります。ホーム画面から開いたときの記録は、ブラウザで開いたときの記録とは別になることがあります。
+
 困ったときは [Docker の説明](docs/docker-setup.md) を見てください。
+
+### 使われ方の記録
+
+公開版では、Google Analytics で使われ方を調べます。手元で動かすときは、測定 ID を渡さない限り何も送りません。送るものは [使われ方の記録](docs/analytics.md) にあります。
 
 ## 開発する
 
@@ -80,6 +99,9 @@ docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run
 
 # CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）
 docker compose exec frontend npm run usi:build
+
+# CPU の読みの WebAssembly を作り直す（frontend/wasm の Rust を直したとき。frontend/ で、コンテナの外から動かす）
+npm run wasm:build
 
 # 遊び方ガイドの画像・動画・文書を作り直す
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
@@ -142,10 +164,11 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU の強さのロジックとコードの対応、外部の検査への依頼 | [CPU の強さのロジック](docs/cpu-strength-review.md) |
 | CPU をさらに強くする順番と、3 つのモデルの助言を確かめた結果 | [CPU をさらに強くする計画](docs/cpu-strength-plan.md) |
 | CPU の人物 37 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
-| CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「女子高校の文化祭」「古いアパートの将棋大会」の案、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
+| 将棋の案内役「イトハ」の設定と絵（対局の相手ではない） | [案内役](docs/guide-character.md) |
+| CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「澄浜女子高校の文化祭」「古いアパートの将棋大会」の設定、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
 | ストーリーを切り替え、順番に相手を開いていく仕様（案） | [ストーリーの切り替え](docs/story-switching.md) |
-| 自由対戦の開始画面（案） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
+| 自由対戦の開始画面（いまは使っていない） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
 | オンライン対戦をどう作るか（案） | [オンライン対戦の設計](docs/online-play.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
 | 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |

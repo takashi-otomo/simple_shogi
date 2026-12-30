@@ -3,7 +3,18 @@
  * 期待値は docs/feature-spec.md と docs/react-design.md の仕様に合わせる。
  */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { cell, drop, hand, hintedSquares, kifu, move, openFresh, startGame } from './helpers'
+import {
+  cell,
+  drop,
+  hand,
+  hintedSquares,
+  kifu,
+  modePicker,
+  move,
+  openFresh,
+  pickMode,
+  startGame
+} from './helpers'
 
 const header = (page: Page): Locator => page.getByRole('banner')
 // 手番の表示は盤のすぐ上の状態の行にある（リデザイン #99）
@@ -19,7 +30,7 @@ const plate = (page: Page, mark: '▲ 先手' | '△ 後手'): Locator =>
     mark === '▲ 先手' ? '.player-band--sente .player-plate' : '.player-band--gote .player-plate'
   )
 
-const startDialog = (page: Page): Locator => dialogOf(page, '対局を始めますか？')
+const startDialog = (page: Page): Locator => dialogOf(page, '対人戦')
 const promotionDialog = (page: Page): Locator => dialogOf(page, '成りますか？')
 const resetDialog = (page: Page): Locator => dialogOf(page, '初めからやり直しますか？')
 
@@ -84,16 +95,17 @@ async function expectInitialBoard(page: Page): Promise<void> {
 test.describe('開始ダイアログ', () => {
   test.beforeEach(async ({ page }) => {
     await openFresh(page)
+    await pickMode(page, '対人戦')
   })
 
-  test('起動直後に開始ダイアログが出て、対局前の状態になっている', async ({ page }) => {
+  test('遊び方を選ぶと設定の画面が出て、対局前の状態になっている', async ({ page }) => {
     const dialog = startDialog(page)
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText(
       '先手（手前側）から指します。「対局を始める」を押すと時計が動き出します。'
     )
     await expect(dialog).toContainText('持ち時間はなく、使った時間を記録します')
-    await expect(dialogButton(dialog, 'キャンセル')).toBeVisible()
+    await expect(dialogButton(dialog, '戻る')).toBeVisible()
     await expect(dialogButton(dialog, '対局を始める')).toBeFocused()
     await expect(turnStatus(page)).toHaveText('対局前です')
     await expect(headerButton(page, '投了')).toBeDisabled()
@@ -115,28 +127,27 @@ test.describe('開始ダイアログ', () => {
     await expect(turnStatus(page)).toContainText('先手の番です')
   })
 
-  test('「キャンセル」にフォーカスして Enter を押すと、対局は始まらずに閉じる', async ({
-    page
-  }) => {
-    await dialogButton(startDialog(page), 'キャンセル').focus()
+  test('「戻る」で、対局を始めずに遊び方を選び直せる', async ({ page }) => {
+    await dialogButton(startDialog(page), '戻る').focus()
     await page.keyboard.press('Enter')
     await expect(startDialog(page)).toBeHidden()
+    await expect(modePicker(page)).toBeVisible()
     await expect(turnStatus(page)).toHaveText('対局前です')
   })
 
-  for (const way of ['キャンセル', 'Esc'] as const) {
-    test(`${way} で閉じた後は、ヘッダーの「対局を始める」で開始できる`, async ({ page }) => {
-      const dialog = startDialog(page)
-      await expect(dialog).toBeVisible()
+  for (const way of ['閉じる', 'Esc'] as const) {
+    test(`遊び方を ${way} で閉じた後は、ヘッダーの「対局を始める」で選び直せる`, async ({
+      page
+    }) => {
+      await dialogButton(startDialog(page), '戻る').click()
       if (way === 'Esc') await page.keyboard.press('Escape')
-      else await dialogButton(dialog, 'キャンセル').click()
-      await expect(dialog).toBeHidden()
+      else await dialogButton(modePicker(page), '閉じる').click()
+      await expect(page.getByRole('dialog')).toBeHidden()
       await expect(turnStatus(page)).toHaveText('対局前です')
       await expect(headerButton(page, '投了')).toBeDisabled()
 
       await headerButton(page, '対局を始める').click()
-      // ダイアログを経ずに開始する
-      await expect(page.getByRole('dialog')).toBeHidden()
+      await startGame(page)
       await expect(turnStatus(page)).toContainText('先手の番です')
       await expect(headerButton(page, '投了')).toBeEnabled()
     })
@@ -144,10 +155,11 @@ test.describe('開始ダイアログ', () => {
 
   test('開始前は盤を押しても何も起きない', async ({ page }) => {
     // ダイアログが出る前に Esc を押すと効かず、後から出たダイアログが盤の操作をふさぐ
-    const dialog = startDialog(page)
-    await expect(dialog).toBeVisible()
+    await expect(startDialog(page)).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
+    await expect(modePicker(page)).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
     await cell(page, '７七').click()
     await expect(cell(page, '７七')).toHaveAttribute('data-state', 'piece')
     expect(await hintedSquares(page)).toEqual([])
@@ -527,9 +539,10 @@ test.describe('待った', () => {
 
   test('対局前と、1 手も指していないときは無効', async ({ page }) => {
     await openFresh(page)
-    await dialogButton(startDialog(page), 'キャンセル').click()
+    await dialogButton(modePicker(page), '閉じる').click()
     await expect(undo(page)).toBeDisabled()
     await headerButton(page, '対局を始める').click()
+    await startGame(page)
     await expect(undo(page)).toBeDisabled()
   })
 
@@ -642,7 +655,7 @@ test.describe('対局時計', () => {
     await openWithPausedClock(page)
   })
 
-  test('手番側の「この手」だけが進み、指すと消費時間に加わる', async ({ page }) => {
+  test('手番側の「この手」と消費時間が進み、指すと止まる', async ({ page }) => {
     const sente = plate(page, '▲ 先手')
     const gote = plate(page, '△ 後手')
 
@@ -650,7 +663,7 @@ test.describe('対局時計', () => {
     await expect(headerTime(page)).toHaveText('1:05')
     await expect(sente).toContainText('この手 1:05')
     await expect(sente).toContainText('指す番')
-    await expect(sente.locator('.player-plate__total')).toHaveText('0:00')
+    await expect(sente.locator('.player-plate__total')).toHaveText('1:05')
     await expect(gote.locator('.player-plate__total')).toHaveText('0:00')
     await expect(gote).not.toContainText('この手')
 
@@ -661,6 +674,7 @@ test.describe('対局時計', () => {
 
     await page.clock.runFor(7_000)
     await expect(gote).toContainText('この手 0:07')
+    await expect(gote.locator('.player-plate__total')).toHaveText('0:07')
     await expect(sente.locator('.player-plate__total')).toHaveText('1:05')
     await expect(headerTime(page)).toHaveText('1:12')
 
@@ -733,16 +747,15 @@ test.describe('ダイアログのフォーカス', () => {
 
   test('開始ダイアログ', async ({ page }) => {
     await openFresh(page)
-    // 対局の設定の欄（相手・名前 2 つ・手合割・持ち時間・秒読み。最初は使えない欄を除く）と 2 つのボタンを、Tab で順に巡る
-    const dialog = startDialog(page)
+    // 対局の設定の欄（名前 2 つ・手合割・持ち時間・秒読み。最初は使えない欄を除く）と 2 つのボタンを、Tab で順に巡る
+    const dialog = await pickMode(page, '対人戦')
     const order = [
-      dialog.getByRole('radio', { name: '人' }),
       dialog.getByLabel('先手の名前'),
       dialog.getByLabel('後手の名前'),
       dialog.getByLabel('手合割'),
       dialog.getByLabel('持ち時間'),
       dialog.getByLabel('秒読み'),
-      dialogButton(dialog, 'キャンセル'),
+      dialogButton(dialog, '戻る'),
       dialogButton(dialog, '対局を始める')
     ]
     await order[0].focus()
@@ -804,9 +817,7 @@ for (const width of [1279, 1280]) {
     await page.getByRole('dialog').getByRole('button', { name: '投了する' }).click()
     await page.getByRole('button', { name: '盤面を見る' }).click()
     await expect(headerButton(page, '新しい対局を始める')).toBeVisible()
-    const parts = header(page).locator(
-      '.app-header__modes, .app-header__time, .app-header__actions'
-    )
+    const parts = header(page).locator('.app-header__mode, .app-header__time, .app-header__actions')
     const broken = await parts.evaluateAll((els) =>
       els.map((el) => el.scrollWidth > el.clientWidth || el.clientHeight > 40)
     )

@@ -1,0 +1,54 @@
+.mission {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.mission h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.mission p {
+  margin: 0;
+}
+
+.mission__terms {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+
+.mission__terms strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.mission__locked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mission__locked svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.mission__count {
+  color: var(--ai);
+  font-weight: 700;
+}
+
+.mission__teaser small {
+  margin-left: 6px;
+  color: var(--ink-3);
+  font-size: 11px;
+}

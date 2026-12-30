@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { STORIES } from '../domain/cpu/story'
+import { createCast } from '../domain/cpu/cast'
+import { STORIES, PUBLIC_STORY_IDS } from '../domain/cpu/story'
 import { emptyProgress } from '../domain/record/achievements'
 import type { AchievementProgress } from '../domain/record/types'
-import type { StoryWins } from '../domain/record/storyProgress'
+import type { StoryBadges, StoryWins } from '../domain/record/storyProgress'
 import { DEFAULT_SETTINGS } from '../domain/settings/settings'
 import type { GameSettings } from '../domain/settings/types'
 import { createLocalStorageStoryProgressRepository } from '../infrastructure/storage/localStorageStoryProgressRepository'
@@ -11,6 +12,7 @@ import { cpuRecord } from '../test/records'
 import {
   awardStoryWin,
   loadStoryWins,
+  beatenStory,
   openStory,
   resetStoryWins,
   selectNextOpponent,
@@ -59,12 +61,71 @@ describe('awardStoryWin', () => {
     expect(storyProgress.load()).toEqual({ komorebi: [ids[0]] })
   })
 
+  it('指している間に外された人物に勝っても、勝ちは残す。外した人物は、次の相手にしない', () => {
+    const { storyProgress } = setup()
+    const { stories } = createCast(PUBLIC_STORY_IDS, {
+      stories: [],
+      members: [`komorebi/${ids[0]}`, `komorebi/${ids[1]}`]
+    })
+    expect(awardStoryWin(storyProgress, cpu, win.winner, stories).opened).toBeNull()
+    expect(storyProgress.load()).toEqual({ komorebi: [ids[0]] })
+  })
+
   it('負け・引き分け・人物のいない自由対戦では、進まない', () => {
     const { storyProgress } = setup()
     expect(awardStoryWin(storyProgress, cpu, cpu.side).opened).toBeNull()
     expect(awardStoryWin(storyProgress, cpu, null).opened).toBeNull()
     expect(awardStoryWin(storyProgress, win.cpu!, win.winner).opened).toBeNull()
     expect(storyProgress.load()).toBeNull()
+  })
+})
+
+describe('縛り', () => {
+  const [character] = members
+  const win = cpuRecord({ level: character.level })
+  const cpu = { ...win.cpu!, character, challenge: 'quick' as const }
+
+  it('勝つと、進みは変えずに、その人物にバッジを着ける。2 度目は何も増えない', () => {
+    const { storyProgress } = setup()
+    storyProgress.save({ komorebi: ids })
+    expect(awardStoryWin(storyProgress, cpu, win.winner)).toEqual({
+      opened: null,
+      completed: false,
+      badge: 'quick'
+    })
+    expect(storyProgress.loadBadges()).toEqual({ komorebi: { quick: [character.id] } })
+    expect(storyProgress.load()).toEqual({ komorebi: ids })
+    expect(awardStoryWin(storyProgress, cpu, win.winner).badge).toBeNull()
+    expect(awardStoryWin(storyProgress, cpu, cpu.side).badge).toBeNull()
+  })
+
+  it('全員に勝つまでは、縛りを選んであっても普通に戻す', () => {
+    const settings = { ...DEFAULT_SETTINGS, challenge: 'handicap' as const }
+    expect(settleCharacters(settings, { komorebi: ids.slice(1) }, {}).challenge).toBeNull()
+    expect(settleCharacters(settings, { komorebi: ids }, {}).challenge).toBe('handicap')
+  })
+
+  it('達人は、バッジがそろった人物を相手にする。だれもいなければ普通に戻す', () => {
+    const settings = { ...DEFAULT_SETTINGS, challenge: 'master' as const }
+    const settle = (badges: StoryBadges) => settleCharacters(settings, { komorebi: ids }, badges)
+    expect(settle({}).challenge).toBeNull()
+    expect(settle({ komorebi: { quick: [ids[3]], handicap: [ids[3]] } })).toMatchObject({
+      challenge: 'master',
+      cpu: { character: ids[3] }
+    })
+  })
+
+  it('進行を消すと、そのストーリーのバッジも消える', () => {
+    const { storyProgress } = setup()
+    storyProgress.saveBadges({
+      komorebi: { quick: ['fuuta'] },
+      'girls-school': { quick: ['temari'] }
+    })
+    resetStoryWins(storyProgress, {}, 'komorebi')
+    expect(storyProgress.loadBadges()).toEqual({
+      komorebi: {},
+      'girls-school': { quick: ['temari'] }
+    })
   })
 })
 
@@ -86,7 +147,12 @@ describe('resetStoryWins（進行のリセット）', () => {
   })
 
   it('保存を読めないときは、画面の進行から、そのストーリーだけを消す', () => {
-    const storyProgress = { load: () => null, save: () => {} }
+    const storyProgress = {
+      load: () => null,
+      save: () => {},
+      loadBadges: () => ({}),
+      saveBadges: () => {}
+    }
     const wins = { komorebi: [ids[0]], apartment: ['mayu'] }
     expect(resetStoryWins(storyProgress, wins, 'komorebi')).toEqual({
       komorebi: [],
@@ -101,6 +167,14 @@ describe('openStory', () => {
       members.slice(0, 3)
     )
     expect(openStory('komorebi', {}).members).toEqual([members[0]])
+  })
+})
+
+describe('beatenStory', () => {
+  it('勝った人物だけになる', () => {
+    const beaten = beatenStory('komorebi', { komorebi: [ids[0], ids[2]] })
+    expect(beaten.members).toEqual([members[0], members[2]])
+    expect(beatenStory('komorebi', {}).members).toEqual([])
   })
 })
 
@@ -133,14 +207,19 @@ describe('settleCharacters', () => {
     }
   }
 
-  it('保存してあった相手が開いていなければ、対局も観戦も、次の相手にする', () => {
-    const { cpu, watch } = settleCharacters(settings, wins)
+  it('ストーリーは次の相手に、対 CPU 戦と観戦は、勝っていなければ「おまかせ」にする', () => {
+    const practice = (id: string) =>
+      settleCharacters({ ...settings, cpu: { ...settings.cpu, practice: id } }, wins, {}).cpu
+        .practice
+    const { cpu, watch } = settleCharacters(settings, wins, {})
     expect(cpu.character).toBe(ids[1])
-    expect(watch.sente.character).toBe(ids[1])
+    expect(watch.sente.character).toBe('random')
     expect(watch.gote.character).toBe(ids[0])
+    expect(practice(ids[1])).toBe('random')
+    expect(practice(ids[0])).toBe(ids[0])
   })
 
   it('はじめて使う人は、1 人目が選ばれている', () => {
-    expect(settleCharacters(DEFAULT_SETTINGS, {}).cpu.character).toBe(ids[0])
+    expect(settleCharacters(DEFAULT_SETTINGS, {}, {}).cpu.character).toBe(ids[0])
   })
 })

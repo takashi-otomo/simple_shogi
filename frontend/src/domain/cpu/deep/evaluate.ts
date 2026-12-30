@@ -22,18 +22,18 @@ export const BOARD_VALUES = [
 export const HAND_VALUES = [0, 110, 330, 370, 550, 620, 900, 1120]
 
 /** 玉からの距離（縦と横の大きいほう）で引く、1 つの利きの点 */
-const ATTACK_NEAR_KING = [0, 26, 14, 6, 3, 1, 0, 0, 0]
-const GUARD_NEAR_KING = [0, 12, 7, 3, 1, 0, 0, 0, 0]
+export const ATTACK_NEAR_KING = [0, 26, 14, 6, 3, 1, 0, 0, 0]
+export const GUARD_NEAR_KING = [0, 12, 7, 3, 1, 0, 0, 0, 0]
 /** 玉の隣のマスで、相手の利きが自分の利き（玉を除く）より多いとき */
-const WEAK_SQUARE = 32
+export const WEAK_SQUARE = 32
 /** 相手の利きだけがあり、玉が逃げられないマス */
-const OPEN_SQUARE = 14
+export const OPEN_SQUARE = 14
 /** 利きが 1 つ増えるごとの点（駒の働き） */
-const MOBILITY = 2
+export const MOBILITY = 2
 /** 金銀と自玉の距離で引く点 */
-const GOLD_NEAR_KING = [0, 28, 20, 8, 0, -6, -10, -14, -16]
+export const GOLD_NEAR_KING = [0, 28, 20, 8, 0, -6, -10, -14, -16]
 /** 手番の点 */
-const TEMPO = 30
+export const TEMPO = 30
 
 /** 攻める側の持ち駒 1 枚ごとに、玉の危なさを 16 分のいくつ増やすか。駒の番号で引く */
 const HAND_THREAT = [0, 0, 1, 1, 3, 3, 2, 4]
@@ -82,7 +82,7 @@ for (const a of SQUARES) {
 }
 
 /** 先手の玉の位置の点。奥の段の端寄りがよく、前に出るほど悪い */
-const KING_PLACE = new Int16Array(CELLS)
+export const KING_PLACE = new Int16Array(CELLS)
 for (const sq of SQUARES) {
   const fromBack = 8 - rowOf(sq)
   const fromEdge = Math.min(colOf(sq), 8 - colOf(sq))

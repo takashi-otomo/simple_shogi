@@ -1,20 +1,27 @@
 /** ストーリーの進みの読み込みと、勝ったときの保存、選んだ相手のそろえ方 */
-import type { StoryId } from '../domain/cpu/character'
+import type { Challenge } from '../domain/cpu/challenge'
+import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { CPU_LEVELS } from '../domain/cpu/levels'
-import { DEFAULT_STORY, STORIES, type Story } from '../domain/cpu/story'
+import type { Cast, Stories } from '../domain/cpu/cast'
+import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../domain/cpu/story'
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import {
+  addBadge,
+  challengeMember,
   beatenUpTo,
   beatMember,
+  challengesOpen,
   nextMember,
   openMembers,
+  reachedSteps,
   resolveCharacter,
+  type StoryBadges,
   type StoryWin,
   type StoryWins
 } from '../domain/record/storyProgress'
 import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
 import { switchStory } from '../domain/settings/settings'
-import type { CpuSelection, GameSettings } from '../domain/settings/types'
+import type { GameSettings } from '../domain/settings/types'
 import type { Player } from '../domain/shogi/types'
 import { isWatch, type SessionCpu } from './cpuWatch'
 
@@ -35,24 +42,85 @@ export function loadStoryWins({
   return wins
 }
 
+/** 人物への勝ちを加えた進み。サーバーも、これで加える */
+export function countWin(
+  { story, id }: Pick<CpuCharacter, 'story' | 'id'>,
+  wins: StoryWins,
+  stories: Stories = STORIES
+): StoryWin {
+  // 指している間に外された人物に勝っても、勝ちは残す
+  const inPlay = stories[story].members.some((member) => member.id === id) ? stories : STORIES
+  const win = beatMember(inPlay[story], wins[story] ?? [], id)
+  const { opened } = win
+  return { ...win, opened: opened && stories[story].members.includes(opened) ? opened : null }
+}
+
+interface Progress {
+  readonly wins: StoryWins
+  readonly badges: StoryBadges
+}
+
+/** before の後に、新しく届いた段 */
+export const newSteps = (
+  before: Progress,
+  after: Progress,
+  stories: Stories = STORIES
+): readonly { story: StoryId; step: string }[] =>
+  STORY_IDS.flatMap((story) => {
+    const steps = ({ wins, badges }: Progress) =>
+      reachedSteps(STORIES[story], wins[story] ?? [], badges[story] ?? {}, stories[story])
+    const had = steps(before)
+    return steps(after)
+      .filter((step) => !had.includes(step))
+      .map((step) => ({ story, step }))
+  })
+
+/** ストーリーの対局の勝ちで、新しく手に入るもの */
+export interface StoryReward extends Pick<StoryWin, 'opened' | 'completed'> {
+  /** 今回の勝ちで着いたバッジ */
+  readonly badge: Challenge | null
+}
+
+export const NO_REWARD: StoryReward = { opened: null, completed: false, badge: null }
+
+/** 勝った相手から、新しく手に入るものを決める。保存はしない */
+export function rewardOf(
+  { character, challenge = null }: { character: CpuCharacter; challenge?: Challenge | null },
+  { wins, badges }: { wins: StoryWins; badges: StoryBadges },
+  stories: Stories = STORIES
+): StoryReward {
+  if (challenge) {
+    const has = badges[character.story]?.[challenge]?.includes(character.id)
+    return { ...NO_REWARD, badge: has ? null : challenge }
+  }
+  const { opened, completed } = countWin(character, wins, stories)
+  return { ...NO_REWARD, opened, completed }
+}
+
 /** 終わった対局を進みに加えて保存する。人物に勝ったとき以外は、何も変えない */
 export function awardStoryWin(
   storyProgress: StoryProgressRepository,
   cpu: SessionCpu,
-  winner: Player | null
-): Pick<StoryWin, 'opened' | 'completed'> {
+  winner: Player | null,
+  stories: Stories = STORIES
+): StoryReward {
   if (!cpu || isWatch(cpu) || !cpu.character || winner === null || winner === cpu.side) {
-    return { opened: null, completed: false }
+    return NO_REWARD
   }
-  const { story, id } = cpu.character
+  const { character, challenge } = cpu
+  const { story, id } = character
   const wins = storyProgress.load() ?? {}
-  const { beaten, ...result } = beatMember(STORIES[story], wins[story] ?? [], id)
-  storyProgress.save({ ...wins, [story]: beaten })
-  return result
+  const badges = storyProgress.loadBadges()
+  if (challenge) {
+    storyProgress.saveBadges({ ...badges, [story]: addBadge(badges[story] ?? {}, challenge, id) })
+  } else {
+    storyProgress.save({ ...wins, [story]: countWin(character, wins, stories).beaten })
+  }
+  return rewardOf({ character, challenge }, { wins, badges }, stories)
 }
 
 /**
- * 1 つのストーリーの進行を消して保存し、新しい進みを返す。wins は、保存を読めないときに使う。
+ * 1 つのストーリーの進行とバッジを消して保存し、新しい進みを返す。wins は、保存を読めないときに使う。
  * 保存ごと消すと、達成からの引き継ぎ（loadStoryWins）がまた働くので、空の一覧にする
  */
 export function resetStoryWins(
@@ -62,40 +130,84 @@ export function resetStoryWins(
 ): StoryWins {
   const reset = { ...(storyProgress.load() ?? wins), [story]: [] }
   storyProgress.save(reset)
+  storyProgress.saveBadges({ ...storyProgress.loadBadges(), [story]: {} })
   return reset
 }
 
 /** 開いている人物だけにしたストーリー。対局と観戦の相手は、ここから決める */
-export const openStory = (id: StoryId, wins: StoryWins): Story => ({
-  ...STORIES[id],
-  members: openMembers(STORIES[id], wins[id] ?? [])
+export const openStory = (id: StoryId, wins: StoryWins, stories: Stories = STORIES): Story => ({
+  ...stories[id],
+  members: openMembers(stories[id], wins[id] ?? [])
+})
+
+/** 勝った人物だけにしたストーリー。対 CPU 戦と観戦の相手は、ここから決める */
+export const beatenStory = (id: StoryId, wins: StoryWins, stories: Stories = STORIES): Story => ({
+  ...stories[id],
+  members: stories[id].members.filter((member) => wins[id]?.includes(member.id))
 })
 
 /**
  * 勝ったあとに開始の画面を開いたとき、「次の相手」が選ばれているようにする。
  * 「おまかせ」と、全員に勝ったあとは、選んであるまま
  */
-export function selectNextOpponent(settings: GameSettings, wins: StoryWins): GameSettings {
+export function selectNextOpponent(
+  settings: GameSettings,
+  wins: StoryWins,
+  stories: Stories = STORIES
+): GameSettings {
   const { cpu, story } = settings
-  const next = nextMember(STORIES[story], wins[story] ?? [])
+  const next = nextMember(stories[story], wins[story] ?? [])
   if (!next || cpu.character === 'random') return settings
   return { ...settings, cpu: { ...cpu, character: next.id } }
 }
 
-/** 選べないストーリーが保存されていたら、はじめのストーリーに戻す */
-export const settleStory = (settings: GameSettings, stories: readonly StoryId[]): GameSettings =>
-  stories.includes(settings.story) ? settings : switchStory(settings, DEFAULT_STORY)
+/** 選べないストーリーが選んであったら、はじめのストーリーに戻す。それも選べなければ、選べる先頭にする */
+export const settleStory = (settings: GameSettings, { ids }: Pick<Cast, 'ids'>): GameSettings =>
+  ids.includes(settings.story)
+    ? settings
+    : switchStory(settings, ids.includes(DEFAULT_STORY) ? DEFAULT_STORY : ids[0])
 
-/** 選んである人物を、開いている人物にそろえる */
-export function settleCharacters(settings: GameSettings, wins: StoryWins): GameSettings {
+/**
+ * 縛りを、挑める相手と一緒に選ぶ。挑める相手がいなければ、普通にする
+ */
+export function chooseChallenge(
+  settings: GameSettings,
+  challenge: Challenge | null,
+  badges: StoryBadges,
+  stories: Stories = STORIES
+): GameSettings {
+  const { cpu, story } = settings
+  const character =
+    challenge && challengeMember(stories[story], badges[story] ?? {}, challenge, cpu.character)
+  return character
+    ? { ...settings, challenge, cpu: { ...cpu, character } }
+    : { ...settings, challenge: null }
+}
+
+/** 選んである人物と縛りを、選べるものにそろえる。対 CPU 戦と観戦では、勝った相手でなければ「おまかせ」にする */
+export function settleCharacters(
+  settings: GameSettings,
+  wins: StoryWins,
+  badges: StoryBadges,
+  stories: Stories = STORIES
+): GameSettings {
   const { cpu, watch, story } = settings
-  const settle = <T extends CpuSelection>(choice: T): T => ({
-    ...choice,
-    character: resolveCharacter(STORIES[story], wins[story] ?? [], choice.character)
-  })
-  return {
+  const beaten = wins[story] ?? []
+  const { members } = beatenStory(story, wins, stories)
+  const settle = (chosen: string) => (members.some(({ id }) => id === chosen) ? chosen : 'random')
+  const settled = {
     ...settings,
-    cpu: settle(cpu),
-    watch: { ...watch, sente: settle(watch.sente), gote: settle(watch.gote) }
+    cpu: {
+      ...cpu,
+      character: resolveCharacter(stories[story], beaten, cpu.character),
+      practice: settle(cpu.practice)
+    },
+    watch: {
+      ...watch,
+      sente: { character: settle(watch.sente.character) },
+      gote: { character: settle(watch.gote.character) }
+    }
   }
+  const challenge = challengesOpen(stories[story], beaten) ? settings.challenge : null
+  return chooseChallenge(settled, challenge, badges, stories)
 }

@@ -1,6 +1,6 @@
 /** 盤の利きの表示（#149）の E2E テスト */
 import { expect, test, type Page } from '@playwright/test'
-import { cell, openFresh, startGame } from './helpers'
+import { cell, openFresh, startGame, switchToTsume } from './helpers'
 
 const toggle = (page: Page) => page.getByRole('banner').getByRole('button', { name: '利き' })
 const marks = (page: Page) => page.locator('[data-attack]')
@@ -82,7 +82,7 @@ test('表示の設定は、詰将棋に切り替えても、再読み込みし�
   await openFresh(page)
   await startGame(page)
   await toggle(page).click()
-  await page.getByRole('button', { name: '詰将棋', exact: true }).click()
+  await switchToTsume(page)
   await page.getByRole('button', { name: '始める', exact: true }).click()
   await expect(cell(page, '２二')).toHaveAccessibleName('２二 先手の利き1、後手の利き1')
   await page.reload()
@@ -103,7 +103,7 @@ for (const width of [1280, 1279]) {
     expect(right).toBeLessThanOrEqual(width)
     // モードの切り替えと、対局の操作が重ならない
     const [modes, actions] = await Promise.all(
-      ['.app-header__modes', '.app-header__time'].map((s) => header.locator(s).boundingBox())
+      ['.app-header__mode', '.app-header__time'].map((s) => header.locator(s).boundingBox())
     )
     const apart = modes!.x + modes!.width <= actions!.x || modes!.y + modes!.height <= actions!.y
     expect(apart).toBe(true)

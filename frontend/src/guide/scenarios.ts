@@ -176,20 +176,21 @@ export const SCENARIOS: Record<ScenarioName, () => ScenarioState> = {
     ...scene(gameSessionReducer(opening(), { type: 'TIMEOUT', loser: 'sente' })),
     settings: TIMED_SETTINGS
   }),
-  // 開始のダイアログで、相手に CPU を選んでいる。レベル 3 までの全員に勝ち、ギンタが次の相手
+  // ストーリーの設定。レベル 3 までの全員に勝ち、ギンタが次の相手
   'cpu-settings': () => ({
     ...scene(createGameSession()),
     settings: CPU_SETTINGS,
     wins: { komorebi: beatenUpTo(STORIES.komorebi, 3) }
   }),
-  // 開始のダイアログで、CPU との自由対戦を選んでいる
+  // 対 CPU 戦で、勝ったギンタを選んでいる
   'cpu-free': () => ({
     ...scene(createGameSession()),
     settings: {
       ...CPU_SETTINGS,
       mode: 'free',
-      cpu: { ...CPU_SETTINGS.cpu, level: 8, style: 'bougin' }
-    }
+      cpu: { ...CPU_SETTINGS.cpu, practice: 'ginta' }
+    },
+    wins: { komorebi: beatenUpTo(STORIES.komorebi, 4) }
   }),
   // 自分が後手の CPU との対局。CPU が初手を指し、自分の番
   'cpu-game': () => ({

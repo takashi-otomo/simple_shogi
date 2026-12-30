@@ -1,10 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { STORIES, type Story } from '../cpu/story'
-import { beatMember, beatenUpTo, nextMember, openMembers, resolveCharacter } from './storyProgress'
+import {
+  beatMember,
+  beatenUpTo,
+  challengeMember,
+  masterLevels,
+  missingFor,
+  nextMember,
+  openMembers,
+  reachedSteps,
+  resolveCharacter,
+  storyFaces
+} from './storyProgress'
 
 const story = STORIES.komorebi
 const ids = (members: readonly { id: string }[]) => members.map(({ id }) => id)
 const all = ids(story.members)
+
+describe('storyFaces（ストーリーを選ぶ画面の顔）', () => {
+  it.each([
+    [0, [0, null, null]],
+    [1, [0, 1, null]],
+    [2, [0, 1, 2]],
+    [5, [0, 4, 5]]
+  ])('%i 人に勝ったとき、1 人目と、最近開いた 2 人を出す', (count, expected) => {
+    const faces = storyFaces(story, all.slice(0, count)).map((member) => member?.id ?? null)
+    expect(faces).toEqual(expected.map((index) => (index === null ? null : all[index])))
+  })
+})
 
 describe('openMembers（開いている相手）', () => {
   it('はじめは 1 人目だけが開いている', () => {
@@ -115,5 +138,71 @@ describe('resolveCharacter（選んだ相手を、開いている相手にそろ
 
   it('全員に勝っていて次の相手がいなければ、おまかせにする', () => {
     expect(resolveCharacter(story, all, 'next')).toBe('random')
+  })
+})
+
+describe('達人', () => {
+  const [first, second, third] = all
+  const badges = { quick: [first, second, third], handicap: [second, third] }
+
+  it('早指しと駒落ちのバッジが、その人物に 2 つそろうと挑める。ほかの縛りには要らない', () => {
+    expect(missingFor('master', badges, first)).toEqual(['handicap'])
+    expect(missingFor('master', badges, second)).toEqual([])
+    expect(missingFor('quick', {}, first)).toEqual([])
+  })
+
+  it('選んである人物に挑めなければ、挑める人のうち、まだ達人のバッジのない人にする', () => {
+    expect(challengeMember(story, badges, 'master', third)).toBe(third)
+    expect(challengeMember(story, badges, 'master', first)).toBe(second)
+    expect(challengeMember(story, { ...badges, master: [second] }, 'master', first)).toBe(third)
+    expect(challengeMember(story, {}, 'master', first)).toBeNull()
+  })
+
+  it('レベルごとに、だれか 1 人でよい。レベル 20 だけでは 1 / 20', () => {
+    const count = (master: readonly string[]) =>
+      masterLevels(story, { master }).filter(({ mastered }) => mastered).length
+    expect(masterLevels(story, {})).toHaveLength(20)
+    expect(count([first, second])).toBe(1)
+    expect(count([all[all.length - 1]])).toBe(1)
+    expect(count(all)).toBe(20)
+  })
+})
+
+describe('reachedSteps（届いた段）', () => {
+  const levels = [...new Set(story.members.map(({ level }) => level))]
+  const firsts = levels.map((level) => story.members.find((each) => each.level === level)!.id)
+
+  it('まだ勝っていなければ、何もない', () => {
+    expect(reachedSteps(story, [], {})).toEqual([])
+  })
+
+  it('同じレベルの、だれか 1 人に勝てば、そのレベルに届く', () => {
+    const same = ids(story.members.filter(({ level }) => level === 1))
+    expect(same.length).toBeGreaterThan(1)
+    expect(reachedSteps(story, same.slice(0, 1), {})).toEqual(['L01'])
+    expect(reachedSteps(story, same, {})).toEqual(['L01'])
+  })
+
+  it('全員に勝つと all。外してある人は数えない', () => {
+    const steps = reachedSteps(story, all, {})
+    expect(steps).toHaveLength(21)
+    expect(steps.slice(-2)).toEqual(['L20', 'all'])
+    const beaten = all.slice(0, -1)
+    expect(reachedSteps(story, beaten, {})).not.toContain('all')
+    const shown = { ...story, members: story.members.slice(0, -1) }
+    expect(reachedSteps(story, beaten, {}, shown)).toContain('all')
+  })
+
+  it('縛りは 1 人に勝てば届く。達人は、達成したレベルの数も数える', () => {
+    expect(reachedSteps(story, [], { quick: [all[0]], handicap: [all[1]] })).toEqual([
+      'quick',
+      'handicap'
+    ])
+    expect(reachedSteps(story, [], { master: firsts.slice(0, 3) })).toEqual([
+      'master',
+      'M01',
+      'M02',
+      'M03'
+    ])
   })
 })

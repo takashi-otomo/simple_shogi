@@ -3,6 +3,7 @@ import type { PositionAnalyst } from '../application/ports/positionAnalyst'
 import { EVALUATION_LIMIT, keyMove, turningPoints, type GameAnalysis } from '../domain/cpu/analysis'
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import type { Position } from '../domain/shogi/types'
+import { useElementWidth } from '../hooks/useElementWidth'
 import { useGameAnalysis } from '../hooks/useGameAnalysis'
 import { keyMoveText, situationText } from '../presentation/situationText'
 import { Button } from './Button'
@@ -62,7 +63,8 @@ export function SituationPanel(props: SituationPanelProps) {
   )
 }
 
-const WIDTH = 220
+/** 幅を測るまでの仮の値。横は欄の幅に合わせて伸ばし、高さは変えない */
+const INITIAL_WIDTH = 220
 const HEIGHT = 96
 /** 上下の端に置く印が切れないための余白 */
 const PAD = 5
@@ -77,15 +79,16 @@ function Graph({
   onSelect,
   findsKeyMove
 }: SituationPanelProps & { analysis: GameAnalysis }) {
+  const [graphRef, width] = useElementWidth<HTMLDivElement>(INITIAL_WIDTH)
   const last = evaluations.length - 1
-  const xOf = (ply: number) => PAD + (last === 0 ? 0 : (ply / last) * (WIDTH - PAD * 2))
+  const xOf = (ply: number) => PAD + (last === 0 ? 0 : (ply / last) * (width - PAD * 2))
   const turns = turningPoints(evaluations, positions[0].turn)
   const current = evaluations[step]
 
   const selectNearest = (event: MouseEvent<SVGSVGElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect()
-    const x = ((event.clientX - left) / width) * WIDTH
-    const ply = Math.round(((x - PAD) / (WIDTH - PAD * 2)) * last)
+    const box = event.currentTarget.getBoundingClientRect()
+    const x = ((event.clientX - box.left) / box.width) * width
+    const ply = Math.round(((x - PAD) / (width - PAD * 2)) * last)
     onSelect(Math.min(last, Math.max(0, ply)))
   }
 
@@ -96,16 +99,16 @@ function Graph({
           {keyMoveText(keyMove(evaluations, positions[0].turn))}
         </p>
       )}
-      <div className="situation__graph">
+      <div className="situation__graph" ref={graphRef}>
         <span className="situation__side">▲ 有利</span>
         {/* 手数の移動は、スライダー・棋譜・矢印キーでもできる */}
         <svg
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          viewBox={`0 0 ${width} ${HEIGHT}`}
           role="img"
           aria-label={`形勢のグラフ。上が${sideTitle('sente', handicap)}の有利、下が${sideTitle('gote', handicap)}の有利`}
           onClick={selectNearest}
         >
-          <line className="situation__even" x1="0" x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} />
+          <line className="situation__even" x1="0" x2={width} y1={HEIGHT / 2} y2={HEIGHT / 2} />
           <line className="situation__now" x1={xOf(step)} x2={xOf(step)} y1="0" y2={HEIGHT} />
           <polyline
             className="situation__line"
@@ -127,17 +130,19 @@ function Graph({
           <span>{last}手</span>
         </span>
       </div>
-      <p className="situation__now-text" aria-live="polite">
-        {`${step}手目: ${situationText(current)}`}
-      </p>
-      <div className="situation__turns">
-        <span>◆ 大きく動いた手:</span>
-        {turns.length === 0 && <span>なし</span>}
-        {turns.map(({ ply, kind }) => (
-          <button key={ply} type="button" onClick={() => onSelect(ply)}>
-            {kind === 'missedMate' ? `${ply}手目（詰みを逃した）` : `${ply}手目`}
-          </button>
-        ))}
+      <div className="situation__foot">
+        <p className="situation__now-text" aria-live="polite">
+          {`${step}手目: ${situationText(current)}`}
+        </p>
+        <div className="situation__turns">
+          <span>◆ 大きく動いた手:</span>
+          {turns.length === 0 && <span>なし</span>}
+          {turns.map(({ ply, kind }) => (
+            <button key={ply} type="button" onClick={() => onSelect(ply)}>
+              {kind === 'missedMate' ? `${ply}手目（詰みを逃した）` : `${ply}手目`}
+            </button>
+          ))}
+        </div>
       </div>
     </>
   )

@@ -62,10 +62,50 @@ const KOMOREBI: Readonly<Record<KomorebiId, Crop>> = {
   ifeoma: [110, -10, 780]
 }
 
+const GIRLS_SCHOOL: Readonly<Record<string, Crop>> = {
+  temari: [222, 34, 570],
+  mahiro: [230, 81, 570],
+  koko: [238, 89, 570],
+  takuma: [226, 13, 570],
+  tsugumi: [221, 75, 570],
+  hana: [219, 50, 570],
+  aoba: [207, 65, 590],
+  minori: [229, 60, 570],
+  noa: [229, 41, 570],
+  shizuho: [248, 30, 540],
+  ichika: [233, 73, 570],
+  teppei: [202, 73, 570],
+  wataru: [225, 15, 530],
+  ruri: [222, 70, 600],
+  anu: [245, 68, 570],
+  sumire: [227, 48, 570],
+  chikage: [195, 65, 640],
+  lin: [249, 42, 570],
+  fuyuko: [222, 41, 570],
+  youko: [239, 97, 570],
+  ayame: [239, 68, 570],
+  hiroka: [218, 80, 570],
+  sosuke: [238, 65, 570],
+  saya: [240, 69, 570],
+  natsume: [207, 90, 620],
+  tomoka: [232, 0, 575],
+  shiori: [241, 26, 570],
+  minato: [238, 77, 570],
+  fumino: [230, 61, 570],
+  uta: [238, 90, 590],
+  kanae: [220, 77, 570],
+  yuzu: [228, 24, 570],
+  reina: [182, 51, 570],
+  kimie: [234, 88, 570],
+  yuri: [268, 17, 570],
+  suyon: [180, 75, 650],
+  nagi: [229, 59, 570]
+}
+
 /** 顔だけの範囲。絵ができた人物から、ここに 1 行ずつ足す */
 export const FACE_CROPS: Readonly<Record<StoryId, Readonly<Record<string, Crop>>>> = {
   komorebi: KOMOREBI,
-  'girls-school': { shizuho: [248, 30, 540], tomoka: [268, 30, 500] },
+  'girls-school': GIRLS_SCHOOL,
   apartment: { yoriko: [217, 0, 600] }
 }
 

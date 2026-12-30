@@ -63,17 +63,17 @@ describe('useGameClock', () => {
     it('最初から playing で描画しても計測する', () => {
       const { result } = renderClock({ status: 'playing', turn: 'sente' })
       advance(3000)
-      expect(result.current).toMatchObject({ elapsed: 3, sente: 0, gote: 0, currentThink: 3 })
+      expect(result.current).toMatchObject({ elapsed: 3, sente: 3, gote: 0, currentThink: 3 })
     })
   })
 
   describe('対局中', () => {
-    it('1 秒ごとに経過時間と現在の考慮時間が進む。合計にはまだ加算しない', () => {
+    it('1 秒ごとに経過時間と現在の考慮時間、手番の側の合計が進む', () => {
       const { result } = startGame()
       advance(1000)
-      expect(result.current).toMatchObject({ elapsed: 1, sente: 0, gote: 0, currentThink: 1 })
+      expect(result.current).toMatchObject({ elapsed: 1, sente: 1, gote: 0, currentThink: 1 })
       advance(4000)
-      expect(result.current).toMatchObject({ elapsed: 5, sente: 0, gote: 0, currentThink: 5 })
+      expect(result.current).toMatchObject({ elapsed: 5, sente: 5, gote: 0, currentThink: 5 })
     })
 
     it('秒は切り捨てる', () => {
@@ -101,7 +101,7 @@ describe('useGameClock', () => {
       expect(result.current).toMatchObject({ elapsed: 5, sente: 5, gote: 0, currentThink: 0 })
 
       advance(3000)
-      expect(result.current).toMatchObject({ elapsed: 8, sente: 5, gote: 0, currentThink: 3 })
+      expect(result.current).toMatchObject({ elapsed: 8, sente: 5, gote: 3, currentThink: 3 })
     })
 
     it('手番ごとの合計が積み上がる', () => {
@@ -121,7 +121,7 @@ describe('useGameClock', () => {
       const { result, rerender } = startGame()
       advance(5000)
       rerender({ status: 'playing', turn: 'sente' })
-      expect(result.current).toMatchObject({ elapsed: 5, sente: 0, gote: 0, currentThink: 5 })
+      expect(result.current).toMatchObject({ elapsed: 5, sente: 5, gote: 0, currentThink: 5 })
     })
   })
 
@@ -215,7 +215,7 @@ describe('useGameClock', () => {
       advance(30_000)
       rerender({ status: 'playing', turn: 'sente' })
       advance(3000)
-      expect(result.current).toMatchObject({ elapsed: 3, sente: 0, gote: 0, currentThink: 3 })
+      expect(result.current).toMatchObject({ elapsed: 3, sente: 3, gote: 0, currentThink: 3 })
     })
   })
 

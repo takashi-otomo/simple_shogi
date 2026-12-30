@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * CPU を、USI のソフトとして動かす入り口（#263）。
  * 考えている間も命令を受け取れるように、考えるのは別のスレッドにまかせる。
@@ -6,6 +7,8 @@
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
+import kernelUrl from '../../src/infrastructure/cpu/deepSearch.wasm?url'
+import { installDeepKernel } from '../../src/infrastructure/cpu/deepKernel'
 import { createSession, type ThinkReply, type ThinkRequest } from './session'
 import { chooseReply } from './think'
 
@@ -67,6 +70,7 @@ if (isMainThread) {
   // 画面が先に終わったら、一緒に終わる
   input.on('close', () => process.exit(0))
 } else {
+  installDeepKernel(new WebAssembly.Module(Buffer.from(kernelUrl.split(',')[1], 'base64')))
   const stopped = workerData as StopFlag
   parentPort?.on('message', ({ id, request }: Job) => {
     const reply = chooseReply(request, Math.random, () => Atomics.load(stopped, 0) >= id)

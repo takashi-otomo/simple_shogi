@@ -1,6 +1,15 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+  type MockInstance
+} from 'vitest'
 import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
@@ -38,13 +47,28 @@ describe('GuideDialog', () => {
     const links = topLinks()
     expect(links.map((link) => link.textContent)).toEqual([
       ...GUIDE.sections.map((s) => s.title),
-      '戦法'
+      '戦法',
+      '利用規約',
+      'サイトポリシー（個人情報の扱い）'
     ])
     for (const [i, section] of GUIDE.sections.entries()) {
       const heading = within(dialog).getByRole('heading', { level: 3, name: section.title })
       expect(links[i]).toHaveAttribute('href', `#${heading.closest('section')!.id}`)
     }
-    expect(within(dialog).getAllByRole('heading', { level: 4 })).toHaveLength(steps.length)
+    // 利用規約とサイトポリシーの小見出しは、手順ではないので除く
+    const stepHeadings = within(dialog)
+      .getAllByRole('heading', { level: 4 })
+      .filter((heading) => !heading.closest('.guide__privacy'))
+    expect(stepHeadings).toHaveLength(steps.length)
+  })
+
+  it('オンラインの版でだけ、離れた人と対局する章を、CPU との対局の次に出す', () => {
+    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    const titles = () => topLinks().map((link) => link.textContent)
+    expect(titles()).not.toContain('離れた人と対局する')
+    rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(titles()[titles().indexOf('離れた人と対局する') - 1]).toBe('CPU と対局する')
+    expect(screen.getByRole('heading', { level: 4, name: '相手を探す' })).toBeInTheDocument()
   })
 
   describe('目次の連動', () => {
@@ -85,7 +109,7 @@ describe('GuideDialog', () => {
       Object.defineProperty(body, 'clientHeight', { configurable: true, value: 600 })
       body.scrollTop = 4400
       fireEvent.scroll(body)
-      expect(current()).toEqual(['戦法'])
+      expect(current()).toEqual(['サイトポリシー（個人情報の扱い）'])
     })
 
     it('目次の項目を押すと、すぐにその項目が選ばれる', async () => {
@@ -104,6 +128,47 @@ describe('GuideDialog', () => {
     expect(body.lastElementChild).toBe(credit)
   })
 
+  it('使われ方を送るときは、送るもの・送らないもの・止め方を説明する', () => {
+    render(<GuideDialog open onClose={vi.fn()} sendsUsage />)
+    const note = screen.getByRole('heading', {
+      name: 'サイトポリシー（個人情報の扱い）'
+    }).parentElement!
+    expect(note).not.toHaveTextContent('個人情報を集めません')
+    expect(note).toHaveTextContent('Google Analytics で使われ方を調べています')
+    expect(note).toHaveTextContent('IP アドレスも Google に届きます')
+    expect(note).toHaveTextContent('入力した名前と棋譜は Google に送りません')
+    for (const name of ['Google での情報の扱い', '送らないようにする（Google のアドオン）']) {
+      expect(within(note).getByRole('link', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('送らないときは、個人情報を集めないことと、配信のために処理される情報を説明する', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const note = screen.getByRole('heading', {
+      name: 'サイトポリシー（個人情報の扱い）'
+    }).parentElement!
+    expect(note).toHaveTextContent('運営者は、個人情報を集めません')
+    expect(note).toHaveTextContent('このブラウザーの中だけに保存')
+    expect(note).toHaveTextContent('Cloudflare が IP アドレスなどを処理します')
+    expect(screen.getByRole('link', { name: '書体の使用許諾' })).toHaveAttribute(
+      'href',
+      '/licenses/fonts.txt'
+    )
+  })
+
+  it('オンラインの対局ができる版だけ、サーバーに残す記録を説明する', () => {
+    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    const note = () =>
+      screen.getByRole('heading', { name: 'サイトポリシー（個人情報の扱い）' }).parentElement!
+    expect(note()).not.toHaveTextContent('サーバーに残し')
+    rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
+    expect(note()).toHaveTextContent('画面の種類、操作の回数と速さ')
+    expect(note()).toHaveTextContent('だれが指したかは残しません')
+    expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
+    expect(note()).toHaveTextContent('記録は 180 日で消します')
+  })
+
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     for (const shot of shots) {
@@ -112,7 +177,7 @@ describe('GuideDialog', () => {
       const legend = image.closest('figure')!
       for (const h of shot.highlights) expect(legend).toHaveTextContent(h.caption)
     }
-    expect(screen.getByText(/^① 対局を始める$/)).toBeInTheDocument()
+    expect(screen.getByText(/^① 次の相手に挑む$/)).toBeInTheDocument()
   })
 
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
@@ -157,20 +222,71 @@ describe('GuideDialog', () => {
     }
   })
 
-  it('チャプターのボタンを押すと、開始時刻の少し先に移して再生する', async () => {
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
-    render(<GuideDialog open onClose={vi.fn()} />)
+  describe('動画の読み込み', () => {
     const video = GUIDE.sections.find((s) => s.id === 'start')!.video!
-    const chapter = timeline[video.id].chapters[1]
-    const list = screen.getByRole('list', { name: `${video.title}のチャプター` })
-    await userEvent.setup().click(within(list).getAllByRole('button')[1])
-    // 開始時刻ちょうどだと前の字幕の終わりと重なり、2 つの字幕が同時に出るため
-    expect((screen.getByLabelText(video.title) as HTMLVideoElement).currentTime).toBeCloseTo(
-      chapter.startSeconds + 0.01,
-      5
-    )
-    expect(play).toHaveBeenCalledTimes(1)
-    play.mockRestore()
+    const chapters = timeline[video.id].chapters
+    const player = () => screen.getByLabelText(video.title) as HTMLVideoElement
+    const chapterButton = (index: number) =>
+      within(screen.getByRole('list', { name: `${video.title}のチャプター` })).getAllByRole(
+        'button'
+      )[index]
+    let play: MockInstance<() => Promise<void>>
+    let fetchVideo: Mock
+
+    beforeEach(() => {
+      play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue(undefined)
+      fetchVideo = vi.fn(async () => new Response('mp4'))
+      vi.stubGlobal('fetch', fetchVideo)
+      URL.createObjectURL = vi.fn(() => 'blob:whole')
+      URL.revokeObjectURL = vi.fn()
+    })
+    afterEach(() => vi.unstubAllGlobals())
+
+    // 公開先は動画の一部だけを返せないので、Safari で再生できず、ほかでも途中へ移れないため
+    it('再生を押すと、動画を丸ごと読み込んでから再生する', async () => {
+      let arrive: (response: Response) => void = () => {}
+      fetchVideo.mockReturnValue(new Promise<Response>((resolve) => (arrive = resolve)))
+      render(<GuideDialog open onClose={vi.fn()} />)
+      expect(fetchVideo).not.toHaveBeenCalled()
+      fireEvent.play(player())
+      expect(await screen.findByText('動画を読み込んでいます…')).toBeInTheDocument()
+      expect(play).not.toHaveBeenCalled()
+      arrive(new Response('mp4'))
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      expect(player()).toHaveAttribute('src', 'blob:whole')
+      expect(screen.queryByText('動画を読み込んでいます…')).toBeNull()
+      fireEvent.play(player())
+      expect(fetchVideo).toHaveBeenCalledExactlyOnceWith(`/guide/videos/${video.id}.mp4`)
+    })
+
+    it('チャプターのボタンを押すと、開始時刻の少し先に移して再生する', async () => {
+      const user = userEvent.setup()
+      render(<GuideDialog open onClose={vi.fn()} />)
+      for (const [n, index] of [1, 0].entries()) {
+        await user.click(chapterButton(index))
+        await waitFor(() => expect(play).toHaveBeenCalledTimes(n + 1))
+        // 開始時刻ちょうどだと前の字幕の終わりと重なり、2 つの字幕が同時に出るため
+        expect(player().currentTime).toBeCloseTo(chapters[index].startSeconds + 0.01, 5)
+      }
+      expect(fetchVideo).toHaveBeenCalledTimes(1)
+    })
+
+    it('丸ごと読み込めないときは、元のファイルをそのまま再生する', async () => {
+      fetchVideo.mockResolvedValue(new Response('', { status: 404 }))
+      render(<GuideDialog open onClose={vi.fn()} />)
+      fireEvent.play(player())
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      expect(player()).toHaveAttribute('src', `/guide/videos/${video.id}.mp4`)
+    })
+
+    it('閉じたら、読み込んだ動画を手放す', async () => {
+      const { unmount } = render(<GuideDialog open onClose={vi.fn()} />)
+      fireEvent.play(player())
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
+      unmount()
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:whole')
+    })
   })
 
   it('字幕の track は default ではなく（焼き込んだ字幕と二重に出さない）、動画の下に字幕の帯がない', () => {
@@ -424,6 +540,10 @@ describe('GuideDialog', () => {
           const element = document.getElementById(`guide-scene-${scene.id}`)!
           element.getBoundingClientRect = () => ({ top: 110 + (i - 2) * 600 }) as DOMRect
         })
+        // 利用規約とサイトポリシーの章は、まだ下にある
+        for (const id of ['guide-terms', 'guide-privacy']) {
+          document.getElementById(id)!.getBoundingClientRect = () => ({ top: 5000 }) as DOMRect
+        }
         fireEvent.wheel(body)
         fireEvent.scroll(body)
         const current = within(nav())
