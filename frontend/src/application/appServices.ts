@@ -14,6 +14,7 @@ import type { OnlineRooms } from './ports/onlineRooms'
 import type { PositionAnalyst } from './ports/positionAnalyst'
 import type { UsageReporter } from './ports/usage'
 import type { StoryReferee } from './ports/storyReferee'
+import type { TsumeTally } from './ports/tsumeTally'
 import type { TermsReadingRepository } from './ports/termsReading'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
@@ -28,6 +29,8 @@ export interface AppServices {
   stories: readonly StoryId[]
   settings: GameSettingsRepository
   tsumeBestTimes: TsumeBestTimeRepository
+  /** 詰将棋を解いた人数の合計を数える所。サーバーのない版では null */
+  tsumeTally: TsumeTally | null
   soundPlayer: SoundPlayer
   soundSetting: SoundSettingRepository
   attackDisplay: AttackDisplaySettingRepository

@@ -3,7 +3,7 @@ import { CPU_LEVELS } from '../cpu/levels'
 import { CPU_STYLES } from '../cpu/style'
 import type { AchievementId, AchievementProgress, GameRecord } from './types'
 
-const TSUME_GOALS = [10, 30, 100] as const
+export const TSUME_GOALS = [10, 30, 100] as const
 
 export const ACHIEVEMENT_IDS: readonly AchievementId[] = [
   ...CPU_LEVELS.map((level) => `win-level-${level}` as const),

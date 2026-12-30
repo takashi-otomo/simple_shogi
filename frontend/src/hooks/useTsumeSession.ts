@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { awardTsume } from '../application/achievements'
 import type { Clock } from '../application/ports/clock'
+import type { TsumeTally } from '../application/ports/tsumeTally'
 import type { UsageReporter } from '../application/ports/usage'
 import {
   countHints,
@@ -24,7 +25,8 @@ export function useTsumeSession(
   clock: Clock,
   repository: TsumeBestTimeRepository,
   achievements?: AchievementRepository,
-  usage?: UsageReporter
+  usage?: UsageReporter,
+  tally?: TsumeTally | null
 ) {
   const [session, setSession] = useState(() => createTsumeSession(firstProblem))
   const [bestTimes, setBestTimes] = useState(() => repository.load())
@@ -63,6 +65,7 @@ export function useTsumeSession(
     const about = { problem: next.problem.id, moves: next.problem.solution.length }
     if (session.startedAt === null && next.startedAt !== null) {
       usage?.report({ name: 'tsume_start', params: about })
+      tally?.started(next.problem.id)
     }
     if (session.solvedMs === null && next.solvedMs !== null) {
       const hints = countHints(next)
@@ -75,6 +78,7 @@ export function useTsumeSession(
       setBestTimes(result.best)
       setImproved(result.improved)
       if (result.improved) repository.save(result.best)
+      tally?.solved(next.problem.id, hints, Object.keys(result.best))
       const solvedCount = Object.keys(result.best).length
       setEarned(achievements ? awardTsume(achievements, solvedCount, clock.now()) : [])
     }
