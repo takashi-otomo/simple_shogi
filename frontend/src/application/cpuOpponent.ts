@@ -51,7 +51,7 @@ export function createStoryOpponent(
   { cpu, challenge }: Pick<GameSettings, 'cpu' | 'challenge'>,
   random: () => number
 ): CpuOpponent {
-  if (!challenge) return createCpuOpponent(story, cpu, random)
+  if (!challenge) return { ...createCpuOpponent(story, cpu, random), inStory: true }
   const character = pickMember(story, cpu, random)
   const { handicap } = storyTerms(challenge, character.level)
   const settings: CpuSettings = {
@@ -60,7 +60,7 @@ export function createStoryOpponent(
     side: 'random',
     handicapSide: 'human'
   }
-  return { ...createCpuOpponent(story, settings, random, handicap), challenge }
+  return { ...createCpuOpponent(story, settings, random, handicap), inStory: true, challenge }
 }
 
 const pickMember = ({ members }: Story, { character }: CpuSelection, random: () => number) =>
