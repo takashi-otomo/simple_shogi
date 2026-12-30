@@ -244,6 +244,14 @@ Pencil の部品の構成です。アプリの持ち駒は、後手も字を正�
 - Pencil は SVG を画像として読めないため、`design/images/logo.png` は `favicon.svg` から書き出す。favicon を変えたら、guide サービスで `npm run design:logo` を実行して書き出し直す（`docker-compose --profile guide run --rm guide sh -c "npm run design:logo"`）。
 - ロゴは飾りとして扱い（`alt=""`）、読み上げでは隣のブランド名「シンプル将棋」を読む。
 
+### リンクを貼ったときの表示
+
+SNS やチャットにアドレスを貼ると、画像・名前・説明が出る。設定は `frontend/index.html` の `og:` と `twitter:card`、画像は `frontend/public/link-preview.png`（1200×630）。
+
+- 画像は、人物の絵（`design/characters/`）から作る。絵や言葉を変えたら、guide サービスで `npm run design:link-preview` を実行して書き出し直す
+- 画像のアドレスは、公開先の完全なアドレスで書く（相対の書き方では、画像を出さないサービスがある）
+- 前の画像を覚えているサービスがある。すぐに差し替えたいときは、ファイル名も変える
+
 対局履歴の小さいボタン（「統計を隠す」は `quiet`・`sm`、「履歴をすべて削除」は `danger-quiet`・`sm`）もバリアントで表すようにしたので、画面側での文字サイズの上書きはなくなった。
 
 ---
