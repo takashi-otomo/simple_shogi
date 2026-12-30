@@ -281,7 +281,7 @@ export function useGameHistory(storage?: Storage): {
 | `ModePicker` | `ModePicker.tsx` の `ModePickerProps` | タイトル「遊び方を選ぶ」。ストーリー・対 CPU 戦・対人戦・観戦・詰将棋のボタンと「閉じる」。開いたら先頭のストーリーを選んでおく |
 | `GameStartDialog` | `GameStartDialog.tsx` の `GameStartDialogProps` | タイトルは遊び方の名前。その遊び方に要る設定だけを出す。ボタン「戻る」「対局を始める」（観戦は「観戦を始める」）。Enter で開始、Esc で「戻る」 |
 | `PromotionDialog` | `open`、`piece: Piece`（動かす前）、`to: Square`、`onChoose(promote: boolean)` | タイトル「成りますか？」、本文「{handPieceChar}が敵陣（{squareName}）に入ります。成ると「{promotedName}」になります。」。選択肢「{駒}のまま」と「{promotedName}」を駒の絵と並べる。ボタン「成らない」「成る」。Esc では閉じない |
-| `GameResultDialog` | `open`、`winner: Player`、`endReason: EndReason`、`totalMoves`、`elapsedSeconds`、`senteSeconds`、`goteSeconds`、`onViewBoard`、`onNewGame` | タイトル「{勝者}の勝ち」。本文: 投了「{敗者}が投了しました。結果を対局履歴に保存しました。」、詰み「{敗者}の王が詰みました。結果を対局履歴に保存しました。」。統計 4 項目「{n}手／手数」「{formatDuration}／対局時間」「{formatClock}／先手の使用時間」「{formatClock}／後手の使用時間」。ボタン「盤面を見る」「新しい対局を始める」。Esc は onViewBoard |
+| `GameResultDialog` | `open`、`winner: Player`、`endReason: EndReason`、`totalMoves`、`elapsedSeconds`、`senteSeconds`、`goteSeconds`、`onViewBoard`、`onNewGame`、`onRematch`（CPU に負けたときだけ） | タイトル「{勝者}の勝ち」。本文: 投了「{敗者}が投了しました。結果を対局履歴に保存しました。」、詰み「{敗者}の王が詰みました。結果を対局履歴に保存しました。」。統計 4 項目「{n}手／手数」「{formatDuration}／対局時間」「{formatClock}／先手の使用時間」「{formatClock}／後手の使用時間」。ボタン「盤面を見る」「新しい対局を始める」と、`onRematch` があれば「もう一度対局する」。Esc は onViewBoard |
 | `NoticeToast` | `notice: { title: string; body: string } \| null`、`onDismiss`、`durationMs?`（既定 5000） | notice があれば `role="status"` で title と body を表示し、`durationMs` 後に `onDismiss`。notice が変わったらタイマーを掛け直す |
 
 ### 4.3 右パネル（UC）

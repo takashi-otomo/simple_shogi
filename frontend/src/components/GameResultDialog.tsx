@@ -43,6 +43,8 @@ export interface GameResultDialogProps {
   /** 「この一手を見る」。記録を残さない対局では省く */
   onViewKeyMove?: () => void
   onNewGame: () => void
+  /** 負けたあとに、同じ相手・同じ条件ですぐ始める。再戦できない対局では省く */
+  onRematch?: () => void
   /** ストーリーで開いた次の相手。いれば、すぐに対局を始めるボタンを出す */
   next?: CpuCharacter | null
   onStartNext?: (next: CpuCharacter) => void
@@ -114,6 +116,7 @@ export function GameResultDialog({
   onViewBoard,
   onViewKeyMove,
   onNewGame,
+  onRematch,
   next,
   onStartNext,
   onChooseNext
@@ -130,7 +133,7 @@ export function GameResultDialog({
     challenger?.challenge && winner !== null && winner !== challenger.side
       ? `${termsName(challenger.challenge, challenger.level)}で勝ちました。`
       : causeText(winner, endReason, label)
-  const goesOn = !!next || !!onChooseNext
+  const goesOn = !!next || !!onChooseNext || !!onRematch
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
   const opposing =
     cpu && !isWatch(cpu) && cpu.character ? { ...cpu, character: cpu.character } : null
@@ -155,6 +158,11 @@ export function GameResultDialog({
           <Button kind={goesOn ? undefined : 'primary'} onClick={onNewGame}>
             新しい対局を始める
           </Button>
+          {onRematch && (
+            <Button kind="primary" onClick={onRematch}>
+              もう一度対局する
+            </Button>
+          )}
           {onChooseNext && (
             <Button kind="primary" onClick={onChooseNext}>
               次の相手を選ぶ
