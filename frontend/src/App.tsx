@@ -625,7 +625,7 @@ export function App({ services, initialSession }: AppProps) {
           invitationLink={online.waiting.link}
           link={online.link}
           stopped={online.stopped}
-          share={compact ? online.waiting.share : null}
+          sender={services.invitations}
           onCopy={services.clipboard.write}
           onCancel={online.leave}
         />
