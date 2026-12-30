@@ -3,7 +3,7 @@
  * 形の違う要素は捨てる。保存の形式の互換は、このファイルで守る
  */
 import { ANALYSIS_VERSION, EVALUATION_LIMIT } from '../../domain/cpu/analysis'
-import { CPU_LEVELS } from '../../domain/cpu/levels'
+import { ALL_LEVELS } from '../../domain/cpu/levels'
 import { CPU_STYLES } from '../../domain/cpu/style'
 import { isHandicap } from '../../domain/shogi/handicap'
 import type { GameRecord } from '../../domain/record/types'
@@ -46,7 +46,7 @@ function isCpuOpponent(value: unknown): boolean {
   const c = value as Record<string, unknown>
   return (
     (c.side === 'sente' || c.side === 'gote') &&
-    CPU_LEVELS.some((level) => level === c.level) &&
+    ALL_LEVELS.some((level) => level === c.level) &&
     (c.style === null || CPU_STYLES.some((style) => style === c.style))
   )
 }

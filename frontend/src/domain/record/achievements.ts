@@ -44,7 +44,10 @@ export function addGame(progress: AchievementProgress, record: GameRecord): Achi
   if (!cpu || winner === null || winner === cpu.side) return result
   const usedUndo = record.usedUndo === true
 
-  if (!handicap) result = earn(result, `win-level-${cpu.level}`, endedAt, usedUndo)
+  if (!handicap) {
+    const level = CPU_LEVELS.find((each) => each === cpu.level)
+    if (level) result = earn(result, `win-level-${level}`, endedAt, usedUndo)
+  }
   // 駒を落とすのは上手（後手の側）。CPU が先手の側なら、人が上手
   else {
     const id = cpu.side === 'sente' ? 'win-handicap-giver' : 'win-handicap-receiver'

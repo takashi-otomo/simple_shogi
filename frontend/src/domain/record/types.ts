@@ -1,7 +1,7 @@
 /** 対局の記録と統計の型 */
 import type { TimeControl } from '../clock/types'
 import type { GameAnalysis } from '../cpu/analysis'
-import type { CpuLevel } from '../cpu/levels'
+import type { StoryLevel } from '../cpu/levels'
 import type { CpuOpponent } from '../cpu/opponent'
 import type { CpuStyle } from '../cpu/style'
 import type { EndReason } from '../game/types'
@@ -65,7 +65,7 @@ export interface HistoryStats {
 
 /** 達成の id。保存に残るので、後から変えない */
 export type AchievementId =
-  | `win-level-${CpuLevel}`
+  | `win-level-${StoryLevel}`
   | 'win-handicap-giver'
   | 'win-handicap-receiver'
   | 'win-all-styles'
