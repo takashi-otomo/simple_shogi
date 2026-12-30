@@ -50,8 +50,10 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
       }
     }
   })
-  const answer = (result: ClaimResult) =>
-    act(async () => {
+  const answer = async (result: ClaimResult) => {
+    // 結果の画面は、勝ちを送る前に出ることがある。送る前に答えると、答えが捨てられる
+    await waitFor(() => expect(claim).toHaveBeenCalled())
+    await act(async () => {
       if (result === 'accepted') {
         const { challenge } = begin.mock.calls[0][0]
         if (challenge) badges = { komorebi: { [challenge]: ['fuuta'] } }
@@ -59,6 +61,7 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
       }
       settle(result)
     })
+  }
   return { begin, claim, seeds, answer, steps }
 }
 
@@ -106,7 +109,7 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await win()
     expect(steps()).toEqual([])
     await answer('accepted')
-    expect(steps()).toEqual([{ story: 'komorebi', step: 'L01' }])
+    await waitFor(() => expect(steps()).toEqual([{ story: 'komorebi', step: 'L01' }]))
   })
 
   it.each<[ClaimResult, RegExp]>([
@@ -186,6 +189,6 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await userEvent.click(screen.getByRole('button', { name: /^３四/ }))
     const dialog = await screen.findByRole('dialog', { name: 'あなたの勝ち' }, { timeout: 5000 })
     await answer('accepted')
-    expect(dialog).toHaveTextContent('フウタに、駒落ちのバッジが着きました')
+    await waitFor(() => expect(dialog).toHaveTextContent('フウタに、駒落ちのバッジが着きました'))
   })
 })
