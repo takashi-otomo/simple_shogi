@@ -100,6 +100,9 @@ docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run
 # CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）
 docker compose exec frontend npm run usi:build
 
+# CPU の読みの WebAssembly を作り直す（frontend/wasm の Rust を直したとき。frontend/ で、コンテナの外から動かす）
+npm run wasm:build
+
 # 遊び方ガイドの画像・動画・文書を作り直す
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
 ```

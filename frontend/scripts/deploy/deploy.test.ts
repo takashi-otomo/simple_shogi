@@ -38,8 +38,9 @@ describe('公開の設定', () => {
         'https://*.google.com'
       ])
     )
-    expect(csp).toContain("script-src 'self' https://www.googletagmanager.com;")
-    expect(csp).not.toMatch(/unsafe-|http:/)
+    // CPU の読みの WebAssembly だけを許す。文字列から JavaScript を作って動かすことは許さない
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com;")
+    expect(csp.replace("'wasm-unsafe-eval'", '')).not.toMatch(/unsafe-|http:/)
     for (const rule of [
       "default-src 'none'",
       "media-src 'self' blob:;",
