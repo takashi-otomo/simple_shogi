@@ -165778,27 +165778,70 @@
                       "type": "text",
                       "id": "PDs2L",
                       "x": 12,
-                      "y": 63,
+                      "y": 72,
                       "name": "まだ対局の記録がありません",
-                      "fill": "#2C2118",
+                      "width": 262,
+                      "fill": "#675748",
                       "fontFamily": "Noto Sans JP",
                       "fontSize": 14,
-                      "fontWeight": "bold",
-                      "content": "まだ対局の記録がありません"
+                      "fontWeight": "normal",
+                      "textAlign": "center",
+                      "content": "まだ対局の記録がありません",
+                      "textGrowth": "fixed-width"
                     },
                     {
                       "type": "text",
                       "id": "A8tIj",
-                      "x": 12,
-                      "y": 90,
+                      "x": 71,
+                      "y": 101,
                       "name": "対局が終わると、結果と統計がここに表示されます",
-                      "width": 262,
+                      "width": 144,
                       "fill": "#675748",
                       "fontFamily": "Noto Sans JP",
                       "fontSize": 12,
                       "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "textAlign": "center",
                       "content": "対局が終わると、結果と統計がここに表示されます",
                       "textGrowth": "fixed-width"
+                    },
+                    {
+                      "id": "EMWNP",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "variant": {
+                        "kind": "primary",
+                        "size": "md"
+                      },
+                      "name": "最初の1局を指す",
+                      "x": 74,
+                      "y": 148,
+                      "width": 138,
+                      "height": 36,
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "最初の1局を指す"
+                        }
+                      }
+                    },
+                    {
+                      "id": "K4751N",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "variant": {
+                        "kind": "quiet",
+                        "size": "sm"
+                      },
+                      "name": "達成を見る",
+                      "x": 93,
+                      "y": 192,
+                      "width": 100,
+                      "height": 30,
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "達成を見る"
+                        }
+                      }
                     }
                   ]
                 }
