@@ -130,6 +130,18 @@ describe('GameResultDialog', () => {
     expect(props.onViewBoard).not.toHaveBeenCalled()
   })
 
+  it('再戦できるときだけ「もう一度対局する」を出し、開いたらフォーカスする', async () => {
+    const onRematch = vi.fn()
+    const props = renderDialog({ onRematch })
+    expect(button('もう一度対局する')).toHaveFocus()
+    await userEvent.click(button('もう一度対局する'))
+    expect(onRematch).toHaveBeenCalledOnce()
+    expect(props.onNewGame).not.toHaveBeenCalled()
+    cleanup()
+    renderDialog()
+    expect(screen.queryByRole('button', { name: 'もう一度対局する' })).not.toBeInTheDocument()
+  })
+
   it('Esc で onViewBoard を呼ぶ', async () => {
     const user = userEvent.setup()
     const props = renderDialog()
