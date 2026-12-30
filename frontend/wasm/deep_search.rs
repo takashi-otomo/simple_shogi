@@ -95,6 +95,7 @@ static mut KING_PLACE: [i32; CELLS] = [0; CELLS];
 static mut WEAK_SQUARE: i32 = 0;
 static mut OPEN_SQUARE: i32 = 0;
 static mut TEMPO: i32 = 0;
+static mut MAX_SAFE_POSITIONS: i32 = 0;
 static mut SQUARES: [u8; 81] = [0; 81];
 static mut ROWS: [u8; CELLS] = [0; CELLS];
 static mut COLS: [u8; CELLS] = [0; CELLS];
@@ -153,6 +154,7 @@ pub unsafe extern "C" fn load_tables() -> i32 {
     WEAK_SQUARE = from.take();
     OPEN_SQUARE = from.take();
     TEMPO = from.take();
+    MAX_SAFE_POSITIONS = from.take();
 
     for i in 0..81 {
         let sq = (i / 9 + 2) * WIDTH as usize + i % 9 + 1;
@@ -1258,6 +1260,8 @@ unsafe fn negamax(
 const MATE_PLIES: usize = 32;
 /// ply ごとの、詰みまでの手順
 static mut LINES: [[i32; MATE_PLIES + 2]; MATE_PLIES + 2] = [[0; MATE_PLIES + 2]; MATE_PLIES + 2];
+/// 詰まないと分かって、表に覚えた局面の数
+static mut SAFE_POSITIONS: i32 = 0;
 /// 詰みがない印
 const NO_MATE: i32 = -1;
 
@@ -1348,7 +1352,13 @@ unsafe fn defend(rest: i32, ply: i32) -> i32 {
                 c: rest,
                 tag: GENERATION << 16,
             };
-            put!(TABLE, mate_slot(), entry);
+            // 表があふれないように、決めた数までしか覚えない
+            let slot = mate_slot();
+            let is_new = at!(TABLE, slot).tag >> 16 != GENERATION;
+            if !is_new || SAFE_POSITIONS < MAX_SAFE_POSITIONS {
+                SAFE_POSITIONS += is_new as i32;
+                put!(TABLE, slot, entry);
+            }
             return NO_MATE;
         }
         if length + 1 > longest {
@@ -1360,11 +1370,12 @@ unsafe fn defend(rest: i32, ply: i32) -> i32 {
 }
 
 /// 王手の連続で plies 手以内に詰ませられるか。詰む手数、詰まなければ 0、分からなければ -1 を返す。
-/// input に局面を並べておく。hint は先に試す手（なければ 0）。max_nodes は表の大きさより小さくする
+/// input に局面を並べておく。hint は先に試す手（なければ 0）
 #[no_mangle]
 pub unsafe extern "C" fn find_mate(plies: i32, max_nodes: i32, hint: i32) -> i32 {
     read_board(&mut Reader { next: 0 });
     clear_table();
+    SAFE_POSITIONS = 0;
     NODES = 0;
     MAX_NODES = max_nodes;
     IS_STOPPED = false;

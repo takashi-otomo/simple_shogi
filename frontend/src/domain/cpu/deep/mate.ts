@@ -4,7 +4,8 @@ import type { Position } from '../../shogi/types'
 import type { MateLimits, MateResult } from '../mate'
 import { TIME_CHECK_INTERVAL } from '../search'
 import { DeepBoard, decodeMove, encodeCommand } from './board'
-import { mateKernelFor } from './kernel'
+import { currentKernel } from './kernel'
+import { MAX_SAFE_POSITIONS } from './memory'
 
 const MAX_PLY = 32
 const MOVES_PER_PLY = 600
@@ -16,7 +17,7 @@ export function findMateDeep(
   hint?: MoveCommand
 ): MateResult {
   const board = new DeepBoard(position)
-  const kernel = mateKernelFor(maxNodes)
+  const kernel = currentKernel()
   if (kernel) {
     const answer = kernel.findMate(
       board,
@@ -72,7 +73,7 @@ export function findMateDeep(
       board.unmake(move)
       if (exceeded) return null
       if (!line) {
-        safe.set(key, rest)
+        if (safe.size < MAX_SAFE_POSITIONS || safe.has(key)) safe.set(key, rest)
         return null
       }
       if (line.length + 1 > longest.length) longest = [move, ...line]

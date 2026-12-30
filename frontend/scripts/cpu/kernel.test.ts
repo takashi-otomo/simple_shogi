@@ -13,6 +13,7 @@ import { createGame, playMove, startGame, type Game } from '../../src/domain/gam
 import { TSUME_PROBLEMS } from '../../src/domain/tsume/problems'
 import { tsumePosition } from '../../src/domain/tsume/tsume'
 import { loadDeepKernel } from '../../src/infrastructure/cpu/deepKernel'
+import { hand, makePosition } from '../../src/test/fixtures'
 import { installKernelFromFile } from './kernel'
 import { seededRandom } from './match'
 
@@ -145,6 +146,25 @@ describe('TypeScript の版と WebAssembly の版が、まったく同じ答え�
         expect(wasm).toEqual(script)
       }
     }
+  }, 60_000)
+
+  it('詰み探しで、覚えられる数の上限を超えても同じ', () => {
+    const empty = '・ ・ ・ ・ ・ ・ ・ ・ ・'
+    const position = makePosition({
+      rows: [
+        empty,
+        empty,
+        '・ ・ ・ ・ v王 ・ ・ ・ ・',
+        ...Array<string>(5).fill(empty),
+        '^王 ・ ・ ・ ・ ・ ・ ・ ・'
+      ],
+      senteHand: hand({ rook: 1, bishop: 1, knight: 1 }),
+      goteHand: hand({ pawn: 3, gold: 2, silver: 1 })
+    })
+    const [script, wasm] = both(() => findMateDeep(position, { plies: 13, maxNodes: 5_000_000 }))
+    // 上限がなければ 287 万局面で終わる。覚えられない分だけ、同じ局面を読み直して増える
+    expect(script.nodes).toBe(3_104_041)
+    expect(wasm).toEqual(script)
   }, 60_000)
 
   it('手を選ぶ所まで通して、同じ対局になる', () => {

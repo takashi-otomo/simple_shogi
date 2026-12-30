@@ -30,6 +30,7 @@ import {
   TEMPO,
   WEAK_SQUARE
 } from './evaluate'
+import { MAX_SAFE_POSITIONS } from './memory'
 import { REDUCTIONS } from './search'
 
 /** WebAssembly の側が出している関数 */
@@ -90,8 +91,6 @@ export interface DeepKernel {
   ): MateAnswer
 }
 
-/** 詰みの読みで、WebAssembly の側の表（2 の 19 乗）があふれない局面の数 */
-const MAX_MATE_NODES = 400_000
 const MAX_INT = 0x7fffffff
 
 /** 2 つの表を、交互に並べる */
@@ -119,7 +118,8 @@ const tables = (): number[] => [
   MOBILITY,
   WEAK_SQUARE,
   OPEN_SQUARE,
-  TEMPO
+  TEMPO,
+  MAX_SAFE_POSITIONS
 ]
 
 /**
@@ -173,7 +173,7 @@ export function createDeepKernel(
     findMate(board, limits, hint) {
       isTimeUp = limits.isTimeUp
       write(boardOf(board))
-      const length = wasm.find_mate(limits.plies, limits.maxNodes, hint)
+      const length = wasm.find_mate(limits.plies, Math.min(limits.maxNodes, MAX_INT), hint)
       const nodes = wasm.nodes()
       if (length <= 0) return { kind: length === 0 ? 'none' : 'unknown', nodes }
       const moves = Array.from(new Int32Array(wasm.memory.buffer, wasm.mate_line(), length))
@@ -193,5 +193,4 @@ export function setDeepKernel(kernel: DeepKernel | null): void {
 export const kernelFor = ({ trials, margin = 0 }: SearchLimits): DeepKernel | null =>
   trials?.length || !Number.isInteger(margin) ? null : current
 
-export const mateKernelFor = (maxNodes: number): DeepKernel | null =>
-  maxNodes <= MAX_MATE_NODES ? current : null
+export const currentKernel = (): DeepKernel | null => current
