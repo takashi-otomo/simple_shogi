@@ -32,6 +32,7 @@
     "docs:stories": "tsx scripts/design/check-stories.ts",
     "docs:balance": "tsx scripts/design/check-balance.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
+    "wasm:build": "sh wasm/build.sh",
     "usi:build": "tsx scripts/usi/build.ts",
     "usi:smoke": "node scripts/usi/smoke.ts",
     "test:e2e": "playwright test"
