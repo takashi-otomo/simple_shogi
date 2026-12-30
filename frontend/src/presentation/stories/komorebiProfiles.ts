@@ -203,8 +203,8 @@ export const KOMOREBI_PROFILES: StoryProfiles<KomorebiId> = {
       dislikes: '大きな音、ぬれること'
     },
     kumakichi: {
-      fullName: '蜂屋 クマ吉',
-      reading: 'はちや くまきち',
+      fullName: '蜂屋 モヘイ',
+      reading: 'はちや もへい',
       age: '52 歳ほど',
       work: 'はちみつ農家。冬は店を閉めて、将棋ざんまい',
       personality: 'のんびりで、がまん強い。怒ったところをだれも見たことがない。',
