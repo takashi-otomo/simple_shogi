@@ -81,6 +81,11 @@
     scale: 0.97;
   }
 
+  /* 切り替えのつまみは、すべって動く */
+  .app[data-animates='true'] .toggle__switch::before {
+    transition: translate 120ms ease-out;
+  }
+
   /* 着いたバッジは、縮んだところから少し行き過ぎて戻る */
   .app[data-animates='true'] .earned-badge > .challenge-badge {
     animation: motion-pop 400ms ease-out;

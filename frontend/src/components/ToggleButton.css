@@ -1,0 +1,60 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 「あり」は藍で塗ってつまみを右に、「なし」は枠だけにしてつまみを左に置く。
+   色だけに頼らず、文字とつまみの位置でも見分けられるようにする */
+.toggle__switch {
+  position: relative;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 46px;
+  height: 22px;
+  padding-left: 18px;
+  border: 1px solid var(--ink-2);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11px;
+  line-height: 20px;
+  text-align: left;
+}
+
+.toggle__switch::before {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  content: '';
+}
+
+.toggle[aria-pressed='true'] .toggle__switch {
+  padding-left: 5px;
+  border-color: var(--ai);
+  background: var(--ai);
+  color: var(--on-ai);
+}
+
+.toggle[aria-pressed='true'] .toggle__switch::before {
+  translate: 24px 0;
+  background: var(--on-ai);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--surface-2);
+  }
+}

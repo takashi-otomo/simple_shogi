@@ -2,6 +2,7 @@ import type { Fullscreen } from '../hooks/useFullscreen'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import type { AppMode } from './AppHeader'
+import { ToggleButton } from './ToggleButton'
 import './AppMenu.css'
 
 export interface AppMenuProps {
@@ -47,16 +48,13 @@ export function AppMenu({
   }
 
   const toggle = (name: string, label: string, on: boolean, onClick: () => void) => (
-    <button
-      type="button"
+    <ToggleButton
       className="app-menu__item"
-      aria-label={name}
-      aria-pressed={on}
-      onClick={onClick}
-    >
-      <span>{label}</span>
-      <span className="app-menu__state">{on ? 'あり' : 'なし'}</span>
-    </button>
+      label={label}
+      name={name}
+      pressed={on}
+      onToggle={onClick}
+    />
   )
 
   const item = (label: string, onClick: () => void, kind?: 'danger') => (
