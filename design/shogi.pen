@@ -6730,7 +6730,7 @@
                               "type": "text",
                               "id": "ErIIM",
                               "name": "大事なお知らせ",
-                              "fill": "$shu",
+                              "fill": "$on-shu-soft",
                               "fontFamily": "$font-ui",
                               "fontSize": 13,
                               "fontWeight": "700",
@@ -293640,7 +293640,7 @@
                           "type": "text",
                           "id": "i9brT0",
                           "name": "大事なお知らせ",
-                          "fill": "$shu",
+                          "fill": "$on-shu-soft",
                           "fontFamily": "$font-ui",
                           "fontSize": 13,
                           "fontWeight": "700",
@@ -398406,7 +398406,7 @@
                       "fill": "$shu"
                     },
                     "MBZve": {
-                      "fill": "$shu",
+                      "fill": "$on-shu-soft",
                       "content": "王手されています"
                     }
                   }
@@ -445727,6 +445727,23 @@
         },
         {
           "value": "#fff3a633",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-shu-soft": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#A32D23",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#EA8C80",
           "theme": {
             "mode": "dark"
           }
