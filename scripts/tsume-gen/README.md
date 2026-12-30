@@ -114,3 +114,7 @@ nice -n 10 node compare/komoring.mjs work/positions.tsv <展開した実行フ�
 正解以外の王手は、アプリが見せる受け（`refutations.ts`）を指した後の局面も詰まないことまで確かめる。全問で約 2 分かかる。
 
 結果の `defense` は、玉方に同じ長さの別の応手があり、そこから先の手順だけが違うもの（誤りではない）。
+
+## 指標を数える
+
+`measure` で、紛れ + 変化・閉塞度・玉の移動・開き王手・捨て駒などを数える。意味・結果・アプリとの照合は [`docs/tsume-metrics.md`](../../docs/tsume-metrics.md)。`--rows` が出す問題ごとの値は、採点が終わるまで採点する人に見せない（#177）。

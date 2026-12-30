@@ -1,6 +1,7 @@
 //! 詰将棋の探索。攻方 = 先手 (+1)、玉方 = 後手 (-1)。攻方の玉はない。
 //! 無駄合の特別扱いはしない（アプリの判定と同じ）。
 pub mod choose;
+pub mod metrics;
 pub mod search;
 
 pub const P: i8 = 1;
@@ -191,7 +192,7 @@ pub fn slide(t: i8, d: isize) -> bool {
 }
 /// side の駒のうち s に利いているものを順に渡す。f が true を返したら止める
 #[inline]
-fn attackers(p: &Pos, target: usize, side: i8, mut f: impl FnMut(usize) -> bool) {
+pub(crate) fn attackers(p: &Pos, target: usize, side: i8, mut f: impl FnMut(usize) -> bool) {
     for d in DIRS {
         let mut s = at(target, -d);
         let mut far = false;
