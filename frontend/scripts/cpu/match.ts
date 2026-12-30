@@ -13,6 +13,7 @@ import { isDeepTrial } from '../../src/domain/cpu/deep/trials'
 import type { CpuStyle } from '../../src/domain/cpu/style'
 import { createGame, playMove, startGame, type Game } from '../../src/domain/game/game'
 import { wilson, type Range } from './cases/evaluate'
+import { installKernelFromFile } from './kernel'
 
 /** これを超えたら引き分けにする */
 const MAX_PLIES = 256
@@ -122,6 +123,7 @@ export function parseThinking(text: string): Thinking {
 }
 
 if (process.argv[1]?.endsWith('match.ts')) {
+  installKernelFromFile()
   const [a, b, pairs, seed = '1'] = process.argv.slice(2)
   const stats = playMatch(parseThinking(a), parseThinking(b), Number(pairs), Number(seed))
   console.log(JSON.stringify({ a, b, ...winRate(stats), ...stats }))

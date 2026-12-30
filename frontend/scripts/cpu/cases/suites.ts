@@ -55,7 +55,11 @@ const CONTENDERS: readonly Contender[] = [
   'deep-125000',
   'deep-250000',
   'deep-500000',
-  'deep-1000000'
+  'deep-1000000',
+  // ここからは、これから作る段階の案
+  'deep-2000000',
+  'deep-4000000',
+  'deep-8000000'
 ]
 const FIRST_CONTENDER_LEVEL = 10
 /** 試している変更を比べるときの、1 手で調べる局面の数 */
@@ -74,8 +78,13 @@ const TRIALS: readonly { id: string; label: string; trials: readonly DeepTrial[]
   { id: 'place', label: '駒の位置', trials: ['place'] },
   { id: 'phase', label: '序盤と終盤の重み', trials: ['phase'] }
 ]
-/** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる */
-const strengthGames = (gap: number): number => (gap === 1 ? 200 : gap === 2 ? 60 : 20)
+/** この段階から上は 1 局が重いので、隣どうしだけを少ない局数で確かめる */
+const FIRST_HEAVY_LEVEL = 21
+/** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる。0 なら対局しない */
+const strengthGames = (level: number, gap: number): number => {
+  if (level >= FIRST_HEAVY_LEVEL) return gap === 1 ? 60 : 0
+  return gap === 1 ? 200 : gap === 2 ? 60 : 20
+}
 
 export const SUITES: readonly Suite[] = [
   {
@@ -97,17 +106,17 @@ export const SUITES: readonly Suite[] = [
     title: '単純な強さ',
     purpose: '段階10 より強い CPU の候補が、どれだけ強いかを平手だけで確かめる（#203）',
     premise:
-      '平手・時間制限なし・クセなしの総当たり。段階11〜20 は案で、1 手で調べる局面の数だけが違う（2千・4千・8千・1.6万・3.2万・6.4万・12.5万・25万・50万・100万）。勝率は上の段階のもの',
+      '平手・時間制限なし・クセなしの総当たり。段階11〜20 は案で、1 手で調べる局面の数だけが違う（2千・4千・8千・1.6万・3.2万・6.4万・12.5万・25万・50万・100万）。段階21〜23 は、これから作る段階の案（200万・400万・800万）で、隣どうしだけ。勝率は上の段階のもの',
     cases: CONTENDERS.flatMap((a, high) =>
       CONTENDERS.slice(0, high).map((b, low) => ({
         id: `${a}-${b}`,
         label: `段階${high + FIRST_CONTENDER_LEVEL} 対 段階${low + FIRST_CONTENDER_LEVEL}`,
         conditions: { a, b },
         levels: [low + FIRST_CONTENDER_LEVEL, high + FIRST_CONTENDER_LEVEL] as const,
-        games: strengthGames(high - low),
+        games: strengthGames(high + FIRST_CONTENDER_LEVEL, high - low),
         expect: [{ kind: 'rate' as const, min: 0.6 }]
       }))
-    )
+    ).filter(({ games }) => games > 0)
   },
   {
     id: 'levels',

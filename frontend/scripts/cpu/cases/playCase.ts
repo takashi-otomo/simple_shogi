@@ -9,6 +9,7 @@ import { chooseMove, type Thinking } from '../../../src/domain/cpu/chooseMove'
 import { longThinkingOf, thinkingOf } from '../../../src/domain/cpu/levels'
 import { createGame, playMove, startGame, timeout, type Game } from '../../../src/domain/game/game'
 import type { Player } from '../../../src/domain/shogi/types'
+import { installKernelFromFile } from '../kernel'
 import { createMemories, parseThinking, seededRandom } from '../match'
 import type { Conditions, Contender, GameOutcome } from './types'
 
@@ -134,6 +135,7 @@ export function playCase(conditions: Conditions, pairs: number, seed: number): G
 }
 
 if (process.argv[1]?.endsWith('playCase.ts')) {
+  installKernelFromFile()
   const [conditions, pairs, seed] = process.argv.slice(2)
   console.log(JSON.stringify(playCase(JSON.parse(conditions), Number(pairs), Number(seed))))
 }
