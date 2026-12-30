@@ -31,6 +31,7 @@
     "docs:profiles": "tsx scripts/design/profiles.ts",
     "docs:characters": "tsx scripts/design/check-characters.ts",
     "docs:stories": "tsx scripts/design/check-stories.ts",
+    "names:search": "tsx scripts/design/search-names.ts",
     "docs:balance": "tsx scripts/design/check-balance.ts",
     "guide": "npm run guide:capture && npm run guide:video && npm run guide:markdown",
     "wasm:build": "sh wasm/build.sh",
