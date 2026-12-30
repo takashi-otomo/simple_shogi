@@ -3,7 +3,7 @@ import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { CPU_LEVELS } from '../domain/cpu/levels'
 import type { Cast, Stories } from '../domain/cpu/cast'
-import { DEFAULT_STORY, STORIES, type Story } from '../domain/cpu/story'
+import { DEFAULT_STORY, STORIES, STORY_IDS, type Story } from '../domain/cpu/story'
 import type { AchievementRepository } from '../domain/record/achievementRepository'
 import {
   addBadge,
@@ -13,6 +13,7 @@ import {
   challengesOpen,
   nextMember,
   openMembers,
+  reachedSteps,
   resolveCharacter,
   type StoryBadges,
   type StoryWin,
@@ -53,6 +54,26 @@ export function countWin(
   const { opened } = win
   return { ...win, opened: opened && stories[story].members.includes(opened) ? opened : null }
 }
+
+interface Progress {
+  readonly wins: StoryWins
+  readonly badges: StoryBadges
+}
+
+/** before の後に、新しく届いた段 */
+export const newSteps = (
+  before: Progress,
+  after: Progress,
+  stories: Stories = STORIES
+): readonly { story: StoryId; step: string }[] =>
+  STORY_IDS.flatMap((story) => {
+    const steps = ({ wins, badges }: Progress) =>
+      reachedSteps(STORIES[story], wins[story] ?? [], badges[story] ?? {}, stories[story])
+    const had = steps(before)
+    return steps(after)
+      .filter((step) => !had.includes(step))
+      .map((step) => ({ story, step }))
+  })
 
 /** ストーリーの対局の勝ちで、新しく手に入るもの */
 export interface StoryReward extends Pick<StoryWin, 'opened' | 'completed'> {

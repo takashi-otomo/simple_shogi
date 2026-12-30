@@ -8,6 +8,7 @@ import {
   missingFor,
   nextMember,
   openMembers,
+  reachedSteps,
   resolveCharacter,
   storyFaces
 } from './storyProgress'
@@ -164,5 +165,44 @@ describe('達人', () => {
     expect(count([first, second])).toBe(1)
     expect(count([all[all.length - 1]])).toBe(1)
     expect(count(all)).toBe(20)
+  })
+})
+
+describe('reachedSteps（届いた段）', () => {
+  const levels = [...new Set(story.members.map(({ level }) => level))]
+  const firsts = levels.map((level) => story.members.find((each) => each.level === level)!.id)
+
+  it('まだ勝っていなければ、何もない', () => {
+    expect(reachedSteps(story, [], {})).toEqual([])
+  })
+
+  it('同じレベルの、だれか 1 人に勝てば、そのレベルに届く', () => {
+    const same = ids(story.members.filter(({ level }) => level === 1))
+    expect(same.length).toBeGreaterThan(1)
+    expect(reachedSteps(story, same.slice(0, 1), {})).toEqual(['L01'])
+    expect(reachedSteps(story, same, {})).toEqual(['L01'])
+  })
+
+  it('全員に勝つと all。外してある人は数えない', () => {
+    const steps = reachedSteps(story, all, {})
+    expect(steps).toHaveLength(21)
+    expect(steps.slice(-2)).toEqual(['L20', 'all'])
+    const beaten = all.slice(0, -1)
+    expect(reachedSteps(story, beaten, {})).not.toContain('all')
+    const shown = { ...story, members: story.members.slice(0, -1) }
+    expect(reachedSteps(story, beaten, {}, shown)).toContain('all')
+  })
+
+  it('縛りは 1 人に勝てば届く。達人は、達成したレベルの数も数える', () => {
+    expect(reachedSteps(story, [], { quick: [all[0]], handicap: [all[1]] })).toEqual([
+      'quick',
+      'handicap'
+    ])
+    expect(reachedSteps(story, [], { master: firsts.slice(0, 3) })).toEqual([
+      'master',
+      'M01',
+      'M02',
+      'M03'
+    ])
   })
 })

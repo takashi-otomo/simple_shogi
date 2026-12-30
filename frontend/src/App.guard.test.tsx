@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CpuPlayer, CpuRequest } from './application/ports/cpuPlayer'
 import { StoryError, type ClaimResult, type StoryReferee } from './application/ports/storyReferee'
+import type { UsageEvent } from './application/ports/usage'
 import { STORIES } from './domain/cpu/story'
 import type { StoryBadges, StoryWins } from './domain/record/storyProgress'
 import { pickMode, setupDialog } from './test/playMode'
@@ -33,9 +34,13 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
         settle = resolve
       })
   )
+  const report = vi.fn<(event: UsageEvent) => void>()
+  const steps = () =>
+    report.mock.calls.flatMap(([event]) => (event.name === 'story_step' ? [event.params] : []))
   renderApp({
     services: {
       cpu,
+      usage: { enabled: true, report },
       referee: { begin, claim, watch: () => () => {} },
       storyProgress: {
         load: () => wins,
@@ -54,7 +59,7 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
       }
       settle(result)
     })
-  return { begin, claim, seeds, answer }
+  return { begin, claim, seeds, answer, steps }
 }
 
 const press = () =>
@@ -91,6 +96,17 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     await answer('accepted')
     expect(await within(dialog).findByTestId('opened-opponent')).toHaveTextContent('ノドカ')
     expect(within(dialog).queryByText('勝ちを確かめています…')).not.toBeInTheDocument()
+  })
+
+  it('認められてはじめて届いた段だけを、使われ方として送る', async () => {
+    const { answer, steps } = setup()
+    await pickMode('story')
+    await press()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await win()
+    expect(steps()).toEqual([])
+    await answer('accepted')
+    expect(steps()).toEqual([{ story: 'komorebi', step: 'L01' }])
   })
 
   it.each<[ClaimResult, RegExp]>([

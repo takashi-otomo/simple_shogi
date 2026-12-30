@@ -64,6 +64,14 @@ describe('利用規約とサイトポリシーを読んでもらう画面（#524
     )
   })
 
+  it('サーバーに残す人数の合計は、サーバーのある版のサイトポリシーだけに書く', () => {
+    const text = /進んだ人数の合計だけを、サーバーに残します。だれが、いつ進んだかは残しません/
+    const { rerender } = render(<TermsDialog updated sendsUsage playsOnline onAgree={vi.fn()} />)
+    expect(screen.getByRole('region', { name: '規約の本文' })).toHaveTextContent(text)
+    rerender(<TermsDialog updated sendsUsage playsOnline={false} onAgree={vi.fn()} />)
+    expect(screen.getByRole('region', { name: '規約の本文' })).not.toHaveTextContent(text)
+  })
+
   it('続きから指しているオンラインの対局では、終わるまで待つ', async () => {
     localStorage.setItem(TERMS_STORAGE_KEY, '2020-01-01')
     const fake = createFakeRooms({ seat: { room: ROOM, seat: 'b'.repeat(32), player: 'sente' } })
