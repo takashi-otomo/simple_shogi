@@ -4,6 +4,7 @@ import type { Position } from '../../shogi/types'
 import type { MateLimits, MateResult } from '../mate'
 import { TIME_CHECK_INTERVAL } from '../search'
 import { DeepBoard, decodeMove, encodeCommand } from './board'
+import { mateKernelFor } from './kernel'
 
 const MAX_PLY = 32
 const MOVES_PER_PLY = 600
@@ -15,6 +16,16 @@ export function findMateDeep(
   hint?: MoveCommand
 ): MateResult {
   const board = new DeepBoard(position)
+  const kernel = mateKernelFor(maxNodes)
+  if (kernel) {
+    const answer = kernel.findMate(
+      board,
+      { plies, maxNodes, isTimeUp },
+      hint ? encodeCommand(hint) : 0
+    )
+    if (answer.kind !== 'mate') return answer
+    return { kind: 'mate', line: answer.moves.map(decodeMove), nodes: answer.nodes }
+  }
   let nodes = 0
   let exceeded = false
   /** rest 手以内には詰まないと分かった、受ける側の局面 */
