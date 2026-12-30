@@ -89,6 +89,11 @@ describe('renderGuideMarkdown', () => {
     )
   })
 
+  it('駒の動き方は、名前と説明の一覧で出す', () => {
+    const markdown = renderGuideMarkdown(GUIDE, 'images', 'videos')
+    expect(markdown).toContain('- 歩（ふ）: 前へ 1 マス\n- 香車（きょうしゃ）: ')
+  })
+
   it('すべての shot の画像を指定した場所で参照する', () => {
     const markdown = renderGuideMarkdown(GUIDE, './images', './videos')
     const shots = GUIDE.sections.flatMap((s) => s.steps).flatMap((s) => (s.shot ? [s.shot] : []))

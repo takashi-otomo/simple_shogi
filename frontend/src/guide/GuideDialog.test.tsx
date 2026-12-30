@@ -169,6 +169,15 @@ describe('GuideDialog', () => {
     expect(note()).toHaveTextContent('記録は 180 日で消します')
   })
 
+  it('駒ごとの動き方を、名前と説明の付いた図で出す', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const knight = screen.getByRole('img', {
+      name: '桂馬（けいま）の動き方の図: 2 マス前の、1 つ左か 1 つ右'
+    })
+    expect(knight.querySelectorAll('.piece-moves__dot')).toHaveLength(2)
+    expect(knight.closest('li')).toHaveTextContent('桂馬（けいま）2 マス前の、1 つ左か 1 つ右')
+  })
+
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     for (const shot of shots) {
