@@ -104,7 +104,7 @@ docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 # 文書の図を作り直す（docs/images の SVG を直してから、PNG に書き出す）
 docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run docs:figures"
 
-# アプリに載せるリリースノートを、docs/releases から書き出す（docs までマウントしていないので、frontend/ で、コンテナの外から動かす）
+# アプリに載せるリリースノートを、docs/releases から書き出す（frontend/ で、コンテナの外から動かす。npm ci は要らない）
 npm run docs:releases
 
 # CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）

@@ -86,6 +86,27 @@
   padding: 0 10px;
 }
 
+.app-header__bell,
+.app-header__menu {
+  position: relative;
+}
+
+.app-header__bell {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink-2);
+}
+
+.app-header__bell .unread-mark {
+  top: 3px;
+  right: 3px;
+}
+
 .app-header__time-label {
   font-size: 12px;
   white-space: nowrap;
@@ -102,7 +123,7 @@
 
 /* 1280px の画面でも、長い遊び方の名前と 1 時間を超えた時間を、1 段のまま収める。
    2 段になるタブレットの幅でも詰めて、3 段に増やさない。スマホの形（App.tsx の compact）には効かせない */
-@media (min-width: 600px) and (min-height: 501px) and (max-width: 1359px) {
+@media (min-width: 600px) and (min-height: 501px) and (max-width: 1439px) {
   .app-header__actions {
     gap: 16px;
   }
@@ -113,6 +134,14 @@
 
   .app-header__group .button {
     padding: 0 9px;
+  }
+}
+
+/* 1 段のうちで狭い幅では、ベルの分だけ、両端と間の余白も詰める（デザイン CX-093） */
+@media (min-width: 1280px) and (max-width: 1359px) {
+  .app-header {
+    gap: 12px;
+    padding: 0 14px;
   }
 }
 

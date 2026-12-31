@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { InboxRepository } from '../application/ports/inbox'
 import type { GameRecordRepository } from '../domain/record/gameRecordRepository'
 import type { StoryProgressRepository } from '../domain/record/storyProgressRepository'
 import type { GameSettingsRepository } from '../domain/settings/gameSettingsRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
+import { APP_VERSION } from '../presentation/releaseNotes'
 import { memoryStorage } from '../test/memoryStorage'
 import { prepareScenario } from './prepareScenario'
 import { SCENARIOS, TIMED_SETTINGS } from './scenarios'
@@ -18,10 +20,19 @@ function repositories() {
     loadBadges: vi.fn(() => ({})),
     saveBadges: vi.fn()
   } satisfies StoryProgressRepository
-  return { records, settings, storyProgress }
+  const inbox = { load: vi.fn(), save: vi.fn() } satisfies InboxRepository
+  return { records, settings, storyProgress, inbox }
 }
 
 describe('prepareScenario', () => {
+  it('撮影に未読の印が写らないように、通知を読んだことにしておく', () => {
+    const { inbox, ...repos } = repositories()
+    prepareScenario('history', { ...repos, inbox })
+    const [memory] = inbox.save.mock.calls[0]
+    expect(Object.keys(memory)).toContain(`release:${APP_VERSION}`)
+    expect(Object.values(memory)).toEqual(Object.keys(memory).map(() => ({ at: null, read: true })))
+  })
+
   it('シナリオの対局を返す', () => {
     expect(prepareScenario('playing', repositories())).toEqual(SCENARIOS.playing().session)
   })

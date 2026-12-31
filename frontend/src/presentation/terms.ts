@@ -10,6 +10,10 @@ export const TERMS_VERSION = '2027-01-01'
 const TERMS_CHANGES: readonly { readonly version: string; readonly text: string }[] = [
   {
     version: '2027-01-01',
+    text: 'このブラウザーの中に保存するものに、通知が届いた時刻と、読んだかどうかを足しました。外へは送りません。'
+  },
+  {
+    version: '2027-01-01',
     text: 'ストーリーの一部の対局で、続けて勝った数を確かめるための記録を、サーバーに残すようにしました。だれのものかは分かりません。'
   },
   {

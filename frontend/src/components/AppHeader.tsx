@@ -1,5 +1,6 @@
 import { formatClock } from '../presentation/format'
 import type { GameStatus } from '../domain/game/types'
+import { BellIcon, UnreadMark } from './BellIcon'
 import { Button } from './Button'
 import { Logo } from './Logo'
 import { OfficialAccounts } from './OfficialAccounts'
@@ -36,6 +37,9 @@ export interface AppHeaderProps {
   /** 渡さなければ押せない */
   onReset?: () => void
   onOpenGuide: () => void
+  onOpenInbox: () => void
+  /** 読んでいない通知があるか */
+  unread: boolean
   /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
   onOpenMenu?: () => void
   /** スマホの詰将棋で、画面の操作を差し込む場所を受け取る */
@@ -61,6 +65,8 @@ export function AppHeader({
   onEndWatch,
   onReset,
   onOpenGuide,
+  onOpenInbox,
+  unread,
   onOpenMenu,
   slotRef
 }: AppHeaderProps) {
@@ -150,13 +156,14 @@ export function AppHeader({
           <button
             type="button"
             className="app-header__menu"
-            aria-label="メニュー"
+            aria-label={unread ? 'メニュー、未読の通知あり' : 'メニュー'}
             aria-haspopup="dialog"
             onClick={onOpenMenu}
           >
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" />
             </svg>
+            {unread && <UnreadMark />}
           </button>
         ) : (
           <div
@@ -175,6 +182,17 @@ export function AppHeader({
             <Button kind="quiet" onClick={onOpenGuide}>
               遊び方
             </Button>
+            <button
+              type="button"
+              className="app-header__bell"
+              aria-label={unread ? '通知を開く、未読あり' : '通知を開く'}
+              aria-haspopup="dialog"
+              title="通知"
+              onClick={onOpenInbox}
+            >
+              <BellIcon />
+              {unread && <UnreadMark />}
+            </button>
           </div>
         )}
       </div>
