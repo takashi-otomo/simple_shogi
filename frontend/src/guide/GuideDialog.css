@@ -310,3 +310,21 @@
     display: none;
   }
 }
+
+/* 動画だと分かる見出し。図と取り違えないよう、映像の上に置く */
+.guide__video-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 12px 0 8px;
+  font-weight: 700;
+}
+
+.guide__video-title span {
+  padding: 2px 8px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
+}

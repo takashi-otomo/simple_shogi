@@ -15,6 +15,9 @@ import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
 import { ItohaShot } from './itoha/ItohaShot'
+import { ItohaPicture } from './itoha/ItohaPicture'
+import { ItohaDock, itohaTurn, type ItohaTurn } from './itoha/ItohaDock'
+import { ITOHA_PLACE } from './itoha/sample'
 import { ITOHA_TALKS } from './itoha/talks'
 import { prefersReducedMotion } from '../hooks/useArrival'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
@@ -69,9 +72,30 @@ function TacticShot({
   )
 }
 
-function Shot({ shot, animates }: { shot: GuideShot; animates: boolean }) {
+function Shot({
+  shot,
+  animates,
+  turn,
+  onTurn
+}: {
+  shot: GuideShot
+  animates: boolean
+  turn: ItohaTurn | null
+  onTurn: (turn: ItohaTurn) => void
+}) {
   const talk = ITOHA_TALKS[shot.id]
-  if (talk) return <ItohaShot shot={shot} talk={talk} animates={animates} />
+  if (talk && ITOHA_PLACE === 'above')
+    return <ItohaShot shot={shot} talk={talk} animates={animates} />
+  if (talk)
+    return (
+      <ItohaPicture
+        shot={shot}
+        talk={talk}
+        animates={animates}
+        lit={turn?.id === shot.id ? turn.at : -1}
+        onPick={(at) => onTurn(itohaTurn(shot.id, at, false, true))}
+      />
+    )
   return (
     <figure className="guide__figure">
       <img
@@ -157,6 +181,10 @@ function Video({ video }: { video: GuideVideo }) {
 
   return (
     <figure className="guide__video">
+      <figcaption className="guide__video-title">
+        <span>▶ 動画（音声あり）</span>
+        {video.title}
+      </figcaption>
       <video
         className="guide__video-player"
         controls
@@ -192,7 +220,6 @@ function Video({ video }: { video: GuideVideo }) {
           ))}
         </ol>
       )}
-      <figcaption>{`▶ 動画: ${video.title}`}</figcaption>
     </figure>
   )
 }
@@ -333,6 +360,7 @@ function GuideDialogContent({
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
   const [moves] = useState(() => animates && !prefersReducedMotion())
+  const [turn, setTurn] = useState<ItohaTurn | null>(null)
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -406,7 +434,14 @@ function GuideDialogContent({
         className="guide-dialog"
         onClose={onClose}
         closeOnBackdrop
-        actions={<Button onClick={onClose}>閉じる</Button>}
+        actions={
+          <>
+            {ITOHA_PLACE === 'dock' && (
+              <ItohaDock body={body} animates={moves} turn={turn} onTurn={setTurn} />
+            )}
+            <Button onClick={onClose}>閉じる</Button>
+          </>
+        }
       >
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
@@ -513,7 +548,9 @@ function GuideDialogContent({
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                     {step.moves && <PieceMoveFigures moves={step.moves} />}
-                    {step.shot && <Shot shot={step.shot} animates={moves} />}
+                    {step.shot && (
+                      <Shot shot={step.shot} animates={moves} turn={turn} onTurn={setTurn} />
+                    )}
                   </div>
                 ))}
               </section>

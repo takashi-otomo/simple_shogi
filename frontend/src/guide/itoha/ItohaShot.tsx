@@ -5,7 +5,6 @@ import { circledNumber } from '../format'
 import type { GuideShot } from '../types'
 import { ItohaRig } from './ItohaRig'
 import type { ItohaTalk, ShotFrame } from './talks'
-import { revealOffset } from './revealOffset'
 import { speechSeconds } from './visemes'
 import './ItohaShot.css'
 
@@ -37,7 +36,7 @@ export function ItohaShot({
   animates: boolean
 }) {
   /** 話している番号。同じ番号をもう一度話すときも、新しいオブジェクトにする */
-  const [turn, setTurn] = useState({ at: GREETING, continues: false, reveals: false })
+  const [turn, setTurn] = useState({ at: GREETING, continues: animates, reveals: false })
   const [finished, setFinished] = useState(false)
   const line = turn.at === GREETING ? talk.greeting : talk.points[turn.at]
   /** あいさつは、見えるまで待つ */
@@ -71,9 +70,9 @@ export function ItohaShot({
         observer.disconnect()
         setGreets(true)
       },
-      { threshold: 0.6 }
+      { threshold: 0.5 }
     )
-    observer.observe(guide.current!)
+    observer.observe(picture.current!)
     return () => observer.disconnect()
   }, [waitsToBeSeen])
 
@@ -87,12 +86,9 @@ export function ItohaShot({
     const above = (element: Element, margin: number) =>
       element.getBoundingClientRect().top - view.top - margin
     const below = (element: Element) => element.getBoundingClientRect().bottom - view.bottom + 12
-    const top = revealOffset({
-      picture: above(picture.current!, 0),
-      frame: above(frame, 14),
-      bubble: below(bubble.current!),
-      guide: below(guide.current!)
-    })
+    const start = above(guide.current!, 8)
+    const end = below(frame)
+    const top = start < 0 ? start : end > 0 ? Math.min(start, end) : 0
     if (top !== 0) body.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })
   }, [animates, turn])
 
@@ -152,26 +148,6 @@ export function ItohaShot({
   const isLast = turn.at === talk.points.length - 1
   return (
     <figure className="guide__figure itoha-shot" data-animates={animates} ref={figure}>
-      <div className="itoha-shot__picture" ref={picture}>
-        <img
-          className="guide__image"
-          src={`${GUIDE_IMAGE_URL_BASE}/${shot.id}.png`}
-          alt={shot.alt}
-          loading="lazy"
-        />
-        {talk.points.map(({ frame }, i) => (
-          <span
-            key={i}
-            className="itoha-shot__frame"
-            style={frameStyle(frame)}
-            data-lit={lit === i}
-            aria-hidden="true"
-            ref={(element) => {
-              frames.current[i] = element
-            }}
-          />
-        ))}
-      </div>
       <div className="itoha-talk" ref={guide}>
         <div className="itoha-talk__portrait" aria-hidden="true">
           <canvas ref={canvas} />
@@ -196,9 +172,29 @@ export function ItohaShot({
             </p>
           </div>
           <Button size="sm" onClick={() => play(isLast ? 0 : turn.at + 1, true)}>
-            {turn.at === GREETING ? '▶ 順に見る' : isLast ? '↻ もう一度' : '次へ'}
+            {isLast ? 'もう一度' : '次へ'}
           </Button>
         </div>
+      </div>
+      <div className="itoha-shot__picture" ref={picture}>
+        <img
+          className="guide__image"
+          src={`${GUIDE_IMAGE_URL_BASE}/${shot.id}.png`}
+          alt={shot.alt}
+          loading="lazy"
+        />
+        {talk.points.map(({ frame }, i) => (
+          <span
+            key={i}
+            className="itoha-shot__frame"
+            style={frameStyle(frame)}
+            data-lit={lit === i}
+            aria-hidden="true"
+            ref={(element) => {
+              frames.current[i] = element
+            }}
+          />
+        ))}
       </div>
       <figcaption>
         <ul className="guide__legend">
