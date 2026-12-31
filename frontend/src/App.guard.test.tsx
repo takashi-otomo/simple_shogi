@@ -41,7 +41,7 @@ function setup(beaten: readonly string[] = [], settings: object = {}) {
     services: {
       cpu,
       usage: { enabled: true, report },
-      referee: { begin, claim, watch: () => () => {} },
+      referee: { begin, claim, beyonds: () => ({}), watch: () => () => {} },
       storyProgress: {
         load: () => wins,
         save: () => {},

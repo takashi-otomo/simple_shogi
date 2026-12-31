@@ -362,7 +362,7 @@ test('横向きの開始のダイアログは、設定に高さの 8 割を使�
   await dialog.getByRole('button', { name: '相手を変える' }).click()
   const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
   await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
-  const list = await picker.locator('.character-picker__list').boundingBox()
+  const list = await picker.locator('.character-picker__scroll').boundingBox()
   expect(list!.height).toBeGreaterThan(342 * 0.8)
 })
 

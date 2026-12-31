@@ -1,13 +1,20 @@
 /** 勝ちをサーバーで確かめ、署名の付いた勝ち進みをブラウザーに置く */
 import { importPublicKey, openSigned } from '../../application/online/signedText'
-import type { StoryProof, StoryTicket, StoryWinReport } from '../../application/online/storyProof'
+import type {
+  Revealed,
+  RevealedImages,
+  StoryProof,
+  StoryTicket,
+  StoryWinReport
+} from '../../application/online/storyProof'
 import {
   StoryError,
   type ClaimResult,
   type StoryProblem,
   type StoryReferee
 } from '../../application/ports/storyReferee'
-import type { StoryId } from '../../domain/cpu/character'
+import { NO_BEYOND_RECORD, type Beyond, type Beyonds } from '../../domain/record/beyond'
+import { isBeyondId, type StoryId } from '../../domain/cpu/character'
 import { STORY_IDS } from '../../domain/cpu/story'
 import { CPU_VERSION } from '../../domain/cpu/version'
 import type { StoryBadges, StoryWins } from '../../domain/record/storyProgress'
@@ -16,6 +23,8 @@ import type { StoryProgressRepository } from '../../domain/record/storyProgressR
 const PROOFS_KEY = 'shogi_story_proofs_v1'
 const CLAIMS_KEY = 'shogi_story_claims_v1'
 const API = '/api/story'
+/** レベル 20 の先の相手がいるストーリー */
+const BEYOND_STORY = 'komorebi'
 const TICKET_TIMEOUT_MS = 10_000
 /** 強い相手の手は、計算し直すのに時間がかかる */
 const CLAIM_TIMEOUT_MS = 60_000
@@ -91,6 +100,10 @@ export async function openStoryReferee(
   let proofs: Proofs = {}
   let wins: StoryWins = {}
   let badges: StoryBadges = {}
+  let beyonds: Beyonds = { [BEYOND_STORY]: { record: NO_BEYOND_RECORD, people: [] } }
+  const setBeyond = (change: Partial<Beyond>) => {
+    beyonds = { [BEYOND_STORY]: { ...beyonds[BEYOND_STORY]!, ...change } }
+  }
 
   /** 署名が正しいものだけを取り入れる */
   const accept = async (story: StoryId, text: unknown): Promise<boolean> => {
@@ -100,7 +113,49 @@ export async function openStoryReferee(
     proofs = { ...proofs, [story]: text }
     wins = { ...wins, [story]: proof.beaten }
     badges = { ...badges, [story]: proof.badges ?? {} }
+    if (story === BEYOND_STORY) setBeyond({ record: proof.beyond ?? NO_BEYOND_RECORD })
     return true
+  }
+
+  /** 相手ごとの絵。届かなかったものは入れず、次に見せるときに、もう一度もらう */
+  const images = new Map<string, RevealedImages>()
+  const loadImages = async (id: string) => {
+    if (images.has(id)) return
+    const answer = await post('/art', { proof: proofs[BEYOND_STORY], id }, TICKET_TIMEOUT_MS)
+    if (answer?.status === 200) images.set(id, answer.body as RevealedImages)
+  }
+
+  /** サーバーが見せてよいと答えた相手だけを、絵と一緒に出す */
+  const meet = async (revealed: unknown) => {
+    const people = (revealed as Revealed | null)?.people ?? []
+    await Promise.all(people.map(({ id }) => loadImages(id)))
+    setBeyond({
+      people: people.map(({ id, level, name, lines }) => ({
+        story: BEYOND_STORY,
+        id,
+        level,
+        style: null,
+        guest: {
+          name,
+          choice: lines.select ?? '',
+          greeting: lines.start ?? '',
+          win: lines.win ?? '',
+          lose: lines.lose ?? '',
+          draw: lines.draw ?? '',
+          images: images.get(id) ?? {}
+        }
+      }))
+    })
+  }
+
+  /** この先の相手に、もう挑めるはずなら、だれなのかをもらう */
+  const askBeyond = async (): Promise<boolean> => {
+    if (!badges[BEYOND_STORY]?.master?.length) return false
+    const answer = await post('/beyond', { proof: proofs[BEYOND_STORY] }, TICKET_TIMEOUT_MS)
+    if (answer?.status !== 200) return false
+    const { beyond } = answer.body as { beyond?: unknown }
+    await meet(beyond)
+    return Boolean(beyond)
   }
 
   const saved = read<Record<string, unknown>>(PROOFS_KEY, {}, isRecord)
@@ -117,9 +172,10 @@ export async function openStoryReferee(
     const body = { ticket, proof: proofs[story] ?? null, ...report }
     const answer = await post('/win', body, CLAIM_TIMEOUT_MS)
     if (answer?.status === 200) {
-      const { proof } = answer.body as { proof?: unknown }
+      const { proof, beyond } = answer.body as { proof?: unknown; beyond?: unknown }
       if (!(await accept(story, proof))) return 'waiting'
       write(PROOFS_KEY, proofs)
+      if (beyond) await meet(beyond)
       // 422 は確かめられなかった勝ち、400 は壊れた記録。どちらも、送り直しても変わらない
     } else if (answer?.status !== 422 && answer?.status !== 400) return 'waiting'
     dropClaim(ticket)
@@ -148,6 +204,7 @@ export async function openStoryReferee(
           proofs = { ...proofs, [story]: undefined }
           wins = { ...wins, [story]: [] }
           badges = { ...badges, [story]: {} }
+          if (story === BEYOND_STORY) setBeyond({ record: NO_BEYOND_RECORD, people: [] })
           write(PROOFS_KEY, proofs)
           write(
             CLAIMS_KEY,
@@ -160,14 +217,40 @@ export async function openStoryReferee(
       saveBadges: () => {}
     },
     referee: {
+      beyonds: () => beyonds,
       async begin(request) {
+        if (isBeyondId(request.character)) {
+          // 前の結果が届く前に始めると、途中でやめたことになる。先に送り、送れなければ始めない
+          await sendAll()
+          if (loadClaims().some(({ story }) => story === request.story)) {
+            throw new StoryError('unreachable')
+          }
+          // 別のタブで進んでいたら、そちらの記録を使う。古い記録で始めると、連勝が 0 に戻る
+          const latest = read<Record<string, unknown>>(PROOFS_KEY, {}, isRecord)[request.story]
+          if (latest !== proofs[request.story]) await accept(request.story, latest)
+        }
         const proof = proofs[request.story] ?? null
         const answer = await post(
           '/ticket',
           { ...request, cpu: CPU_VERSION, proof },
           TICKET_TIMEOUT_MS
         )
-        if (answer?.status === 200) return answer.body as StoryTicket
+        if (answer?.status === 200) {
+          const {
+            proof: next,
+            beyond,
+            ...ticket
+          } = answer.body as StoryTicket & {
+            proof?: unknown
+            beyond?: unknown
+          }
+          if (next !== undefined) {
+            if (!(await accept(request.story, next))) throw new StoryError('unreachable')
+            write(PROOFS_KEY, proofs)
+          }
+          if (beyond) await meet(beyond)
+          return ticket
+        }
         throw new StoryError((answer && PROBLEMS[answer.status]) ?? 'unreachable')
       },
       async claim(story, { ticket }, report) {
@@ -181,9 +264,15 @@ export async function openStoryReferee(
             if ([...results.values()].includes('accepted')) onChange()
           })
         }
-        retry()
-        window.addEventListener('online', retry)
-        return () => window.removeEventListener('online', retry)
+        const refresh = () => {
+          retry()
+          void askBeyond().then((changed) => {
+            if (changed) onChange()
+          })
+        }
+        refresh()
+        window.addEventListener('online', refresh)
+        return () => window.removeEventListener('online', refresh)
       }
     }
   }

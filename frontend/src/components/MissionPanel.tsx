@@ -1,9 +1,13 @@
 import type { Challenge } from '../domain/cpu/challenge'
+import { isLastOpponent, type Beyond } from '../domain/record/beyond'
+import type { CpuCharacter } from '../domain/cpu/character'
 import type { CpuLevel } from '../domain/cpu/levels'
 import type { StoryLevel } from '../domain/record/storyProgress'
 import { CHALLENGE_NAMES, missionOf, NEXT_TEASER } from '../presentation/challengeText'
+import { BEYOND_MISSION, LAST_MISSION, streakText } from '../presentation/beyondText'
 import { LockIcon } from './LockIcon'
 import { MasterLevels } from './MasterLevels'
+import { StreakMarks } from './StreakMarks'
 import './MissionPanel.css'
 
 export interface MissionPanelProps {
@@ -19,6 +23,8 @@ export interface MissionPanelProps {
   /** 選んだ縛りのバッジが着いた人数と、全員の人数 */
   count: number
   total: number
+  /** レベル 20 の先の相手がいるストーリーか */
+  hasBeyond?: boolean
 }
 
 /** ストーリーの勝つ条件（デザイン 02r・02zl・M3i） */
@@ -29,7 +35,8 @@ export function MissionPanel({
   masterOpen,
   levels,
   count,
-  total
+  total,
+  hasBeyond = false
 }: MissionPanelProps) {
   // 平手と早指しの条件は、レベルで変わらない
   const { title, lines } = missionOf(challenge, level ?? 1)
@@ -58,7 +65,7 @@ export function MissionPanel({
           <MasterLevels levels={levels} />
           <p className="mission__teaser">
             {NEXT_TEASER}
-            <small>Coming soon</small>
+            {!hasBeyond && <small>Coming soon</small>}
           </p>
         </>
       )}
@@ -66,6 +73,59 @@ export function MissionPanel({
         <p className="mission__count">
           {CHALLENGE_NAMES[challenge]}のバッジ {count} / {total} 人
         </p>
+      )}
+    </section>
+  )
+}
+
+/** レベル 20 の先の相手に勝つ条件（デザイン 02zq・02zr・M3n・M3o） */
+export function BeyondMission({
+  beyond,
+  person,
+  challenge
+}: {
+  beyond: Beyond
+  person: CpuCharacter
+  challenge: Challenge | null
+}) {
+  const last = isLastOpponent(person)
+  const { title, lines } = last
+    ? LAST_MISSION
+    : challenge
+      ? missionOf(challenge, person.level)
+      : BEYOND_MISSION
+  const { beaten, badges, streak } = beyond.record
+  const won = beaten.includes(person.id)
+  const both = badges.quick?.includes(person.id) && badges.handicap?.includes(person.id)
+  const words = streakText(streak)
+  return (
+    <section className="mission" aria-label="ミッション">
+      <h3>ミッション</h3>
+      <div className="mission__terms">
+        <strong>{title}</strong>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
+      {last ? (
+        <div className="streak">
+          <StreakMarks streak={streak} />
+          {words && (
+            <p>
+              <strong>{words[0]}</strong>
+              <span>{words[1]}</span>
+            </p>
+          )}
+        </div>
+      ) : (
+        !both && (
+          <p className="mission__locked">
+            <LockIcon />
+            {won
+              ? '早指しと駒落ちのバッジがそろうと、達人に挑めます'
+              : 'この相手に勝つと、早指しと駒落ちに挑めます'}
+          </p>
+        )
       )}
     </section>
   )

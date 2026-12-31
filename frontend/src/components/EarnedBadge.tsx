@@ -14,12 +14,20 @@ export interface EarnedBadgeProps {
   challenge: Challenge
   /** 今回の分も入れた、その人物のバッジ */
   worn: readonly Challenge[]
-  /** 今回の分も入れた、達人を達成したレベル */
-  levels: readonly StoryLevel[]
+  /** 今回の分も入れた、達人を達成したレベル。レベル 20 の先の相手では省く */
+  levels?: readonly StoryLevel[]
+  /** この先の相手が、まだいないストーリーか */
+  teases?: boolean
 }
 
 /** 縛りに勝って着いたバッジと、この先の予告（デザイン 07h・M6d） */
-export function EarnedBadge({ character, challenge, worn, levels }: EarnedBadgeProps) {
+export function EarnedBadge({
+  character,
+  challenge,
+  worn,
+  levels = [],
+  teases = true
+}: EarnedBadgeProps) {
   const rest = MASTER_NEEDS.find((other) => !worn.includes(other))
   return (
     <div className="earned-badge" data-testid="earned-badge">
@@ -30,8 +38,8 @@ export function EarnedBadge({ character, challenge, worn, levels }: EarnedBadgeP
         </strong>
         {challenge === 'master' ? (
           <>
-            <MasterLevels levels={levels} />
-            {levels.every(({ mastered }) => mastered) && (
+            {levels.length > 0 && <MasterLevels levels={levels} />}
+            {teases && levels.length > 0 && levels.every(({ mastered }) => mastered) && (
               <p>
                 すべてのレベルを達成しました。{NEXT_TEASER} <small>Coming soon</small>
               </p>
@@ -45,5 +53,24 @@ export function EarnedBadge({ character, challenge, worn, levels }: EarnedBadgeP
         <BadgeSlots worn={worn} />
       </div>
     </div>
+  )
+}
+
+/** 最後のレベルで達人のバッジが着き、この先の相手が現れたとき（デザイン 07j・M6f） */
+export function MasterEarned({
+  character,
+  levels
+}: {
+  character: CpuCharacter
+  levels: readonly StoryLevel[]
+}) {
+  return (
+    <>
+      <p className="master-complete__badge" data-testid="earned-badge">
+        <ChallengeBadge challenge="master" />
+        <strong>{characterText(character).name}に、達人のバッジが着きました</strong>
+      </p>
+      <MasterLevels levels={levels} hasHint={false} />
+    </>
   )
 }

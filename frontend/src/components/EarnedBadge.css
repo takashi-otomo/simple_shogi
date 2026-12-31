@@ -36,3 +36,48 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+/* 達人のバッジと、現れた相手を 1 つの箱に入れる */
+.master-complete {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  text-align: left;
+}
+
+.master-complete__badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.master-complete__badge .challenge-badge {
+  --badge-size: 40px;
+}
+
+.master-complete .master-levels > div {
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.master-complete .master-levels span {
+  font-size: 10px;
+}
+
+.master-complete .appeared {
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.master-complete .appeared .cpu-avatar {
+  width: 40px;
+  height: 40px;
+}

@@ -3,7 +3,7 @@ import { CHALLENGES } from '../cpu/challenge'
 import type { TimeControl } from '../clock/types'
 import { HANDICAPS, sideTitle, type Handicap } from '../shogi/handicap'
 import type { CpuSelection, CpuSettings, GameSettings, PlayerNames, StoryChoice } from './types'
-import type { StoryId } from '../cpu/character'
+import { isBeyondId, type StoryId } from '../cpu/character'
 import type { Player } from '../shogi/types'
 
 /** 名前の最大文字数 */
@@ -99,9 +99,11 @@ function normalizeSelection(
   }
 }
 
-/** いなくなった人物は、次の相手にする */
+/** いなくなった人物は、次の相手にする。レベル 20 の先の相手に挑めるかは、対局を始めるときに確かめる */
 const pickCharacter = (value: unknown, members: Story['members']): string =>
-  pickOption(value, ['random', 'next', ...members.map(({ id }) => id)], 'next')
+  typeof value === 'string' && isBeyondId(value)
+    ? value
+    : pickOption(value, ['random', 'next', ...members.map(({ id }) => id)], 'next')
 
 /** 選んでいないストーリーの分だけを残す */
 function normalizeOtherStories(value: unknown, current: StoryId): GameSettings['otherStories'] {
