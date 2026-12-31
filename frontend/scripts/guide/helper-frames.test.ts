@@ -48,14 +48,17 @@ describe('案内役が指す枠', () => {
     expect([image.width, image.height]).toEqual([1440, 900])
     for (const frame of frames) {
       const { x, y, width, height } = frame
-      const [cx, cy] = [Math.round(x + width / 2), Math.round(y + height / 2)]
+      // 辺のまん中に丸数字が乗っていることがあるので、3 か所で見る
+      const along = [0.25, 0.5, 0.75]
+      const xs = along.map((at) => Math.round(x + width * at))
+      const ys = along.map((at) => Math.round(y + height * at))
       // 画像を撮り直して枠が動いたら、shotFrames.ts を直す
       const near = [-3, -2, -1, 0, 1, 2, 3]
       const edges = {
-        上: near.some((d) => image.isRed(cx, y + d)),
-        下: near.some((d) => image.isRed(cx, y + height + d)),
-        左: near.some((d) => image.isRed(x + d, cy)),
-        右: near.some((d) => image.isRed(x + width + d, cy))
+        上: near.some((d) => xs.some((px) => image.isRed(px, y + d))),
+        下: near.some((d) => xs.some((px) => image.isRed(px, y + height + d))),
+        左: near.some((d) => ys.some((py) => image.isRed(x + d, py))),
+        右: near.some((d) => ys.some((py) => image.isRed(x + width + d, py)))
       }
       expect(edges, JSON.stringify(frame)).toEqual({ 上: true, 下: true, 左: true, 右: true })
     }

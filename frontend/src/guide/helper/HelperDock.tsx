@@ -26,6 +26,10 @@ function watches(body: Element | null, turn: HelperTurn) {
   return visibleRatio(frame.getBoundingClientRect(), body.getBoundingClientRect()) >= 0.5
 }
 
+/** 再生している動画。声と案内役の説明が重ならないようにする */
+const playingVideos = (body: Element | null) =>
+  [...(body?.querySelectorAll('video') ?? [])].filter(({ paused }) => !paused)
+
 /** いつも左下にいる案内役。説明できる図が見えたら話し始め、離れたら黙る */
 export function HelperDock({
   helper,
@@ -102,6 +106,7 @@ export function HelperDock({
     const saysHello = turn?.id === null
     if (saysHello && animates && !finished) return
     const find = () => {
+      if (playingVideos(element).length > 0) return
       const view = element.getBoundingClientRect()
       const shown = pictures(element).map((picture) => ({
         id: picture.dataset.helperShot!,
@@ -128,11 +133,25 @@ export function HelperDock({
       timer = setTimeout(find, SETTLE_MS)
     }
     element.addEventListener('scroll', wait, { passive: true })
+    // 動画の知らせは親へ伝わらないので、capture で受ける。最後まで見終えたときも pause が届く
+    element.addEventListener('pause', wait, true)
     return () => {
       clearTimeout(timer)
       element.removeEventListener('scroll', wait)
+      element.removeEventListener('pause', wait, true)
     }
   }, [animates, body, finished, helper, onTurn, quiet, turn])
+
+  // 動画を再生したら黙る。説明を頼まれたら、動画を止める
+  useEffect(() => {
+    const element = body.current
+    const hush = () => onTurn(null)
+    element?.addEventListener('play', hush, true)
+    return () => element?.removeEventListener('play', hush, true)
+  }, [body, onTurn])
+  useEffect(() => {
+    if (turn) playingVideos(body.current).forEach((video) => video.pause())
+  }, [body, turn])
 
   // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {

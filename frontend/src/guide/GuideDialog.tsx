@@ -9,7 +9,7 @@ import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideHelperRepository } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
-import { HelperPicture } from './helper/HelperPicture'
+import { HelperPicture, TalkMark } from './helper/HelperPicture'
 import { HELPERS, type Helper } from './helper/helpers'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
@@ -88,33 +88,14 @@ function Shot({
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn) => void
 }) {
-  const frames = SHOT_FRAMES[shot.id]
-  if (frames)
-    return (
-      <HelperPicture
-        shot={shot}
-        frames={frames}
-        animates={animates}
-        lit={turn?.id === shot.id ? turn.at : GREETING}
-        onPick={(at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
-      />
-    )
   return (
-    <figure className="guide__figure">
-      <img
-        className="guide__image"
-        src={`${GUIDE_IMAGE_URL_BASE}/${shot.id}.png`}
-        alt={shot.alt}
-        loading="lazy"
-      />
-      <figcaption>
-        <ul className="guide__legend">
-          {shot.highlights.map((h) => (
-            <li key={h.label}>{`${circledNumber(h.label)} ${h.caption}`}</li>
-          ))}
-        </ul>
-      </figcaption>
-    </figure>
+    <HelperPicture
+      shot={shot}
+      frames={SHOT_FRAMES[shot.id]}
+      animates={animates}
+      lit={turn?.id === shot.id ? turn.at : GREETING}
+      onPick={(at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
+    />
   )
 }
 
@@ -133,6 +114,7 @@ function useWholeVideo(url: string) {
   const player = useRef<HTMLVideoElement>(null)
   const status = useRef<'none' | 'loading' | 'ready'>('none')
   const [loading, setLoading] = useState(false)
+  const [started, setStarted] = useState(false)
   const blobUrl = useRef<string | null>(null)
   const closed = useRef(false)
   useEffect(() => {
@@ -147,6 +129,7 @@ function useWholeVideo(url: string) {
   const playFrom = async (seconds: number) => {
     const element = player.current
     if (!element || status.current === 'loading') return
+    setStarted(true)
     if (status.current === 'none') {
       status.current = 'loading'
       setLoading(true)
@@ -174,13 +157,36 @@ function useWholeVideo(url: string) {
     if (status.current === 'none') void playFrom(player.current?.currentTime ?? 0)
     else if (status.current === 'loading') player.current?.pause()
   }
-  return { player, loading, playFrom, onPlay }
+  return { player, loading, started, playFrom, onPlay }
 }
 
+const PlayMark = () => (
+  <svg className="guide__play" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 5.5v13l10.5-6.5z" />
+  </svg>
+)
+
+/** 動画と案内役の違い。どちらも同じ画面を見せるので、はじめに使い分けを書く */
+const GuideKinds = () => (
+  <ul className="guide__kinds" aria-label="動画と案内役の違い">
+    <li>
+      <PlayMark />
+      <strong>動画</strong>
+      <span>音声つき。操作の流れを通して見る</span>
+    </li>
+    <li>
+      <TalkMark />
+      <strong>案内役</strong>
+      <span>音声なし。図の番号を順に説明する</span>
+    </li>
+  </ul>
+)
+
 function Video({ video }: { video: GuideVideo }) {
-  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
+  const timeline = VIDEO_TIMELINE[video.id]
+  const chapters = timeline?.chapters ?? []
   const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
-  const { player, loading, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
+  const { player, loading, started, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
 
   return (
     <figure className="guide__video">
@@ -188,22 +194,37 @@ function Video({ video }: { video: GuideVideo }) {
         <span>▶ 動画（音声あり）</span>
         {video.title}
       </figcaption>
-      <video
-        className="guide__video-player"
-        controls
-        preload="none"
-        playsInline
-        ref={player}
-        src={`${urlBase}.mp4`}
-        poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
-        aria-label={video.title}
-        onPlay={onPlay}
-      >
-        {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
+      <div className="guide__video-stage">
+        <video
+          className="guide__video-player"
+          controls
+          preload="none"
+          playsInline
+          ref={player}
+          src={`${urlBase}.mp4`}
+          poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
+          aria-label={video.title}
+          onPlay={onPlay}
+        >
+          {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
             スクリーンリーダーや、字幕を自分で選びたい利用者のために track 自体は残す */}
-        <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
-        <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
-      </video>
+          <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
+          <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
+        </video>
+        {/* 再生前の画像は、案内役が説明する図と同じなので、動画と分かる表紙をかぶせる */}
+        {!started && (
+          <button
+            type="button"
+            className="guide__video-cover"
+            aria-label={`動画を見る: ${video.title}`}
+            onClick={() => void playFrom(0)}
+          >
+            <PlayMark />
+            <strong>動画を見る</strong>
+            <span>音声・字幕つき{timeline && ` ${formatTimestamp(timeline.durationSeconds)}`}</span>
+          </button>
+        )}
+      </div>
       {loading && (
         <p className="guide__video-loading" role="status">
           動画を読み込んでいます…
@@ -550,6 +571,7 @@ function GuideDialogContent({
           </nav>
           {/* キーボードでもスクロールできるようにする */}
           <div className="guide__body" tabIndex={0} ref={body}>
+            <GuideKinds />
             {sections.map((section) => (
               <section key={section.id} id={sectionId(section.id)} className="guide__section">
                 <h3 className="guide__section-title">{section.title}</h3>

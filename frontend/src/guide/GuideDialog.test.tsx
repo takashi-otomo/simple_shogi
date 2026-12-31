@@ -15,7 +15,6 @@ import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
 import { formatTimestamp } from './format'
-import { sectionId } from './legalSections'
 import type { GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
@@ -195,10 +194,22 @@ describe('GuideDialog', () => {
     expect(screen.getByText(/^① 次の相手に挑む$/)).toBeInTheDocument()
   })
 
-  it('案内役の案内役が説明する図は、「対局を始める」と「持ち駒を打つ」だけにある', () => {
+  it('案内役は、戦法のほかの章の、すべての図を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const pictures = [...document.querySelectorAll('[data-helper-shot]')]
-    expect(pictures.map((p) => p.closest('section')!.id)).toEqual(['start', 'drop'].map(sectionId))
+    const shots = GUIDE.sections.flatMap(({ steps }) => steps.flatMap(({ shot }) => shot ?? []))
+    expect(pictures.map((p) => p.getAttribute('data-helper-shot'))).toEqual(
+      shots.map(({ id }) => id)
+    )
+  })
+
+  it('動画と案内役の違いを、本文の先頭に書く', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const [video, helper] = within(
+      screen.getByRole('list', { name: '動画と案内役の違い' })
+    ).getAllByRole('listitem')
+    expect(video).toHaveTextContent('動画音声つき。操作の流れを通して見る')
+    expect(helper).toHaveTextContent('案内役音声なし。図の番号を順に説明する')
   })
 
   it('交代した案内役を覚え、次に開いたときも、その人がいる', () => {
@@ -242,6 +253,24 @@ describe('GuideDialog', () => {
       expect(heading.parentElement).toHaveTextContent(video.title)
       expect(heading.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
+  })
+
+  it('再生するまでは、図と取り違えないように、長さを書いた表紙を動画にかぶせる', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('mp4'))
+    )
+    URL.createObjectURL = vi.fn(() => 'blob:whole')
+    URL.revokeObjectURL = vi.fn()
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const { title } = GUIDE.sections[0].video!
+    const cover = screen.getByRole('button', { name: `動画を見る: ${title}` })
+    expect(cover).toHaveTextContent('動画を見る音声・字幕つき 0:40')
+    fireEvent.click(cover)
+    expect(cover).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByLabelText(title)).toHaveAttribute('src', 'blob:whole'))
+    vi.unstubAllGlobals()
   })
 
   it('各動画に、日本語の字幕とチャプターの track がある', () => {

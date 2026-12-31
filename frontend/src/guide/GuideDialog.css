@@ -154,6 +154,76 @@
   border-radius: var(--r-control);
 }
 
+/* 再生するまで、動画にかぶせる表紙 */
+.guide__video-stage {
+  position: relative;
+}
+
+.guide__video-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: rgb(20 20 18 / 72%);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.guide__video-cover strong {
+  font-size: 17px;
+}
+
+.guide__video-cover .guide__play {
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 50%;
+  background: #fff;
+  fill: #1c1c1a;
+}
+
+@media (hover: hover) {
+  .guide__video-cover:hover {
+    background: rgb(20 20 18 / 60%);
+  }
+}
+
+/* 動画と案内役の違い */
+.guide__kinds {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  list-style: none;
+  font-size: 13px;
+}
+
+.guide__kinds li {
+  display: grid;
+  grid-template-columns: 20px 4em 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.guide__kinds svg {
+  width: 20px;
+  height: 20px;
+}
+
+.guide__kinds .guide__play {
+  fill: var(--ink);
+}
+
 .guide__chapters {
   display: flex;
   flex-wrap: wrap;
