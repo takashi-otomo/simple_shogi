@@ -468,6 +468,7 @@ export function App({ services, initialSession }: AppProps) {
         animates={animatesMoves}
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
+        helperSetting={services.guideHelper}
         people={{ story: cast.stories[settings.story], beaten: wins[settings.story] ?? [] }}
       />
 

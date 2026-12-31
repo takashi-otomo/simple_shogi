@@ -17,6 +17,7 @@ import type { UsageReporter } from './ports/usage'
 import type { StoryReferee } from './ports/storyReferee'
 import type { TsumeTally } from './ports/tsumeTally'
 import type { TermsReadingRepository } from './ports/termsReading'
+import type { GuideHelperRepository } from './ports/guideHelper'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
@@ -35,6 +36,8 @@ export interface AppServices {
   soundPlayer: SoundPlayer
   soundSetting: SoundSettingRepository
   attackDisplay: AttackDisplaySettingRepository
+  /** 「遊び方」の案内役 */
+  guideHelper: GuideHelperRepository
   moveAnimation: MoveAnimationSettingRepository
   clock: Clock
   clipboard: ClipboardWriter

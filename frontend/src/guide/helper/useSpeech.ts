@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import type { ItohaRig } from './ItohaRig'
-import type { ItohaLine } from './talks'
+import type { HelperLine, HelperRig } from './types'
 import { speechSeconds } from './visemes'
 
 /** 話し終えてから、次へ進むまで */
@@ -13,9 +12,9 @@ const weight = (char: string) => (char === '、' ? 3 : char === '。' ? 5 : 1)
  * turn は、同じせりふをもう一度話すときも新しいオブジェクトにする。null の間は話さない
  */
 export function useSpeech(
-  turn: { line: ItohaLine } | null,
+  turn: { line: HelperLine } | null,
   animates: boolean,
-  rig: RefObject<ItohaRig | null>,
+  rig: RefObject<HelperRig | null>,
   onSpoken: () => void
 ) {
   const [shown, setShown] = useState<{ turn: object | null; length: number }>({

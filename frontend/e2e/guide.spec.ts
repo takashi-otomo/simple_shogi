@@ -51,6 +51,21 @@ async function expectSelectionKept(page: Page): Promise<void> {
 }
 
 test.describe('開閉', () => {
+  test('案内役を交代すると名乗り、開き直しても同じ人がいる', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を京子さんに交代' }).click()
+    await expect(guide(page).getByRole('group', { name: '京子さんの説明' })).toContainText(
+      '宮内 京子です'
+    )
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await expect(
+      guide(page).getByRole('button', { name: '京子さんに説明してもらう' })
+    ).toBeVisible()
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)

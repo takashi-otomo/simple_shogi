@@ -9,7 +9,7 @@ import ring from './parts/ring.webp'
 import show from './parts/show.webp'
 import talk from './parts/talk.webp'
 import think from './parts/think.webp'
-import type { ItohaPose } from './talks'
+import type { HelperPose } from '../helper/types'
 
 /** 部品の絵。docs/guide-character-motion/prototype/parts.py が、もとの絵から切り出す */
 const URLS = { cheer, happy, joy, nose, point, pupil, ring, show, smile, talk, think }
@@ -29,7 +29,7 @@ interface PosePlace {
 }
 
 /** 姿ごとの目鼻の位置と顔の色。parts.py が書き出す parts.json の値 */
-export const POSES: Record<ItohaPose, PosePlace> = {
+export const POSES: Record<HelperPose, PosePlace> = {
   talk: {
     nose: [257, 305],
     eyes: [

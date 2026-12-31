@@ -7,6 +7,12 @@ import { tacticVideo } from './tactics/video'
 import { circledNumber, formatTimestamp } from './format'
 import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
+import type { GuideHelperRepository } from '../application/ports/guideHelper'
+import { HelperDock } from './helper/HelperDock'
+import { HelperPicture } from './helper/HelperPicture'
+import { HELPERS, type Helper } from './helper/helpers'
+import { SHOT_FRAMES } from './helper/shotFrames'
+import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
 import { Characters } from './Characters'
@@ -14,10 +20,6 @@ import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
-import { ItohaPicture } from './itoha/ItohaPicture'
-import { ItohaDock } from './itoha/ItohaDock'
-import { GREETING, itohaTurn, type ItohaTurn } from './itoha/turns'
-import { ITOHA_TALKS } from './itoha/talks'
 import { prefersReducedMotion } from '../hooks/useArrival'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
@@ -35,6 +37,8 @@ export interface GuideDialogProps {
   sendsUsage?: boolean
   /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
   playsOnline?: boolean
+  /** 選んだ案内役の保存先。省くと、開くたびにイトハから始める */
+  helperSetting?: GuideHelperRepository
 }
 
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
@@ -73,24 +77,26 @@ function TacticShot({
 
 function Shot({
   shot,
+  helper,
   animates,
   turn,
   onTurn
 }: {
   shot: GuideShot
+  helper: Helper
   animates: boolean
-  turn: ItohaTurn | null
-  onTurn: (turn: ItohaTurn) => void
+  turn: HelperTurn | null
+  onTurn: (turn: HelperTurn) => void
 }) {
-  const talk = ITOHA_TALKS[shot.id]
-  if (talk)
+  const frames = SHOT_FRAMES[shot.id]
+  if (frames)
     return (
-      <ItohaPicture
+      <HelperPicture
         shot={shot}
-        talk={talk}
+        frames={frames}
         animates={animates}
         lit={turn?.id === shot.id ? turn.at : GREETING}
-        onPick={(at) => onTurn(itohaTurn(shot.id, at, { reveals: true }))}
+        onPick={(at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
       />
     )
   return (
@@ -353,11 +359,17 @@ function GuideDialogContent({
   people,
   animates = true,
   sendsUsage = false,
-  playsOnline = false
+  playsOnline = false,
+  helperSetting
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
   const [moves] = useState(() => animates && !prefersReducedMotion())
-  const [turn, setTurn] = useState<ItohaTurn | null>(null)
+  const [turn, setTurn] = useState<HelperTurn | null>(null)
+  const [helper, setHelper] = useState(() => HELPERS[helperSetting?.load() ?? 'itoha'])
+  const changeHelper = (next: Helper) => {
+    setHelper(next)
+    helperSetting?.save(next.id)
+  }
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -433,7 +445,14 @@ function GuideDialogContent({
         closeOnBackdrop
         actions={
           <>
-            <ItohaDock body={body} animates={moves} turn={turn} onTurn={setTurn} />
+            <HelperDock
+              helper={helper}
+              onChange={changeHelper}
+              body={body}
+              animates={moves}
+              turn={turn}
+              onTurn={setTurn}
+            />
             <Button onClick={onClose}>閉じる</Button>
           </>
         }
@@ -544,7 +563,13 @@ function GuideDialogContent({
                     ))}
                     {step.moves && <PieceMoveFigures moves={step.moves} />}
                     {step.shot && (
-                      <Shot shot={step.shot} animates={moves} turn={turn} onTurn={setTurn} />
+                      <Shot
+                        helper={helper}
+                        shot={step.shot}
+                        animates={moves}
+                        turn={turn}
+                        onTurn={setTurn}
+                      />
                     )}
                   </div>
                 ))}

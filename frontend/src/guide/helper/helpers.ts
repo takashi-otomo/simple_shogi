@@ -1,0 +1,44 @@
+import type { GuideHelperId } from '../../application/ports/guideHelper'
+import { ItohaRig } from '../itoha/ItohaRig'
+import { ITOHA_HELLO, ITOHA_TALKS } from '../itoha/talks'
+import { KyokoRig } from '../kyoko/KyokoRig'
+import { KYOKO_HELLO, KYOKO_TALKS } from '../kyoko/talks'
+import itohaFace from './faces/itoha.webp'
+import kyokoFace from './faces/kyoko.webp'
+import type { HelperLine, HelperRig, HelperTalk } from './types'
+
+/** 「遊び方」の左下にいる案内役 */
+export interface Helper {
+  id: GuideHelperId
+  /** 画面での呼び名 */
+  name: string
+  /** 交代のボタンに出す顔 */
+  face: string
+  /** 交代したときの名乗り */
+  hello: HelperLine
+  /** 図の id ごとの説明 */
+  talks: Readonly<Record<string, HelperTalk>>
+  createRig: (canvas: HTMLCanvasElement, animates: boolean) => HelperRig
+}
+
+export const HELPERS: Readonly<Record<GuideHelperId, Helper>> = {
+  itoha: {
+    id: 'itoha',
+    name: 'イトハ',
+    face: itohaFace,
+    hello: ITOHA_HELLO,
+    talks: ITOHA_TALKS,
+    createRig: (canvas, animates) => new ItohaRig(canvas, animates)
+  },
+  kyoko: {
+    id: 'kyoko',
+    name: '京子さん',
+    face: kyokoFace,
+    hello: KYOKO_HELLO,
+    talks: KYOKO_TALKS,
+    createRig: (canvas, animates) => new KyokoRig(canvas, animates)
+  }
+}
+
+/** 交代する相手 */
+export const nextHelper = ({ id }: Helper): Helper => HELPERS[id === 'itoha' ? 'kyoko' : 'itoha']

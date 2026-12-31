@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { ITOHA_TALKS } from '../../src/guide/itoha/talks'
+import { SHOT_FRAMES } from '../../src/guide/helper/shotFrames'
 
 /** 8 ビット RGB・インターレースなしの PNG を読む（ガイドの画像はすべてこの形） */
 function readPng(path: string) {
@@ -42,14 +42,14 @@ function readPng(path: string) {
   }
 }
 
-describe('イトハが指す枠', () => {
-  it.each(Object.entries(ITOHA_TALKS))('%s: 枠の四辺が、画像の赤枠と重なる', (id, talk) => {
+describe('案内役が指す枠', () => {
+  it.each(Object.entries(SHOT_FRAMES))('%s: 枠の四辺が、画像の赤枠と重なる', (id, frames) => {
     const image = readPng(`public/guide/images/${id}.png`)
     expect([image.width, image.height]).toEqual([1440, 900])
-    for (const { frame } of talk.points) {
+    for (const frame of frames) {
       const { x, y, width, height } = frame
       const [cx, cy] = [Math.round(x + width / 2), Math.round(y + height / 2)]
-      // 画像を撮り直して枠が動いたら、talks.ts の frame を直す
+      // 画像を撮り直して枠が動いたら、shotFrames.ts を直す
       const near = [-3, -2, -1, 0, 1, 2, 3]
       const edges = {
         上: near.some((d) => image.isRed(cx, y + d)),
