@@ -12,10 +12,12 @@
 | `refute` | 正解でない王手のそれぞれに、詰まなくなる受けを 1 つ選び、`refutations.ts` の中身の行を書き出す（#193） |
 | `theme-gen` | 手筋を決めて、その手筋が入る 2 手前の図を逆算する（#178 の試作） |
 | `theme-select` | 手筋の入った候補から、詰み上がりで玉の周りが空いているものを優先して選ぶ |
+| `sfen` | 合駒を打つ問題を、`compare/komoring.mjs` に渡す局面にする（#210 の試作） |
+| `futile-sample` | 無駄合の扱いで手数が変わる図を集める（`compare/futile.mjs` で別のソフトと比べる） |
 | `measure` | 手数ごとに、手筋の数と指標の平均を出す |
 | `legal` | アプリと照合するために、王手と応手の一覧を書き出す |
 
-探索の中核は `src/lib.rs`、図の変え方は `src/search.rs`、点数と似た問題の判定は `src/choose.rs`。依存パッケージはない。確認した版は Rust 1.80。
+探索の中核は `src/lib.rs`、図の変え方は `src/search.rs`、点数と似た問題の判定は `src/choose.rs`、無駄合の判定は `src/futile.rs`。依存パッケージはない。確認した版は Rust 1.80。
 
 ## 問題を増やす手順
 
@@ -77,6 +79,28 @@ target/release/measure < work/theme-new.txt
 別の手筋を続けて選ぶときは、選んだ行を `work/existing.txt` の写しに足してから渡す（足さないと、手筋をまたいで似た問題が残る）。
 
 `no-promotion` は、出発点に `data/theme-trial.txt` を渡さないと、ほとんど見つからない。
+
+## 合駒を打たせる問題を作る（試作）
+
+決まりと結果は [`docs/tsume-composition.md`](../../docs/tsume-composition.md) の「無駄合の決まり」と「合駒を打たせる問題の試作」。選んだ 10 問は `data/interposition-trial.txt` にあり、アプリには載せていない。
+
+```bash
+nice -n 15 target/release/theme-gen interposition 55 6 1 work/ip.txt < work/existing.txt
+target/release/theme-select interposition work/existing.txt 10 < work/ip.txt > work/ip-new.txt
+cut -d';' -f1-5 work/ip-new.txt | target/release/check --interposed
+
+# KomoringHeights との照合（用意のしかたは「別のソフトとの照合」）
+target/release/sfen < work/ip-new.txt > work/ip-positions.tsv
+node compare/komoring.mjs work/ip-positions.tsv <展開した実行ファイル> work/ip-result.tsv
+
+# 無駄合の除き方の比較
+target/release/futile-sample 20 5 > work/futile.tsv
+node compare/futile.mjs work/futile.tsv <展開した実行ファイル> work/futile-result.tsv
+```
+
+- 1 回で見つかるのは数系統。見つけた問題を `work/existing.txt` の写しに足して渡すと、同じ形を避けて探す。
+- `theme-select` は、難易度の後に「無駄合を考えない検査でも同じ手順か」と「同じ長さの別の応手の数」を足して出す。
+- `check` に `--interposed` を付けないと、駒を打つ合駒を正解に入れない、いまの問題用の検査になる。
 
 ## テスト
 
