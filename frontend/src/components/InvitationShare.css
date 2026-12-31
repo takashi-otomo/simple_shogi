@@ -1,0 +1,73 @@
+.invitation-card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+/* ダークモードでも読み取れるよう、色は変えない */
+.invitation-qr {
+  display: block;
+  width: 148px;
+  height: 148px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: #ffffff;
+  fill: #000000;
+}
+
+.invitation-card p {
+  margin: 0;
+}
+
+.invitation-card__label {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.invitation-card__expiry {
+  font-weight: 700;
+}
+
+.invitation-card .online-hint {
+  margin-top: 4px;
+}
+
+.invitation-card .button {
+  margin-top: 8px;
+}
+
+.invitation-pages {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+
+.invitation-pages span {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.invitation-pages .button {
+  padding: 0 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .invitation-card {
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .invitation-qr {
+    width: 132px;
+    height: 132px;
+  }
+
+  .invitation-card .button,
+  .invitation-pages .button {
+    min-height: 44px;
+  }
+}

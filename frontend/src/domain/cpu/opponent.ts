@@ -16,6 +16,8 @@ export interface CpuOpponent {
   readonly taste?: CpuTaste
   /** 相手の人物。いなければ null。対局の記録には入れない */
   readonly character?: CpuCharacter | null
+  /** ストーリーの対局。待ったを使えない。対局の記録には入れない */
+  readonly inStory?: true
   /** ストーリーの縛り。なければ省く。対局の記録には入れない */
   readonly challenge?: Challenge
 }

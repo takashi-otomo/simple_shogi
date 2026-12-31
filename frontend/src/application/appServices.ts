@@ -8,6 +8,7 @@ import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
 import type { MoveAnimationSettingRepository } from './ports/moveAnimation'
 import type { Clock } from './ports/clock'
 import type { CpuPlayer } from './ports/cpuPlayer'
+import type { InvitationSender } from './ports/invitationSender'
 import type { ClipboardWriter, TextFileSaver } from './ports/kifuOutput'
 import type { NoticeBoard } from './ports/noticeBoard'
 import type { OnlineRooms } from './ports/onlineRooms'
@@ -43,6 +44,8 @@ export interface AppServices {
   usage: UsageReporter
   /** オンラインの対局。サーバーのない版では null */
   online: OnlineRooms | null
+  /** 招待を、文と QR コードの画像で相手に渡す */
+  invitations: InvitationSender
   /** 運営からのお知らせ。サーバーのない版では null */
   notices: NoticeBoard | null
   /** 読んだ規約の版。公開しない版では null で、読んでもらう画面を出さない */

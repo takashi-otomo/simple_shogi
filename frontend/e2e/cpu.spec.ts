@@ -335,7 +335,7 @@ test('始めの演出が出ていても盤を押せて、演出は消える', as
   await expect(band).toHaveCount(0)
 })
 
-test('スマホ幅でも、相手のひとことがある結果のダイアログのボタンが画面に収まる', async ({
+test('スマホ幅でも、相手のひとことがある結果のダイアログのボタンが画面に収まり、再戦できる', async ({
   page
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -344,7 +344,10 @@ test('スマホ幅でも、相手のひとことがある結果のダイアロ�
   await page.getByRole('button', { name: '投了する' }).click()
   const dialog = page.getByRole('dialog', { name: 'CPU の勝ち' })
   await expect(dialog).toContainText('ギンタ「')
-  for (const name of ['盤面を見る', '新しい対局を始める']) {
+  for (const name of ['盤面を見る', '新しい対局を始める', 'もう一度対局する']) {
     await expect(dialog.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
   }
+  await dialog.getByRole('button', { name: 'もう一度対局する' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '投了' })).toBeEnabled()
 })

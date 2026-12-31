@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react'
 import type { LinkState } from '../application/online/keepLine'
 import type { StopReason } from '../application/online/roomConnection'
-import { MATCH_TERMS, type RoomTerms } from '../application/online/protocol'
+import { MATCH_TERMS } from '../application/online/protocol'
+import type { InvitationSender } from '../application/ports/invitationSender'
+import type { RoomSeat } from '../application/ports/onlineRooms'
 import type { Invitation } from '../hooks/useOnlineGame'
-import type { SideChoice } from '../domain/settings/types'
 import {
   PROBLEM_TEXTS,
   sideText,
@@ -15,6 +16,7 @@ import {
 import { formatClock } from '../presentation/format'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { InvitationShare } from './InvitationShare'
 import { LinkMark } from './LinkMark'
 import './OnlineDialogs.css'
 
@@ -31,14 +33,27 @@ export function Terms({ rows }: { rows: ReturnType<typeof termsRows> }) {
   )
 }
 
+/** 条件が届く前に、同じ大きさで先に出しておく骨組み */
+function TermsSkeleton() {
+  return (
+    <div className="online-terms" data-testid="terms-skeleton" aria-hidden="true">
+      {['3em', '9em', '7em'].map((width) => (
+        <div key={width}>
+          <span className="skeleton" style={{ width: '4em' }} />
+          <span className="skeleton" style={{ width }} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export interface WaitingDialogProps {
   /** 自分が招待したときの条件。招待を受けた側では null */
-  invites: { terms: RoomTerms; side: SideChoice } | null
+  invites: NonNullable<RoomSeat['invites']> | null
   invitationLink: string
   link: LinkState
   stopped: StopReason | null
-  /** 端末の共有の画面を開く。使わないなら null */
-  share: ((link: string) => Promise<void>) | null
+  sender: InvitationSender
   onCopy: (text: string) => Promise<unknown>
   onCancel: () => void
 }
@@ -49,17 +64,10 @@ export function WaitingDialog({
   invitationLink,
   link,
   stopped,
-  share,
+  sender,
   onCopy,
   onCancel
 }: WaitingDialogProps) {
-  const [copied, setCopied] = useState<boolean | null>(null)
-  const copy = () =>
-    onCopy(invitationLink).then(
-      () => setCopied(true),
-      () => setCopied(false)
-    )
-
   if (stopped) {
     return (
       <Dialog
@@ -72,11 +80,6 @@ export function WaitingDialog({
     )
   }
 
-  const copyButton = (
-    <Button kind={share ? 'secondary' : 'primary'} onClick={copy}>
-      {copied ? 'コピーしました' : 'リンクをコピー'}
-    </Button>
-  )
   return (
     <Dialog
       open
@@ -84,7 +87,7 @@ export function WaitingDialog({
       className="online-dialog"
       message={
         invites
-          ? 'このリンクを相手に送ってください。相手が開くと、対局が始まります。'
+          ? 'リンクか QR コードを相手に送ってください。相手が開くと、対局が始まります。'
           : '相手の画面がつながると、対局が始まります。'
       }
       initialFocus="content"
@@ -92,26 +95,12 @@ export function WaitingDialog({
     >
       {invites && (
         <>
-          <div className="online-link">
-            <input
-              type="text"
-              readOnly
-              aria-label="招待のリンク"
-              value={invitationLink}
-              onFocus={(event) => event.target.select()}
-            />
-            {share && (
-              <Button kind="primary" onClick={() => void share(invitationLink)}>
-                共有する
-              </Button>
-            )}
-            {copyButton}
-          </div>
-          {copied === false && (
-            <p className="online-problem" role="alert">
-              コピーできませんでした。リンクを選んで、コピーしてください。
-            </p>
-          )}
+          <InvitationShare
+            link={invitationLink}
+            expiresAt={invites.expiresAt}
+            sender={sender}
+            onCopy={onCopy}
+          />
           <Terms
             rows={termsRows(invites.terms, {
               label: '手番',
@@ -121,11 +110,7 @@ export function WaitingDialog({
         </>
       )}
       <div className="online-note">
-        <p>
-          {invites
-            ? 'この画面を開いたまま待ってください。リンクは 24 時間使えます。'
-            : 'この画面を開いたまま待ってください。'}
-        </p>
+        <p>この画面を開いたまま待ってください。</p>
         <LinkMark state={link} />
       </div>
     </Dialog>
@@ -230,6 +215,7 @@ export function InvitationDialog({
         </>
       }
     >
+      {!known && !problem && <TermsSkeleton />}
       {known && (
         <>
           <Terms

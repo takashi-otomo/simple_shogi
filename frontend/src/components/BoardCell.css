@@ -26,6 +26,22 @@
   background: var(--cell-selected);
 }
 
+/* 選んだ駒は、盤から持ち上がって見えるように、少し大きくして影を落とす */
+.board-cell[data-state='selected'] > .piece {
+  z-index: 1;
+  translate: 0 -5%;
+  scale: 1.1;
+}
+
+/* 駒は形で切り抜いていて影が出ないので、駒の下に影だけを敷く */
+.board-cell[data-state='selected']::before {
+  position: absolute;
+  inset: 40% 18% 14%;
+  border-radius: 4px;
+  box-shadow: 0 5px 8px 3px #1f1d1a99;
+  content: '';
+}
+
 .board-cell[data-state='check'] {
   background: var(--cell-check);
 }

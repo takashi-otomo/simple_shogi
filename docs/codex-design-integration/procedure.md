@@ -54,6 +54,7 @@ Codex の結果報告は自己申告として読み、次を Claude が自分で
 3. **Pen.app の中の状態。** Claude の Pencil の `execute`（`Get` だけ）で、変えた要素を読み直す。本番の shogi.pen を変えない依頼なら、shogi.pen の該当箇所も読む（保存していない変更はファイルに出ないため）。
 4. **意図しない変更がないか。** 必要なら、ノードの数・テキスト要素の内容などを前後や複製と比べる（記録: [records/2026-12-19-c-edit-save.md](records/2026-12-19-c-edit-save.md)）。
 5. **結果報告の誤りを割り引く。** Codex は自分の起動元を知らず、「Claude からの起動は未確認」などと書くことがある（記録: [records/2026-12-19-b-read-done.md](records/2026-12-19-b-read-done.md)）。
+6. **開いた .pen を閉じる。** 確認が済んだら、この依頼のために開いた .pen を、保存してから `close_document` で閉じ、`get_app_state` の一覧から消えたことを確かめる。失敗して中断するときも閉じる。ほかのセッションや利用者が開いたものは閉じない（[CLAUDE.md](../../CLAUDE.md) の「worktree のルール」）。
 
 ## 4. 失敗したとき
 

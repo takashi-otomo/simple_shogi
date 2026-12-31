@@ -1,6 +1,6 @@
 //! 手筋を決めて逆算する。詰みに近い局面から 2 手前へ、狙った手筋が入る戻し方をすべて挙げて検査する。
 //! 使い方: theme-gen <手筋> <秒> <スレッド数> <乱数の種> <出力> < 出発点の問題
-//! 手筋は discovered / major-lure / no-promotion。出力は「手数;攻方;玉方;持ち駒;手順」
+//! 手筋は discovered / major-lure / no-promotion / interposition。出力は「手数;攻方;玉方;持ち駒;手順」
 use std::{
     collections::{HashMap, HashSet},
     fs,
@@ -19,6 +19,8 @@ struct Shared {
     themed: [Vec<Pos>; 4],
     seen: HashSet<String>,
     family: HashMap<String, usize>,
+    /// 合駒の問題がもうある、はじめの 3 手の形（行き先と合駒の種類）
+    shapes: HashSet<String>,
     count: [usize; 4],
     out: fs::File,
 }
@@ -59,6 +61,105 @@ fn origins(p: &Pos, t: i8, s: usize) -> Vec<usize> {
     }
     v
 }
+/// 攻方の駒が s へ動く（打つ）前の局面と、その手。駒を取る手へは戻さない
+fn before(q: &Pos, s: usize) -> Vec<(Pos, Mv)> {
+    let mut out = vec![];
+    let t = q.b[s];
+    let mut add = |f: usize, piece: i8, drop: i8, pro: bool| {
+        let mut o = q.clone();
+        o.b[s] = 0;
+        if drop != 0 {
+            o.h[0][drop as usize] += 1
+        } else {
+            o.b[f] = piece
+        }
+        o.rekey();
+        if in_check(&o) || !legal_static(&o) {
+            return;
+        }
+        let m = Mv {
+            from: f as u8,
+            to: s as u8,
+            drop,
+            pro,
+        };
+        out.push((o, m));
+    };
+    if t < 8 {
+        add(0, 0, t, false)
+    }
+    for f in origins(q, t, s) {
+        add(f, t, 0, false)
+    }
+    if t > 8 {
+        for f in origins(q, t - 8, s) {
+            if zone(f, 1) || zone(s, 1) {
+                add(f, t - 8, 0, true)
+            }
+        }
+    }
+    out
+}
+/// 攻方の番の局面 p の 4 手前。「離れた王手、駒を打つ合駒、それを取る、玉が動く」と進むと p になる図と、はじめの 3 手
+fn back_interposed(p: &Pos) -> Vec<(Pos, [Mv; 3])> {
+    let mut out = vec![];
+    let k = p.ks;
+    for (d, x) in DIRS.iter().flat_map(|&d| [0, L, B, R, 14, 15].map(|x| (d, x))) {
+        // 玉が動く前へ戻す。x は、玉が取った飛び駒（なければ 0）
+        let Some(from) = go(k, d, 1).filter(|&f| p.b[f] == 0) else {
+            continue;
+        };
+        if x != 0 && p.h[1][base(x)] == 0 {
+            continue;
+        }
+        let mut q = p.clone();
+        q.b[from] = -K;
+        q.ks = from;
+        q.b[k] = x;
+        if x != 0 {
+            q.h[1][base(x)] -= 1;
+        }
+        for ray in DIRS {
+            // 玉から見て初めにある攻方の駒が、合駒を取った駒
+            let Some(s) = (1..9).map_while(|n| go(from, ray, n)).find(|&s| q.b[s] != 0) else {
+                continue;
+            };
+            let taker = q.b[s];
+            if taker <= 0 || (x != 0 && s != k) {
+                continue;
+            }
+            for c in (1..9).map_while(|n| go(s, ray, n)).take_while(|&c| q.b[c] == 0) {
+                let raw = (taker > 8 && (zone(c, 1) || zone(s, 1))).then_some(taker - 8);
+                for t in [Some(taker), raw].into_iter().flatten() {
+                    if !slide(t, -(ray.0 * 11 + ray.1)) {
+                        continue;
+                    }
+                    for piece in (1..8).filter(|&i| p.h[0][i] > 0 && !dead(i as i8, s, -1)) {
+                        let mut o = q.clone();
+                        o.b[s] = 0;
+                        o.b[c] = t;
+                        o.h[0][piece] -= 1;
+                        o.h[1][piece] += 1;
+                        let interpose = Mv {
+                            from: 0,
+                            to: s as u8,
+                            drop: piece as i8,
+                            pro: false,
+                        };
+                        let take = Mv {
+                            from: c as u8,
+                            to: s as u8,
+                            drop: 0,
+                            pro: t != taker,
+                        };
+                        out.extend(before(&o, c).into_iter().map(|(q, m)| (q, [m, interpose, take])));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
 /// 攻方の番の局面 p の 2 手前。玉が動く前へ戻し（取った駒があれば戻し）、攻方の王手も戻す。駒を取る手へは戻さない
 fn back(p: &Pos) -> Vec<(Pos, [Mv; 2])> {
     let mut out = vec![];
@@ -93,39 +194,8 @@ fn back(p: &Pos) -> Vec<(Pos, [Mv; 2])> {
                 if x != 0 && s != k {
                     continue;
                 }
-                let t = q.b[s];
-                let mut add = |f: usize, before: i8, drop: i8, pro: bool| {
-                    let mut o = q.clone();
-                    o.b[s] = 0;
-                    if drop != 0 {
-                        o.h[0][drop as usize] += 1
-                    } else {
-                        o.b[f] = before
-                    }
-                    o.rekey();
-                    if in_check(&o) || !legal_static(&o) {
-                        return;
-                    }
-                    let m = Mv {
-                        from: f as u8,
-                        to: s as u8,
-                        drop,
-                        pro,
-                    };
-                    out.push((o, [m, reply]));
-                };
-                if t < 8 {
-                    add(0, 0, t, false)
-                }
-                for f in origins(&q, t, s) {
-                    add(f, t, 0, false)
-                }
-                if t > 8 {
-                    for f in origins(&q, t - 8, s) {
-                        if zone(f, 1) || zone(s, 1) {
-                            add(f, t - 8, 0, true)
-                        }
-                    }
+                for (o, m) in before(&q, s) {
+                    out.push((o, [m, reply]))
                 }
             }
         }
@@ -249,6 +319,169 @@ fn climb(
         }
     }
 }
+/// 合駒を取って使う手順に、あとどれだけ足りないか。0 なら、攻方の手がどこでも 1 つで、駒も余らない。
+/// 攻方の手が 1 つに決まった後は、長い余詰の数で比べる（1 つ目の値が先）。None は、最長の応手に合駒を打つ手がない図
+fn interposition_faults(s: &mut Solver, p: &mut Pos, plan: &[Mv; 3]) -> Option<(usize, usize)> {
+    if men(p) > MEN || !legal_static(p) || in_check(p) || !plan_works(s, p, plan) {
+        return None;
+    }
+    s.start(3_000);
+    let mut n = 1;
+    while !s.att(p, n) {
+        n += 2;
+        if s.aborted || n > MAX {
+            return None;
+        }
+    }
+    s.start(6_000);
+    let found = if n < 5 { None } else { attack_faults(s, p, n, 0, false) };
+    match found.filter(|_| !s.aborted)? {
+        0 => Some((0, loose_ends(s, p, n, 3_000)?)),
+        n => Some((n, 0)),
+    }
+}
+/// はじめの 3 手の形
+fn shape(p: &Pos, ln: &[Mv]) -> String {
+    format!("{}{}", family(p, ln, 0, 3), ln[1].drop)
+}
+/// 狙いの 3 手（離れた王手・合駒・取る）が指せて、その後が短い手数で詰むか
+fn plan_works(s: &mut Solver, p: &Pos, plan: &[Mv; 3]) -> bool {
+    let (mut q, mut v) = (p.clone(), vec![]);
+    for (i, &m) in plan.iter().enumerate() {
+        // 動かす駒がなくなった図は、指し手を並べるまでもない
+        if m.drop == 0 && q.b[m.from as usize] <= 0 {
+            return false;
+        }
+        if i == 1 {
+            evasions(&mut q, &mut v, false)
+        } else {
+            checks(&mut q, &mut v)
+        }
+        if !v.contains(&m) {
+            return false;
+        }
+        q.make(m, if i == 1 { -1 } else { 1 });
+    }
+    s.start(2_000);
+    s.def(&mut q, MAX - 3)
+}
+/// 攻方の番。target は直前の合駒のマス（なければ 0）、done は合駒をもう取ったか
+fn attack_faults(s: &mut Solver, p: &mut Pos, n: i8, target: u8, done: bool) -> Option<usize> {
+    let mut v = vec![];
+    checks(p, &mut v);
+    v.retain(|&m| {
+        let u = p.make(m, 1);
+        let ok = s.def(p, n - 1);
+        p.unmake(m, 1, u);
+        ok
+    });
+    let extra = v.len().checked_sub(1)?;
+    let best = v
+        .into_iter()
+        .filter(|m| target == 0 || m.to == target)
+        .take(3)
+        .filter_map(|m| {
+            let u = p.make(m, 1);
+            let r = defence_faults(s, p, n - 1, done || target != 0);
+            p.unmake(m, 1, u);
+            r
+        })
+        .min()?;
+    Some(best + extra)
+}
+fn defence_faults(s: &mut Solver, p: &mut Pos, n: i8, done: bool) -> Option<usize> {
+    if s.aborted {
+        return None;
+    }
+    if n == 0 {
+        return done.then(|| p.h[0].iter().map(|&n| n as usize).sum());
+    }
+    let mut v = vec![];
+    evasions(p, &mut v, false);
+    v.retain(|&m| {
+        let u = p.make(m, -1);
+        let short = n >= 4 && s.att(p, n - 3);
+        p.unmake(m, -1, u);
+        !short && (m.drop == 0 || !s.futile(p, m, n))
+    });
+    // 合駒を取った後に、詰ます手が残っていなければならない
+    if !done && n >= 4 && v.iter().any(|m| m.drop != 0) {
+        v.retain(|m| m.drop != 0)
+    }
+    v.into_iter()
+        .filter_map(|m| {
+            let u = p.make(m, -1);
+            let r = attack_faults(s, p, n - 1, if done || m.drop == 0 { 0 } else { m.to }, done);
+            p.unmake(m, -1, u);
+            r
+        })
+        .min()
+}
+/// 合駒の問題を探す。足りない分が減る向きへ図を変える。たまに増える変化も受け入れる
+fn climb_interposed(
+    r: &mut Rng,
+    s: &mut Solver,
+    end: Instant,
+    fresh: impl Fn(&Pos, &[Mv; 3]) -> bool,
+    mut found: impl FnMut(&Pos, &[Mv]),
+) {
+    let start = loop {
+        if Instant::now() >= end {
+            return;
+        }
+        let base = random(r);
+        let held = base.h[0].iter().any(|&n| n > 0);
+        if !held || !legal_static(&base) || in_check(&base) {
+            continue;
+        }
+        if s.prove(&mut base.clone(), true, 300) != Some(true) {
+            continue;
+        }
+        let mut v = back_interposed(&base);
+        v.retain(|(q, plan)| fresh(q, plan));
+        let start = (0..v.len().min(60)).find_map(|_| {
+            let (mut q, plan) = v.swap_remove(r.below(v.len()));
+            let faults = interposition_faults(s, &mut q, &plan)?;
+            (faults.0 <= 4).then_some((q, plan))
+        });
+        if let Some(x) = start {
+            break x;
+        }
+    };
+    let (mut p, plan) = start;
+    let Some(mut now) = interposition_faults(s, &mut p, &plan) else {
+        return;
+    };
+    let mut stuck = 0;
+    // 見込みの薄い図では早く見切る
+    while stuck < if now.0 > 1 { 600 } else { 2_500 } {
+        stuck += 1;
+        if Instant::now() >= end {
+            return;
+        }
+        let mut q = p.clone();
+        if !(0..1 + r.below(3)).all(|_| mutate(r, &mut q).is_some()) {
+            continue;
+        }
+        q.rekey();
+        let slack = (r.below(25) == 0) as usize;
+        let Some(next) = interposition_faults(s, &mut q, &plan).filter(|&n| n <= (now.0 + slack, now.1 + slack)) else {
+            continue;
+        };
+        if next < now {
+            stuck = 0
+        }
+        (p, now) = (q, next);
+        if now == (0, 0) {
+            if let Some(ln) = screen(s, &mut p.clone(), MAX, 5, 4_000, 3) {
+                let q = minimize(s, p.clone(), &ln, MAX);
+                found(&q, &ln);
+                // 同じ系統に偏らないよう、別の図へ移る
+                return;
+            }
+        }
+    }
+}
 fn keep(sh: &Mutex<Shared>, theme: &str, p: &Pos, ln: &[Mv]) -> bool {
     let i = ln.len() / 2;
     let hit = themes(p, ln).has(theme);
@@ -269,6 +502,9 @@ fn keep(sh: &Mutex<Shared>, theme: &str, p: &Pos, ln: &[Mv]) -> bool {
     for k in keys {
         *g.family.entry(k).or_default() += 1
     }
+    if theme == "interposition" {
+        g.shapes.insert(shape(p, ln));
+    }
     g.count[i] += 1;
     g.themed[i].push(p.clone());
     writeln!(g.out, "{};{}", ln.len(), dump(p, ln)).unwrap();
@@ -276,7 +512,9 @@ fn keep(sh: &Mutex<Shared>, theme: &str, p: &Pos, ln: &[Mv]) -> bool {
 }
 fn work(sh: &Mutex<Shared>, theme: &str, seed: u64, end: Instant) {
     let mut r = Rng(seed);
-    let mut s = Solver::new(18, 18);
+    let interposition = theme == "interposition";
+    let mut s = Solver::with(if interposition { Rule::Clear } else { Rule::Plain }, 18, 18);
+    s.interpose = interposition;
     while Instant::now() < end {
         // 不成の問題がまだ少ないうちは、出発点を作って、すぐに逆算する
         let few = sh.lock().unwrap().themed.iter().map(Vec::len).sum::<usize>() < 40;
@@ -289,6 +527,13 @@ fn work(sh: &Mutex<Shared>, theme: &str, seed: u64, end: Instant) {
             climb(&mut r, &mut s, end, known, |q, ln| {
                 keep(sh, theme, q, ln);
             });
+        }
+        if interposition {
+            let fresh = |p: &Pos, plan: &[Mv; 3]| !sh.lock().unwrap().shapes.contains(&shape(p, plan));
+            climb_interposed(&mut r, &mut s, end, fresh, |q, ln| {
+                keep(sh, theme, q, ln);
+            });
+            continue;
         }
         let choice = r.below(4);
         let (p, inject) = {
@@ -353,6 +598,7 @@ fn main() {
         themed: Default::default(),
         seen: HashSet::new(),
         family: HashMap::new(),
+        shapes: HashSet::new(),
         count: [0; 4],
         out: fs::File::create(&a[5]).expect("出力"),
     });
@@ -372,6 +618,9 @@ fn main() {
         g.seen.insert(canonical(&p));
         let i = ln.len() / 2;
         if themes(&p, &ln).has(theme) {
+            if theme == "interposition" {
+                g.shapes.insert(shape(&p, &ln));
+            }
             if i < 4 {
                 g.themed[i].push(p)
             }

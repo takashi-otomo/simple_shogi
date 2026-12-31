@@ -156,6 +156,32 @@ describe('ストーリーの勝ちを、サーバーで確かめる', () => {
     expect(screen.getByRole('dialog', { name: /遊び方/ })).toBeVisible()
   })
 
+  it('負けたあとの再戦でも券をもらい直す。もらえなければ、設定の画面で理由を出す', async () => {
+    const { begin } = setup()
+    await pickMode('story')
+    await press()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    const rematch = async () => {
+      await userEvent.click(screen.getByRole('button', { name: '投了' }))
+      await userEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: /投了/ })
+      )
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'もう一度対局する' }, { timeout: 5000 })
+      )
+    }
+    await rematch()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(begin).toHaveBeenCalledTimes(2)
+    expect(begin.mock.calls[1]).toEqual(begin.mock.calls[0])
+
+    begin.mockRejectedValueOnce(new StoryError('unreachable'))
+    await rematch()
+    expect(await within(setupDialog('story')).findByRole('alert')).toHaveTextContent(
+      'サーバーにつながりません'
+    )
+  })
+
   it('もう勝った相手とは、サーバーにつながらなくても指せる', async () => {
     const { begin, claim, seeds } = setup(['fuuta', 'nodoka'])
     await pickMode('story')

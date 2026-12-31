@@ -11,7 +11,12 @@ export interface RoomSeat {
   /** 待合室で見つかった相手との対局 */
   readonly matched?: true
   /** 自分が招待した対局。待っている間に、リンクを出す */
-  readonly invites?: { readonly terms: RoomTerms; readonly side: SideChoice }
+  readonly invites?: {
+    readonly terms: RoomTerms
+    readonly side: SideChoice
+    /** リンクを使えなくなる時刻（ミリ秒）。前の版で作った招待にはない */
+    readonly expiresAt?: number
+  }
 }
 
 /**
@@ -59,6 +64,4 @@ export interface OnlineRooms {
   linkTo(room: string): string
   /** 開いたリンクの部屋を知らせる。返り値で止める */
   watchInvitation(listener: (room: string) => void): () => void
-  /** リンクの共有。使えない端末では null */
-  share: ((link: string) => Promise<void>) | null
 }

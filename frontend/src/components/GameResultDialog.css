@@ -76,7 +76,7 @@
     gap: 6px;
   }
 
-  /* 次の相手がいてボタンが 4 つのときは、見返す 2 つを横に並べる（デザイン M6b） */
+  /* 次の相手や再戦のボタンが加わって 4 つのときは、見返す 2 つを横に並べる（デザイン M6b） */
   .dialog.game-result-dialog--next .dialog__actions {
     flex-flow: row wrap;
   }

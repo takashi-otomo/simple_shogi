@@ -1,6 +1,6 @@
 .app-header {
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto auto auto 1fr;
   align-items: center;
   gap: 16px;
   height: 64px;
@@ -31,6 +31,36 @@
   font-family: var(--font-ui);
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* アイコンだけのときは、隣の名前のボタンに寄せて、操作の列から離す */
+.app-header .official-accounts {
+  margin-left: -8px;
+}
+
+.app-header .official-accounts a {
+  justify-content: center;
+  min-width: 28px;
+}
+
+.app-header .official-accounts span {
+  display: none;
+}
+
+/* アカウント名は、終局後の最も混み合うときにも入る幅でだけ出す。途中で出たり消えたりしない */
+@media (min-width: 1680px), (min-width: 768px) and (max-width: 1279px) {
+  .app-header .official-accounts {
+    gap: 8px;
+    margin-left: 0;
+  }
+
+  .app-header .official-accounts a {
+    padding: 0 6px;
+  }
+
+  .app-header .official-accounts span {
+    display: inline;
+  }
 }
 
 .app-header__actions {
@@ -70,14 +100,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* 1280px の画面でも、長い遊び方の名前と 1 時間を超えた時間を、1 段のまま収める。
+   2 段になるタブレットの幅でも詰めて、3 段に増やさない。スマホの形（App.tsx の compact）には効かせない */
+@media (min-width: 600px) and (min-height: 501px) and (max-width: 1359px) {
+  .app-header__actions {
+    gap: 16px;
+  }
+
+  .app-header__time {
+    margin-right: 0;
+  }
+
+  .app-header__group .button {
+    padding: 0 9px;
+  }
+}
+
 /* 狭い画面: 1 段目にロゴと手番表示、2 段目に時間と操作を置き、横にはみ出さないようにする */
 /* 操作ボタンが 1 行に収まらない幅（終局後が最も広く約 1270px 必要）では、ヘッダーを 2 段にする */
 @media (max-width: 1279px) {
   .app-header {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto;
     grid-template-areas:
-      'brand modes'
-      'actions actions';
+      'brand accounts modes'
+      'actions actions actions';
     height: auto;
     row-gap: 8px;
     padding: 10px 12px;
@@ -85,6 +131,11 @@
 
   .app-header__brand {
     grid-area: brand;
+  }
+
+  .app-header .official-accounts {
+    grid-area: accounts;
+    justify-self: end;
   }
 
   .app-header__mode {
@@ -102,6 +153,10 @@
   .app-header__group {
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .app-header__group--sub {
+    gap: 0;
   }
 
   .app-header__time {

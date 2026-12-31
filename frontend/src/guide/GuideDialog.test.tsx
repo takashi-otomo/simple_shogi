@@ -14,6 +14,7 @@ import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
 import { formatTimestamp } from './format'
+import { sectionId } from './legalSections'
 import type { GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
@@ -162,11 +163,24 @@ describe('GuideDialog', () => {
       screen.getByRole('heading', { name: 'サイトポリシー（個人情報の扱い）' }).parentElement!
     expect(note()).not.toHaveTextContent('サーバーに残し')
     rerender(<GuideDialog open onClose={vi.fn()} playsOnline />)
+    expect(screen.getByRole('link', { name: 'QR コードの部品の使用許諾' })).toHaveAttribute(
+      'href',
+      '/licenses/qrcode-generator.txt'
+    )
     expect(note()).toHaveTextContent('棋譜、考慮時間、相手が見つかるまでの時間')
     expect(note()).toHaveTextContent('画面の種類、操作の回数と速さ')
     expect(note()).toHaveTextContent('だれが指したかは残しません')
     expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
     expect(note()).toHaveTextContent('記録は 180 日で消します')
+  })
+
+  it('駒ごとの動き方を、名前と説明の付いた図で出す', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const knight = screen.getByRole('img', {
+      name: '桂馬（けいま）の動き方の図: 2 マス前の、1 つ左か 1 つ右'
+    })
+    expect(knight.querySelectorAll('.piece-moves__dot')).toHaveLength(2)
+    expect(knight.closest('li')).toHaveTextContent('桂馬（けいま）2 マス前の、1 つ左か 1 つ右')
   })
 
   it('画像は代替テキスト付きで、番号付きの凡例を添える', () => {
@@ -180,6 +194,23 @@ describe('GuideDialog', () => {
     expect(screen.getByText(/^① 次の相手に挑む$/)).toBeInTheDocument()
   })
 
+  it('案内役のイトハが説明する図は、「対局を始める」と「持ち駒を打つ」だけにある', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const pictures = [...document.querySelectorAll('[data-itoha-shot]')]
+    expect(pictures.map((p) => p.closest('section')!.id)).toEqual(['start', 'drop'].map(sectionId))
+  })
+
+  it('案内役のイトハは「閉じる」の隣に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const itoha = screen.getByRole('button', { name: 'イトハに説明してもらう' })
+    expect(itoha.closest('.dialog__actions')).toContainElement(
+      screen.getByRole('button', { name: '閉じる' })
+    )
+    expect(screen.queryByRole('group', { name: 'イトハの説明' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^② 勝った相手と対局する/ }))
+    expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('対 CPU 戦')
+  })
+
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))
@@ -191,7 +222,10 @@ describe('GuideDialog', () => {
       expect(element).toHaveAttribute('poster', `/guide/images/${video.poster}.png`)
       expect(element).toHaveAttribute('controls')
       expect(element).toHaveAttribute('preload', 'none')
-      expect(element.closest('figure')).toHaveTextContent(`▶ 動画: ${video.title}`)
+      // 図と取り違えないよう、映像より前に「動画」と書く
+      const heading = within(element.closest('figure')!).getByText('▶ 動画（音声あり）')
+      expect(heading.parentElement).toHaveTextContent(video.title)
+      expect(heading.compareDocumentPosition(element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     }
   })
 
@@ -255,7 +289,8 @@ describe('GuideDialog', () => {
       arrive(new Response('mp4'))
       await waitFor(() => expect(play).toHaveBeenCalledTimes(1))
       expect(player()).toHaveAttribute('src', 'blob:whole')
-      expect(screen.queryByText('動画を読み込んでいます…')).toBeNull()
+      // 再生を始めた後に、次の描画で消える
+      await waitFor(() => expect(screen.queryByText('動画を読み込んでいます…')).toBeNull())
       fireEvent.play(player())
       expect(fetchVideo).toHaveBeenCalledExactlyOnceWith(`/guide/videos/${video.id}.mp4`)
     })
