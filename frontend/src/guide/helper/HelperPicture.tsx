@@ -59,7 +59,7 @@ function useSlide(frames: readonly ShotFrame[], lit: number, animates: boolean) 
 }
 
 /** 案内役が話す印。声は出さないので、スピーカーではなく吹き出しにする */
-const TalkMark = () => (
+export const TalkMark = () => (
   <svg className="helper-shot__talk" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" />
     <circle cx="8" cy="10.5" r="1.4" />

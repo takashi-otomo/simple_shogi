@@ -10,9 +10,10 @@ import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from '
 
 const { itoha, kyoko } = HELPERS
 
+const PICTURES = ['start-dialog', 'drop-select']
 const shots = GUIDE.sections
   .flatMap(({ steps }) => steps)
-  .flatMap(({ shot }) => (shot && SHOT_FRAMES[shot.id] ? [shot] : []))
+  .flatMap(({ shot }) => (shot && PICTURES.includes(shot.id) ? [shot] : []))
 const [first, second] = shots
 const talk = itoha.talks[first.id]
 
@@ -28,6 +29,7 @@ function Guide({ animates = true }: { animates?: boolean }) {
   return (
     <>
       <div ref={body} data-testid="body">
+        <video data-testid="video" />
         {shots.map((shot) => (
           <HelperPicture
             key={shot.id}
@@ -339,5 +341,40 @@ describe('HelperDock', () => {
     press('案内役を京子さんに交代')
     unmount()
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  describe('動画の再生中', () => {
+    let paused = true
+    const video = () => screen.getByTestId('video')
+    const setPaused = (now: boolean) => {
+      paused = now
+      fireEvent(video(), new Event(now ? 'pause' : 'play'))
+    }
+    beforeEach(() => {
+      paused = true
+      vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => paused)
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => setPaused(true))
+    })
+
+    it('案内役は黙り、動画を止めたら、見えている図を説明する', () => {
+      render(<Guide />)
+      scrollTo(1000)
+      expect(bubble()).toBeInTheDocument()
+      act(() => setPaused(false))
+      expect(bubble()).toBeNull()
+      scrollTo(3000)
+      expect(bubble()).toBeNull()
+      act(() => setPaused(true))
+      wait(250)
+      expect(spoken()).toBe(itoha.talks[second.id].greeting.text)
+    })
+
+    it('凡例を押して説明を頼むと、動画を止める', () => {
+      render(<Guide />)
+      act(() => setPaused(false))
+      fireEvent.click(screen.getAllByRole('button', { name: /^① / })[0])
+      expect(paused).toBe(true)
+      expect(bubble()).toBeInTheDocument()
+    })
   })
 })
