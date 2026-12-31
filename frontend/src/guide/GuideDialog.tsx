@@ -10,9 +10,15 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
 import { Characters } from './Characters'
+import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
+import { ItohaPicture } from './itoha/ItohaPicture'
+import { ItohaDock } from './itoha/ItohaDock'
+import { GREETING, itohaTurn, type ItohaTurn } from './itoha/turns'
+import { ITOHA_TALKS } from './itoha/talks'
+import { prefersReducedMotion } from '../hooks/useArrival'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
@@ -23,6 +29,8 @@ export interface GuideDialogProps {
   onClose: () => void
   /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
   people?: { story: Story; beaten: readonly string[] }
+  /** 動きを付けるか。端末が動きを減らす設定なら、true でも付けない */
+  animates?: boolean
   /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
   sendsUsage?: boolean
   /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
@@ -64,10 +72,27 @@ function TacticShot({
 }
 
 function Shot({
-  shot
+  shot,
+  animates,
+  turn,
+  onTurn
 }: {
-  shot: { id: string; alt: string; highlights: GuideHighlight[] } | GuideShot
+  shot: GuideShot
+  animates: boolean
+  turn: ItohaTurn | null
+  onTurn: (turn: ItohaTurn) => void
 }) {
+  const talk = ITOHA_TALKS[shot.id]
+  if (talk)
+    return (
+      <ItohaPicture
+        shot={shot}
+        talk={talk}
+        animates={animates}
+        lit={turn?.id === shot.id ? turn.at : GREETING}
+        onPick={(at) => onTurn(itohaTurn(shot.id, at, { reveals: true }))}
+      />
+    )
   return (
     <figure className="guide__figure">
       <img
@@ -153,6 +178,10 @@ function Video({ video }: { video: GuideVideo }) {
 
   return (
     <figure className="guide__video">
+      <figcaption className="guide__video-title">
+        <span>▶ 動画（音声あり）</span>
+        {video.title}
+      </figcaption>
       <video
         className="guide__video-player"
         controls
@@ -188,7 +217,6 @@ function Video({ video }: { video: GuideVideo }) {
           ))}
         </ol>
       )}
-      <figcaption>{`▶ 動画: ${video.title}`}</figcaption>
     </figure>
   )
 }
@@ -323,10 +351,13 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
 function GuideDialogContent({
   onClose,
   people,
+  animates = true,
   sendsUsage = false,
   playsOnline = false
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
+  const [moves] = useState(() => animates && !prefersReducedMotion())
+  const [turn, setTurn] = useState<ItohaTurn | null>(null)
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -400,7 +431,12 @@ function GuideDialogContent({
         className="guide-dialog"
         onClose={onClose}
         closeOnBackdrop
-        actions={<Button onClick={onClose}>閉じる</Button>}
+        actions={
+          <>
+            <ItohaDock body={body} animates={moves} turn={turn} onTurn={setTurn} />
+            <Button onClick={onClose}>閉じる</Button>
+          </>
+        }
       >
         <div className="guide">
           <nav className="guide__toc" aria-label="目次">
@@ -506,7 +542,10 @@ function GuideDialogContent({
                     {step.body.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
                     ))}
-                    {step.shot && <Shot shot={step.shot} />}
+                    {step.moves && <PieceMoveFigures moves={step.moves} />}
+                    {step.shot && (
+                      <Shot shot={step.shot} animates={moves} turn={turn} onTurn={setTurn} />
+                    )}
                   </div>
                 ))}
               </section>
@@ -539,6 +578,11 @@ function GuideDialogContent({
               <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
                 書体の使用許諾
               </a>
+              {playsOnline && (
+                <a href="/licenses/qrcode-generator.txt" target="_blank" rel="noreferrer">
+                  QR コードの部品の使用許諾
+                </a>
+              )}
               音声: {voiceCredit(GUIDE.voice)}
             </p>
           </div>

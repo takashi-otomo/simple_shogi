@@ -205,6 +205,16 @@ describe('CPU との対局', () => {
       expect(canUndo(next)).toBe(true)
       expect(run(next, { type: 'UNDO' }).game.kifu).toHaveLength(1)
     })
+
+    it('ストーリーでは、CPU が考えている間も自分の番も使えない', () => {
+      const waiting = humanMove(
+        run(createGameSession(), { type: 'START', cpu: { ...cpu('gote'), inStory: true } })
+      )
+      for (const session of [waiting, run(waiting, cpuMove(waiting))]) {
+        expect(canUndo(session)).toBe(false)
+        expect(run(session, { type: 'UNDO' })).toBe(session)
+      }
+    })
   })
 
   it('はじめからやり直すと、CPU の設定は消える', () => {

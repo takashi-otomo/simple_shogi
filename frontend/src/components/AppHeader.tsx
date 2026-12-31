@@ -2,6 +2,8 @@ import { formatClock } from '../presentation/format'
 import type { GameStatus } from '../domain/game/types'
 import { Button } from './Button'
 import { Logo } from './Logo'
+import { OfficialAccounts } from './OfficialAccounts'
+import { ToggleButton } from './ToggleButton'
 import './AppHeader.css'
 
 /** 画面のモード。対局と詰将棋を、同じ盤の場所で切り替える */
@@ -103,6 +105,7 @@ export function AppHeader({
           <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </button>
+      {!compact && <OfficialAccounts />}
       <div className="app-header__actions">
         {mode === 'game' && compact && (
           <div className="app-header__group" role="group" aria-label="対局の操作">
@@ -161,30 +164,14 @@ export function AppHeader({
             role="group"
             aria-label="補助の操作"
           >
-            <Button
-              kind="quiet"
-              aria-label="利き"
-              aria-pressed={showAttacks}
-              onClick={onToggleAttacks}
-            >
-              利き {showAttacks ? 'あり' : 'なし'}
-            </Button>
-            <Button
-              kind="quiet"
-              aria-label="駒の動き"
-              aria-pressed={animatesMoves}
-              onClick={onToggleAnimation}
-            >
-              動き {animatesMoves ? 'あり' : 'なし'}
-            </Button>
-            <Button
-              kind="quiet"
-              aria-label="音"
-              aria-pressed={soundEnabled}
-              onClick={onToggleSound}
-            >
-              音 {soundEnabled ? 'あり' : 'なし'}
-            </Button>
+            <ToggleButton label="利き" pressed={showAttacks} onToggle={onToggleAttacks} />
+            <ToggleButton
+              label="動き"
+              name="駒の動き"
+              pressed={animatesMoves}
+              onToggle={onToggleAnimation}
+            />
+            <ToggleButton label="音" pressed={soundEnabled} onToggle={onToggleSound} />
             <Button kind="quiet" onClick={onOpenGuide}>
               遊び方
             </Button>

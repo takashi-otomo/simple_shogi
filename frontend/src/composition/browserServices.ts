@@ -4,10 +4,12 @@ import { createWebAudioSoundPlayer } from '../infrastructure/audio/webAudioSound
 import { createWorkerCpuPlayer } from '../infrastructure/cpu/workerCpuPlayer'
 import { createWorkerPositionAnalyst } from '../infrastructure/cpu/workerPositionAnalyst'
 import { createGoogleAnalytics } from '../infrastructure/browser/googleAnalytics'
+import { createInvitationSender } from '../infrastructure/browser/invitationSender'
 import { createBrowserFileSaver, createClipboardWriter } from '../infrastructure/browser/kifuOutput'
 import { browserNoticeBoard } from '../infrastructure/online/browserNoticeBoard'
 import { createBrowserOnlineRooms } from '../infrastructure/online/browserOnlineRooms'
 import { openStoryReferee } from '../infrastructure/online/browserStoryReferee'
+import { createBrowserTsumeTally } from '../infrastructure/online/browserTsumeTally'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
@@ -30,6 +32,7 @@ export function createBrowserServices(): AppServices {
     stories: PUBLIC_STORY_IDS,
     settings: createLocalStorageGameSettingsRepository(),
     tsumeBestTimes: createLocalStorageTsumeBestTimeRepository(),
+    tsumeTally: HAS_SERVER ? createBrowserTsumeTally() : null,
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
     attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
@@ -42,6 +45,7 @@ export function createBrowserServices(): AppServices {
     // 開発中の操作は数えない
     usage: createGoogleAnalytics(import.meta.env.PROD ? import.meta.env.VITE_GA_ID : undefined),
     online: HAS_SERVER ? createBrowserOnlineRooms() : null,
+    invitations: createInvitationSender(),
     notices: HAS_SERVER ? browserNoticeBoard : null,
     terms: HAS_SERVER ? createLocalStorageTermsReadingRepository() : null,
     random: Math.random

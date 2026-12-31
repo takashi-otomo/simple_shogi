@@ -160,9 +160,9 @@ export const KOMOREBI_TEXT: StoryText<KomorebiId> = {
       draw: '引き分けだわ。こういう日も、悪くないわね。'
     },
     kumakichi: {
-      name: 'クマ吉',
+      name: 'モヘイ',
       choice: '穴熊にこもって、のんびり待つよ。',
-      greeting: 'クマ吉だよ。穴熊で、のんびりいこうね。',
+      greeting: 'モヘイだよ。穴熊で、のんびりいこうね。',
       win: 'ぼくの勝ちだね。ゆっくり休んで、また指そう。',
       lose: '負けちゃったなあ。きみは強いね。',
       draw: '引き分けだねえ。のんびり、もう 1 局どう？'

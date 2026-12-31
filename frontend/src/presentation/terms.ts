@@ -1,16 +1,30 @@
 /**
  * 利用規約の本文と、版。
- * 中身を変えたら、TERMS_VERSION を改めた日にし、TERMS_CHANGES に変わった点を書く。前の版を読んだ人に、
- * 次に開いたとき、もう一度読んでもらう。誤字など、中身の変わらない直しでは、版を変えない。
+ * 中身を変えたら、TERMS_VERSION を改めた日にし、TERMS_CHANGES に、その版で変わった点を足す。
+ * 前の版を読んだ人に、次に開いたとき、もう一度読んでもらう。誤字など、中身の変わらない直しでは、版を変えない。
  * サイトポリシー（components/SitePolicy.tsx）の中身を変えたときも、同じにする
  */
-export const TERMS_VERSION = '2026-12-30'
+export const TERMS_VERSION = '2026-12-31'
 
-/** 前の版から変わった点。最初の版では空 */
-export const TERMS_CHANGES: readonly string[] = [
-  'ストーリーで、それぞれのレベルや縛りまで進んだ人数の合計を、サーバーに残すようにしました。だれが進んだかは残しません。',
-  'Google Analytics に送るものに、ストーリーでどのレベルや縛りまで進んだかを足しました。'
+/** 版ごとの、変わった点。新しい順 */
+const TERMS_CHANGES: readonly { readonly version: string; readonly text: string }[] = [
+  {
+    version: '2026-12-31',
+    text: '詰将棋を解いた人数と、問題ごとの始めた人・解いた人の数の合計を、サーバーに残すようにしました。だれが解いたかは残しません。'
+  },
+  {
+    version: '2026-12-30',
+    text: 'ストーリーで、それぞれのレベルや縛りまで進んだ人数の合計を、サーバーに残すようにしました。だれが進んだかは残しません。'
+  },
+  {
+    version: '2026-12-30',
+    text: 'Google Analytics に送るものに、ストーリーでどのレベルや縛りまで進んだかを足しました。'
+  }
 ]
+
+/** 読んだ版より後に変わった点。版は日付なので、文字の順で比べられる */
+export const termsChangesSince = (read: string | null): readonly string[] =>
+  TERMS_CHANGES.filter(({ version }) => version > (read ?? '')).map(({ text }) => text)
 
 export const TERMS_TITLE = '利用規約'
 export const POLICY_TITLE = 'サイトポリシー（個人情報の扱い）'

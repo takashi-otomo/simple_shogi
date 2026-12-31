@@ -18,12 +18,12 @@
 |---|---|
 | 遊び方 | はじめに、ストーリー・対 CPU 戦・対人戦・観戦・詰将棋の 5 つから選ぶ。画面上部の遊び方の名前から、いつでも選び直せる |
 | CPU の強さ | レベル 1〜20。人物ごとに決まっている |
-| CPU の相手 | 「ストーリー」は「こもれび町」と「澄浜女子高校の文化祭」から選べる。弱い順に 1 人ずつ対戦し、勝つと次の相手が開く。進行は「相手を選ぶ」画面でリセットできる。オンラインの版では、勝ちをサーバーで確かめてから次の相手が開く（[決まり](docs/online-play.md#ストーリーの勝ち進み)）。その人のレベル・平手・時間制限なしで指す。全員に勝つと、早指しと駒落ちの縛りに挑め、勝った人物にバッジが着く。2 つそろった人物には、駒落ちを 1 手 30 秒で指す「達人」に挑める（[設計](docs/story-challenges.md)）。「対 CPU 戦」では、ストーリーで勝った相手と、駒落ちも選んで何度でも指せる。人物ごとに、本来のレベルと得意の戦法（棒銀・四間飛車・雁木・三間飛車・矢倉・居飛車穴熊など 12 種類）か、好きな手（歩・駒取り・角・持ち駒・飛車・桂馬）がある |
+| CPU の相手 | 「ストーリー」は「こもれび町」と「澄浜女子高校の文化祭」から選べる。弱い順に 1 人ずつ対戦し、勝つと次の相手が開く。進行は「相手を選ぶ」画面でリセットできる。オンラインの版では、勝ちをサーバーで確かめてから次の相手が開く（[決まり](docs/online-play.md#ストーリーの勝ち進み)）。その人のレベル・平手・時間制限なしで指す。全員に勝つと、早指しと駒落ちの縛りに挑め、勝った人物にバッジが着く。2 つそろった人物には、駒落ちを 1 手 30 秒で指す「達人」に挑める（[設計](docs/story-challenges.md)）。「対 CPU 戦」では、ストーリーで勝った相手と、駒落ちも選んで何度でも指せる。どちらも、負けたら結果の画面から、同じ相手・同じ条件ですぐに挑み直せる。人物ごとに、本来のレベルと得意の戦法（棒銀・四間飛車・雁木・三間飛車・矢倉・居飛車穴熊など 12 種類）か、好きな手（歩・駒取り・角・持ち駒・飛車・桂馬）がある |
 | 手番 | 先手・後手・振り駒。自分の駒はいつも手前に置く |
 | 駒落ち | 香落ちから十枚落ちまでの 9 種類。CPU とも指せる |
 | 持ち時間 | 持ち時間・秒読み・考慮時間（1 分 × 回数）。計り方はチェスクロックとストップウォッチ |
 | ルール | 合法手だけを指せる。詰み・千日手・連続王手の千日手・時間切れを自動で判定する（[判定の決まり](docs/shogi-rules.md)） |
-| 補助 | 待った、利きの表示、駒の動き、直前の手の印、音（どれも画面で分かり、利き・動き・音は切り替えられる） |
+| 補助 | 待った（ストーリーとオンラインの対局では使えない）、利きの表示、駒の動き、直前の手の印、音（どれも画面で分かり、利き・動き・音は切り替えられる） |
 
 ### 振り返る
 
@@ -41,7 +41,7 @@
 
 ### 学ぶ
 
-アプリの「遊び方」に、操作の説明と 20 の戦法の解説、CPU の人物の紹介があります。戦法には、どれも読み上げ付きの動画があります。「閉じる」・Esc キーのほか、ダイアログの外を押しても閉じます。
+アプリの「遊び方」に、操作の説明、駒ごとの動き方の図、20 の戦法の解説、CPU の人物の紹介があります。「対局を始める」と「持ち駒を打つ」では、左下にいる案内役のイトハが、図の番号を順に説明します。戦法には、どれも読み上げ付きの動画があります。「閉じる」・Esc キーのほか、ダイアログの外を押しても閉じます。
 
 くわしい動きは [機能仕様](docs/feature-spec.md) に、これからの予定は [計画](docs/roadmap.md) にあります。
 
@@ -99,6 +99,9 @@ docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run
 
 # CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）
 docker compose exec frontend npm run usi:build
+
+# CPU の読みの WebAssembly を作り直す（frontend/wasm の Rust を直したとき。frontend/ で、コンテナの外から動かす）
+npm run wasm:build
 
 # 遊び方ガイドの画像・動画・文書を作り直す
 docker compose --profile guide run --rm guide sh -c "npm ci && npm run guide"
@@ -160,7 +163,8 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU がどう考えるか、レベルはどれだけ違うか | [CPU の思考の仕組み](docs/cpu-player.md)、[対局テスト](docs/cpu-test-cases.md) |
 | CPU の強さのロジックとコードの対応、外部の検査への依頼 | [CPU の強さのロジック](docs/cpu-strength-review.md) |
 | CPU をさらに強くする順番と、3 つのモデルの助言を確かめた結果 | [CPU をさらに強くする計画](docs/cpu-strength-plan.md) |
-| CPU の人物 37 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
+| CPU の人物 37 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`、名前の重なりは `npm run names:search`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
+| 将棋の案内役「イトハ」の設定と絵（対局の相手ではない） | [案内役](docs/guide-character.md) |
 | CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「澄浜女子高校の文化祭」「古いアパートの将棋大会」の設定、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
 | ストーリーを切り替え、順番に相手を開いていく仕様（案） | [ストーリーの切り替え](docs/story-switching.md) |
@@ -176,4 +180,4 @@ PR を出すと、GitHub Actions が次を行います。
 
 ## ライセンス
 
-[MIT License](LICENSE)。動画の読み上げは VOICEVOX:冥鳴ひまり、ロゴの字形は Yuji Syuku（SIL Open Font License 1.1）を使っています。
+[MIT License](LICENSE)。動画の読み上げは VOICEVOX:冥鳴ひまり、ロゴの字形は Yuji Syuku（SIL Open Font License 1.1）、QR コードは [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT License）を使っています。QR コードは株式会社デンソーウェーブの登録商標です。

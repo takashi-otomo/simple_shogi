@@ -16,6 +16,8 @@ export interface HistoryPanelProps {
   onRequestClearAll: () => void
   /** 渡すと、moves のある記録に「再生」ボタンが出る */
   onReplay?: (record: GameRecord) => void
+  /** 記録がないときに、最初の対局を始める。渡さなければ（対局中など）出さない */
+  onStartFirst?: () => void
   /** 見出しの行に置く操作。記録が無いときも出す */
   extraActions?: ReactNode
 }
@@ -25,6 +27,7 @@ export function HistoryPanel({
   onRequestDelete,
   onRequestClearAll,
   onReplay,
+  onStartFirst,
   extraActions
 }: HistoryPanelProps) {
   const [showStats, setShowStats] = useState(true)
@@ -35,6 +38,11 @@ export function HistoryPanel({
       <div className="history-panel__empty">
         <p>まだ対局の記録がありません</p>
         <p className="history-panel__hint">対局が終わると、結果と統計がここに表示されます</p>
+        {onStartFirst && (
+          <Button kind="primary" onClick={onStartFirst}>
+            最初の1局を指す
+          </Button>
+        )}
         {extraActions}
       </div>
     )

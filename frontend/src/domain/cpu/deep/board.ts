@@ -124,13 +124,13 @@ function randomBits(): number {
   return t ^ (t >>> 14)
 }
 const randomTable = (size: number) => Int32Array.from({ length: size }, randomBits)
-const PIECE_LOW = randomTable(33 * CELLS)
-const PIECE_HIGH = randomTable(33 * CELLS)
+export const PIECE_LOW = randomTable(33 * CELLS)
+export const PIECE_HIGH = randomTable(33 * CELLS)
 /** 側 × 駒 × 枚数 */
-const HAND_LOW = randomTable(2 * 8 * 19)
-const HAND_HIGH = randomTable(2 * 8 * 19)
-const TURN_LOW = randomBits()
-const TURN_HIGH = randomBits()
+export const HAND_LOW = randomTable(2 * 8 * 19)
+export const HAND_HIGH = randomTable(2 * 8 * 19)
+export const TURN_LOW = randomBits()
+export const TURN_HIGH = randomBits()
 
 const pieceCode = ({ type, owner, promoted }: Piece): number =>
   (CODES[type] + (promoted ? PROMOTED : 0)) * (owner === 'sente' ? 1 : -1)

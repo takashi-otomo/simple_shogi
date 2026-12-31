@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { POLICY_TITLE, TERMS_CHANGES, TERMS_TITLE } from '../presentation/terms'
+import { POLICY_TITLE, TERMS_TITLE } from '../presentation/terms'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { SitePolicy, type SitePolicyProps } from './SitePolicy'
@@ -9,17 +9,13 @@ import './TermsDialog.css'
 export interface TermsDialogProps extends SitePolicyProps {
   /** 前の版を読んだことがあるか。あれば、変わった点を先に出す */
   updated: boolean
+  /** 読んだ版から変わった点 */
   changes?: readonly string[]
   onAgree: () => void
 }
 
 /** はじめて開いたときと、規約が変わった後に開いたときに、読んでもらう画面。読むまで先に進めない */
-export function TermsDialog({
-  updated,
-  changes = TERMS_CHANGES,
-  onAgree,
-  ...policy
-}: TermsDialogProps) {
+export function TermsDialog({ updated, changes = [], onAgree, ...policy }: TermsDialogProps) {
   const [agreed, setAgreed] = useState(false)
   return (
     <Dialog

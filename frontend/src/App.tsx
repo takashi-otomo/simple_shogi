@@ -60,7 +60,7 @@ import { noticeMessage } from './presentation/notices'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
-import { TERMS_VERSION } from './presentation/terms'
+import { TERMS_VERSION, termsChangesSince } from './presentation/terms'
 import './App.css'
 import './App.compact.css'
 import './App.compact.tsume.css'
@@ -252,6 +252,9 @@ export function App({ services, initialSession }: AppProps) {
     setStartStep(you ? 'human' : playModeOf(settings))
   }
 
+  /** 次の対局の始め方を選ぶ。終えた対局があれば、同じ遊び方から */
+  const openStart = () => (status === 'finished' ? newGame() : setStartStep('mode'))
+
   /** 縛りで勝った後に、同じ縛りで挑む次の相手を選ぶ */
   const chooseNext = () => {
     newGame()
@@ -261,6 +264,18 @@ export function App({ services, initialSession }: AppProps) {
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
   const startNext = ({ id }: CpuCharacter) => {
     startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
+  }
+
+  /** 負けた CPU の相手。勝ち・引き分け・観戦・人どうしでは無い */
+  const lostTo =
+    session.cpu && !isWatch(session.cpu) && result?.winner === session.cpu.side
+      ? session.cpu.character
+      : null
+
+  /** 負けた相手と、同じ条件で、すぐに対局を始める。「おまかせ」で決まった相手も、替えない */
+  const rematch = ({ id }: CpuCharacter) => {
+    const chosen = settings.mode === 'story' ? { character: id } : { practice: id }
+    startGame({ ...settings, cpu: { ...settings.cpu, ...chosen } })
   }
 
   /** 対局中なら、終えてよいかを確かめてから進む */
@@ -409,6 +424,14 @@ export function App({ services, initialSession }: AppProps) {
       onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
       onReplay={openReplay}
       onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+      onStartFirst={
+        status === 'playing'
+          ? undefined
+          : () => {
+              setSheet(null)
+              openStart()
+            }
+      }
       extraActions={<AchievementsButton repository={services.achievements} />}
     />
   )
@@ -424,7 +447,7 @@ export function App({ services, initialSession }: AppProps) {
         status={status}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(session)}
-        onStart={status === 'finished' ? newGame : () => setStartStep('mode')}
+        onStart={openStart}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onEndWatch={watch && status === 'playing' ? newGame : undefined}
@@ -442,6 +465,7 @@ export function App({ services, initialSession }: AppProps) {
       <GuideDialog
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
+        animates={animatesMoves}
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
         people={{ story: cast.stories[settings.story], beaten: wins[settings.story] ?? [] }}
@@ -453,6 +477,7 @@ export function App({ services, initialSession }: AppProps) {
           bestTimeRepository={services.tsumeBestTimes}
           achievementRepository={services.achievements}
           usage={services.usage}
+          tally={services.tsumeTally}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
           compact={compact}
@@ -624,7 +649,7 @@ export function App({ services, initialSession }: AppProps) {
           invitationLink={online.waiting.link}
           link={online.link}
           stopped={online.stopped}
-          share={compact ? online.waiting.share : null}
+          sender={services.invitations}
           onCopy={services.clipboard.write}
           onCancel={online.leave}
         />
@@ -667,6 +692,7 @@ export function App({ services, initialSession }: AppProps) {
           onChooseNext={earnedBadge ? chooseNext : undefined}
           next={reward?.opened ?? null}
           onStartNext={startNext}
+          onRematch={lostTo ? () => rematch(lostTo) : undefined}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
@@ -732,6 +758,7 @@ export function App({ services, initialSession }: AppProps) {
       {readTerms !== TERMS_VERSION && !online.playing && (
         <TermsDialog
           updated={readTerms !== null}
+          changes={termsChangesSince(readTerms)}
           sendsUsage={services.usage.enabled}
           playsOnline={services.online !== null}
           onAgree={agreeToTerms}

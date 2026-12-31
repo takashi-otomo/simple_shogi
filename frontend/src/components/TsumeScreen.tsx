@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import type { Clock } from '../application/ports/clock'
+import type { TsumeTally } from '../application/ports/tsumeTally'
 import type { UsageReporter } from '../application/ports/usage'
 import { countHints, currentHint, shownRefutation } from '../application/tsumeSession'
 import { createEmptyBoard, emptyHand, pieceAt } from '../domain/shogi/board'
@@ -42,6 +43,8 @@ export interface TsumeScreenProps {
   achievementRepository?: AchievementRepository
   /** 渡すと、始めたことと解いたことを記録する */
   usage?: UsageReporter
+  /** 渡すと、解いた人数の合計を数える */
+  tally?: TsumeTally | null
   /** 盤に利きの数を表示する */
   showAttacks?: boolean
   /** 相手の駒を、滑らせて動かすか */
@@ -64,6 +67,7 @@ export function TsumeScreen({
   bestTimeRepository,
   achievementRepository,
   usage,
+  tally,
   showAttacks = false,
   animatesMoves = true,
   compact = false,
@@ -74,7 +78,8 @@ export function TsumeScreen({
     clock,
     bestTimeRepository,
     achievementRepository,
-    usage
+    usage,
+    tally
   )
   const [startOpen, setStartOpen] = useState(true)
   const [listOpen, setListOpen] = useState(false)

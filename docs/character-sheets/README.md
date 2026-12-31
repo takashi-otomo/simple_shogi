@@ -4,7 +4,7 @@
 
 CPU の人物 37 人（[設定](../cpu-characters.md)、[#264](https://github.com/takashi-otomo/simple_shogi/issues/264)）の絵を、Codex の画像生成で作るための指示書。アバター・カットイン・結果の画面で、同じ人物に見えるように、先にキャラクターシートを作り、使う絵はそこから作る。
 
-**状態（2026-12-27）: ギンタが決まり、フウタ・ミミ・クマ吉の絵を登録した。残りの 15 人を同じ画風で作る。** 進み具合は、人物ごとの Issue（設定シートにリンクがある）で管理する。画風の見本は [`design/characters/ginta/`](../../design/characters/ginta/)。
+**状態（2026-12-27）: ギンタが決まり、フウタ・ミミ・モヘイの絵を登録した。残りの 15 人を同じ画風で作る。** 進み具合は、人物ごとの Issue（設定シートにリンクがある）で管理する。画風の見本は [`design/characters/ginta/`](../../design/characters/ginta/)。
 
 ## 1 人につき作るもの
 
@@ -72,7 +72,7 @@ CPU の人物 37 人（[設定](../cpu-characters.md)、[#264](https://github.co
 
 体つき・色・服・小物と、喜怒哀楽の姿は、1 人ずつの設定シートにある。Codex には、その人物のシートの「見た目」を渡す。
 
-[フウタ](../characters/fuuta.md)、[ノドカ](../characters/nodoka.md)、[カクロウ](../characters/kakurou.md)、[クルミ](../characters/kurumi.md)、[ナオ](../characters/nao.md)、[イアラ](../characters/iara.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[シルヴィ](../characters/sylvie.md)、[ミミ](../characters/mimi.md)、[ボーアン](../characters/boan.md)、[カナメ](../characters/kaname.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ミハル](../characters/miharu.md)、[ナディデ](../characters/nadide.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
+[フウタ](../characters/fuuta.md)、[ノドカ](../characters/nodoka.md)、[カクロウ](../characters/kakurou.md)、[クルミ](../characters/kurumi.md)、[ナオ](../characters/nao.md)、[イアラ](../characters/iara.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[シルヴィ](../characters/sylvie.md)、[ミミ](../characters/mimi.md)、[ボーアン](../characters/boan.md)、[カナメ](../characters/kaname.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ミハル](../characters/miharu.md)、[ナディデ](../characters/nadide.md)、[モヘイ](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
 
 ## 作る順番
 

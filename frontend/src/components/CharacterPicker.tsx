@@ -12,6 +12,7 @@ import {
 } from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
 import { CHALLENGE_NAMES, missingText, termsName } from '../presentation/challengeText'
+import { morph } from '../hooks/morph'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import { Button } from './Button'
 import { BadgeSlots } from './ChallengeBadge'
@@ -203,7 +204,13 @@ function OpenCard({
       className="character-card"
       aria-pressed={selected}
       disabled={disabled}
-      onClick={() => onSelect(member.id)}
+      onClick={({ currentTarget }) =>
+        morph(
+          currentTarget.querySelector<HTMLElement>('.cpu-avatar'),
+          () => onSelect(member.id),
+          () => document.querySelector<HTMLElement>('.game-start-cpu-profile .cpu-avatar')
+        )
+      }
     >
       {mark && (
         <span className={`character-card__mark character-card__mark--${mark}`}>{MARKS[mark]}</span>

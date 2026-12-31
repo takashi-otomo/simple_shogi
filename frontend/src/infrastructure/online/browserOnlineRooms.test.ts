@@ -12,12 +12,13 @@ describe('対局の部屋のサーバーとの窓口', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => history.replaceState(null, '', '/'))
 
-  it('部屋を作ると、席と自分の選んだ条件を返す', async () => {
+  it('部屋を作ると、席と自分の選んだ条件・有効期限を返す', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1000)
     const fetched = answer(200, SEAT)
     const rooms = createBrowserOnlineRooms()
     expect(await rooms.create(TERMS, 'random')).toEqual({
       ...SEAT,
-      invites: { terms: TERMS, side: 'random' }
+      invites: { terms: TERMS, side: 'random', expiresAt: 86_401_000 }
     })
     expect(fetched.mock.calls[0][0]).toBe('/api/rooms')
   })

@@ -18,6 +18,8 @@ await build({
     emptyOutDir: true,
     ssr: 'scripts/usi/main.ts',
     target: 'node22',
+    // 読みの WebAssembly も、1 つのファイルの中に入れる
+    assetsInlineLimit: Infinity,
     rollupOptions: { output: { entryFileNames: ENGINE_FILE } }
   }
 })

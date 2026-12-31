@@ -26,8 +26,14 @@ describe('テストケースの定義', () => {
     }
   })
 
-  it('単純な強さは、段階 10〜20 の総当たり', () => {
-    expect(findSuites(['strength'])[0].cases).toHaveLength(55)
+  it('単純な強さは、段階 10〜20 の総当たりと、段階 21 からの隣どうし', () => {
+    const { cases } = findSuites(['strength'])[0]
+    expect(cases).toHaveLength(55 + 3)
+    expect(cases.slice(55).map(({ id, games }) => [id, games])).toEqual([
+      ['deep-2000000-deep-1000000', 60],
+      ['deep-4000000-deep-2000000', 60],
+      ['deep-8000000-deep-4000000', 60]
+    ])
   })
 
   it('段階の範囲を自由に選べる。端の段階だけを共有すれば、同じ組は重ならない', () => {

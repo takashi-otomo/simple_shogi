@@ -57,7 +57,7 @@ export function createFakeRooms(first: { seat?: RoomSeat | null; invited?: strin
       room: ROOM,
       seat: 'b'.repeat(32),
       player: side === 'gote' ? 'gote' : 'sente',
-      invites: { terms, side }
+      invites: { terms, side, expiresAt: Date.parse('2026-12-31T09:05:00Z') }
     }),
     find: async () => ({ terms: TERMS, free: 'gote' }),
     join: async (room) => ({ room, seat: 'c'.repeat(32), player: 'gote' }),
@@ -77,8 +77,7 @@ export function createFakeRooms(first: { seat?: RoomSeat | null; invited?: strin
     watchInvitation(listener) {
       if (first.invited) listener(first.invited)
       return () => {}
-    },
-    share: null
+    }
   }
   return {
     rooms,

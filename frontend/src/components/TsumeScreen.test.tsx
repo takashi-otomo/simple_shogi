@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TsumeBestTimes } from '../domain/tsume/bestTimes'
 import { REPLY_MS } from '../hooks/useTsumeSession'
 import { parseMoveCode } from '../domain/shogi/moveCode'
@@ -73,6 +73,26 @@ describe('TsumeScreen の達成', () => {
 
     await user.click(button('次の問題'))
     expect(screen.queryByText(/^達成:/)).not.toBeInTheDocument()
+  })
+})
+
+describe('TsumeScreen の人数の合計', () => {
+  it('始めたことと、解いたこと・ヒントの数・これまでに解いた問題を渡す', async () => {
+    const [first, second] = ONE_MOVE_PROBLEMS
+    const tally = { started: vi.fn(), solved: vi.fn() }
+    const user = userEvent.setup()
+    render(
+      <TsumeScreen
+        clock={{ now: () => new Date(0) }}
+        bestTimeRepository={{ load: () => ({ [second.id]: { ms: 1, hints: 0 } }), save: () => {} }}
+        tally={tally}
+      />
+    )
+    expect(tally.started).not.toHaveBeenCalled()
+    await begin(user)
+    expect(tally.started).toHaveBeenCalledExactlyOnceWith(first.id)
+    await dropGold(user, '２二')
+    expect(tally.solved).toHaveBeenCalledExactlyOnceWith(first.id, 0, [second.id, first.id])
   })
 })
 
