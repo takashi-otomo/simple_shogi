@@ -14,6 +14,9 @@ import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
+import { ItohaShot } from './itoha/ItohaShot'
+import { ITOHA_TALKS } from './itoha/talks'
+import { prefersReducedMotion } from '../hooks/useArrival'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
@@ -24,6 +27,8 @@ export interface GuideDialogProps {
   onClose: () => void
   /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
   people?: { story: Story; beaten: readonly string[] }
+  /** 動きを付けるか。端末が動きを減らす設定なら、true でも付けない */
+  animates?: boolean
   /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
   sendsUsage?: boolean
   /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
@@ -64,11 +69,9 @@ function TacticShot({
   )
 }
 
-function Shot({
-  shot
-}: {
-  shot: { id: string; alt: string; highlights: GuideHighlight[] } | GuideShot
-}) {
+function Shot({ shot, animates }: { shot: GuideShot; animates: boolean }) {
+  const talk = ITOHA_TALKS[shot.id]
+  if (talk) return <ItohaShot shot={shot} talk={talk} animates={animates} />
   return (
     <figure className="guide__figure">
       <img
@@ -324,10 +327,12 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
 function GuideDialogContent({
   onClose,
   people,
+  animates = true,
   sendsUsage = false,
   playsOnline = false
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
+  const [moves] = useState(() => animates && !prefersReducedMotion())
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -508,7 +513,7 @@ function GuideDialogContent({
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                     {step.moves && <PieceMoveFigures moves={step.moves} />}
-                    {step.shot && <Shot shot={step.shot} />}
+                    {step.shot && <Shot shot={step.shot} animates={moves} />}
                   </div>
                 ))}
               </section>
