@@ -171,7 +171,7 @@ PR を出すと、GitHub Actions が次を行います。
 | 自由対戦の開始画面（いまは使っていない） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
 | オンライン対戦をどう作るか（案） | [オンライン対戦の設計](docs/online-play.md) |
 | 詰将棋の問題が正しいと、どう確かめたか | [検証](docs/tsume-verification.md) |
-| 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md) |
+| 詰将棋の作り方と、難易度の決め方 | [作り方](docs/tsume-composition.md)、[難易度](docs/tsume-difficulty.md)、[指標](docs/tsume-metrics.md) |
 | 機能ごとの細かい動きと、デザインとの対応 | [機能仕様](docs/feature-spec.md) |
 | コードをどこに置くか、用語 | [設計](docs/architecture.md) |
 | ガイドの画像と動画をどう作るか | [ガイドの手引き](docs/guide-playbook/README.md) |
