@@ -234655,7 +234655,7 @@
                   "id": "OzST3",
                   "name": "Guide Dialog",
                   "width": 1040,
-                  "height": 760,
+                  "height": 868,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -234668,22 +234668,21 @@
                   },
                   "fill": "$surface",
                   "cornerRadius": 12,
-                  "layout": "vertical",
+                  "layout": "none",
                   "clip": true,
                   "children": [
                     {
                       "type": "frame",
                       "id": "x1Q5Q",
+                      "x": 24,
+                      "y": 23,
                       "name": "Guide Head",
-                      "width": "fill_container",
+                      "width": 992,
+                      "height": 32,
                       "stroke": "$line",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "padding": [
-                        18,
-                        24
-                      ],
                       "justifyContent": "space_between",
                       "alignItems": "center",
                       "children": [
@@ -234696,37 +234695,27 @@
                           "fontSize": 24,
                           "fontWeight": "800",
                           "content": "遊び方"
-                        },
-                        {
-                          "id": "g51jl",
-                          "type": "ref",
-                          "ref": "cTdfk",
-                          "name": "Guide Close",
-                          "variant": {
-                            "kind": "secondary",
-                            "size": "md"
-                          },
-                          "descendants": {
-                            "c5f6g": {
-                              "content": "閉じる"
-                            }
-                          }
                         }
                       ]
                     },
                     {
                       "type": "frame",
                       "id": "IdDVf",
+                      "x": 24,
+                      "y": 130,
                       "name": "Guide Body",
-                      "width": "fill_container",
-                      "height": "fill_container",
+                      "width": 984,
+                      "height": 599,
+                      "layout": "none",
                       "children": [
                         {
                           "type": "frame",
                           "id": "GAFMU",
+                          "x": 0,
+                          "y": 0,
                           "name": "Guide Toc",
-                          "width": 220,
-                          "height": "fill_container",
+                          "width": 180,
+                          "height": 599,
                           "stroke": "$line",
                           "strokeWidth": {
                             "right": 1
@@ -234745,7 +234734,7 @@
                               "id": "xG0Qu",
                               "name": "Toc Item",
                               "width": "fill_container",
-                              "fill": "#00000000",
+                              "fill": "$ai-soft",
                               "cornerRadius": 6,
                               "padding": [
                                 8,
@@ -234756,10 +234745,10 @@
                                   "type": "text",
                                   "id": "E0YwLv",
                                   "name": "Toc Label",
-                                  "fill": "$ink-2",
+                                  "fill": "$ai",
                                   "fontFamily": "$font-ui",
                                   "fontSize": 13,
-                                  "fontWeight": "normal",
+                                  "fontWeight": "700",
                                   "content": "1. 対局を始める"
                                 }
                               ]
@@ -235158,10 +235147,10 @@
                                                   "type": "text",
                                                   "id": "e6UU0",
                                                   "name": "Toc Label",
-                                                  "fill": "$ai",
+                                                  "fill": "$ink-2",
                                                   "fontFamily": "$font-ui",
                                                   "fontSize": 12,
-                                                  "fontWeight": "700",
+                                                  "fontWeight": "normal",
                                                   "content": "銀が２六に出る"
                                                 }
                                               ]
@@ -235419,17 +235408,147 @@
                         {
                           "type": "frame",
                           "id": "PuBw6",
+                          "x": 204,
+                          "y": 0,
                           "name": "Guide Content",
-                          "width": "fill_container",
-                          "height": "fill_container",
+                          "width": 780,
+                          "height": 599,
                           "layout": "vertical",
                           "gap": 12,
-                          "padding": [
-                            20,
-                            28
-                          ],
                           "clip": true,
                           "children": [
+                            {
+                              "type": "frame",
+                              "id": "XWvUs",
+                              "name": "対局を始める",
+                              "width": 780,
+                              "height": 30,
+                              "stroke": "$line",
+                              "strokeWidth": {
+                                "bottom": 1
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jR1EH",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "対局を始める"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Xjhrv",
+                              "name": "動画",
+                              "width": 780,
+                              "layout": "vertical",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "K3VHJw",
+                                  "name": "動画の見出し",
+                                  "height": 23,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "A7Dl3i",
+                                      "width": 127,
+                                      "height": 23,
+                                      "fill": "$ink",
+                                      "cornerRadius": "$r-control",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cT56I",
+                                          "fill": "$surface",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "700",
+                                          "content": "▶ 動画（音声あり）"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "g50kYj",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "content": "対局の始め方と駒の動かし方"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "d5YyK",
+                                  "name": "映像",
+                                  "width": 780,
+                                  "height": 525,
+                                  "cornerRadius": 6,
+                                  "layout": "vertical",
+                                  "clip": true,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "id": "s6GIi",
+                                      "width": 780,
+                                      "height": 488,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "../frontend/public/guide/images/start-dialog.png",
+                                        "mode": "contain"
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "zBKa2",
+                                      "name": "Video Controls",
+                                      "width": "fill_container",
+                                      "height": 37,
+                                      "fill": "#111111",
+                                      "gap": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "UlWOx",
+                                          "name": "Play",
+                                          "fill": "#ffffff",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal",
+                                          "content": "▶"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "P3UOe",
+                                          "name": "Time",
+                                          "fill": "#ffffff",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "0:00"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
                             {
                               "type": "text",
                               "id": "yqSEM",
@@ -235742,6 +235861,57 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "R7HzFD",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "DwMxN",
+                      "x": 24,
+                      "y": 68,
+                      "name": "シンプル将棋は、1 台の画面で ",
+                      "width": 992,
+                      "height": 46,
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "textAlignVertical": "middle",
+                      "content": "シンプル将棋は、1 台の画面で 2 人が交代しながら指すことも、CPU（コンピューター）と指すこともできる将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。",
+                      "textGrowth": "fixed-width-height"
+                    },
+                    {
+                      "id": "g51jl",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "name": "Guide Close",
+                      "variant": {
+                        "kind": "secondary",
+                        "size": "md"
+                      },
+                      "x": 940,
+                      "y": 808,
+                      "width": 76,
+                      "height": 36,
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "閉じる"
+                        }
+                      }
                     }
                   ]
                 }
@@ -238218,7 +238388,7 @@
                   "id": "CmCbs",
                   "name": "Guide Dialog",
                   "width": 1040,
-                  "height": 760,
+                  "height": 868,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
@@ -238231,22 +238401,21 @@
                   },
                   "fill": "$surface",
                   "cornerRadius": 12,
-                  "layout": "vertical",
+                  "layout": "none",
                   "clip": true,
                   "children": [
                     {
                       "type": "frame",
                       "id": "okngQ",
+                      "x": 24,
+                      "y": 23,
                       "name": "Guide Head",
-                      "width": "fill_container",
+                      "width": 992,
+                      "height": 32,
                       "stroke": "$line",
                       "strokeWidth": {
                         "bottom": 1
                       },
-                      "padding": [
-                        18,
-                        24
-                      ],
                       "justifyContent": "space_between",
                       "alignItems": "center",
                       "children": [
@@ -238259,37 +238428,27 @@
                           "fontSize": 24,
                           "fontWeight": "800",
                           "content": "遊び方"
-                        },
-                        {
-                          "id": "fOSaF",
-                          "type": "ref",
-                          "ref": "cTdfk",
-                          "name": "Guide Close",
-                          "variant": {
-                            "kind": "secondary",
-                            "size": "md"
-                          },
-                          "descendants": {
-                            "c5f6g": {
-                              "content": "閉じる"
-                            }
-                          }
                         }
                       ]
                     },
                     {
                       "type": "frame",
                       "id": "Spqp0",
+                      "x": 24,
+                      "y": 130,
                       "name": "Guide Body",
-                      "width": "fill_container",
-                      "height": "fill_container",
+                      "width": 984,
+                      "height": 599,
+                      "layout": "none",
                       "children": [
                         {
                           "type": "frame",
                           "id": "zQTvh",
+                          "x": 0,
+                          "y": 0,
                           "name": "Guide Toc",
-                          "width": 220,
-                          "height": "fill_container",
+                          "width": 180,
+                          "height": 599,
                           "stroke": "$line",
                           "strokeWidth": {
                             "right": 1
@@ -238993,15 +239152,13 @@
                         {
                           "type": "frame",
                           "id": "F8Z26F",
+                          "x": 204,
+                          "y": 0,
                           "name": "Guide Content",
-                          "width": "fill_container",
-                          "height": "fill_container",
+                          "width": 780,
+                          "height": 599,
                           "layout": "vertical",
                           "gap": 12,
-                          "padding": [
-                            20,
-                            28
-                          ],
                           "clip": true,
                           "children": [
                             {
@@ -239080,7 +239237,53 @@
                               "width": "fill_container",
                               "layout": "vertical",
                               "gap": 8,
+                              "padding": [
+                                4,
+                                0,
+                                0,
+                                0
+                              ],
                               "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "spxO3",
+                                  "name": "動画の見出し",
+                                  "height": 23,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "KrMkZ",
+                                      "width": 127,
+                                      "height": 23,
+                                      "fill": "$ink",
+                                      "cornerRadius": "$r-control",
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "XKYWr",
+                                          "fill": "$surface",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "700",
+                                          "content": "▶ 動画（音声あり）"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HDF5w",
+                                      "fill": "$ink",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "700",
+                                      "content": "棒銀の流れ"
+                                    }
+                                  ]
+                                },
                                 {
                                   "type": "frame",
                                   "id": "HrKVK",
@@ -239273,16 +239476,6 @@
                                       ]
                                     }
                                   ]
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "WdNQG",
-                                  "name": "Video Caption",
-                                  "fill": "$ink-2",
-                                  "fontFamily": "$font-ui",
-                                  "fontSize": 13,
-                                  "fontWeight": "normal",
-                                  "content": "▶ 動画: 棒銀の流れ"
                                 }
                               ]
                             },
@@ -239424,6 +239617,57 @@
                           ]
                         }
                       ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "BDCGd",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "id": "i4SdJT",
+                      "x": 24,
+                      "y": 68,
+                      "name": "シンプル将棋は、1 台の画面で ",
+                      "width": 992,
+                      "height": 46,
+                      "fill": "$ink-2",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "textAlignVertical": "middle",
+                      "content": "シンプル将棋は、1 台の画面で 2 人が交代しながら指すことも、CPU（コンピューター）と指すこともできる将棋アプリです。このガイドでは、対局の始め方から結果の確認までを順に説明します。",
+                      "textGrowth": "fixed-width-height"
+                    },
+                    {
+                      "id": "fOSaF",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "name": "Guide Close",
+                      "variant": {
+                        "kind": "secondary",
+                        "size": "md"
+                      },
+                      "x": 940,
+                      "y": 808,
+                      "width": 76,
+                      "height": 36,
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "閉じる"
+                        }
+                      }
                     }
                   ]
                 }
@@ -241946,7 +242190,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface-2",
                       "layout": "none",
                       "clip": true,
@@ -242318,7 +242562,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 780,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -243962,9 +244206,9 @@
                       "type": "ref",
                       "ref": "cTdfk",
                       "name": "閉じる",
-                      "width": 100,
-                      "height": 44,
-                      "x": 916,
+                      "width": 76,
+                      "height": 36,
+                      "x": 940,
                       "y": 808,
                       "variant": {
                         "kind": "secondary",
@@ -243974,6 +244218,21 @@
                         "c5f6g": {
                           "content": "閉じる"
                         }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ATNtI",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
                       }
                     }
                   ]
@@ -246497,7 +246756,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface-2",
                       "layout": "none",
                       "clip": true,
@@ -246869,7 +247128,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 780,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -247391,9 +247650,9 @@
                       "type": "ref",
                       "ref": "cTdfk",
                       "name": "閉じる",
-                      "width": 100,
-                      "height": 44,
-                      "x": 916,
+                      "width": 76,
+                      "height": 36,
+                      "x": 940,
                       "y": 808,
                       "variant": {
                         "kind": "secondary",
@@ -247403,6 +247662,21 @@
                         "c5f6g": {
                           "content": "閉じる"
                         }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "IF90R",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
                       }
                     }
                   ]
@@ -249927,7 +250201,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -250296,7 +250570,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 780,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -250517,6 +250791,21 @@
                         "c5f6g": {
                           "content": "閉じる"
                         }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "F4Ce02",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
                       }
                     }
                   ]
@@ -267757,7 +268046,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -268144,7 +268433,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 780,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -268451,6 +268740,21 @@
                         "c5f6g": {
                           "content": "閉じる"
                         }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "LtOXz",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
                       }
                     }
                   ]
@@ -294166,7 +294470,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -294553,7 +294857,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 780,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -296849,6 +297153,21 @@
                         "c5f6g": {
                           "content": "閉じる"
                         }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "ujHU0",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "mode": "contain"
                       }
                     }
                   ]
@@ -302857,7 +303176,7 @@
                       "y": 130,
                       "name": "目次",
                       "width": 180,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -303244,7 +303563,7 @@
                       "y": 130,
                       "name": "本文",
                       "width": 788,
-                      "height": 662,
+                      "height": 599,
                       "fill": "$surface",
                       "layout": "none",
                       "clip": true,
@@ -303253,7 +303572,7 @@
                           "type": "rectangle",
                           "id": "xU8fF",
                           "x": 0,
-                          "y": 0,
+                          "y": 111,
                           "name": "対局を始めるの図",
                           "width": 780,
                           "height": 488,
@@ -303271,7 +303590,7 @@
                           "type": "rectangle",
                           "id": "arumd",
                           "x": 212,
-                          "y": 148,
+                          "y": 259,
                           "name": "① 朱",
                           "width": 356,
                           "height": 74,
@@ -303283,7 +303602,7 @@
                           "type": "rectangle",
                           "id": "K3IY9h",
                           "x": 215.5,
-                          "y": 151.5,
+                          "y": 262.5,
                           "name": "① 白",
                           "width": 349,
                           "height": 67,
@@ -303292,122 +303611,18 @@
                           "cornerRadius": 9
                         },
                         {
-                          "type": "rectangle",
-                          "id": "AixBN",
+                          "type": "text",
+                          "id": "UuF9e",
                           "x": 0,
-                          "y": 499,
-                          "name": "イトハの絵",
-                          "width": 150,
-                          "height": 144,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-075/sp-itoha.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "rectangle",
-                          "id": "qpGfr",
-                          "x": 166,
-                          "y": 544,
-                          "name": "吹き出し",
-                          "width": 614,
-                          "height": 64,
-                          "stroke": "$line",
-                          "strokeWidth": 1,
-                          "fill": "$surface",
-                          "cornerRadius": 12
-                        },
-                        {
-                          "type": "path",
-                          "id": "OxtIv",
-                          "x": 158,
-                          "y": 569,
-                          "name": "しっぽ",
-                          "width": 9,
-                          "height": 16,
-                          "stroke": "$line",
-                          "strokeWidth": 1,
-                          "fill": "$surface",
-                          "geometry": "M9 0l-9 8 9 8"
-                        },
-                        {
-                          "type": "text",
-                          "id": "aioBD",
-                          "x": 181,
-                          "y": 555,
-                          "name": "話者",
-                          "width": 100,
-                          "height": 20,
-                          "fill": "$shu",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 12,
-                          "fontWeight": "700",
-                          "lineHeight": 1.6,
-                          "content": "イトハ",
-                          "textGrowth": "fixed-width-height"
-                        },
-                        {
-                          "type": "text",
-                          "id": "ZuzC5",
-                          "x": 181,
-                          "y": 574,
-                          "name": "解説",
-                          "width": 584,
-                          "height": 26,
+                          "y": 0,
+                          "width": 780,
+                          "height": 110,
                           "fill": "$ink",
                           "fontFamily": "$font-ui",
                           "fontSize": 14,
                           "fontWeight": "normal",
-                          "lineHeight": 1.6,
-                          "content": "「ストーリー」では、ひとりずつ順番に対局します。迷ったら、ここからどうぞ。",
-                          "textGrowth": "fixed-width-height"
-                        },
-                        {
-                          "id": "j3JLrN",
-                          "type": "ref",
-                          "ref": "cTdfk",
-                          "name": "次へ",
-                          "variant": {
-                            "kind": "secondary",
-                            "size": "sm"
-                          },
-                          "x": 166,
-                          "y": 615,
-                          "width": 46,
-                          "height": 28,
-                          "descendants": {
-                            "c5f6g": {
-                              "content": "次へ"
-                            }
-                          }
-                        },
-                        {
-                          "type": "rectangle",
-                          "id": "v3Ojt",
-                          "x": 0,
-                          "y": 651,
-                          "name": "凡例",
-                          "width": 780,
-                          "height": 26,
-                          "fill": "$ai-soft",
-                          "cornerRadius": 6
-                        },
-                        {
-                          "type": "text",
-                          "id": "d1TpYO",
-                          "x": 8,
-                          "y": 653,
-                          "name": "凡例文",
-                          "width": 760,
-                          "height": 23,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "lineHeight": 1.6,
-                          "content": "① 次の相手に挑む",
+                          "lineHeight": 1.8,
+                          "content": "題を解きます。\n「対 CPU 戦」と「観戦」は、ストーリーで 1 人に勝つと使えるようになります。\n遊び方を選ぶと、設定の画面が出ます。「対局を始める」を押すと時計が動き出します。Enter キーでも始められます。最初\nは持ち時間なしで、使った時間を記録します。",
                           "textGrowth": "fixed-width-height"
                         }
                       ]
@@ -303428,6 +303643,82 @@
                       "descendants": {
                         "c5f6g": {
                           "content": "閉じる"
+                        }
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "AixBN",
+                      "x": 24,
+                      "y": 744,
+                      "name": "イトハの絵",
+                      "width": 104,
+                      "height": 100,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "../docs/design-handoffs/images/CX-078/itoha-talk.png",
+                        "mode": "contain"
+                      }
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "qpGfr",
+                      "x": 140,
+                      "y": 772,
+                      "name": "吹き出し",
+                      "width": 718,
+                      "height": 44,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "cornerRadius": 12
+                    },
+                    {
+                      "type": "path",
+                      "id": "OxtIv",
+                      "x": 132,
+                      "y": 784,
+                      "name": "しっぽ",
+                      "width": 9,
+                      "height": 16,
+                      "stroke": "$line",
+                      "strokeWidth": 1,
+                      "fill": "$surface",
+                      "geometry": "M9 0l-9 8 9 8"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZuzC5",
+                      "x": 155,
+                      "y": 781,
+                      "name": "解説",
+                      "width": 688,
+                      "height": 26,
+                      "fill": "$ink",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.6,
+                      "content": "「ストーリー」では、ひとりずつ順番に対局します。迷ったら、ここからどうぞ。",
+                      "textGrowth": "fixed-width-height"
+                    },
+                    {
+                      "id": "j3JLrN",
+                      "type": "ref",
+                      "ref": "cTdfk",
+                      "name": "次へ",
+                      "variant": {
+                        "kind": "secondary",
+                        "size": "md"
+                      },
+                      "x": 870,
+                      "y": 808,
+                      "width": 62,
+                      "height": 36,
+                      "descendants": {
+                        "c5f6g": {
+                          "content": "次へ"
                         }
                       }
                     }
@@ -388997,7 +389288,7 @@
                   "y": 250,
                   "name": "本文",
                   "width": 342,
-                  "height": 322,
+                  "height": 282,
                   "fill": "$surface",
                   "layout": "none",
                   "clip": true,
@@ -390641,10 +390932,10 @@
                   "type": "ref",
                   "ref": "cTdfk",
                   "name": "閉じる",
-                  "width": 100,
+                  "width": 76,
                   "height": 44,
-                  "x": 258,
-                  "y": 588,
+                  "x": 282,
+                  "y": 592,
                   "variant": {
                     "kind": "secondary",
                     "size": "md"
@@ -390653,6 +390944,21 @@
                     "c5f6g": {
                       "content": "閉じる"
                     }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "B2Ot7",
+                  "x": 16,
+                  "y": 552,
+                  "name": "イトハの絵",
+                  "width": 88,
+                  "height": 84,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "mode": "contain"
                   }
                 }
               ]
@@ -390833,7 +391139,7 @@
                   "y": 250,
                   "name": "本文",
                   "width": 334,
-                  "height": 326,
+                  "height": 285,
                   "fill": "$surface",
                   "layout": "none",
                   "clip": true,
@@ -391055,6 +391361,21 @@
                     "c5f6g": {
                       "content": "閉じる"
                     }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "T4AG5X",
+                  "x": 16,
+                  "y": 552,
+                  "name": "イトハの絵",
+                  "width": 88,
+                  "height": 84,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "mode": "contain"
                   }
                 }
               ]
@@ -398079,7 +398400,7 @@
                   "y": 250,
                   "name": "本文",
                   "width": 334,
-                  "height": 322,
+                  "height": 282,
                   "fill": "$surface",
                   "layout": "none",
                   "clip": true,
@@ -398386,6 +398707,21 @@
                     "c5f6g": {
                       "content": "閉じる"
                     }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "jokKw",
+                  "x": 16,
+                  "y": 552,
+                  "name": "イトハの絵",
+                  "width": 88,
+                  "height": 84,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "mode": "contain"
                   }
                 }
               ]
@@ -412366,7 +412702,7 @@
                   "y": 250,
                   "name": "本文",
                   "width": 334,
-                  "height": 322,
+                  "height": 282,
                   "fill": "$surface",
                   "layout": "none",
                   "clip": true,
@@ -413138,6 +413474,21 @@
                     "c5f6g": {
                       "content": "閉じる"
                     }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "r9ofPX",
+                  "x": 16,
+                  "y": 552,
+                  "name": "イトハの絵",
+                  "width": 88,
+                  "height": 84,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "mode": "contain"
                   }
                 }
               ]
@@ -416698,7 +417049,7 @@
                   "y": 250,
                   "name": "本文",
                   "width": 342,
-                  "height": 322,
+                  "height": 230,
                   "fill": "$surface",
                   "layout": "none",
                   "clip": true,
@@ -416707,7 +417058,7 @@
                       "type": "rectangle",
                       "id": "MA8lv",
                       "x": 0,
-                      "y": -52,
+                      "y": 21,
                       "name": "対局を始めるの図",
                       "width": 334,
                       "height": 209,
@@ -416725,7 +417076,7 @@
                       "type": "rectangle",
                       "id": "qstaL",
                       "x": 88,
-                      "y": 9,
+                      "y": 82,
                       "name": "① 朱",
                       "width": 158,
                       "height": 37,
@@ -416737,7 +417088,7 @@
                       "type": "rectangle",
                       "id": "e9W7a",
                       "x": 91.5,
-                      "y": 12.5,
+                      "y": 85.5,
                       "name": "① 白",
                       "width": 151,
                       "height": 30,
@@ -416746,96 +417097,19 @@
                       "cornerRadius": 9
                     },
                     {
-                      "type": "rectangle",
-                      "id": "MBTXZ",
+                      "type": "text",
+                      "id": "Gy6Si",
                       "x": 0,
-                      "y": 169,
-                      "name": "イトハの絵",
-                      "width": 96,
-                      "height": 92,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-075/sp-itoha.png",
-                        "mode": "contain"
-                      }
-                    },
-                    {
-                      "type": "rectangle",
-                      "id": "Z5tfTr",
-                      "x": 108,
-                      "y": 169,
-                      "name": "吹き出し",
-                      "width": 226,
-                      "height": 108,
-                      "stroke": "$line",
-                      "strokeWidth": 1,
-                      "fill": "$surface",
-                      "cornerRadius": 12
-                    },
-                    {
-                      "type": "path",
-                      "id": "hjf79",
-                      "x": 100,
-                      "y": 194,
-                      "name": "しっぽ",
-                      "width": 9,
-                      "height": 16,
-                      "stroke": "$line",
-                      "strokeWidth": 1,
-                      "fill": "$surface",
-                      "geometry": "M9 0l-9 8 9 8"
-                    },
-                    {
-                      "type": "text",
-                      "id": "ytDo1",
-                      "x": 123,
-                      "y": 180,
-                      "name": "話者",
-                      "width": 100,
-                      "height": 20,
-                      "fill": "$shu",
-                      "fontFamily": "$font-ui",
-                      "fontSize": 12,
-                      "fontWeight": "700",
-                      "lineHeight": 1.6,
-                      "content": "イトハ",
-                      "textGrowth": "fixed-width-height"
-                    },
-                    {
-                      "type": "text",
-                      "id": "XViuG",
-                      "x": 123,
-                      "y": 199,
-                      "name": "解説",
-                      "width": 196,
-                      "height": 70,
+                      "y": -3,
+                      "width": 334,
+                      "height": 25,
                       "fill": "$ink",
                       "fontFamily": "$font-ui",
                       "fontSize": 14,
                       "fontWeight": "normal",
-                      "lineHeight": 1.6,
-                      "content": "「ストーリー」では、ひとりずつ順番に対局します。迷ったら、ここからどうぞ。",
+                      "lineHeight": 1.4,
+                      "content": "を記録します。",
                       "textGrowth": "fixed-width-height"
-                    },
-                    {
-                      "id": "dDffS",
-                      "type": "ref",
-                      "ref": "cTdfk",
-                      "name": "次へ",
-                      "variant": {
-                        "kind": "secondary",
-                        "size": "sm"
-                      },
-                      "x": 108,
-                      "y": 285,
-                      "width": 46,
-                      "height": 44,
-                      "descendants": {
-                        "c5f6g": {
-                          "content": "次へ"
-                        }
-                      }
                     }
                   ]
                 },
@@ -416855,6 +417129,82 @@
                   "descendants": {
                     "c5f6g": {
                       "content": "閉じる"
+                    }
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "MBTXZ",
+                  "x": 16,
+                  "y": 552,
+                  "name": "イトハの絵",
+                  "width": 88,
+                  "height": 84,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../docs/design-handoffs/images/CX-078/itoha-talk.png",
+                    "mode": "contain"
+                  }
+                },
+                {
+                  "type": "rectangle",
+                  "id": "Z5tfTr",
+                  "x": 112,
+                  "y": 500,
+                  "name": "吹き出し",
+                  "width": 246,
+                  "height": 84,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "cornerRadius": 12
+                },
+                {
+                  "type": "path",
+                  "id": "hjf79",
+                  "x": 104,
+                  "y": 551,
+                  "name": "しっぽ",
+                  "width": 9,
+                  "height": 16,
+                  "stroke": "$line",
+                  "strokeWidth": 1,
+                  "fill": "$surface",
+                  "geometry": "M9 0l-9 8 9 8"
+                },
+                {
+                  "type": "text",
+                  "id": "XViuG",
+                  "x": 125,
+                  "y": 508,
+                  "name": "解説",
+                  "width": 220,
+                  "height": 70,
+                  "fill": "$ink",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.6,
+                  "content": "「ストーリー」では、ひとりずつ\n順番に対局します。迷ったら、こ\nこからどうぞ。",
+                  "textGrowth": "fixed-width-height"
+                },
+                {
+                  "id": "dDffS",
+                  "type": "ref",
+                  "ref": "cTdfk",
+                  "name": "次へ",
+                  "variant": {
+                    "kind": "secondary",
+                    "size": "md"
+                  },
+                  "x": 112,
+                  "y": 592,
+                  "width": 62,
+                  "height": 44,
+                  "descendants": {
+                    "c5f6g": {
+                      "content": "次へ"
                     }
                   }
                 }

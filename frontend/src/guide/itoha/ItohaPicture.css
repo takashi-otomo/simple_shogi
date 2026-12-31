@@ -1,0 +1,62 @@
+.itoha-shot__picture {
+  position: relative;
+}
+
+/* 説明している番号の枠。画像の赤枠に重ねる */
+.itoha-shot__frame {
+  position: absolute;
+  border-radius: var(--r-control);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 7px var(--shu);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.itoha-shot__frame[data-lit='true'] {
+  opacity: 1;
+}
+
+.itoha-shot[data-animates='true'] .itoha-shot__frame {
+  transition: opacity 0.15s;
+}
+
+.itoha-shot[data-animates='true'] .itoha-shot__frame[data-lit='true'] {
+  animation: itoha-frame 1.1s ease-in-out 8 alternate;
+}
+
+@keyframes itoha-frame {
+  to {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 12px color-mix(in srgb, var(--shu) 55%, transparent);
+  }
+}
+
+.itoha-shot__legend {
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itoha-shot__legend:hover {
+  background: var(--ai-soft);
+}
+
+.itoha-shot__legend[aria-current] {
+  background: var(--ai-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .itoha-shot__legend {
+    min-height: 44px;
+  }
+}
