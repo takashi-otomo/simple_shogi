@@ -1,6 +1,15 @@
 /* いつも左下にいる案内役。ダイアログの下の段に、「閉じる」と並べる */
+/* 本文がこの段の下にもぐって見えるよう、面の色を変えて端まで敷き、上の端に線と影を付ける */
 .guide-dialog .dialog__actions:has(.helper-dock) {
+  --dock-line: #b9bab4;
+  --dock-shadow: #1f1d1a33;
+  position: relative;
   align-items: flex-end;
+  margin: -16px -24px -24px;
+  padding: 12px 24px 20px;
+  border-top: 1px solid var(--dock-line);
+  background: var(--surface-2);
+  box-shadow: 0 -6px 14px var(--dock-shadow);
 }
 
 .helper-dock {
@@ -14,6 +23,11 @@
 }
 
 @media (prefers-color-scheme: dark) {
+  .guide-dialog .dialog__actions:has(.helper-dock) {
+    --dock-line: #5a564f;
+    --dock-shadow: #000000b3;
+  }
+
   .helper-dock {
     --helper-back: #5d6f8f;
   }
@@ -212,6 +226,15 @@
   from {
     opacity: 0;
     translate: -8px 0;
+  }
+}
+
+/* スマホの縦と横。Dialog.css の余白に合わせる */
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .guide-dialog .dialog__actions:has(.helper-dock) {
+    position: sticky;
+    margin: -12px -16px 0;
+    padding: 10px 16px 12px;
   }
 }
 
