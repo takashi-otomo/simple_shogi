@@ -1,5 +1,6 @@
 import { drawFace, LIPS, type FaceState } from './face'
-import { AT_REST, createMesh, VIEW, type BodyMotion, type DrawMesh } from './mesh'
+import { fitCanvas } from './fitCanvas'
+import { AT_REST, createMesh, type BodyMotion, type DrawMesh } from './mesh'
 import { clamp, lag, makeNoise, randomInterval, Spring } from './motion'
 import { loadParts, type Parts } from './parts'
 import type { ItohaPose } from './talks'
@@ -149,12 +150,7 @@ export class ItohaRig {
 
   private resize() {
     const width = Math.round(this.canvas.clientWidth * Math.min(2, window.devicePixelRatio || 1))
-    const height = Math.round((width * VIEW.h) / VIEW.w)
-    if (width > 0 && this.canvas.width !== width)
-      for (const canvas of [this.canvas, this.picture]) {
-        canvas.width = width
-        canvas.height = height
-      }
+    for (const canvas of [this.canvas, this.picture]) fitCanvas(canvas, width)
     this.draw()
   }
 
