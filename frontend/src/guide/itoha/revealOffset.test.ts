@@ -20,7 +20,11 @@ describe('revealOffset', () => {
     expect(revealOffset({ picture: 10, frame: 40, bubble: 0, guide: 50 })).toBe(40)
   })
 
-  it('枠と吹き出しが一緒に入らなければ、吹き出しを見せる', () => {
-    expect(revealOffset({ picture: 10, frame: 40, bubble: 200, guide: 250 })).toBe(200)
+  it('図の全体が入らず、上に隠れていれば、説明の下端にそろうまで戻す', () => {
+    expect(revealOffset({ picture: -260, frame: -121, bubble: -300, guide: -227 })).toBe(-227)
+  })
+
+  it('枠と吹き出しが一緒に入らなければ、説明とボタンを見せる', () => {
+    expect(revealOffset({ picture: 10, frame: 40, bubble: 200, guide: 250 })).toBe(250)
   })
 })
