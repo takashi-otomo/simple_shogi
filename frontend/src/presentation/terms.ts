@@ -4,12 +4,12 @@
  * 前の版を読んだ人に、次に開いたとき、もう一度読んでもらう。誤字など、中身の変わらない直しでは、版を変えない。
  * サイトポリシー（components/SitePolicy.tsx）の中身を変えたときも、同じにする
  */
-export const TERMS_VERSION = '2027-01-02'
+export const TERMS_VERSION = '2026-12-31'
 
 /** 版ごとの、変わった点。新しい順 */
 const TERMS_CHANGES: readonly { readonly version: string; readonly text: string }[] = [
   {
-    version: '2027-01-02',
+    version: '2026-12-31',
     text: '詰将棋を解いた人数と、問題ごとの始めた人・解いた人の数の合計を、サーバーに残すようにしました。だれが解いたかは残しません。'
   },
   {
