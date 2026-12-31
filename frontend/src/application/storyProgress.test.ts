@@ -93,6 +93,7 @@ describe('縛り', () => {
       completed: false,
       badge: 'quick',
       appeared: null,
+      heardFrom: null,
       streak: null
     })
     expect(storyProgress.loadBadges()).toEqual({ komorebi: { quick: [character.id] } })

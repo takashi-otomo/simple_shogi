@@ -2,6 +2,7 @@
 import {
   beyondChallenges,
   findBeyond,
+  heardMore,
   isLastOpponent,
   type Beyond,
   type Beyonds
@@ -90,6 +91,8 @@ export interface StoryReward extends Pick<StoryWin, 'opened' | 'completed'> {
   readonly appeared: CpuCharacter | null
   /** 最後の相手との対局の後の、連勝の数。ほかの対局では null */
   readonly streak: number | null
+  /** 今回の勝ちで、新しい話を聞けた相手 */
+  readonly heardFrom: CpuCharacter | null
 }
 
 export const NO_REWARD: StoryReward = {
@@ -97,7 +100,8 @@ export const NO_REWARD: StoryReward = {
   completed: false,
   badge: null,
   appeared: null,
-  streak: null
+  streak: null,
+  heardFrom: null
 }
 
 /** サーバーが確かめた後に、レベル 20 の先の相手について、新しく手に入ったもの */
@@ -110,6 +114,7 @@ export function beyondReward(
   const { id, guest } = character
   const had = challenge && before?.record.badges[challenge]?.includes(id)
   return {
+    heardFrom: heardMore(id, before, after) ? (findBeyond(after, id) ?? character) : null,
     appeared: after.people.find((person) => !findBeyond(before, person.id)) ?? null,
     ...(guest && challenge && !had && { badge: challenge }),
     ...(isLastOpponent(character) && { streak: after.record.streak })

@@ -29,6 +29,12 @@ export const streakText = (streak: number): readonly [string, string] | null =>
       ? [`${streak} 連勝中`, `あと ${WINS_NEEDED - streak} 勝`]
       : [`続けて ${WINS_NEEDED} 回勝ちました`, '名人になりました。']
 
+/** まだ話が残っていることだけを伝える。いくつあるか、どう聞くかは書かない */
+export const MORE_TO_HEAR = 'まだ、聞いていない話があるようです。'
+
+export const heardText = (name: string): string =>
+  `${name}の話が増えました。「遊び方」の「人物」で読めます。`
+
 export type Outcome = 'win' | 'draw' | 'lose'
 
 export function streakResultText(

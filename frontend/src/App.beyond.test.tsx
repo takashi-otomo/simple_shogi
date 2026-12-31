@@ -262,4 +262,52 @@ describe('レベル 20 の先の相手', () => {
       expect(await screen.findByRole('dialog', { name: /再生|振り返/ })).toBeVisible()
     })
   })
+
+  it('勝って話が増えると、結果に知らせ、「遊び方」で読める', async () => {
+    const reading = {
+      facts: [],
+      stories: [{ title: '見出し', text: '話' }],
+      ties: [],
+      hasMore: true
+    }
+    await setup({
+      people: [person(21)],
+      character: 'b21',
+      cpuSide: 'gote',
+      onClaim: {
+        people: [person(21), person(22)],
+        record: { ...NO_BEYOND_RECORD, beaten: ['b21'] },
+        readings: { b21: reading }
+      }
+    })
+    await press()
+    const dialog = await win()
+    expect(
+      await dialog.findByText('相手21の話が増えました。「遊び方」の「人物」で読めます。')
+    ).toBeVisible()
+    await userEvent.click(dialog.getByRole('button', { name: '盤面を見る' }))
+    await userEvent.click(screen.getByRole('button', { name: '遊び方' }))
+    await userEvent.click(
+      within(screen.getByRole('list', { name: 'この先の相手' })).getByRole('button', {
+        name: /相手21/
+      })
+    )
+    expect(screen.getByText('話')).toBeVisible()
+  })
+
+  it('もう聞いた話だけなら、結果に知らせない', async () => {
+    const readings = { b21: { facts: [], stories: [], ties: [], hasMore: true } }
+    await setup({
+      people: [person(21), person(22)],
+      record: { beaten: ['b21'] },
+      character: 'b21',
+      cpuSide: 'gote',
+      onBegin: { readings },
+      onClaim: { readings: structuredClone(readings) }
+    })
+    await press()
+    const dialog = await win()
+    await waitFor(() => expect(dialog.queryByText(/確かめています/)).not.toBeInTheDocument())
+    expect(dialog.queryByText(/話が増えました/)).not.toBeInTheDocument()
+  })
 })

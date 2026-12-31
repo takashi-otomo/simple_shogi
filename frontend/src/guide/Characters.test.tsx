@@ -33,7 +33,7 @@ describe('遊び方の「人物」', () => {
       workTerm: '立場',
       namesInText: false
     } as const
-    const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn() }
+    const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn(), onPlay: vi.fn() }
     const notice = '人物は架空です。写真は画像生成で作りました。'
     const { rerender } = render(<Characters story={STORIES['girls-school']} {...props} />)
     expect(screen.getByText(notice)).toBeInTheDocument()
