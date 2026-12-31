@@ -14,8 +14,8 @@ export type KyokoParts = Record<keyof typeof URLS, HTMLImageElement>
 
 /** もとの絵の一辺。以下の位置はすべて、この中の画素 */
 export const SIZE = 1024
-/** 画面に出す範囲（顔に寄せる） */
-export const VIEW = { x: 222, y: 126, size: 580 }
+/** 画面に出す範囲（頭の上から、胸の下まで） */
+export const VIEW = { x: 63, y: 116, size: 900 }
 /** 差し替える目と口を含む範囲 */
 export const FACE = { x: 404, y: 356, w: 220, h: 256 }
 /** 口の絵が入る範囲 */

@@ -70,3 +70,7 @@ Pencil の `save` は `Saved the document.` を返しました。同じ URI か�
 ## 6. うまくいかなかった点
 
 初回の追加時に、Pencil が線端と角の設定名を受け付けませんでした。保存前に全15個の矢印を `strokeLinecap` と `strokeLinejoin` で丸く設定し、保存後に全15個の線端を再確認しました。
+
+## 追記: 京子の映る範囲（Claude が直した分）
+
+京子を引きにしたので、20h の `y84V7C` と M7f の `x39jTF` の絵を `images/CX-083/kyoko-talk.png` に差し替えた。位置と大きさは変えていない。直す前の写しは `design/snapshots/shogi-2027-01-01-kyoko-view-before.pen`。
