@@ -27,10 +27,10 @@ export const MOUTH = { x: 436, y: 480, w: 158, h: 88 }
 
 /** 手の絵を置く所と、振る軸（ひじ）。hands.py が書き出す値 */
 export const HANDS = {
-  show: { x: 584, y: 710, w: 367, h: 314, pivot: [657, 1060] },
-  point: { x: 620, y: 684, w: 303, h: 340, pivot: [696, 1060] },
-  hello: { x: 438, y: 804, w: 364, h: 246, pivot: [711, 1086] },
-  clasp: { x: 190, y: 794, w: 625, h: 244, pivot: [498, 1074] }
+  show: { x: 751, y: 630, w: 194, h: 420, pivot: [818, 1060] },
+  point: { x: 735, y: 639, w: 180, h: 411, pivot: [808, 1060] },
+  hello: { x: 438, y: 804, w: 364, h: 246, pivot: [711, 1060] },
+  clasp: { x: 190, y: 794, w: 624, h: 256, pivot: [498, 1060] }
 } as const
 export type HandName = keyof typeof HANDS
 
