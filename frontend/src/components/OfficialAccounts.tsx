@@ -15,7 +15,7 @@ const ACCOUNTS = [
   }
 ]
 
-/** 公式の SNS アカウントへのリンク。ヘッダーでは、幅が足りないとアイコンだけにする（デザイン CX-075） */
+/** 公式の SNS アカウントへのリンク。ヘッダーでは、幅が足りないとアイコンだけにする（デザイン CX-077） */
 export function OfficialAccounts() {
   return (
     <ul className="official-accounts" aria-label="公式アカウント">

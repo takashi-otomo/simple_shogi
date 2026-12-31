@@ -14,6 +14,7 @@ import { GUIDE } from './content'
 import { GUIDE_TACTICS } from './tactics/content'
 import { GuideDialog } from './GuideDialog'
 import { formatTimestamp } from './format'
+import { sectionId } from './legalSections'
 import type { GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
@@ -191,6 +192,12 @@ describe('GuideDialog', () => {
       for (const h of shot.highlights) expect(legend).toHaveTextContent(h.caption)
     }
     expect(screen.getByText(/^① 次の相手に挑む$/)).toBeInTheDocument()
+  })
+
+  it('案内役のイトハは、「対局を始める」と「持ち駒を打つ」の図だけに付く', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const talks = screen.getAllByRole('group', { name: 'イトハの説明' })
+    expect(talks.map((t) => t.closest('section')!.id)).toEqual(['start', 'drop'].map(sectionId))
   })
 
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
