@@ -1,0 +1,129 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>動くイトハの見本（#540）</title>
+<style>
+:root{--bg:#eeefec;--surface:#fafaf8;--surface-2:#e4e5e1;--line:#d3d4cf;--ink:#1f1d1a;--ink-2:#5b5852;--ai:#27406b;--ai-soft:#27406b1a;--on-ai:#fff;--shu:#b8352a;--disc:#dbe2ec;--bubble:#fff}
+:root[data-dark]{--bg:#171615;--surface:#201e1c;--surface-2:#2a2825;--line:#3a3733;--ink:#edebe6;--ink-2:#b3afa7;--ai:#8fa8d8;--ai-soft:#8fa8d82e;--on-ai:#12161f;--shu:#e06a5c;--disc:#5d6f8f;--bubble:#2a2825;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.7 'Zen Kaku Gothic New','Hiragino Sans','Noto Sans JP',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:6px 12px;min-height:36px}
+button[aria-pressed=true]{background:var(--ai);color:var(--on-ai);border-color:var(--ai)}button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 64px}h1{font-size:22px}h2{font-size:17px;margin:36px 0 8px}.note{color:var(--ink-2)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0}.bar>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.itoha{display:block;width:100%;aspect-ratio:444/426}
+.disc{position:relative;border-radius:14px;background:linear-gradient(transparent 22%,var(--disc) 22%);overflow:hidden;flex:none}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:720px}.face{overflow:hidden;border-radius:10px;background:var(--disc);aspect-ratio:1.25}.face canvas{width:215%;margin:-88% 0 0 -57.5%}.kana{font-size:30px;font-weight:700;min-height:51px}
+.compare figure{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.frame{max-width:1040px;height:720px;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;position:relative}
+.frame>h3{font-size:18px}.guide{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;flex:1;min-height:0}
+.side{display:flex;flex-direction:column;min-height:0;gap:12px}.toc{list-style:none;padding:0;overflow:auto;flex:1}.toc a{display:block;padding:6px 8px;border-radius:6px;color:var(--ai);text-decoration:none}.toc a[aria-current]{background:var(--ai-soft);box-shadow:inset 3px 0 0 var(--ai);font-weight:700}
+.body{overflow-y:auto;padding-right:8px;position:relative}.sec+.sec{margin-top:36px}.sec h4{font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}.sec h5{font-size:14px;margin-top:16px}.sec p{margin-top:8px}
+.shot{position:relative;margin-top:12px}.shot img{display:block;width:100%;border:1px solid var(--line);border-radius:6px}
+.spot{position:absolute;border-radius:8px;box-shadow:0 0 0 3px #fff,0 0 0 7px var(--shu);opacity:0;transition:opacity .15s;pointer-events:none}.spot.on{opacity:1}
+.moving .spot.on{animation:pulse 1.1s ease-in-out infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 3px #fff,0 0 0 12px color-mix(in srgb,var(--shu) 55%,transparent)}}
+.legend{list-style:none;padding:0;margin-top:8px;color:var(--ink-2)}.legend li{padding:2px 8px;border-radius:6px}.legend li.on{background:var(--ai-soft);color:var(--ink);font-weight:700}
+.bubble{position:relative;background:var(--bubble);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:0;cursor:pointer}.bubble b{display:block;font-size:12px;color:var(--shu)}.bubble .rest{visibility:hidden}
+.bubble.left::before{content:'';position:absolute;left:-7px;top:26px;width:12px;height:12px;background:inherit;border:solid var(--line);border-width:0 0 1px 1px;rotate:45deg}
+.bubble.down::before{content:'';position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:inherit;border:solid var(--line);border-width:0 1px 1px 0;rotate:45deg}
+.greet{display:flex;gap:16px;align-items:center;margin-top:12px}.greet .disc{width:132px}.greet .bubble{flex:1}
+.talk{display:flex;gap:16px;align-items:flex-end;margin-top:12px}.talk .disc{width:150px}.talk .col{flex:1;min-width:0}.talk .ctrl{display:flex;gap:8px;margin-top:8px}
+.buddy{display:flex;flex-direction:column;gap:12px}.buddy .bubble{font-size:13px;line-height:1.6;padding:8px 10px}
+.frame.phone{width:375px;height:720px;padding:16px}.phone .guide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px}
+.phone .side{display:contents}.phone .toc{display:flex;flex-wrap:wrap;max-height:96px}.phone .toc a{min-height:44px;display:flex;align-items:center}
+.phone .greet{gap:12px}.phone .greet .disc{width:92px}.phone .talk{gap:12px;align-items:flex-start}.phone .talk .disc{width:96px}
+.phone.b .guide{grid-template-rows:auto minmax(0,1fr) auto}.phone .buddy{grid-row:3;flex-direction:row-reverse;align-items:center;border-top:1px solid var(--line);padding-top:8px}.phone .buddy .disc{width:76px}.phone .buddy .bubble{flex:1}.phone .buddy .bubble.down::before{left:-7px;top:26px;bottom:auto;border-width:0 0 1px 1px}
+[hidden]{display:none!important}
+table{border-collapse:collapse;margin-top:8px}td,th{border:1px solid var(--line);padding:5px 10px;text-align:left}
+@media(max-width:600px){.compare{gap:8px}.frame{padding:16px}.frame.phone{width:100%}}
+</style></head><body><div class="wrap">
+<h1>動くイトハの見本（#540）</h1><p class="note">いまある絵だけで動かしています。アプリにはまだ入れていません。</p>
+<div class="bar"><div>出し方 <button data-k="mode" data-v="a">A 章のはじめ</button><button data-k="mode" data-v="b">B 付き添い</button><button data-k="mode" data-v="c">C 図の解説</button></div>
+<div>幅 <button data-k="width" data-v="pc">PC</button><button data-k="width" data-v="phone">スマホ</button></div>
+<div>色 <button data-k="dark" data-v="">ライト</button><button data-k="dark" data-v="1">ダーク</button></div>
+<div>動き <button data-k="move" data-v="1">あり</button><button data-k="move" data-v="">なし</button></div></div>
+<p class="note" id="about" style="margin-bottom:12px"></p>
+<div class="frame" id="frame"><h3>遊び方</h3><div class="guide"><div class="side"><ul class="toc" id="toc"></ul><div class="buddy" id="buddy"></div></div><div class="body" id="body" tabindex="0"></div></div></div>
+<h2 id="vowels">母音の口を確かめる</h2><p class="note">音を押すと、その口のまま止まります。文は「ゆっくり」にすると、1 音ずつ追えます。</p>
+<div class="bar"><div id="hold"></div><div>速さ <button class="rate" data-r="1">ふつう</button><button class="rate" data-r="0.3">ゆっくり</button></div></div><div class="bar"><div id="says"></div></div>
+<div class="kana" id="kana" aria-live="off"></div>
+<div class="compare"><figure><div class="face"><canvas class="itoha" id="lipA"></canvas></div>前の形（絵を伸び縮み）</figure><figure><div class="face"><canvas class="itoha" id="lipB"></canvas></div>直した形</figure></div>
+<h2>動きを比べる</h2><p class="note">絵は同じです。右にだけ、投稿の動きの付け方を入れました。マウスを動かすと、目で追います。</p>
+<div class="bar"><div id="poses"></div></div>
+<div class="compare"><figure><canvas class="itoha" id="plain"></canvas>決まったとおりに動くだけ</figure><figure><canvas class="itoha" id="rich"></canvas>今回の動き</figure></div>
+<h2>投稿から取り入れた動き</h2>
+<table><tr><th>場所</th><th>入れたもの</th></tr>
+<tr><td>待っている間</td><td>まばたきは指数分布、息は 4 秒の正弦波、揺れはパーリンノイズ</td></tr>
+<tr><td>目線</td><td>逆正接で見る先を決め、目が先、頭は一次遅れ。顔は面ごと曲げる（ワープ）</td></tr>
+<tr><td>口</td><td>母音ごとの形（ビゼム）。速く開いてゆっくり閉じる</td></tr>
+<tr><td>耳と毛先</td><td>頭より遅れて揺れ、左右で少しずらす（位相差・フォロースルー）</td></tr>
+<tr><td>姿の切り替え</td><td>一度沈み（予備動作）、伸びて少し行き過ぎてから戻る。手はひじを軸に弧をえがく</td></tr></table>
+</div>
+<script>const PART_URLS=/*PARTS*/;const META=/*META*/;const SHOTS=/*SHOTS*/;
+/*RIG*/
+</script><script>
+const SECTIONS=[
+{id:'start',title:'対局を始める',step:'遊び方を選んで始める',body:['アプリを開くと「遊び方を選ぶ」と表示されます。「ストーリー」は CPU の人物に順番に勝ち進み、「対 CPU 戦」は勝った相手と何度でも対局します。「対人戦」は 1 台を 2 人で使います。','「対 CPU 戦」と「観戦」は、ストーリーで 1 人に勝つと使えるようになります。'],
+ legend:['次の相手に挑む','勝った相手と対局する','2 人で指す'],spots:[[27.8,31.4,44.4,13.3],[27.8,45.4,22,11.4],[50.2,45.4,22,11.4]],
+ greet:['cheer','案内役のイトハです。まずは、遊び方を選ぶところから見ていきましょう。','あんないやくのいとはです。まずわ、あそびかたおえらぶところから、みていきましょう。'],
+ lines:[['show','「ストーリー」では、ひとりずつ順番に対局します。迷ったら、ここからどうぞ。','すとーりーでわ、ひとりずつじゅんばんにたいきょくします。まよったら、ここからどうぞ。'],['show','「対 CPU 戦」は、勝った相手と何度でも指せます。','たいしーぴーゆーせんわ、かったあいてと、なんどでもさせます。'],['point','「対人戦」は、1 台を 2 人で使います。','たいじんせんわ、いちだいおふたりでつかいます。']]},
+{id:'drop',title:'持ち駒を打つ',step:'駒台の駒を選んで打つ',body:['取った駒は自分の駒台に並びます。手番のときに駒台の駒を押すと打てるマスに点が表示されるので、そのマスを押して打ちます。','同じ筋に自分の歩がある場所への歩（二歩）、打ち歩詰め、行き所のない段への打ち込みはできません。打てないマスには点が表示されません。'],
+ legend:['打つ持ち駒を選びます','点のあるマスに打てます'],spots:[[42.6,88.3,3.3,4.7],[37.2,51.1,4.2,7.3]],
+ greet:['think','取った駒は、自分の駒として使えます。どこに打つか、考えてみましょう。','とったこまわ、じぶんのこまとしてつかえます。どこにうつか、かんがえてみましょう。'],
+ lines:[['show','まず、駒台の駒を押します。','まず、こまだいのこまおおします。'],['point','点の付いたマスを押すと、そこに打てます。','てんのついたますおおすと、そこにうてます。']]}
+]
+const ABOUT={a:'A: 章ごとに 1 回、ひとことだけ話します。読み進めると、一緒に流れて見えなくなります。',b:'B: いつも見える所にいて、読んでいる章に合わせて話します。スマホでは下の帯に入ります。',c:'C: 図の下で、①②③ を順に説明します。話している番号を目で示し、図の枠も光ります。'}
+const q=new URLSearchParams(location.search)
+const S={mode:q.get('mode')??'c',width:q.get('width')??(innerWidth<600?'phone':'pc'),dark:q.get('dark')??'',move:q.get('move')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'':'1')}
+const $=(s,r=document)=>r.querySelector(s),el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
+let cast=[],cleanup=[]
+/** せりふを 1 文字ずつ出す。文の全体は、はじめから読み上げ用に置いておく */
+function say(actor,bubble,[pose,text,yomi],done){
+  clearTimeout(bubble._t);actor.act(pose);bubble.innerHTML='<b>イトハ</b><span class="s" aria-hidden="true"></span><span class="rest" aria-hidden="true"></span>';bubble.setAttribute('aria-label','イトハ: '+text);bubble.setAttribute('role','group')
+  const s=$('.s',bubble),r=$('.rest',bubble),end=()=>{clearTimeout(bubble._t);s.textContent=text;r.textContent='';bubble._skip=null}
+  if(!S.move){end();return}
+  const total=actor.speak(yomi),pause=(c)=>'、'===c?3:'。'===c?5:1,sum=[...text].reduce((a,c)=>a+pause(c),0);let i=0
+  const next=()=>{s.textContent=text.slice(0,i);r.textContent=text.slice(i);if(i>=text.length){bubble._skip=null;bubble._t=setTimeout(()=>done?.(),900);return}const c=text[i-1];i++;bubble._t=setTimeout(next,total*1000*pause(c)/sum)}
+  bubble._skip=()=>{actor.hush();end();bubble._t=setTimeout(()=>done?.(),900)};bubble.onclick=()=>bubble._skip?.();next()
+}
+const actorIn=(root)=>{const a=new Itoha($('canvas',root));a.setStill(!S.move);cast.push(a);cleanup.push(()=>a.destroy());return a}
+const who='<div class="disc"><canvas class="itoha"></canvas></div>'
+/** 見えたら 1 回だけ呼ぶ */
+function once(node,fn){const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){io.disconnect();fn()}},{threshold:.6});io.observe(node);cleanup.push(()=>io.disconnect())}
+function build(){
+  cleanup.forEach(f=>f());cleanup=[];cast=[]
+  document.documentElement.toggleAttribute('data-dark',!!S.dark);document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.k]===b.dataset.v)))
+  const frame=$('#frame'),body=$('#body'),toc=$('#toc'),buddy=$('#buddy');frame.className=`frame ${S.width==='phone'?'phone':''} ${S.mode} ${S.move?'moving':''}`;$('#about').textContent=ABOUT[S.mode]
+  body.innerHTML='';toc.innerHTML='';buddy.innerHTML='';buddy.hidden=S.mode!=='b';body.scrollTop=0
+  const views=SECTIONS.map(sec=>{
+    const n=el(`<section class="sec"><h4>${sec.title}</h4><h5>${sec.step}</h5>${sec.body.map(p=>`<p>${p}</p>`).join('')}<div class="shot"><img src="${SHOTS[sec.id]}" alt="">${sec.spots.map(([x,y,w,h])=>`<i class="spot" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`).join('')}</div><ul class="legend">${sec.legend.map((l,i)=>`<li>${'①②③'[i]} ${l}</li>`).join('')}</ul></section>`)
+    body.append(n);const spots=[...n.querySelectorAll('.spot')],items=[...n.querySelectorAll('.legend li')]
+    const mark=(i)=>{spots.forEach((s,j)=>s.classList.toggle('on',i===j));items.forEach((s,j)=>s.classList.toggle('on',i===j))}
+    const li=el(`<li><a href="#">${sec.title}</a></li>`);li.firstChild.onclick=(e)=>{e.preventDefault();body.scrollTo({top:n.offsetTop,behavior:S.move?'smooth':'auto'})};toc.append(li)
+    if(S.mode==='a'){const g=el(`<div class="greet">${who}<div class="bubble left"></div></div>`);n.querySelector('h4').after(g);const a=actorIn(g);const b=$('.bubble',g);b.textContent='　';a.ready.then(()=>once(g,()=>say(a,b,sec.greet,()=>{a.act('talk')})))}
+    if(S.mode==='c'){const g=el(`<div class="talk">${who}<div class="col"><div class="bubble left"></div><div class="ctrl"><button class="go">▶ 順に見る</button></div></div></div>`)
+      n.querySelector('.shot').after(g);const a=actorIn(g),b=$('.bubble',g),go=$('.go',g);let run=0,at=0
+      // 図と吹き出しが一緒に見える所まで動かす
+      const show=()=>{const d=g.getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+12,t=n.querySelector('.shot').getBoundingClientRect().top-body.getBoundingClientRect().top;if(d>0||t<0)body.scrollBy({top:d>0?d:Math.max(t,d),behavior:S.move?'smooth':'auto'})}
+      const play=(i,chain)=>{const id=++run;show();mark(i);a.look(spots[i]);say(a,b,sec.lines[i],()=>{if(id!==run)return;if(chain&&i+1<spots.length)play(i+1,true);else{mark(-1);a.look(null);a.act('joy');go.textContent='↻ もう一度'}})}
+      go.onclick=()=>{if(S.move)return play(0,true);/* 動き なし: 押すたびに 1 つずつ進む */play(at,false);at=(at+1)%spots.length;go.textContent=at?'次へ':'↻ もう一度'};items.forEach((it,i)=>{it.style.cursor='pointer';it.onclick=()=>play(i,false)})
+      a.ready.then(()=>once(g,()=>{if(!run)say(a,b,sec.greet,()=>{a.act('talk')})}));b.textContent='　';cleanup.push(()=>{run++;clearTimeout(b._t)})}
+    return{sec,n,spots,mark,items}})
+  let cur=-1,buddyActor,bb
+  if(S.mode==='b'){buddy.innerHTML=`<div class="bubble down">　</div>${who}`;buddyActor=actorIn(buddy);bb=$('.bubble',buddy);let run=0
+    views.forEach(v=>v.items.forEach((it,i)=>{it.style.cursor='pointer';it.onclick=()=>{const id=++run;views.forEach(w=>w.mark(-1));v.mark(i);buddyActor.look(v.spots[i]);say(buddyActor,bb,v.sec.lines[i],()=>{if(id===run){v.mark(-1);buddyActor.look(null);buddyActor.act('talk')}})}}));cleanup.push(()=>{run++;clearTimeout(bb._t)})}
+  const sync=()=>{let i=0;views.forEach((v,j)=>{if(v.n.offsetTop-body.scrollTop<160)i=j});if(body.scrollTop+body.clientHeight>=body.scrollHeight-2)i=views.length-1
+    if(i===cur)return;cur=i;[...toc.children].forEach((l,j)=>j===i?l.firstChild.setAttribute('aria-current','location'):l.firstChild.removeAttribute('aria-current'))
+    if(buddyActor)buddyActor.ready.then(()=>{buddyActor.look(views[i].n.querySelector('h4'));say(buddyActor,bb,views[i].sec.greet,()=>{buddyActor.look(null);buddyActor.act('talk')})})}
+  body.onscroll=sync;sync()
+  for(const a of[plain,rich,lipA,lipB])a.setStill(!S.move)
+}
+const lipA=new Itoha($('#lipA'),{lips:'art'}),lipB=new Itoha($('#lipB'));const NAME={a:'あ',i:'い',u:'う',e:'え',o:'お',n:'閉じる'}
+const holdOn=(v)=>{for(const a of[lipA,lipB]){a.hush();a.hold=v}document.querySelectorAll('#hold button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===v)));$('#kana').textContent=v?NAME[v]:''}
+for(const v in NAME){const b=el(`<button data-s="${v}">${NAME[v]}</button>`);b.onclick=()=>holdOn(lipB.hold===v?null:v);$('#hold').append(b)}
+for(const[l,y]of[['あいうえお','あ、い、う、え、お。'],['まみむめも（唇を閉じる音）','ま、み、む、め、も。'],['文を話す','まよったら、ここからどうぞ。いっしょに、こまおうごかしてみましょう。']]){const b=el(`<button>▶ ${l}</button>`);b.onclick=()=>{holdOn(null);for(const a of[lipA,lipB])a.speak(y)};$('#says').append(b)}
+lipB.onSound=(c,s)=>{if(!'、。'.includes(c))$('#kana').innerHTML=`${c} <small class="note">口: ${NAME[s]}</small>`}
+document.querySelectorAll('.rate').forEach(b=>b.onclick=()=>{for(const a of[lipA,lipB])a.rate=+b.dataset.r;document.querySelectorAll('.rate').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});$('.rate').click()
+const plain=new Itoha($('#plain'),{natural:false}),rich=new Itoha($('#rich'))
+addEventListener('pointermove',e=>{const r=$('.compare').getBoundingClientRect();const near=e.clientY>r.top-160&&e.clientY<r.bottom+80;for(const a of[plain,rich])a.look(near?{x:e.clientX,y:e.clientY}:null)})
+for(const[k,l]of Object.entries({talk:'ふつう',point:'示す（指）',show:'示す（手）',think:'考える',cheer:'励ます',joy:'喜ぶ'})){const b=el(`<button>${l}</button>`);b.onclick=()=>{plain.act(k);rich.act(k)};$('#poses').append(b)}
+{const b=el('<button>話す</button>');b.onclick=()=>{for(const a of[plain,rich])a.speak('あんないやくのいとはです。きょうわ、こまのうごかしかたお、いっしょにみていきましょう。')};$('#poses').append(b)}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;build()})
+build()
+</script></body></html>
