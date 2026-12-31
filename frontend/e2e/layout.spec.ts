@@ -59,6 +59,44 @@ async function sideBoxes(page: Page): Promise<number[][]> {
   )
 }
 
+test.describe('公式アカウントへのリンク', () => {
+  for (const [width, named] of [
+    [600, false],
+    [768, true],
+    [1279, true],
+    [1280, false],
+    [1440, false],
+    [1680, true]
+  ] as const) {
+    test(`幅 ${width}: 終局後の最も混み合うヘッダーでも、ほかの部品と重ならない`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/?scenario=checkmate')
+      await page.getByRole('button', { name: '盤面を見る' }).click()
+      const header = page.getByRole('banner')
+      await expect(header.getByRole('link', { name: /^公式 / })).toHaveCount(2)
+      await expect(header.getByText('@simple_shogi')).toBeVisible({ visible: named })
+      const overlaps = await header.evaluate((el) => {
+        // 1 時間を超えた対局
+        el.querySelector('.app-header__time-value')!.textContent = '10:00:00'
+        const links = el.querySelector('.official-accounts')!.getBoundingClientRect()
+        return ['brand', 'mode', 'time', 'group'].filter((name) => {
+          const r = el.querySelector(`.app-header__${name}`)!.getBoundingClientRect()
+          return (
+            r.left < links.right &&
+            links.left < r.right &&
+            r.top < links.bottom &&
+            links.top < r.bottom
+          )
+        })
+      })
+      expect(overlaps).toEqual([])
+      await expectNoOverflow(page)
+    })
+  }
+})
+
 test.describe('手番が替わっても画面が揺れない', () => {
   for (const viewport of [
     { width: 390, height: 844 },
