@@ -121,6 +121,8 @@ CI の `test` ジョブが、型チェックとリントで次を検査します
 | 証明 | `StoryProof` | サーバーが確かめた勝ち進み。署名が付き、ブラウザに置く |
 | 招待を渡す窓口 | `InvitationSender` | 招待の QR コードの画像を作り、保存・コピー・共有する（`application/ports/invitationSender.ts`）。文と共有先のリンクは `presentation/invitation.ts` |
 | お知らせ | `Notice` | 運営からのお知らせ。窓口は `NoticeBoard`（`application/ports/noticeBoard.ts`）。サーバーのない版では `null` |
+| 通知 | `InboxItem` | 更新・解放の知らせ（`presentation/inboxText.ts`）。届いた時刻と既読は `InboxMemory` で、保存先は `InboxRepository`（`application/ports/inbox.ts`）。画面では、お知らせ（`Notice`）と同じ一覧に並べる |
+| 解放 | `Unlock` | ストーリーを進めて挑めるようになったもの。縛り・達人・この先の相手（`domain/record/unlocks.ts`）。次の相手が開くことは含めない |
 | いま出す人物 | `Cast` | 運営が一時的に外したもの（`Hidden`）を除いた、ストーリーと人物の一覧（`domain/cpu/cast.ts`） |
 | 通信の状態 | `LinkState` | 自分の端末がサーバーにつながっているか（接続中・不安定・通信切れ） |
 | CPU | `cpu` | コンピューターの指し手。画面でも「CPU」と呼ぶ（「AI」とは書かない） |

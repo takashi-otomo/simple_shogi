@@ -25,6 +25,13 @@
 | ルール | 合法手だけを指せる。詰み・千日手・連続王手の千日手・時間切れを自動で判定する（[判定の決まり](docs/shogi-rules.md)） |
 | 補助 | 待った（ストーリーとオンラインの対局では使えない）、利きの表示、駒の動き、直前の手の印、音（どれも画面で分かり、利き・動き・音は切り替えられる） |
 
+### 新しくなったことを知る
+
+| 機能 | 内容 |
+|---|---|
+| 通知 | アプリの更新、新しく挑めるようになったもの（早指しと駒落ち・達人など）、運営からのお知らせを、画面上部のベル（スマートフォンでは「メニュー」）から見る。読んでいないものがあると「！」が付く。端末へのプッシュ通知はない |
+| リリースノート | 通知の一覧の上に、いまのバージョンと「リリースノート」がある。前の版の分も見られる |
+
 ### 振り返る
 
 | 機能 | 内容 |
@@ -96,6 +103,9 @@ docker compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 
 # 文書の図を作り直す（docs/images の SVG を直してから、PNG に書き出す）
 docker compose --profile guide run --rm --no-deps guide sh -c "npm ci && npm run docs:figures"
+
+# アプリに載せるリリースノートを、docs/releases から書き出す（docs までマウントしていないので、frontend/ で、コンテナの外から動かす）
+npm run docs:releases
 
 # CPU を将棋所などで使えるソフトにまとめる（使い方は docs/usi-protocol.md）
 docker compose exec frontend npm run usi:build
