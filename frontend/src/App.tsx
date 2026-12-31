@@ -580,6 +580,7 @@ export function App({ services, initialSession }: AppProps) {
         open={startStep === 'mode' && !entering}
         story={cast.stories[settings.story]}
         beaten={wins[settings.story] ?? []}
+        playsOnline={services.online !== null}
         notices={notices}
         onSelect={choosePlay}
         onClose={() => setStartStep(null)}

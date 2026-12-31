@@ -18,6 +18,8 @@ export interface ModePickerProps {
   story: Story
   /** 勝った人物の id */
   beaten: readonly string[]
+  /** 離れた人と指せる版か */
+  playsOnline?: boolean
   /** 運営からのお知らせ */
   notices?: readonly Notice[]
   onSelect: (mode: PlayMode | 'tsume') => void
@@ -29,6 +31,7 @@ export function ModePicker({
   open,
   story,
   beaten,
+  playsOnline = false,
   notices = [],
   onSelect,
   onClose
@@ -70,7 +73,7 @@ export function ModePicker({
           >
             <span className="mode-picker__text">
               <strong>{PLAY_MODE_NAMES[mode]}</strong>
-              <span>{playModeGuide(mode, beatenCount)}</span>
+              <span>{playModeGuide(mode, beatenCount, playsOnline)}</span>
             </span>
           </button>
         ))}
