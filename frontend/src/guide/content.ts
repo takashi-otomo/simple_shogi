@@ -287,12 +287,15 @@ export const GUIDE: Guide = {
               { type: 'click', target: mode('story') },
               { type: 'click', target: { role: 'button', name: '相手を変える' } }
             ],
-            alt: '相手を選ぶダイアログ。勝った 6 人に「勝ち」、ギンタに「次の相手」の印があり、残りは錠の印で伏せてある',
+            alt: '相手を選ぶダイアログ。勝った 9 人に「勝ち」、ギンタに「次の相手」の印があり、残りは錠の印で伏せてある',
             highlights: marks(
               [css('.character-picker__list > li:nth-child(1)'), 'おまかせ（開いた相手から）'],
               [css('.character-picker__list > li:nth-child(2)'), '勝った相手'],
-              [css('.character-picker__list > li:nth-child(8)'), '次の相手'],
-              [css('.character-picker__list > li:nth-child(9)'), 'まだ開いていない相手']
+              [css('.character-picker__list > li:has(.character-card__mark--next)'), '次の相手'],
+              [
+                css('.character-picker__list > li:has(.character-card__mark--next) + li'),
+                'まだ開いていない相手'
+              ]
             )
           }
         },

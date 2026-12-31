@@ -8,8 +8,8 @@ const shots = GUIDE.sections.flatMap((s) => s.steps.flatMap((step) => step.shot 
 describe.each(Object.values(HELPERS))('$name のせりふ', ({ hello, talks }) => {
   const lines = [hello, ...Object.values(talks).flatMap((t) => [t.greeting, ...t.points])]
 
-  it('「対局を始める」と「持ち駒を打つ」の図に付ける', () => {
-    expect(Object.keys(talks)).toEqual(['start-dialog', 'drop-select'])
+  it('戦法のほかの、すべての図に付ける', () => {
+    expect(Object.keys(talks)).toEqual(shots.map(({ id }) => id))
     expect(Object.keys(SHOT_FRAMES)).toEqual(Object.keys(talks))
   })
 
