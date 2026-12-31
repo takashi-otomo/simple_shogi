@@ -14,6 +14,10 @@ describe('難易度', () => {
     expect(ALL_LEVELS).toEqual([...CPU_LEVELS, ...HIGHER_LEVELS])
   })
 
+  it('最後の相手の 24 は、いちばん強い 23 と同じ考え方で指す', () => {
+    expect(thinkingOf(24)).toEqual(thinkingOf(23))
+  })
+
   it.each(CPU_LEVELS)(
     '段階 %i は、初期局面で合法手を指す',
     (level) => {

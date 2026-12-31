@@ -1,6 +1,8 @@
 /** ストーリーの勝ちを、サーバーで確かめるためにやり取りするもの。サーバーと同じ型を使う */
 import type { Challenge } from '../../domain/cpu/challenge'
+import type { BeyondRecord } from '../../domain/record/beyond'
 import type { StoryId } from '../../domain/cpu/character'
+import type { CpuLevel } from '../../domain/cpu/levels'
 import type { CpuStyle } from '../../domain/cpu/style'
 import type { Game } from '../../domain/game/game'
 import { encodeMove } from '../../domain/shogi/moveCode'
@@ -14,6 +16,8 @@ export interface StoryProof {
   readonly beaten: readonly string[]
   /** 縛りで勝った人物。まだなければ省く */
   readonly badges?: Badges
+  /** レベル 20 の先の相手との記録。まだなければ省く */
+  readonly beyond?: BeyondRecord
 }
 
 /** 対局の始めに送る */
@@ -34,7 +38,23 @@ export interface StoryTicket {
   readonly ticket: string
   readonly seed: string
   readonly style: CpuStyle | null
+  /** サーバーが振り駒をした対局での、CPU の側 */
+  readonly cpuSide?: Player
 }
+
+/** いま見せてよい、レベル 20 の先の相手 */
+export interface RevealedPerson {
+  readonly id: string
+  readonly level: CpuLevel
+  /** まだ名乗っていなければ null */
+  readonly name: string | null
+  readonly lines: Partial<Readonly<Record<'select' | 'start' | 'win' | 'lose' | 'draw', string>>>
+}
+export interface Revealed {
+  readonly people: readonly RevealedPerson[]
+}
+/** 絵の種類（full・face・表情）ごとの data URL */
+export type RevealedImages = Readonly<Record<string, string>>
 
 /** 勝った対局 */
 export interface StoryWinReport {

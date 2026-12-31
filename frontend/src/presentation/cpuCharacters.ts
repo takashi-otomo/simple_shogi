@@ -8,6 +8,7 @@ import type { Player } from '../domain/shogi/types'
 import { APARTMENT_TEXT } from './stories/apartment'
 import { GIRLS_SCHOOL_TEXT } from './stories/girlsSchool'
 import { KOMOREBI_TEXT } from './stories/komorebi'
+import { UNKNOWN_NAME } from './beyondText'
 import type { CharacterText, StoryText } from './stories/types'
 
 const STORY_TEXTS: Readonly<Record<StoryId, StoryText>> = {
@@ -18,8 +19,12 @@ const STORY_TEXTS: Readonly<Record<StoryId, StoryText>> = {
 
 export const storyText = (story: StoryId): StoryText => STORY_TEXTS[story]
 
-export const characterText = ({ story, id }: Pick<CpuCharacter, 'story' | 'id'>): CharacterText =>
-  STORY_TEXTS[story].characters[id]
+export const characterText = ({
+  story,
+  id,
+  guest
+}: Pick<CpuCharacter, 'story' | 'id' | 'guest'>): CharacterText =>
+  guest ? { ...guest, name: guest.name ?? UNKNOWN_NAME } : STORY_TEXTS[story].characters[id]
 
 /** 「レベル 1〜20・20 人のうち 3 人に勝ちました」 */
 export function storyProgressText({ members }: Pick<Story, 'members'>, beaten: readonly string[]) {

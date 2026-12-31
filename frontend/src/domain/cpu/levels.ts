@@ -3,14 +3,16 @@ import type { Thinking } from './chooseMove'
 
 export type StoryLevel =
   1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
-export type CpuLevel = StoryLevel | 21 | 22 | 23
+export type CpuLevel = StoryLevel | 21 | 22 | 23 | 24
 
 /** ストーリーの 20 段階。目標と、縛りの進みの数え方もこの範囲 */
 export const CPU_LEVELS: readonly StoryLevel[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 ]
-/** その先の段階。まだ人物がいないので、画面からは選べない */
+/** その先の段階。24 は、最後の相手のためだけにある（考え方は 23 と同じ） */
 export const HIGHER_LEVELS: readonly CpuLevel[] = [21, 22, 23]
+/** 最後の相手のレベル */
+export const LAST_LEVEL = 24
 export const ALL_LEVELS: readonly CpuLevel[] = [...CPU_LEVELS, ...HIGHER_LEVELS]
 
 /** 遠くまで読む考え方（deep/）。強さは、調べる局面の数だけで決める */
@@ -69,7 +71,9 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   // 強さの差はまだ測っていない。局面の数は、手元の PC で 1 手 10 秒に収まるように仮に決めた
   21: deepThinking(2_000_000),
   22: deepThinking(4_000_000),
-  23: deepThinking(8_000_000)
+  23: deepThinking(8_000_000),
+  // 専用の考え方ができるまでは、いちばん強い 23 と同じにする
+  24: deepThinking(8_000_000)
 }
 
 /** 長く考えるときに、読む深さに足す手数と、調べる局面の数にかける倍率 */

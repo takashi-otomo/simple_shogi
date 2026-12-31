@@ -57,6 +57,8 @@ import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
+import { nextGameText, type Outcome } from './presentation/beyondText'
+import { WINS_NEEDED } from './domain/record/beyond'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
@@ -97,6 +99,7 @@ export function App({ services, initialSession }: AppProps) {
     settings,
     wins,
     badges,
+    beyonds,
     resetStory,
     players,
     clock,
@@ -263,8 +266,11 @@ export function App({ services, initialSession }: AppProps) {
 
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
   const startNext = ({ id }: CpuCharacter) => {
-    startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
+    startGame({ ...settings, challenge: null, cpu: { ...settings.cpu, character: id } })
   }
+
+  const outcome: Outcome =
+    !result || result.winner === null ? 'draw' : result.winner === viewer ? 'win' : 'lose'
 
   /** 負けた CPU の相手。勝ち・引き分け・観戦・人どうしでは無い */
   const lostTo =
@@ -276,6 +282,23 @@ export function App({ services, initialSession }: AppProps) {
   const rematch = ({ id }: CpuCharacter) => {
     const chosen = settings.mode === 'story' ? { character: id } : { practice: id }
     startGame({ ...settings, cpu: { ...settings.cpu, ...chosen } })
+  }
+
+  /** この先の相手が現れたときと、最後の相手と指した後の、主なボタン。next がなければ、対局を振り返る */
+  const onwardOf = (): { label: string; next?: CpuCharacter } | undefined => {
+    if (reward?.appeared) return { label: 'この先の相手に挑む', next: reward.appeared }
+    const streak = reward?.streak ?? null
+    const last = session.cpu && !isWatch(session.cpu) ? session.cpu.character : null
+    if (streak === null || !last) return undefined
+    return outcome === 'win' && streak >= WINS_NEEDED
+      ? finishedRecord && { label: '対局を振り返る' }
+      : { label: nextGameText(streak, outcome), next: last }
+  }
+  const onward = onwardOf()
+  const goOnward = () => {
+    if (onward?.next) return startNext(onward.next)
+    setResultClosed(true)
+    if (finishedRecord) openReplay(finishedRecord)
   }
 
   /** 対局中なら、終えてよいかを確かめてから進む */
@@ -341,8 +364,15 @@ export function App({ services, initialSession }: AppProps) {
       ? {
           character: challenger,
           challenge: reward.badge,
-          worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
-          levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
+          teases: !beyonds[challenger.story],
+          ...(challenger.guest
+            ? {
+                worn: wornBy(beyonds[challenger.story]?.record.badges ?? {}, challenger.id)
+              }
+            : {
+                worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
+                levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
+              })
         }
       : null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
@@ -594,6 +624,7 @@ export function App({ services, initialSession }: AppProps) {
           settings={withPlayMode(settings, startStep)}
           wins={wins}
           badges={badges}
+          beyonds={beyonds}
           picksOpponent={picksOpponent}
           cast={cast}
           onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
@@ -690,10 +721,14 @@ export function App({ services, initialSession }: AppProps) {
           cpu={session.cpu}
           you={you}
           typesComment={animatesMoves}
-          extra={reward && <GameResultExtra {...reward} earnedBadge={earnedBadge} />}
+          extra={
+            reward && <GameResultExtra {...reward} outcome={outcome} earnedBadge={earnedBadge} />
+          }
           onChooseNext={earnedBadge ? chooseNext : undefined}
           next={reward?.opened ?? null}
           onStartNext={startNext}
+          onward={onward?.label}
+          onOnward={goOnward}
           onRematch={lostTo ? () => rematch(lostTo) : undefined}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}

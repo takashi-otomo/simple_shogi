@@ -2,7 +2,7 @@ ready_for_implementation
 
 ## 1. 照合した URI と基準版
 
-CX-083 の対象 URI は `file:///Users/takashi/claude/simple_shogi-beyond/design/shogi.pen` です。編集前の SHA-256 は依頼書の基準版 `2855f1dbdc856c399b2fea1b60d1e966fdd025aac92acca831f19836bfbfc6b5` と一致しました。
+CX-090 の対象 URI は `file:///Users/takashi/claude/simple_shogi-beyond/design/shogi.pen` です。編集前の SHA-256 は依頼書の基準版 `2855f1dbdc856c399b2fea1b60d1e966fdd025aac92acca831f19836bfbfc6b5` と一致しました。
 
 ## 2. 足した画面の id・名前・位置・ダイアログの大きさ
 
