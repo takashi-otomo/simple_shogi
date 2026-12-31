@@ -7,7 +7,7 @@
   --helper-back: #dbe2ec;
   display: grid;
   flex: 1;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: end;
   gap: 0 12px;
   min-width: 0;
@@ -19,9 +19,16 @@
   }
 }
 
-.guide-dialog .helper-dock__portrait {
+.helper-dock__stage {
   position: relative;
   width: 104px;
+  perspective: 420px;
+}
+
+.guide-dialog .helper-dock__portrait {
+  position: relative;
+  display: block;
+  width: 100%;
   min-height: 0;
   padding: 0;
   overflow: hidden;
@@ -47,17 +54,115 @@
   object-fit: cover;
 }
 
-.helper-dock__change {
-  display: inline-flex;
-  grid-column: 4;
-  align-items: center;
-  gap: 6px;
+/* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
+.guide-dialog .helper-dock__change {
+  position: absolute;
+  bottom: -12px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.helper-dock__change img {
+.helper-dock__change svg {
+  box-sizing: border-box;
   width: 28px;
   height: 28px;
+  padding: 5px;
+  border: 1px solid var(--line);
   border-radius: 50%;
+  background: var(--surface);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* どんでん返し。壁が縦の軸で半回転し、真横を向いたところで人が入れ替わる */
+.helper-dock__stage[data-turning] .helper-dock__change svg {
+  animation: helper-icon-spin calc(var(--turn-out) + var(--turn-in)) ease-in-out;
+}
+
+/* 壁の奥の暗がり */
+.helper-dock__stage[data-turning]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: #2b2118;
+  box-shadow: inset 0 0 14px 4px #000a;
+}
+
+.helper-dock__stage[data-turning='out']::before {
+  animation: helper-recess-in 0.08s ease-out;
+}
+
+.helper-dock__stage[data-turning='in']::before {
+  animation: helper-recess-out var(--turn-in) ease-in both;
+}
+
+.helper-dock__stage[data-turning='out'] .helper-dock__portrait {
+  animation: helper-turn-out var(--turn-out) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.helper-dock__stage[data-turning='in'] .helper-dock__portrait {
+  animation: helper-turn-in var(--turn-in) both;
+}
+
+@keyframes helper-turn-out {
+  to {
+    transform: rotateY(90deg);
+    filter: brightness(0.45);
+  }
+}
+
+/* 勢いで少し行き過ぎ、揺り戻して止まる */
+@keyframes helper-turn-in {
+  from {
+    transform: rotateY(-90deg);
+    filter: brightness(0.45);
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.4, 1);
+  }
+  52% {
+    transform: rotateY(16deg);
+    filter: none;
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: rotateY(-6deg);
+    animation-timing-function: ease-in-out;
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes helper-recess-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes helper-recess-out {
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes helper-icon-spin {
+  to {
+    rotate: 360deg;
+  }
 }
 
 .helper-dock__bubble {
@@ -114,7 +219,7 @@
 @media (max-width: 599px) {
   .guide-dialog .dialog__actions:has(.helper-dock) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 8px;
   }
 
@@ -122,14 +227,14 @@
     display: contents;
   }
 
-  .guide-dialog .helper-dock__portrait {
+  .helper-dock__stage {
     grid-area: 1 / 1 / 3 / 2;
     width: 88px;
     align-self: end;
   }
 
   .helper-dock__bubble {
-    grid-area: 1 / 2 / 2 / 5;
+    grid-area: 1 / 2 / 2 / 4;
     /* 3 行分。文の長さで本文の高さを変えない */
     min-height: 84px;
     padding: 6px 12px;
@@ -142,29 +247,12 @@
   }
 
   .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
-    grid-area: 2 / 4 / 3 / 5;
-  }
-
-  /* 幅が足りないので、交代する相手の顔だけを出す */
-  .guide-dialog .helper-dock__change {
     grid-area: 2 / 3 / 3 / 4;
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-
-  .helper-dock__change img {
-    width: 36px;
-    height: 36px;
-  }
-
-  .helper-dock__change span {
-    display: none;
   }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .guide-dialog .helper-dock__portrait {
+  .helper-dock__stage {
     width: 72px;
   }
 

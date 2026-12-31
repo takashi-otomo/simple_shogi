@@ -191,8 +191,8 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
-    // 人物の顔と、案内役を交代するボタンの顔は飾りなので、代替テキストがない
-    const images = guide(page).locator('img:not(.cpu-avatar, .helper-dock img)')
+    // 人物の顔は飾りなので、代替テキストがない
+    const images = guide(page).locator('img:not(.cpu-avatar)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)

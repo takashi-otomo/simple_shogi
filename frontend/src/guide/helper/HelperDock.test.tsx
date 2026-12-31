@@ -6,7 +6,7 @@ import { HelperDock } from './HelperDock'
 import { HelperPicture } from './HelperPicture'
 import { HELPERS } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
-import { GREETING, helperTurn, type HelperTurn } from './turns'
+import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 
 const { itoha, kyoko } = HELPERS
 
@@ -69,6 +69,11 @@ const lit = () =>
 const waitFor = (done: () => boolean) => {
   for (let i = 0; i < 1500 && !done(); i++) wait(50)
   expect(done()).toBe(true)
+}
+/** 回る途中で入れ替わるまで待つ */
+const change = (name: string) => {
+  press(`案内役を${name}に交代`)
+  wait(TURN_OUT_MS)
 }
 const press = (name: string | RegExp) => fireEvent.click(screen.getAllByRole('button', { name })[0])
 
@@ -210,7 +215,7 @@ describe('HelperDock', () => {
 
   it('交代すると、図が見えていなくても名乗る。スクロールしても、名乗りは途中で切れない', () => {
     render(<Guide />)
-    press('案内役を京子さんに交代')
+    change('京子さん')
     expect(spoken()).toBe(kyoko.hello.text)
     scrollTo(500)
     expect(spoken()).toBe(kyoko.hello.text)
@@ -223,13 +228,36 @@ describe('HelperDock', () => {
     expect(screen.getByRole('button', { name: '京子さんの説明を閉じる' })).toBeInTheDocument()
   })
 
+  it('どんでん返しで回り、裏を向いたところで入れ替わる。回っている間は、続けて押しても 1 回だけ', () => {
+    render(<Guide />)
+    const stage = document.querySelector('.helper-dock__stage')!
+    press('案内役を京子さんに交代')
+    expect(stage).toHaveAttribute('data-turning', 'out')
+    expect(screen.getByRole('button', { name: 'イトハに説明してもらう' })).toBeInTheDocument()
+    press('案内役を京子さんに交代')
+    wait(TURN_OUT_MS)
+    expect(stage).toHaveAttribute('data-turning', 'in')
+    expect(spoken()).toBe(kyoko.hello.text)
+    press('案内役をイトハに交代')
+    wait(TURN_IN_MS)
+    expect(stage).not.toHaveAttribute('data-turning')
+    expect(spoken()).toBe(kyoko.hello.text)
+  })
+
+  it('動きなしでは、回さずにすぐ入れ替わる', () => {
+    render(<Guide animates={false} />)
+    press('案内役を京子さんに交代')
+    expect(document.querySelector('[data-turning]')).toBeNull()
+    expect(spoken()).toBe(kyoko.hello.text)
+  })
+
   it('図の説明中に交代すると、名乗ったあと、その図を ① から説明する', () => {
     render(<Guide />)
     scrollTo(950)
-    press('案内役を京子さんに交代')
+    change('京子さん')
     expect(spoken()).toBe(kyoko.hello.text)
     waitFor(() => spoken() === kyoko.talks[first.id].points[0].text)
-    press('案内役をイトハに交代')
+    change('イトハ')
     expect(spoken()).toBe(itoha.hello.text)
   })
 
@@ -237,14 +265,14 @@ describe('HelperDock', () => {
     render(<Guide />)
     scrollTo(950)
     press('イトハの説明を閉じる')
-    press('案内役を京子さんに交代')
+    change('京子さん')
     expect(spoken()).toBe(kyoko.hello.text)
   })
 
   it('動きなしでも名乗り、「次へ」で図の説明に入る', () => {
     render(<Guide animates={false} />)
     scrollTo(950)
-    press('案内役を京子さんに交代')
+    change('京子さん')
     wait(5000)
     expect(shown()).toBe(kyoko.hello.text)
     press('次へ')
@@ -254,6 +282,7 @@ describe('HelperDock', () => {
   it('途中で閉じても、時計が残らない', () => {
     const { unmount } = render(<Guide />)
     scrollTo(950)
+    press('案内役を京子さんに交代')
     unmount()
     expect(vi.getTimerCount()).toBe(0)
   })

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Button } from '../../components/Button'
 import { nextHelper, type Helper } from './helpers'
-import { GREETING, helloTurn, helperTurn, type HelperTurn } from './turns'
+import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 import type { HelperRig } from './types'
 import { useSpeech } from './useSpeech'
 import { scrollToShow, visibleRatio } from './view'
@@ -45,6 +45,8 @@ export function HelperDock({
 }) {
   const [spokenTurn, setSpokenTurn] = useState<HelperTurn | null>(null)
   const [quiet, setQuiet] = useState(false)
+  const [turning, setTurning] = useState<'out' | 'in' | null>(null)
+  const turnTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const canvas = useRef<HTMLCanvasElement>(null)
   const rig = useRef<HelperRig | null>(null)
   const heard = useRef(new Set<string>())
@@ -62,6 +64,10 @@ export function HelperDock({
       rig.current = null
     }
   }, [animates, helper])
+
+  // 回り始めたらすぐ出せるように、交代する相手の絵も読んでおく。読めなければ、交代のときに読み直す
+  useEffect(() => void other.preload().catch(() => {}), [other])
+  useEffect(() => () => clearTimeout(turnTimer.current), [])
 
   /** いま見えている、説明できる図の id */
   const shownPicture = () => {
@@ -174,11 +180,23 @@ export function HelperDock({
     onTurn(null)
   }
 
-  const change = () => {
+  const swap = () => {
     setQuiet(false)
     heard.current.clear()
     onChange(other)
     onTurn(helloTurn(other))
+  }
+
+  /** どんでん返しで交代する。壁が真横を向いて絵が見えない間に、人を入れ替える */
+  const change = () => {
+    if (turning) return
+    if (!animates) return swap()
+    setTurning('out')
+    turnTimer.current = setTimeout(() => {
+      swap()
+      setTurning('in')
+      turnTimer.current = setTimeout(() => setTurning(null), TURN_IN_MS)
+    }, TURN_OUT_MS)
   }
 
   const goNext = () => {
@@ -194,15 +212,34 @@ export function HelperDock({
       data-talking={turn !== null}
       data-animates={animates}
     >
-      <button
-        type="button"
-        className="helper-dock__portrait"
-        aria-label={turn ? `${helper.name}の説明を閉じる` : `${helper.name}に説明してもらう`}
-        onClick={toggle}
+      <div
+        className="helper-dock__stage"
+        data-turning={turning ?? undefined}
+        style={
+          { '--turn-out': `${TURN_OUT_MS}ms`, '--turn-in': `${TURN_IN_MS}ms` } as CSSProperties
+        }
       >
-        {/* 交代したら、前の人の描画が残らないように canvas ごと作り直す */}
-        <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          className="helper-dock__portrait"
+          aria-label={turn ? `${helper.name}の説明を閉じる` : `${helper.name}に説明してもらう`}
+          onClick={toggle}
+        >
+          {/* 交代したら、前の人の描画が残らないように canvas ごと作り直す */}
+          <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="helper-dock__change"
+          aria-label={`案内役を${other.name}に交代`}
+          title={`${other.name}に交代`}
+          onClick={change}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
+          </svg>
+        </button>
+      </div>
       {turn && (
         <>
           <div
@@ -224,14 +261,6 @@ export function HelperDock({
           </Button>
         </>
       )}
-      <Button
-        className="helper-dock__change"
-        aria-label={`案内役を${other.name}に交代`}
-        onClick={change}
-      >
-        <img src={other.face} alt="" />
-        <span>交代</span>
-      </Button>
     </div>
   )
 }
