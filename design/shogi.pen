@@ -235419,6 +235419,122 @@
                           "children": [
                             {
                               "type": "frame",
+                              "id": "SkjZa",
+                              "name": "動画と案内役の違い",
+                              "width": 780,
+                              "height": 70,
+                              "stroke": "$line",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "cornerRadius": 8,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "path",
+                                  "id": "WN8KF",
+                                  "x": 19.7,
+                                  "y": 16.6,
+                                  "name": "再生の印",
+                                  "width": 8.75,
+                                  "height": 10.8,
+                                  "fill": "$ink",
+                                  "geometry": "M8 5.5v13l10.5-6.5z"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "SFsHp",
+                                  "x": 41,
+                                  "y": 13,
+                                  "name": "動画",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "content": "動画"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "jbXPb",
+                                  "x": 101,
+                                  "y": 13,
+                                  "name": "音声つき。操作の流れを通して見る",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "音声つき。操作の流れを通して見る"
+                                },
+                                {
+                                  "type": "path",
+                                  "id": "tyFub",
+                                  "x": 14.7,
+                                  "y": 39.5,
+                                  "name": "吹き出し",
+                                  "width": 15,
+                                  "height": 14.2,
+                                  "stroke": "$ai",
+                                  "strokeWidth": 1.6,
+                                  "fill": "#00000000",
+                                  "geometry": "M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "m1a2Il",
+                                  "x": 18,
+                                  "y": 43.8,
+                                  "name": "点",
+                                  "width": 2,
+                                  "height": 2,
+                                  "fill": "$ai"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "uW3PM",
+                                  "x": 21.4,
+                                  "y": 43.8,
+                                  "name": "点",
+                                  "width": 2,
+                                  "height": 2,
+                                  "fill": "$ai"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "wjLdw",
+                                  "x": 24.8,
+                                  "y": 43.8,
+                                  "name": "点",
+                                  "width": 2,
+                                  "height": 2,
+                                  "fill": "$ai"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "DXgKl",
+                                  "x": 41,
+                                  "y": 39,
+                                  "name": "案内役",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "700",
+                                  "content": "案内役"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "P1JMR",
+                                  "x": 101,
+                                  "y": 39,
+                                  "name": "音声なし。図の番号を順に説明する",
+                                  "fill": "$ink",
+                                  "fontFamily": "$font-ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "音声なし。図の番号を順に説明する"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
                               "id": "XWvUs",
                               "name": "対局を始める",
                               "width": 780,
@@ -235542,6 +235658,71 @@
                                           "fontSize": 13,
                                           "fontWeight": "normal",
                                           "content": "0:00"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "RtAW5",
+                                      "x": 0,
+                                      "y": 0,
+                                      "name": "動画の表紙",
+                                      "layoutPosition": "absolute",
+                                      "width": 780,
+                                      "height": 525,
+                                      "fill": "#141412B8",
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "faDmk",
+                                          "x": 358,
+                                          "y": 189,
+                                          "name": "丸",
+                                          "width": 64,
+                                          "height": 64,
+                                          "fill": "#FFFFFF"
+                                        },
+                                        {
+                                          "type": "path",
+                                          "id": "DdBjm",
+                                          "x": 383.4,
+                                          "y": 210.2,
+                                          "name": "再生の印",
+                                          "width": 17.5,
+                                          "height": 21.6,
+                                          "fill": "#1C1C1A",
+                                          "geometry": "M8 5.5v13l10.5-6.5z"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "juzJu",
+                                          "x": 290,
+                                          "y": 263,
+                                          "name": "動画を見る",
+                                          "width": 200,
+                                          "fill": "#FFFFFF",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 17,
+                                          "fontWeight": "700",
+                                          "textAlign": "center",
+                                          "content": "動画を見る",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "C8DkcZ",
+                                          "x": 290,
+                                          "y": 294,
+                                          "name": "音声・字幕つき",
+                                          "width": 200,
+                                          "fill": "#FFFFFF",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "textAlign": "center",
+                                          "content": "音声・字幕つき 0:40",
+                                          "textGrowth": "fixed-width"
                                         }
                                       ]
                                     }
