@@ -102,6 +102,8 @@
   background: none;
   clip-path: none;
   perspective: calc(var(--cell-w) * 7);
+  /* 裏返し終わると部品が入れ替わる。押している途中でも操作が消えないように、マスに反応させる */
+  pointer-events: none;
 }
 
 .piece__solid {

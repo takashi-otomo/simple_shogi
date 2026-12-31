@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { CLOSE, type ServerMessage } from './application/online/protocol'
+import type { InvitationSender } from './application/ports/invitationSender'
 import { RoomError } from './application/ports/onlineRooms'
 import { fakeBoard } from './test/bulletin'
 import { CLOCK, createFakeRooms, ROOM, stateOf } from './test/fakeRooms'
@@ -59,6 +60,65 @@ describe('オンラインの対局', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText('あなたの番です')).toBeInTheDocument()
     expect(screen.getByText('あなたは先手です。あなたから指します。')).toBeInTheDocument()
+  })
+
+  describe('招待を渡す', () => {
+    const image = new Blob(['png'], { type: 'image/png' })
+    async function waitForPeer(more: Partial<InvitationSender> = {}) {
+      const fake = createFakeRooms()
+      const sender = {
+        onPhone: false,
+        draw: vi.fn(async () => image),
+        save: vi.fn(),
+        copy: vi.fn(async () => {}),
+        share: null,
+        ...more
+      }
+      renderApp({ services: { online: fake.rooms, invitations: sender } })
+      await click(/^対人戦/)
+      await userEvent.click(screen.getByRole('radio', { name: 'リンクで招待' }))
+      await click('招待のリンクを作る')
+      const dialog = await screen.findByRole('dialog', { name: '相手を待っています' })
+      await waitFor(() =>
+        expect(within(dialog).getByRole('button', { name: 'QR コードを保存' })).toBeEnabled()
+      )
+      return { dialog, sender }
+    }
+
+    it('QR コードと有効期限を出し、同じ内容の画像を保存できる', async () => {
+      const { dialog, sender } = await waitForPeer()
+      expect(within(dialog).getByRole('img', { name: '招待の QR コード' })).toBeInTheDocument()
+      expect(dialog).toHaveTextContent('12月31日 18:05（日本時間）')
+      const card = vi.mocked(sender.draw).mock.calls[0][0]
+      expect(card.lines.join()).toContain('12月31日 18:05（日本時間）')
+      expect(card.link).toBe(`https://example.com/#room=${ROOM}`)
+      await click('QR コードを保存')
+      expect(sender.save).toHaveBeenCalledWith(image)
+    })
+
+    it.each(['X', 'Threads', 'LINE'])('%s に、リンクで共有できる', async (name) => {
+      const { dialog, sender } = await waitForPeer()
+      const link = within(dialog).getByRole('link', { name: new RegExp(`^${name}`) })
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      await userEvent.click(link)
+      expect(sender.copy).toHaveBeenCalledWith(image)
+      expect(await within(dialog).findByText(/貼り付けられます/)).toBeInTheDocument()
+    })
+
+    it('画像をコピーできなければ、保存を案内する', async () => {
+      const { dialog } = await waitForPeer({ copy: () => Promise.reject(new Error('denied')) })
+      await userEvent.click(within(dialog).getByRole('link', { name: /^X/ }))
+      expect(await within(dialog).findByText(/「QR コードを保存」で保存して/)).toBeInTheDocument()
+    })
+
+    it('スマホの「共有する」は、文と画像を一緒に渡す', async () => {
+      const share = vi.fn(async () => {})
+      await waitForPeer({ onPhone: true, share })
+      await click('共有する')
+      expect(share).toHaveBeenCalledWith(expect.stringContaining('12月31日 18:05'), image)
+      expect(share).toHaveBeenCalledWith(expect.stringContaining(`#room=${ROOM}`), image)
+    })
   })
 
   it('時間制限なしは選べない', async () => {

@@ -3,8 +3,9 @@ import { voiceCredit } from './steps'
 import { VIDEO_TIMELINE } from './timeline'
 import type { Guide, GuideStep, GuideTactic, GuideVideo, GuideVideoTimeline } from './types'
 
-function stepBlocks({ title, body, shot }: GuideStep, imageBase: string): string[] {
+function stepBlocks({ title, body, moves, shot }: GuideStep, imageBase: string): string[] {
   const blocks = [`### ${title}`, ...body]
+  if (moves) blocks.push(moves.map((m) => `- ${m.name}: ${m.caption}`).join('\n'))
   if (shot) {
     blocks.push(
       `![${shot.alt}](${imageBase}/${shot.id}.png)`,

@@ -1,0 +1,140 @@
+/*
+ * 一覧・ボタン・選んだ駒・バッジ・読み込み中の動き。
+ * 端末の「動きを減らす」設定と、ヘッダーの「動き なし」（.app の data-animates）では、どれも動かさない。
+ * 待たせないように、続けて動くものも、およそ 0.4 秒で終える
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* 並んだものは、1 段ごとに 50 ミリ秒ずらし、下から 12px 上げながら出す */
+  .app[data-animates='true']
+    :is(.character-picker__list > li, .mode-picker__mode, .history-panel__row) {
+    animation: motion-rise 200ms ease-out calc(var(--row, 0) * 50ms) backwards;
+  }
+
+  /* 相手の一覧は 5 列。6 段目からは、画面の外なので待たせない */
+  .character-picker__list > li:nth-child(n + 6) {
+    --row: 1;
+  }
+
+  .character-picker__list > li:nth-child(n + 11) {
+    --row: 2;
+  }
+
+  .character-picker__list > li:nth-child(n + 16) {
+    --row: 3;
+  }
+
+  .character-picker__list > li:nth-child(n + 21) {
+    --row: 4;
+  }
+
+  /* 「ストーリー」が 1 段目、残りは 2 つずつ */
+  .mode-picker__mode:nth-child(n + 2) {
+    --row: 1;
+  }
+
+  .mode-picker__mode:nth-child(n + 4) {
+    --row: 2;
+  }
+
+  .history-panel__row:nth-child(2) {
+    --row: 1;
+  }
+
+  .history-panel__row:nth-child(3) {
+    --row: 2;
+  }
+
+  .history-panel__row:nth-child(4) {
+    --row: 3;
+  }
+
+  .history-panel__row:nth-child(n + 5) {
+    --row: 4;
+  }
+
+  @media (max-width: 599px) {
+    /* スマホの相手の一覧は 3 列 */
+    .character-picker__list > li:nth-child(n + 4) {
+      --row: 1;
+    }
+
+    .character-picker__list > li:nth-child(n + 7) {
+      --row: 2;
+    }
+
+    .character-picker__list > li:nth-child(n + 10) {
+      --row: 3;
+    }
+
+    .character-picker__list > li:nth-child(n + 13) {
+      --row: 4;
+    }
+  }
+
+  /* 押した手ごたえ。押している間だけ、わずかに縮める */
+  .app[data-animates='true'] :is(.button, .character-card, .mode-picker__mode) {
+    transition: scale 100ms ease-out;
+  }
+
+  .app[data-animates='true']
+    :is(.button, .character-card, .mode-picker__mode):active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  /* 切り替えのつまみは、すべって動く */
+  .app[data-animates='true'] .toggle__switch::before {
+    transition: translate 120ms ease-out;
+  }
+
+  /* 着いたバッジは、縮んだところから少し行き過ぎて戻る */
+  .app[data-animates='true'] .earned-badge > .challenge-badge {
+    animation: motion-pop 400ms ease-out;
+  }
+
+  /* 選んだ駒は、すっと持ち上がり、戻すと静かに下りる */
+  .app[data-animates='true'] .board-cell > .piece {
+    transition:
+      scale 120ms ease-out,
+      translate 120ms ease-out;
+  }
+
+  .app[data-animates='true'] .komadai__piece {
+    transition: translate 120ms ease-out;
+  }
+
+  .app[data-animates='true'] .skeleton {
+    animation: motion-pulse 1s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes motion-pop {
+  from {
+    scale: 0.7;
+  }
+
+  60% {
+    scale: 1.25;
+  }
+}
+
+@keyframes motion-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* 選んだ相手の絵を、一覧と設定の間でつないで動かす（morph.ts） */
+::view-transition-group(*) {
+  animation-duration: 250ms;
+}
+
+::view-transition-group(opponent) {
+  z-index: 1;
+}

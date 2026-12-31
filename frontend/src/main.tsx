@@ -15,6 +15,7 @@ import '@fontsource/shippori-mincho-b1/600.css'
 import '@fontsource/shippori-mincho-b1/700.css'
 import '@fontsource/shippori-mincho-b1/800.css'
 import './styles/global.css'
+import './styles/motion.css'
 
 const secure = secureUrl(
   window.location.href,

@@ -100,8 +100,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 1280px の画面でも、公式アカウントのアイコンと 1 時間を超えた時間を、1 段のまま収める */
-@media (min-width: 1280px) and (max-width: 1359px) {
+/* 1280px の画面でも、長い遊び方の名前と 1 時間を超えた時間を、1 段のまま収める。
+   2 段になるタブレットの幅でも詰めて、3 段に増やさない。スマホの形（App.tsx の compact）には効かせない */
+@media (min-width: 600px) and (min-height: 501px) and (max-width: 1359px) {
   .app-header__actions {
     gap: 16px;
   }
@@ -152,6 +153,10 @@
   .app-header__group {
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .app-header__group--sub {
+    gap: 0;
   }
 
   .app-header__time {

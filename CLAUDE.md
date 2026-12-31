@@ -4,11 +4,24 @@
 
 ### 基本ルール
 
-- develop ブランチにswitchする
-- develop ブランチをpullする
-- git ブランチを作成し開発をスタートします
+- 作業は、指定がない限り git worktree で行う（下の「worktree のルール」）。Claude のセッションが並列で動くため、元のフォルダー（`simple_shogi`）ではブランチを切り替えず、ファイルも直さない
+- 最新の `origin/develop` からブランチを作成し開発をスタートします
 - 1タスクごとに実施してください
 - Docker Composeを使用した開発環境で作業します
+
+### worktree のルール
+
+利用者が「元のフォルダーで」などと指定したとき以外は、必ず守る。
+
+1. **始めるとき**: `../simple_shogi-<名前>` に worktree を作り、読み書き・テスト・コミットはすべてその中で行う。1 つの作業に 1 つ。ほかのセッションの worktree は触らない
+2. **Pencil を開いたら、必ず閉じる**: 自分が開いた .pen は、使い終わったら保存して `close_document` で閉じ、`get_app_state` の一覧から消えたことを確かめる。Codex に頼んで開いたものも同じ。作業を途中で終えるときも閉じる。ほかのセッションや利用者が開いたものは閉じない
+3. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
+   1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる
+   2. その worktree で起動したコンテナやサーバーを止める
+   3. `git -C ../simple_shogi-<名前> status --short` で、コミットしていないものがないか確かめる。残っていれば、消さずに利用者に聞く
+   4. 元のフォルダーから `git worktree remove ../simple_shogi-<名前>` で消す。断られても `--force` は使わず、理由を調べる
+   5. ブランチを、手元と GitHub の両方から消す（残すものは下の表のとおり）
+   6. `git worktree list` に残っていないことを確かめ、消したことを報告する
 
 ### ブランチの意味
 
@@ -29,10 +42,10 @@
 
 ### 新しい開発開始時の手順
 
-1. developブランチに切り替える (`git checkout develop`)
-2. 最新のdevelopブランチを取得 (`git pull origin develop`)
-3. developブランチから新しいブランチを作成 (`git checkout -b feature/xxx`)
-4. Docker環境を起動 (`docker-compose up -d`)
+1. 最新の develop を取得 (`git fetch origin`)
+2. develop から、新しいブランチと worktree を作成 (`git worktree add --no-track ../simple_shogi-xxx -b feature/xxx origin/develop`)。`hotfix/*` は `origin/main` から作る
+3. 作った worktree に移る (`cd ../simple_shogi-xxx`)
+4. Docker環境を起動 (`docker-compose up -d`)。コンテナ名 `shogi-frontend` とポート 8080 は 1 つしか使えないので、先に `docker ps` で確かめ、ほかのセッションが使っていたら止めない
 5. 開発を開始する
 
 ### タスク開始時の手順
@@ -55,6 +68,10 @@
 4. 全チェックが通ったら、Git に pushする (`git push -u origin feature/xxx`)
 5. プルリクエストに記載する内容の提案をだしてください（マージ先は `develop`。「リリースノート」の欄も書く）
 
+### マージ後の手順
+
+「worktree のルール」の 3 のとおり、Pencil を閉じ、worktree のフォルダーとブランチを削除する
+
 ### リリースの手順
 
 `docs/release.md` に従う。`develop` から `release/vX.Y.Z` を作り、リリースノートを付けて `main` に入れる
@@ -65,6 +82,7 @@
 - 手順: `docs/codex-design-integration/procedure.md`、ルール: `docs/claude-codex-design-workflow.md`
 - 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ
 - リデザインの Issue は、原則として Codex から案をもらって作る（種別「案出し」の読み取りの依頼。手順書の 5）
+- 開いた .pen は、使い終わったら必ず閉じる（「worktree のルール」の 2）
 - 本番の shogi.pen を直す前の状態は `design/snapshots/` に .pen の複製で残してコミットする（道具の `--allow-production --snapshot-only` で作ってコミットしてから、本番を直す実行をする。未コミットなら道具が止める）
 
 ## テスト戦略

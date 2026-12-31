@@ -71,7 +71,10 @@
 /* 選んでいる枠は濃い枠線（デザインの「選択中」） */
 .komadai__piece[aria-pressed='true'] {
   border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  box-shadow:
+    inset 0 0 0 1px var(--ink),
+    0 3px 5px #1f1d1a66;
+  translate: 0 -2px;
 }
 
 /* ヒントで示す駒（盤のマスと同じ枠） */

@@ -1,0 +1,64 @@
+.piece-moves {
+  /* 対局の盤より小さくする。駒（Piece.css）もこの大きさに合わせて縮む */
+  --cell-w: 30px;
+  --cell-h: 33px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+  list-style: none;
+}
+
+/* 盤と同じ色で、対局の画面と結び付けて覚えられるようにする */
+.piece-moves__board {
+  display: grid;
+  grid-template-columns: repeat(5, var(--cell-w));
+  gap: 1px;
+  width: max-content;
+  border: 2px solid var(--kaya-line);
+  border-radius: var(--r-board);
+  background: var(--kaya-line);
+}
+
+.piece-moves__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--cell-h);
+  background: var(--kaya);
+}
+
+.piece-moves__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cell-hint);
+}
+
+.piece-moves__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 6px 0 0;
+}
+
+.piece-moves__text span {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* スマホでは 2 つずつ並べる */
+@media (max-width: 599px) {
+  .piece-moves {
+    /* 幅 320 でも 2 つ並ぶ大きさ */
+    --cell-w: min(25px, calc((100vw - 90px) / 10));
+    --cell-h: calc(var(--cell-w) * 1.1);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+
+  .piece-moves__dot {
+    width: 10px;
+    height: 10px;
+  }
+}

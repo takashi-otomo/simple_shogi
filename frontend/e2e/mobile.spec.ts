@@ -7,6 +7,9 @@ import { squareName } from '../src/domain/shogi/square'
 import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
 import { cell, modePicker, move, openFresh, pickMode, startGame } from './helpers'
 
+// 位置と大きさを測るので、出てくる途中の動きを止める（動きは motion.spec.ts で確かめる）
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 const VIEWPORTS = [
   { width: 390, height: 664 },
   { width: 360, height: 640 },
@@ -285,10 +288,10 @@ for (const viewport of VIEWPORTS) {
       // 「全画面」は、対応しているブラウザだけに出る（#479）
       const fullscreen = await page.evaluate(() => document.fullscreenEnabled)
       await expect(menu.getByRole('button')).toHaveText([
-        '利きなし',
-        '動きあり',
-        '音あり',
-        ...(fullscreen ? ['全画面なし'] : []),
+        '利き なし',
+        '動き あり',
+        '音 あり',
+        ...(fullscreen ? ['全画面 なし'] : []),
         '遊び方',
         '閉じる'
       ])

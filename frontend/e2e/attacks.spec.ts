@@ -32,7 +32,7 @@ for (const viewport of [
       const menu = page.getByRole('dialog', { name: 'メニュー' })
       const item = menu.getByRole('button', { name: '利き' })
       await item.click()
-      if (state) await expect(item).toHaveText(`利き${state}`)
+      if (state) await expect(item).toHaveText(`利き ${state}`)
       await menu.getByRole('button', { name: '閉じる' }).click()
     }
 
