@@ -73,6 +73,29 @@ describe('利用規約とサイトポリシーを読んでもらう画面（#524
     expect(screen.getByRole('region', { name: '規約の本文' })).not.toHaveTextContent(text)
   })
 
+  it('続けて勝った数と検査の件数を残すことは、サーバーのある版のサイトポリシーだけに書く', () => {
+    const streak =
+      /続けて勝った数を確かめるために、でたらめな番号、勝った数、対局の開始時刻などをサーバーに残します.*最後の対局から 90 日までに消します/
+    const checks =
+      /認めた件数と断った件数の合計を、日ごとにサーバーに残します.*だれの対局かは残さず、90 日で消します/
+    const { rerender } = render(<TermsDialog updated sendsUsage playsOnline onAgree={vi.fn()} />)
+    const policy = () => screen.getByRole('region', { name: '規約の本文' })
+    expect(policy()).toHaveTextContent(streak)
+    expect(policy()).toHaveTextContent(checks)
+    rerender(<TermsDialog updated sendsUsage playsOnline={false} onAgree={vi.fn()} />)
+    expect(policy()).not.toHaveTextContent(streak)
+    expect(policy()).not.toHaveTextContent(checks)
+  })
+
+  it('v1.3.2 で 2026-12-31 版を読んだ人にも、増えた分だけを知らせる', () => {
+    localStorage.setItem(TERMS_STORAGE_KEY, '2026-12-31')
+    renderApp({ services: { terms: stored() } })
+    const changes = screen.getByRole('heading', { name: '変わった点' }).parentElement
+    expect(changes).toHaveTextContent(/続けて勝った数/)
+    expect(changes).toHaveTextContent(/不正を防ぐ検査/)
+    expect(changes).not.toHaveTextContent(/詰将棋を解いた人数と/)
+  })
+
   it('変わった点は、読んだ版より後の分だけを出す', () => {
     const story = /ストーリーで、それぞれのレベルや縛りまで進んだ人数/
     const tsume = /詰将棋を解いた人数と/
