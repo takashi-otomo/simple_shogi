@@ -1,0 +1,173 @@
+.helper-shot__picture {
+  position: relative;
+}
+
+/* 説明している番号の枠。画像の赤枠に重ねる */
+.helper-shot__frame {
+  position: absolute;
+  border-radius: var(--r-control);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 7px var(--shu);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.helper-shot__frame[data-lit='true'] {
+  opacity: 1;
+}
+
+.helper-shot[data-animates='true'] .helper-shot__frame {
+  transition: opacity 0.15s;
+}
+
+/* 次の番号へ滑って移る間、前の番号の枠を残さない */
+.helper-shot[data-talks='true'] .helper-shot__frame:not([data-lit='true']) {
+  transition: none;
+}
+
+.helper-shot[data-animates='true'] .helper-shot__frame[data-lit='true'] {
+  /* 滑り終わってから（0.4 秒）ゆっくり光る */
+  animation: helper-frame 1.1s ease-in-out 0.4s 8 alternate;
+}
+
+@keyframes helper-frame {
+  to {
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 12px color-mix(in srgb, var(--shu) 55%, transparent);
+  }
+}
+
+.helper-shot__legend {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 指で押す画面では、離したあとも色が残るので付けない */
+@media (hover: hover) {
+  .helper-shot__legend:not([aria-current]):hover {
+    background: var(--ai-soft);
+  }
+}
+
+.helper-shot__legend[aria-current] {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* 話している番号の面。前の番号の所から滑って来る */
+.helper-shot__highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-control);
+  background: var(--ai-soft);
+  pointer-events: none;
+}
+
+/* 案内役が話す印。話している番号は、塗りつぶして点を動かす */
+.helper-shot__talk {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ai);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.helper-shot__talk circle {
+  fill: var(--ai);
+  stroke: none;
+}
+
+.helper-shot__legend[aria-current] .helper-shot__talk {
+  fill: var(--ai);
+}
+
+.helper-shot__legend[aria-current] .helper-shot__talk circle {
+  fill: var(--surface);
+}
+
+.helper-shot[data-animates='true'] .helper-shot__frame .helper-shot__talk circle,
+.helper-shot[data-animates='true'] .helper-shot__legend[aria-current] .helper-shot__talk circle {
+  animation: helper-talk 0.9s ease-in-out var(--talk-delay, 0s) 8;
+}
+
+/* 枠の印。枠の右上の角に乗せる */
+.helper-shot__frame .helper-shot__talk {
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--shu);
+  fill: #fff;
+  stroke: #fff;
+}
+
+.helper-shot__frame .helper-shot__talk circle {
+  fill: var(--shu);
+}
+
+/* 話し始める印。いちど縮み、少し行き過ぎてから戻る */
+.helper-shot[data-animates='true'] .helper-shot__legend[aria-current] .helper-shot__talk {
+  animation: helper-talk-pop 0.4s ease-out;
+}
+
+@keyframes helper-talk-pop {
+  0% {
+    transform: scale(0.7);
+  }
+
+  55% {
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+.helper-shot__talk circle:nth-of-type(2) {
+  --talk-delay: 0.15s;
+}
+
+.helper-shot__talk circle:nth-of-type(3) {
+  --talk-delay: 0.3s;
+}
+
+@keyframes helper-talk {
+  30% {
+    transform: translateY(-3px);
+  }
+
+  60% {
+    transform: none;
+  }
+}
+
+@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+  .helper-shot__legend {
+    min-height: 44px;
+  }
+}

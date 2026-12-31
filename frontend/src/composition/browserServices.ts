@@ -13,6 +13,7 @@ import { createBrowserTsumeTally } from '../infrastructure/online/browserTsumeTa
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
+import { createLocalStorageGuideHelperRepository } from '../infrastructure/storage/localStorageGuideHelperRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
@@ -35,6 +36,7 @@ export function createBrowserServices(): AppServices {
     tsumeTally: HAS_SERVER ? createBrowserTsumeTally() : null,
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
+    guideHelper: createLocalStorageGuideHelperRepository(),
     attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
     moveAnimation: createLocalStorageMoveAnimationSettingRepository(),
     clock: { now: () => new Date() },

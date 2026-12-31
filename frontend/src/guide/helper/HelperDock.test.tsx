@@ -1,0 +1,343 @@
+import { useRef, useState } from 'react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GUIDE } from '../content'
+import { HelperDock } from './HelperDock'
+import { HelperPicture } from './HelperPicture'
+import { HELPERS } from './helpers'
+import { SHOT_FRAMES } from './shotFrames'
+import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
+
+const { itoha, kyoko } = HELPERS
+
+const shots = GUIDE.sections
+  .flatMap(({ steps }) => steps)
+  .flatMap(({ shot }) => (shot && SHOT_FRAMES[shot.id] ? [shot] : []))
+const [first, second] = shots
+const talk = itoha.talks[first.id]
+
+/** 高さ 300 の本文に、高さ 200 の図が、上から 1000 と 3000 の所にある */
+const TOPS: Record<string, number> = { [first.id]: 1000, [second.id]: 3000 }
+let scrolled = 0
+const rect = (top: number, height: number) => ({ top, height, bottom: top + height }) as DOMRect
+
+function Guide({ animates = true }: { animates?: boolean }) {
+  const body = useRef<HTMLDivElement>(null)
+  const [turn, setTurn] = useState<HelperTurn | null>(null)
+  const [helper, setHelper] = useState(itoha)
+  return (
+    <>
+      <div ref={body} data-testid="body">
+        {shots.map((shot) => (
+          <HelperPicture
+            key={shot.id}
+            shot={shot}
+            frames={SHOT_FRAMES[shot.id]}
+            animates={animates}
+            lit={turn?.id === shot.id ? turn.at : GREETING}
+            onPick={(at) => setTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
+          />
+        ))}
+      </div>
+      <HelperDock
+        helper={helper}
+        onChange={setHelper}
+        body={body}
+        animates={animates}
+        turn={turn}
+        onTurn={setTurn}
+      />
+    </>
+  )
+}
+
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+const scrollTo = (top: number) => {
+  scrolled = top
+  fireEvent.scroll(screen.getByTestId('body'))
+  wait(250)
+}
+const bubble = () => screen.queryByRole('group', { name: /の説明$/ })
+/** 読み上げに渡す全文 */
+const spoken = () => bubble()!.querySelector('[aria-live]')!.textContent
+/** 目で見える文 */
+const shown = () => bubble()!.querySelector('[aria-hidden] span')!.textContent
+const lit = () =>
+  [...document.querySelectorAll('[data-at]')]
+    .filter((frame) => frame.matches('[data-lit="true"]'))
+    .map((frame) => frame.closest('[data-helper-shot]')!.getAttribute('data-helper-shot'))
+const waitFor = (done: () => boolean) => {
+  for (let i = 0; i < 1500 && !done(); i++) wait(50)
+  expect(done()).toBe(true)
+}
+/** 回る途中で入れ替わるまで待つ */
+const change = (name: string) => {
+  press(`案内役を${name}に交代`)
+  wait(TURN_OUT_MS)
+}
+const press = (name: string | RegExp) => fireEvent.click(screen.getAllByRole('button', { name })[0])
+
+describe('HelperDock', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    scrolled = 0
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element
+    ) {
+      const id = this.closest('figure')
+        ?.querySelector('[data-helper-shot]')
+        ?.getAttribute('data-helper-shot')
+      if (!id) return rect(0, 300)
+      const top = TOPS[id] - scrolled
+      if (this.closest('figcaption')) return rect(top + 200, 60)
+      return this.hasAttribute('data-at') ? rect(top + 40, 20) : rect(top, 200)
+    })
+  })
+  afterEach(() => void vi.useRealTimers())
+
+  it('説明できる図が見えるまでは、黙っている', () => {
+    render(<Guide />)
+    wait(5000)
+    expect(bubble()).toBeNull()
+    expect(screen.getByRole('button', { name: 'イトハに説明してもらう' })).toBeInTheDocument()
+  })
+
+  it('図が見えたら自分から話し始め、① から最後まで進む', () => {
+    render(<Guide />)
+    scrollTo(950)
+    expect(spoken()).toBe(talk.greeting.text)
+    expect(lit()).toEqual([])
+    for (const point of talk.points) {
+      waitFor(() => spoken() === point.text)
+      expect(lit()).toEqual([first.id])
+    }
+    waitFor(() => shown() === talk.points.at(-1)!.text)
+    wait(30_000)
+    expect(spoken()).toBe(talk.points.at(-1)!.text)
+    press('もう一度')
+    expect(spoken()).toBe(talk.points[0].text)
+  })
+
+  it('自動で進むときも、図を見ていれば、次の枠と凡例が見える所まで動かす。目を離していれば動かさない', () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollBy = scroll
+    render(<Guide />)
+    // 図の下が 30 切れ、その下に凡例（60）が隠れている。余白の 14 も足す
+    scrollTo(870)
+    waitFor(() => spoken() === talk.points[0].text)
+    expect(scroll.mock.lastCall![0]).toMatchObject({ top: 104 })
+    // 利用者が、枠の見えない所まで動かした
+    scroll.mockClear()
+    scrollTo(1070)
+    waitFor(() => spoken() === talk.points[1].text)
+    expect(scroll).not.toHaveBeenCalled()
+  })
+
+  it('スクロールしている間は、話し始めない', () => {
+    render(<Guide />)
+    scrolled = 950
+    for (let i = 0; i < 10; i++) {
+      fireEvent.scroll(screen.getByTestId('body'))
+      wait(100)
+      expect(bubble()).toBeNull()
+    }
+  })
+
+  it('図から離れると黙り、次の図では、その図の説明を始める', () => {
+    render(<Guide />)
+    scrollTo(950)
+    scrollTo(2000)
+    expect(bubble()).toBeNull()
+    expect(lit()).toEqual([])
+    scrollTo(2950)
+    expect(spoken()).toBe(itoha.talks[second.id].greeting.text)
+  })
+
+  it('一度説明した図に戻ったら、あいさつだけにして、押されるまで進まない', () => {
+    render(<Guide />)
+    scrollTo(950)
+    scrollTo(2000)
+    scrollTo(950)
+    wait(60_000)
+    expect(spoken()).toBe(talk.greeting.text)
+    press('次へ')
+    expect(spoken()).toBe(talk.points[0].text)
+  })
+
+  it('話している途中でも「次へ」で進める。吹き出しを押すと、全文が出る', () => {
+    render(<Guide />)
+    scrollTo(950)
+    press('次へ')
+    press('次へ')
+    expect(spoken()).toBe(talk.points[1].text)
+    expect(shown()).toBe('')
+    fireEvent.click(bubble()!)
+    expect(shown()).toBe(talk.points[1].text)
+  })
+
+  it('案内役が話す凡例には、どれにも話す印を付ける', () => {
+    const { container } = render(<Guide />)
+    const legends = [...container.querySelectorAll('.helper-shot__legend')]
+    expect(legends.length).toBeGreaterThan(0)
+    for (const legend of legends) {
+      expect(legend.querySelector('.helper-shot__talk')).toHaveAttribute('aria-hidden', 'true')
+      expect(legend).toHaveAccessibleDescription('案内役が説明します')
+    }
+  })
+
+  describe('次の番号へ移るとき', () => {
+    const slides = vi.fn()
+    beforeEach(() => {
+      slides.mockClear()
+      Element.prototype.animate = function (...args) {
+        slides((this as Element).className, ...args)
+        return { cancel: () => {} } as Animation
+      }
+    })
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, 'animate')
+    })
+
+    it('図の枠と凡例のハイライトが、前の番号の所から滑って移る', () => {
+      render(<Guide />)
+      press(/^①/)
+      expect(slides).not.toHaveBeenCalled()
+      press(/^②/)
+      expect(slides.mock.calls.map(([name]) => name)).toEqual([
+        'helper-shot__frame',
+        'helper-shot__frame',
+        'helper-shot__highlight'
+      ])
+      for (const [, , { duration, delay = 0 }] of slides.mock.calls)
+        expect(duration + delay).toBeLessThanOrEqual(400)
+      const [from, to] = slides.mock.calls[0][1]
+      const [a, b] = SHOT_FRAMES[first.id]
+      expect(parseFloat(from.top)).toBeCloseTo((a.y / 900) * 100)
+      expect(parseFloat(to.top)).toBeCloseTo((b.y / 900) * 100)
+    })
+
+    it('動きなしでは、滑らせずに移す', () => {
+      render(<Guide animates={false} />)
+      press(/^①/)
+      press(/^②/)
+      expect(slides).not.toHaveBeenCalled()
+    })
+  })
+
+  it('凡例の番号を押すと、その番号だけを説明する', () => {
+    render(<Guide />)
+    scrollTo(950)
+    press(/^②/)
+    wait(60_000)
+    expect(spoken()).toBe(talk.points[1].text)
+    const marked = [...document.querySelectorAll('[data-at] .helper-shot__talk')]
+    expect(marked.map((mark) => mark.closest('[data-at]')!.getAttribute('data-at'))).toEqual(['1'])
+  })
+
+  it('イトハを押すと黙り、もう一度押すまで、ほかの図でも話さない', () => {
+    render(<Guide />)
+    scrollTo(950)
+    press('イトハの説明を閉じる')
+    expect(bubble()).toBeNull()
+    scrollTo(2950)
+    expect(bubble()).toBeNull()
+    press('イトハに説明してもらう')
+    wait(250)
+    expect(spoken()).toBe(itoha.talks[second.id].greeting.text)
+  })
+
+  it('説明できる図が見えていないときに押すと、次の図まで連れていく', () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    render(<Guide />)
+    scrollTo(2000)
+    press('イトハに説明してもらう')
+    expect(scroll.mock.contexts[0]).toBe(
+      document.querySelector(`[data-helper-shot="${second.id}"]`)
+    )
+  })
+
+  it('動きなしでは、全文がすぐに出て、押すたびに 1 つずつ進む', () => {
+    render(<Guide animates={false} />)
+    scrollTo(950)
+    expect(shown()).toBe(talk.greeting.text)
+    wait(60_000)
+    expect(spoken()).toBe(talk.greeting.text)
+    press('次へ')
+    expect(shown()).toBe(talk.points[0].text)
+  })
+
+  it('交代すると、図が見えていなくても名乗る。スクロールしても、名乗りは途中で切れない', () => {
+    render(<Guide />)
+    change('京子さん')
+    expect(spoken()).toBe(kyoko.hello.text)
+    scrollTo(500)
+    expect(spoken()).toBe(kyoko.hello.text)
+    waitFor(() => shown() === kyoko.hello.text)
+    wait(30_000)
+    expect(spoken()).toBe(kyoko.hello.text)
+    // 名乗り終えてから図が見えたら、その人のことばで説明する
+    scrollTo(950)
+    expect(spoken()).toBe(kyoko.talks[first.id].greeting.text)
+    expect(screen.getByRole('button', { name: '京子さんの説明を閉じる' })).toBeInTheDocument()
+  })
+
+  it('どんでん返しで回り、裏を向いたところで入れ替わる。回っている間は、続けて押しても 1 回だけ', () => {
+    render(<Guide />)
+    const stage = document.querySelector('.helper-dock__stage')!
+    press('案内役を京子さんに交代')
+    expect(stage).toHaveAttribute('data-turning', 'out')
+    expect(screen.getByRole('button', { name: 'イトハに説明してもらう' })).toBeInTheDocument()
+    press('案内役を京子さんに交代')
+    wait(TURN_OUT_MS)
+    expect(stage).toHaveAttribute('data-turning', 'in')
+    expect(spoken()).toBe(kyoko.hello.text)
+    press('案内役をイトハに交代')
+    wait(TURN_IN_MS)
+    expect(stage).not.toHaveAttribute('data-turning')
+    expect(spoken()).toBe(kyoko.hello.text)
+  })
+
+  it('動きなしでは、回さずにすぐ入れ替わる', () => {
+    render(<Guide animates={false} />)
+    press('案内役を京子さんに交代')
+    expect(document.querySelector('[data-turning]')).toBeNull()
+    expect(spoken()).toBe(kyoko.hello.text)
+  })
+
+  it('図の説明中に交代すると、名乗ったあと、その図を ① から説明する', () => {
+    render(<Guide />)
+    scrollTo(950)
+    change('京子さん')
+    expect(spoken()).toBe(kyoko.hello.text)
+    waitFor(() => spoken() === kyoko.talks[first.id].points[0].text)
+    change('イトハ')
+    expect(spoken()).toBe(itoha.hello.text)
+  })
+
+  it('黙らせたあとでも、交代すれば名乗る', () => {
+    render(<Guide />)
+    scrollTo(950)
+    press('イトハの説明を閉じる')
+    change('京子さん')
+    expect(spoken()).toBe(kyoko.hello.text)
+  })
+
+  it('動きなしでも名乗り、「次へ」で図の説明に入る', () => {
+    render(<Guide animates={false} />)
+    scrollTo(950)
+    change('京子さん')
+    wait(5000)
+    expect(shown()).toBe(kyoko.hello.text)
+    press('次へ')
+    expect(shown()).toBe(kyoko.talks[first.id].points[0].text)
+  })
+
+  it('途中で閉じても、時計が残らない', () => {
+    const { unmount } = render(<Guide />)
+    scrollTo(950)
+    press('案内役を京子さんに交代')
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})

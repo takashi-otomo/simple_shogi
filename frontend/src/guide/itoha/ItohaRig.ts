@@ -1,27 +1,11 @@
 import { drawFace, LIPS, type FaceState } from './face'
 import { fitCanvas } from './fitCanvas'
+import { start, stop } from '../helper/loop'
 import { AT_REST, createMesh, type BodyMotion, type DrawMesh } from './mesh'
-import { clamp, lag, makeNoise, randomInterval, Spring } from './motion'
+import { clamp, lag, makeNoise, randomInterval, Spring } from '../helper/motion'
 import { loadParts, type Parts } from './parts'
-import type { ItohaPose } from './talks'
-import { visemes, type Viseme } from './visemes'
-
-/** 画面に見えている間だけ動かす */
-const active = new Set<ItohaRig>()
-let frame = 0
-let last = 0
-function loop(now: number) {
-  const dt = Math.min(0.05, (now - last) / 1000)
-  last = now
-  for (const rig of active) rig.tick(dt)
-  frame = active.size > 0 ? requestAnimationFrame(loop) : 0
-}
-function start(rig: ItohaRig) {
-  active.add(rig)
-  if (frame) return
-  last = performance.now()
-  frame = requestAnimationFrame(loop)
-}
+import type { HelperPose, HelperRig } from '../helper/types'
+import { visemes, type Viseme } from '../helper/visemes'
 
 /** まばたき 1 回の長さ（秒）と、その中のまぶたの閉じ具合。閉じるのは速く、開くのはゆっくり */
 const BLINK_SECONDS = 0.24
@@ -31,7 +15,7 @@ const lidAt = (t: number) => (t < 0 ? 0 : t < 0.07 ? t / 0.07 : t < 0.1 ? 1 : 1 
  * イトハを動かす仕組み。1 枚の絵を曲げ、目と口だけを差し替える。
  * 方式と決めた経緯は docs/guide-character-motion/README.md
  */
-export class ItohaRig {
+export class ItohaRig implements HelperRig {
   private parts: Parts | null = null
   private mesh: DrawMesh | null = null
   private readonly picture = document.createElement('canvas')
@@ -50,7 +34,7 @@ export class ItohaRig {
   }
   private body: BodyMotion = AT_REST
 
-  private pending: ItohaPose | null = null
+  private pending: HelperPose | null = null
   private crouch = 0
   private target: Element | null = null
   private gaze = { x: 0, y: 0 }
@@ -62,6 +46,7 @@ export class ItohaRig {
   private queue: Viseme[] = []
   private sound: Viseme | null = null
   private soundLeft = 0
+  private spokeAt = 0
 
   private readonly squash = new Spring(260, 15)
   private readonly earSprings = [new Spring(90, 7), new Spring(70, 6)]
@@ -75,7 +60,7 @@ export class ItohaRig {
   ) {
     if (typeof IntersectionObserver === 'undefined') return
     this.observer = new IntersectionObserver((entries) => {
-      if (!entries.at(-1)?.isIntersecting) active.delete(this)
+      if (!entries.at(-1)?.isIntersecting) stop(this)
       else if (this.parts) this.wake()
       else void this.load()
     })
@@ -86,14 +71,14 @@ export class ItohaRig {
 
   destroy() {
     this.destroyed = true
-    active.delete(this)
+    stop(this)
     this.observer?.disconnect()
     this.canvas.removeEventListener('webglcontextlost', this.onLost)
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored)
   }
 
   /** 姿を変える。一度沈んでから変わり、少し行き過ぎて戻る */
-  act(pose: ItohaPose) {
+  act(pose: HelperPose) {
     if (!this.animates) {
       this.face.from = this.face.pose = pose
       this.draw()
@@ -111,7 +96,9 @@ export class ItohaRig {
   /** 読みがなに合わせて口を動かす */
   speak(yomi: string) {
     this.hush()
-    if (this.animates) this.queue = visemes(yomi)
+    if (!this.animates) return
+    this.queue = visemes(yomi)
+    this.spokeAt = performance.now()
   }
 
   hush() {
@@ -137,6 +124,8 @@ export class ItohaRig {
       if (this.destroyed || this.parts) return
       this.parts = parts
       this.mesh = createMesh(this.canvas)
+      // 絵を待つ間に過ぎた分は、文字に合わせて飛ばす
+      if (this.queue.length > 0) this.soundLeft = (this.spokeAt - performance.now()) / 1000
       this.wake()
     } catch {
       // 絵が読めなくても、せりふは読めるのでそのままにする

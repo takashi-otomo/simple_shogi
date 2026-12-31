@@ -1,3 +1,4 @@
+import type { GuideHelperId } from '../application/ports/guideHelper'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
@@ -194,10 +195,24 @@ describe('GuideDialog', () => {
     expect(screen.getByText(/^① 次の相手に挑む$/)).toBeInTheDocument()
   })
 
-  it('案内役のイトハが説明する図は、「対局を始める」と「持ち駒を打つ」だけにある', () => {
+  it('案内役の案内役が説明する図は、「対局を始める」と「持ち駒を打つ」だけにある', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
-    const pictures = [...document.querySelectorAll('[data-itoha-shot]')]
+    const pictures = [...document.querySelectorAll('[data-helper-shot]')]
     expect(pictures.map((p) => p.closest('section')!.id)).toEqual(['start', 'drop'].map(sectionId))
+  })
+
+  it('交代した案内役を覚え、次に開いたときも、その人がいる', () => {
+    let saved: GuideHelperId = 'itoha'
+    const helperSetting = { load: () => saved, save: (id: GuideHelperId) => void (saved = id) }
+    const { unmount } = render(
+      <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
+    )
+    fireEvent.click(screen.getByRole('button', { name: '案内役を京子さんに交代' }))
+    expect(screen.getByRole('group', { name: '京子さんの説明' })).toHaveTextContent('宮内 京子です')
+    expect(saved).toBe('kyoko')
+    unmount()
+    render(<GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />)
+    expect(screen.getByRole('button', { name: '京子さんに説明してもらう' })).toBeInTheDocument()
   })
 
   it('案内役のイトハは「閉じる」の隣に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {

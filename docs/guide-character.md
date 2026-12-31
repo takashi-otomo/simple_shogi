@@ -71,6 +71,6 @@
 
 ## 動かし方
 
-アプリの実装は `frontend/src/guide/itoha/`。せりふ・姿・読み・図の枠の位置は `talks.ts` にまとめてある。図を撮り直して枠の位置が変わると、`scripts/guide/itoha-frames.test.ts` が失敗して知らせる。
+アプリの実装は `frontend/src/guide/itoha/` と、案内役に共通の `frontend/src/guide/helper/`。せりふ・姿・読みは `itoha/talks.ts`、図の枠の位置は `helper/shotFrames.ts` にまとめてある。図を撮り直して枠の位置が変わると、`scripts/guide/helper-frames.test.ts` が失敗して知らせる。
 
 遊び方ガイドで動かす方式と、決めた経緯は [動くイトハの記録](guide-character-motion/README.md) にある。
