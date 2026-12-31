@@ -239,6 +239,7 @@ for (const viewport of VIEWPORTS) {
 
       let menu = await openMenu(page)
       await expectTallTargets(page, '.app-menu')
+      await expect(menu.getByRole('link', { name: /^公式 / })).toHaveCount(2)
       const attacks = menu.getByRole('button', { name: '利き' })
       await attacks.click()
       await expect(attacks).toHaveAttribute('aria-pressed', 'true')
