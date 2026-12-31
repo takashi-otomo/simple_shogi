@@ -13,8 +13,15 @@
   min-height: 0;
 }
 
+/* いちばん下まで送ったとき、最後の行が案内役の段と影に重ならないだけの余白 */
+.guide {
+  --guide-end-space: 28px;
+}
+
 .guide__toc {
   overflow: auto;
+  padding-bottom: var(--guide-end-space);
+  scroll-padding-bottom: var(--guide-end-space);
 }
 
 .guide__toc ul,
@@ -63,7 +70,7 @@
 
 .guide__body {
   overflow-y: auto;
-  padding-right: 8px;
+  padding: 0 8px var(--guide-end-space) 0;
 }
 
 .guide__section + .guide__section {
@@ -105,6 +112,12 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     gap: 8px;
+  }
+
+  /* 段とは重ならないので、下の余白は要らない */
+  .guide__toc {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
   }
 
   .guide__toc ul {

@@ -16,18 +16,38 @@ describe('visibleRatio', () => {
 })
 
 describe('scrollToShow', () => {
-  it('図の全体が見えていれば、動かさない', () => {
-    expect(scrollToShow(span(150, 200), span(200, 20), view)).toBe(0)
+  // 図・番号の枠・その番号の凡例・凡例の全体
+  const show = (picture: number, height: number, frame: number, line: number, legend = 60) =>
+    scrollToShow(
+      {
+        picture: span(picture, height),
+        frame: span(frame, 20),
+        line: span(line, 20),
+        legend: span(picture + height, legend)
+      },
+      view
+    )
+
+  it('図と凡例の全体が見えていれば、動かさない', () => {
+    expect(show(110, 200, 150, 330)).toBe(0)
   })
 
-  it('図が上か下に切れていれば、全体が見えるまで動かす', () => {
-    expect(scrollToShow(span(60, 200), span(200, 20), view)).toBe(-40)
-    expect(scrollToShow(span(250, 200), span(300, 20), view)).toBe(50)
+  it('図が見えていても、凡例が下に隠れていれば、凡例まで見えるように動かす', () => {
+    expect(show(180, 200, 220, 420)).toBe(54)
   })
 
-  it('図が枠より大きければ、番号の枠が見えるだけ動かす', () => {
-    expect(scrollToShow(span(50, 500), span(200, 20), view)).toBe(0)
-    expect(scrollToShow(span(50, 500), span(420, 40), view)).toBe(74)
-    expect(scrollToShow(span(50, 500), span(90, 40), view)).toBe(-24)
+  it('図が上に切れていれば、図の上の端まで戻す', () => {
+    expect(show(60, 200, 90, 300)).toBe(-40)
+  })
+
+  it('全体が入らなければ、番号の枠と、その番号の凡例を見せる', () => {
+    expect(show(90, 300, 280, 430)).toBe(64)
+    expect(show(20, 300, 90, 330)).toBe(-24)
+  })
+
+  it('それも入らなければ、番号の枠を見せる', () => {
+    expect(show(50, 500, 200, 740)).toBe(0)
+    expect(show(50, 500, 420, 740)).toBe(54)
+    expect(show(50, 500, 90, 740)).toBe(-24)
   })
 })

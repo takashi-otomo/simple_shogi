@@ -205,13 +205,13 @@ describe('GuideDialog', () => {
     let saved: GuideHelperId = 'itoha'
     const helperSetting = { load: () => saved, save: (id: GuideHelperId) => void (saved = id) }
     const { unmount } = render(
-      <GuideDialog open onClose={() => {}} helperSetting={helperSetting} />
+      <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
     )
     fireEvent.click(screen.getByRole('button', { name: '案内役を京子さんに交代' }))
     expect(screen.getByRole('group', { name: '京子さんの説明' })).toHaveTextContent('宮内 京子です')
     expect(saved).toBe('kyoko')
     unmount()
-    render(<GuideDialog open onClose={() => {}} helperSetting={helperSetting} />)
+    render(<GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />)
     expect(screen.getByRole('button', { name: '京子さんに説明してもらう' })).toBeInTheDocument()
   })
 

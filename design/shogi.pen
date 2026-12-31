@@ -235863,6 +235863,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "zv4FP",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "o1qmRi",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "type": "rectangle",
                       "id": "R7HzFD",
                       "x": 24,
@@ -235873,7 +235912,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
@@ -235915,48 +235954,31 @@
                     },
                     {
                       "type": "frame",
-                      "id": "ggiHt",
-                      "x": 836,
-                      "y": 808,
+                      "id": "m2edI",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "q3Efyy",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "mJTH0",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "E4CBc",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -239666,6 +239688,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "REDY7",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "H0mMH",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "type": "rectangle",
                       "id": "BDCGd",
                       "x": 24,
@@ -239676,7 +239737,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
@@ -239718,48 +239779,31 @@
                     },
                     {
                       "type": "frame",
-                      "id": "aLqf0",
-                      "x": 836,
-                      "y": 808,
+                      "id": "Xl3rV",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "o9IAww",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "otER1",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "oKBbN",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -244296,6 +244340,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "aWtXL",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "t0poO",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "id": "TLx8v",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -244325,54 +244408,37 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
                     {
                       "type": "frame",
-                      "id": "u7Z3AJ",
-                      "x": 836,
-                      "y": 808,
+                      "id": "JhBrU",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "e8uQY5",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "d6Puq",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "kxnWf",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -247787,6 +247853,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "f1eGw",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "AtFAh",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "id": "am99K",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -247816,54 +247921,37 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
                     {
                       "type": "frame",
-                      "id": "Hlx31",
-                      "x": 836,
-                      "y": 808,
+                      "id": "ItrLR",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "q27OJV",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "NBGDr",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "PBbJw",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -250963,6 +251051,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "Vn9sE",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "KHMrd",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "id": "A0SqPA",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -250992,54 +251119,37 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
                     {
                       "type": "frame",
-                      "id": "GVQIB",
-                      "x": 836,
-                      "y": 808,
+                      "id": "dT8F4",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "WLqk8",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "yQ7bM",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "trJ1C",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -268959,6 +269069,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "by6nX",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "shyFn",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "id": "SACjl",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -268988,54 +269137,37 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
                     {
                       "type": "frame",
-                      "id": "Hz6kd",
-                      "x": 836,
-                      "y": 808,
+                      "id": "t1MH7",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "x8FKvW",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "k1FlNm",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "RkeSz",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -297419,6 +297551,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "YkLEt",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Y5wIO8",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "id": "R29Hcs",
                       "type": "ref",
                       "ref": "cTdfk",
@@ -297448,54 +297619,37 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                         "mode": "contain"
                       }
                     },
                     {
                       "type": "frame",
-                      "id": "F1ozam",
-                      "x": 836,
-                      "y": 808,
+                      "id": "m3ErmT",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "iRXkO",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "A4yHe",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "IfndY",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -303953,6 +304107,103 @@
                           "lineHeight": 1.8,
                           "content": "題を解きます。\n「対 CPU 戦」と「観戦」は、ストーリーで 1 人に勝つと使えるようになります。\n遊び方を選ぶと、設定の画面が出ます。「対局を始める」を押すと時計が動き出します。Enter キーでも始められます。最初\nは持ち時間なしで、使った時間を記録します。",
                           "textGrowth": "fixed-width-height"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q285BB",
+                          "x": 548,
+                          "y": 247,
+                          "name": "話す印",
+                          "width": 28,
+                          "height": 28,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "inner",
+                          "fill": "$shu",
+                          "cornerRadius": 14,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "R8Rv5",
+                              "x": 7.25,
+                              "y": 7.25,
+                              "name": "吹き出し",
+                              "width": 13.5,
+                              "height": 12.75,
+                              "fill": "#FFFFFF",
+                              "geometry": "M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "li9pO",
+                              "x": 10.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "rJBJz",
+                              "x": 13.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "rTcB2",
+                              "x": 16.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a06i6U",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "C4RwQS",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
                         }
                       ]
                     },
@@ -303986,7 +304237,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-078/itoha-talk.png",
+                        "url": "../docs/design-handoffs/images/CX-086/itoha-talk.png",
                         "mode": "contain"
                       }
                     },
@@ -303996,7 +304247,7 @@
                       "x": 140,
                       "y": 772,
                       "name": "吹き出し",
-                      "width": 610,
+                      "width": 718,
                       "height": 44,
                       "stroke": "$line",
                       "strokeWidth": 1,
@@ -304022,7 +304273,7 @@
                       "x": 155,
                       "y": 781,
                       "name": "解説",
-                      "width": 580,
+                      "width": 688,
                       "height": 26,
                       "fill": "$ink",
                       "fontFamily": "$font-ui",
@@ -304041,7 +304292,7 @@
                         "kind": "secondary",
                         "size": "md"
                       },
-                      "x": 762,
+                      "x": 870,
                       "y": 808,
                       "width": 62,
                       "height": 36,
@@ -304053,48 +304304,31 @@
                     },
                     {
                       "type": "frame",
-                      "id": "N0SRI",
-                      "x": 836,
-                      "y": 808,
+                      "id": "DpdDL",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "heRTI",
-                          "x": 17,
-                          "y": 4,
-                          "name": "京子の顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "vq3iC",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "joyv2",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -307781,6 +308015,45 @@
                       ]
                     },
                     {
+                      "type": "frame",
+                      "id": "JMyAy",
+                      "x": 0,
+                      "y": 731,
+                      "name": "案内役の段",
+                      "width": 1040,
+                      "height": 137,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "HC7AA",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 1040,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    },
+                    {
                       "type": "rectangle",
                       "id": "y84V7C",
                       "x": 24,
@@ -307791,9 +308064,10 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-talk.png",
+                        "url": "../docs/design-handoffs/images/CX-086/kyoko-talk.png",
                         "mode": "contain"
-                      }
+                      },
+                      "cornerRadius": 14
                     },
                     {
                       "type": "text",
@@ -307837,7 +308111,7 @@
                       "x": 140,
                       "y": 772,
                       "name": "吹き出し",
-                      "width": 610,
+                      "width": 718,
                       "height": 44,
                       "stroke": "$line",
                       "strokeWidth": 1,
@@ -307863,7 +308137,7 @@
                       "x": 155,
                       "y": 781,
                       "name": "解説",
-                      "width": 580,
+                      "width": 688,
                       "height": 26,
                       "fill": "$ink",
                       "fontFamily": "$font-ui",
@@ -307880,7 +308154,7 @@
                       "name": "次へ",
                       "width": 62,
                       "height": 36,
-                      "x": 762,
+                      "x": 870,
                       "y": 808,
                       "variant": {
                         "kind": "secondary",
@@ -307894,48 +308168,31 @@
                     },
                     {
                       "type": "frame",
-                      "id": "BLsG3",
-                      "x": 836,
-                      "y": 808,
+                      "id": "jtFmh",
+                      "x": 20,
+                      "y": 820,
                       "name": "案内役の交代",
-                      "width": 96,
-                      "height": 36,
+                      "width": 28,
+                      "height": 28,
                       "stroke": "$line",
                       "strokeWidth": 1,
                       "fill": "$surface",
-                      "cornerRadius": "$r-control",
+                      "cornerRadius": 14,
                       "layout": "none",
                       "children": [
                         {
-                          "type": "ellipse",
-                          "id": "zo4Vy",
-                          "x": 17,
-                          "y": 4,
-                          "name": "イトハの顔",
-                          "width": 28,
-                          "height": 28,
-                          "fill": {
-                            "type": "image",
-                            "enabled": true,
-                            "url": "../docs/design-handoffs/images/CX-082/itoha-face.png",
-                            "mode": "contain"
-                          }
-                        },
-                        {
-                          "type": "text",
-                          "id": "w9uli5",
-                          "x": 51,
-                          "y": 0,
-                          "name": "交代",
-                          "width": 28,
-                          "height": 36,
-                          "fill": "$ink",
-                          "fontFamily": "$font-ui",
-                          "fontSize": 14,
-                          "fontWeight": "700",
-                          "textAlignVertical": "middle",
-                          "content": "交代",
-                          "textGrowth": "fixed-width-height"
+                          "type": "path",
+                          "id": "xu7w7",
+                          "x": 6,
+                          "y": 6,
+                          "name": "回転",
+                          "width": 16,
+                          "height": 16,
+                          "stroke": "$ink",
+                          "strokeWidth": 1.6,
+                          "strokeLinecap": "round",
+                          "strokeLinejoin": "round",
+                          "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                         }
                       ]
                     }
@@ -427836,6 +428093,64 @@
                   ]
                 },
                 {
+                  "type": "frame",
+                  "id": "NuS31",
+                  "x": 0,
+                  "y": 509,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 139,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BNPC3",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 107,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "h2rh7",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "id": "vcUk3",
                   "type": "ref",
                   "ref": "cTdfk",
@@ -427865,38 +428180,37 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                     "mode": "contain"
                   }
                 },
                 {
                   "type": "frame",
-                  "id": "x5ueCi",
-                  "x": 230,
-                  "y": 592,
+                  "id": "FlRh9",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "ytFoX",
-                      "x": 4,
-                      "y": 4,
-                      "name": "京子の顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "uZyRC",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }
@@ -428284,6 +428598,64 @@
                   ]
                 },
                 {
+                  "type": "frame",
+                  "id": "Chve5",
+                  "x": 0,
+                  "y": 509,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 139,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y8Dkr",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 107,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "vRQgl",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "id": "XTbbO",
                   "type": "ref",
                   "ref": "cTdfk",
@@ -428313,38 +428685,37 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                     "mode": "contain"
                   }
                 },
                 {
                   "type": "frame",
-                  "id": "veG1M",
-                  "x": 230,
-                  "y": 592,
+                  "id": "Fh7IF",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "z9XW19",
-                      "x": 4,
-                      "y": 4,
-                      "name": "京子の顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "movrB",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }
@@ -435661,6 +436032,64 @@
                   ]
                 },
                 {
+                  "type": "frame",
+                  "id": "Hnjm4",
+                  "x": 0,
+                  "y": 509,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 139,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wX5o3",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 107,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "D9P06",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "id": "IS0Sr",
                   "type": "ref",
                   "ref": "cTdfk",
@@ -435690,38 +436119,37 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                     "mode": "contain"
                   }
                 },
                 {
                   "type": "frame",
-                  "id": "gYRZp",
-                  "x": 230,
-                  "y": 592,
+                  "id": "oNLds",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "W0cDv9",
-                      "x": 4,
-                      "y": 4,
-                      "name": "京子の顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "V07OV",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }
@@ -450459,6 +450887,64 @@
                   ]
                 },
                 {
+                  "type": "frame",
+                  "id": "snk7V",
+                  "x": 0,
+                  "y": 509,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 139,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IpN6U",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 107,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "rwPOi",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "id": "ClbIt",
                   "type": "ref",
                   "ref": "cTdfk",
@@ -450488,38 +450974,37 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-078/itoha-idle.png",
+                    "url": "../docs/design-handoffs/images/CX-086/itoha-idle.png",
                     "mode": "contain"
                   }
                 },
                 {
                   "type": "frame",
-                  "id": "JZh7z",
-                  "x": 230,
-                  "y": 592,
+                  "id": "nyUbh",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "VJrN2",
-                      "x": 4,
-                      "y": 4,
-                      "name": "京子の顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "j3pjGQ",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }
@@ -454142,6 +454627,122 @@
                       "lineHeight": 1.4,
                       "content": "を記録します。",
                       "textGrowth": "fixed-width-height"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F7nyd",
+                      "x": 226,
+                      "y": 70,
+                      "name": "話す印",
+                      "width": 28,
+                      "height": 28,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "fill": "$shu",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "ApmQq",
+                          "x": 7.25,
+                          "y": 7.25,
+                          "name": "吹き出し",
+                          "width": 13.5,
+                          "height": 12.75,
+                          "fill": "#FFFFFF",
+                          "geometry": "M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "q6thx",
+                          "x": 10.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "Zuqjh",
+                          "x": 13.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "e475B4",
+                          "x": 16.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g9Mzt",
+                  "x": 0,
+                  "y": 457,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 191,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "of1I7",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 159,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jWbJv",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -454175,7 +454776,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-078/itoha-talk.png",
+                    "url": "../docs/design-handoffs/images/CX-086/itoha-talk.png",
                     "mode": "contain"
                   }
                 },
@@ -454242,32 +454843,31 @@
                 },
                 {
                   "type": "frame",
-                  "id": "nwYhv",
-                  "x": 230,
-                  "y": 592,
+                  "id": "DmtG4",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "AuOxE",
-                      "x": 4,
-                      "y": 4,
-                      "name": "京子の顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/kyoko-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "m08rf",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }
@@ -456065,6 +456665,64 @@
                   ]
                 },
                 {
+                  "type": "frame",
+                  "id": "w4W17",
+                  "x": 0,
+                  "y": 457,
+                  "name": "案内役の影の範囲",
+                  "width": 374,
+                  "height": 191,
+                  "cornerRadius": [
+                    0,
+                    0,
+                    12,
+                    12
+                  ],
+                  "layout": "none",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "CskSU",
+                      "x": 0,
+                      "y": 32,
+                      "name": "案内役の段",
+                      "width": 374,
+                      "height": 159,
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "#1f1d1a33",
+                        "offset": {
+                          "x": 0,
+                          "y": -6
+                        },
+                        "blur": 14
+                      },
+                      "fill": "$surface-2",
+                      "cornerRadius": [
+                        0,
+                        0,
+                        12,
+                        12
+                      ],
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "k244c",
+                          "x": 0,
+                          "y": 0,
+                          "name": "境界線",
+                          "width": 374,
+                          "height": 1,
+                          "fill": "#b9bab4"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "id": "SfnRK",
                   "type": "ref",
                   "ref": "cTdfk",
@@ -456094,9 +456752,10 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "../docs/design-handoffs/images/CX-082/kyoko-talk.png",
+                    "url": "../docs/design-handoffs/images/CX-086/kyoko-talk.png",
                     "mode": "contain"
-                  }
+                  },
+                  "cornerRadius": 14
                 },
                 {
                   "type": "rectangle",
@@ -456161,32 +456820,31 @@
                 },
                 {
                   "type": "frame",
-                  "id": "jyrt8",
-                  "x": 230,
-                  "y": 592,
+                  "id": "GGQIr",
+                  "x": 12,
+                  "y": 612,
                   "name": "案内役の交代",
-                  "width": 44,
-                  "height": 44,
+                  "width": 28,
+                  "height": 28,
                   "stroke": "$line",
                   "strokeWidth": 1,
                   "fill": "$surface",
-                  "cornerRadius": "$r-control",
+                  "cornerRadius": 14,
                   "layout": "none",
                   "children": [
                     {
-                      "type": "ellipse",
-                      "id": "iXBff",
-                      "x": 4,
-                      "y": 4,
-                      "name": "イトハの顔",
-                      "width": 36,
-                      "height": 36,
-                      "fill": {
-                        "type": "image",
-                        "enabled": true,
-                        "url": "../docs/design-handoffs/images/CX-082/itoha-face.png",
-                        "mode": "contain"
-                      }
+                      "type": "path",
+                      "id": "e1Osb0",
+                      "x": 6,
+                      "y": 6,
+                      "name": "回転",
+                      "width": 16,
+                      "height": 16,
+                      "stroke": "$ink",
+                      "strokeWidth": 1.6,
+                      "strokeLinecap": "round",
+                      "strokeLinejoin": "round",
+                      "geometry": "M4.5 10a8 8 0 0 1 14-3.3l1.5 1.8m0-4.5v4.5h-4.5m4 5.5a8 8 0 0 1-14 3.3l-1.5-1.8m0 4.5v-4.5h4.5"
                     }
                   ]
                 }

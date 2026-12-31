@@ -81,6 +81,7 @@
 
 ## デザイン変更（Pencil）
 
+- 画面や部品を作る・直すときは、先に `ui-patterns` スキル（`.claude/skills/ui-patterns/SKILL.md`）を読み、動き・手ごたえ・待ち時間・空の状態を名前と数値で決める
 - 機能追加にともなうデザイン変更は、原則として Codex 経由で `design/shogi.pen` を直す（2026-12-19 決定）
 - 手順: `docs/codex-design-integration/procedure.md`、ルール: `docs/claude-codex-design-workflow.md`
 - 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ

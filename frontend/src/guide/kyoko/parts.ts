@@ -1,4 +1,8 @@
 import base from './parts/base.webp'
+import clasp from './parts/hand-clasp.webp'
+import hello from './parts/hand-hello.webp'
+import point from './parts/hand-point.webp'
+import show from './parts/hand-show.webp'
 import lidLeft from './parts/lid-0.webp'
 import lidRight from './parts/lid-1.webp'
 import a from './parts/mouth-a.webp'
@@ -8,18 +12,27 @@ import n from './parts/mouth-n.webp'
 import o from './parts/mouth-o.webp'
 import u from './parts/mouth-u.webp'
 
-/** 部品の絵。docs/guide-character-motion/kyoko/parts.py が、もとの絵から切り出す */
-const URLS = { base, lidLeft, lidRight, a, e, i, n, o, u }
+/** 部品の絵。docs/guide-character-motion/kyoko/ の parts.py と hands.py が、もとの絵から切り出す */
+const URLS = { base, lidLeft, lidRight, a, e, i, n, o, u, show, point, hello, clasp }
 export type KyokoParts = Record<keyof typeof URLS, HTMLImageElement>
 
 /** もとの絵の一辺。以下の位置はすべて、この中の画素 */
 export const SIZE = 1024
-/** 画面に出す範囲（顔に寄せる） */
-export const VIEW = { x: 222, y: 126, size: 580 }
+/** 画面に出す範囲（頭の上から、胸の下まで） */
+export const VIEW = { x: 63, y: 116, size: 900 }
 /** 差し替える目と口を含む範囲 */
 export const FACE = { x: 404, y: 356, w: 220, h: 256 }
 /** 口の絵が入る範囲 */
 export const MOUTH = { x: 436, y: 480, w: 158, h: 88 }
+
+/** 手の絵を置く所と、振る軸（ひじ）。hands.py が書き出す値 */
+export const HANDS = {
+  show: { x: 751, y: 630, w: 194, h: 420, pivot: [818, 1060] },
+  point: { x: 735, y: 639, w: 180, h: 411, pivot: [808, 1060] },
+  hello: { x: 438, y: 804, w: 364, h: 246, pivot: [711, 1060] },
+  clasp: { x: 190, y: 794, w: 624, h: 256, pivot: [498, 1060] }
+} as const
+export type HandName = keyof typeof HANDS
 
 type Cubic = readonly [number, number, number, number]
 /** まぶた。open と closed は、まつげの線の高さを、目の中央からの横の距離の 3 次式で表したもの */
