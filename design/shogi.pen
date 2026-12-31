@@ -304107,6 +304107,64 @@
                           "lineHeight": 1.8,
                           "content": "題を解きます。\n「対 CPU 戦」と「観戦」は、ストーリーで 1 人に勝つと使えるようになります。\n遊び方を選ぶと、設定の画面が出ます。「対局を始める」を押すと時計が動き出します。Enter キーでも始められます。最初\nは持ち時間なしで、使った時間を記録します。",
                           "textGrowth": "fixed-width-height"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Q285BB",
+                          "x": 548,
+                          "y": 247,
+                          "name": "話す印",
+                          "width": 28,
+                          "height": 28,
+                          "stroke": "#FFFFFF",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "inner",
+                          "fill": "$shu",
+                          "cornerRadius": 14,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "id": "R8Rv5",
+                              "x": 7.25,
+                              "y": 7.25,
+                              "name": "吹き出し",
+                              "width": 13.5,
+                              "height": 12.75,
+                              "fill": "#FFFFFF",
+                              "geometry": "M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "li9pO",
+                              "x": 10.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "rJBJz",
+                              "x": 13.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            },
+                            {
+                              "type": "ellipse",
+                              "id": "rTcB2",
+                              "x": 16.2,
+                              "y": 11.2,
+                              "name": "点",
+                              "width": 2,
+                              "height": 2,
+                              "fill": "$shu"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -421878,6 +421936,64 @@
                       "lineHeight": 1.4,
                       "content": "を記録します。",
                       "textGrowth": "fixed-width-height"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F7nyd",
+                      "x": 226,
+                      "y": 70,
+                      "name": "話す印",
+                      "width": 28,
+                      "height": 28,
+                      "stroke": "#FFFFFF",
+                      "strokeWidth": 2,
+                      "strokeAlignment": "inner",
+                      "fill": "$shu",
+                      "cornerRadius": 14,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "path",
+                          "id": "ApmQq",
+                          "x": 7.25,
+                          "y": 7.25,
+                          "name": "吹き出し",
+                          "width": 13.5,
+                          "height": 12.75,
+                          "fill": "#FFFFFF",
+                          "geometry": "M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3z"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "q6thx",
+                          "x": 10.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "Zuqjh",
+                          "x": 13.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "e475B4",
+                          "x": 16.2,
+                          "y": 11.2,
+                          "name": "点",
+                          "width": 2,
+                          "height": 2,
+                          "fill": "$shu"
+                        }
+                      ]
                     }
                   ]
                 },

@@ -152,9 +152,14 @@ export function HelperDock({
     const element = body.current
     const frame = turn?.reveals && frameOf(element, turn)
     if (!element || !frame) return
+    const line = frame.closest('figure')!.querySelector(`[data-legend="${turn.at}"]`)!
     const top = scrollToShow(
-      frame.parentElement!.getBoundingClientRect(),
-      frame.getBoundingClientRect(),
+      {
+        picture: frame.parentElement!.getBoundingClientRect(),
+        frame: frame.getBoundingClientRect(),
+        line: line.getBoundingClientRect(),
+        legend: line.closest('ul')!.getBoundingClientRect()
+      },
       element.getBoundingClientRect()
     )
     if (top !== 0) element.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })

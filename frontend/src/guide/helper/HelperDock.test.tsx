@@ -84,9 +84,12 @@ describe('HelperDock', () => {
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element
     ) {
-      const id = this.closest('[data-helper-shot]')?.getAttribute('data-helper-shot')
+      const id = this.closest('figure')
+        ?.querySelector('[data-helper-shot]')
+        ?.getAttribute('data-helper-shot')
       if (!id) return rect(0, 300)
       const top = TOPS[id] - scrolled
+      if (this.closest('figcaption')) return rect(top + 200, 60)
       return this.hasAttribute('data-at') ? rect(top + 40, 20) : rect(top, 200)
     })
   })
@@ -115,14 +118,14 @@ describe('HelperDock', () => {
     expect(spoken()).toBe(talk.points[0].text)
   })
 
-  it('自動で進むときも、図を見ていれば、次の枠が見える所まで動かす。目を離していれば動かさない', () => {
+  it('自動で進むときも、図を見ていれば、次の枠と凡例が見える所まで動かす。目を離していれば動かさない', () => {
     const scroll = vi.fn()
     Element.prototype.scrollBy = scroll
     render(<Guide />)
-    // 図の下が 30 切れている
+    // 図の下が 30 切れ、その下に凡例（60）が隠れている。余白の 14 も足す
     scrollTo(870)
     waitFor(() => spoken() === talk.points[0].text)
-    expect(scroll.mock.lastCall![0]).toMatchObject({ top: 30 })
+    expect(scroll.mock.lastCall![0]).toMatchObject({ top: 104 })
     // 利用者が、枠の見えない所まで動かした
     scroll.mockClear()
     scrollTo(1070)
@@ -172,12 +175,63 @@ describe('HelperDock', () => {
     expect(shown()).toBe(talk.points[1].text)
   })
 
+  it('案内役が話す凡例には、どれにも話す印を付ける', () => {
+    const { container } = render(<Guide />)
+    const legends = [...container.querySelectorAll('.helper-shot__legend')]
+    expect(legends.length).toBeGreaterThan(0)
+    for (const legend of legends) {
+      expect(legend.querySelector('.helper-shot__talk')).toHaveAttribute('aria-hidden', 'true')
+      expect(legend).toHaveAccessibleDescription('案内役が説明します')
+    }
+  })
+
+  describe('次の番号へ移るとき', () => {
+    const slides = vi.fn()
+    beforeEach(() => {
+      slides.mockClear()
+      Element.prototype.animate = function (...args) {
+        slides((this as Element).className, ...args)
+        return { cancel: () => {} } as Animation
+      }
+    })
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, 'animate')
+    })
+
+    it('図の枠と凡例のハイライトが、前の番号の所から滑って移る', () => {
+      render(<Guide />)
+      press(/^①/)
+      expect(slides).not.toHaveBeenCalled()
+      press(/^②/)
+      expect(slides.mock.calls.map(([name]) => name)).toEqual([
+        'helper-shot__frame',
+        'helper-shot__frame',
+        'helper-shot__highlight'
+      ])
+      for (const [, , { duration, delay = 0 }] of slides.mock.calls)
+        expect(duration + delay).toBeLessThanOrEqual(400)
+      const [from, to] = slides.mock.calls[0][1]
+      const [a, b] = SHOT_FRAMES[first.id]
+      expect(parseFloat(from.top)).toBeCloseTo((a.y / 900) * 100)
+      expect(parseFloat(to.top)).toBeCloseTo((b.y / 900) * 100)
+    })
+
+    it('動きなしでは、滑らせずに移す', () => {
+      render(<Guide animates={false} />)
+      press(/^①/)
+      press(/^②/)
+      expect(slides).not.toHaveBeenCalled()
+    })
+  })
+
   it('凡例の番号を押すと、その番号だけを説明する', () => {
     render(<Guide />)
     scrollTo(950)
     press(/^②/)
     wait(60_000)
     expect(spoken()).toBe(talk.points[1].text)
+    const marked = [...document.querySelectorAll('[data-at] .helper-shot__talk')]
+    expect(marked.map((mark) => mark.closest('[data-at]')!.getAttribute('data-at'))).toEqual(['1'])
   })
 
   it('イトハを押すと黙り、もう一度押すまで、ほかの図でも話さない', () => {

@@ -69,3 +69,4 @@ Pencilの `save` は `Saved the document.` を返しました。同じURIから�
 
 - 段の面が灰色になり、イトハの絵（`CX-078/itoha-idle.png`・`itoha-talk.png`）に焼き込まれていた白い背景が見えた。いまの画面から撮り直した `CX-086/itoha-idle.png`・`itoha-talk.png` に、13 画面の絵を替えた。京子の絵 2 つには角の丸み 14 を付けた。位置と大きさは変えていない
 - 保存の前に読み直し、19・20g・M7・M7e を画像で確かめた。`shogi.pen` は閉じた
+- 話している枠の右上に、話す印（吹き出し）を付けた。20g の `Q285BB`、M7e の `F7nyd`（どちらも 28×28）。直す前の写しは `design/snapshots/shogi-2027-01-01-CX-086-r2-before.pen`。凡例の印は、凡例の映る画面がないので、`shogi.pen` には入っていない
