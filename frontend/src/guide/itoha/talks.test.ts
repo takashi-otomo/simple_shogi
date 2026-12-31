@@ -23,4 +23,13 @@ describe('ITOHA_TALKS', () => {
       expect(yomi.match(/。/g)?.length).toBe(text.match(/。/g)?.length)
     }
   )
+
+  it('幅 360px のスマホの吹き出し（1 行 13 字）で 3 行に収まる長さにする', () => {
+    const width = (text: string) =>
+      [...text].reduce((sum, char) => sum + (/[ -~]/.test(char) ? 0.5 : 1), 0)
+    const texts = Object.values(ITOHA_TALKS).flatMap(({ greeting, points }) =>
+      [greeting, ...points].map(({ text }) => text)
+    )
+    expect(texts.filter((text) => width(text) > 13 * 3)).toEqual([])
+  })
 })
