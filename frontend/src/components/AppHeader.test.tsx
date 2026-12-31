@@ -264,6 +264,22 @@ describe('AppHeader', () => {
     expect(props.onResign).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['idle', 'game'],
+    ['playing', 'game'],
+    ['finished', 'game'],
+    ['idle', 'tsume']
+  ] as const)('%s（%s）: 公式アカウントへのリンクを、いつも出す', (status, mode) => {
+    renderHeader({ status, mode })
+    const list = screen.getByRole('list', { name: '公式アカウント' })
+    expect(within(list).getAllByRole('link')).toHaveLength(2)
+  })
+
+  it('スマホの形では、公式アカウントをヘッダーに置かない（メニューに出す）', () => {
+    renderHeader({ onOpenMenu: vi.fn() })
+    expect(screen.queryByRole('list', { name: '公式アカウント' })).not.toBeInTheDocument()
+  })
+
   it.each(['idle', 'playing', 'finished'] as const)(
     '%s: 「遊び方」(quiet) で onOpenGuide を呼ぶ',
     async (status) => {

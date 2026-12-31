@@ -1,6 +1,7 @@
 import type { Fullscreen } from '../hooks/useFullscreen'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { OfficialAccounts } from './OfficialAccounts'
 import type { AppMode } from './AppHeader'
 import './AppMenu.css'
 
@@ -87,6 +88,7 @@ export function AppMenu({
         {toggle('音', '音', soundEnabled, onToggleSound)}
         {fullscreen && toggle('全画面', '全画面', fullscreen.active, fullscreen.toggle)}
         {item('遊び方', leave(onOpenGuide))}
+        <OfficialAccounts />
       </div>
     </Dialog>
   )

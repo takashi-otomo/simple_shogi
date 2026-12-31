@@ -47,6 +47,20 @@
   color: var(--ai);
 }
 
+/* 公式アカウントは、ほかの項目と同じ行にする */
+.app-menu .official-accounts {
+  display: contents;
+}
+
+.app-menu .official-accounts a {
+  gap: 8px;
+  height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+}
+
 .app-menu .dialog__actions {
   flex-shrink: 0;
   justify-content: stretch;
