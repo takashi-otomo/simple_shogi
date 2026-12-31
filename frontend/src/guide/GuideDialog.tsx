@@ -14,10 +14,9 @@ import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
-import { ItohaShot } from './itoha/ItohaShot'
 import { ItohaPicture } from './itoha/ItohaPicture'
-import { ItohaDock, itohaTurn, type ItohaTurn } from './itoha/ItohaDock'
-import { ITOHA_PLACE } from './itoha/sample'
+import { ItohaDock } from './itoha/ItohaDock'
+import { GREETING, itohaTurn, type ItohaTurn } from './itoha/turns'
 import { ITOHA_TALKS } from './itoha/talks'
 import { prefersReducedMotion } from '../hooks/useArrival'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
@@ -84,16 +83,14 @@ function Shot({
   onTurn: (turn: ItohaTurn) => void
 }) {
   const talk = ITOHA_TALKS[shot.id]
-  if (talk && ITOHA_PLACE === 'above')
-    return <ItohaShot shot={shot} talk={talk} animates={animates} />
   if (talk)
     return (
       <ItohaPicture
         shot={shot}
         talk={talk}
         animates={animates}
-        lit={turn?.id === shot.id ? turn.at : -1}
-        onPick={(at) => onTurn(itohaTurn(shot.id, at, false, true))}
+        lit={turn?.id === shot.id ? turn.at : GREETING}
+        onPick={(at) => onTurn(itohaTurn(shot.id, at, { reveals: true }))}
       />
     )
   return (
@@ -436,9 +433,7 @@ function GuideDialogContent({
         closeOnBackdrop
         actions={
           <>
-            {ITOHA_PLACE === 'dock' && (
-              <ItohaDock body={body} animates={moves} turn={turn} onTurn={setTurn} />
-            )}
+            <ItohaDock body={body} animates={moves} turn={turn} onTurn={setTurn} />
             <Button onClick={onClose}>閉じる</Button>
           </>
         }

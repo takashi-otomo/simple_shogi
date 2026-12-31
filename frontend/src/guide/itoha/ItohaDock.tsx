@@ -1,35 +1,29 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Button } from '../../components/Button'
 import { ItohaRig } from './ItohaRig'
-import { ITOHA_TALKS, type ItohaLine } from './talks'
+import { ITOHA_TALKS } from './talks'
+import { GREETING, itohaTurn, type ItohaTurn } from './turns'
 import { useSpeech } from './useSpeech'
+import { scrollToShow, visibleRatio } from './view'
 import './ItohaDock.css'
 
-const GREETING = -1
 /** 図がこれだけ見えたら話し始め、これより隠れたら黙る（境目で行ったり来たりしないように差を付ける） */
 const [APPEARS, LEAVES] = [0.8, 0.3]
 
-export interface ItohaTurn {
-  /** 図の id */
-  id: string
-  at: number
-  line: ItohaLine
-  continues: boolean
-  reveals: boolean
-}
-export const itohaTurn = (id: string, at: number, continues: boolean, reveals: boolean) => ({
-  id,
-  at,
-  line: at === GREETING ? ITOHA_TALKS[id].greeting : ITOHA_TALKS[id].points[at],
-  continues,
-  reveals
-})
+/** スクロールが止まったとみなすまで */
+const SETTLE_MS = 200
 
-/** 図が、本文の枠にどれだけ見えているか。枠より大きい図は、枠を埋めていれば 1 */
-function visibleRatio(picture: Element, body: Element) {
-  const [p, b] = [picture.getBoundingClientRect(), body.getBoundingClientRect()]
-  const height = Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top)
-  return Math.max(0, height) / Math.max(1, Math.min(p.height, b.height))
+/** イトハが説明できる図 */
+const pictures = (body: Element) => [...body.querySelectorAll<HTMLElement>('[data-itoha-shot]')]
+/** いま説明している番号の枠。あいさつのときはない */
+const frameOf = (body: Element | null, { id, at }: ItohaTurn) =>
+  body?.querySelector(`[data-itoha-shot="${id}"] [data-at="${at}"]`)
+
+/** 利用者が、いま説明した所を見ているか。目を離していたら、本文を勝手に動かさない */
+function watches(body: Element | null, turn: ItohaTurn) {
+  const frame = frameOf(body, turn)
+  if (!body || !frame) return true
+  return visibleRatio(frame.getBoundingClientRect(), body.getBoundingClientRect()) >= 0.5
 }
 
 /** いつも左下にいるイトハ。説明できる図が見えたら話し始め、離れたら黙る */
@@ -55,7 +49,10 @@ export function ItohaDock({
 
   const { typed, skip } = useSpeech(turn, animates, rig, () => {
     if (!turn) return
-    if (turn.continues && !isLast) onTurn(itohaTurn(turn.id, turn.at + 1, true, false))
+    if (turn.continues && !isLast)
+      onTurn(
+        itohaTurn(turn.id, turn.at + 1, { continues: true, reveals: watches(body.current, turn) })
+      )
     else setSpokenTurn(turn)
   })
 
@@ -68,32 +65,30 @@ export function ItohaDock({
     }
   }, [animates])
 
-  // スクロールが止まったときに、見えている図を探す
+  // スクロールが止まったら、見えている図の説明を始める。離れたら黙る
   useEffect(() => {
     const element = body.current
-    if (!element) return
+    if (!element || (quiet && !turn)) return
     const find = () => {
-      const pictures = [...element.querySelectorAll<HTMLElement>('[data-itoha-shot]')]
-      const ratio = (id: string) => {
-        const picture = pictures.find((p) => p.dataset.itohaShot === id)
-        return picture ? visibleRatio(picture, element) : 0
-      }
-      if (turn && ratio(turn.id) >= LEAVES) return
-      const next = pictures.map((p) => p.dataset.itohaShot!).find((id) => ratio(id) >= APPEARS)
-      if (quiet || !next) {
+      const view = element.getBoundingClientRect()
+      const shown = pictures(element).map((picture) => ({
+        id: picture.dataset.itohaShot!,
+        ratio: visibleRatio(picture.getBoundingClientRect(), view)
+      }))
+      if (turn && shown.some(({ id, ratio }) => id === turn.id && ratio >= LEAVES)) return
+      const next = quiet ? undefined : shown.find(({ ratio }) => ratio >= APPEARS)
+      if (!next) {
         if (turn) onTurn(null)
         return
       }
-      const again = heard.current.has(next)
-      heard.current.add(next)
-      // 一度聞いた図では、勝手に話し直さず、最後のせりふとボタンだけを出す
-      const started = itohaTurn(next, GREETING, animates && !again, false)
-      onTurn(started)
+      // 一度説明した図では、あいさつだけにして、続きは押されるまで待つ
+      onTurn(itohaTurn(next.id, GREETING, { continues: animates && !heard.current.has(next.id) }))
+      heard.current.add(next.id)
     }
-    let timer = setTimeout(find, 300)
+    let timer = setTimeout(find, SETTLE_MS)
     const wait = () => {
       clearTimeout(timer)
-      timer = setTimeout(find, 180)
+      timer = setTimeout(find, SETTLE_MS)
     }
     element.addEventListener('scroll', wait, { passive: true })
     return () => {
@@ -102,28 +97,43 @@ export function ItohaDock({
     }
   }, [animates, body, onTurn, quiet, turn])
 
-  // 押したときだけ、説明している所が見えるまで動かす
+  // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {
-    const element = body.current
-    const picture = turn && element?.querySelector(`[data-itoha-shot="${turn.id}"]`)
-    const frame = picture?.querySelector(`[data-at="${turn?.at}"]`) ?? null
-    rig.current?.look(finished ? null : frame)
+    const frame = turn && frameOf(body.current, turn)
+    rig.current?.look(finished ? null : (frame ?? null))
     rig.current?.act(!turn ? 'talk' : finished && turn.at !== GREETING ? 'joy' : turn.line.pose)
-    if (!turn?.reveals || !element || !picture || !frame) return
-    const view = element.getBoundingClientRect()
-    const [p, f] = [picture.getBoundingClientRect(), frame.getBoundingClientRect()]
-    const fits = p.height <= view.height
-    const [top, bottom] = fits
-      ? [p.top - view.top, p.bottom - view.bottom]
-      : [f.top - view.top - 14, f.bottom - view.bottom + 14]
-    const by = top < 0 ? top : bottom > 0 ? Math.min(top, bottom) : 0
-    if (by !== 0) element.scrollBy?.({ top: by, behavior: animates ? 'smooth' : 'auto' })
   }, [animates, body, finished, turn])
 
+  // 説明している所が見えるまで動かす
+  useEffect(() => {
+    const element = body.current
+    const frame = turn?.reveals && frameOf(element, turn)
+    if (!element || !frame) return
+    const top = scrollToShow(
+      frame.parentElement!.getBoundingClientRect(),
+      frame.getBoundingClientRect(),
+      element.getBoundingClientRect()
+    )
+    if (top !== 0) element.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })
+  }, [animates, body, turn])
+
+  /** 話しているときは黙る。黙っているときは話す。説明できる図が見えていなければ、次の図まで連れていく */
   const toggle = () => {
-    if (turn) onTurn(null)
     setQuiet(turn !== null)
+    if (turn) {
+      onTurn(null)
+      return
+    }
     heard.current.clear()
+    const element = body.current
+    if (!element) return
+    const view = element.getBoundingClientRect()
+    const all = pictures(element)
+    if (all.some((picture) => visibleRatio(picture.getBoundingClientRect(), view) >= APPEARS))
+      return
+    const next =
+      all.find((picture) => picture.getBoundingClientRect().bottom > view.bottom) ?? all[0]
+    next?.scrollIntoView?.({ block: 'nearest', behavior: animates ? 'smooth' : 'auto' })
   }
 
   return (
@@ -149,7 +159,11 @@ export function ItohaDock({
           </div>
           <Button
             className="itoha-dock__next"
-            onClick={() => onTurn(itohaTurn(turn.id, isLast ? 0 : turn.at + 1, true, true))}
+            onClick={() =>
+              onTurn(
+                itohaTurn(turn.id, isLast ? 0 : turn.at + 1, { continues: true, reveals: true })
+              )
+            }
           >
             {isLast ? 'もう一度' : '次へ'}
           </Button>

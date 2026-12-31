@@ -2,7 +2,7 @@ import { GUIDE_IMAGE_URL_BASE } from '../config'
 import { circledNumber } from '../format'
 import type { GuideShot } from '../types'
 import type { ItohaTalk, ShotFrame } from './talks'
-import './ItohaShot.css'
+import './ItohaPicture.css'
 
 const percent = (value: number, whole: number) => `${(value / whole) * 100}%`
 /** 図は、撮影の画面（1440×900）の写し */
