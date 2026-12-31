@@ -62,6 +62,26 @@ async function expectTallTargets(page: Page, scope = 'body'): Promise<void> {
   expect(low).toEqual([])
 }
 
+/** 要素の四辺が、はみ出しを切り取る親（overflow）に切られていないこと */
+async function expectNotClipped(target: Locator): Promise<void> {
+  const clippedBy = await target.evaluate((el) => {
+    const inner = el.getBoundingClientRect()
+    const parents: string[] = []
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      if (getComputedStyle(parent).overflow === 'visible') continue
+      const outer = parent.getBoundingClientRect()
+      const inside =
+        inner.top >= outer.top &&
+        inner.right <= outer.right &&
+        inner.bottom <= outer.bottom &&
+        inner.left >= outer.left
+      if (!inside) parents.push(parent.className)
+    }
+    return parents
+  })
+  expect(clippedBy).toEqual([])
+}
+
 /** 持ち駒・時間の文字が、帯からはみ出して切れていないこと */
 async function expectPlateTextVisible(page: Page): Promise<void> {
   const clipped = await page.evaluate(() =>
@@ -119,6 +139,15 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/?scenario=drop')
       await expectOneScreen(page)
       await expectTallTargets(page)
+    })
+
+    test('選んだ持ち駒が少し上がっても、枠が切れない', async ({ page }) => {
+      await page.goto('/?scenario=drop')
+      const chosen = page.locator('.komadai__piece[aria-pressed="true"]')
+      await expect(chosen).toHaveCount(1)
+      await expect(chosen).toHaveCSS('translate', '0px -2px')
+      await expectNotClipped(chosen)
+      await expectOneScreen(page)
     })
 
     test('持ち時間・秒読み・考慮時間がある対局でも収まり、時間が切れない', async ({ page }) => {
