@@ -6,14 +6,14 @@
   position: relative;
   align-items: flex-end;
   margin: -16px -24px -24px;
-  padding: 12px 24px 20px;
+  padding: 12px 24px 24px;
   border-top: 1px solid var(--dock-line);
   background: var(--surface-2);
   box-shadow: 0 -6px 14px var(--dock-shadow);
 }
 
 .helper-dock {
-  --helper-back: #dbe2ec;
+  --helper-back: #cbd6e6;
   display: grid;
   flex: 1;
   grid-template-columns: auto minmax(0, 1fr) auto;

@@ -1,4 +1,4 @@
-/** 案内役の姿。イトハは絵を替え、京子は表情だけを変える */
+/** 案内役の姿。イトハは絵を替え、京子は手と表情を変える */
 export type HelperPose = 'talk' | 'point' | 'show' | 'think' | 'cheer' | 'joy'
 
 export interface HelperLine {

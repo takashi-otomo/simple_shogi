@@ -11,13 +11,13 @@ export const KYOKO_HELLO: HelperLine = {
 export const KYOKO_TALKS: Record<string, HelperTalk> = {
   'start-dialog': {
     greeting: {
-      pose: 'cheer',
+      pose: 'show',
       text: 'こちらは、対局の遊び方を選ぶ画面です。さあ、順にお伝えします。',
       yomi: 'こちらわ、たいきょくのあそびかたおえらぶがめんです。さあ、じゅんにおつたえします。'
     },
     points: [
       {
-        pose: 'show',
+        pose: 'point',
         text: '「ストーリー」は、勝つと次の相手に会えます。初めての方は、こちらからどうぞ。',
         yomi: 'すとーりーわ、かつと、つぎのあいてにあえます。はじめてのかたわ、こちらからどうぞ。'
       },
@@ -27,7 +27,7 @@ export const KYOKO_TALKS: Record<string, HelperTalk> = {
         yomi: 'たいしーぴーゆーせんでわ、すとーりーでかったあいてと、なんどでもさせます。'
       },
       {
-        pose: 'show',
+        pose: 'point',
         text: '「対人戦」は、どなたかと指すときに。この 1 台を囲んで、2 人で指せますよ。',
         yomi: 'たいじんせんわ、どなたかとさすときに。このいちだいおかこんで、ふたりでさせますよ。'
       }
@@ -35,7 +35,7 @@ export const KYOKO_TALKS: Record<string, HelperTalk> = {
   },
   'drop-select': {
     greeting: {
-      pose: 'talk',
+      pose: 'point',
       text: 'おや、持ち駒に角がありますね。取った駒を盤に置くのが、「打つ」です。',
       yomi: 'おや、もちごまにかくがありますね。とったこまおばんにおくのが、うつです。'
     },
@@ -46,7 +46,7 @@ export const KYOKO_TALKS: Record<string, HelperTalk> = {
         yomi: 'じぶんのばんに、もちごまからうちたいこまおおします。いま、かくがえらばれました。'
       },
       {
-        pose: 'show',
+        pose: 'point',
         text: '打てるマスに、点が付きました。点を押すと、そこに打てます。',
         yomi: 'うてるますに、てんがつきました。てんおおすと、そこにうてます。'
       }
