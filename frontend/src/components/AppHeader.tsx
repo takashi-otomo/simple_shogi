@@ -2,6 +2,7 @@ import { formatClock } from '../presentation/format'
 import type { GameStatus } from '../domain/game/types'
 import { Button } from './Button'
 import { Logo } from './Logo'
+import { OfficialAccounts } from './OfficialAccounts'
 import { ToggleButton } from './ToggleButton'
 import './AppHeader.css'
 
@@ -104,6 +105,7 @@ export function AppHeader({
           <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </button>
+      {!compact && <OfficialAccounts />}
       <div className="app-header__actions">
         {mode === 'game' && compact && (
           <div className="app-header__group" role="group" aria-label="対局の操作">
