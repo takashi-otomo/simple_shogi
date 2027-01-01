@@ -183,7 +183,10 @@ try {
         add(G, '', `よろこぶ跳ねが、放物線（${m.hop.gesture ?? '身ぶりなし'}）`, hp.map((x, i) => `${i + 1} 回目: 高さ ${x.peakPx.toFixed(1)} px・空中 ${s2(x.air)}・落ち方 ÷ 重力 ${x.gRatio.toFixed(3)}（ばらつき ${x.gSpread.toExponential(1)}）`).join('、') || '跳ねない', `2 回跳ね、2 回目が低い。空中の落ち方が、重力と ${F.hopGravityTol * 100}% 以内で合う`, hp.length === 2 && hp[1].peakPx < hp[0].peakPx && hp.every((x) => Math.abs(x.gRatio - 1) <= F.hopGravityTol && x.gSpread <= F.hopGravityTol))
         const se = m.seri
         if (se) {
-          add(G, '', 'せりから飛び出し、着地して終わる', `深さ ${(-se.from).toFixed(0)} px から、床の上 ${se.peak.toFixed(0)} px まで・着地まで ${s2(se.landed)}・落ち方 ÷ 重力 ${se.gRatio.toFixed(3)}・胸の揺れの最大 ${se.swayMm.toFixed(1)} mm`, `床の上 ${F.seriPeakPx[0]}〜${F.seriPeakPx[1]} px、着地まで ${F.seriLandSec[0]}〜${F.seriLandSec[1]} 秒、落ち方が重力と ${F.hopGravityTol * 100}% 以内、終わりに床の上で立っている`, inr(se.peak, F.seriPeakPx) && inr(se.landed, F.seriLandSec) && Math.abs(se.gRatio - 1) <= F.hopGravityTol && se.done)
+          add(G, '', 'せりから飛び出し、着地して終わる', `深さ ${(-se.from).toFixed(0)} px から、床の上 ${se.peak.toFixed(0)} px まで・着地まで ${s2(se.landed)}・落ち方 ÷ 重力 ${se.gRatio.toFixed(3)}`, `床の上 ${F.seriPeakPx[0]}〜${F.seriPeakPx[1]} px、着地まで ${F.seriLandSec[0]}〜${F.seriLandSec[1]} 秒、落ち方が重力と ${F.hopGravityTol * 100}% 以内、終わりに床の上で立っている`, inr(se.peak, F.seriPeakPx) && inr(se.landed, F.seriLandSec) && Math.abs(se.gRatio - 1) <= F.hopGravityTol && se.done)
+          add(G, '', '飛び出す前に、前の姿が残らない', `出る瞬間に残っている画素 ${se.stale ?? '—'}`, '0', se.stale === 0)
+          add(G, '', '飛び出しが、ジャンプの形になる', `床を離れる前のしゃがみ ${se.crouch.toFixed(0)} px・床に着いてから離れるまで ${s2(se.off - se.onFloor)}・着地の沈み ${se.sink.toFixed(0)} px`, `しゃがみ ${F.seriCrouchPx} px 以上、床を踏む時間 ${F.seriPushSec} 秒以上、着地の沈み ${F.seriSinkPx} px 以上`, se.off != null && se.crouch >= F.seriCrouchPx && se.off - se.onFloor >= F.seriPushSec && se.sink >= F.seriSinkPx)
+          add(G, '', '飛び出すときの揺れが、ふつうのジャンプと同じくらい', `胸の揺れの最大 ${se.swayMm.toFixed(1)} mm（身ぶりのジャンプは ${se.jumpSwayMm.toFixed(1)} mm、${(se.swayMm / se.jumpSwayMm).toFixed(2)} 倍）`, `${F.seriSwayRatio} 倍以下`, se.swayMm <= se.jumpSwayMm * F.seriSwayRatio)
           add(G, '', '飛び出す間、画面の左の端で体が切れない', `立っている間（12 秒）のいちばん左より ${se.outLeft.toFixed(1)} px 外`, `${F.seriOutLeftPx} px 以下`, se.outLeft <= F.seriOutLeftPx)
         }
         const sm = m.smile
