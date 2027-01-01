@@ -308,11 +308,16 @@ function loadAvatar(av, urls) {
     }
     const closedC = still('closed'), smileC = img.smile ? still('smile') : closedC
     const eyes = { closed: av.face.eyes.map((e) => patch(closedC, e)), smile: av.face.eyes.map((e) => patch(smileC, e)) }
+    // 描いた差分（face.painted）: 目と口を、表情ごとの絵から切り出す。無い絵は飛ばす（そのときは、上の閉じた目と、線で描く口を使う）
+    const P = av.face.painted ?? {}, shot = {}, eyesP = {}, mouthP = {}
+    const need = (k) => (shot[k] ??= img[k] ? paint(img[k]) : null)
+    for (const [state, k] of Object.entries(P.eyes ?? {})) if (need(k)) eyesP[state] = av.face.eyes.map((e) => patch(shot[k], e))
+    for (const [state, k] of Object.entries(P.mouth?.use ?? {})) if (need(k)) mouthP[state] = patch(shot[k], P.mouth.box)
     // 口の周りの肌の色は、絵から拾う
     const m = av.face.mouth, px = (x, y) => { const o = ((y | 0) * W + (x | 0)) * 4; return [data[o], data[o + 1], data[o + 2]] }
     const pts = [px(m.x - m.cover[0] * 1.15, m.y), px(m.x + m.cover[0] * 1.15, m.y), px(m.x, m.y + m.cover[1] * 1.25)]
     const skin = [0, 1, 2].map((k) => Math.round(pts.reduce((s, p) => s + p[k], 0) / pts.length))
-    return { base, tex, eyes, skinRGB: skin, mesh: assemble(av, layers) }
+    return { base, tex, eyes, eyesP, mouthP, skinRGB: skin, mesh: assemble(av, layers) }
   })())
   return assets.get(av)
 }
@@ -328,6 +333,7 @@ class Avatar {
     this.blinkIn = expo(2.5) + 0.8; this.blinkT = -1; this.lid = 0
     this.target = null; this.pointAt = null; this.face = { x: 0, y: 0 }
     this.queue = []; this.sound = 'n'; this.left = 0; this.lip = { ...LIP.rest }
+    this.mood = null; this.moodLv = { angry: 0, sad: 0, fun: 0 }; this.mw = {}   // 表情（喜は smile と同じ）と、描いた口ごとの濃さ
     this.bones = av.bones.map((b, i) => ({ ...b, i, parent: av.bones.findIndex((p) => p.id === b.parent), foot: av.bones.findIndex((p) => p.id === b.aim) }))
     // 立ち姿での、腕の開き（体の縦の線からの角度）。肩の連動は、ここからの合計の角度で決める
     this.abd = Object.fromEntries(['L', 'R'].map((s) => { const u = av.bones.find((b) => b.id === `arm${s}.upper`), o = u?.pivot ?? u?.a; return [s, u ? Math.atan2(Math.abs(u.b[0] - o[0]), u.b[1] - o[1]) / RAD : 0] }))
@@ -373,6 +379,8 @@ class Avatar {
   /** 画角: bust（バストアップ）・half（上半身）・full（全身）など、avatar.json の views の鍵 */
   setView(name, now = false) { this.viewName = name; if (now) this.view = null }
   setSmile(v) { this.flag.smile = v ? 1 : 0 }
+  /** 表情: 'joy'（喜）・'angry'（怒）・'sad'（哀）・'fun'（楽）。null で元の顔 */
+  setMood(name) { this.mood = name || null }
   setStill(v) { this.still = v; if (v) { this.hush(); this.track = null; this.pointAt = null; for (const k of PARAMS) { this.goal[k] = 0; this.sp[k].x = this.sp[k].v = 0 } this.flag = { smile: 0, waving: 0 }; this.smile = this.wave = this.hop = this.lid = 0; this.lip = { ...LIP.rest }; this.view = null; this.kin = null; this.tick(0) } }
   /** 0=絵, 1=網を重ねる, 2=骨ごとに色を付ける */
   setDebug(mode) { this.debug = mode }
@@ -425,7 +433,9 @@ class Avatar {
     if (this.blinkT >= 0) { this.blinkT += dt; if (this.blinkT > 0.24) { this.blinkT = -1; this.blinkIn = Math.random() < 0.15 ? 0.12 : 0.7 + expo(3.2) } }
     else if ((this.blinkIn -= dt) <= 0) this.blinkT = 0
     const b = this.blinkT; this.lid = b < 0 ? 0 : b < 0.07 ? b / 0.07 : b < 0.1 ? 1 : 1 - (b - 0.1) / 0.14
-    this.smile = lag(this.smile, f.smile, dt, f.smile ? 0.05 : 0.12); this.wave = lag(this.wave, f.waving, dt, 0.12)
+    const joy = f.smile || this.mood === 'joy' ? 1 : 0
+    this.smile = lag(this.smile, joy, dt, joy ? 0.05 : 0.12); this.wave = lag(this.wave, f.waving, dt, 0.12)
+    for (const k in this.moodLv) this.moodLv[k] = lag(this.moodLv[k], this.mood === k ? 1 : 0, dt, this.mood === k ? 0.07 : 0.12)
     // 口: 速く開いて、ゆっくり閉じる
     this.left -= dt
     while (this.left <= 0 && this.queue.length) { const [s, d, c, shut] = this.queue.shift(); this.sound = s; this.shut = shut; this.onSound?.(c, s); this.left += d }
@@ -433,6 +443,11 @@ class Avatar {
     const speaking = this.queue.length > 0 || this.left > 0
     const S = LIP[speaking ? this.sound : this.smile > 0.5 ? 'joy' : 'rest'], tau = S.h > this.lip.h ? 0.028 : this.shut && speaking ? 0.014 : 0.06
     for (const k in this.lip) this.lip[k] = lag(this.lip[k], S[k], dt, tau)
+    // 描いた口: 話している間は音ごとの形、そうでなければ表情の口。1 つだけを濃くし、ほかは薄くしていく
+    const MP = this.mouthP ?? {}, pick = (...ks) => ks.find((k) => MP[k]) ?? null
+    const want = speaking ? { a: pick('a', 'e'), i: pick('i', 'e'), u: pick('u', 'o'), e: pick('e', 'i', 'a'), o: pick('o', 'u'), n: null }[this.sound] ?? null
+      : this.smile > 0.5 ? pick('joy', 'a') : this.mood && this.mood !== 'joy' ? pick(this.mood) : null
+    for (const k in MP) this.mw[k] = lag(this.mw[k] ?? 0, k === want ? 1 : 0, dt, k === want ? 0.03 : this.shut && speaking ? 0.016 : 0.06)
     // 跳ねるのは放物線。着地で少し沈む
     if (this.hop > 0 || this.hopV > 0) { this.hop += this.hopV * dt; this.hopV -= 2600 * this.U * dt; if (this.hop <= 0) { this.hop = 0; this.sp.rootY.v += Math.min(260 * this.U, -this.hopV * 0.5); this.hopV = 0 } }
     // 待っている間。話している間は頭が小さく動く
@@ -588,11 +603,21 @@ class Avatar {
     const { ctx, av } = this, F = av.face.rect, kx = 256 / F[2], ky = 256 / F[3], m = av.face.mouth
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 256, 256); ctx.setTransform(kx, 0, 0, ky, -F[0] * kx, -F[1] * ky)
     const lid = this.smile > 0.5 ? 0 : Math.max(this.lid, smooth(0.55, 0.9, this.p?.bow ?? 0))   // 深いおじぎでは、目を伏せる
+    const EP = this.eyesP ?? {}, MP = this.mouthP ?? {}, put = (set, i, e, a) => { if (set && a > 0.02) { ctx.globalAlpha = Math.min(1, a); ctx.drawImage(set[i], e[0], e[1]) } }
     av.face.eyes.forEach((e, i) => {
-      if (lid > 0.02) { ctx.globalAlpha = smooth(0, 0.7, lid); ctx.drawImage(this.eyes.closed[i], e[0], e[1]) }
-      if (this.smile > 0.02) { ctx.globalAlpha = smooth(0, 0.8, this.smile); ctx.drawImage(this.eyes.smile[i], e[0], e[1]) }
+      for (const k in this.moodLv) put(EP[k], i, e, smooth(0, 0.8, this.moodLv[k]))            // 怒・哀・楽の目
+      if (EP.half && EP.closed) { put(EP.half, i, e, smooth(0, 0.35, lid)); put(EP.closed, i, e, smooth(0.4, 0.8, lid)) }   // まばたき: 半目をはさんで閉じる
+      else put(EP.closed ?? this.eyes.closed, i, e, smooth(0, 0.7, lid))
+      put(EP.joy ?? this.eyes.smile, i, e, smooth(0, 0.8, this.smile))                              // 喜の目（＾＾）
     })
     ctx.globalAlpha = 1
+    if (Object.keys(MP).length) {
+      // 描いた口を、元の口の上に重ねる（薄い順に。いちばん濃いものが上）
+      const B = av.face.painted.mouth.box
+      for (const k of Object.keys(MP).sort((p, q) => (this.mw[p] ?? 0) - (this.mw[q] ?? 0))) { const a = this.mw[k] ?? 0; if (a > 0.02) { ctx.globalAlpha = smooth(0, 0.85, a); ctx.drawImage(MP[k], B[0], B[1]) } }
+      ctx.globalAlpha = 1
+      return
+    }
     // 元の口を肌の色で隠し、線で描いた口を置く
     const g = ctx.createRadialGradient(0, 0, 0.55, 0, 0, 1), rgb = this.skinRGB.join(',')
     g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`)

@@ -48,6 +48,10 @@
   "face": {
     "center": [416, 195], "radius": [58, 62], "rect": [352, 150, 128, 104], "feather": 3,
     "eyes": [[354, 167, 406, 209], [426, 167, 478, 209]],
+    "painted": {
+      "eyes": {"joy": "e_joy", "angry": "e_angry", "sad": "e_sad", "fun": "e_fun", "closed": "e_blink", "half": "e_half"},
+      "mouth": {"box": [388, 216, 444, 256], "use": {"joy": "e_joy", "a": "e_joy", "e": "e_fun", "i": "e_blink", "o": "e_half", "u": "e_half", "angry": "e_angry", "sad": "e_sad", "fun": "e_fun"}}
+    },
     "mouth": {"x": 416, "y": 232, "w": 13, "cover": [21, 10], "ink": "#8a4a4f", "fill": "#c9566a", "line": 2.2}
   },
   "soft": [

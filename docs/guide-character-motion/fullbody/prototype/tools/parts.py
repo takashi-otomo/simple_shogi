@@ -105,6 +105,7 @@ print(f'肩ののりしろ: {grown}px（幅 {lap}px、仮の塗り）')
 #   胴の脇 … 腕を外した切り口に、線が無い所だけ、線を足す
 # どちらも仮の塗り。画像生成で描き足した絵が届いたら、差し替える
 back, y_from = cut.get('back', 0), cut.get('backFrom', cut.get('lapTo', 0) - 15)
+plain = '--no-back' in sys.argv     # 袖の裏を足さない（描き足した腕の絵を使うとき。tools/codex_body.py）
 for n, a in enumerate(cut['arms'], 1):
     if not back: break
     s = a['side']
@@ -142,7 +143,7 @@ for n, a in enumerate(cut['arms'], 1):
     for yy in range(bh):
         for xx in range(bw):
             x, y = xx + x_lo, yy + y0 - 6; m = Ml[xx, yy]
-            if m < 8 or arm[y * W + x] == n or bp[x, y][3] < 200: continue                       # 元からの袖と、胴の無い所には描かない
+            if plain or m < 8 or arm[y * W + x] == n or bp[x, y][3] < 200: continue                       # 元からの袖と、胴の無い所には描かない
             k = 1 - El[xx, yy] / 255; ap[x, y] = tuple(int(u + (v - u) * k) for u, v in zip(shade, ink[:3])) + (m,); added += 1
     for y in range(y0, y1 + 1):
         # 胴の切り口: 外から内へたどって、最初の胴の画素が明るければ、線の色にする

@@ -64,6 +64,9 @@
       <fieldset><legend>カーソル（指）に合わせる</legend><div class="row">
         <button id="look" aria-pressed="false">顔を向ける</button><button id="point" aria-pressed="false">手で指す</button><button id="smile" aria-pressed="false">にっこり</button>
       </div></fieldset>
+      <fieldset id="moods" hidden><legend>表情（描いた目と口に差し替える）</legend><div class="row">
+        <button data-mood="joy" aria-pressed="false">喜</button><button data-mood="angry" aria-pressed="false">怒</button><button data-mood="sad" aria-pressed="false">哀</button><button data-mood="fun" aria-pressed="false">楽</button>
+      </div></fieldset>
       <fieldset><legend>話す（読みがなで口が動く。声は出ません）</legend><div class="row">
         <input type="text" id="yomi" aria-label="読みがな" value="こんにちは、あんないやくです。いっしょに、しょうぎをはじめましょう。"><button id="say">話す</button>
       </div></fieldset>
@@ -104,6 +107,7 @@ $('#look').onclick = (e) => main.look(toggle(e.currentTarget) ? cursor : null)
 $('#point').onclick = (e) => main.point(toggle(e.currentTarget) ? cursor : null)
 $('#smile').onclick = (e) => main.setSmile(toggle(e.currentTarget))
 $('#say').onclick = () => main.speak($('#yomi').value)
+if (AVATAR.face.painted && Object.values(AVATAR.face.painted.eyes ?? {}).some((k) => IMAGES[k])) { $('#moods').hidden = false; $$('#moods button').forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('#moods button').forEach((o) => press(o, on && o === b)); all.forEach((v) => v.setMood(on ? b.dataset.mood : null)) }) }
 $('#wire').onclick = (e) => { press($('#bones'), false); main.setDebug(toggle(e.currentTarget) ? 1 : 0) }
 $('#bones').onclick = (e) => { press($('#wire'), false); main.setDebug(toggle(e.currentTarget) ? 2 : 0) }
 if (AVATAR.sway) { $('#sway').hidden = false; $('#sway').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((a) => a.setSway(v)) } }

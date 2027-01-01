@@ -16,7 +16,9 @@ if name == 'placeholder':
 else:
     parts = here / 'art' / name / 'parts'
     layers = [p['img'] for p in json.loads((here / 'rig' / f'avatar.{name}.json').read_text()).get('parts', [])]   # パーツに分けてあれば、元の絵は入れない
-    files = {k: parts / f'{k}.webp' for k in (layers or ['base']) + ['closed', 'smile'] if (parts / f'{k}.webp').exists()}
+    painted = json.loads((here / 'rig' / f'avatar.{name}.json').read_text())['face'].get('painted', {})   # 描いた差分（目と口）。絵のあるものだけ入れる
+    extra = sorted(set(painted.get('eyes', {}).values()) | set(painted.get('mouth', {}).get('use', {}).values()))
+    files = {k: parts / f'{k}.webp' for k in (layers or ['base']) + ['closed', 'smile'] + extra if (parts / f'{k}.webp').exists()}
     note = (here / 'art' / name / 'note.txt').read_text().strip() if (here / 'art' / name / 'note.txt').exists() else ''
 avatar = json.loads((here / 'rig' / f'avatar.{name}.json').read_text())
 page = (here / 'rig' / 'page.html').read_text()
