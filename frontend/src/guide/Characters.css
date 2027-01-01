@@ -5,6 +5,39 @@
   font-weight: 700;
 }
 
+/* 舞台の説明と絵（デザイン 20l・20m・M7i）。狭い幅では、説明の下に絵を置く */
+.guide__story {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.guide__story > div:first-child {
+  flex: 1 1 280px;
+}
+
+.guide__place {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 420px;
+  overflow: hidden;
+  border-radius: var(--r-control);
+}
+
+.guide__place img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide__place .guide__place-host {
+  position: absolute;
+  top: 15.1%;
+  left: 59%;
+  width: 42.4%;
+}
+
 .guide__characters {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -260,6 +293,14 @@ button.guide__character:hover,
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
+  .guide__story > div:first-child {
+    flex-basis: 200px;
+  }
+
+  .guide__place {
+    flex: 0 1 220px;
+  }
+
   .guide__characters {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     --guide-character-size: 40px;

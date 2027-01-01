@@ -199,6 +199,8 @@ Pencilと仕様書に矛盾がある場合、Claudeは都合のよい方を選�
 
 並行作業では独立したworktreeと、明示的に分離したPencilファイルを優先する。worktreeを分けただけでは、同じ絶対パスで開いたPencilドキュメントの編集競合は防げない。
 
+本番の `design/shogi.pen` は、順番札（`scripts/codex/pen-lock.mjs`）を持つ作業だけが直せる。手順は [codex-design-integration/procedure.md](codex-design-integration/procedure.md) の「順番札」に従う。
+
 Codexは作業前に既存変更を確認し、他者の差分を消したり取り込んだりしない。対象ファイルに競合する未完了変更がある場合はClaudeへ返す。
 
 リポジトリの [CLAUDE.md](../CLAUDE.md) にある開発・テスト・Git手順は、主担当のClaudeが統合時に扱う。共有作業ツリーを使用しているCodex子タスクでは、独断でmainへの切替、pull、ブランチ変更、commit、pushを実行しない。Git操作を委任する場合は、依頼書に操作と対象を明示し、既存差分を巻き込まない。

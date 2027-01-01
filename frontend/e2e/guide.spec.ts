@@ -206,12 +206,18 @@ test.describe('目次と画像', () => {
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
     // 人物の顔は飾りなので、代替テキストがない
-    const images = guide(page).locator('img:not(.cpu-avatar)')
+    const images = guide(page).locator('img:not(.cpu-avatar, .guide__place img)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)
       .filter((step) => step.shot).length
     await expect(images).toHaveCount(shotCount)
+    // 「人物」の道場の絵は、外側の枠に名前を付けている
+    const place = page.getByRole('img', { name: 'こもれび町の道場。壁に名札が並んでいる' })
+    await place.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => place.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', /\S/)
