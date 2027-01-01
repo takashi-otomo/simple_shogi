@@ -6,7 +6,7 @@
   position: relative;
   align-items: flex-end;
   margin: -16px -24px -24px;
-  padding: 12px 24px 24px;
+  padding: 8px 24px 12px;
   border-top: 1px solid var(--dock-line);
   background: var(--surface-2);
   box-shadow: 0 -6px 14px var(--dock-shadow);
@@ -39,7 +39,7 @@
 
 .helper-dock__stage {
   position: relative;
-  width: 104px;
+  width: 88px;
   perspective: 420px;
 }
 
@@ -98,25 +98,6 @@
   visibility: visible;
 }
 
-/* 明かりを落とすように、濃い影から落ち着いた色へ。そのあと、呼び戻せることを伝える控えめな縁の光を 3 回だけ */
-.helper-dock[data-resting='true'][data-animates='true'] .helper-dock__shade {
-  animation:
-    helper-lights-out 0.4s ease-out,
-    helper-rim 2.4s ease-in-out 1s 3;
-}
-
-@keyframes helper-lights-out {
-  from {
-    fill: #1c1c1a;
-  }
-}
-
-@keyframes helper-rim {
-  50% {
-    filter: drop-shadow(0 0 5px var(--ai));
-  }
-}
-
 .helper-dock__call {
   align-self: center;
   justify-self: start;
@@ -126,13 +107,14 @@
   cursor: pointer;
 }
 
+/* 影の色は変えず、押す所だけを色で示す */
 @media (hover: hover) {
-  .helper-dock[data-resting='true']:has(.helper-dock__portrait:hover, .helper-dock__call:hover) {
-    --helper-shade: color-mix(in srgb, var(--ai) 45%, #8d9098);
+  .helper-dock[data-resting='true']:hover .helper-dock__call {
+    color: var(--ai);
   }
 
-  .helper-dock__call:hover {
-    color: var(--ai);
+  .helper-dock[data-resting='true']:hover .helper-dock__rest svg {
+    stroke: var(--ai);
   }
 }
 
@@ -258,7 +240,7 @@
 .helper-dock__bubble {
   position: relative;
   align-self: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-dialog);
   background: var(--surface);
@@ -310,7 +292,12 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     position: sticky;
     margin: -12px -16px 0;
-    padding: 10px 16px 12px;
+    padding: 8px 16px;
+  }
+
+  /* 押せる範囲が段の下へはみ出すと、ダイアログ全体が少し動いてしまう */
+  .guide-dialog .helper-dock__change {
+    bottom: -8px;
   }
 }
 
@@ -319,7 +306,7 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
+    gap: 6px 8px;
   }
 
   .helper-dock {
@@ -328,16 +315,16 @@
 
   .helper-dock__stage {
     grid-area: 1 / 1 / 3 / 2;
-    width: 88px;
+    width: 72px;
     align-self: end;
   }
 
   .helper-dock__bubble {
     grid-area: 1 / 2 / 2 / 4;
     /* 3 行分。文の長さで本文の高さを変えない */
-    min-height: 84px;
-    padding: 6px 12px;
-    line-height: 1.6;
+    min-height: 72px;
+    padding: 4px 12px;
+    line-height: 1.45;
   }
 
   .helper-dock__call {
@@ -357,7 +344,7 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
   .helper-dock__stage {
-    width: 72px;
+    width: 64px;
   }
 
   .helper-dock__bubble {

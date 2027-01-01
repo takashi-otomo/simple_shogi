@@ -386,7 +386,8 @@ describe('HelperDock', () => {
   })
 
   describe('休ませる', () => {
-    const portrait = () => screen.getByRole('button', { name: '案内役を呼ぶ' })
+    const call = () => screen.getByRole('button', { name: '案内役を呼ぶ' })
+    const shade = () => document.querySelector<HTMLElement>('.helper-dock__portrait')!
 
     it('話の途中でも黙って影だけになり、図が見えても話さない', () => {
       render(<Guide />)
@@ -396,7 +397,6 @@ describe('HelperDock', () => {
       expect(bubble()).toBeNull()
       expect(document.querySelector('canvas')).toBeNull()
       expect(screen.queryByRole('button', { name: '案内役を京子さんに交代' })).toBeNull()
-      expect(portrait()).toHaveFocus()
       scrollTo(3000)
       wait(5000)
       expect(bubble()).toBeNull()
@@ -406,21 +406,37 @@ describe('HelperDock', () => {
       render(<Guide />)
       const look = () => {
         press('案内役を休ませる')
-        const shade = portrait().outerHTML
-        fireEvent.click(portrait())
-        return shade
+        const stage = document.querySelector('.helper-dock__stage')!.innerHTML
+        fireEvent.click(call())
+        return stage
       }
-      const shade = look()
+      const before = look()
       change('京子さん')
       wait(2000)
-      expect(look()).toBe(shade)
+      expect(look()).toBe(before)
+    })
+
+    it('電源の印は、休ませても同じボタンのまま残る', () => {
+      render(<Guide />)
+      const power = screen.getByRole('button', { name: '案内役を休ませる' })
+      fireEvent.click(power)
+      expect(call()).toBe(power)
+      fireEvent.click(power)
+      expect(power).toHaveAccessibleName('案内役を休ませる')
+    })
+
+    it('影を押しても呼び戻せる', () => {
+      render(<Guide />)
+      press('案内役を休ませる')
+      fireEvent.click(shade())
+      expect(spoken()).toBe(itoha.hello.text)
     })
 
     it('呼ぶと名乗り、図が見えていれば説明に入る', () => {
       render(<Guide />)
       scrollTo(950)
       press('案内役を休ませる')
-      fireEvent.click(portrait())
+      fireEvent.click(call())
       expect(document.querySelector('canvas')).toBeInTheDocument()
       expect(spoken()).toBe(itoha.hello.text)
       waitFor(() => spoken() === talk.points[0].text)
@@ -431,7 +447,7 @@ describe('HelperDock', () => {
       press('案内役を京子さんに交代')
       press('案内役を休ませる')
       wait(2000)
-      expect(portrait()).toBeInTheDocument()
+      expect(call()).toBeInTheDocument()
       expect(bubble()).toBeNull()
     })
   })

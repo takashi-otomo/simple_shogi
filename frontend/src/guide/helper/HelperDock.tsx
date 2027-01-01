@@ -30,6 +30,18 @@ function watches(body: Element | null, turn: HelperTurn) {
 const playingVideos = (body: Element | null) =>
   [...(body?.querySelectorAll('video') ?? [])].filter(({ paused }) => !paused)
 
+/** 休んだまま開いてから、呼び戻す所を知らせるまで */
+const HINT_DELAY_MS = 600
+
+/** 電源の印を、縮めてから少し行き過ぎて戻す。続けて押されたら、前の動きをやめて始め直す */
+function pop(mark: SVGSVGElement | null, delay = 0) {
+  mark?.getAnimations?.().forEach((running) => running.cancel())
+  return mark?.animate?.(
+    { transform: ['scale(0.7)', 'scale(1.25)', 'none'], offset: [0, 0.55, 1] },
+    { duration: 400, delay, easing: 'ease-out' }
+  )
+}
+
 /** いつも左下にいる案内役。説明できる図が見えたら話し始め、離れたら黙る */
 export function HelperDock({
   helper,
@@ -63,7 +75,9 @@ export function HelperDock({
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
   const other = nextHelper(helper)
-  const portraitId = useId()
+  const powerId = useId()
+  const power = useRef<SVGSVGElement>(null)
+  const openedResting = useRef(resting)
 
   // 話し始めるより先に、いまの案内役を動かせるようにしておく
   useEffect(() => {
@@ -80,6 +94,13 @@ export function HelperDock({
   const coming = resting ? helper : other
   useEffect(() => void coming.preload().catch(() => {}), [coming])
   useEffect(() => () => clearTimeout(turnTimer.current), [])
+
+  // 休んだまま開いたら、呼び戻す所を 1 回だけ知らせる
+  useEffect(() => {
+    if (!animates || !openedResting.current) return
+    const hint = pop(power.current, HINT_DELAY_MS)
+    return () => hint?.cancel()
+  }, [animates])
 
   /** いま見えている、説明できる図の id */
   const shownPicture = () => {
@@ -237,8 +258,7 @@ export function HelperDock({
     setTurning(null)
     onTurn(null)
     onRest(true)
-    // 押した印は消えるので、呼び戻すボタンへフォーカスを移す
-    document.getElementById(portraitId)?.focus()
+    if (animates) pop(power.current)
   }
 
   /** 呼び戻す。名乗ってから、図が見えていれば説明に入る */
@@ -246,6 +266,7 @@ export function HelperDock({
     setQuiet(false)
     heard.current.clear()
     onRest(false)
+    if (animates) pop(power.current)
     onTurn(helloTurn(helper))
   }
 
@@ -272,8 +293,10 @@ export function HelperDock({
       >
         <button
           type="button"
-          id={portraitId}
           className="helper-dock__portrait"
+          // 休んでいる間は、電源の印と同じ働きになる。読み上げとキーボードには、印だけを出す
+          aria-hidden={resting || undefined}
+          tabIndex={resting ? -1 : undefined}
           aria-label={
             resting
               ? '案内役を呼ぶ'
@@ -304,22 +327,24 @@ export function HelperDock({
                 <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
               </svg>
             </button>
-            <button
-              type="button"
-              className="helper-dock__rest"
-              aria-label="案内役を休ませる"
-              title="案内役を休ませる"
-              onClick={rest}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3.5v8M7 6.6a7.5 7.5 0 1 0 10 0" />
-              </svg>
-            </button>
           </>
         )}
+        {/* 休んでいる間も同じ場所に残し、同じ印で戻せるようにする */}
+        <button
+          type="button"
+          id={powerId}
+          className="helper-dock__rest"
+          aria-label={resting ? '案内役を呼ぶ' : '案内役を休ませる'}
+          title={resting ? '案内役を呼ぶ' : '案内役を休ませる'}
+          onClick={resting ? wake : rest}
+        >
+          <svg ref={power} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5v8M7 6.6a7.5 7.5 0 1 0 10 0" />
+          </svg>
+        </button>
       </div>
       {resting && (
-        <label className="helper-dock__call" htmlFor={portraitId}>
+        <label className="helper-dock__call" htmlFor={powerId}>
           案内役を呼ぶ
         </label>
       )}
