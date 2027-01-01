@@ -15,9 +15,14 @@
 
 1. **始めるとき**: `../simple_shogi-<名前>` に worktree を作り、読み書き・テスト・コミットはすべてその中で行う。1 つの作業に 1 つ。ほかのセッションの worktree は触らない
 2. **Pencil を開いたら、必ず閉じる**: 自分が開いた .pen は、使い終わったら保存して `close_document` で閉じ、`get_app_state` の一覧から消えたことを確かめる。Codex に頼んで開いたものも同じ。作業を途中で終えるときも閉じる。ほかのセッションや利用者が開いたものは閉じない
-3. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
+3. **Docker は、自分のものと分かる形で起動する**: Compose は worktree の中で起動する（フォルダー名がまとまりの名前になり、ほかと分かれる）。`docker run` で一時的に使うものは `--rm` を付け、コンテナとボリュームの名前を `shogi-<名前>` で始める
+4. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
    1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる
-   2. その worktree で起動したコンテナやサーバーを止める
+   2. その worktree で一時的に起動した Docker を、止めるだけでなく削除する。フォルダーを消す前に行う（`docker-compose.yml` が要るため）。サーバーなど、ほかに起動したものも止める
+      - Compose: worktree の中で `docker compose --profile '*' down -v --rmi local`。その worktree のコンテナ・ネットワーク・ボリュームと、そこで組み立てたイメージだけが消える
+      - `docker run`: 自分が起動したコンテナを `docker rm -f <名前>`、作ったボリュームを `docker volume rm <名前>` で、名前を指定して消す
+      - `docker ps -a`・`docker volume ls`・`docker network ls` に、その worktree のものが残っていないことを確かめる
+      - 消すのは、自分がその worktree のために作ったものだけ。元のフォルダー（`simple_shogi`）・ほかのセッション・ほかのアプリのものと、共有しているもの（イメージ `simple_shogi-guide`、ボリューム `simple_shogi_guide_node_modules` など）は消さない。`docker system prune` のような、まとめて消すコマンドは使わない
    3. `git -C ../simple_shogi-<名前> status --short` で、コミットしていないものがないか確かめる。残っていれば、消さずに利用者に聞く
    4. 元のフォルダーから `git worktree remove ../simple_shogi-<名前>` で消す。断られても `--force` は使わず、理由を調べる
    5. ブランチを、手元と GitHub の両方から消す（残すものは下の表のとおり）
@@ -70,7 +75,7 @@
 
 ### マージ後の手順
 
-「worktree のルール」の 3 のとおり、Pencil を閉じ、worktree のフォルダーとブランチを削除する
+「worktree のルール」の 4 のとおり、Pencil を閉じ、一時的に起動した Docker・worktree のフォルダー・ブランチを削除する
 
 ### リリースの手順
 
