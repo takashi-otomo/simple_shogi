@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>案内役の見本（mesh-avatar-studio で作ったパーツ）</title>
+<meta name="claude:search" content="1 枚の絵から mesh-avatar-studio で作った、動くアバターの見本。ボタンで表情・映す範囲・体重移動・腕・口の動きを切り替えられる。淡い色の画面に、金髪の三つ編みで黄色いワンピースの人物が立っている。">
+<style>
+  :root { --bg: #f5f1ea; --ink: #2b2530; --sub: #6d6472; --card: #fffdf9; --line: #e2d9cc; --accent: #d9557a; --stage: #fbf6ee; color-scheme: light; }
+  body.dark { --bg: #1b1a20; --ink: #f1ecf3; --sub: #a79fb0; --card: #26242d; --line: #3a3743; --accent: #ff8fb0; --stage: #2d2a35; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.7 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; } h2 { font-size: 17px; margin: 32px 0 6px; } p { margin: 6px 0; } .sub { color: var(--sub); font-size: 13px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 12px 0; font-size: 13px; }
+  .play { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .play { grid-template-columns: 1fr; } }
+  .stagebox { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; aspect-ratio: 2 / 3; position: relative; overflow: hidden; }
+  .stagebox mesh-avatar { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px; padding: 8px 12px 12px; background: var(--card); min-width: 0; }
+  legend { font-size: 12px; color: var(--sub); padding: 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); } button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  label.sl { display: grid; grid-template-columns: 7em 1fr 3em; gap: 8px; align-items: center; font-size: 13px; min-height: 36px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  #stat { font-size: 12px; color: var(--sub); margin-top: 8px; }
+  .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .parts figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .parts .pic { height: 150px; border-radius: 6px; background: repeating-conic-gradient(#d9d3c8 0 25%, #efeae0 0 50%) 0 0 / 16px 16px; display: grid; place-items: center; overflow: hidden; }
+  .parts img { max-width: 100%; max-height: 150px; image-rendering: auto; }
+  .parts figcaption { font-size: 12px; color: var(--sub); margin-top: 6px; line-height: 1.5; } .parts b { color: var(--ink); font-weight: 600; display: block; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; } th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; } th { color: var(--sub); font-weight: 600; }
+</style>
+<main>
+  <h1>案内役の見本（mesh-avatar-studio で作ったパーツ）</h1>
+  <p class="sub">元絵 1 枚（見本用の 1 枚目）から、mesh-avatar-studio の手順どおりにリグを置き、レイヤー（パーツ）を作りました。表示も、同じ道具の部品（mesh-avatar-element）です。
+  <div class="note">閉じた目と口の形は、描いた絵ではなく、元絵から計算で作られたものです。スカートの下（隠れていた所）は、ぼかしで埋めてあります。腕は、下ろしたままの小さな振りだけで、上げることはできません。</div>
+
+  <h2>1. 動かして確かめる</h2>
+  <div class="play">
+    <div class="stagebox"><mesh-avatar id="av" label="案内役の見本"></mesh-avatar></div>
+    <div>
+      <fieldset><legend>映す範囲</legend><div class="row" id="views">
+        <button data-view="bust" aria-pressed="false">バストアップ</button><button data-view="half" aria-pressed="false">上半身</button><button data-view="full" aria-pressed="true">全身</button>
+      </div></fieldset>
+      <fieldset><legend>表情</legend><div class="row" id="exps"></div></fieldset>
+      <fieldset><legend>動き</legend><div class="row">
+        <button id="idle" aria-pressed="true">待機の動き</button><button id="follow" aria-pressed="false">カーソルを目で追う</button><button id="talk" aria-pressed="false">話す（口だけ）</button><button id="dark" aria-pressed="false">暗い画面</button>
+      </div></fieldset>
+      <fieldset><legend>自分で動かす（待機の動きを止めると、分かりやすくなります）</legend><div id="sliders"></div>
+        <div class="row" style="margin-top:8px"><button id="reset">元に戻す</button></div></fieldset>
+      <div id="stat"></div>
+    </div>
+  </div>
+
+  <h2>2. できたパーツ</h2>
+  <p class="sub">市松模様は、透明な所です。腕・脚・髪は、別の絵には分かれません。1 枚の本体に網を張り、骨や房の線に沿って曲げる方式です。
+  <div class="parts" id="parts"></div>
+
+  <h2>3. 自作の見本との違い</h2>
+  <table>
+    <tr><th></th><th>この見本（mesh-avatar-studio）</th><th>自作の見本（関節ごとのパーツ）</th></tr>
+    <tr><td>まばたき・口</td><td>できる（元絵から計算）</td><td>まばたきは、閉じた目の絵がなく未対応</td></tr>
+    <tr><td>スカート・髪</td><td>スカートは振り子、髪は房ごとに揺れる</td><td>ばねで遅れて揺れる</td></tr>
+    <tr><td>腕</td><td>下ろしたままの小さな振り（4 度）とひじ（6 度）</td><td>上腕・前腕・手に分けてあり、上げて振れる・指せる</td></tr>
+    <tr><td>体重移動</td><td>足を固定して腰を寄せる（5 秒周期）</td><td>同じ式を移してある</td></tr>
+    <tr><td>胸の揺れ</td><td>なし</td><td>NatuPy の式（635.07 mL・ブラ）</td></tr>
+  </table>
+</main>
+<script type="text/plain" id="avatar-data">/*AVATAR_BASE64*/</script>
+<script>const PARTS = /*PARTS*/[];</script>
+<script type="module">
+/*STANDALONE*/
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)]
+const el = $('#av'), stat = $('#stat')
+const press = (b, v) => { b.setAttribute('aria-pressed', v); return v }, toggle = (b) => press(b, b.getAttribute('aria-pressed') !== 'true')
+for (const p of PARTS) { const f = document.createElement('figure'); f.innerHTML = `<div class="pic"><img alt="" src="${p.src}"></div><figcaption><b>${p.name}</b>${p.note}</figcaption>`; $('#parts').append(f) }
+try {
+  const bytes = Uint8Array.from(atob($('#avatar-data').textContent.trim()), (c) => c.charCodeAt(0))
+  await el.load(bytes)
+  const av = el.avatar ?? await el.ready
+  const EXP = [['neutral', 'ふつう'], ['smile', 'にっこり'], ['shy', 'てれる'], ['surprise', 'おどろく'], ['halfLidded', '半目'], ['angry', 'おこる'], ['sad', 'かなしい'], ['wink', 'ウィンク']]
+  for (const [id, name] of EXP) { const b = document.createElement('button'); b.textContent = name; b.dataset.exp = id; press(b, id === 'neutral'); b.onclick = () => { $$('#exps button').forEach((o) => press(o, o === b)); av.setExpression(id) }; $('#exps').append(b) }
+  // 映す範囲: 元絵は 1664×2496。頭は y 110〜560、腰は y 1180 あたり
+  const VIEW = { full: null, half: [0.50, 0.03, 0.52], bust: [0.50, 0.03, 0.30] }
+  const setView = (name) => { const v = VIEW[name], box = el.getBoundingClientRect(); if (!v) return av.setViewport(null); const h = 2496 * v[2], scale = box.height / h, w = box.width / scale; av.setViewport({ scale, x: 1664 * v[0] - w / 2, y: 2496 * v[1] }) }
+  let view = 'full'; $$('#views button').forEach((b) => b.onclick = () => { $$('#views button').forEach((o) => press(o, o === b)); view = b.dataset.view; setView(view) })
+  addEventListener('resize', () => setView(view))
+  const SL = [['angleX', '顔 左右', -30, 30], ['angleY', '顔 上下', -30, 30], ['angleZ', '首をかしげる', -30, 30], ['bodyAngleZ', '体を傾ける', -10, 10], ['weightShift', '体重移動', -1, 1], ['armSwingL', '腕（画面左）', -1, 1], ['armSwingR', '腕（画面右）', -1, 1], ['elbowBendL', 'ひじ（画面左）', 0, 1], ['elbowBendR', 'ひじ（画面右）', 0, 1], ['eyeOpen', '目の開き', 0, 1], ['mouthOpen', '口の開き', 0, 1]]
+  const val = {}
+  const apply = () => { const p = { ...val }; if ('eyeOpen' in p) { p.eyeLOpen = p.eyeROpen = p.eyeOpen; delete p.eyeOpen } av.setParameters(p, 1) }
+  for (const [id, name, min, max] of SL) { const l = document.createElement('label'); l.className = 'sl'; const def = id === 'eyeOpen' ? 1 : 0; l.innerHTML = `<span>${name}</span><input type="range" min="${min}" max="${max}" step="${(max - min) / 200}" value="${def}" data-id="${id}" data-def="${def}"><output>${def}</output>`; const i = l.querySelector('input'); i.oninput = () => { val[id] = +i.value; l.querySelector('output').textContent = (+i.value).toFixed(max > 1 ? 0 : 2); apply() }; $('#sliders').append(l) }
+  $('#reset').onclick = () => { for (const k in val) delete val[k]; $$('#sliders input').forEach((i) => { i.value = i.dataset.def; i.nextElementSibling.textContent = i.dataset.def }); av.setParameters({}) }
+  $('#idle').onclick = (e) => av.setAutoIdle(toggle(e.currentTarget))
+  $('#follow').onclick = (e) => el.toggleAttribute('follow-pointer', toggle(e.currentTarget))
+  let talk = 0; $('#talk').onclick = (e) => { const on = toggle(e.currentTarget); av.setSpeaking(on); cancelAnimationFrame(talk); if (!on) return av.setVoiceLevel(0); const t0 = performance.now(); const step = (t) => { const s = (t - t0) / 1000; av.setVoiceLevel(Math.max(0, 0.45 + 0.4 * Math.sin(s * 11) * Math.sin(s * 3.1))); talk = requestAnimationFrame(step) }; talk = requestAnimationFrame(step) }
+  $('#dark').onclick = (e) => document.body.classList.toggle('dark', toggle(e.currentTarget))
+  window.__av = av
+  stat.textContent = `レイヤー ${PARTS.length} 枚、元絵 1664×2496、まとめたファイル /*SIZE*/`
+} catch (e) { stat.textContent = '読み込めませんでした: ' + e.message; console.error(e) }
+</script>

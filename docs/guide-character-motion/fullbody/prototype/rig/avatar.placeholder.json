@@ -1,0 +1,39 @@
+{
+  "name": "案内役（仮の絵）",
+  "size": [1024, 1536],
+  "cell": 6,
+  "blend": 14,
+  "stance": {"shift": 16, "tilt": 0.04, "spine": 0.7, "bob": 2},
+  "bones": [
+    {"id": "hips", "a": [512, 860], "b": [512, 730], "r": 118, "z": 2, "pivot": [512, 860], "rot": [["rootR", 1]], "tx": [["rootX", 1]], "ty": [["rootY", 1], ["hop", -1]]},
+    {"id": "spine", "parent": "hips", "a": [512, 720], "b": [512, 640], "r": 78, "z": 2, "rot": [["spineR", 1]]},
+    {"id": "chest", "parent": "spine", "a": [512, 640], "b": [512, 545], "r": 75, "z": 2, "rot": [["chestR", 1]]},
+    {"id": "neck", "parent": "chest", "a": [512, 490], "b": [512, 455], "r": 18, "z": 2, "pivot": [512, 495], "rot": [["neckR", 1]]},
+    {"id": "head", "parent": "neck", "a": [512, 345], "b": [512, 300], "r": 108, "z": 3, "pivot": [512, 452], "rot": [["headR", 1]]},
+    {"id": "armL.upper", "parent": "chest", "a": [398, 512], "b": [298, 655], "r": 24, "z": 4, "rot": [["armLU", 1]]},
+    {"id": "armL.fore", "parent": "armL.upper", "a": [298, 655], "b": [203, 790], "r": 22, "z": 4, "rot": [["armLF", 1]]},
+    {"id": "handL", "parent": "armL.fore", "a": [203, 790], "b": [165, 845], "r": 24, "z": 4, "rot": [["handL", 1]]},
+    {"id": "armR.upper", "parent": "chest", "a": [626, 512], "b": [726, 655], "r": 24, "z": 4, "rot": [["armRU", -1]]},
+    {"id": "armR.fore", "parent": "armR.upper", "a": [726, 655], "b": [821, 790], "r": 22, "z": 4, "rot": [["armRF", -1]]},
+    {"id": "handR", "parent": "armR.fore", "a": [821, 790], "b": [859, 845], "r": 24, "z": 4, "rot": [["handR", -1]]},
+    {"id": "footL", "a": [465, 1345], "b": [462, 1395], "r": 30, "z": 1, "ty": [["hop", -1]]},
+    {"id": "footR", "a": [559, 1345], "b": [562, 1395], "r": 30, "z": 1, "ty": [["hop", -1]]},
+    {"id": "legL", "parent": "hips", "aim": "footL", "a": [465, 900], "b": [465, 1340], "r": 28, "z": 1},
+    {"id": "legR", "parent": "hips", "aim": "footR", "a": [559, 900], "b": [559, 1340], "r": 28, "z": 1}
+  ],
+  "face": {
+    "center": [512, 345], "radius": [110, 115], "rect": [392, 250, 240, 200],
+    "eyes": [[420, 300, 502, 388], [522, 300, 604, 388]],
+    "mouth": {"x": 512, "y": 408, "w": 18, "cover": [30, 15], "ink": "#5b3a4a", "fill": "#d9647e", "line": 4}
+  },
+  "soft": [
+    {"id": "braidL", "chain": [[436, 452], [436, 560], [438, 700]], "r": 34, "bone": "head", "anchor": [436, 452], "on": ["head", "neck", "chest", "spine", "hips"], "k": 60, "c": 5, "gain": 0.9, "max": 22},
+    {"id": "braidR", "chain": [[588, 452], [588, 560], [586, 700]], "r": 34, "bone": "head", "anchor": [588, 452], "on": ["head", "neck", "chest", "spine", "hips"], "k": 52, "c": 4.6, "gain": 0.9, "max": 22},
+    {"id": "skirt", "box": [330, 740, 694, 945], "bone": "hips", "anchor": [512, 800], "on": ["hips", "spine", "legL", "legR"], "k": 55, "c": 6, "gain": 0.8, "max": 18, "gainY": 0.6}
+  ],
+  "views": {
+    "bust": [352, 150, 320, 400, "top"],
+    "half": [262, 150, 500, 640, "top"],
+    "full": [112, 140, 800, 1290, "bottom"]
+  }
+}
