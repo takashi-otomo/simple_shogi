@@ -598,8 +598,16 @@ function GuideDialogContent({
                   {section.intro && <p>{section.intro}</p>}
                   {section.video && <Video video={section.video} />}
                   {section.steps.map((step) => (
-                    <div key={step.title} className="guide__step">
-                      <h4>{step.title}</h4>
+                    <div
+                      key={step.title}
+                      className="guide__step"
+                      data-talking={turn?.id != null && turn.id === step.shot?.id}
+                      data-animates={moves}
+                    >
+                      <h4>
+                        {step.title}
+                        {turn?.id != null && turn.id === step.shot?.id && <TalkMark />}
+                      </h4>
                       {step.body.map((paragraph) => (
                         <p key={paragraph}>{paragraph}</p>
                       ))}

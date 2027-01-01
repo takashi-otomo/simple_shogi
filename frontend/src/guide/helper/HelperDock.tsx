@@ -17,7 +17,9 @@ const SETTLE_MS = 200
 const pictures = (body: Element) => [...body.querySelectorAll<HTMLElement>('[data-helper-shot]')]
 /** いま説明している番号の枠。あいさつと名乗りのときはない */
 const frameOf = (body: Element | null, { id, at }: HelperTurn) =>
-  id === null ? null : body?.querySelector(`[data-helper-shot="${id}"] [data-at="${at}"]`)
+  id === null
+    ? null
+    : body?.querySelector<HTMLElement>(`[data-helper-shot="${id}"] [data-at="${at}"]`)
 
 /** 利用者が、いま説明した所を見ているか。目を離していたら、本文を勝手に動かさない */
 function watches(body: Element | null, turn: HelperTurn) {
@@ -205,14 +207,22 @@ export function HelperDock({
     const frame = turn?.reveals && frameOf(element, turn)
     if (!element || !frame) return
     const line = frame.closest('figure')!.querySelector(`[data-legend="${turn.at}"]`)!
+    const view = element.getBoundingClientRect()
+    const picture = frame.parentElement!.getBoundingClientRect()
+    // 枠は前の番号の所から滑ってくるので、いま見えている位置ではなく、行き先の位置を使う
+    const at = (value: string) => (parseFloat(value) / 100) * picture.height
+    const frameTop = picture.top + at(frame.style.top)
+    const height = at(frame.style.height)
+    // 本文の上に留まる見出しの分は、見えないものとして扱う
+    const title = frame.closest('.guide__step')?.querySelector('h4')?.offsetHeight ?? 0
     const top = scrollToShow(
       {
-        picture: frame.parentElement!.getBoundingClientRect(),
-        frame: frame.getBoundingClientRect(),
+        picture,
+        frame: { top: frameTop, bottom: frameTop + height, height },
         line: line.getBoundingClientRect(),
         legend: line.closest('ul')!.getBoundingClientRect()
       },
-      element.getBoundingClientRect()
+      { top: view.top + title, bottom: view.bottom, height: view.height - title }
     )
     if (top !== 0) element.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })
   }, [animates, body, turn])

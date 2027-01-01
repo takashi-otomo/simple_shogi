@@ -271,6 +271,26 @@ describe('GuideDialog', () => {
     expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('対 CPU 戦')
   })
 
+  it('話している図の見出しだけを強調し、次の図へ移ると、見出しの強調も移る', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const talking = () =>
+      [...document.querySelectorAll('.guide__step[data-talking="true"] h4')].map(
+        (title) => title.textContent
+      )
+    const titles = GUIDE.sections.flatMap(({ steps }) =>
+      steps.flatMap(({ title, shot }) => (shot ? [title] : []))
+    )
+    expect(talking()).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: /^③ 2 人で指す/ }))
+    expect(talking()).toEqual([titles[0]])
+    // 印は飾りなので、見出しの名前は変えない
+    expect(screen.getByRole('heading', { name: titles[0] })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }))
+    expect(talking()).toEqual([titles[1]])
+    fireEvent.click(screen.getByRole('button', { name: 'イトハの説明を閉じる' }))
+    expect(talking()).toEqual([])
+  })
+
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const videos = GUIDE.sections.flatMap((s) => (s.video ? [s.video] : []))

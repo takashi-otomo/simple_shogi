@@ -162,6 +162,25 @@ describe('HelperDock', () => {
     expect(scroll).not.toHaveBeenCalled()
   })
 
+  it('枠が前の番号の所から滑っている途中でも、行き先が見える所まで動かす', () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollBy = scroll
+    render(<Guide />)
+    scrollTo(950)
+    press('次へ')
+    // 本文（300）より大きい図。枠の見た目の位置は、まだ前の番号の所（本文の中）にある
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this.hasAttribute('data-at')) return rect(100, 20)
+      if (this.closest('figcaption')) return rect(900, 60)
+      return this.hasAttribute('data-helper-shot') ? rect(-1000, 1800) : rect(0, 300)
+    })
+    press('次へ')
+    const { top } = document.querySelector<HTMLElement>('[data-at="1"]')!.style
+    const goal = -1000 + (parseFloat(top) / 100) * 1800
+    expect(goal).toBeLessThan(0)
+    expect(scroll.mock.lastCall![0].top).toBeCloseTo(goal - 14)
+  })
+
   it('スクロールしている間は、話し始めない', () => {
     render(<Guide />)
     scrolled = 950
