@@ -539,6 +539,14 @@
   min-height: 84px;
 }
 
+.helper-dock[data-beside] .helper-dock__bubble {
+  --tail-width: 46px;
+}
+
+.helper-dock[data-beside] .helper-dock__tail {
+  height: 26px;
+}
+
 .helper-dock[data-beside] .helper-dock__stage {
   position: fixed;
   bottom: 68px;

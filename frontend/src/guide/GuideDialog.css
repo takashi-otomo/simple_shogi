@@ -14,6 +14,15 @@
   margin-left: max(180px, (100% - 1040px) / 2);
 }
 
+/* 吹き出しのしっぽを、枠の外の案内役まで伸ばす。中身は本文の側でスクロールするので、はみ出さない */
+.dialog.guide-dialog--beside.guide-dialog {
+  overflow: visible;
+}
+
+.guide-dialog--beside .dialog__actions:has(.helper-dock) {
+  border-radius: 0 0 var(--r-dialog) var(--r-dialog);
+}
+
 .guide {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
