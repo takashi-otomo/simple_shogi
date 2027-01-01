@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Button } from '../../components/Button'
 import { nextHelper, type Helper } from './helpers'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
@@ -34,6 +34,8 @@ const playingVideos = (body: Element | null) =>
 export function HelperDock({
   helper,
   onChange,
+  resting,
+  onRest,
   body,
   animates,
   turn,
@@ -42,6 +44,9 @@ export function HelperDock({
   helper: Helper
   /** 案内役を交代する */
   onChange: (helper: Helper) => void
+  /** 休んでいるか。影だけになり、図が見えても話さない */
+  resting: boolean
+  onRest: (resting: boolean) => void
   body: RefObject<HTMLElement | null>
   animates: boolean
   turn: HelperTurn | null
@@ -58,19 +63,23 @@ export function HelperDock({
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
   const other = nextHelper(helper)
+  const portraitId = useId()
 
   // 話し始めるより先に、いまの案内役を動かせるようにしておく
   useEffect(() => {
+    if (resting) return
     const created = helper.createRig(canvas.current!, animates)
     rig.current = created
     return () => {
       created.destroy()
       rig.current = null
     }
-  }, [animates, helper])
+  }, [animates, helper, resting])
 
   // 回り始めたらすぐ出せるように、交代する相手の絵も読んでおく。読めなければ、交代のときに読み直す
-  useEffect(() => void other.preload().catch(() => {}), [other])
+  useEffect(() => {
+    if (!resting) void other.preload().catch(() => {})
+  }, [other, resting])
   useEffect(() => () => clearTimeout(turnTimer.current), [])
 
   /** いま見えている、説明できる図の id */
@@ -101,7 +110,7 @@ export function HelperDock({
   // スクロールが止まったら、見えている図の説明を始める。離れたら黙る
   useEffect(() => {
     const element = body.current
-    if (!element || (quiet && !turn)) return
+    if (!element || resting || (quiet && !turn)) return
     // 名乗り終えるまでは、スクロールしても途中で切らない
     const saysHello = turn?.id === null
     if (saysHello && animates && !finished) return
@@ -140,7 +149,7 @@ export function HelperDock({
       element.removeEventListener('scroll', wait)
       element.removeEventListener('pause', wait, true)
     }
-  }, [animates, body, finished, helper, onTurn, quiet, turn])
+  }, [animates, body, finished, helper, onTurn, quiet, resting, turn])
 
   // 動画を再生したら黙る。説明を頼まれたら、動画を止める
   useEffect(() => {
@@ -223,6 +232,24 @@ export function HelperDock({
     }, TURN_OUT_MS)
   }
 
+  /** 休ませる。描画も止め、影だけを残す */
+  const rest = () => {
+    clearTimeout(turnTimer.current)
+    setTurning(null)
+    onTurn(null)
+    onRest(true)
+    // 押した印は消えるので、呼び戻すボタンへフォーカスを移す
+    document.getElementById(portraitId)?.focus()
+  }
+
+  /** 呼び戻す。名乗ってから、図が見えていれば説明に入る */
+  const wake = () => {
+    setQuiet(false)
+    heard.current.clear()
+    onRest(false)
+    onTurn(helloTurn(helper))
+  }
+
   const goNext = () => {
     const id = turn?.id ?? shownPicture()
     if (!turn || !id) return guide()
@@ -235,6 +262,7 @@ export function HelperDock({
       data-helper={helper.id}
       data-talking={turn !== null}
       data-animates={animates}
+      data-resting={resting}
     >
       <div
         className="helper-dock__stage"
@@ -245,25 +273,55 @@ export function HelperDock({
       >
         <button
           type="button"
+          id={portraitId}
           className="helper-dock__portrait"
-          aria-label={turn ? `${helper.name}の説明を閉じる` : `${helper.name}に説明してもらう`}
-          onClick={toggle}
+          aria-label={
+            resting
+              ? `案内役を呼ぶ（${helper.name}）`
+              : turn
+                ? `${helper.name}の説明を閉じる`
+                : `${helper.name}に説明してもらう`
+          }
+          onClick={resting ? wake : toggle}
         >
+          <span className="helper-dock__shade" aria-hidden="true">
+            <span style={{ maskImage: `url("${helper.silhouette}")` }} />
+          </span>
           {/* 交代したら、前の人の描画が残らないように canvas ごと作り直す */}
-          <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />
+          {!resting && <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />}
         </button>
-        <button
-          type="button"
-          className="helper-dock__change"
-          aria-label={`案内役を${other.name}に交代`}
-          title={`${other.name}に交代`}
-          onClick={change}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
-          </svg>
-        </button>
+        {!resting && (
+          <>
+            <button
+              type="button"
+              className="helper-dock__change"
+              aria-label={`案内役を${other.name}に交代`}
+              title={`${other.name}に交代`}
+              onClick={change}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="helper-dock__rest"
+              aria-label="案内役を休ませる"
+              title="案内役を休ませる"
+              onClick={rest}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3.5v8M7 6.6a7.5 7.5 0 1 0 10 0" />
+              </svg>
+            </button>
+          </>
+        )}
       </div>
+      {resting && (
+        <label className="helper-dock__call" htmlFor={portraitId}>
+          案内役を呼ぶ
+        </label>
+      )}
       {turn && (
         <>
           <div

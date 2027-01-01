@@ -80,7 +80,8 @@ export function HelperPicture({
   frames: readonly ShotFrame[]
   animates: boolean
   lit: number
-  onPick: (at: number) => void
+  /** 凡例を押したとき。案内役が休んでいる間は渡さず、凡例をただの文にする */
+  onPick?: (at: number) => void
 }) {
   const figure = useSlide(frames, lit, animates)
   return (
@@ -113,22 +114,29 @@ export function HelperPicture({
       </div>
       <figcaption>
         <ul className="guide__legend">
-          {shot.highlights.map((h, i) => (
-            <li key={h.label}>
-              <button
-                type="button"
-                className="helper-shot__legend"
-                data-legend={i}
-                aria-current={lit === i ? 'true' : undefined}
-                title="案内役が説明します"
-                onClick={() => onPick(i)}
-              >
-                {lit === i && <span className="helper-shot__highlight" aria-hidden="true" />}
-                <TalkMark />
-                <span>{`${circledNumber(h.label)} ${h.caption}`}</span>
-              </button>
-            </li>
-          ))}
+          {shot.highlights.map((h, i) => {
+            const caption = `${circledNumber(h.label)} ${h.caption}`
+            return (
+              <li key={h.label}>
+                {onPick ? (
+                  <button
+                    type="button"
+                    className="helper-shot__legend"
+                    data-legend={i}
+                    aria-current={lit === i ? 'true' : undefined}
+                    title="案内役が説明します"
+                    onClick={() => onPick(i)}
+                  >
+                    {lit === i && <span className="helper-shot__highlight" aria-hidden="true" />}
+                    <TalkMark />
+                    <span>{caption}</span>
+                  </button>
+                ) : (
+                  <span className="helper-shot__legend">{caption}</span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </figcaption>
     </figure>

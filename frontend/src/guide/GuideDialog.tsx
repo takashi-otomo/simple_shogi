@@ -81,12 +81,14 @@ function Shot({
   shot,
   helper,
   animates,
+  resting,
   turn,
   onTurn
 }: {
   shot: GuideShot
   helper: Helper
   animates: boolean
+  resting: boolean
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn) => void
 }) {
@@ -96,7 +98,9 @@ function Shot({
       frames={SHOT_FRAMES[shot.id]}
       animates={animates}
       lit={turn?.id === shot.id ? turn.at : GREETING}
-      onPick={(at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
+      onPick={
+        resting ? undefined : (at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))
+      }
     />
   )
 }
@@ -169,7 +173,7 @@ const PlayMark = () => (
 )
 
 /** 動画と案内役の違い。どちらも同じ画面を見せるので、はじめに使い分けを書く */
-const GuideKinds = () => (
+const GuideKinds = ({ resting }: { resting: boolean }) => (
   <ul className="guide__kinds" aria-label="動画と案内役の違い">
     <li>
       <PlayMark />
@@ -179,7 +183,7 @@ const GuideKinds = () => (
     <li>
       <TalkMark />
       <strong>案内役</strong>
-      <span>音声なし。図の番号を順に説明する</span>
+      <span>{resting ? '休み中。左下の影を押すと戻る' : '音声なし。図の番号を順に説明する'}</span>
     </li>
   </ul>
 )
@@ -393,6 +397,11 @@ function GuideDialogContent({
     setHelper(next)
     helperSetting?.save(next.id)
   }
+  const [resting, setResting] = useState(() => helperSetting?.loadResting() ?? false)
+  const restHelper = (next: boolean) => {
+    setResting(next)
+    helperSetting?.saveResting(next)
+  }
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -473,6 +482,8 @@ function GuideDialogContent({
               <HelperDock
                 helper={helper}
                 onChange={changeHelper}
+                resting={resting}
+                onRest={restHelper}
                 body={body}
                 animates={moves}
                 turn={turn}
@@ -575,7 +586,7 @@ function GuideDialogContent({
             </nav>
             {/* キーボードでもスクロールできるようにする */}
             <div className="guide__body" tabIndex={0} ref={body}>
-              <GuideKinds />
+              <GuideKinds resting={resting} />
               {sections.map((section) => (
                 <section key={section.id} id={sectionId(section.id)} className="guide__section">
                   <h3 className="guide__section-title">{section.title}</h3>
@@ -593,6 +604,7 @@ function GuideDialogContent({
                           helper={helper}
                           shot={step.shot}
                           animates={moves}
+                          resting={resting}
                           turn={turn}
                           onTurn={setTurn}
                         />

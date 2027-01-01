@@ -214,7 +214,12 @@ describe('GuideDialog', () => {
 
   it('交代した案内役を覚え、次に開いたときも、その人がいる', () => {
     let saved: GuideHelperId = 'itoha'
-    const helperSetting = { load: () => saved, save: (id: GuideHelperId) => void (saved = id) }
+    const helperSetting = {
+      load: () => saved,
+      save: (id: GuideHelperId) => void (saved = id),
+      loadResting: () => false,
+      saveResting: () => {}
+    }
     const { unmount } = render(
       <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
     )
@@ -224,6 +229,35 @@ describe('GuideDialog', () => {
     unmount()
     render(<GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />)
     expect(screen.getByRole('button', { name: '京子さんに説明してもらう' })).toBeInTheDocument()
+  })
+
+  it('休ませた案内役は、図の説明も印もやめて影になる。次に開いても休んでいて、呼ぶと戻る', () => {
+    let resting = false
+    const helperSetting = {
+      load: () => 'itoha' as const,
+      save: () => {},
+      loadResting: () => resting,
+      saveResting: (next: boolean) => void (resting = next)
+    }
+    const guide = () => (
+      <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
+    )
+    const { unmount } = render(guide())
+    const legends = () => screen.queryAllByTitle('案内役が説明します')
+    expect(legends()).toHaveLength(84)
+    fireEvent.click(screen.getByRole('button', { name: '案内役を休ませる' }))
+    expect(resting).toBe(true)
+    expect(legends()).toHaveLength(0)
+    expect(screen.getByRole('list', { name: '動画と案内役の違い' })).toHaveTextContent(
+      '案内役休み中。左下の影を押すと戻る'
+    )
+    unmount()
+    render(guide())
+    expect(legends()).toHaveLength(0)
+    fireEvent.click(screen.getByText('案内役を呼ぶ'))
+    expect(resting).toBe(false)
+    expect(legends()).toHaveLength(84)
+    expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('イトハです')
   })
 
   it('案内役のイトハは「閉じる」の隣に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {

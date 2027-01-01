@@ -55,9 +55,13 @@
   cursor: pointer;
 }
 
+span.helper-shot__legend {
+  cursor: auto;
+}
+
 /* 指で押す画面では、離したあとも色が残るので付けない */
 @media (hover: hover) {
-  .helper-shot__legend:not([aria-current]):hover {
+  button.helper-shot__legend:not([aria-current]):hover {
     background: var(--ai-soft);
   }
 }

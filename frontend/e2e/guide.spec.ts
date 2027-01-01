@@ -66,6 +66,20 @@ test.describe('開閉', () => {
     ).toBeVisible()
   })
 
+  test('休ませた案内役は影になり、開き直しても休んでいて、呼ぶと戻る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を休ませる' }).click()
+    await expect(guide(page).locator('.helper-dock canvas')).toHaveCount(0)
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を呼ぶ（イトハ）' }).click()
+    await expect(guide(page).getByRole('group', { name: 'イトハの説明' })).toContainText(
+      'イトハです'
+    )
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)

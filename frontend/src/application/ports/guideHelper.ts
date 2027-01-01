@@ -9,4 +9,8 @@ export interface GuideHelperRepository {
   load(): GuideHelperId
   /** 保存できなくても例外を投げない */
   save(id: GuideHelperId): void
+  /** 案内役を休ませているか。保存がない・読めないときは false */
+  loadResting(): boolean
+  /** 保存できなくても例外を投げない */
+  saveResting(resting: boolean): void
 }

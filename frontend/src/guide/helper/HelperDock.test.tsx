@@ -26,6 +26,7 @@ function Guide({ animates = true }: { animates?: boolean }) {
   const body = useRef<HTMLDivElement>(null)
   const [turn, setTurn] = useState<HelperTurn | null>(null)
   const [helper, setHelper] = useState(itoha)
+  const [resting, setResting] = useState(false)
   return (
     <>
       <div ref={body} data-testid="body">
@@ -37,13 +38,19 @@ function Guide({ animates = true }: { animates?: boolean }) {
             frames={SHOT_FRAMES[shot.id]}
             animates={animates}
             lit={turn?.id === shot.id ? turn.at : GREETING}
-            onPick={(at) => setTurn(helperTurn(helper, shot.id, at, { reveals: true }))}
+            onPick={
+              resting
+                ? undefined
+                : (at) => setTurn(helperTurn(helper, shot.id, at, { reveals: true }))
+            }
           />
         ))}
       </div>
       <HelperDock
         helper={helper}
         onChange={setHelper}
+        resting={resting}
+        onRest={setResting}
         body={body}
         animates={animates}
         turn={turn}
@@ -375,6 +382,43 @@ describe('HelperDock', () => {
       fireEvent.click(screen.getAllByRole('button', { name: /^① / })[0])
       expect(paused).toBe(true)
       expect(bubble()).toBeInTheDocument()
+    })
+  })
+
+  describe('休ませる', () => {
+    const portrait = () => screen.getByRole('button', { name: '案内役を呼ぶ（イトハ）' })
+
+    it('話の途中でも黙って影だけになり、図が見えても話さない', () => {
+      render(<Guide />)
+      scrollTo(950)
+      expect(bubble()).toBeInTheDocument()
+      press('案内役を休ませる')
+      expect(bubble()).toBeNull()
+      expect(document.querySelector('canvas')).toBeNull()
+      expect(screen.queryByRole('button', { name: '案内役を京子さんに交代' })).toBeNull()
+      expect(portrait()).toHaveFocus()
+      scrollTo(3000)
+      wait(5000)
+      expect(bubble()).toBeNull()
+    })
+
+    it('呼ぶと名乗り、図が見えていれば説明に入る', () => {
+      render(<Guide />)
+      scrollTo(950)
+      press('案内役を休ませる')
+      fireEvent.click(portrait())
+      expect(document.querySelector('canvas')).toBeInTheDocument()
+      expect(spoken()).toBe(itoha.hello.text)
+      waitFor(() => spoken() === talk.points[0].text)
+    })
+
+    it('交代で回っている途中に休ませたら、交代しない', () => {
+      render(<Guide />)
+      press('案内役を京子さんに交代')
+      press('案内役を休ませる')
+      wait(2000)
+      expect(portrait()).toBeInTheDocument()
+      expect(bubble()).toBeNull()
     })
   })
 })
