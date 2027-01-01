@@ -31,7 +31,7 @@ describe('standView', () => {
     expect(y).toBeCloseTo(420)
   })
 
-  it('跳んでも（140）、頭の先（60）が切れない', () => {
-    expect(place(standView(layout), 766, 60 - 140)[1]).toBeGreaterThanOrEqual(0)
+  it('跳んでも（172）、頭の先（40）が切れない', () => {
+    expect(place(standView(layout), 766, 40 - 172)[1]).toBeGreaterThanOrEqual(0)
   })
 })

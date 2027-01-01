@@ -11,8 +11,8 @@ export interface Layout {
 /** 絵（1536 × 1536）の中の、体の中心と足もと */
 const CENTER = 766
 export const FEET = 1500
-/** 全身のときに映す高さ。頭の上は、跳ぶ分（140）をあける */
-const STAND_HEIGHT = 1600
+/** 全身のときに映す高さ。頭の上は、跳ぶ分（172）をあける */
+const STAND_HEIGHT = 1640
 /** バストアップで、枠に映す範囲の上の端と幅 */
 const BUST = { top: 62, width: 330 }
 

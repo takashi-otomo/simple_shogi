@@ -218,7 +218,9 @@ describe('GuideDialog', () => {
       load: () => saved,
       save: (id: GuideHelperId) => void (saved = id),
       loadResting: () => false,
-      saveResting: () => {}
+      saveResting: () => {},
+      loadSpeed: () => 'normal' as const,
+      saveSpeed: () => {}
     }
     const { unmount } = render(
       <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
@@ -231,13 +233,40 @@ describe('GuideDialog', () => {
     expect(screen.getByRole('button', { name: '京子さんに説明してもらう' })).toBeInTheDocument()
   })
 
+  it('歯車から文字の速さを選ぶと、すぐに覚え、見本を出す。Esc では、設定だけを閉じる', () => {
+    const saveSpeed = vi.fn()
+    const onClose = vi.fn()
+    const helperSetting = {
+      load: () => 'itoha' as const,
+      save: () => {},
+      loadResting: () => false,
+      saveResting: () => {},
+      loadSpeed: () => 'slow' as const,
+      saveSpeed
+    }
+    render(<GuideDialog open onClose={onClose} helperSetting={helperSetting} />)
+    fireEvent.click(screen.getByRole('button', { name: '案内役の設定' }))
+    const dialog = screen.getByRole('dialog', { name: '案内役の設定' })
+    expect(within(dialog).getByRole('radio', { name: 'ゆっくり' })).toBeChecked()
+    fireEvent.click(within(dialog).getByRole('radio', { name: '一度に出す' }))
+    expect(saveSpeed).toHaveBeenCalledWith('instant')
+    expect(within(dialog).getByTestId('speed-sample')).toHaveTextContent(
+      '駒を選んで、動かしてみよう。'
+    )
+    fireEvent.keyDown(within(dialog).getByRole('radio', { name: '一度に出す' }), { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '案内役の設定' })).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
   it('休ませた案内役は、図の説明も印もやめて影になる。次に開いても休んでいて、呼ぶと戻る', () => {
     let resting = false
     const helperSetting = {
       load: () => 'itoha' as const,
       save: () => {},
       loadResting: () => resting,
-      saveResting: (next: boolean) => void (resting = next)
+      saveResting: (next: boolean) => void (resting = next),
+      loadSpeed: () => 'normal' as const,
+      saveSpeed: () => {}
     }
     const guide = () => (
       <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
@@ -457,6 +486,34 @@ describe('GuideDialog', () => {
     const scrim = screen.getByRole('dialog').parentElement as HTMLElement
     await userEvent.setup().click(scrim)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('全身の案内役が外に立っている間は、外を押しても閉じない。休ませたら閉じる', async () => {
+    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('min-width: 900px'),
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    }))
+    const onClose = vi.fn()
+    const helperSetting = {
+      load: () => 'fullbody' as const,
+      save: () => {},
+      loadResting: () => false,
+      saveResting: () => {},
+      loadSpeed: () => 'normal' as const,
+      saveSpeed: () => {}
+    }
+    render(<GuideDialog open onClose={onClose} animates={false} helperSetting={helperSetting} />)
+    const scrim = screen.getByRole('dialog').parentElement as HTMLElement
+    const user = userEvent.setup()
+    await user.click(scrim)
+    expect(onClose).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: '案内役を休ませる' }))
+    await user.click(scrim)
+    expect(onClose).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
   it('本文を押しても閉じない', async () => {

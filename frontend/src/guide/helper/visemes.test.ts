@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { speechSeconds, visemes } from './visemes'
+import { speechSeconds, visemes, yomiAfter } from './visemes'
 
 const shapes = (yomi: string) => visemes(yomi).map((v) => v.shape)
 
@@ -37,5 +37,11 @@ describe('visemes', () => {
   it('話す長さは、音の長さの合計', () => {
     expect(speechSeconds('')).toBe(0)
     expect(speechSeconds('あい')).toBeCloseTo(0.23)
+  })
+
+  it('途中から話すときは、話した割合の分だけ、読みの先を落とす', () => {
+    expect(yomiAfter('かきくけこ', 0)).toBe('かきくけこ')
+    expect(yomiAfter('かきくけこ', 0.6)).toBe('けこ')
+    expect(yomiAfter('かきくけこ', 1)).toBe('')
   })
 })

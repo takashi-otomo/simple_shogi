@@ -12,7 +12,7 @@ export interface Engine {
   /** 手で指す先。null でやめる */
   point(target: Element | null): void
   look(target: Element | null): void
-  speak(yomi: string): void
+  speak(yomi: string, rate?: number): void
   hush(): void
   setView(name: ViewName, now?: boolean): void
   /** せりから出る。出終えたら（全身なら、着地して立ったら）解決する。fresh なら、先に沈まない */

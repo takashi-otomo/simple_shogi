@@ -7,10 +7,11 @@ import { tacticVideo } from './tactics/video'
 import { circledNumber, formatTimestamp } from './format'
 import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
-import type { GuideHelperRepository } from '../application/ports/guideHelper'
+import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
 import { findHelper, type Helper } from './helper/helpers'
+import { HelperSettings } from './helper/HelperSettings'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
@@ -23,10 +24,14 @@ import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
 import { prefersReducedMotion } from '../hooks/useArrival'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
+
+/** 全身の案内役が、ダイアログの左の外に立てる画面（GuideDialog.css の guide-dialog--beside） */
+const BESIDE_QUERY = '(min-width: 900px) and (min-height: 501px)'
 
 export interface GuideDialogProps {
   open: boolean
@@ -402,6 +407,14 @@ function GuideDialogContent({
     setResting(next)
     helperSetting?.saveResting(next)
   }
+  const [speed, setSpeed] = useState(() => helperSetting?.loadSpeed() ?? 'normal')
+  const changeSpeed = (next: GuideSpeed) => {
+    setSpeed(next)
+    helperSetting?.saveSpeed(next)
+  }
+  const [settingUp, setSettingUp] = useState(false)
+  // 全身の案内役は、左に立つ幅があれば、目次に重ならないよう、ダイアログの外に立つ
+  const beside = useMediaQuery(BESIDE_QUERY) && helper.stands === true
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -478,19 +491,24 @@ function GuideDialogContent({
           open
           title="遊び方"
           message={GUIDE.intro}
-          className="guide-dialog"
+          className={beside ? 'guide-dialog guide-dialog--beside' : 'guide-dialog'}
           onClose={onClose}
-          closeOnBackdrop
+          // 外に立つ案内役を押そうとして外れたときに、閉じないようにする
+          closeOnBackdrop={!beside || resting}
           actions={
             <>
               <HelperDock
                 helper={helper}
                 onChange={changeHelper}
+                beside={beside}
                 resting={resting}
                 onRest={restHelper}
                 body={body}
                 order={pictureIds}
                 animates={moves}
+                speed={speed}
+                held={settingUp}
+                onSettings={() => setSettingUp(true)}
                 turn={turn}
                 onTurn={setTurn}
               />
@@ -667,6 +685,14 @@ function GuideDialogContent({
         </Dialog>
       </div>
       {/* Esc で、遊び方まで閉じないように、外に置く */}
+      {settingUp && (
+        <HelperSettings
+          speed={speed}
+          onSpeed={changeSpeed}
+          animates={moves}
+          onClose={() => setSettingUp(false)}
+        />
+      )}
       {kifu && <KeptKifuDialog kifu={kifu} onClose={() => setKifu(null)} animatesMoves={moves} />}
     </>
   )

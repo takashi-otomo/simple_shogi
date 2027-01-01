@@ -5,6 +5,15 @@
   overflow: hidden;
 }
 
+/* 全身の案内役が立つ 180px を、左の外にあける。画面が広ければ、ダイアログは中央のまま */
+.dialog-scrim:has(> .guide-dialog--beside) {
+  justify-content: flex-start;
+}
+
+.guide-dialog--beside {
+  margin-left: max(180px, (100% - 1040px) / 2);
+}
+
 .guide {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);

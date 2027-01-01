@@ -32,7 +32,7 @@ const viewsOf = (canvas: HTMLCanvasElement) => {
 }
 
 /** 影がいちばん小さくなる、床からの高さ（絵の px） */
-const SHADOW_LIFT = 140
+const SHADOW_LIFT = 160
 
 /** 全身で動く案内役。ふだんは枠の中のバストアップで、立つときは、床のせりから全身で飛び出す */
 export class FullbodyRig implements HelperRig {
@@ -46,7 +46,7 @@ export class FullbodyRig implements HelperRig {
   private entries = 0
   private target: Element | null = null
   private pose: HelperPose | null = null
-  private yomi: string | null = null
+  private line: { yomi: string; rate: number } | null = null
   /** 足もとの影を描く枠。交代すると canvas が先に外れるので、覚えておく */
   private readonly box: HTMLElement
 
@@ -98,13 +98,13 @@ export class FullbodyRig implements HelperRig {
     this.engine?.look(target)
   }
 
-  speak(yomi: string) {
-    this.yomi = yomi
-    this.engine?.speak(yomi)
+  speak(yomi: string, rate = 1) {
+    this.line = { yomi, rate }
+    this.engine?.speak(yomi, rate)
   }
 
   hush() {
-    this.yomi = null
+    this.line = null
     this.engine?.hush()
   }
 
@@ -134,7 +134,7 @@ export class FullbodyRig implements HelperRig {
     this.stand(this.standing)
     engine.look(this.target)
     if (this.pose) this.act(this.pose)
-    if (this.yomi) engine.speak(this.yomi)
+    if (this.line) engine.speak(this.line.yomi, this.line.rate)
   }
 
   private async enter(engine: Engine, view: ViewName, fresh: boolean) {
