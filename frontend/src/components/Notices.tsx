@@ -15,7 +15,7 @@ const Line = ({ parts }: { parts: readonly NoticePart[] }) =>
   })
 
 /** 本文。Markdown の太字・リンク・箇条書き・改行を使える */
-const NoticeText = ({ text }: { text: string }) =>
+export const NoticeText = ({ text }: { text: string }) =>
   readNoticeText(text).map(({ kind, lines }, index) =>
     kind === 'list' ? (
       <ul key={index}>

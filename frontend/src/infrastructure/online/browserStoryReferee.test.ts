@@ -143,4 +143,121 @@ describe('ストーリーの勝ちを確かめるサーバー', () => {
     storyProgress.save({ komorebi: ['fuuta'] })
     expect(storyProgress.load()).toEqual({})
   })
+
+  describe('レベル 20 の先の相手', () => {
+    const LAST = { story: 'komorebi', character: 'b24', cpuSide: 'gote' } as const
+    const NAMELESS = { people: [{ id: 'b24', level: 24, name: null, lines: { select: 'やあ' } }] }
+    const proofWith = (streak: number) =>
+      sign({
+        story: 'komorebi',
+        beaten: ['fuuta'],
+        badges: { master: ['fuuta'] },
+        beyond: { beaten: [], badges: {}, streak }
+      })
+    /** 行き先ごとに答える */
+    const serve = (answers: Record<string, () => Promise<Response>>) =>
+      fetching.mockImplementation(async (url) => {
+        const path = String(url).replace('/api/story', '')
+        return answers[path]?.() ?? Response.json({}, { status: 404 })
+      })
+    const paths = () => fetching.mock.calls.map(([url]) => String(url).replace('/api/story', ''))
+
+    it('開いたときに、見せてよい相手と絵をもらって知らせる', async () => {
+      saveProof(await proofWith(1))
+      const { referee } = await openStoryReferee(publicKey)
+      expect(referee.beyonds().komorebi).toMatchObject({ people: [], record: { streak: 1 } })
+      serve({
+        '/beyond': answer(200, { beyond: NAMELESS }),
+        '/art': answer(200, { full: 'data:x' })
+      })
+      const changed = vi.fn()
+      const stop = referee.watch(changed)
+      await vi.waitFor(() => expect(changed).toHaveBeenCalled())
+      stop()
+      expect(referee.beyonds().komorebi?.people).toEqual([
+        expect.objectContaining({
+          id: 'b24',
+          level: 24,
+          guest: expect.objectContaining({ name: null, choice: 'やあ', images: { full: 'data:x' } })
+        })
+      ])
+    })
+
+    it('届いた話を相手ごとに持ち、進行を消すと消える', async () => {
+      const readings = { b24: { facts: [], stories: [], ties: ['関係'], hasMore: false } }
+      saveProof(await proofWith(1))
+      const { referee, storyProgress } = await openStoryReferee(publicKey)
+      serve({ '/beyond': answer(200, { beyond: { ...NAMELESS, readings } }) })
+      const changed = vi.fn()
+      referee.watch(changed)()
+      await vi.waitFor(() => expect(changed).toHaveBeenCalled())
+      expect(referee.beyonds().komorebi?.readings).toEqual(readings)
+      storyProgress.save({ komorebi: [] })
+      expect(referee.beyonds().komorebi?.readings).toEqual({})
+    })
+
+    it('達人のバッジがなければ、たずねない', async () => {
+      saveProof(await proofOf('fuuta'))
+      const { referee } = await openStoryReferee(publicKey)
+      referee.watch(() => {})()
+      expect(fetching).not.toHaveBeenCalled()
+    })
+
+    it('絵が届かなくても、相手は出す', async () => {
+      saveProof(await proofWith(0))
+      const { referee } = await openStoryReferee(publicKey)
+      serve({ '/beyond': answer(200, { beyond: NAMELESS }) })
+      const changed = vi.fn()
+      referee.watch(changed)
+      await vi.waitFor(() => expect(changed).toHaveBeenCalled())
+      expect(referee.beyonds().komorebi?.people[0].guest?.images).toEqual({})
+    })
+
+    it('券と一緒に届いた記録に置き替え、サーバーの決めた側を返す', async () => {
+      saveProof(await proofWith(2))
+      const next = await proofWith(0)
+      const { referee } = await openStoryReferee(publicKey)
+      serve({ '/ticket': answer(200, { ...TICKET, cpuSide: 'sente', proof: next }) })
+      await expect(referee.begin(LAST)).resolves.toEqual({ ...TICKET, cpuSide: 'sente' })
+      expect(JSON.parse(localStorage.getItem('shogi_story_proofs_v1')!)).toEqual({ komorebi: next })
+      expect(referee.beyonds().komorebi?.record.streak).toBe(0)
+    })
+
+    it('前の結果を先に送り、送れなければ始めない', async () => {
+      saveProof(await proofWith(1))
+      const { referee } = await openStoryReferee(publicKey)
+      fetching.mockRejectedValue(new TypeError('offline'))
+      await expect(referee.claim('komorebi', TICKET, REPORT)).resolves.toBe('waiting')
+      await expect(referee.begin(LAST)).rejects.toMatchObject({ problem: 'unreachable' })
+      expect(paths()).not.toContain('/ticket')
+
+      fetching.mockClear()
+      const won = await proofWith(2)
+      serve({ '/win': answer(200, { proof: won }), '/ticket': answer(200, TICKET) })
+      await referee.begin(LAST)
+      expect(paths()).toEqual(['/win', '/ticket'])
+      expect(sent(1).proof).toBe(won)
+    })
+
+    it('別のタブで進んだ記録があれば、それを使って始める', async () => {
+      saveProof(await proofWith(1))
+      const { referee } = await openStoryReferee(publicKey)
+      const other = await proofWith(2)
+      saveProof(other)
+      serve({ '/ticket': answer(200, TICKET) })
+      await referee.begin(LAST)
+      expect(sent(0).proof).toBe(other)
+    })
+
+    it('進行を消すと、相手も消える', async () => {
+      saveProof(await proofWith(1))
+      const { referee, storyProgress } = await openStoryReferee(publicKey)
+      storyProgress.save({ komorebi: [] })
+      expect(referee.beyonds().komorebi).toEqual({
+        people: [],
+        readings: {},
+        record: { beaten: [], badges: {}, streak: 0 }
+      })
+    })
+  })
 })

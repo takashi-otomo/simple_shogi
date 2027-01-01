@@ -18,6 +18,7 @@ import { soundForChange } from '../application/soundForChange'
 import {
   awardStoryWin,
   beatenStory,
+  beyondReward,
   loadStoryWins,
   newSteps,
   NO_REWARD,
@@ -32,14 +33,16 @@ import {
 import type { StoryBadges, StoryWins } from '../domain/record/storyProgress'
 import { startGame } from '../application/startGame'
 import {
+  createBeyondOpponent,
   createCpuOpponent,
   createCpuWatch,
   createStoryOpponent,
   playerNamesOf
 } from '../application/cpuOpponent'
 import { reportWin, type CpuNotes, type StoryTicket } from '../application/online/storyProof'
-import type { ClaimResult } from '../application/ports/storyReferee'
+import type { ClaimResult, StoryReferee } from '../application/ports/storyReferee'
 import { isWatch, isWatchOver, settingsInPlay, type SessionCpu } from '../application/cpuWatch'
+import { findBeyond, isLastOpponent, type Beyonds } from '../domain/record/beyond'
 import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
@@ -103,6 +106,9 @@ export function useGameController(
   const [wins, setWins] = useState(() => loadStoryWins(services))
   /** 縛りで勝った人物 */
   const [badges, setBadges] = useState(() => services.storyProgress.loadBadges())
+  const { referee } = services
+  /** ストーリーごとの、レベル 20 の先の相手 */
+  const [beyonds, setBeyonds] = useState<Beyonds>(() => referee?.beyonds() ?? {})
   /** 使われ方として、もう送った（または開いたときに届いていた）進み */
   const reportedRef = useRef({ wins, badges })
   /** 保存が変わった後に、画面の進みをそろえる。新しい進みを返す */
@@ -116,6 +122,7 @@ export function useGameController(
     reportedRef.current = next
     setWins(newWins)
     setBadges(newBadges)
+    setBeyonds(services.referee?.beyonds() ?? {})
     return newWins
   }, [services, cast])
   /** 終わった対局の、新しい達成と次の相手 */
@@ -129,7 +136,6 @@ export function useGameController(
       })
     | null
   >(null)
-  const { referee } = services
   const [guard, setGuard] = useState<GuardedGame | null>(null)
 
   /** この画面で始めたばかりの、CPU との対局の相手。途中の状態から表示した対局では名乗らない */
@@ -154,11 +160,21 @@ export function useGameController(
     (
       ended: Game,
       guarded: GuardedGame,
-      before: { wins: StoryWins; badges: StoryBadges },
+      before: { wins: StoryWins; badges: StoryBadges; beyonds: Beyonds },
       proof: ClaimResult
     ) => {
       const accepted = proof === 'accepted'
-      const story = accepted ? rewardOf(guarded, before, cast.stories) : NO_REWARD
+      const { character } = guarded
+      const story = accepted
+        ? {
+            ...(character.guest ? NO_REWARD : rewardOf(guarded, before, cast.stories)),
+            ...beyondReward(
+              guarded,
+              before.beyonds[character.story],
+              referee?.beyonds()[character.story]
+            )
+          }
+        : NO_REWARD
       setReward((current) => (current?.game === ended ? { ...current, ...story, proof } : current))
       const newWins = reloadProgress()
       if (accepted) chooseNext(newWins)
@@ -200,8 +216,11 @@ export function useGameController(
     const records = [record, ...others]
     const inStory = gameSettings.mode === 'story'
     const won = record.winner !== null && record.winner !== record.cpu.side
-    const claiming = won && referee ? guard : null
+    const facesLast = !isWatch(cpu) && isLastOpponent(cpu?.character)
+    // 最後の相手との引き分けは、連勝を保つために、勝ちと同じように届ける
+    const claiming = (won || (facesLast && record.winner === null)) && referee ? guard : null
     const before = {
+      beyonds: referee?.beyonds() ?? {},
       wins: loadStoryWins(services),
       badges: services.storyProgress.loadBadges()
     }
@@ -209,6 +228,7 @@ export function useGameController(
       ? { ...NO_REWARD, proof: 'checking' as const }
       : awardStoryWin(services.storyProgress, cpu, record.winner, cast.stories)
     const newWins = reloadProgress()
+    const lost = facesLast && record.winner === record.cpu.side
     setReward({
       game,
       earned: awardGame(services.achievements, record),
@@ -216,7 +236,8 @@ export function useGameController(
       suggestsPractice:
         isLosingStreak(records) &&
         beatenStory(gameSettings.story, newWins, cast.stories).members.length > 0,
-      ...story
+      ...story,
+      ...(lost && { streak: 0 })
     })
     if (claiming) {
       void referee
@@ -269,13 +290,39 @@ export function useGameController(
     } else playSound(kind)
   }, [game, cpuMove, animatesMoves, playSound])
 
+  /** この先の相手との対局は、もう勝った相手でも、いつもサーバーで確かめる */
+  const prepareBeyond = async (
+    person: CpuCharacter,
+    settled: GameSettings,
+    { begin, beyonds: latest }: StoryReferee
+  ): Promise<PreparedStory> => {
+    const cpu = createBeyondOpponent(person, settled, services.random)
+    const { story, id } = person
+    const { challenge } = cpu
+    const ticket = await begin({
+      story,
+      character: id,
+      cpuSide: cpu.side,
+      ...(challenge && { challenge })
+    })
+    reloadProgress()
+    // 始めるときに名乗る相手がいるので、届いたばかりの名前と文を使う
+    const character = findBeyond(latest()[story], id) ?? person
+    return {
+      cpu: { ...cpu, character, side: ticket.cpuSide ?? cpu.side, style: ticket.style },
+      ticket
+    }
+  }
+
   /**
    * サーバーで勝ちを確かめる対局なら、始める前に相手を決めて、券をもらう。要らなければ null。
    * もらえなければ、StoryError で失敗する
    */
   const prepareStory = (chosen: GameSettings): Promise<PreparedStory> | null => {
-    const settled = settleCharacters(chosen, wins, badges, cast.stories)
+    const settled = settleCharacters(chosen, wins, badges, cast.stories, beyonds)
     if (!referee || settled.opponent !== 'cpu' || settled.mode !== 'story') return null
+    const person = findBeyond(beyonds[settled.story], settled.cpu.character)
+    if (person) return prepareBeyond(person, settled, referee)
     const story = openStory(settled.story, wins, cast.stories)
     const cpu = createStoryOpponent(story, settled, services.random)
     const { character, challenge } = cpu
@@ -306,7 +353,10 @@ export function useGameController(
             }
           : null
       )
-      const started = startGame(services, settleCharacters(chosen, wins, badges, cast.stories))
+      const started = startGame(
+        services,
+        settleCharacters(chosen, wins, badges, cast.stories, beyonds)
+      )
       setSettings(started.settings)
       const storyCpu =
         started.settings.opponent === 'cpu' && started.settings.mode === 'story'
@@ -354,10 +404,13 @@ export function useGameController(
         handicap,
         cpu: chosenCpu,
         furigoma:
-          handicap === null && (cpuSettings.side === 'random' || chosenCpu.challenge !== undefined)
+          handicap === null &&
+          (cpuSettings.side === 'random' ||
+            chosenCpu.challenge !== undefined ||
+            chosenCpu.character?.guest !== undefined)
       })
     },
-    [services, wins, badges, cast, resetPace]
+    [services, wins, badges, beyonds, cast, resetPace]
   )
 
   /** オンラインの対局を始める。選んである設定は変えない */
@@ -386,6 +439,7 @@ export function useGameController(
   const resetStory = (story: StoryId) => {
     setWins(resetStoryWins(services.storyProgress, wins, story))
     setBadges(services.storyProgress.loadBadges())
+    setBeyonds(referee?.beyonds() ?? {})
   }
 
   const changeSpeed = (speed: WatchSpeed) => {
@@ -427,6 +481,7 @@ export function useGameController(
     wins,
     /** ストーリーごとの、縛りで勝った人物 */
     badges,
+    beyonds,
     /** 1 つのストーリーの進行を消す */
     resetStory,
     players,

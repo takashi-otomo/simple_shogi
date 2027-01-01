@@ -12,7 +12,9 @@ import { openStoryReferee } from '../infrastructure/online/browserStoryReferee'
 import { createBrowserTsumeTally } from '../infrastructure/online/browserTsumeTally'
 import { createLocalStorageAchievementRepository } from '../infrastructure/storage/localStorageAchievementRepository'
 import { createLocalStorageAttackDisplaySettingRepository } from '../infrastructure/storage/localStorageAttackDisplaySettingRepository'
+import { createLocalStorageInboxRepository } from '../infrastructure/storage/localStorageInboxRepository'
 import { createLocalStorageMoveAnimationSettingRepository } from '../infrastructure/storage/localStorageMoveAnimationSettingRepository'
+import { createLocalStorageGuideHelperRepository } from '../infrastructure/storage/localStorageGuideHelperRepository'
 import { createLocalStorageGameRecordRepository } from '../infrastructure/storage/localStorageGameRecordRepository'
 import { createLocalStorageGameSettingsRepository } from '../infrastructure/storage/localStorageGameSettingsRepository'
 import { createLocalStorageSoundSettingRepository } from '../infrastructure/storage/localStorageSoundSettingRepository'
@@ -35,6 +37,7 @@ export function createBrowserServices(): AppServices {
     tsumeTally: HAS_SERVER ? createBrowserTsumeTally() : null,
     soundPlayer: createWebAudioSoundPlayer(),
     soundSetting: createLocalStorageSoundSettingRepository(),
+    guideHelper: createLocalStorageGuideHelperRepository(),
     attackDisplay: createLocalStorageAttackDisplaySettingRepository(),
     moveAnimation: createLocalStorageMoveAnimationSettingRepository(),
     clock: { now: () => new Date() },
@@ -47,6 +50,7 @@ export function createBrowserServices(): AppServices {
     online: HAS_SERVER ? createBrowserOnlineRooms() : null,
     invitations: createInvitationSender(),
     notices: HAS_SERVER ? browserNoticeBoard : null,
+    inbox: createLocalStorageInboxRepository(),
     terms: HAS_SERVER ? createLocalStorageTermsReadingRepository() : null,
     random: Math.random
   }

@@ -1,8 +1,8 @@
-import { lerp } from './motion'
+import { lerp } from '../helper/motion'
 import { VIEW } from './mesh'
 import { CELL, INK, MOUTH_COLOR, MOUTH_TOP, PLACES, POSES, type Parts } from './parts'
-import type { ItohaPose } from './talks'
-import type { MouthShape } from './visemes'
+import type { HelperPose } from '../helper/types'
+import type { MouthShape } from '../helper/visemes'
 
 /** 口の形: w=幅の半分, h=開き, s=上の線のたわみ（+ は下）, c=口の端の高さ */
 export interface Lips {
@@ -25,8 +25,8 @@ export const LIPS: Record<MouthShape | 'rest' | 'flat', Lips> = {
 }
 
 export interface FaceState {
-  from: ItohaPose
-  pose: ItohaPose
+  from: HelperPose
+  pose: HelperPose
   /** from から pose への切り替わり（0〜1） */
   mix: number
   /** 目線（-1〜1） */

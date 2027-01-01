@@ -43,6 +43,18 @@ describe('オンラインの対局', () => {
     expect(screen.queryByRole('radio', { name: 'リンクで招待' })).toBeNull()
   })
 
+  it('「対人戦」の説明で、離れた人とも指せることを伝える。サーバーのない版では、1 台で指すと伝える', async () => {
+    const { unmount } = renderApp({ services: { online: createFakeRooms().rooms } })
+    expect(await screen.findByRole('button', { name: /^対人戦/ })).toHaveTextContent(
+      '近くの人とも、離れた人とも指せる'
+    )
+    unmount()
+    renderApp({ services: { online: null } })
+    expect(await screen.findByRole('button', { name: /^対人戦/ })).toHaveTextContent(
+      'この 1 台で 2 人で指す'
+    )
+  })
+
   it('招待を作ってリンクを見せ、相手が来たら始まる', async () => {
     const fake = await openInvite()
     expect(screen.getByLabelText('持ち時間', { selector: 'select' })).toHaveValue('600')

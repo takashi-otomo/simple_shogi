@@ -1,4 +1,5 @@
 import type { StoryTicket, StoryWinReport, TicketRequest } from '../online/storyProof'
+import type { Beyonds } from '../../domain/record/beyond'
 import type { StoryId } from '../../domain/cpu/character'
 
 /**
@@ -26,7 +27,9 @@ export type ClaimResult = 'accepted' | 'rejected' | 'waiting'
 export interface StoryReferee {
   /** 対局の券をもらう。もらえなければ、StoryError で失敗する */
   begin(request: Omit<TicketRequest, 'cpu' | 'proof'>): Promise<StoryTicket>
+  /** レベル 20 の先の相手の、いまの様子。変わったときだけ、新しいものを返す */
+  beyonds(): Beyonds
   claim(story: StoryId, ticket: StoryTicket, report: StoryWinReport): Promise<ClaimResult>
-  /** 送れていない勝ちを、いまと、つながったときに送る。進みが変わったら知らせる。戻り値で止める */
+  /** 送れていない勝ちと、この先の相手の確かめを、いまと、つながったときに送る。変わったら知らせる。戻り値で止める */
   watch(onChange: () => void): () => void
 }

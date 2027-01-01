@@ -1,4 +1,12 @@
 /** ストーリーの進みの読み込みと、勝ったときの保存、選んだ相手のそろえ方 */
+import {
+  beyondChallenges,
+  findBeyond,
+  heardMore,
+  isLastOpponent,
+  type Beyond,
+  type Beyonds
+} from '../domain/record/beyond'
 import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { CPU_LEVELS } from '../domain/cpu/levels'
@@ -79,9 +87,39 @@ export const newSteps = (
 export interface StoryReward extends Pick<StoryWin, 'opened' | 'completed'> {
   /** 今回の勝ちで着いたバッジ */
   readonly badge: Challenge | null
+  /** 今回の勝ちで現れた、レベル 20 の先の相手 */
+  readonly appeared: CpuCharacter | null
+  /** 最後の相手との対局の後の、連勝の数。ほかの対局では null */
+  readonly streak: number | null
+  /** 今回の勝ちで、新しい話を聞けた相手 */
+  readonly heardFrom: CpuCharacter | null
 }
 
-export const NO_REWARD: StoryReward = { opened: null, completed: false, badge: null }
+export const NO_REWARD: StoryReward = {
+  opened: null,
+  completed: false,
+  badge: null,
+  appeared: null,
+  streak: null,
+  heardFrom: null
+}
+
+/** サーバーが確かめた後に、レベル 20 の先の相手について、新しく手に入ったもの */
+export function beyondReward(
+  { character, challenge = null }: { character: CpuCharacter; challenge?: Challenge | null },
+  before: Beyond | undefined,
+  after: Beyond | undefined
+): Partial<StoryReward> {
+  if (!after) return {}
+  const { id, guest } = character
+  const had = challenge && before?.record.badges[challenge]?.includes(id)
+  return {
+    heardFrom: heardMore(id, before, after) ? (findBeyond(after, id) ?? character) : null,
+    appeared: after.people.find((person) => !findBeyond(before, person.id)) ?? null,
+    ...(guest && challenge && !had && { badge: challenge }),
+    ...(isLastOpponent(character) && { streak: after.record.streak })
+  }
+}
 
 /** 勝った相手から、新しく手に入るものを決める。保存はしない */
 export function rewardOf(
@@ -109,6 +147,8 @@ export function awardStoryWin(
   }
   const { character, challenge } = cpu
   const { story, id } = character
+  // レベル 20 の先の勝ちは、サーバーだけが加える
+  if (character.guest) return NO_REWARD
   const wins = storyProgress.load() ?? {}
   const badges = storyProgress.loadBadges()
   if (challenge) {
@@ -189,7 +229,8 @@ export function settleCharacters(
   settings: GameSettings,
   wins: StoryWins,
   badges: StoryBadges,
-  stories: Stories = STORIES
+  stories: Stories = STORIES,
+  beyonds: Beyonds = {}
 ): GameSettings {
   const { cpu, watch, story } = settings
   const beaten = wins[story] ?? []
@@ -206,6 +247,17 @@ export function settleCharacters(
       ...watch,
       sente: { character: settle(watch.sente.character) },
       gote: { character: settle(watch.gote.character) }
+    }
+  }
+  const beyond = beyonds[story]
+  const guest = findBeyond(beyond, cpu.character)
+  if (beyond && guest) {
+    const { challenge } = settings
+    const ready = challenge !== null && beyondChallenges(beyond, guest.id).includes(challenge)
+    return {
+      ...settled,
+      cpu: { ...settled.cpu, character: guest.id },
+      challenge: ready ? challenge : null
     }
   }
   const challenge = challengesOpen(stories[story], beaten) ? settings.challenge : null

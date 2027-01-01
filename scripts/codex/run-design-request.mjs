@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Codex にデザイン依頼を 1 件渡し、ログと要約を残す。
 // 使い方: node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit [--model <ID>] [--allow-production [--snapshot-only]] [--dry-run]
+// 本番の shogi.pen を直すとき（--allow-production）は、順番札（pen-lock.mjs）が要る
 // 手順: docs/codex-design-integration/procedure.md
 import { spawn, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -9,6 +10,7 @@ import { homedir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildCodexArgs, summarizeExecLog, extractModels, diffHashes, checkRequest, planSnapshot, snapshotStep } from './lib.mjs'
+import { checkProductionEdit } from './pen-lock.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const DEFAULT_MODEL = 'gpt-6.2-sol'
@@ -118,6 +120,7 @@ async function main() {
   console.log(`Codex: ${version}`)
   console.log(`実行: codex ${args.map((a) => (/\s/.test(a) ? JSON.stringify(a) : a)).join(' ')}`)
   if (opt.dryRun) return
+  if (opt.mode === 'edit' && opt.allowProduction) checkProductionEdit(ROOT)
 
   mkdirSync(LOG_DIR, { recursive: true })
   mkdirSync(dirname(resultPath), { recursive: true })

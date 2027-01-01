@@ -1,7 +1,10 @@
 //! 詰将棋の探索。攻方 = 先手 (+1)、玉方 = 後手 (-1)。攻方の玉はない。
-//! 無駄合の特別扱いはしない（アプリの判定と同じ）。
+//! はじめの設定では、無駄合の特別扱いはしない（アプリの判定と同じ）。無駄合を除く決まりは futile.rs。
 pub mod choose;
+pub mod futile;
+pub mod metrics;
 pub mod search;
+pub use futile::Rule;
 
 pub const P: i8 = 1;
 pub const L: i8 = 2;
@@ -68,6 +71,7 @@ const fn table<const A: usize, const C: usize>(seed: u64) -> [[u64; C]; A] {
 }
 static ZB: [[u64; 32]; 256] = table(12345);
 static ZH: [[u64; 20]; 8] = table(987654321);
+static ZU: [[u64; 20]; 8] = table(135792468);
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Mv {
@@ -83,6 +87,8 @@ pub struct Pos {
     pub h: [[i8; 8]; 2],
     pub ks: usize,
     pub key: u64,
+    /// 攻方が取ったが、使わないと決めた駒。無駄合の判定の途中だけで使う
+    pub unused: [i8; 8],
 }
 
 impl Pos {
@@ -98,6 +104,7 @@ impl Pos {
             h: [[0; 8], FULL],
             ks: 0,
             key: 0,
+            unused: [0; 8],
         }
     }
     pub fn rekey(&mut self) {
@@ -128,6 +135,17 @@ impl Pos {
         } else {
             self.h[1][t] += d
         }
+    }
+    /// 攻方の持ち駒 t を d 枚、使わない駒へ移す（負なら戻す）
+    pub(crate) fn keep(&mut self, t: usize, d: i8) {
+        self.hand(1, t, -d);
+        // 使わない駒がない局面の鍵は、もとのまま
+        for n in [self.unused[t], self.unused[t] + d] {
+            if n > 0 {
+                self.key ^= ZU[t][n as usize]
+            }
+        }
+        self.unused[t] += d;
     }
     /// 指す。戻り値は取り消しに使う (取った駒, 動かした駒)
     pub fn make(&mut self, m: Mv, side: i8) -> (i8, i8) {
@@ -191,7 +209,7 @@ pub fn slide(t: i8, d: isize) -> bool {
 }
 /// side の駒のうち s に利いているものを順に渡す。f が true を返したら止める
 #[inline]
-fn attackers(p: &Pos, target: usize, side: i8, mut f: impl FnMut(usize) -> bool) {
+pub(crate) fn attackers(p: &Pos, target: usize, side: i8, mut f: impl FnMut(usize) -> bool) {
     for d in DIRS {
         let mut s = at(target, -d);
         let mut far = false;
@@ -493,6 +511,9 @@ pub struct Solver {
     pub nodes: u64,
     limit: u64,
     pub aborted: bool,
+    pub rule: Rule,
+    /// 正解の手順に、玉方が駒を打つ合駒を入れるか
+    pub interpose: bool,
 }
 impl Solver {
     pub fn new(bits: u32, dbits: u32) -> Solver {
@@ -518,6 +539,8 @@ impl Solver {
             nodes: 0,
             limit: 0,
             aborted: false,
+            rule: Rule::Plain,
+            interpose: false,
         }
     }
     pub fn start(&mut self, limit: u64) {
@@ -589,6 +612,9 @@ impl Solver {
     }
     /// 王手を受けた玉方の番で、残り n 手以内に必ず詰むか
     pub fn def(&mut self, p: &mut Pos, n: i8) -> bool {
+        if self.rule != Rule::Plain {
+            return self.def_without_futile(p, n);
+        }
         if n == 0 {
             return mated(p);
         }
@@ -775,11 +801,11 @@ fn line(s: &mut Solver, p: &mut Pos, n: i8, out: &mut Vec<Mv>) -> bool {
             let q = p.make(m, -1);
             let short = n >= 5 && s.att(p, n - 4);
             p.unmake(m, -1, q);
-            if !short && m.drop == 0 {
+            if !short && (m.drop == 0 || s.interpose && !s.futile(p, m, n - 1)) {
                 longest.push(m)
             }
         }
-        longest.sort_by_key(|m| m.to != w.to);
+        longest.sort_by_key(|m| (m.drop == 0, m.to != w.to));
         for m in longest {
             if s.aborted {
                 break;
@@ -859,6 +885,60 @@ pub fn move_name(p: &Pos, m: Mv, side: i8) -> String {
         "="
     };
     format!("{}{}{}", square_name(from), square_name(to), mark)
+}
+const LETTERS: [&str; 9] = ["", "P", "L", "N", "S", "G", "B", "R", "K"];
+fn usi_square(s: usize) -> String {
+    format!("{}{}", 9 - col(s), (b'a' + row(s) as u8) as char)
+}
+/// 将棋ソフトの共通の書き方（USI）での指し手
+pub fn usi_move(p: &Pos, m: Mv) -> String {
+    let to = usi_square(m.to as usize);
+    if m.drop != 0 {
+        return format!("{}*{to}", LETTERS[m.drop as usize]);
+    }
+    debug_assert!(p.b[m.from as usize] != 0);
+    format!("{}{to}{}", usi_square(m.from as usize), if m.pro { "+" } else { "" })
+}
+/// 将棋ソフトの共通の書き方（SFEN）での局面
+pub fn sfen(p: &Pos, side: i8) -> String {
+    let case = |t: usize, owner: i8| match owner {
+        1 => LETTERS[t].to_string(),
+        _ => LETTERS[t].to_lowercase(),
+    };
+    let rows: Vec<String> = (0..9)
+        .map(|r| {
+            let (mut text, mut blank) = (String::new(), 0);
+            for c in 0..9 {
+                let v = p.b[sq(r, c)];
+                if v == 0 {
+                    blank += 1;
+                    continue;
+                }
+                if blank > 0 {
+                    text += &blank.to_string();
+                    blank = 0;
+                }
+                let promoted = v.abs() > 8;
+                text += if promoted { "+" } else { "" };
+                text += &case(base(v.abs()), v.signum());
+            }
+            if blank > 0 {
+                text += &blank.to_string()
+            }
+            text
+        })
+        .collect();
+    let mut held = String::new();
+    for (hand, owner) in p.h.iter().zip([1, -1]) {
+        for t in (1..8).rev().filter(|&t| hand[t] > 0) {
+            if hand[t] > 1 {
+                held += &hand[t].to_string()
+            }
+            held += &case(t, owner);
+        }
+    }
+    let turn = if side > 0 { "b" } else { "w" };
+    format!("{} {turn} {} 1", rows.join("/"), if held.is_empty() { "-" } else { &held })
 }
 /// "攻方;玉方;持ち駒;手順"
 pub fn dump(p: &Pos, ln: &[Mv]) -> String {
@@ -1021,6 +1101,27 @@ pub fn screen(
     Some(ln)
 }
 
+/// n 手の手順が 1 つに決まる図で、詰まないと言い切れない「正解以外の王手」の数（候補探し用）
+pub fn loose_ends(s: &mut Solver, p: &mut Pos, n: i8, limit: u64) -> Option<usize> {
+    s.start(40_000);
+    let mut ln = vec![];
+    if !line(s, p, n, &mut ln) {
+        return None;
+    }
+    let (mut q, mut v, mut count) = (p.clone(), vec![], 0);
+    for (i, &w) in ln.iter().enumerate() {
+        if i % 2 == 0 {
+            checks(&mut q, &mut v);
+            for &m in v.iter().filter(|&&m| m != w) {
+                let u = q.make(m, 1);
+                count += (s.prove(&mut q, false, limit) != Some(false)) as usize;
+                q.unmake(m, 1, u);
+            }
+        }
+        q.make(w, if i % 2 == 0 { 1 } else { -1 });
+    }
+    Some(count)
+}
 /// 手順の形の鍵。玉の初めの位置から見た動きで表し、左右の反転は同じとみなす。from 手目より後だけを見る
 pub fn signature(p: &Pos, ln: &[Mv], from: usize) -> String {
     let mut q = p.clone();
@@ -1103,7 +1204,10 @@ pub fn families(p: &Pos, ln: &[Mv]) -> [String; 2] {
 pub fn strict(p: &Pos) -> Option<Vec<Mv>> {
     let s = &mut Solver::new(20, 21);
     let ln = validate(s, &mut p.clone(), 15, 5_000_000, 5_000_000)?;
-    let mut q = p.clone();
+    (no_other_within(s, p.clone(), &ln) && no_spare(s, p, &ln)).then_some(ln)
+}
+/// 手順のどの局面でも、正解でない王手は「残りの手数 + 4 手」まで調べても詰まない
+fn no_other_within(s: &mut Solver, mut q: Pos, ln: &[Mv]) -> bool {
     for (i, &m) in ln.iter().enumerate() {
         if i % 2 == 0 {
             let mut v = vec![];
@@ -1117,19 +1221,72 @@ pub fn strict(p: &Pos) -> Option<Vec<Mv>> {
                 let mate = s.def(&mut q, (ln.len() - i + 3) as i8);
                 q.unmake(o, 1, u);
                 if mate || s.aborted {
-                    return None;
+                    return false;
                 }
             }
         }
         q.make(m, if i % 2 == 0 { 1 } else { -1 });
     }
-    for r in reductions(p) {
-        let smaller = validate(s, &mut r.clone(), 15, 3_000_000, 3_000_000);
-        if s.aborted || smaller.as_deref() == Some(&ln) {
-            return None;
-        }
+    true
+}
+/// 外しても同じ手順が成り立つ駒がない
+fn no_spare(s: &mut Solver, p: &Pos, ln: &[Mv]) -> bool {
+    reductions(p).into_iter().all(|mut r| {
+        let smaller = validate(s, &mut r, 15, 3_000_000, 3_000_000);
+        !s.aborted && smaller.as_deref() != Some(ln)
+    })
+}
+/// 合駒を打つ手順も認める strict。狭い決まりと広い決まりの両方で、同じ手順になるものだけを返す。
+/// 2 つ目の値は、無駄合を考えない（アプリと同じ）検査でも同じ手順になるか。Err は、条件を満たさない理由
+pub fn strict_interposed(p: &Pos) -> Result<(Vec<Mv>, bool), &'static str> {
+    let solve = |rule| {
+        let mut s = Solver::with(rule, 20, 21);
+        s.interpose = true;
+        let ln = validate(&mut s, &mut p.clone(), 15, 5_000_000, 5_000_000);
+        (s, ln)
+    };
+    let (mut clear, ln) = solve(Rule::Clear);
+    let ln = ln.ok_or("狭い決まりで、手順が 1 つに決まらない")?;
+    if solve(Rule::Broad).1.as_ref() != Some(&ln) {
+        return Err("広い決まりで、手順が変わる");
     }
-    Some(ln)
+    // 広い決まりで詰む王手は、手数の制限なしの探索（無駄合を考えない）でも必ず詰む。それは上の 2 回で調べたので、
+    // 手数を区切った探索は、調べ切れる狭い決まりで行う
+    if !no_other_within(&mut clear, p.clone(), &ln) {
+        return Err(if clear.aborted {
+            "余詰の検査が打ち切りになる"
+        } else {
+            "余詰がある"
+        });
+    }
+    if !no_spare(&mut clear, p, &ln) {
+        return Err("不要な駒がある");
+    }
+    let plain = solve(Rule::Plain).1.as_ref() == Some(&ln);
+    Ok((ln, plain))
+}
+
+/// 正解の手順の応手と、同じ長さまで粘れる別の応手の数（狭い決まりの無駄合は除く）
+pub fn rivals(p: &Pos, ln: &[Mv]) -> usize {
+    let mut s = Solver::with(Rule::Clear, 18, 18);
+    let (mut q, mut v, mut count) = (p.clone(), vec![], 0);
+    for (i, &w) in ln.iter().enumerate() {
+        if i % 2 == 1 {
+            let left = (ln.len() - i) as i8;
+            evasions(&mut q, &mut v, false);
+            for &m in v.iter().filter(|&&m| m != w) {
+                s.start(3_000_000);
+                if s.futile(&mut q, m, left) {
+                    continue;
+                }
+                let u = q.make(m, -1);
+                count += (left < 3 || !s.att(&mut q, left - 3)) as usize;
+                q.unmake(m, -1, u);
+            }
+        }
+        q.make(w, if i % 2 == 0 { 1 } else { -1 });
+    }
+    count
 }
 
 /// 手筋。1 つの手順に複数あってもよい（決まりは docs/tsume-composition.md の「手筋を決めて作る」）
@@ -1141,6 +1298,8 @@ pub struct Themes {
     pub major_lure: bool,
     /// 打ち歩詰を避ける不成: 飛・角・歩を、成れるのに成らない（ほかに成らないほうがよい理由がない駒だけを数える）
     pub no_promotion: bool,
+    /// 合駒を打たせて取る: 玉方が打った合駒を攻方がすぐ取り、後で使う
+    pub interposition: bool,
 }
 impl Themes {
     pub fn has(&self, name: &str) -> bool {
@@ -1148,6 +1307,7 @@ impl Themes {
             "discovered" => self.discovered,
             "major-lure" => self.major_lure,
             "no-promotion" => self.no_promotion,
+            "interposition" => self.interposition,
             _ => panic!("手筋の名前が違う: {name}"),
         }
     }
@@ -1156,6 +1316,9 @@ pub fn themes(p: &Pos, ln: &[Mv]) -> Themes {
     let (mut q, mut t) = (p.clone(), Themes::default());
     for (i, &m) in ln.iter().enumerate() {
         if i % 2 == 1 {
+            t.interposition |= m.drop != 0
+                && ln[i + 1].to == m.to
+                && ln[i + 3..].iter().step_by(2).any(|x| x.drop == m.drop);
             q.make(m, -1);
             continue;
         }

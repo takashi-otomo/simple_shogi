@@ -50,6 +50,14 @@ describe('公開の設定', () => {
     }
   })
 
+  it('HTTPS だけで開くことを、このドメインだけに 1 日覚えさせる', () => {
+    const headers = read('public/_headers')
+    // ほかのサブドメインは巻き込まない。ブラウザーの組み込みの一覧にも載せない
+    expect(headers.match(/Strict-Transport-Security: .*/g)).toEqual([
+      'Strict-Transport-Security: max-age=86400'
+    ])
+  })
+
   it('静的ファイルだけを配り、アドレスを付けるまで外から開けない', () => {
     const config = JSON.parse(read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''))
     expect(config).toMatchObject({

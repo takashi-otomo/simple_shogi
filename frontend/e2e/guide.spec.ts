@@ -51,6 +51,35 @@ async function expectSelectionKept(page: Page): Promise<void> {
 }
 
 test.describe('開閉', () => {
+  test('案内役を交代すると名乗り、開き直しても同じ人がいる', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を京子さんに交代' }).click()
+    await expect(guide(page).getByRole('group', { name: '京子さんの説明' })).toContainText(
+      '宮内 京子です'
+    )
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await expect(
+      guide(page).getByRole('button', { name: '京子さんに説明してもらう' })
+    ).toBeVisible()
+  })
+
+  test('休ませた案内役は影になり、開き直しても休んでいて、呼ぶと戻る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を休ませる' }).click()
+    await expect(guide(page).locator('.helper-dock canvas')).toHaveCount(0)
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を呼ぶ' }).click()
+    await expect(guide(page).getByRole('group', { name: 'イトハの説明' })).toContainText(
+      'イトハです'
+    )
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
@@ -176,13 +205,21 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
+    // 図を 1 枚ずつ見えるまで動かすので、CI の WebKit では 30 秒前後かかる
+    test.slow()
     // 人物の顔は飾りなので、代替テキストがない
-    const images = guide(page).locator('img:not(.cpu-avatar)')
+    const images = guide(page).locator('img:not(.cpu-avatar, .guide__place img)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)
       .filter((step) => step.shot).length
     await expect(images).toHaveCount(shotCount)
+    // 「人物」の道場の絵は、外側の枠に名前を付けている
+    const place = page.getByRole('img', { name: 'こもれび町の道場。壁に名札が並んでいる' })
+    await place.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => place.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', /\S/)

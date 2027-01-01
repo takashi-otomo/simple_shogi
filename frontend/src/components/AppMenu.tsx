@@ -2,6 +2,7 @@ import type { Fullscreen } from '../hooks/useFullscreen'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { OfficialAccounts } from './OfficialAccounts'
+import { BellIcon } from './BellIcon'
 import type { AppMode } from './AppHeader'
 import { ToggleButton } from './ToggleButton'
 import './AppMenu.css'
@@ -23,6 +24,9 @@ export interface AppMenuProps {
   onToggleAnimation: () => void
   onToggleSound: () => void
   onOpenGuide: () => void
+  onOpenInbox: () => void
+  /** 読んでいない通知があるか */
+  unread: boolean
 }
 
 /** スマホの画面で、ヘッダーに置かない操作を下から出す（#213） */
@@ -40,7 +44,9 @@ export function AppMenu({
   onToggleAttacks,
   onToggleAnimation,
   onToggleSound,
-  onOpenGuide
+  onOpenGuide,
+  onOpenInbox,
+  unread
 }: AppMenuProps) {
   /** メニューを閉じてから、次の画面を開く */
   const leave = (next: () => void) => () => {
@@ -86,6 +92,18 @@ export function AppMenu({
         {toggle('音', '音', soundEnabled, onToggleSound)}
         {fullscreen && toggle('全画面', '全画面', fullscreen.active, fullscreen.toggle)}
         {item('遊び方', leave(onOpenGuide))}
+        <button
+          type="button"
+          className="app-menu__item"
+          aria-label={unread ? '通知、未読あり' : '通知'}
+          onClick={leave(onOpenInbox)}
+        >
+          <span className="app-menu__inbox">
+            <BellIcon size={18} />
+            通知
+          </span>
+          {unread && <span className="app-menu__unread">未読</span>}
+        </button>
         <OfficialAccounts />
       </div>
     </Dialog>

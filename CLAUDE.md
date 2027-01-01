@@ -15,9 +15,14 @@
 
 1. **始めるとき**: `../simple_shogi-<名前>` に worktree を作り、読み書き・テスト・コミットはすべてその中で行う。1 つの作業に 1 つ。ほかのセッションの worktree は触らない
 2. **Pencil を開いたら、必ず閉じる**: 自分が開いた .pen は、使い終わったら保存して `close_document` で閉じ、`get_app_state` の一覧から消えたことを確かめる。Codex に頼んで開いたものも同じ。作業を途中で終えるときも閉じる。ほかのセッションや利用者が開いたものは閉じない
-3. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
-   1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる
-   2. その worktree で起動したコンテナやサーバーを止める
+3. **Docker は、自分のものと分かる形で起動する**: Compose は worktree の中で起動する（フォルダー名がまとまりの名前になり、ほかと分かれる）。`docker run` で一時的に使うものは `--rm` を付け、コンテナとボリュームの名前を `shogi-<名前>` で始める
+4. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
+   1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる。`shogi.pen` の順番札を持っていれば返す（`node scripts/codex/pen-lock.mjs release`）
+   2. その worktree で一時的に起動した Docker を、止めるだけでなく削除する。フォルダーを消す前に行う（`docker-compose.yml` が要るため）。サーバーなど、ほかに起動したものも止める
+      - Compose: worktree の中で `docker compose --profile '*' down -v --rmi local`。その worktree のコンテナ・ネットワーク・ボリュームと、そこで組み立てたイメージだけが消える
+      - `docker run`: 自分が起動したコンテナを `docker rm -f <名前>`、作ったボリュームを `docker volume rm <名前>` で、名前を指定して消す
+      - `docker ps -a`・`docker volume ls`・`docker network ls` に、その worktree のものが残っていないことを確かめる
+      - 消すのは、自分がその worktree のために作ったものだけ。元のフォルダー（`simple_shogi`）・ほかのセッション・ほかのアプリのものと、共有しているもの（イメージ `simple_shogi-guide`、ボリューム `simple_shogi_guide_node_modules` など）は消さない。`docker system prune` のような、まとめて消すコマンドは使わない
    3. `git -C ../simple_shogi-<名前> status --short` で、コミットしていないものがないか確かめる。残っていれば、消さずに利用者に聞く
    4. 元のフォルダーから `git worktree remove ../simple_shogi-<名前>` で消す。断られても `--force` は使わず、理由を調べる
    5. ブランチを、手元と GitHub の両方から消す（残すものは下の表のとおり）
@@ -28,7 +33,7 @@
 | ブランチ | 意味 | 扱い |
 |---|---|---|
 | `main` | 本番。公開しているものと同じ中身。公開は、必ずここから行う | 直接コミットしない。`release/*` か `hotfix/*` の PR だけを、CI が通ってから、利用者に確認してマージする。消さない |
-| `develop` | 結合環境（テスト環境）。次に公開する分を合わせて確かめる所。GitHub のデフォルトブランチ | 直接コミットしない（リリースのあとに `main` を取り込むときだけは、直接入れてよい）。PR で CI が通ってから、利用者に確認してマージする。消さない |
+| `develop` | 結合環境（テスト環境）。次に公開する分を合わせて確かめる所。たまっているものは、まとめて全部公開する。GitHub のデフォルトブランチ | いつ公開しても困らないものだけを入れる。直接コミットしない（リリースのあとに `main` を取り込むときだけは、直接入れてよい）。PR で CI が通ってから、利用者に確認してマージする。消さない |
 | `release/vX.Y.Z` | リリースの準備 | `develop` から作る。版の番号・リリースノート・見つけた不具合の修正だけを入れ、PR で `main` に入れる。`main` を `develop` に取り込んでから消す |
 | `hotfix/*` | 公開中の版の、急ぎの修正 | `main` から作り、PR で `main` に入れる。`main` を `develop` に取り込んでから消す |
 | `feature/*`・`fix/*`・`docs/*`・`design/*`・`test/*`・`ci/*`・`chore/*` | 1 つの作業用。機能・不具合の修正・文書・デザイン・テスト・CI・雑務 | `develop` から作り、PR で `develop` に戻す。マージしたら、手元と GitHub の両方から消す |
@@ -66,23 +71,32 @@
 2. Formatter を実行してコード整形 (`docker-compose exec frontend npm run format`)
 3. テストを実行してエラーがないことを確認 (`docker-compose exec frontend npm run test`)
 4. 全チェックが通ったら、Git に pushする (`git push -u origin feature/xxx`)
-5. プルリクエストに記載する内容の提案をだしてください（マージ先は `develop`。「リリースノート」の欄も書く）
+5. プルリクエストに記載する内容の提案をだしてください（マージ先は `develop`。「前後関係」と「リリースノート」の欄も書く。待つ相手がある PR は、下書きにしてラベル「順番待ち」を付ける）
 
 ### マージ後の手順
 
-「worktree のルール」の 3 のとおり、Pencil を閉じ、worktree のフォルダーとブランチを削除する
+「worktree のルール」の 4 のとおり、Pencil を閉じ、一時的に起動した Docker・worktree のフォルダー・ブランチを削除する
 
 ### リリースの手順
 
 `docs/release.md` に従う。`develop` から `release/vX.Y.Z` を作り、リリースノートを付けて `main` に入れる
 
+- 原則として、`develop` にたまっているものをまとめてリリースする。版の番号は、PR のマージの段階では決めず、リリースブランチを作るときに決める
+- 公開の順番が入れ替わると食い違いが出るものは、`develop` に入れずに PR のまま止め、Issue と PR に前後関係を書く（`docs/release.md` の「前後関係」）
+
 ## デザイン変更（Pencil）
 
+- 画面や部品を作る・直すときは、先に `ui-patterns` スキル（`.claude/skills/ui-patterns/SKILL.md`）を読み、動き・手ごたえ・待ち時間・空の状態を名前と数値で決める
 - 機能追加にともなうデザイン変更は、原則として Codex 経由で `design/shogi.pen` を直す（2026-12-19 決定）
 - 手順: `docs/codex-design-integration/procedure.md`、ルール: `docs/claude-codex-design-workflow.md`
 - 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ
 - リデザインの Issue は、原則として Codex から案をもらって作る（種別「案出し」の読み取りの依頼。手順書の 5）
 - 開いた .pen は、使い終わったら必ず閉じる（「worktree のルール」の 2）
+- **`design/shogi.pen` を直す作業は、全 worktree で同時に 1 つだけ**（2027-01-01 決定）。1 ファイルに全画面が入っていて、衝突すると手で合わせられないため。Codex に頼むときも、Claude が直接直すときも同じ
+  - 直す前に `node scripts/codex/pen-lock.mjs take "<目的>"` で順番札を取る。ほかの作業が持っていたら直さず、依頼書や画面に関わらない実装を先に進める。人の札は外さない
+  - デザインだけの小さな PR にして、実装より先にマージし、`pen-lock.mjs release` で札を返す。札を持ったまま実装をしない
+  - 依頼番号は `pen-lock.mjs next-id` で取る（自分で数えない）
+  - 衝突したら手で合わせない。手順は手順書の「順番札」
 - 本番の shogi.pen を直す前の状態は `design/snapshots/` に .pen の複製で残してコミットする（道具の `--allow-production --snapshot-only` で作ってコミットしてから、本番を直す実行をする。未コミットなら道具が止める）
 
 ## テスト戦略

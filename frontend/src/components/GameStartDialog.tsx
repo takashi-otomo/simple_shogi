@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useId, useState } from 'react'
+import { beyondChallenges, findBeyond, isLastOpponent, type Beyonds } from '../domain/record/beyond'
 import { CHALLENGES, type Challenge } from '../domain/cpu/challenge'
 import {
   MAX_NAME_LENGTH,
@@ -62,7 +63,7 @@ import { PLAY_MODE_NAMES } from '../presentation/playModeText'
 import { needsWin, playModeOf } from '../domain/settings/playMode'
 import { ChallengeBadge } from './ChallengeBadge'
 import { CharacterPicker } from './CharacterPicker'
-import { MissionPanel } from './MissionPanel'
+import { BeyondMission, MissionPanel } from './MissionPanel'
 import { CpuAvatar } from './CpuAvatar'
 import { StoryPicker } from './StoryPicker'
 import { ChoiceRow, SelectField } from './GameStartFields'
@@ -107,6 +108,8 @@ export interface GameStartDialogProps {
   wins: StoryWins
   /** ストーリーごとの、縛りで勝った人物 */
   badges?: StoryBadges
+  /** ストーリーごとの、レベル 20 の先の相手 */
+  beyonds?: Beyonds
   /** 開いたときに、相手の一覧から始めるか */
   picksOpponent?: boolean
   /** 選べるストーリーと人物。ストーリーが 1 つだけなら、ストーリーの欄を出さない */
@@ -146,7 +149,7 @@ function cpuGuide(handicap: Handicap | null, cpu: CpuSettings): string {
 
 /** 相手の一覧の、選んである人物の絵。一覧の外に隠れているときは null */
 function pickedAvatar(): HTMLElement | null {
-  const list = document.querySelector('.character-picker__list')
+  const list = document.querySelector('.character-picker__scroll')
   const avatar = list?.querySelector<HTMLElement>('[aria-pressed="true"] .cpu-avatar')
   if (!list || !avatar) return null
   const [outer, inner] = [list.getBoundingClientRect(), avatar.getBoundingClientRect()]
@@ -163,6 +166,7 @@ function GameStartContent({
   settings,
   wins,
   badges: allBadges = {},
+  beyonds = {},
   picksOpponent = false,
   cast: { ids: storyIds, stories },
   onStart,
@@ -172,9 +176,9 @@ function GameStartContent({
   entry,
   invite
 }: GameStartDialogProps) {
-  const [draft, setDraft] = useState<GameSettings>(() =>
-    settleCharacters(normalizeSettings(settings), wins, allBadges, stories)
-  )
+  const settle = (chosen: GameSettings) =>
+    settleCharacters(chosen, wins, allBadges, stories, beyonds)
+  const [draft, setDraft] = useState<GameSettings>(() => settle(normalizeSettings(settings)))
   const [picking, setPicking] = useState<'story' | 'character' | null>(
     picksOpponent ? 'character' : null
   )
@@ -239,10 +243,17 @@ function GameStartContent({
 
   // 選んである人物。「おまかせ」では、始まるまで伏せる
   const chosenId = inStory ? draft.cpu.character : draft.cpu.practice
-  const chosen = members.find(({ id }) => id === chosenId)
+  const beyond = inStory ? beyonds[draft.story] : undefined
+  /** レベル 20 の先の相手を選んであれば、その人 */
+  const guest = findBeyond(beyond, chosenId)
+  const chosen = guest ?? members.find(({ id }) => id === chosenId)
 
-  const badges = allBadges[draft.story] ?? {}
-  const opensChallenges = inStory && challengesOpen(stories[draft.story], wins[draft.story] ?? [])
+  const townBadges = allBadges[draft.story] ?? {}
+  const badges = guest && beyond ? beyond.record.badges : townBadges
+  const opensChallenges = guest
+    ? !isLastOpponent(guest)
+    : inStory && challengesOpen(stories[draft.story], wins[draft.story] ?? [])
+  const guestChallenges = guest && beyond ? beyondChallenges(beyond, guest.id) : null
   const challenge = opensChallenges ? draft.challenge : null
   /** 縛りの選択肢。挑める相手がまだいないものは押せない */
   const challengeOptions: readonly {
@@ -254,7 +265,9 @@ function GameStartContent({
     ...CHALLENGES.map((value) => ({
       value,
       label: CHALLENGE_NAMES[value],
-      disabled: challengeMember(stories[draft.story], badges, value, '') === null
+      disabled: guestChallenges
+        ? !guestChallenges.includes(value)
+        : challengeMember(stories[draft.story], badges, value, '') === null
     }))
   ]
 
@@ -286,7 +299,9 @@ function GameStartContent({
         <small>ストーリー</small>
         <strong>{storyName}</strong>
         {/* 縛りを選べるようになると欄が増えるので、狭い画面では省く */}
-        <span data-optional={opensChallenges || undefined}>{description}</span>
+        <span data-optional={opensChallenges || guest !== undefined || undefined}>
+          {description}
+        </span>
       </p>
       <Button onClick={() => setPicking('story')}>ストーリーを変える</Button>
     </div>
@@ -300,7 +315,7 @@ function GameStartContent({
         selected={draft.story}
         wins={wins}
         onSelect={(story) => {
-          change((d) => settleCharacters(switchStory(d, story), wins, allBadges, stories))
+          change((d) => settle(switchStory(d, story)))
           setPicking(null)
         }}
         onBack={() => setPicking(null)}
@@ -317,9 +332,15 @@ function GameStartContent({
         beaten={wins[draft.story] ?? []}
         onlyBeaten={!inStory}
         challenge={challenge}
-        badges={badges}
+        badges={townBadges}
+        beyond={beyond}
         onSelect={(character) => {
-          setCpu(inStory ? { character } : { practice: character })
+          change((d) =>
+            settle({
+              ...d,
+              cpu: { ...d.cpu, ...(inStory ? { character } : { practice: character }) }
+            })
+          )
           setPicking(null)
         }}
         onReset={() => {
@@ -531,9 +552,12 @@ function GameStartContent({
                   options={challengeOptions}
                   value={challenge ?? 'normal'}
                   onChange={(value) =>
-                    change((d) =>
-                      chooseChallenge(d, value === 'normal' ? null : value, allBadges, stories)
-                    )
+                    change((d) => {
+                      const challenge = value === 'normal' ? null : value
+                      return guest
+                        ? { ...d, challenge }
+                        : chooseChallenge(d, challenge, allBadges, stories)
+                    })
                   }
                 />
               )}
@@ -541,7 +565,7 @@ function GameStartContent({
                 className={`game-start-settings__row game-start-settings__cpu${inStory ? '' : ' game-start-settings__row--three'}`}
               >
                 {!inStory && handicapField}
-                {challenge ? null : handicap ? (
+                {challenge || guest ? null : handicap ? (
                   <SelectField
                     id={`${id}-handicap-side`}
                     label="駒を落とす側"
@@ -603,8 +627,12 @@ function GameStartContent({
               </div>
             </fieldset>
           )}
-          {inStory && (
+          {guest && beyond && (
+            <BeyondMission beyond={beyond} person={guest} challenge={challenge} />
+          )}
+          {inStory && !guest && (
             <MissionPanel
+              hasBeyond={beyond !== undefined}
               challenge={challenge}
               level={chosen?.level ?? null}
               open={opensChallenges}
@@ -635,7 +663,7 @@ function GameStartContent({
             {`先手を手前に置きます。観戦は平手・持ち時間なしで、対局履歴には残りません。${WATCH_MOVE_LIMIT}手に達したら終えます。`}
           </p>
         ) : vsCpu ? (
-          challenge ? null : (
+          challenge || guest ? null : (
             <p className="game-start-guide">
               {cpuGuide(handicap, draft.cpu)}自分の駒は、いつも手前に置きます。
             </p>

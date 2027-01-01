@@ -11,7 +11,7 @@ Codex にデザイン作業を頼むときの依頼書のテンプレート。
 - 種別：接続検証／診断／案出し／新規設計／設計修正／実装レビュー のどれか（リデザインの Issue を作るときは「案出し」）
 - モデル：`gpt-6.2-sol`。選定理由（ルールの「使用モデルと費用のルール」の作業種別）。高価格帯にするときは利用者の承認の記録
 - 目的：利用者のどの問題を解決するか、どの機能追加のための変更か
-- 入力：`docs/claude-codex-design-workflow.md`（ルール）、機能仕様・関連 Issue・前回の結果報告のパス
+- 入力：`docs/claude-codex-design-workflow.md`（ルール）、`.claude/skills/ui-patterns/SKILL.md`（動きと振る舞い。選んだものと数値は「変更内容」に書く）、機能仕様・関連 Issue・前回の結果報告のパス
 - 対象：`file:///Users/takashi/claude/simple_shogi/design/<ファイル>.pen`、ページ、フレームの名前と id
 - 基準版：対象の .pen の SHA-256（`shasum -a 256 design/<ファイル>.pen`）と確認した日時。必要ならコミット
 - 作業場所：`/Users/takashi/claude/simple_shogi`（Codex は git の操作をしない）

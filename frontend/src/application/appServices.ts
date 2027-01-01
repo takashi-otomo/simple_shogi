@@ -8,6 +8,7 @@ import type { AttackDisplaySettingRepository } from './ports/attackDisplay'
 import type { MoveAnimationSettingRepository } from './ports/moveAnimation'
 import type { Clock } from './ports/clock'
 import type { CpuPlayer } from './ports/cpuPlayer'
+import type { InboxRepository } from './ports/inbox'
 import type { InvitationSender } from './ports/invitationSender'
 import type { ClipboardWriter, TextFileSaver } from './ports/kifuOutput'
 import type { NoticeBoard } from './ports/noticeBoard'
@@ -17,6 +18,7 @@ import type { UsageReporter } from './ports/usage'
 import type { StoryReferee } from './ports/storyReferee'
 import type { TsumeTally } from './ports/tsumeTally'
 import type { TermsReadingRepository } from './ports/termsReading'
+import type { GuideHelperRepository } from './ports/guideHelper'
 import type { SoundPlayer, SoundSettingRepository } from './ports/sound'
 
 /** アプリが使う外部の機能。実装は src/composition/ で選ぶ */
@@ -35,6 +37,8 @@ export interface AppServices {
   soundPlayer: SoundPlayer
   soundSetting: SoundSettingRepository
   attackDisplay: AttackDisplaySettingRepository
+  /** 「遊び方」の案内役 */
+  guideHelper: GuideHelperRepository
   moveAnimation: MoveAnimationSettingRepository
   clock: Clock
   clipboard: ClipboardWriter
@@ -48,6 +52,8 @@ export interface AppServices {
   invitations: InvitationSender
   /** 運営からのお知らせ。サーバーのない版では null */
   notices: NoticeBoard | null
+  /** 通知の、届いた時刻と既読 */
+  inbox: InboxRepository
   /** 読んだ規約の版。公開しない版では null で、読んでもらう画面を出さない */
   terms: TermsReadingRepository | null
   /** 0 以上 1 未満の乱数。振り駒に使う */

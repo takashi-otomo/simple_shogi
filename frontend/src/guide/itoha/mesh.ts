@@ -1,4 +1,4 @@
-import type { ItohaPose } from './talks'
+import type { HelperPose } from '../helper/types'
 
 /** 描く範囲（もとの絵の画素） */
 export const VIEW = { x: 34, y: 78, w: 444, h: 426 }
@@ -39,7 +39,7 @@ interface Hand {
   elbow: readonly [number, number]
 }
 const NO_HAND: Hand = { x: -999, y: -999, r: 1, elbow: [0, 0] }
-const HANDS: Partial<Record<ItohaPose, [Hand, Hand?]>> = {
+const HANDS: Partial<Record<HelperPose, [Hand, Hand?]>> = {
   point: [{ x: 150, y: 385, r: 62, elbow: [150, 520] }],
   cheer: [
     { x: 172, y: 400, r: 46, elbow: [150, 515] },
@@ -89,7 +89,7 @@ void main(){
 }`
 const FRAGMENT = `precision mediump float; varying vec2 uv; uniform sampler2D tex; void main(){ gl_FragColor = texture2D(tex, uv); }`
 
-export type DrawMesh = (picture: HTMLCanvasElement, pose: ItohaPose, motion: BodyMotion) => void
+export type DrawMesh = (picture: HTMLCanvasElement, pose: HelperPose, motion: BodyMotion) => void
 
 /** 絵に網を張り、体の動きに合わせて曲げて描く関数を作る。WebGL が使えなければ null */
 export function createMesh(canvas: HTMLCanvasElement): DrawMesh | null {
