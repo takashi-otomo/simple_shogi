@@ -246,6 +246,34 @@ describe('HelperDock', () => {
     expect(shown()).toBe(talk.points[1].text)
   })
 
+  describe('話している人が分かる吹き出し', () => {
+    const name = () => document.querySelector('.helper-dock__name')
+
+    it('話している人の名前を出し、交代すると替わる', () => {
+      render(<Guide />)
+      expect(name()).toBeNull()
+      scrollTo(950)
+      expect(name()!.textContent).toBe(itoha.name)
+      press(`案内役を${kyoko.name}に交代`)
+      wait(TURN_OUT_MS + TURN_IN_MS)
+      expect(name()!.textContent).toBe(kyoko.name)
+    })
+
+    it('話している間だけ印が動き、止めたときと、話し終えて待つときは止まる', () => {
+      render(<Guide />)
+      scrollTo(950)
+      const speaking = () => bubble()!.dataset.speaking
+      expect(speaking()).toBe('true')
+      press('止める')
+      expect(speaking()).toBe('false')
+      press('続ける')
+      expect(speaking()).toBe('true')
+      waitFor(() => shown() === talk.points.at(-1)!.text)
+      wait(30_000)
+      expect(speaking()).toBe('false')
+    })
+  })
+
   describe('説明の操作', () => {
     it('幅を取らないよう、文字を出さずに印だけを置き、名前は読み上げと説明に残す', () => {
       render(<Guide />)
