@@ -15,8 +15,8 @@
   hair_back.png   … 後ろ髪（顔と首の後ろも描いてある）
   hair_acc.png    … 髪飾り
   armcovers.png   … 腕おおい
-parts から読むもの: body.webp・fore.webp（spread.py の出力）
-出力: bodyB.webp（髪と髪飾りを外した胴）・hairFront.webp・hairBack.webp・hairAcc.webp・foreB.webp（素肌の前腕）・armcover.webp、確認用の split-check.jpg"""
+parts から読むもの: body.webp・fore.webp・upper.webp・joints.json（spread.py の出力）
+出力: bodyB.webp（髪と髪飾りを外した胴）・hairFront.webp・hairBack.webp・hairAcc.webp・foreB.webp（素肌の前腕）・upperB.webp（先を丸くした上腕）・armcover.webp、確認用の split-check.jpg"""
 import json, sys
 from pathlib import Path
 import cv2, numpy as np
@@ -104,7 +104,20 @@ cover = np.zeros_like(fore); cover[cover_m] = fore[cover_m]
 bare = SA.copy(); bare[..., 3] = np.minimum(bare[..., 3], shrink(fore[..., 3] > 128, 7) * 255).astype(np.uint8)   # 素肌の腕は、腕おおいより少し細く
 foreB = fore.copy(); foreB[cover_m] = bare[cover_m]
 
-for k, v in {'bodyB': bodyB, 'hairFront': front, 'hairBack': back, 'hairAcc': accL, 'foreB': foreB, 'armcover': cover}.items(): save(v, f'{k}.webp')
+# ---- ひじ: 上腕の先と、前腕の根元を、ひじを中心にした丸い形にする（素肌で）。曲げたときに、角や、腕おおいの切れ端が出ない ----
+upper = rgba(out / 'upper.webp'); upperB = upper.copy(); J = json.loads((out / 'joints.json').read_text())
+for a, j in zip(spec['cut']['arms'], J):
+    d = np.array(a['joints'][0]['dir'], float); d /= np.linalg.norm(d); (ex, ey), er = j['joints'][0]['at'], j['joints'][0]['r']
+    side = (xs < cx) if a['side'] < 0 else (xs >= cx); t = (xs - ex) * d[0] + (ys - ey) * d[1]; disc = np.hypot(xs - ex, ys - ey) < er
+    upperB[side & (t > 0)] = 0; cap = side & (t > -1) & disc & (SA[..., 3] > 0); upperB[cap] = SA[cap]       # 上腕の先: ひじから先は、素肌の丸い先だけ
+    root = side & (t <= 0) & disc & (SA[..., 3] > 0) & (foreB[..., 3] == 0); foreB[root] = SA[root]           # 前腕の根元: ひじの手前へ、素肌の丸い根元を足す
+
+# 顔の上に残った、元の髪の線のかけら（金色の系統）を、周りの肌で埋める。元の髪の下に隠れる所なので、元の姿は変わらない。別の髪型にしたとき、ほおに線が残らない
+rr, gg, bb = [bodyB[..., i].astype(np.int16) for i in range(3)]
+stray = (bodyB[..., 3] > 0) & (rr - bb >= 58) & (gg - bb >= 30) & (ys > 238) & (ys < cy + ry + 6) & (np.abs(xs - cx) < rx + 40)
+stray = grow(stray, 5) & (front[..., 3] > 200); bodyB   # 元の前髪・横髪に隠れる所だけ[..., :3][stray] = cv2.inpaint(np.ascontiguousarray(bodyB[..., :3]), stray.astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA)[stray]
+print(f'顔に残っていた髪の線: {int(stray.sum())}px を肌で埋めた')
+for k, v in {'bodyB': bodyB, 'hairFront': front, 'hairBack': back, 'hairAcc': accL, 'foreB': foreB, 'upperB': upperB, 'armcover': cover}.items(): save(v, f'{k}.webp')
 
 # ---- 確かめ: 重ねると、元に戻るか ----
 G = np.array([150, 150, 165, 255], np.uint8); bg = np.zeros((H, W, 4), np.uint8); bg[:] = G

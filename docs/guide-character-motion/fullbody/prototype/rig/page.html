@@ -19,6 +19,7 @@
   fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px; padding: 8px 12px 12px; background: var(--card); min-width: 0; }
   legend { font-size: 12px; color: var(--sub); padding: 0 6px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot { display: grid; grid-template-columns: 3em 1fr; gap: 8px; align-items: center; margin-top: 8px; } .slot > span { font-size: 12px; opacity: 0.75; } .looknote { font-size: 12px; opacity: 0.8; margin: 10px 0 0; line-height: 1.6; } .mix { margin-top: 10px; font-size: 12px; } .mix summary { cursor: pointer; opacity: 0.8; }
   button, .chip { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
   button:hover { border-color: var(--accent); } button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -64,6 +65,15 @@
       <fieldset><legend>カーソル（指）に合わせる</legend><div class="row">
         <button id="look" aria-pressed="false">顔を向ける</button><button id="point" aria-pressed="false">手で指す</button><button id="smile" aria-pressed="false">にっこり</button>
       </div></fieldset>
+      <fieldset id="wardrobe" hidden><legend>衣装（髪型・小物・服をまとめて替える。顔・体つき・胸の大きさは、そのまま）</legend>
+        <div class="row" id="looks"></div>
+        <p class="looknote" id="looknote"></p>
+        <details class="mix"><summary>髪型・小物・衣装を、別々に選ぶ（ふだんは使わない）</summary>
+          <div class="slot"><span>髪型</span><div class="row" data-slot="hair"></div></div>
+          <div class="slot"><span>小物</span><div class="row" data-slot="acc"></div></div>
+          <div class="slot"><span>衣装</span><div class="row" data-slot="outfit"></div></div>
+        </details>
+      </fieldset>
       <fieldset id="tints" hidden><legend>髪の色（髪のパーツだけ、色を替える）</legend><div class="row"></div></fieldset>
       <fieldset id="moods" hidden><legend>表情（描いた目と口に差し替える）</legend><div class="row">
         <button data-mood="joy" aria-pressed="false">喜</button><button data-mood="angry" aria-pressed="false">怒</button><button data-mood="sad" aria-pressed="false">哀</button><button data-mood="fun" aria-pressed="false">楽</button>
@@ -72,8 +82,8 @@
         <input type="text" id="yomi" aria-label="読みがな" value="こんにちは、あんないやくです。いっしょに、しょうぎをはじめましょう。"><button id="say">話す</button>
       </div></fieldset>
       <fieldset><legend>仕組みを見る</legend><div class="row">
-        <button id="wire" aria-pressed="false">網を見る</button><button id="bones" aria-pressed="false">骨ごとの色</button><button id="sway" aria-pressed="true" hidden>胸の揺れ</button><button id="bind" aria-pressed="false" hidden>広げた姿（分解の元）</button><button id="still" aria-pressed="false">動き なし</button><button id="dark" aria-pressed="false">暗い画面</button>
-      </div><div id="stat"></div></fieldset>
+        <button id="wire" aria-pressed="false">網を見る</button><button id="bones" aria-pressed="false">骨ごとの色</button><button id="turn" aria-pressed="false">顔の向きの範囲</button><button id="sway" aria-pressed="true" hidden>胸の揺れ</button><button id="bind" aria-pressed="false" hidden>広げた姿（分解の元）</button><button id="still" aria-pressed="false">動き なし</button><button id="dark" aria-pressed="false">暗い画面</button>
+      </div><p class="looknote" id="turnnote" hidden>顔の向き（「顔を向ける」を押して、カーソルを動かす）に付いて動く範囲。<b style="color:#e0322a">赤</b>＝顔と一緒に大きく動く、<b style="color:#c9a100">黄</b>＝少し動く、<b style="color:#8a8a8e">灰</b>＝動かない（体）、<b style="color:#2a6be0">青</b>＝逆向きに動く（後ろ髪。奥行きを出す）。</p><div id="stat"></div></fieldset>
     </div>
   </div>
 
@@ -93,12 +103,10 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 $('#artnote').textContent = ART_NOTE
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-const main = new Avatar($('#main'), AVATAR, IMAGES, { view: 'full' })
-main.ready.then(() => {
-  const fixed = `頂点 ${main.mesh.N.toLocaleString()}、三角形 ${(main.mesh.tri.length / 3).toLocaleString()}、骨 ${AVATAR.bones.length}、揺れる所 ${AVATAR.soft.length}`
-  const show = () => { $('#stat').textContent = fixed + (main.mesh.sway ? `、胸の表面のずれ（直近の最大）${(main.swayPeak * 1000).toFixed(1)} mm` : '') }
-  show(); if (main.mesh.sway) setInterval(show, 400)
-})
+const LOOK = Object.fromEntries(Object.keys(AVATAR.wardrobe ?? {}).map((s) => [s, 'base'])), worn = () => dress(AVATAR, LOOK)   // 着せ替えの選び方（髪型・小物・衣装）
+const main = new Avatar($('#main'), worn(), IMAGES, { view: 'full' })
+const show = () => { const m = main.mesh; if (m) $('#stat').textContent = `パーツ ${main.av.parts.length}、頂点 ${m.N.toLocaleString()}、三角形 ${(m.tri.length / 3).toLocaleString()}、骨 ${main.av.bones.length}、揺れる所 ${main.av.soft.length}` + (m.sway ? `、胸の表面のずれ（直近の最大）${(main.swayPeak * 1000).toFixed(1)} mm` : '') }
+main.ready.then(() => { show(); setInterval(show, 400) })
 const press = (b, v) => { b.setAttribute('aria-pressed', v); return v }, toggle = (b) => press(b, b.getAttribute('aria-pressed') !== 'true')
 $$('#views button').forEach((b) => b.onclick = () => { $$('#views button').forEach((o) => press(o, o === b)); main.setView(b.dataset.view) })
 $$('#acts button').forEach((b) => b.onclick = () => main.act(b.dataset.act))
@@ -110,8 +118,8 @@ $('#smile').onclick = (e) => main.setSmile(toggle(e.currentTarget))
 $('#say').onclick = () => main.speak($('#yomi').value)
 if (AVATAR.tints?.hair) { $('#tints').hidden = false; const row = $('#tints .row'); for (const [name, rgb] of [['もとの色', null], ...Object.entries(AVATAR.tints.hair.colors)]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', String(!rgb)); b.onclick = () => { $$('#tints button').forEach((o) => press(o, o === b)); all.forEach((a) => a.setTint('hair', rgb)) }; row.appendChild(b) } }
 if (AVATAR.face.painted && Object.values(AVATAR.face.painted.eyes ?? {}).some((k) => IMAGES[k])) { $('#moods').hidden = false; $$('#moods button').forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('#moods button').forEach((o) => press(o, on && o === b)); all.forEach((v) => v.setMood(on ? b.dataset.mood : null)) }) }
-$('#wire').onclick = (e) => { press($('#bones'), false); main.setDebug(toggle(e.currentTarget) ? 1 : 0) }
-$('#bones').onclick = (e) => { press($('#wire'), false); main.setDebug(toggle(e.currentTarget) ? 2 : 0) }
+const debugs = { wire: 1, bones: 2, turn: 3 }   // 仕組みを見る表示は、どれか 1 つ
+for (const [id, mode] of Object.entries(debugs)) $('#' + id).onclick = (e) => { for (const o of Object.keys(debugs)) if (o !== id) press($('#' + o), false); const on = toggle(e.currentTarget); main.setDebug(on ? mode : 0); $('#turnnote').hidden = !(on && mode === 3) }
 if (AVATAR.pose) { $('#bind').hidden = false; $('#bind').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((x) => { x.pose = v ? {} : AVATAR.pose }); if (v && AVATAR.views.spread) main.setView('spread'); else $('[data-view=full]')?.click() } }   // 絵を描いたときの姿（腕を真横、脚を開く）を見る
 if (AVATAR.sway) { $('#sway').hidden = false; $('#sway').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((a) => a.setSway(v)) } }
 $('#dark').onclick = (e) => document.body.classList.toggle('dark', toggle(e.currentTarget))
@@ -123,7 +131,7 @@ const LINES = [
   ['②を押すと、対局が始まります。', 'にばんをおすと、たいきょくがはじまります。', 1]
 ]
 const screens = ['#phone', '#pc'].map((id) => {
-  const el = $(id), av = new Avatar($('canvas', el), AVATAR, IMAGES, { view: 'bust' }), bubble = $('.bubble', el), marks = $$('.mark', el)
+  const el = $(id), av = new Avatar($('canvas', el), worn(), IMAGES, { view: 'bust' }), bubble = $('.bubble', el), marks = $$('.mark', el)
   let timers = []
   const wait = (ms, fn) => timers.push(setTimeout(fn, ms))
   const stop = () => { timers.forEach(clearTimeout); timers = []; av.hush(); av.point(null); av.look(null); marks.forEach((m) => m.classList.remove('hot')) }
@@ -148,6 +156,33 @@ const screens = ['#phone', '#pc'].map((id) => {
 $('#enter').onclick = () => screens.forEach((s) => s.enter())
 $('#leave').onclick = () => screens.forEach((s) => s.leave())
 const all = [main, ...screens.map((s) => s.av)]
+if (AVATAR.wardrobe) {
+  $('#wardrobe').hidden = false
+  for (const row of $$('#wardrobe .row[data-slot]')) {
+    const slot = row.dataset.slot
+    for (const [name, o] of Object.entries(AVATAR.wardrobe[slot])) {
+      const b = document.createElement('button'); b.textContent = o.label; b.title = o.note ?? ''; b.dataset.name = name
+      b.onclick = () => { LOOK[slot] = name; change() }
+      row.appendChild(b)
+    }
+  }
+  // 呼び名（ひだまり・ゆめいろ・こあくま）で、髪型・小物・衣装をまとめて替える
+  for (const [name, o] of Object.entries(AVATAR.looks ?? {})) {
+    const b = document.createElement('button'); b.textContent = o.name; b.title = o.note; b.dataset.name = name
+    b.onclick = () => { for (const s of Object.keys(LOOK)) if (AVATAR.wardrobe[s][name]) LOOK[s] = name; change() }
+    $('#looks').appendChild(b)
+  }
+  $('#looknote').textContent = Object.values(AVATAR.looks ?? {}).map((o) => `${o.name}: ${o.note}`).join(' ／ ')
+  const mark = () => {
+    for (const row of $$('#wardrobe .row[data-slot]')) $$('button', row).forEach((x) => press(x, x.dataset.name === LOOK[row.dataset.slot]))
+    $$('#looks button').forEach((x) => press(x, Object.keys(LOOK).every((s) => LOOK[s] === x.dataset.name)))
+  }
+  function change() {
+    mark(); const av = worn(), bind = $('#bind').getAttribute('aria-pressed') === 'true'
+    all.forEach((a) => a.wear(av).then(() => { if (bind) a.pose = {} }))
+  }
+  mark()
+}
 const still = (v) => { press($('#still'), v); all.forEach((a) => a.setStill(v)) }
 $('#still').onclick = (e) => still(e.currentTarget.getAttribute('aria-pressed') !== 'true')
 if (reduce.matches) Promise.all(all.map((a) => a.ready)).then(() => still(true))

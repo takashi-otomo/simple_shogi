@@ -27,7 +27,9 @@ page = page.replace('/*IMAGES*/null', json.dumps({k: url(f) for k, f in files.it
 page = page.replace("/*NOTE*/''", json.dumps(note, ensure_ascii=False))
 sway = avatar.get('sway')   # 胸の揺れ（NatuPy）を使う人物だけ、式と係数を入れる
 page = page.replace('/*SWAY*/', (here / 'rig' / 'sway.js').read_text() if sway else '')
-page = page.replace('/*SWAY_DATA*/null', (here / 'third_party' / 'natupy' / 'data' / f"{sway['data']}.json").read_text() if sway else 'null')
+# 係数は、名前ごとの表にして入れる。衣装ごとに支えの条件（sway.data）が違えば、その分も入れる
+names = sorted({sway['data'], *[o['sway']['data'] for o in avatar.get('wardrobe', {}).get('outfit', {}).values() if o.get('sway', {}).get('data')]}) if sway else []
+page = page.replace('/*SWAY_DATA*/null', '{' + ','.join(json.dumps(n) + ':' + (here / 'third_party' / 'natupy' / 'data' / f'{n}.json').read_text() for n in names) + '}' if sway else 'null')
 page = page.replace('/*RIG*/', (here / 'rig' / 'rig.js').read_text())
 out = here / ('index.html' if name == 'placeholder' else f'index-{name}.html')
 out.write_text(page)

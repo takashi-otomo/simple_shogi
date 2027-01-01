@@ -87,13 +87,14 @@ const GESTURES = {
   showR: [[0, { yaw: 0.5, rootY: 4 }], [0.06, { headR: 3 }], [0.12, { rootY: 0, armRU: 38, armRF: 22, handR: 12 }], [1.8, { armRU: 0, armRF: 0, handR: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
   showL: [[0, { yaw: -0.5, rootY: 4 }], [0.06, { headR: -3 }], [0.12, { rootY: 0, armLU: 38, armLF: 22, handL: 12 }], [1.8, { armLU: 0, armLF: 0, handL: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
   nod: [[0, { pitch: 1 }], [0.33, { pitch: 0.2 }], [0.62, { pitch: 0.8 }], [1.0, { pitch: 0 }]],
-  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.67, { rootY: 8 }], [0.77, { rootY: 0, jump: 300 }], [1.3, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.4, { pitch: 0 }], [1.95, { smile: 0 }]],
-  // ジャンプ: しゃがんでためる（0.22 秒）→ 踏み切る（ひじを曲げて両手を上げ、見上げる）→ 頂点を過ぎたら腕を下ろす → 着地で沈む → 立つ。空中は約 0.58 秒、高さは約 110
-  jump: [[0, { rootY: 26, bow: 0.22, armLU: -6, armRU: -6, armLF: 16, armRF: 16 }], [0.22, { rootY: 0, bow: 0, jump: 760, armLU: 44, armRU: 44, armLF: 72, armRF: 72, pitch: -0.3, smile: 1 }], [0.55, { armLU: 14, armRU: 14, armLF: 8, armRF: 8, pitch: 0 }], [0.8, { rootY: 12, bow: 0.12, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.0, { rootY: 0, bow: 0 }], [1.5, { smile: 0 }]],
+  // よろこぶ: 小さく 2 回はねる（高さ 約 6 cm と 3 cm、空中は 0.22 秒と 0.16 秒）
+  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 760, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.46, { rootY: 8 }], [0.56, { rootY: 0, jump: 540 }], [1.15, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.25, { pitch: 0 }], [1.8, { smile: 0 }]],
+  // ジャンプ: しゃがんでためる（0.22 秒）→ 踏み切る（ひじを曲げて両手を上げ、見上げる）→ 頂点を過ぎたら腕を下ろす → 着地で沈む → 立つ。空中は約 0.40 秒、高さは約 20 cm（140px）。実際の重力で落ちる
+  jump: [[0, { rootY: 26, bow: 0.22, armLU: -6, armRU: -6, armLF: 16, armRF: 16 }], [0.22, { rootY: 0, bow: 0, jump: 1390, armLU: 44, armRU: 44, armLF: 72, armRF: 72, pitch: -0.3, smile: 1 }], [0.44, { armLU: 14, armRU: 14, armLF: 8, armRF: 8, pitch: 0 }], [0.62, { rootY: 14, bow: 0.12, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [0.86, { rootY: 0, bow: 0 }], [1.4, { smile: 0 }]],
   // ばんざい: 両腕を上げる。脇の下の絵がまだないので、水平より少し上まで
-  cheer: [[0, { smile: 1, rootY: 6 }], [0.06, { pitch: -0.25 }], [0.12, { rootY: 0, jump: 240, armLU: 92, armRU: 92, armLF: 14, armRF: 14 }], [1.35, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.45, { pitch: 0 }], [1.9, { smile: 0 }]],
+  cheer: [[0, { smile: 1, rootY: 6 }], [0.06, { pitch: -0.25 }], [0.12, { rootY: 0, jump: 400, armLU: 92, armRU: 92, armLF: 14, armRF: 14 }], [1.35, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.45, { pitch: 0 }], [1.9, { smile: 0 }]],
   // びっくり: 0.15 秒で大きくのけぞり、0.35 秒で少し戻して止まる。ひじを曲げて、両手が胸の横まで上がる
-  surprise: [[0, { pitch: -0.6, jump: 210 }], [0.05, { armLU: 12, armRU: 12, armLF: 82, armRF: 82 }], [0.35, { pitch: -0.4 }], [1.05, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.15, { pitch: 0 }]],
+  surprise: [[0, { pitch: -0.6, jump: 350 }], [0.05, { armLU: 12, armRU: 12, armLF: 82, armRF: 82 }], [0.35, { pitch: -0.4 }], [1.05, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.15, { pitch: 0 }]],
   // 首を振る（いいえ）: 半周期 0.4 秒。2 割ずつ小さくして止める。体は、頭の 2 割だけ逆へ
   shake: [[0, { yaw: 0.85, chestR: -1.2 }], [0.4, { yaw: -0.7, chestR: 1 }], [0.8, { yaw: 0.55, chestR: -0.8 }], [1.2, { yaw: -0.35, chestR: 0.5 }], [1.6, { yaw: 0, chestR: 0 }]],
   // 首をかしげる: 目線 → 頭 → 体の順。戻りは逆
@@ -102,7 +103,7 @@ const GESTURES = {
 
 /** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
     骨までの距離は、絵の中だけを通って測る（腕と胴のすき間を飛び越えない）。part.bones があれば、その骨だけを使う */
-function buildMesh(av, rgba, part = {}) {
+function buildMesh(av, rgba, part = {}, host = null) {
   const [W, H] = av.size, c = av.cell, cols = Math.ceil(W / c), rows = Math.ceil(H / c), nx = cols + 1, ny = rows + 1
   const any = new Uint8Array(cols * rows), solid = new Uint8Array(cols * rows)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
@@ -170,6 +171,16 @@ function buildMesh(av, rgba, part = {}) {
       o.forEach(([w, i], k) => { bw[n * 4 + k] = w / sum; bi[n * 4 + k] = i })
     }
   }
+  // 付いて動くパーツ（follow。髪飾り・髪・胸・スカートなど）: 付く先のパーツの網と同じ重みを、同じ場所から写す。
+  // 頭に付く物は頭と、体に付く物は体と、ひとつの網のように動く。付く先の絵の外は、いちばん近い所の重みを使う
+  if (host) {
+    const hb = host.bi.slice(), hw = host.bw.slice(), hh = host.has.slice()
+    for (let queue = [...hh.keys()].filter((n) => hh[n]), next; queue.length; queue = next) {
+      next = []
+      for (const n of queue) { const i = n % nx, j = (n / nx) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= ny) continue; const m = b * nx + a; if (hh[m]) continue; for (let k = 0; k < 4; k++) { hb[m * 4 + k] = hb[n * 4 + k]; hw[m * 4 + k] = hw[n * 4 + k] } hh[m] = 1; next.push(m) } }
+    }
+    for (let n = 0; n < nx * ny; n++) if (used[n]) { for (let k = 0; k < 4; k++) { bi[n * 4 + k] = hb[n * 4 + k]; bw[n * 4 + k] = hw[n * 4 + k] } has[n] = 1 }   // ふちの頂点も、付く先と同じ重みにする
+  }
   // ふちの頂点は、となりの中身の頂点と同じ動きにする
   for (let queue = solidNodes.filter((n) => has[n]), next; queue.length; queue = next) {
     next = []
@@ -195,7 +206,7 @@ function buildMesh(av, rgba, part = {}) {
   }
   // 揺れる所（髪・裾など）: 骨で曲げたあとに、遅れて付いてくる分を足す
   const soft = (av.soft ?? []).map((s) => {
-    if (s.part && s.part !== part.id) return []   // 別のパーツにした物（スカートなど）は、そのパーツだけを揺らす
+    if (s.part && s.part !== part.id && s.part !== part.follow) return []   // 別のパーツにした物（スカートなど）は、そのパーツと、それに付いて動くパーツ（髪の上の髪飾りなど）だけを揺らす
     const list = []; let len = 0; const L = [0]; if (s.chain) for (let k = 1; k < s.chain.length; k++) L.push((len += Math.hypot(s.chain[k][0] - s.chain[k - 1][0], s.chain[k][1] - s.chain[k - 1][1])))
     for (let v = 0; v < N; v++) {
       const p = [rest[v * 2], rest[v * 2 + 1]]; let w = 0, t = 0
@@ -212,18 +223,28 @@ function buildMesh(av, rgba, part = {}) {
   const under = (b, top) => { for (let k = b; k; k = av.bones.find((o) => o.id === k.parent)) if (k.id === top) return true; return false }
   const heads = av.bones.filter((b) => under(b, 'head')).map((b) => b.id)   // 頭と、頭から下がる物（三つ編みなど）
   for (let v = 0; v < N; v++) { headW[v] = weightOf(v, heads); limbW[v] = weightOf(v, limbs) }
-  return { N, rest, I, Wt, col, cells, soft, headW, limbW }
+  return { N, rest, I, Wt, col, cells, soft, headW, limbW, grid: { bi, bw, has } }
+}
+
+/** 顔の向きで、絵の上の点 (x, y) が動く割合（横・縦）。顔の中心でいちばん大きく（0.14・0.105）、顔のふちで小さく、頭の外は一定（0.03・0.02） */
+function faceTurn(f, x, y) {
+  const [cx, cy] = f.center, [rx, ry] = f.radius, fx = (x - cx) / rx, fy = (y - cy) / ry, r2 = fx * fx + fy * fy, dome = Math.exp(-r2 * 1.1), rim = Math.exp(-Math.max(0, r2 - 1) * 1.2)
+  return [0.11 * dome + 0.03 - 0.035 * Math.min(fx * fx, 1.2) * rim, 0.085 * dome + 0.02]
 }
 
 /** パーツごとの網を 1 つにまとめる。描く順番は、骨の z（奥から）→ パーツの並び順 */
 function assemble(av, layers) {
-  const ms = layers.map((L) => buildMesh(av, L.data, L)), N = ms.reduce((s, m) => s + m.N, 0)
-  const all = { N, rest: new Float32Array(N * 2), I: new Uint8Array(N * 4), Wt: new Float32Array(N * 4), col: new Float32Array(N * 3), headW: new Float32Array(N), limbW: new Float32Array(N), shift: new Float32Array(N * 2), layer: new Uint8Array(N) }
+  const ms = layers.map((L) => (L.follow ? null : buildMesh(av, L.data, L)))   // 先に、付く先になるパーツ。次に、付いて動くパーツ
+  layers.forEach((L, n) => { if (L.follow) ms[n] = buildMesh(av, L.data, L, ms[layers.findIndex((o) => o.id === L.follow && !o.follow)]?.grid) })
+  const N = ms.reduce((s, m) => s + m.N, 0)
+  const all = { N, rest: new Float32Array(N * 2), I: new Uint8Array(N * 4), Wt: new Float32Array(N * 4), col: new Float32Array(N * 3), headW: new Float32Array(N), limbW: new Float32Array(N), shift: new Float32Array(N * 2), layer: new Uint8Array(N), turn: new Float32Array(N), slide: new Float32Array(N), turnCol: new Float32Array(N * 3) }
+  // 顔の向きの効き方は、パーツごとに変える（奥行き）。付いて動くパーツは、付く先と同じ
+  const depth = layers.map((L) => { const q = av.parts?.find((o) => o.id === L.id) ?? {}, h = av.parts?.find((o) => o.id === q.follow) ?? {}; return [q.turn ?? h.turn ?? 1, q.slide ?? h.slide ?? 0] })
   const cells = [], lists = (av.soft ?? []).map(() => [])
   let at = 0
   ms.forEach((m, n) => {
     for (const k of ['rest', 'I', 'Wt', 'col', 'headW', 'limbW']) all[k].set(m[k], at * (all[k].length / N))
-    for (let v = 0; v < m.N; v++) { all.shift[(at + v) * 2] = layers[n].shift[0]; all.shift[(at + v) * 2 + 1] = layers[n].shift[1]; all.layer[at + v] = n }
+    for (let v = 0; v < m.N; v++) { all.shift[(at + v) * 2] = layers[n].shift[0]; all.shift[(at + v) * 2 + 1] = layers[n].shift[1]; all.layer[at + v] = n; all.turn[at + v] = m.headW[v] * depth[n][0]; all.slide[at + v] = m.headW[v] * depth[n][1] }
     for (const [z, k] of m.cells) cells.push([z, n, k.map((v) => v + at)])
     m.soft.forEach((list, i) => { for (let k = 0; k < list.length; k += 3) lists[i].push(list[k] + at, list[k + 1], list[k + 2]) })
     at += m.N
@@ -239,8 +260,10 @@ function assemble(av, layers) {
 
 /** 胸のやわらかい部分（NatuPy）: 頂点ごとに、表面の 19 点のどれに、どれだけ付いていくかを決める。
     式は NatuPy の examples/character.py の vertex_weights と同じ。ただし、絵には奥行きがないので、距離は正面から見た 2 次元で測る */
+/** 胸の揺れの係数。SWAY_DATA は、名前（例 "635.07_bra"）ごとの表。支えの条件（なし・ビキニ・ブラ・スポブラ）は、衣装ごとに sway.data で選ぶ */
+function swayData(s) { const D = typeof SWAY_DATA === 'undefined' ? null : SWAY_DATA; return !D || !s ? null : D.readout ? D : (D[s.data] ?? null) }
 function swayWeights(av, mesh, layers) {
-  const s = av.sway, data = typeof SWAY_DATA === 'undefined' ? null : SWAY_DATA
+  const s = av.sway, data = swayData(s)
   if (!s || !data || typeof SwayModel === 'undefined') return null
   const pts = SWAY_POINTS.map((k) => data.readout.points[k].rest), n3 = pts[SWAY_POINTS.indexOf('N3')], spread = 0.022, reach = 0.05
   const on = av.bones.map((b) => s.on.includes(b.id)), part = layers.findIndex((L) => L.id === (s.part ?? 'body'))
@@ -272,6 +295,28 @@ void main(){
   gl_FragColor = c;
 }`
 
+/** 着せ替え: av.wardrobe の選び方（{ hair, acc, outfit }）から、その組み合わせの数値を作る。
+    パーツ・骨・揺れの "set"（"hair/pop" のように、枠/名前。配列なら、どれかに当たれば使う）で、使うものを選ぶ。
+    "@front"（その髪型の前髪）・"@body"（その衣装の胴）・"@bust"（その衣装の胸）は、選んだものの id に読み替える */
+const dressed = new Map()
+function dress(av, sel) {
+  const W = av.wardrobe; if (!W) return av
+  const key = Object.keys(W).map((s) => sel[s]).join('|')
+  if (!dressed.has(av)) dressed.set(av, new Map())
+  const memo = dressed.get(av); if (memo.has(key)) return memo.get(key)
+  const on = (x) => !x.set || [].concat(x.set).some((s) => { const [slot, name] = s.split('/'); return sel[slot] === name })
+  const hair = W.hair?.[sel.hair] ?? {}, outfit = W.outfit?.[sel.outfit] ?? {}
+  const alias = { '@front': hair.front, '@body': outfit.body ?? 'body', '@bust': outfit.bust ?? 'bust' }, to = (v) => alias[v] ?? v
+  const out = {
+    ...av, wardrobe: undefined, bones: av.bones.filter(on),
+    parts: av.parts.filter(on).map((q) => ({ ...q, follow: q.follow && to(q.follow), ...(q.tintAll ? { tintBase: hair.color } : {}) })),
+    soft: (av.soft ?? []).filter(on).map((s) => ({ ...s, part: s.part && to(s.part) })),
+    face: { ...av.face, part: to(av.face.part) }, sway: av.sway && { ...av.sway, ...(outfit.sway ?? {}), part: to(av.sway.part) },
+    tints: av.tints && { ...av.tints, hair: { ...av.tints.hair, natural: hair.color ?? null } }
+  }
+  memo.set(key, out); return out
+}
+
 const actors = new Set()
 let last = 0
 function loop(now) {
@@ -282,11 +327,13 @@ function loop(now) {
 requestAnimationFrame(loop)
 
 /** 絵を読み、網と目・口の部品を用意する。人物ごとに 1 回だけ */
-const assets = new Map()
+const assets = new Map(), pics = new Map()
+const pic = (src) => { if (!pics.has(src)) pics.set(src, (async () => { const i = new Image(); i.src = src; await i.decode(); return i })()); return pics.get(src) }
 function loadAvatar(av, urls) {
   if (!assets.has(av)) assets.set(av, (async () => {
-    const img = {}
-    await Promise.all(Object.entries(urls).map(async ([k, src]) => { const i = new Image(); i.src = src; await i.decode(); img[k] = i }))
+    const img = {}, P0 = av.face.painted ?? {}
+    const want = new Set([...(av.parts ?? [{ img: 'base' }]).map((q) => q.img), 'closed', 'smile', ...Object.values(P0.eyes ?? {}), ...Object.values(P0.mouth?.use ?? {})])   // この組み合わせで使う絵だけ
+    await Promise.all(Object.entries(urls).filter(([k]) => want.has(k)).map(async ([k, src]) => { img[k] = await pic(src) }))
     const [W, H] = av.size, paint = (im, w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, W, H); return c }
     // パーツ（parts がなければ、元の絵 1 枚）を読み、絵のある範囲だけを 1 枚の絵に詰める。網はパーツごとに張る
     const layers = (av.parts ?? [{ id: 'base', img: 'base' }]).map((p) => {
@@ -320,7 +367,7 @@ function loadAvatar(av, urls) {
     const pts = [px(m.x - m.cover[0] * 1.15, m.y), px(m.x + m.cover[0] * 1.15, m.y), px(m.x, m.y + m.cover[1] * 1.25)]
     const skin = [0, 1, 2].map((k) => Math.round(pts.reduce((s, p) => s + p[k], 0) / pts.length))
     // 色を替えられるパーツ（tint。髪など）: まとめた絵の中での場所を覚えておく。tintBox は、そのパーツの中で色を替える範囲（元の絵の座標）
-    const tints = layers.filter((L) => L.tint).map((L) => { const [x, y, w, h] = L.box, b = L.tintBox; return b ? { group: L.tint, strict: true, at: [b[0] + L.shift[0], b[1] + L.shift[1], b[2] - b[0], b[3] - b[1]] } : { group: L.tint, at: [L.at[0], L.at[1], w, h] } })
+    const tints = layers.filter((L) => L.tint).map((L) => { const [x, y, w, h] = L.box, b = L.tintBox; return b ? { group: L.tint, strict: true, base: L.tintBase, at: [b[0] + L.shift[0], b[1] + L.shift[1], b[2] - b[0], b[3] - b[1]] } : { group: L.tint, all: !!L.tintAll, base: L.tintBase, at: [L.at[0], L.at[1], w, h] } })
     return { base, tex, tints, eyes, eyesP, mouthP, skinRGB: skin, mesh: assemble(av, layers) }
   })())
   return assets.get(av)
@@ -338,15 +385,29 @@ class Avatar {
     this.target = null; this.pointAt = null; this.face = { x: 0, y: 0 }
     this.queue = []; this.sound = 'n'; this.left = 0; this.lip = { ...LIP.rest }
     this.mood = null; this.moodLv = { angry: 0, sad: 0, fun: 0 }; this.mw = {}   // 表情（喜は smile と同じ）と、描いた口ごとの濃さ
+    this.view = null; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', av.name)
+    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting }); this.io.observe(canvas); actors.add(this)
+    this.urls = urls; this.tintNow = {}; this.wear(av)
+  }
+  /** 着せ替え: 別の数値（パーツ・骨・揺れ。dress で作る）に替え、絵と網を作り直す。表情・画角・身ぶり・髪の色は引き継ぐ */
+  wear(av) {
+    const job = (this.ready = loadAvatar(av, this.urls).then((a) => {
+      if (this.ready !== job) return   // 先に、次の着せ替えが始まった
+      this.mesh = null; this.av = av; this.skeleton(av); Object.assign(this, a); this.patch0 = { eyes: a.eyes, eyesP: a.eyesP, mouthP: a.mouthP }
+      this.out = new Float32Array(this.mesh.N * 2); this.tinted = null; this.models = null; this.leanDy = null; this.initGL()
+      for (const g of Object.keys(av.tints ?? {})) this.setTint(g, this.tintNow[g] ?? null)
+      this.tick(0)
+    }))
+    return job
+  }
+  skeleton(av) {
     this.bones = av.bones.map((b, i) => ({ ...b, i, parent: av.bones.findIndex((p) => p.id === b.parent), foot: av.bones.findIndex((p) => p.id === b.aim) }))
     // 立ち姿での、腕の開き（体の縦の線からの角度）。肩の連動は、ここからの合計の角度で決める
     // 元の姿（pose）: 絵を、腕や脚を広げた姿（ウィトルウィウス的人体図の形）で描いたときに、立ち姿へ戻す分。角度は度、移動は絵の px。身ぶりの数値は、立ち姿からの差のまま使える
     this.pose = av.pose ?? {}; this.open = { L: false, R: false }   // open: 手を開いているか（腕を上げたら開く）
     this.abd = Object.fromEntries(['L', 'R'].map((s) => { const u = av.bones.find((b) => b.id === `arm${s}.upper`), o = u?.pivot ?? u?.a; return [s, u ? Math.atan2(Math.abs(u.b[0] - o[0]), u.b[1] - o[1]) / RAD + (this.pose[`arm${s}U`] ?? 0) : 0] }))
-    this.M = this.bones.map(() => move(0, 0)); this.view = null; this.U = av.size[1] / 1536   // 長さの数値は、高さ 1536 の絵を基準に決めてある
-    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', av.name)
-    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting }); this.io.observe(canvas); actors.add(this)
-    this.ready = loadAvatar(av, urls).then((a) => { Object.assign(this, a); this.out = new Float32Array(this.mesh.N * 2); this.initGL(); this.tick(0) })
+    this.M = this.bones.map(() => move(0, 0)); this.U = av.size[1] / 1536   // 長さの数値は、高さ 1536 の絵を基準に決めてある
+    this.gravity = 9.80665 * (av.meter ?? av.sway?.scale ?? 700 * this.U)   // 重力（px/s²）。1 m が何 px か（meter）が無ければ、胸の揺れの縮尺を使う
   }
   destroy() { actors.delete(this); this.io.disconnect(); this.gl?.getExtension('WEBGL_lose_context')?.loseContext() }
   initGL() {
@@ -364,7 +425,12 @@ class Avatar {
     // 顔の描き直し（目と口）は、顔のあるパーツ（face.part）だけに掛ける。ほかのパーツ（髪など）は、絵の引き方を変えずに、顔の範囲の外へ逃がす
     const fp = this.av.parts?.findIndex((q) => q.id === this.av.face.part) ?? -1, rest = m.rest.slice(), shift = m.shift.slice()
     if (fp >= 0) for (let v = 0; v < m.N; v++) if (m.layer[v] !== fp) { rest[v * 2] -= 8192; shift[v * 2] += 8192 }
-    attr('r', rest, 2); attr('s', shift, 2); attr('k', m.col, 3); this.pos = attr('p', this.out, 2, gl.DYNAMIC_DRAW)
+    const f0 = this.av.face, lerp3 = (a, b, t) => a.map((c, i) => c + (b[i] - c) * t)
+    for (let v = 0; v < m.N; v++) {   // 顔の向きが効く範囲の色（仕組みを見る用）
+      const t = (faceTurn(f0, m.rest[v * 2], m.rest[v * 2 + 1])[0] * m.turn[v] + m.slide[v]) / 0.14, grey = [0.5, 0.5, 0.52]
+      m.turnCol.set(t >= 0 ? (t < 0.3 ? lerp3(grey, [1, 0.86, 0.1], t / 0.3) : lerp3([1, 0.86, 0.1], [1, 0.12, 0.1], Math.min(1, (t - 0.3) / 0.7))) : lerp3(grey, [0.1, 0.42, 1], Math.min(1, -t / 0.3)), v * 3)
+    }
+    attr('r', rest, 2); attr('s', shift, 2); this.kTurn = attr('k', m.turnCol, 3); this.kBone = attr('k', m.col, 3); this.kLoc = gl.getAttribLocation(prog, 'k'); this.kNow = this.kBone; this.pos = attr('p', this.out, 2, gl.DYNAMIC_DRAW)
     this.tris = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tris); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.tri, gl.STATIC_DRAW)
     this.lines = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lines); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.line, gl.STATIC_DRAW)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -458,7 +524,8 @@ class Avatar {
       : this.smile > 0.5 ? pick('joy', 'a') : this.mood && this.mood !== 'joy' ? pick(this.mood) : null
     for (const k in MP) this.mw[k] = lag(this.mw[k] ?? 0, k === want ? 1 : 0, dt, k === want ? 0.03 : this.shut && speaking ? 0.016 : 0.06)
     // 跳ねるのは放物線。着地で少し沈む
-    if (this.hop > 0 || this.hopV > 0) { this.hop += this.hopV * dt; this.hopV -= 2600 * this.U * dt; if (this.hop <= 0) { this.hop = 0; this.sp.rootY.v += Math.min(260 * this.U, -this.hopV * 0.5); this.hopV = 0 } }
+    // 跳ぶ: 空中は、実際の重力で落ちる（胸の揺れの式に入る加速度が、実際と同じになる）。着地の勢いの一部は、しゃがむ動き（rootY のばね）へ
+    if (this.hop > 0 || this.hopV > 0) { this.hop += this.hopV * dt; this.hopV -= this.gravity * dt; if (this.hop <= 0) { this.hop = 0; this.sp.rootY.v += Math.min(340 * this.U, -this.hopV * 0.3); this.hopV = 0 } }
     // 待っている間。話している間は頭が小さく動く
     const t = this.t, talk = speaking ? this.noise[2](t * 1.9) : 0, st = this.av.stance, bv = this.breathe(dt)
     const p = (this.p = {}); for (const k of PARAMS) if (k !== 'yaw' && k !== 'pitch') p[k] = this.sp[k].step(g[k], dt)
@@ -520,14 +587,13 @@ class Avatar {
 
   /** 頂点を動かす: 顔の向き → 骨 → 揺れる所 */
   skin(dt) {
-    const { rest, I, Wt, N, headW, limbW, soft } = this.mesh, out = this.out, M = this.M, f = this.av.face, p = this.still ? null : this.p
+    const { rest, I, Wt, N, headW, limbW, soft, turn, slide } = this.mesh, out = this.out, M = this.M, f = this.av.face, p = this.still ? null : this.p, gy = f.turn?.yaw ?? 1, gp = f.turn?.pitch ?? 1
     const yaw = p?.yaw ?? 0, pitch = p?.pitch ?? 0, [cx, cy] = f.center, [rx, ry] = f.radius, bow = p?.bow ?? 0, chest = this.bones.find((b) => b.id === 'chest')
     for (let v = 0; v < N; v++) {
       let x = rest[v * 2], y = rest[v * 2 + 1]
-      const h = headW[v]
-      if (h > 0.01 && (yaw || pitch)) {   // 顔の向き: 中央ほど大きくずらし、面ごと曲げる。向いた側の奥は詰まる
-        const fx = (x - cx) / rx, fy = (y - cy) / ry, dome = Math.exp(-(fx * fx + fy * fy) * 1.1)
-        x += yaw * rx * (0.11 * dome + 0.03 - 0.035 * fx * fx) * h; y += pitch * ry * (0.085 * dome + 0.02) * h
+      if (headW[v] > 0.01 && (yaw || pitch)) {   // 顔の向き: 中央ほど大きくずらし、面ごと曲げる。向いた側の奥は詰まる。パーツごとの奥行き（turn・slide）で、前髪は大きく、後ろ髪は逆へ
+        const [tx, ty] = faceTurn(f, x, y), a = turn[v], b = slide[v]
+        x += yaw * rx * gy * (tx * a + b); y += pitch * ry * gp * (ty * a + b * 0.6)
       }
       let px = 0, py = 0
       for (let k = 0; k < 4; k++) { const w = Wt[v * 4 + k]; if (!w) break; const m = M[I[v * 4 + k]]; px += w * (m[0] * x + m[2] * y + m[4]); py += w * (m[1] * x + m[3] * y + m[5]) }
@@ -584,7 +650,7 @@ class Avatar {
     const K = this.kin
     if (!K || !(dt > 0) || !this.swayOn) {   // 始まり・止めている間は、立って止まった状態から
       this.kin = { P, phi, beta, v: [0, 0], a: [0, 0], w: [0, 0, 0], dw: [0, 0, 0] }
-      this.models ??= this.mesh.sway.map((m) => new SwayModel(SWAY_DATA, { adult: s.adult, side: m.side, softness: s.softness ?? 1, damping: s.damping ?? 1 }))
+      this.models ??= this.mesh.sway.map((m) => new SwayModel(swayData(s), { adult: s.adult, side: m.side, softness: s.softness ?? 1, damping: s.damping ?? 1 }))
       for (const m of this.models) m.reset(); this.swayPeak = 0
       return
     }
@@ -609,22 +675,40 @@ class Avatar {
     })
     this.swayPeak = Math.max(peak, this.swayPeak * Math.exp(-dt / 1.5))
   }
-  /** 色を替える（髪など）: group のパーツの、金色の系統の画素を、rgb の色に寄せる。rgb が無ければ元の色に戻す。陰と線は、元の明るさの比のまま残る */
+  /** 色を替える（髪など）: group のパーツを、rgb の色に寄せる。rgb が無ければ、その髪型の元の色（tints[group].natural）に戻す。陰と線は、元の明るさの比のまま残る。
+      金色の元絵のパーツ（頭の下地・眉・三つ編みなど）は、金色の系統の画素だけを替える。着せ替えの髪（tintAll）は、全部の画素を替える */
   setTint(group, rgb) {
-    const gl = this.gl; if (!gl || !this.tints?.length) return
-    const spec = this.av.tints?.[group] ?? {}, base = spec.base ?? [250, 228, 182], cv = (this.tinted ??= Object.assign(document.createElement('canvas'), { width: this.tex.width, height: this.tex.height }))
+    this.tintNow[group] = rgb ?? null
+    const gl = this.gl; if (!gl || !this.tex) return
+    const spec = this.av.tints?.[group] ?? {}, gold = spec.base ?? [250, 228, 182], to = rgb ?? spec.natural ?? null
+    const ratio = (base) => (to ? to.map((c, i) => c / base[i]) : [1, 1, 1]), same = (k) => k.every((v) => Math.abs(v - 1) < 0.01)
+    const flat = (r, g, b) => (r + g + b) / (gold[0] + gold[1] + gold[2])   // 元の金色に対する明るさ
+    const golden = (r, g, b, strict) => (strict ? r - b >= 58 && g - b >= 30 : (r - b >= 52 && g - b >= 26) || (r < 190 && g >= b))   // 肌・桃色のリボン・白い所は替えない
+    const cv = (this.tinted ??= Object.assign(document.createElement('canvas'), { width: this.tex.width, height: this.tex.height }))
     const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(this.tex, 0, 0)
-    if (rgb) for (const T of this.tints) {
+    for (const T of this.tints ?? []) {
       if (T.group !== group) continue
-      const im = ctx.getImageData(...T.at), d = im.data, k = rgb.map((c, i) => c / base[i])
+      const k = ratio(T.base ?? gold); if (same(k)) continue
+      const im = ctx.getImageData(...T.at), d = im.data
       for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2]; if (!d[i + 3]) continue
-        if (T.strict ? r - b < 58 || g - b < 30 : !((r - b >= 52 && g - b >= 26) || (r < 190 && g >= b))) continue   // 肌・桃色のリボン・白い所は替えない
+        const r = d[i], g = d[i + 1], b = d[i + 2]; if (!d[i + 3] || (!T.all && !golden(r, g, b, T.strict))) continue
+        if (T.strict) { const l = flat(r, g, b); d[i] = Math.min(255, to[0] * l); d[i + 1] = Math.min(255, to[1] * l); d[i + 2] = Math.min(255, to[2] * l); continue }   // 頭の下地と眉: 明るさだけを残して塗り替える
         d[i] = Math.min(255, r * k[0]); d[i + 1] = Math.min(255, g * k[1]); d[i + 2] = Math.min(255, b * k[2])
       }
       ctx.putImageData(im, T.at[0], T.at[1])
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D)
+    // 目と口の差分の絵にも、元絵の髪（金色）と眉が入っている。同じ色に寄せる
+    const kf = ratio(gold), P = this.patch0; if (!P) return
+    const dye = (c) => {
+      if (!c || same(kf)) return c
+      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g2 = o.getContext('2d', { willReadFrequently: true }); g2.drawImage(c, 0, 0)
+      const im = g2.getImageData(0, 0, o.width, o.height), d = im.data
+      for (let i = 0; i < d.length; i += 4) { if (d[i + 3] && golden(d[i], d[i + 1], d[i + 2], true)) { const l = flat(d[i], d[i + 1], d[i + 2]); d[i] = Math.min(255, to[0] * l); d[i + 1] = Math.min(255, to[1] * l); d[i + 2] = Math.min(255, to[2] * l) } }
+      g2.putImageData(im, 0, 0); return o
+    }
+    const each = (o, f) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, f(v)]))
+    this.eyes = each(P.eyes, (l) => l.map(dye)); this.eyesP = each(P.eyesP, (l) => l.map(dye)); this.mouthP = each(P.mouthP, dye)
   }
   /** 胸の揺れの入り切り */
   setSway(v) { this.swayOn = !!v }
@@ -673,7 +757,9 @@ class Avatar {
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.face2d); gl.generateMipmap(gl.TEXTURE_2D)
     gl.bindBuffer(gl.ARRAY_BUFFER, this.pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.out)
     gl.uniform4f(this.u.view, ...v)
-    gl.uniform1f(this.u.mode, this.debug === 2 ? 2 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tris); gl.drawElements(gl.TRIANGLES, this.mesh.tri.length, gl.UNSIGNED_SHORT, 0)
+    const kWant = this.debug === 3 ? this.kTurn : this.kBone   // 色の出どころ: 骨ごとの色か、顔の向きが効く範囲か
+    if (kWant !== this.kNow) { gl.bindBuffer(gl.ARRAY_BUFFER, kWant); gl.vertexAttribPointer(this.kLoc, 3, gl.FLOAT, false, 0, 0); this.kNow = kWant }
+    gl.uniform1f(this.u.mode, this.debug >= 2 ? 2 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tris); gl.drawElements(gl.TRIANGLES, this.mesh.tri.length, gl.UNSIGNED_SHORT, 0)
     if (this.debug === 1) { gl.uniform1f(this.u.mode, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lines); gl.drawElements(gl.LINES, this.mesh.line.length, gl.UNSIGNED_SHORT, 0) }
   }
 }
