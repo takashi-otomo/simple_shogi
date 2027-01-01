@@ -94,7 +94,6 @@ export function HelperDock({
   const paused = turn !== null && pausedTurn === turn
   const flows = animates && speed !== 'instant'
   const other = nextHelper(helper)
-  const compact = useCompactLayout()
   // ダイアログの中で立つと目次や図に重なるので、名乗る間だけにする
   const stands =
     helper.stands === true && (beside || (turn !== null && turn.id === null && !finished))
