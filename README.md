@@ -64,7 +64,7 @@ docker compose up -d --build
 
 ブラウザで http://localhost:8080 を開きます。止めるときは `docker compose down` です。
 
-公開するときと同じ組み立てと安全の設定で確かめるときは、次のコマンドで動かし、http://localhost:8081 を開きます。止めるときは `docker compose --profile preview stop preview` です。
+公開するときと同じ組み立てと安全の設定で確かめるときは、次のコマンドで動かし、http://localhost:8081 を開きます。止めるときは `docker compose --profile preview stop preview` です。公開先では、HTTPS だけで開くことをブラウザーに 1 日覚えさせます（[くわしい説明](docs/docker-setup.md#公開するときと同じ形で動かす)）。
 
 ```bash
 docker compose --profile preview up -d --build preview
