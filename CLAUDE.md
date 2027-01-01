@@ -17,7 +17,7 @@
 2. **Pencil を開いたら、必ず閉じる**: 自分が開いた .pen は、使い終わったら保存して `close_document` で閉じ、`get_app_state` の一覧から消えたことを確かめる。Codex に頼んで開いたものも同じ。作業を途中で終えるときも閉じる。ほかのセッションや利用者が開いたものは閉じない
 3. **Docker は、自分のものと分かる形で起動する**: Compose は worktree の中で起動する（フォルダー名がまとまりの名前になり、ほかと分かれる）。`docker run` で一時的に使うものは `--rm` を付け、コンテナとボリュームの名前を `shogi-<名前>` で始める
 4. **マージしたら、必ず worktree のフォルダーを削除する**: PR のマージを確かめたら、同じ流れの中で次を行う。後回しにしない
-   1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる
+   1. その worktree の .pen を開いたままにしていないか確かめ、あれば閉じる。`shogi.pen` の順番札を持っていれば返す（`node scripts/codex/pen-lock.mjs release`）
    2. その worktree で一時的に起動した Docker を、止めるだけでなく削除する。フォルダーを消す前に行う（`docker-compose.yml` が要るため）。サーバーなど、ほかに起動したものも止める
       - Compose: worktree の中で `docker compose --profile '*' down -v --rmi local`。その worktree のコンテナ・ネットワーク・ボリュームと、そこで組み立てたイメージだけが消える
       - `docker run`: 自分が起動したコンテナを `docker rm -f <名前>`、作ったボリュームを `docker volume rm <名前>` で、名前を指定して消す
@@ -92,6 +92,11 @@
 - 依頼書は `docs/design-requests/TEMPLATE.md` から作り、`node scripts/codex/run-design-request.mjs <依頼ID> --mode read|edit` で呼ぶ
 - リデザインの Issue は、原則として Codex から案をもらって作る（種別「案出し」の読み取りの依頼。手順書の 5）
 - 開いた .pen は、使い終わったら必ず閉じる（「worktree のルール」の 2）
+- **`design/shogi.pen` を直す作業は、全 worktree で同時に 1 つだけ**（2027-01-01 決定）。1 ファイルに全画面が入っていて、衝突すると手で合わせられないため。Codex に頼むときも、Claude が直接直すときも同じ
+  - 直す前に `node scripts/codex/pen-lock.mjs take "<目的>"` で順番札を取る。ほかの作業が持っていたら直さず、依頼書や画面に関わらない実装を先に進める。人の札は外さない
+  - デザインだけの小さな PR にして、実装より先にマージし、`pen-lock.mjs release` で札を返す。札を持ったまま実装をしない
+  - 依頼番号は `pen-lock.mjs next-id` で取る（自分で数えない）
+  - 衝突したら手で合わせない。手順は手順書の「順番札」
 - 本番の shogi.pen を直す前の状態は `design/snapshots/` に .pen の複製で残してコミットする（道具の `--allow-production --snapshot-only` で作ってコミットしてから、本番を直す実行をする。未コミットなら道具が止める）
 
 ## テスト戦略
