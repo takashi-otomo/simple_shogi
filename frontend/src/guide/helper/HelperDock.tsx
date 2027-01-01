@@ -49,6 +49,7 @@ export function HelperDock({
   resting,
   onRest,
   body,
+  order,
   animates,
   turn,
   onTurn
@@ -60,6 +61,8 @@ export function HelperDock({
   resting: boolean
   onRest: (resting: boolean) => void
   body: RefObject<HTMLElement | null>
+  /** 説明できる図の id。本文に出ている順 */
+  order: readonly string[]
   animates: boolean
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn | null) => void
@@ -74,6 +77,7 @@ export function HelperDock({
   const finished = turn !== null && spokenTurn === turn
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
+  const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
   const other = nextHelper(helper)
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
@@ -213,6 +217,9 @@ export function HelperDock({
     if (top !== 0) element.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })
   }, [animates, body, turn])
 
+  const bring = (picture: HTMLElement | null | undefined) =>
+    picture?.scrollIntoView?.({ block: 'nearest', behavior: animates ? 'smooth' : 'auto' })
+
   /** 見えている図の説明を始める。見えていなければ、次の図まで連れていく */
   const guide = () => {
     setQuiet(false)
@@ -222,8 +229,7 @@ export function HelperDock({
     if (!element || shownPicture()) return
     const { bottom } = element.getBoundingClientRect()
     const all = pictures(element)
-    const next = all.find((picture) => picture.getBoundingClientRect().bottom > bottom) ?? all[0]
-    next?.scrollIntoView?.({ block: 'nearest', behavior: animates ? 'smooth' : 'auto' })
+    bring(all.find((picture) => picture.getBoundingClientRect().bottom > bottom) ?? all[0])
   }
 
   /** 話しているときは黙る。黙っているときは話す */
@@ -273,7 +279,11 @@ export function HelperDock({
   const goNext = () => {
     const id = turn?.id ?? shownPicture()
     if (!turn || !id) return guide()
-    speakAt(id, turn.id === null || isLast ? 0 : turn.at + 1, true)
+    if (!isLast) return speakAt(id, turn.id === null ? 0 : turn.at + 1, true)
+    // 図の最後まで来たら、次の図へ。最後の図からは、最初の図へ戻る
+    const next = following ?? order[0]
+    bring(body.current?.querySelector<HTMLElement>(`[data-helper-shot="${next}"]`))
+    speakAt(next, GREETING, false)
   }
 
   return (
@@ -365,7 +375,7 @@ export function HelperDock({
             </p>
           </div>
           <Button className="helper-dock__next" onClick={goNext}>
-            {isLast ? 'もう一度' : '次へ'}
+            {isLast && !following ? '最初の図へ' : '次へ'}
           </Button>
         </>
       )}

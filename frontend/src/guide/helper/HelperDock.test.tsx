@@ -52,6 +52,7 @@ function Guide({ animates = true }: { animates?: boolean }) {
         resting={resting}
         onRest={setResting}
         body={body}
+        order={shots.map(({ id }) => id)}
         animates={animates}
         turn={turn}
         onTurn={setTurn}
@@ -123,8 +124,27 @@ describe('HelperDock', () => {
     waitFor(() => shown() === talk.points.at(-1)!.text)
     wait(30_000)
     expect(spoken()).toBe(talk.points.at(-1)!.text)
-    press('もう一度')
-    expect(spoken()).toBe(talk.points[0].text)
+  })
+
+  it('最後の番号から「次へ」を押すと、次の図へ移って説明する。最後の図からは、最初の図へ戻る', () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    render(<Guide />)
+    scrollTo(950)
+    for (const { text } of talk.points) {
+      press('次へ')
+      expect(spoken()).toBe(text)
+    }
+    const nextTalk = itoha.talks[second.id]
+    press('次へ')
+    expect(scroll.mock.contexts[0]).toBe(
+      document.querySelector(`[data-helper-shot="${second.id}"]`)
+    )
+    expect(spoken()).toBe(nextTalk.greeting.text)
+    scrollTo(2950)
+    for (const { text } of nextTalk.points) waitFor(() => spoken() === text)
+    press('最初の図へ')
+    expect(spoken()).toBe(talk.greeting.text)
   })
 
   it('自動で進むときも、図を見ていれば、次の枠と凡例が見える所まで動かす。目を離していれば動かさない', () => {

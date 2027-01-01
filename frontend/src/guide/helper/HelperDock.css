@@ -99,9 +99,11 @@
 }
 
 .helper-dock__call {
+  /* 影の横に置く、電源の印の分をあける */
+  padding-left: 32px;
   align-self: center;
   justify-self: start;
-  padding: 12px 0;
+  padding-block: 12px;
   color: var(--ink-2);
   font-size: 13px;
   cursor: pointer;
@@ -351,4 +353,29 @@
     padding: 4px 12px;
     line-height: 1.5;
   }
+}
+
+/* 休んでいる間は段を低くし、影も小さくする。電源の印は影に重ねず、横に並べる */
+.guide-dialog .dialog__actions:has(.helper-dock[data-resting='true']) {
+  row-gap: 0;
+  align-items: center;
+  padding-block: 6px;
+}
+
+.helper-dock[data-resting='true'] {
+  align-items: center;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__stage {
+  width: 46px;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__portrait,
+.helper-dock[data-resting='true'] .helper-dock__portrait::before {
+  border-radius: 8px;
+}
+
+.guide-dialog .helper-dock[data-resting='true'] .helper-dock__rest {
+  top: 0;
+  right: -44px;
 }
