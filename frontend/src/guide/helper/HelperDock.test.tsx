@@ -386,7 +386,7 @@ describe('HelperDock', () => {
   })
 
   describe('休ませる', () => {
-    const portrait = () => screen.getByRole('button', { name: '案内役を呼ぶ（イトハ）' })
+    const portrait = () => screen.getByRole('button', { name: '案内役を呼ぶ' })
 
     it('話の途中でも黙って影だけになり、図が見えても話さない', () => {
       render(<Guide />)
@@ -400,6 +400,20 @@ describe('HelperDock', () => {
       scrollTo(3000)
       wait(5000)
       expect(bubble()).toBeNull()
+    })
+
+    it('影の形と読み上げの名前は、だれが休んでいても同じ', () => {
+      render(<Guide />)
+      const look = () => {
+        press('案内役を休ませる')
+        const shade = portrait().outerHTML
+        fireEvent.click(portrait())
+        return shade
+      }
+      const shade = look()
+      change('京子さん')
+      wait(2000)
+      expect(look()).toBe(shade)
     })
 
     it('呼ぶと名乗り、図が見えていれば説明に入る', () => {

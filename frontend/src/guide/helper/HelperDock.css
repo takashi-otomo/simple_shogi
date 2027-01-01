@@ -72,19 +72,14 @@
   object-fit: cover;
 }
 
-/* 休んでいるときの影。呼び戻すときは、絵が出るまで奥に残し、絵の下で消える */
+/* 休んでいるときの影。呼び戻したら、絵の後ろに残らないよう、すぐに消す */
 .helper-dock__shade {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.3s 0.1s;
-}
-
-.helper-dock__shade span {
-  position: absolute;
-  inset: 0;
-  background: var(--helper-shade);
-  mask: center / cover no-repeat;
+  width: 100%;
+  height: 100%;
+  fill: var(--helper-shade);
+  visibility: hidden;
 }
 
 .helper-dock[data-resting='true'] .helper-dock__portrait {
@@ -100,23 +95,19 @@
 }
 
 .helper-dock[data-resting='true'] .helper-dock__shade {
-  opacity: 1;
-  transition: none;
+  visibility: visible;
 }
 
-/* 明かりを落とすように、濃い影から落ち着いた色へ */
-.helper-dock[data-resting='true'][data-animates='true'] .helper-dock__shade span {
-  animation: helper-lights-out 0.4s ease-out;
-}
-
-/* 呼び戻せることを伝える、控えめな縁の光。開いたときと休ませたときに 3 回だけ */
+/* 明かりを落とすように、濃い影から落ち着いた色へ。そのあと、呼び戻せることを伝える控えめな縁の光を 3 回だけ */
 .helper-dock[data-resting='true'][data-animates='true'] .helper-dock__shade {
-  animation: helper-rim 2.4s ease-in-out 1s 3;
+  animation:
+    helper-lights-out 0.4s ease-out,
+    helper-rim 2.4s ease-in-out 1s 3;
 }
 
 @keyframes helper-lights-out {
   from {
-    background: #1c1c1a;
+    fill: #1c1c1a;
   }
 }
 

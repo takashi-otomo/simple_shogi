@@ -74,7 +74,7 @@ test.describe('開閉', () => {
     await expect(guide(page).locator('.helper-dock canvas')).toHaveCount(0)
     await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
     await openGuide(page)
-    await guide(page).getByRole('button', { name: '案内役を呼ぶ（イトハ）' }).click()
+    await guide(page).getByRole('button', { name: '案内役を呼ぶ' }).click()
     await expect(guide(page).getByRole('group', { name: 'イトハの説明' })).toContainText(
       'イトハです'
     )

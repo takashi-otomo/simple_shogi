@@ -76,10 +76,9 @@ export function HelperDock({
     }
   }, [animates, helper, resting])
 
-  // 回り始めたらすぐ出せるように、交代する相手の絵も読んでおく。読めなければ、交代のときに読み直す
-  useEffect(() => {
-    if (!resting) void other.preload().catch(() => {})
-  }, [other, resting])
+  // すぐ出せるように、次に出る人（交代する相手。休んでいるときは本人）の絵を読んでおく。読めなければ、出すときに読み直す
+  const coming = resting ? helper : other
+  useEffect(() => void coming.preload().catch(() => {}), [coming])
   useEffect(() => () => clearTimeout(turnTimer.current), [])
 
   /** いま見えている、説明できる図の id */
@@ -277,16 +276,18 @@ export function HelperDock({
           className="helper-dock__portrait"
           aria-label={
             resting
-              ? `案内役を呼ぶ（${helper.name}）`
+              ? '案内役を呼ぶ'
               : turn
                 ? `${helper.name}の説明を閉じる`
                 : `${helper.name}に説明してもらう`
           }
           onClick={resting ? wake : toggle}
         >
-          <span className="helper-dock__shade" aria-hidden="true">
-            <span style={{ maskImage: `url("${helper.silhouette}")` }} />
-          </span>
+          {/* 案内役は交代できるので、だれの影とも分からない形にする */}
+          <svg className="helper-dock__shade" viewBox="0 0 444 426" aria-hidden="true">
+            <circle cx="222" cy="150" r="104" />
+            <path d="M42 426c0-96 74-150 180-150s180 54 180 150z" />
+          </svg>
           {/* 交代したら、前の人の描画が残らないように canvas ごと作り直す */}
           {!resting && <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />}
         </button>
