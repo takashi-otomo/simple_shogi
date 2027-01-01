@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全身で動く案内役（見本）</title>
-<meta name="claude:search" content="絵に網を張り、骨で曲げて動かす、全身のアバターの見本。ボタンで、映す範囲（バストアップ・上半身・全身）や身ぶり（手を振る・おじぎ・よろこぶ）を切り替え、読みがなで口を動かせる。淡い色の画面に、人物の絵と操作のボタンが並ぶ。2D のメッシュアバター、Vtuber 風の立ち絵のデモ。">
+<meta name="claude:search" content="絵に網を張り、骨で曲げて動かす、全身のアバターの見本。ボタンで、映す範囲（バストアップ・上半身・全身）や身ぶり（手を振る・おじぎ・ジャンプ・よろこぶ）を切り替え、読みがなで口を動かせる。淡い色の画面に、人物の絵と操作のボタンが並ぶ。2D のメッシュアバター、Vtuber 風の立ち絵のデモ。">
 <style>
   :root { --bg: #f5f1ea; --ink: #2b2530; --sub: #6d6472; --card: #fffdf9; --line: #e2d9cc; --accent: #d9557a; --stage: #fbf6ee; color-scheme: light; }
   body.dark { --bg: #1b1a20; --ink: #f1ecf3; --sub: #a79fb0; --card: #26242d; --line: #3a3743; --accent: #ff8fb0; --stage: #2d2a35; color-scheme: dark; }
@@ -59,7 +59,7 @@
         <button data-view="bust">バストアップ</button><button data-view="half">上半身</button><button data-view="full" aria-pressed="true">全身</button>
       </div></fieldset>
       <fieldset><legend>身ぶり</legend><div class="row" id="acts">
-        <button data-act="wave">手を振る</button><button data-act="showL">左を示す</button><button data-act="showR">右を示す</button><button data-act="bow">おじぎ</button><button data-act="nod">うなずく</button><button data-act="joy">よろこぶ</button>
+        <button data-act="wave">手を振る</button><button data-act="showL">左を示す</button><button data-act="showR">右を示す</button><button data-act="bow">おじぎ</button><button data-act="nod">うなずく</button><button data-act="joy">よろこぶ</button><button data-act="jump">ジャンプ</button><button data-act="cheer">ばんざい</button><button data-act="surprise">びっくり</button><button data-act="shake">首を振る</button><button data-act="tilt">首をかしげる</button>
       </div></fieldset>
       <fieldset><legend>カーソル（指）に合わせる</legend><div class="row">
         <button id="look" aria-pressed="false">顔を向ける</button><button id="point" aria-pressed="false">手で指す</button><button id="smile" aria-pressed="false">にっこり</button>

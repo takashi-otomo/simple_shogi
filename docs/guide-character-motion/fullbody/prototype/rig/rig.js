@@ -74,6 +74,7 @@ const STIFF = { armLU: [110, 12.5], armLF: [120, 12], handL: [150, 12], armRU: [
         packages/runtime/src/engine/{motion,legs,arms}.js から。絵の大きさに合わせる数値（shift・tilt）は avatar.json の stance に置く ---- */
 /** 体重移動: 5 秒で 1 往復。0.9 秒かけて片足へ乗せ替え（5 次の S 字）、1.6 秒とどまる。−0.7（画面の左の足）〜 0.7（右の足） */
 const weightTransfer = (t) => { const D = 0.9, ph = (t + D / 2) % 5, from = ph < 2.5 ? -0.7 : 0.7, u = (ph % 2.5) / D; return u >= 1 ? -from : from - 2 * from * u * u * u * (10 + u * (-15 + 6 * u)) }
+const BOW_ANGLE = 40 * RAD, BOW_NEAR = 0.14   // おじぎ（bow = 1）で上半身を倒す角度と、手前に来た頭が大きく見える割合（sin θ に掛ける。40 度で 9%）
 const TRUNK = [24 * 24, 2 * 0.9 * 24]          // 腰 → 胸 → 頭と、順に遅れて付いてくるばね（胸で約 0.15 秒、頭はさらに約 0.075 秒）
 const ARM_SWING = 4 * RAD, ARM_INWARD = 0.4, ARM_BEND = 6 * RAD   // 下ろした腕が、待っている間に振れる上限（外へ 4 度・内へはその 4 割）と、ひじの曲げ
 
@@ -85,9 +86,19 @@ const GESTURES = {
   wave: [[0, { smile: 1, rootY: 5 }], [0.06, { headR: 5 }], [0.12, { rootY: 0, armRU: 62, armRF: 88, waving: 1 }], [1.95, { waving: 0 }], [2.05, { armRU: 0, armRF: 0, handR: 0 }], [2.15, { headR: 0 }], [2.45, { smile: 0 }]],
   showR: [[0, { yaw: 0.5, rootY: 4 }], [0.06, { headR: 3 }], [0.12, { rootY: 0, armRU: 38, armRF: 22, handR: 12 }], [1.8, { armRU: 0, armRF: 0, handR: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
   showL: [[0, { yaw: -0.5, rootY: 4 }], [0.06, { headR: -3 }], [0.12, { rootY: 0, armLU: 38, armLF: 22, handL: 12 }], [1.8, { armLU: 0, armLF: 0, handL: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
-  bow: [[0, { pitch: 0.45 }], [0.08, { bow: 1, armLU: -10, armRU: -10 }], [1.05, { bow: 0, armLU: 0, armRU: 0 }], [1.2, { pitch: 0 }]],
-  nod: [[0, { pitch: 1 }], [0.06, { bow: 0.14 }], [0.33, { pitch: 0.2 }], [0.62, { pitch: 0.8 }], [0.72, { bow: 0.09 }], [1.0, { pitch: 0 }], [1.1, { bow: 0 }]],
-  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.67, { rootY: 8 }], [0.77, { rootY: 0, jump: 300 }], [1.3, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.4, { pitch: 0 }], [1.95, { smile: 0 }]]
+  bow: [[0, { pitch: 0.45 }], [0.08, { bow: 1, armLU: -8, armRU: -8 }], [1.3, { bow: 0, armLU: 0, armRU: 0 }], [1.45, { pitch: 0 }]],
+  nod: [[0, { pitch: 1 }], [0.06, { bow: 0.3 }], [0.33, { pitch: 0.2 }], [0.62, { pitch: 0.8 }], [0.72, { bow: 0.2 }], [1.0, { pitch: 0 }], [1.1, { bow: 0 }]],
+  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.67, { rootY: 8 }], [0.77, { rootY: 0, jump: 300 }], [1.3, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.4, { pitch: 0 }], [1.95, { smile: 0 }]],
+  // ジャンプ: しゃがんでためる（0.22 秒）→ 踏み切る（ひじを曲げて両手を上げ、見上げる）→ 頂点を過ぎたら腕を下ろす → 着地で沈む → 立つ。空中は約 0.58 秒、高さは約 110
+  jump: [[0, { rootY: 26, bow: 0.22, armLU: -6, armRU: -6, armLF: 16, armRF: 16 }], [0.22, { rootY: 0, bow: 0, jump: 760, armLU: 44, armRU: 44, armLF: 72, armRF: 72, pitch: -0.3, smile: 1 }], [0.55, { armLU: 14, armRU: 14, armLF: 8, armRF: 8, pitch: 0 }], [0.8, { rootY: 12, bow: 0.12, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.0, { rootY: 0, bow: 0 }], [1.5, { smile: 0 }]],
+  // ばんざい: 両腕を上げる。脇の下の絵がまだないので、水平より少し上まで
+  cheer: [[0, { smile: 1, rootY: 6 }], [0.06, { pitch: -0.25 }], [0.12, { rootY: 0, jump: 240, armLU: 92, armRU: 92, armLF: 14, armRF: 14 }], [1.35, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.45, { pitch: 0 }], [1.9, { smile: 0 }]],
+  // びっくり: 0.15 秒で大きくのけぞり、0.35 秒で少し戻して止まる。ひじを曲げて、両手が胸の横まで上がる
+  surprise: [[0, { pitch: -0.6, jump: 210 }], [0.05, { armLU: 12, armRU: 12, armLF: 82, armRF: 82 }], [0.35, { pitch: -0.4 }], [1.05, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.15, { pitch: 0 }]],
+  // 首を振る（いいえ）: 半周期 0.4 秒。2 割ずつ小さくして止める。体は、頭の 2 割だけ逆へ
+  shake: [[0, { yaw: 0.85, chestR: -1.2 }], [0.4, { yaw: -0.7, chestR: 1 }], [0.8, { yaw: 0.55, chestR: -0.8 }], [1.2, { yaw: -0.35, chestR: 0.5 }], [1.6, { yaw: 0, chestR: 0 }]],
+  // 首をかしげる: 目線 → 頭 → 体の順。戻りは逆
+  tilt: [[0, { yaw: 0.25 }], [0.06, { headR: 14 }], [0.14, { chestR: -2, armRU: 5, armRF: 8 }], [1.3, { chestR: 0, armRU: 0, armRF: 0 }], [1.4, { headR: 0 }], [1.5, { yaw: 0 }]]
 }
 
 /** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
@@ -494,9 +505,11 @@ class Avatar {
       for (let k = 0; k < 4; k++) { const w = Wt[v * 4 + k]; if (!w) break; const m = M[I[v * 4 + k]]; px += w * (m[0] * x + m[2] * y + m[4]); py += w * (m[1] * x + m[3] * y + m[5]) }
       out[v * 2] = px; out[v * 2 + 1] = py
     }
-    if (p && chest) {   // 息とおじぎ: 胸から上を持ち上げ・下げる（骨の重みに沿って）
-      const lift = (-p.breath * 2.2 + bow * 58) * this.U, squeeze = bow * 0.03
-      for (let v = 0; v < N; v++) { const y = rest[v * 2 + 1], u0 = 1 - smooth(chest.a[1] - 40 * this.U, chest.a[1] + 90 * this.U, y), up = u0 + (1 - u0) * limbW[v]; if (up > 0) { out[v * 2 + 1] += lift * up; out[v * 2] += (out[v * 2] - cx) * squeeze * up } }   // 腕は、手の先まで胸と一緒に動かす
+    if (p && chest) {   // 息: 胸から上を持ち上げ・下げる（骨の重みに沿って）。腕は、手の先まで胸と一緒に動かす
+      const U = this.U, breath = -p.breath * 2.2 * U
+      for (let v = 0; v < N; v++) { const y = rest[v * 2 + 1], u0 = 1 - smooth(chest.a[1] - 40 * U, chest.a[1] + 90 * U, y), up = u0 + (1 - u0) * limbW[v]; if (up > 0) out[v * 2 + 1] += breath * up }
+      let lift = breath
+      if (Math.abs(bow) > 0.002) lift += this.lean(bow)
       if (this.mesh.sway) this.swing(dt, M[chest.i], lift, bow)
     }
     // 揺れる所: 付け根の動きを、ばねが遅れて追う。先ほど大きく動く
@@ -509,10 +522,34 @@ class Avatar {
     }
   }
 
+  /** おじぎ: 腰を軸に、上半身を手前へ倒す。正面から見ると、
+        胴は、倒した分だけ縦に縮む（高さ d の所が d × (1 − cos θ) だけ下がる）
+        頭は、球に近いので縮めず、首の付け根と一緒に下がり、首を曲げた分だけさらに下がる。手前に来るので、少し大きく見える
+        腕と三つ編みは、重さでまっすぐ下がるので、縮めずに、肩・頭と同じだけ下げる
+      胸を一律に下へずらしていた前の作りは、胴が縮まず、沈むように見えた。戻り値は、胸の揺れの原点が下がった量 */
+  lean(bow) {
+    const { rest, N, headW, limbW, soft } = this.mesh, out = this.out, U = this.U, f = this.av.face, id = (k) => this.bones.find((b) => b.id === k)
+    const hips = id('hips'), neck = id('neck'), chest = id('chest'), th = bow * BOW_ANGLE, k = 1 - Math.cos(th), near = Math.sin(th) * BOW_NEAR
+    const yh = hips ? (hips.a[1] + hips.b[1]) / 2 : chest.a[1] + 200 * U, yn = neck ? (neck.pivot ?? neck.a)[1] : chest.b[1], ys = chest.b[1], yc = f.center[1], dH = yh - yc
+    const cx = hips ? apply(this.M[hips.i], [f.center[0], yh])[0] : f.center[0]
+    const hinge = (y) => 1 - smooth(yh - 120 * U, yh + 30 * U, y), trunk = (y) => hinge(y) * (yh - y) * k
+    const dyArm = (yh - ys) * k, sArm = 1 + near * (yh - ys) / dH, dyHead = (yh - yn) * k + Math.sin(th) * 20 * U, sHead = 1 + near
+    const moved = (this.leanDy ??= new Float32Array(N))
+    for (let v = 0; v < N; v++) {
+      const y = rest[v * 2 + 1], wh = headW[v], wl = Math.max(0, limbW[v] - wh), wt = 1 - wh - wl, h = hinge(y)
+      const dy = wt * trunk(y) + wl * dyArm + wh * (dyHead + (y - yc) * near * 0.5), s = wt * (1 + near * h * clamp((yh - y) / dH, 0, 1.2)) + wl * sArm + wh * sHead
+      moved[v] = dy; out[v * 2 + 1] += dy; out[v * 2] = cx + (out[v * 2] - cx) * s
+    }
+    // 頭から下がる髪（三つ編みなど）は、胴の網に重なっていても、頭と同じだけ下げる
+    for (const s of soft) if (s.bone === 'head') { const L = s.list; for (let i = 0; i < L.length; i += 3) { const v = L[i], d = (dyHead - moved[v]) * L[i + 1]; out[v * 2 + 1] += d; moved[v] += d } }
+    const o = this.av.sway?.origin
+    return o ? trunk(o[1]) : 0
+  }
+
   /** 胸のやわらかい部分の揺れ（NatuPy）。胸の骨の動きから、胸郭の座標での「重力 − 加速度・回る速さ・その変化」を作って渡し、
       返ってきた 19 点のずれを、頂点に配る。絵は正面なので、奥行きの向きのずれは、おじぎで前に傾いたときだけ下向きに見える */
   swing(dt, Mc, lift, bow) {
-    const s = this.av.sway, S = s.scale, o = apply(Mc, s.origin), P = [o[0] / S, -(o[1] + lift) / S], phi = -Math.atan2(Mc[1], Mc[0]), beta = bow * (s.bow ?? 0.6)
+    const s = this.av.sway, S = s.scale, o = apply(Mc, s.origin), P = [o[0] / S, -(o[1] + lift) / S], phi = -Math.atan2(Mc[1], Mc[0]), beta = bow * (s.bow ?? BOW_ANGLE)
     const K = this.kin
     if (!K || !(dt > 0) || !this.swayOn) {   // 始まり・止めている間は、立って止まった状態から
       this.kin = { P, phi, beta, v: [0, 0], a: [0, 0], w: [0, 0, 0], dw: [0, 0, 0] }
@@ -548,7 +585,7 @@ class Avatar {
   compose() {
     const { ctx, av } = this, F = av.face.rect, kx = 256 / F[2], ky = 256 / F[3], m = av.face.mouth
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 256, 256); ctx.setTransform(kx, 0, 0, ky, -F[0] * kx, -F[1] * ky)
-    const lid = this.smile > 0.5 ? 0 : this.lid
+    const lid = this.smile > 0.5 ? 0 : Math.max(this.lid, smooth(0.55, 0.9, this.p?.bow ?? 0))   // 深いおじぎでは、目を伏せる
     av.face.eyes.forEach((e, i) => {
       if (lid > 0.02) { ctx.globalAlpha = smooth(0, 0.7, lid); ctx.drawImage(this.eyes.closed[i], e[0], e[1]) }
       if (this.smile > 0.02) { ctx.globalAlpha = smooth(0, 0.8, this.smile); ctx.drawImage(this.eyes.smile[i], e[0], e[1]) }
