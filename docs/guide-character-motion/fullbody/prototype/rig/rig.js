@@ -209,7 +209,9 @@ function buildMesh(av, rgba, part = {}) {
   // 胸から先の骨（首・頭・肩・腕）に付いている割合。息やおじぎで、胸と一緒に動かすため
   const below = (b) => { for (let k = av.bones.find((o) => o.id === b.parent); k; k = av.bones.find((o) => o.id === k.parent)) if (k.id === 'chest') return true; return false }
   const limbs = av.bones.filter(below).map((b) => b.id), headW = new Float32Array(N), limbW = new Float32Array(N)
-  for (let v = 0; v < N; v++) { headW[v] = weightOf(v, ['head']); limbW[v] = weightOf(v, limbs) }
+  const under = (b, top) => { for (let k = b; k; k = av.bones.find((o) => o.id === k.parent)) if (k.id === top) return true; return false }
+  const heads = av.bones.filter((b) => under(b, 'head')).map((b) => b.id)   // 頭と、頭から下がる物（三つ編みなど）
+  for (let v = 0; v < N; v++) { headW[v] = weightOf(v, heads); limbW[v] = weightOf(v, limbs) }
   return { N, rest, I, Wt, col, cells, soft, headW, limbW }
 }
 

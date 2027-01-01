@@ -1,5 +1,6 @@
 """1 枚の絵を、関節ごとのパーツに分ける（描き直さない。見えている所は元の絵をそのまま切り出す）。
 使い方: python3 tools/parts.py <透明の元絵> <avatar.json> <出力フォルダー>
+  髪を別のパーツに分けるときは、先に tools/hair_split.py を通し、その出力の under.png を元絵として渡す
 avatar.json の "cut" を読む:
   arms: [{seam  : 胴との境目の線（上から下へ。絵の外から外まで）
           seed  : 腕の中の 1 点
@@ -7,6 +8,7 @@ avatar.json の "cut" を読む:
           keep  : 境目をまたいで腕に重なっている、胴の側の物（髪・リボンなど）の多角形
           joints: 関節（体に近い順。ひじ→手首）。at=関節の上の 1 点, dir=先へ向かう向き}]
   lap  : 肩ののりしろの幅（px）。腕を、胴の下へこの幅だけ伸ばす。lapTo より下（脇の下）には付けない
+  back : 袖の裏のふくらみの深さ（px）。backFrom の高さ（肩の関節の少し下）から袖口まで、胴の下へ丸く足す
 出力: upper.webp（袖と上腕）・fore.webp（前腕）・hand.webp（手）・body.webp（それ以外）・check.jpg（確認用）・joints.json（測った関節の中心と太さ）
 のりしろ:
   肩   … 袖を、胴の下へ袖の色で伸ばす
@@ -15,7 +17,7 @@ avatar.json の "cut" を読む:
 import json, math, sys
 from collections import deque
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 src, spec, out = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()), Path(sys.argv[3])
 cut = spec['cut']; im = Image.open(src).convert('RGBA'); W, H = im.size; px = im.load()
@@ -96,6 +98,62 @@ for _ in range(lap):
     for (u, v), c in new.items(): ap[u, v] = c; filled[v * W + u] = 1
     edge = list(new); grown += len(new)
 print(f'肩ののりしろ: {grown}px（幅 {lap}px、仮の塗り）')
+
+# ---- 3b. 袖の裏と、胴の脇の線（腕を上げたときに、腋に見える所） ----
+# 袖は、胴との境目でまっすぐ切ってある。腕を上げると、その切り口が袖の下側に出て、切れて見える。
+#   袖の裏 … 袖の切り口から胴の下へ、丸くふくらんだ形を陰の色で足し、ふちの 2px を線の色でなぞる（立っている間は、胴の下に隠れる）
+#   胴の脇 … 腕を外した切り口に、線が無い所だけ、線を足す
+# どちらも仮の塗り。画像生成で描き足した絵が届いたら、差し替える
+back, y_from = cut.get('back', 0), cut.get('backFrom', cut.get('lapTo', 0) - 15)
+for n, a in enumerate(cut['arms'], 1):
+    if not back: break
+    s = a['side']
+    def edge(y):
+        """その高さで、袖のいちばん胴寄りの画素（切り口）。袖口の角のように、境目から離れている所も追う"""
+        sx = int(round(seam_x(a['seam'], y)))
+        for d in range(3, -9, -1):
+            x = sx - s * d
+            if arm[y * W + x] == n and seg[y * W + x] == 0 and ap[x, y][3] > 200: return x
+        return None
+    # 胴が重なっている高さだけに足す（胴の無い所に足すと、立っている間も、脇の下のすき間にはみ出して見える）
+    rows = [y for y in range(y_from, H) if seam_x(a['seam'], y) is not None and edge(y) is not None and bp[edge(y) - s * 3, y][3] > 200]
+    rows = [y for k, y in enumerate(rows) if y - rows[0] == k]                     # 途中で切れたら、そこまで
+    y0, y1 = rows[0], rows[-1]
+    near = [px[x, y][:3] for y in range(y0, y1) for x in range(edge(y) + s * 1, edge(y) + s * 40, s) if arm[y * W + x] == n and px[x, y][3] > 200]
+    dark = [c for c in near if max(c) < 120]; ink = median(dark) if dark else (96, 76, 70, 255)
+    lit = [c for c in near if min(c) > 200]; tone = median(lit) if lit else a['tone']
+    shade = tuple(int(v * f) for v, f in zip(tone[:3], (0.86, 0.84, 0.87)))       # 袖の裏は陰になるので、少し暗く、わずかに青く
+    edges = {y: edge(y) for y in range(y0, y1 + 1)}; added = lined = 0
+    # 形: 肩の関節のすぐ下で、のりしろと同じ幅から始めて広げ、袖口に向けて丸く閉じる（関節のそばが浅いと、腕を上げたときに、のりしろの白がのぞく）
+    ef = {y: sum(edges[min(y1, max(y0, y + k))] for k in range(-3, 4)) / 7 for y in edges}      # 切り口のがたつきを、ならす
+    deep = lambda y: (lap + (back - lap) * min(1, (y - y0) / 8)) * math.sin(math.pi / 2 * min(1, (y1 - y) / (0.5 * (y1 - y0)))) ** 0.6
+    K = 4; x_lo, x_hi = min(edges.values()) - back - 6, max(edges.values()) + back + 6; bw, bh = x_hi - x_lo, y1 - y0 + 12
+    big = Image.new('L', (bw * K, bh * K), 0)
+    outer = [((ef[y] - s * deep(y) - x_lo + 0.5) * K, (y - y0 + 6 + 0.5) * K) for y in range(y0, y1 + 1)]
+    inner = [((ef[y] + s * 2 - x_lo + 0.5) * K, (y - y0 + 6 + 0.5) * K) for y in range(y1, y0 - 1, -1)]
+    ImageDraw.Draw(big).polygon(outer + inner, fill=255)
+    M = big.resize((bw, bh), Image.LANCZOS)                                                       # 袖の裏の形（ふちは、なめらか）
+    mine = Image.new('L', (bw, bh), 0); ml = mine.load()
+    for yy in range(bh):
+        for xx in range(bw):
+            if arm[(yy + y0 - 6) * W + xx + x_lo] == n or ap[xx + x_lo, yy + y0 - 6][3] > 200: ml[xx, yy] = 255   # 元からの袖と、肩ののりしろ（上の端は、のりしろに、線なしでつなぐ）
+    E = ImageChops.lighter(M, mine).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(0.6))   # 袖と合わせた形を 2px 削る。削られた所が、ふちの線
+    Ml, El = M.load(), E.load()
+    for yy in range(bh):
+        for xx in range(bw):
+            x, y = xx + x_lo, yy + y0 - 6; m = Ml[xx, yy]
+            if m < 8 or arm[y * W + x] == n or bp[x, y][3] < 200: continue                       # 元からの袖と、胴の無い所には描かない
+            k = 1 - El[xx, yy] / 255; ap[x, y] = tuple(int(u + (v - u) * k) for u, v in zip(shade, ink[:3])) + (m,); added += 1
+    for y in range(y0, y1 + 1):
+        # 胴の切り口: 外から内へたどって、最初の胴の画素が明るければ、線の色にする
+        sx = int(round(seam_x(a['seam'], y)))
+        for d in range(-6, 8):
+            x = sx - s * d
+            if bp[x, y][3] > 200:
+                if sum(bp[x, y][:3]) > 150 * 3 and sum(bp[x - s, y][:3]) > 150 * 3:
+                    bp[x, y] = ink[:3] + (255,); bp[x - s, y] = tuple((p + q) // 2 for p, q in zip(ink[:3], bp[x - s, y][:3])) + (255,); lined += 1
+                break
+    print(f'腕 {n}: 袖の裏 {added}px（高さ {y0}〜{y1}、深さ {back}px）、胴の脇の線 {lined} 行、線の色 {ink[:3]}')
 
 # ---- 4. 関節ののりしろ: 体に近い側のパーツの端に、関節を中心にした半円を足す ----
 found = []
