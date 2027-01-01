@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import cv2
 from PIL import Image
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from crumbs import CRUMB, bodies, crumbs
 
 GREEN_OVER = 12        # g − max(r, b) が、これより大きい画素を「緑」と数える
 GREEN_MAX = 0.01       # 輪郭の帯のうち、緑の割合の上限
@@ -15,6 +17,7 @@ BAND = 2               # 輪郭の帯の幅（画素）
 SHOULDER_COVER = 0.97  # 着せ替えの胴が、元の胴の肩（腕の切り口の両側）を覆う割合の下限
 BUST_IOU = 0.97        # 胸のパーツの、不透明な範囲の重なり（IoU）の下限
 FACE_DIFF = 2.0        # 顔の範囲の、色の差の平均の上限（0〜255）
+CRUMB_SEEN = 64         # かけらと数える濃さ（いちばん濃い所のα）。これ以下は、目に見えないので数えない
 SOLID = 128            # 「不透明」と数えるα（これより大きい）
 HAND_REST_MIN = 0.90   # 気をつけの手の長さ ÷ 開いた手の長さ の下限（短いと、指のない手袋のように見える。2027-01-01 に利用者が見つけた。直す前は 0.80）
 HAND_REST_MAX = 1.15   # 同じく上限
@@ -128,6 +131,8 @@ def main():
     over_g = [r[0] for r in rows if r[3] == '不合格']; over_b = [r[0] for r in rows if r[6] != '参考']
     add('縁の緑の残り（輪郭の帯のうち、緑の画素の割合）', f'最大 {worst_g[1] * 100:.2f}%（{worst_g[0]}）' + (f'。不合格 {len(over_g)} 枚: {"・".join(over_g)}' if over_g else f'。{len(rows)} 枚とも基準内'),
         f'どのパーツも {GREEN_MAX * 100:.0f}% 未満（帯 = 透明な画素から {BAND} 画素以内の、透明でない画素。緑 = g − max(r, b) > {GREEN_OVER}）', not over_g)
+    left = {k: crumbs(images[k][..., 3], CRUMB_SEEN)[1] for k in bodies(av) if k in images}
+    add('胴に、離れたかけらが残っていない（腕を上げると、脇の横の空中に浮く）', '・'.join(f'{k} {n} 個' for k, n in left.items()), f'どの胴も 0 個（{CRUMB} 画素より小さい、離れたかたまり）', not any(left.values()))
     add('透明な所の色（輪郭のすぐ外の、透明な画素のうち、黒の割合）', f'最大 {worst_b[1] * 100:.2f}%（{worst_b[0]}）' + (f'。{BLACK_MAX * 100:.0f}% 以上 {len(over_b)} 枚: {"・".join(over_b)}' if over_b else f'。{len(rows)} 枚とも {BLACK_MAX * 100:.0f}% 未満'),
         f'判定しない（参考。輪郭から {BAND} 画素以内の、完全に透明な画素の RGB が (0,0,0) の割合）', None,
         note='描くときは、絵を読み込む段で色に濃さを掛けている（UNPACK_PREMULTIPLY_ALPHA_WEBGL）ので、透明な画素の色は画面に出ない。WebP の保存（色を保つ設定なし）は、全部が透明な 8 画素のかたまりを黒にそろえるので、まっすぐな切り口（スカートの下の胴と脚）で黒が増える。値が大きく増えたら、切り口の形が変わった合図として見る')

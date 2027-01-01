@@ -19,4 +19,5 @@ for f in $V/rig/outfits/*.json; do
   if [ -f "$V/art/outfits/$n/upper/nohair.png" ]; then py $V/tools/outfit.py $J $V/art/outfits/$n $P $V/art/base1/spread/spread.png 2>&1 | tail -1 | cut -c1-120
   else echo "衣装 $n: 絵がまだない（art/outfits/$n/upper/nohair.png）ので、飛ばした"; fi
 done
+py $V/tools/crumbs.py $J $P                                                                            # 胴に残った、離れた小さなかけらを消す
 cd $V && /usr/bin/python3 build.py base1t
