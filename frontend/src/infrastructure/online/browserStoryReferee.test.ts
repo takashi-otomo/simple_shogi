@@ -183,6 +183,19 @@ describe('ストーリーの勝ちを確かめるサーバー', () => {
       ])
     })
 
+    it('届いた話を相手ごとに持ち、進行を消すと消える', async () => {
+      const readings = { b24: { facts: [], stories: [], ties: ['関係'], hasMore: false } }
+      saveProof(await proofWith(1))
+      const { referee, storyProgress } = await openStoryReferee(publicKey)
+      serve({ '/beyond': answer(200, { beyond: { ...NAMELESS, readings } }) })
+      const changed = vi.fn()
+      referee.watch(changed)()
+      await vi.waitFor(() => expect(changed).toHaveBeenCalled())
+      expect(referee.beyonds().komorebi?.readings).toEqual(readings)
+      storyProgress.save({ komorebi: [] })
+      expect(referee.beyonds().komorebi?.readings).toEqual({})
+    })
+
     it('達人のバッジがなければ、たずねない', async () => {
       saveProof(await proofOf('fuuta'))
       const { referee } = await openStoryReferee(publicKey)
@@ -242,6 +255,7 @@ describe('ストーリーの勝ちを確かめるサーバー', () => {
       storyProgress.save({ komorebi: [] })
       expect(referee.beyonds().komorebi).toEqual({
         people: [],
+        readings: {},
         record: { beaten: [], badges: {}, streak: 0 }
       })
     })

@@ -3,7 +3,7 @@ import { STORIES } from '../domain/cpu/story'
 import type { AchievementId } from '../domain/record/types'
 import { characterText, profileText } from '../presentation/cpuCharacters'
 import { PROOF_TEXTS } from '../presentation/onlineText'
-import type { Outcome } from '../presentation/beyondText'
+import { heardText, type Outcome } from '../presentation/beyondText'
 import { CpuAvatar } from './CpuAvatar'
 import { EarnedAchievements } from './EarnedAchievements'
 import { EarnedBadge, MasterEarned, type EarnedBadgeProps } from './EarnedBadge'
@@ -22,6 +22,8 @@ export interface GameResultExtraProps {
   appeared?: CpuCharacter | null
   /** 最後の相手との対局の後の、連勝の数 */
   streak?: number | null
+  /** 今回の勝ちで、新しい話を聞けた相手 */
+  heardFrom?: CpuCharacter | null
   outcome?: Outcome
   /** 勝ちをサーバーで確かめている様子 */
   proof?: keyof typeof PROOF_TEXTS
@@ -37,6 +39,7 @@ export function GameResultExtra({
   earnedBadge,
   appeared,
   streak,
+  heardFrom,
   outcome = 'win',
   proof,
   suggestsPractice
@@ -68,6 +71,7 @@ export function GameResultExtra({
           {appeared && <Appeared character={appeared} />}
         </>
       )}
+      {heardFrom && <p className="next-opponent">{heardText(characterText(heardFrom).name)}</p>}
       {suggestsPractice && (
         <p className="next-opponent">対 CPU 戦で、勝った相手や駒落ちの練習もできます。</p>
       )}

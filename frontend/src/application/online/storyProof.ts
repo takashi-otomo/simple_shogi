@@ -1,6 +1,6 @@
 /** ストーリーの勝ちを、サーバーで確かめるためにやり取りするもの。サーバーと同じ型を使う */
 import type { Challenge } from '../../domain/cpu/challenge'
-import type { BeyondRecord } from '../../domain/record/beyond'
+import type { BeyondRecord, Readings } from '../../domain/record/beyond'
 import type { StoryId } from '../../domain/cpu/character'
 import type { CpuLevel } from '../../domain/cpu/levels'
 import type { CpuStyle } from '../../domain/cpu/style'
@@ -52,6 +52,8 @@ export interface RevealedPerson {
 }
 export interface Revealed {
   readonly people: readonly RevealedPerson[]
+  /** 聞けた話。人物の id ごと */
+  readonly readings?: Readings
 }
 /** 絵の種類（full・face・表情）ごとの data URL */
 export type RevealedImages = Readonly<Record<string, string>>
