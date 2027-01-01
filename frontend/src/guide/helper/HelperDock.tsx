@@ -421,8 +421,23 @@ export function HelperDock({
             className="helper-dock__bubble"
             role="group"
             aria-label={`${helper.name}の説明`}
+            data-speaking={!finished && !paused && !held}
             onClick={skip}
           >
+            <svg
+              className="helper-dock__tail"
+              viewBox="0 0 40 24"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M40 2 1 9l39 13" />
+            </svg>
+            <span className="helper-dock__name" aria-hidden="true">
+              {helper.name}
+              <i />
+              <i />
+              <i />
+            </span>
             <p className="helper-dock__spoken" aria-live="polite">
               {turn.line.text}
             </p>
