@@ -12,6 +12,7 @@ V=$(cd "$HERE/../.." && pwd)
 NAME=${1:-base1t}
 URL=${2:-http://localhost:8791/index-$NAME.html}
 OUT=${3:-$V/check-out/$NAME}
+case "$OUT" in /*) ;; *) OUT="$PWD/$OUT" ;; esac   # 相対パスは、呼んだ場所からの絶対パスに直す（絵の検査は、別のフォルダーで動くため）
 MAS=${MAS:-$V/../mesh-avatar-studio}   # Python の実行（uv）と Playwright を借りる所
 mkdir -p "$OUT"
 

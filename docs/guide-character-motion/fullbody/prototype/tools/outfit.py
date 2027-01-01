@@ -134,6 +134,7 @@ for a in A:
     pick = m & (seg == 2); L['hand'][pick] = arm[pick]
     joints.append({'side': a['side'], 'joints': info})
 parts = {'body': body, 'bust': bust, **L}
+cut_src = {}; cut_span = {}   # 気をつけの手の、切り口のそばの上下の範囲（手の絵で測り、手首ののりしろにも使う）
 for k in ('handRest', 'wristRest'):
     g = rgba(out / f'{k}.webp')
     if cfg.get('gloves'):   # 気をつけの手: 元の人物の手を、手袋の色に塗り替える（線と陰の明るさの比は残す）
@@ -150,6 +151,40 @@ for k in ('handRest', 'wristRest'):
         fill_r = edge_red & between; g[..., :3][fill_r] = cv2.inpaint(np.ascontiguousarray(g[..., :3]), edge_red.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)[fill_r]
         g[edge_red & ~between] = 0                                 # 手の外へ飛び出した分は、消す
         print(f'{k}: 手首の切り口の赤い縁 {int(edge_red.sum())}px（埋めた {int(fill_r.sum())}・消した {int((edge_red & ~between).sum())}）')
+        # 切り口の 1〜2 列は、元の人物の腕おおいの縁の高さ（手首より上下に長い）で、線のとげになって腕の外へ出る。切り口のそばを、手首の上下の範囲に切りそろえる
+        solid = g[..., 3] > 128; cutoff = np.zeros_like(solid)
+        for si, side in enumerate((xs < mid, xs >= mid)):
+            cols = np.nonzero((solid & side).any(axis=0))[0]
+            if not len(cols): continue
+            inward = -1 if side[0, 0] else 1; ex = cols.max() if side[0, 0] else cols.min()
+            if k == 'handRest':
+                rows = np.nonzero(solid[:, ex + inward * 9] & side[:, ex + inward * 9])[0]
+                if len(rows): cut_span[si] = (int(rows.min()), int(rows.max()))
+            if si not in cut_span: continue
+            y0, y1 = cut_span[si]; near = side & (np.abs(xs - ex) <= 8)
+            cutoff |= near & (g[..., 3] > 0) & ((ys < y0) | (ys > y1))
+        g[cutoff] = 0
+        # 切り口のそばの 10 列は、元の人物の腕おおいが落とす陰で、手首の側ほど赤く濃い。素肌の前腕の先と色が合わず、手首を横切る線に見える。
+        # 手の内側の色（切り口から 10 列）から、前腕の先の色へ、なめらかに替える。前腕の先が肌の色でない所（リストバンドなど）は、触らない
+        FS = skinlike(L['fore']); blended = 0
+        for si, side in enumerate((xs < mid, xs >= mid)):
+            if si not in cut_span: continue
+            cols = np.nonzero((solid & side).any(axis=0))[0]
+            if not len(cols): continue
+            inward = -1 if side[0, 0] else 1; ex = cols.max() if side[0, 0] else cols.min(); y0, y1 = cut_span[si]; fx = ex - inward * 4
+            frows = np.nonzero(FS[:, fx])[0]
+            if len(frows) < 10: continue
+            f0, f1 = int(frows.min()), int(frows.max())
+            if k == 'handRest': cut_src[si] = g[:, ex + inward * 10, :3].astype(np.float32).copy()   # 手の内側の色は、手の絵で測る（手首ののりしろは丸く、10 列先が透明な行がある）
+            src = cut_src[si]
+            for d in range(10):
+                x = ex + inward * d; w_f = 1 - d / 10
+                for y in range(y0 + 2, y1 - 1):
+                    fy = int(round(f0 + (y - y0) * (f1 - f0) / max(1, y1 - y0)))
+                    if g[y, x, 3] > 128 and FS[fy, fx]:
+                        g[y, x, :3] = np.clip((1 - w_f) * src[y] + w_f * L['fore'][fy, fx, :3].astype(np.float32), 0, 255).astype(np.uint8); blended += 1
+        print(f'{k}: 切り口のそばを、前腕の先の色へなめらかに替えた {blended}px')
+        print(f'{k}: 切り口のとげ {int(cutoff.sum())}px を消した（上下の範囲 {cut_span}）')
     g[g[..., 3] == 0] = 0; parts[k] = g
 
 # ---- 脚・スカート・尾・髪 ----
