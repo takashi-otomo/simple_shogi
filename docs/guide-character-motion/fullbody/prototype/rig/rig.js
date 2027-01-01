@@ -77,14 +77,17 @@ const weightTransfer = (t) => { const D = 0.9, ph = (t + D / 2) % 5, from = ph <
 const TRUNK = [24 * 24, 2 * 0.9 * 24]          // 腰 → 胸 → 頭と、順に遅れて付いてくるばね（胸で約 0.15 秒、頭はさらに約 0.075 秒）
 const ARM_SWING = 4 * RAD, ARM_INWARD = 0.4, ARM_BEND = 6 * RAD   // 下ろした腕が、待っている間に振れる上限（外へ 4 度・内へはその 4 割）と、ひじの曲げ
 
-/* 身ぶり: [秒, {値}] の並び。角度は度。値はばねで追うので、少し行き過ぎて戻る */
+/* 身ぶり: [秒, {値}] の並び。角度は度。値はばねで追うので、少し行き過ぎて戻る。
+   時間の取り方は、live2d-add-motion-sample-web-ui（MIT License, https://github.com/shinshin86/live2d-add-motion-sample-web-ui）の見本から読み取った型に合わせた:
+   顔（目・笑顔）→ 頭 → 体・腕の順に 0.05〜0.1 秒ずつ遅らせ、戻りは逆の順にさらに 0.1 秒遅らせる。体は頭の 15〜45%。往復は 2〜4 割ずつ小さくする。
+   うなずきは、半周期 0.3 秒台で 2 回（2 回目は 1 回目の 8 割、間は戻しきらない）。コードは写していない */
 const GESTURES = {
-  wave: [[0, { rootY: 5 }], [0.1, { rootY: 0, armRU: 62, armRF: 88, headR: 5, smile: 1, waving: 1 }], [1.9, { waving: 0 }], [2.0, { armRU: 0, armRF: 0, handR: 0, headR: 0, smile: 0 }]],
-  showR: [[0, { rootY: 4 }], [0.1, { rootY: 0, armRU: 38, armRF: 22, handR: 12, headR: 3, yaw: 0.5 }], [1.8, { armRU: 0, armRF: 0, handR: 0, headR: 0, yaw: 0 }]],
-  showL: [[0, { rootY: 4 }], [0.1, { rootY: 0, armLU: 38, armLF: 22, handL: 12, headR: -3, yaw: -0.5 }], [1.8, { armLU: 0, armLF: 0, handL: 0, headR: 0, yaw: 0 }]],
-  bow: [[0, { bow: 1, armLU: -10, armRU: -10 }], [0.9, { bow: 0, armLU: 0, armRU: 0 }]],
-  nod: [[0, { pitch: 0.9 }], [0.22, { pitch: -0.15 }], [0.4, { pitch: 0.7 }], [0.62, { pitch: 0 }]],
-  joy: [[0, { rootY: 14, smile: 1 }], [0.13, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38 }], [0.62, { rootY: 8 }], [0.72, { rootY: 0, jump: 300 }], [1.25, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.9, { smile: 0 }]]
+  wave: [[0, { smile: 1, rootY: 5 }], [0.06, { headR: 5 }], [0.12, { rootY: 0, armRU: 62, armRF: 88, waving: 1 }], [1.95, { waving: 0 }], [2.05, { armRU: 0, armRF: 0, handR: 0 }], [2.15, { headR: 0 }], [2.45, { smile: 0 }]],
+  showR: [[0, { yaw: 0.5, rootY: 4 }], [0.06, { headR: 3 }], [0.12, { rootY: 0, armRU: 38, armRF: 22, handR: 12 }], [1.8, { armRU: 0, armRF: 0, handR: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
+  showL: [[0, { yaw: -0.5, rootY: 4 }], [0.06, { headR: -3 }], [0.12, { rootY: 0, armLU: 38, armLF: 22, handL: 12 }], [1.8, { armLU: 0, armLF: 0, handL: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
+  bow: [[0, { pitch: 0.45 }], [0.08, { bow: 1, armLU: -10, armRU: -10 }], [1.05, { bow: 0, armLU: 0, armRU: 0 }], [1.2, { pitch: 0 }]],
+  nod: [[0, { pitch: 1 }], [0.06, { bow: 0.14 }], [0.33, { pitch: 0.2 }], [0.62, { pitch: 0.8 }], [0.72, { bow: 0.09 }], [1.0, { pitch: 0 }], [1.1, { bow: 0 }]],
+  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.67, { rootY: 8 }], [0.77, { rootY: 0, jump: 300 }], [1.3, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.4, { pitch: 0 }], [1.95, { smile: 0 }]]
 }
 
 /** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
