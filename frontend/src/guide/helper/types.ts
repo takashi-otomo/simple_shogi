@@ -21,8 +21,8 @@ export interface HelperRig {
   act(pose: HelperPose): void
   /** 見る先。null なら正面 */
   look(target: Element | null): void
-  /** 読みがなに合わせて口を動かす */
-  speak(yomi: string): void
+  /** 読みがなに合わせて口を動かす。rate は、ふつうの速さに対する時間の倍率 */
+  speak(yomi: string, rate?: number): void
   hush(): void
   destroy(): void
 }

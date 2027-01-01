@@ -121,7 +121,7 @@
 }
 
 /* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
-.guide-dialog :is(.helper-dock__change, .helper-dock__rest) {
+.guide-dialog :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) {
   position: absolute;
   display: grid;
   place-items: center;
@@ -139,12 +139,17 @@
   left: -12px;
 }
 
+.guide-dialog .helper-dock__settings {
+  right: -12px;
+  bottom: -12px;
+}
+
 .guide-dialog .helper-dock__rest {
   top: -12px;
   right: -12px;
 }
 
-.helper-dock__stage :is(.helper-dock__change, .helper-dock__rest) svg {
+.helper-dock__stage :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) svg {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
@@ -289,6 +294,32 @@
   }
 }
 
+/* 前へ・止める・次へ。文字が替わっても、隣のボタンを動かさない */
+.helper-dock__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.helper-dock__controls .button {
+  min-width: 64px;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+
+.helper-dock__controls .helper-dock__pause {
+  min-width: 76px;
+}
+
+.helper-dock__pause[data-paused='true'] {
+  border-color: var(--ai);
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+
+.guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
+  min-height: 44px;
+}
+
 /* スマホの縦と横。Dialog.css の余白に合わせる */
 @media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
   .guide-dialog .dialog__actions:has(.helper-dock) {
@@ -298,7 +329,7 @@
   }
 
   /* 押せる範囲が段の下へはみ出すと、ダイアログ全体が少し動いてしまう */
-  .guide-dialog .helper-dock__change {
+  .guide-dialog :is(.helper-dock__change, .helper-dock__settings) {
     bottom: -8px;
   }
 }
@@ -334,9 +365,20 @@
     align-self: center;
   }
 
-  .helper-dock__next {
+  .helper-dock__controls {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
+    gap: 4px;
+  }
+
+  .helper-dock__controls .button,
+  .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
+    min-width: 48px;
+    padding-inline: 6px;
+  }
+
+  .helper-dock__controls .helper-dock__pause {
+    min-width: 56px;
   }
 
   .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
@@ -347,6 +389,20 @@
 @media (max-height: 500px) and (orientation: landscape) {
   .helper-dock__stage {
     width: 64px;
+  }
+
+  /* 絵が低いので、歯車と押せる範囲が重ならないよう、上へずらす */
+  .guide-dialog .helper-dock__rest {
+    top: -18px;
+  }
+
+  .helper-dock__controls .button {
+    min-width: 52px;
+    padding-inline: 8px;
+  }
+
+  .helper-dock__controls .helper-dock__pause {
+    min-width: 60px;
   }
 
   .helper-dock__bubble {

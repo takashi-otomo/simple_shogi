@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import type { GuideSpeed } from '../../application/ports/guideHelper'
 import { Button } from '../../components/Button'
 import { nextHelper, type Helper } from './helpers'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
@@ -35,6 +36,10 @@ const playingVideos = (body: Element | null) =>
 /** 休んだまま開いてから、呼び戻す所を知らせるまで */
 const HINT_DELAY_MS = 600
 
+/** 8 枚の歯の歯車 */
+const GEAR =
+  'M10.3 3h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM15 13.6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
+
 /** 電源の印を、縮めてから少し行き過ぎて戻す。続けて押されたら、前の動きをやめて始め直す */
 function pop(mark: SVGSVGElement | null, delay = 0) {
   mark?.getAnimations?.().forEach((running) => running.cancel())
@@ -53,6 +58,9 @@ export function HelperDock({
   body,
   order,
   animates,
+  speed,
+  held,
+  onSettings,
   turn,
   onTurn
 }: {
@@ -66,10 +74,17 @@ export function HelperDock({
   /** 説明できる図の id。本文に出ている順 */
   order: readonly string[]
   animates: boolean
+  /** 文字の速さ */
+  speed: GuideSpeed
+  /** 設定を開いている間など、説明を待たせるか */
+  held: boolean
+  onSettings: () => void
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn | null) => void
 }) {
   const [spokenTurn, setSpokenTurn] = useState<HelperTurn | null>(null)
+  /** 止めた説明。ほかの説明に移ったら、止めていないことになる */
+  const [pausedTurn, setPausedTurn] = useState<HelperTurn | null>(null)
   const [quiet, setQuiet] = useState(false)
   const [turning, setTurning] = useState<'out' | 'in' | null>(null)
   const turnTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -80,6 +95,9 @@ export function HelperDock({
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
   const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
+  const preceding = turn?.id ? order[order.indexOf(turn.id) - 1] : undefined
+  const paused = turn !== null && pausedTurn === turn
+  const flows = animates && speed !== 'instant'
   const other = nextHelper(helper)
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
@@ -123,14 +141,27 @@ export function HelperDock({
     onTurn(helperTurn(helper, id, at, { continues: true, reveals }))
   }
 
-  const { typed, skip } = useSpeech(turn, animates, rig, () => {
+  const onSpoken = () => {
     if (!turn) return
+    // 一度に出すときは、読む速さが分からないので、押されるまで待つ
+    if (!flows) return setSpokenTurn(turn)
     // 名乗ったあと、図が見えていれば、その説明に入る
     const shown = turn.id === null ? shownPicture() : undefined
     if (shown) speakAt(shown, 0, true)
     else if (turn.id !== null && turn.continues && !isLast)
       speakAt(turn.id, turn.at + 1, watches(body.current, turn))
     else setSpokenTurn(turn)
+  }
+  const {
+    typed,
+    rest: untyped,
+    skip
+  } = useSpeech(turn, {
+    animates,
+    speed,
+    held: held || paused,
+    rig,
+    onSpoken
   })
 
   // スクロールが止まったら、見えている図の説明を始める。離れたら黙る
@@ -296,6 +327,15 @@ export function HelperDock({
     speakAt(next, GREETING, false)
   }
 
+  /** 1 つ前の説明へ。図のはじめからは、前の図の最後へ戻る */
+  const goBack = () => {
+    if (!turn || turn.id === null) return
+    if (turn.at !== GREETING) speakAt(turn.id, turn.at - 1, true)
+    else if (preceding) speakAt(preceding, helper.talks[preceding].points.length - 1, true)
+  }
+  const canGoBack =
+    turn !== null && turn.id !== null && (turn.at !== GREETING || preceding !== undefined)
+
   return (
     <div
       className="helper-dock"
@@ -347,6 +387,17 @@ export function HelperDock({
                 <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
               </svg>
             </button>
+            <button
+              type="button"
+              className="helper-dock__settings"
+              aria-label="案内役の設定"
+              title="案内役の設定"
+              onClick={onSettings}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={GEAR} />
+              </svg>
+            </button>
           </>
         )}
         {/* 休んでいる間も同じ場所に残し、同じ印で戻せるようにする */}
@@ -380,13 +431,24 @@ export function HelperDock({
               {turn.line.text}
             </p>
             <p aria-hidden="true">
-              <span>{turn.line.text.slice(0, typed)}</span>
-              <span className="helper-dock__hidden">{turn.line.text.slice(typed)}</span>
+              <span>{typed}</span>
+              <span className="helper-dock__hidden">{untyped}</span>
             </p>
           </div>
-          <Button className="helper-dock__next" onClick={goNext}>
-            {isLast && !following ? '最初の図へ' : '次へ'}
-          </Button>
+          <div className="helper-dock__controls">
+            <Button disabled={!canGoBack} onClick={goBack}>
+              前へ
+            </Button>
+            <Button
+              className="helper-dock__pause"
+              disabled={!flows || finished}
+              data-paused={paused}
+              onClick={() => setPausedTurn(paused ? null : turn)}
+            >
+              {paused ? '続ける' : '止める'}
+            </Button>
+            <Button onClick={goNext}>{isLast && !following ? '最初の図へ' : '次へ'}</Button>
+          </div>
         </>
       )}
     </div>

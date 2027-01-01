@@ -1,12 +1,16 @@
 import {
   GUIDE_HELPER_IDS,
+  GUIDE_SPEEDS,
   type GuideHelperId,
-  type GuideHelperRepository
+  type GuideHelperRepository,
+  type GuideSpeed
 } from '../../application/ports/guideHelper'
 
 export const GUIDE_HELPER_STORAGE_KEY = 'shogi_guide_helper_v1'
 export const GUIDE_HELPER_RESTING_STORAGE_KEY = 'shogi_guide_helper_resting_v1'
+export const GUIDE_SPEED_STORAGE_KEY = 'shogi_guide_speed_v1'
 const DEFAULT_HELPER: GuideHelperId = 'itoha'
+const DEFAULT_SPEED: GuideSpeed = 'normal'
 
 export function createLocalStorageGuideHelperRepository(
   storage: Storage = window.localStorage
@@ -39,6 +43,21 @@ export function createLocalStorageGuideHelperRepository(
         storage.setItem(GUIDE_HELPER_RESTING_STORAGE_KEY, String(resting))
       } catch {
         // 保存できなくても、開いている間は休ませる
+      }
+    },
+    loadSpeed() {
+      try {
+        const saved = storage.getItem(GUIDE_SPEED_STORAGE_KEY)
+        return GUIDE_SPEEDS.find((speed) => speed === saved) ?? DEFAULT_SPEED
+      } catch {
+        return DEFAULT_SPEED
+      }
+    },
+    saveSpeed(speed) {
+      try {
+        storage.setItem(GUIDE_SPEED_STORAGE_KEY, speed)
+      } catch {
+        // 保存できなくても、開いている間は選んだ速さにする
       }
     }
   }

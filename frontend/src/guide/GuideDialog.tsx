@@ -7,9 +7,10 @@ import { tacticVideo } from './tactics/video'
 import { circledNumber, formatTimestamp } from './format'
 import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
-import type { GuideHelperRepository } from '../application/ports/guideHelper'
+import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
+import { HelperSettings } from './helper/HelperSettings'
 import { HELPERS, type Helper } from './helper/helpers'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
@@ -402,6 +403,12 @@ function GuideDialogContent({
     setResting(next)
     helperSetting?.saveResting(next)
   }
+  const [speed, setSpeed] = useState(() => helperSetting?.loadSpeed() ?? 'normal')
+  const changeSpeed = (next: GuideSpeed) => {
+    setSpeed(next)
+    helperSetting?.saveSpeed(next)
+  }
+  const [settingUp, setSettingUp] = useState(false)
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -491,6 +498,9 @@ function GuideDialogContent({
                 body={body}
                 order={pictureIds}
                 animates={moves}
+                speed={speed}
+                held={settingUp}
+                onSettings={() => setSettingUp(true)}
                 turn={turn}
                 onTurn={setTurn}
               />
@@ -667,6 +677,14 @@ function GuideDialogContent({
         </Dialog>
       </div>
       {/* Esc で、遊び方まで閉じないように、外に置く */}
+      {settingUp && (
+        <HelperSettings
+          speed={speed}
+          onSpeed={changeSpeed}
+          animates={moves}
+          onClose={() => setSettingUp(false)}
+        />
+      )}
       {kifu && <KeptKifuDialog kifu={kifu} onClose={() => setKifu(null)} animatesMoves={moves} />}
     </>
   )

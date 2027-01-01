@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import type { GuideSpeed } from '../../application/ports/guideHelper'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from '../content'
@@ -22,7 +23,15 @@ const TOPS: Record<string, number> = { [first.id]: 1000, [second.id]: 3000 }
 let scrolled = 0
 const rect = (top: number, height: number) => ({ top, height, bottom: top + height }) as DOMRect
 
-function Guide({ animates = true }: { animates?: boolean }) {
+function Guide({
+  animates = true,
+  speed = 'normal',
+  held = false
+}: {
+  animates?: boolean
+  speed?: GuideSpeed
+  held?: boolean
+}) {
   const body = useRef<HTMLDivElement>(null)
   const [turn, setTurn] = useState<HelperTurn | null>(null)
   const [helper, setHelper] = useState(itoha)
@@ -54,6 +63,9 @@ function Guide({ animates = true }: { animates?: boolean }) {
         body={body}
         order={shots.map(({ id }) => id)}
         animates={animates}
+        speed={speed}
+        held={held}
+        onSettings={onSettings}
         turn={turn}
         onTurn={setTurn}
       />
@@ -61,6 +73,8 @@ function Guide({ animates = true }: { animates?: boolean }) {
   )
 }
 
+const onSettings = vi.fn()
+const button = (name: string) => screen.getByRole('button', { name })
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const scrollTo = (top: number) => {
   scrolled = top
@@ -103,7 +117,11 @@ describe('HelperDock', () => {
       return this.hasAttribute('data-at') ? rect(top + 40, 20) : rect(top, 200)
     })
   })
-  afterEach(() => void vi.useRealTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    onSettings.mockClear()
+  })
 
   it('説明できる図が見えるまでは、黙っている', () => {
     render(<Guide />)
@@ -221,6 +239,160 @@ describe('HelperDock', () => {
     expect(shown()).toBe('')
     fireEvent.click(bubble()!)
     expect(shown()).toBe(talk.points[1].text)
+  })
+
+  describe('説明の操作', () => {
+    it('「止める」で文字も次への移動も止まり、「続ける」で続きから出る', () => {
+      render(<Guide />)
+      scrollTo(950)
+      waitFor(() => shown()!.length > 3)
+      const before = shown()
+      press('止める')
+      wait(20000)
+      expect(shown()).toBe(before)
+      press('続ける')
+      wait(400)
+      expect(shown()!.length).toBeGreaterThan(before!.length)
+      expect(spoken()!.startsWith(shown()!)).toBe(true)
+      waitFor(() => spoken() === talk.points[0].text)
+    })
+
+    it('言い終えて次へ進むまでの間に止めても、進まない', () => {
+      render(<Guide />)
+      scrollTo(950)
+      waitFor(() => shown() === talk.greeting.text)
+      press('止める')
+      wait(20000)
+      expect(spoken()).toBe(talk.greeting.text)
+      press('続ける')
+      waitFor(() => spoken() === talk.points[0].text)
+    })
+
+    it('止めている間に吹き出しを押すと、全文を出したまま待つ', () => {
+      render(<Guide />)
+      scrollTo(950)
+      wait(300)
+      press('止める')
+      fireEvent.click(bubble()!)
+      expect(shown()).toBe(talk.greeting.text)
+      wait(20000)
+      expect(spoken()).toBe(talk.greeting.text)
+      press('続ける')
+      waitFor(() => spoken() === talk.points[0].text)
+    })
+
+    it('止めていても「次へ」で進み、次の説明は止まらずに話す', () => {
+      render(<Guide />)
+      scrollTo(950)
+      press('止める')
+      press('次へ')
+      expect(spoken()).toBe(talk.points[0].text)
+      expect(button('止める')).toBeEnabled()
+      waitFor(() => shown() === talk.points[0].text)
+    })
+
+    it('「前へ」で 1 つ前の説明に戻る。図のはじめからは、前の図の最後へ。最初の説明では押せない', () => {
+      render(<Guide />)
+      scrollTo(950)
+      expect(button('前へ')).toBeDisabled()
+      press('次へ')
+      press('次へ')
+      press('前へ')
+      expect(spoken()).toBe(talk.points[0].text)
+      press('前へ')
+      expect(spoken()).toBe(talk.greeting.text)
+      talk.points.forEach(() => press('次へ'))
+      press('次へ')
+      expect(spoken()).toBe(itoha.talks[second.id].greeting.text)
+      press('前へ')
+      expect(spoken()).toBe(talk.points.at(-1)!.text)
+    })
+
+    it('名乗っている間は、「前へ」を押せない', () => {
+      render(<Guide />)
+      change('京子さん')
+      expect(button('前へ')).toBeDisabled()
+    })
+
+    it('話し終えたら「止める」は押せない。場所は空けない', () => {
+      render(<Guide />)
+      scrollTo(950)
+      talk.points.forEach(() => press('次へ'))
+      waitFor(() => button('止める').hasAttribute('disabled'))
+      expect(button('前へ')).toBeEnabled()
+    })
+  })
+
+  describe('文字の速さ', () => {
+    /** 最初の説明を言い終えるまでの時間 */
+    const secondsFor = (speed: GuideSpeed) => {
+      const { unmount } = render(<Guide speed={speed} />)
+      scrollTo(950)
+      let ms = 0
+      for (; shown() !== talk.greeting.text && ms < 60000; ms += 20) wait(20)
+      unmount()
+      scrolled = 0
+      return ms
+    }
+
+    it('ゆっくりは長く、はやいは短くかかる', () => {
+      const normal = secondsFor('normal')
+      expect(secondsFor('slow') / normal).toBeCloseTo(1.6, 0)
+      expect(secondsFor('slow')).toBeGreaterThan(normal * 1.4)
+      expect(secondsFor('fast')).toBeLessThan(normal * 0.6)
+    })
+
+    it('口も、文字と同じ速さで動かす', () => {
+      const speak = vi.fn()
+      const rig = { act() {}, look() {}, speak, hush() {}, destroy() {} }
+      vi.spyOn(itoha, 'createRig').mockReturnValue(rig)
+      render(<Guide speed="fast" />)
+      scrollTo(950)
+      expect(speak).toHaveBeenLastCalledWith(talk.greeting.yomi, 0.5)
+    })
+
+    it('一度に出すときは、全文をすぐに出し、「次へ」を押すまで進まない', () => {
+      render(<Guide speed="instant" />)
+      scrollTo(950)
+      expect(shown()).toBe(talk.greeting.text)
+      wait(20000)
+      expect(spoken()).toBe(talk.greeting.text)
+      expect(button('止める')).toBeDisabled()
+      press('次へ')
+      expect(shown()).toBe(talk.points[0].text)
+    })
+
+    it('一度に出すときも、名乗ったあとに図の説明へ移れる', () => {
+      render(<Guide speed="instant" />)
+      change('京子さん')
+      wait(2000)
+      scrollTo(950)
+      expect(spoken()).toBe(kyoko.talks[first.id].greeting.text)
+    })
+
+    it('設定を開いている間は止まり、閉じると、選び直した速さで続きを話す', () => {
+      const { rerender } = render(<Guide />)
+      scrollTo(950)
+      waitFor(() => shown()!.length > 3)
+      const before = shown()
+      rerender(<Guide held />)
+      wait(20000)
+      expect(shown()).toBe(before)
+      rerender(<Guide held speed="instant" />)
+      expect(shown()).toBe(talk.greeting.text)
+      rerender(<Guide held speed="slow" />)
+      expect(shown()).toBe(before)
+      rerender(<Guide speed="slow" />)
+      waitFor(() => spoken() === talk.points[0].text)
+    })
+  })
+
+  it('歯車で設定を開く。黙っている間も押せて、休んでいる間はない', () => {
+    render(<Guide />)
+    press('案内役の設定')
+    expect(onSettings).toHaveBeenCalledOnce()
+    press('案内役を休ませる')
+    expect(screen.queryByRole('button', { name: '案内役の設定' })).toBeNull()
   })
 
   it('案内役が話す凡例には、どれにも話す印を付ける', () => {
