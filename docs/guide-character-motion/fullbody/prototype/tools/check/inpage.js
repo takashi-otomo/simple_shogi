@@ -156,6 +156,81 @@
     return { gestures: gestures.filter((g) => GESTURES[g]), items: items.map((it, k) => ({ part: it.part, host: it.host, kind: it.kind, jointY: it.jointY, hostFound: it.hostFound, total: it.total, scope: it.scope, pairs: it.pairs.length, outside: it.scope - it.pairs.length, sameFx: it.pairs.filter((q) => q[2]).length, weightDiff: it.weightDiff, rigidPx: rigid[k].same, rigidAt: rigid[k].sameAt, naturalPx: natural[k].same, naturalAt: natural[k].sameAt, ownSwingPx: natural[k].other })) }
   }
 
+  /* ---- 目・まばたき・息・口・跳ね・笑顔（動きの付け方。姿によらない） ---- */
+  /** 動きの付け方を、時間を進めて測る。利用者が挙げた投稿の 9 つの考え方（イトハ・京子さんと同じ）に、1 つずつ当たる数を返す */
+  C.faceMotion = () => {
+    const quiet = (fn) => { main.draw = noop; try { fn() } finally { delete main.draw } }, run = (sec, each) => { for (let i = 0, n = Math.round(sec / DT); i < n; i++) { quiet(() => main.tick(DT)); each?.((i + 1) * DT) } }
+    const stat = (a) => { const m = a.reduce((s, x) => s + x, 0) / (a.length || 1); return { n: a.length, mean: m, sd: Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length || 1)) } }
+    const out = {}
+    if (main.av.views.full) C.view('full')
+
+    // 1. まばたき: 間隔（始まりから次の始まりまで）と、閉じる・開くの時間
+    C.reset(); main.blinkIn = 1; main.glance.left = 1
+    { const starts = []; let was = -1, up = 0, down = 0, blinks = 0, prev = 0
+      run(300, (t) => { const b = main.blinkT; if (b >= 0 && was < 0) { starts.push(t); blinks++ } was = b; const l = main.lid; if (l > prev + 1e-9) up += DT; else if (l < prev - 1e-9) down += DT; prev = l })
+      const gaps = starts.slice(1).map((s, i) => s - starts[i]), long = gaps.filter((g) => g > 0.5), st = stat(gaps)
+      out.blink = { seconds: 300, count: starts.length, mean: st.mean, cv: st.sd / (st.mean || 1), min: Math.min(...gaps), max: Math.max(...gaps), doubles: gaps.length - long.length, closeSec: up / (blinks || 1), openSec: down / (blinks || 1) } }
+
+    // 2・3. 見る先: 目が先に跳び、頭は遅れて追う。向きは、見る先への角度と同じ
+    { const r = main.canvas.getBoundingClientRect(), fc = main.av.face.center, V = main.view, cx = r.left + (fc[0] - V[0]) / V[2] * r.width, cy = r.top + (fc[1] - V[1]) / V[3] * r.height, R = r.width * 0.8
+      C.reset(); const dx = R * 0.75, dy = -R * 0.4, far = Math.min(1, Math.hypot(dx, dy) / R), want = [dx / Math.hypot(dx, dy) * far, dy / Math.hypot(dx, dy) * far]
+      main.look({ x: cx + dx, y: cy + dy })
+      let eye90 = null, head63 = null, headMax = 0, blinked = false
+      run(2.5, (t) => { if (eye90 == null && main.eye.x >= want[0] * 0.9) eye90 = t; if (head63 == null && main.head[0] >= want[0] * 0.8 * 0.632) head63 = t; headMax = Math.max(headMax, main.head[0]); if (t < 0.2 && main.blinkT >= 0) blinked = true })
+      out.gaze = { eye90, head63, headOver: headMax / (want[0] * 0.8) - 1, blinked }
+      let worst = 0; const list = []
+      for (const deg of [20, 75, 140, -35, -110, -165]) {
+        C.reset(); const a = deg * RAD, d = R * 0.6; main.look({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d }); run(0.5)
+        const got = Math.atan2(main.eye.y, main.eye.x) / RAD, diff = Math.abs(((got - deg + 540) % 360) - 180); worst = Math.max(worst, diff); list.push([deg, got])
+      }
+      out.angle = { worstDeg: worst, list }; main.look(null) }
+
+    // 4・5. 息と、立ち姿の揺れ
+    C.reset(0.2)
+    { const ups = [], head = []; let prev = main.p?.breath ?? 0, inh = 0, exh = 0
+      run(60, (t) => { const b = main.p.breath; if (prev < 0 && b >= 0) ups.push(t); if (b > prev + 1e-9) inh += DT; else if (b < prev - 1e-9) exh += DT; prev = b; head.push(main.p.headR / RAD) })
+      const per = stat(ups.slice(1).map((s, i) => s - ups[i])), lagN = Math.round(5 / DT), hs = stat(head)
+      let num = 0; for (let i = lagN; i < head.length; i++) num += (head[i] - hs.mean) * (head[i - lagN] - hs.mean)
+      out.breath = { cycles: per.n, mean: per.mean, sd: per.sd, inhale: inh / (per.n || 1), exhale: exh / (per.n || 1) }
+      out.idle = { headRange: Math.max(...head) - Math.min(...head), repeat5s: num / ((head.length - lagN) * hs.sd * hs.sd || 1) } }
+
+    // 6. 髪: つけ根（頭）より遅れて付いてくる。毛先はさらに遅れ、左右で少しずれる
+    { const gesture = GESTURES.tilt ? 'tilt' : GESTURES.shake ? 'shake' : null, list = main.mesh.soft.filter((s) => s.chain && s.bone === 'head' && s.list.length)
+      out.hair = { gesture, items: [] }
+      if (gesture && list.length) {
+        C.reset(1); const bi = (s) => main.bones.findIndex((b) => b.id === s.bone), rec = list.map((s) => ({ id: s.id, a0: apply(main.M[bi(s)], s.anchor)[0], a: [], s0: [], s1: [] }))
+        main.act(gesture); run(GESTURES[gesture].at(-1)[0] + 1, () => list.forEach((s, k) => { const a = apply(main.M[bi(s)], s.anchor)[0]; rec[k].a.push(a - rec[k].a0); rec[k].s0.push(s.sx[0].x - rec[k].a0); rec[k].s1.push(s.sx[1].x - rec[k].a0) }))
+        // 遅れ: つけ根の動きを τ 秒ずらしたとき、髪の動きとの相関がいちばん高くなる τ（コマの間は、放物線で補う）
+        const lagOf = (a, s) => { const n = a.length, M = Math.round(0.6 / DT), c = []; for (let k = 0; k <= M; k++) { let ab = 0, aa = 0, bb = 0; for (let i = 0; i + k < n; i++) { ab += a[i] * s[i + k]; aa += a[i] * a[i]; bb += s[i + k] * s[i + k] } c.push(ab / Math.sqrt(aa * bb || 1)) }
+          let k = c.indexOf(Math.max(...c)), d = 0; if (k > 0 && k < M) { const q = c[k - 1] - 2 * c[k] + c[k + 1]; if (q) d = (c[k - 1] - c[k + 1]) / (2 * q) } return { lag: (k + d) * DT, corr: c[k] } }
+        for (const r of rec) { const peak = Math.max(...r.a.map(Math.abs)), m = lagOf(r.a, r.s0), e = lagOf(r.a, r.s1); out.hair.items.push({ id: r.id, movePx: peak, mid: m.lag, tip: e.lag, corr: Math.min(m.corr, e.corr), over: Math.max(...r.s1.map(Math.abs)) / (peak || 1) - 1 }) }
+      } }
+
+    // 7. 口: 速く開いて、ゆっくり閉じる（声の大きさは使わない。読みがなから決める）
+    { C.reset(); const key = main.mouthP?.a ? 'a' : null, val = () => (key ? main.mw[key] ?? 0 : main.lip.h)
+      const len = main.speak('あ'); let peak = 0, rise = null, endAt = null, fall = null; const tr = []
+      run(len + 1.2, (t) => { const v = val(); tr.push(v); peak = Math.max(peak, v) })
+      const speakEnd = Math.round(len / DT); tr.forEach((v, i) => { const t = (i + 1) * DT; if (rise == null && v >= peak * 0.9) rise = t; if (i >= speakEnd && fall == null && v <= peak * 0.1) fall = t - len })
+      out.lip = { painted: !!key, speakSec: len, peak, rise, fall } }
+
+    // 8. よろこぶ跳ね: 放物線（空中は、重力だけで動く）
+    { const g = GESTURES.joy ? 'joy' : GESTURES.jump ? 'jump' : null; out.hop = { gesture: g, hops: [] }
+      if (g) { C.reset(); main.act(g); let cur = null
+        run(GESTURES[g].at(-1)[0] + 0.6, (t) => { const h = main.hop; if (h > 0) { (cur ??= { t0: t, y: [] }).y.push(h) } else if (cur) { out.hop.hops.push(cur); cur = null } })
+        out.hop.hops = out.hop.hops.map((c) => { const y = c.y, d2 = []; for (let i = 2; i < y.length; i++) d2.push((y[i] - 2 * y[i - 1] + y[i - 2]) / (DT * DT)); const s = stat(d2); return { at: c.t0, air: y.length * DT, peakPx: Math.max(...y), gRatio: -s.mean / main.gravity, gSpread: s.sd / main.gravity } }) } }
+
+    // 9. 笑顔: すぐ出して、いちばん濃い所で止め、ゆっくり消す。不快から快へは、時間をかける。割合の合計は 1 を超えない
+    { const total = () => main.smile + Object.values(main.moodLv).reduce((s, x) => s + x, 0); let sum = 0
+      C.reset(); main.setMood('joy'); let on = null, lost = null, off = null
+      run(0.25, (t) => { if (on == null && main.smile > 0.9) on = t; sum = Math.max(sum, total()) }); main.setMood(null)
+      run(8, (t) => { const T = t + 0.25; if (on == null && main.smile > 0.9) on = T; if (on != null && lost == null && main.smile < 0.9) lost = T; if (lost != null && off == null && main.smile < 0.1) off = T; sum = Math.max(sum, total()) })
+      C.reset(); main.setMood('angry'); run(2, () => { sum = Math.max(sum, total()) }); main.setMood('joy'); let cross = null
+      run(4, (t) => { if (cross == null && main.smile > 0.9) cross = t; sum = Math.max(sum, total()) }); main.setMood(null)
+      out.smile = { pressSec: 0.25, on, holdAfterRelease: lost == null ? null : lost - 0.25, fade: off == null || lost == null ? null : off - lost, fromAngry: cross, sumMax: sum } }
+
+    C.reset(); return out
+  }
+
   /* ---- 目で見る用の写し ---- */
   const TW = 384
   /** 直前に描いたコマを、舞台の背景の色の上に写す。同じ処理の中で、描いた直後に呼ぶ */

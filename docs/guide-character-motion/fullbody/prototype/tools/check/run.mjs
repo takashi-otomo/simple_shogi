@@ -161,6 +161,31 @@ try {
         add('付いて動く', L, title, `重みの差 ${it.weightDiff.toExponential(1)}、骨だけの変形 ${px(it.rigidPx)}、揺れも入れて ${px(it.naturalPx)}（${it.pairs} 組。うち揺れ方が同じ ${it.sameFx} 組）` + (it.ownSwingPx > 0 ? `。自分の揺れがある ${it.pairs - it.sameFx} 組は最大 ${it.ownSwingPx.toFixed(1)} px（判定しない）` : ''), crit, ok, [it.outside ? `付く先の絵の外の頂点 ${it.outside}（比べる相手がない）` : '', !ok ? `最大の所: 骨だけ ${it.rigidAt ?? '-'}、揺れ込み ${it.naturalAt ?? '-'}` : ''].filter(Boolean).join('。'))
       }
 
+      /* 動きの付け方（目・まばたき・息・口・跳ね・笑顔）。姿によらないので、はじめの姿で 1 回だけ測る */
+      if (look === looks[0] && E.face) {
+        const F = E.face, m = await page.evaluate(() => CHK.faceMotion()), G = '動きの付け方', s2 = (v) => (v == null ? '—' : `${v.toFixed(2)} 秒`), inr = (v, [a, b]) => v != null && v >= a && v <= b
+        const b = m.blink
+        add(G, '', 'まばたきの間隔が、ばらつく（指数分布）', `平均 ${s2(b.mean)}・ばらつき（標準偏差 ÷ 平均）${b.cv.toFixed(2)}・最短 ${s2(b.min)}・最長 ${s2(b.max)}（${b.seconds} 秒で ${b.count} 回。うち、続けて 2 回が ${b.doubles} 回）`, `平均 ${F.blinkMeanSec[0]}〜${F.blinkMeanSec[1]} 秒、ばらつき ${F.blinkCvMin} 以上（決まった間隔なら 0、指数分布なら 1）`, inr(b.mean, F.blinkMeanSec) && b.cv >= F.blinkCvMin)
+        add(G, '', 'まばたきは、速く閉じて、ゆっくり開く', `閉じる ${s2(b.closeSec)}・開く ${s2(b.openSec)}`, `開く時間が、閉じる時間の ${F.blinkOpenRatio} 倍以上`, b.openSec >= b.closeSec * F.blinkOpenRatio)
+        const g = m.gaze
+        add(G, '', '見る先を変えると、目が先に動き、頭は遅れて追う', `目が 9 割まで ${s2(g.eye90)}・頭が 63% まで ${s2(g.head63)}・頭の行き過ぎ ${(g.headOver * 100).toFixed(1)}%${g.blinked ? '・大きく変えたので、まばたきをはさんだ' : ''}`, `目 ${F.eyeLeadMaxSec} 秒以内、頭 ${F.headLagSec[0]}〜${F.headLagSec[1]} 秒（一次遅れ。行き過ぎ ${F.headOverMax * 100}% 以下）`, g.eye90 != null && g.eye90 <= F.eyeLeadMaxSec && inr(g.head63, F.headLagSec) && g.headOver <= F.headOverMax)
+        add(G, '', '目の向きが、見る先への角度と合う（逆正接）', `差の最大 ${m.angle.worstDeg.toFixed(2)} 度（${m.angle.list.length} つの向き）`, `${F.angleTolDeg} 度以下`, m.angle.worstDeg <= F.angleTolDeg)
+        const br = m.breath
+        add(G, '', '息の周期', `平均 ${s2(br.mean)}（±${br.sd.toFixed(2)}。${br.cycles} 回）・吸う ${s2(br.inhale)}・吐く ${s2(br.exhale)}`, `平均 ${F.breathMeanSec[0]}〜${F.breathMeanSec[1]} 秒（4 秒の前後）`, inr(br.mean, F.breathMeanSec))
+        add(G, '', '立ち姿の頭の揺れが、小さく、同じ動きの繰り返しでない', `幅 ${m.idle.headRange.toFixed(2)} 度・5 秒ずらした自分との相関 ${m.idle.repeat5s.toFixed(2)}`, `幅 ${F.idleHeadRangeDeg[0]}〜${F.idleHeadRangeDeg[1]} 度、相関 ${F.idleRepeatMax} 以下（同じ動きの繰り返しなら 1）`, inr(m.idle.headRange, F.idleHeadRangeDeg) && m.idle.repeat5s <= F.idleRepeatMax)
+        const h = m.hair.items
+        if (!h.length) add(G, '', '垂れる髪が、頭より遅れて付いてくる', 'この姿には、頭から垂れる髪の鎖がない', '—', null)
+        else add(G, '', `垂れる髪が、頭より遅れて付いてくる（${m.hair.gesture}）`, h.map((x) => `${x.id}: 中ほど ${(x.mid * 1000).toFixed(0)} ミリ秒・毛先 ${(x.tip * 1000).toFixed(0)} ミリ秒（つけ根の動き ${x.movePx.toFixed(1)} px・行き過ぎ ${(x.over * 100).toFixed(0)}%・相関 ${x.corr.toFixed(2)}）`).join('、'), `つけ根（頭）からの遅れが、0 < 中ほど < 毛先（${F.hairLagSec[0] * 1000}〜${F.hairLagSec[1] * 1000} ミリ秒）。左右で、遅れが違う（位相差）`, h.every((x) => x.mid > 0 && x.mid < x.tip && x.mid >= F.hairLagSec[0] && x.tip <= F.hairLagSec[1]) && (h.length < 2 || new Set(h.map((x) => x.tip.toFixed(4))).size > 1))
+        const lp = m.lip
+        add(G, '', '口は、速く開いて、ゆっくり閉じる', `開く（9 割まで）${s2(lp.rise)}・閉じる（話し終えてから 1 割まで）${s2(lp.fall)}（${lp.painted ? '描いた口の濃さ' : '口の開き'}。「あ」${s2(lp.speakSec)}）`, `閉じる時間が、開く時間の ${F.lipSlowerRatio} 倍以上`, lp.rise != null && lp.fall != null && lp.fall >= lp.rise * F.lipSlowerRatio)
+        add(G, '', '声の大きさと口の開き', '使わない（この案内役は、声を出さない。口の形は、読みがなから決める）', '—', null)
+        const hp = m.hop.hops
+        add(G, '', `よろこぶ跳ねが、放物線（${m.hop.gesture ?? '身ぶりなし'}）`, hp.map((x, i) => `${i + 1} 回目: 高さ ${x.peakPx.toFixed(1)} px・空中 ${s2(x.air)}・落ち方 ÷ 重力 ${x.gRatio.toFixed(3)}（ばらつき ${x.gSpread.toExponential(1)}）`).join('、') || '跳ねない', `2 回跳ね、2 回目が低い。空中の落ち方が、重力と ${F.hopGravityTol * 100}% 以内で合う`, hp.length === 2 && hp[1].peakPx < hp[0].peakPx && hp.every((x) => Math.abs(x.gRatio - 1) <= F.hopGravityTol && x.gSpread <= F.hopGravityTol))
+        const sm = m.smile
+        add(G, '', '笑顔は、すぐ出して、止めてから、ゆっくり消す（ヒステリシス）', `出る ${s2(sm.on)}・合図をやめてからも濃いまま ${s2(sm.holdAfterRelease)}・消える ${s2(sm.fade)}（合図は ${sm.pressSec} 秒だけ）`, `濃いまま ${F.smileHoldMinSec} 秒以上、消える時間が、出る時間の ${F.smileFadeRatio} 倍以上`, sm.on != null && sm.holdAfterRelease >= F.smileHoldMinSec && sm.fade != null && sm.fade >= sm.on * F.smileFadeRatio)
+        add(G, '', '怒から喜へは、時間をかける（感情慣性）。表情の割合の合計は 1 を超えない', `怒 → 喜 ${s2(sm.fromAngry)}（ふつう → 喜は ${s2(sm.on)}）・合計の最大 ${sm.sumMax.toFixed(4)}`, `${F.smileFromAngrySec[0]}〜${F.smileFromAngrySec[1]} 秒で、ふつうからより長い。合計 ${F.moodSumMax} 以下`, inr(sm.fromAngry, F.smileFromAngrySec) && sm.fromAngry > sm.on && sm.sumMax <= F.moodSumMax)
+      }
+
       /* 目で見る用の写し */
       if (!NO_SHOTS) {
         const list = await page.evaluate(() => CHK.prepare())
