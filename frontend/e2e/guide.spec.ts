@@ -205,6 +205,8 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
+    // 図を 1 枚ずつ見えるまで動かすので、CI の WebKit では 30 秒前後かかる
+    test.slow()
     // 人物の顔は飾りなので、代替テキストがない
     const images = guide(page).locator('img:not(.cpu-avatar, .guide__place img)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
