@@ -264,9 +264,11 @@ describe('GuideDialog', () => {
     URL.createObjectURL = vi.fn(() => 'blob:whole')
     URL.revokeObjectURL = vi.fn()
     render(<GuideDialog open onClose={vi.fn()} />)
-    const { title } = GUIDE.sections[0].video!
+    const { id, title } = GUIDE.sections[0].video!
     const cover = screen.getByRole('button', { name: `動画を見る: ${title}` })
-    expect(cover).toHaveTextContent('動画を見る音声・字幕つき 0:40')
+    expect(cover).toHaveTextContent(
+      `動画を見る音声・字幕つき ${formatTimestamp(timeline[id].durationSeconds)}`
+    )
     fireEvent.click(cover)
     expect(cover).not.toBeInTheDocument()
     await waitFor(() => expect(screen.getByLabelText(title)).toHaveAttribute('src', 'blob:whole'))

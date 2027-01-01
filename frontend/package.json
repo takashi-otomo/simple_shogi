@@ -27,6 +27,7 @@
     "design:app-icons": "tsx scripts/design/render-app-icons.ts",
     "design:link-preview": "tsx scripts/design/render-link-preview.ts",
     "design:avatars": "tsx scripts/design/avatars.ts",
+    "docs:releases": "node scripts/release/app-notes.ts",
     "docs:figures": "tsx scripts/design/render-figures.ts",
     "docs:profiles": "tsx scripts/design/profiles.ts",
     "docs:characters": "tsx scripts/design/check-characters.ts",

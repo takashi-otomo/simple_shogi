@@ -4,6 +4,7 @@ import { nextMember } from '../domain/record/storyProgress'
 import type { PlayMode } from '../domain/settings/playMode'
 import { characterText } from '../presentation/cpuCharacters'
 import { PLAY_MODE_NAMES, playModeGuide, storyGuide } from '../presentation/playModeText'
+import { BellIcon, UnreadMark } from './BellIcon'
 import { Button } from './Button'
 import { CpuAvatar } from './CpuAvatar'
 import { Dialog } from './Dialog'
@@ -22,6 +23,8 @@ export interface ModePickerProps {
   playsOnline?: boolean
   /** 運営からのお知らせ */
   notices?: readonly Notice[]
+  /** 読んでいない通知があるときに渡すと、一覧を開くボタンを出す */
+  onOpenInbox?: () => void
   onSelect: (mode: PlayMode | 'tsume') => void
   onClose: () => void
 }
@@ -33,6 +36,7 @@ export function ModePicker({
   beaten,
   playsOnline = false,
   notices = [],
+  onOpenInbox,
   onSelect,
   onClose
 }: ModePickerProps) {
@@ -78,6 +82,21 @@ export function ModePicker({
           </button>
         ))}
       </div>
+      {/* 見た目は見出しの右。開いたときにストーリーが選ばれるよう、後ろに書く */}
+      {onOpenInbox && (
+        <button
+          type="button"
+          className="mode-picker__inbox"
+          aria-label="未読の通知を開く"
+          onClick={onOpenInbox}
+        >
+          <span>
+            <BellIcon size={18} />
+            <UnreadMark />
+          </span>
+          未読の通知
+        </button>
+      )}
     </Dialog>
   )
 }

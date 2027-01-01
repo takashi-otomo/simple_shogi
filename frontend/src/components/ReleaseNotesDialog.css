@@ -1,0 +1,65 @@
+.release-notes details {
+  border-top: 1px solid var(--line);
+}
+
+.release-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.release-notes summary::-webkit-details-marker {
+  display: none;
+}
+
+.release-notes summary strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+/* 開け閉めの山形 */
+.release-notes summary::after {
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 4px auto;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  rotate: 45deg;
+  content: '';
+}
+
+.release-notes details[open] > summary::after {
+  margin-bottom: -4px;
+  rotate: 225deg;
+}
+
+.release-notes__body {
+  display: grid;
+  gap: 16px;
+  padding: 4px 4px 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.release-notes__body h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.release-notes__body p,
+.release-notes__body ul {
+  margin: 0;
+}
+
+.release-notes__body ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 1.3em;
+  list-style: disc;
+}

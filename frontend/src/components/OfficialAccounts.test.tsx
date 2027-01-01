@@ -43,6 +43,8 @@ describe('公式アカウントへのリンク', () => {
         onToggleAnimation={noop}
         onToggleSound={noop}
         onOpenGuide={noop}
+        onOpenInbox={noop}
+        unread={false}
       />
     )
     const menu = screen.getByRole('dialog', { name: 'メニュー' })

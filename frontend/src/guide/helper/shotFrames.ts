@@ -15,7 +15,7 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
   ],
   'start-header': [
     { x: 176, y: 13, width: 91, height: 38 },
-    { x: 639, y: 12, width: 125, height: 41 },
+    { x: 603, y: 12, width: 125, height: 41 },
     { x: 201, y: 142, width: 127, height: 39 }
   ],
   'start-settings': [
@@ -35,7 +35,7 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
     { x: 520, y: 294, width: 399, height: 64 },
     { x: 520, y: 367, width: 399, height: 52 }
   ],
-  'sound-toggle': [{ x: 1271, y: 10, width: 84, height: 43 }],
+  'sound-toggle': [{ x: 1235, y: 10, width: 84, height: 43 }],
   'cpu-settings': [
     { x: 421, y: 326, width: 597, height: 76 },
     { x: 422, y: 409, width: 597, height: 63 }
@@ -94,16 +94,16 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
   'checkmate-board': [
     { x: 533, y: 269, width: 63, height: 62 },
     { x: 533, y: 338, width: 63, height: 61 },
-    { x: 597, y: 12, width: 167, height: 41 }
+    { x: 561, y: 12, width: 167, height: 41 }
   ],
   'undo-done': [
-    { x: 765, y: 12, width: 83, height: 41 },
+    { x: 729, y: 12, width: 83, height: 41 },
     { x: 945, y: 72, width: 293, height: 620 }
   ],
   'resign-buttons': [
-    { x: 765, y: 12, width: 79, height: 41 },
-    { x: 853, y: 12, width: 62, height: 41 },
-    { x: 924, y: 12, width: 148, height: 41 }
+    { x: 729, y: 12, width: 79, height: 41 },
+    { x: 817, y: 12, width: 62, height: 41 },
+    { x: 888, y: 12, width: 148, height: 41 }
   ],
   'resign-confirm': [
     { x: 827, y: 483, width: 92, height: 43 },
@@ -114,7 +114,7 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
     { x: 710, y: 483, width: 108, height: 43 }
   ],
   'attack-display': [
-    { x: 1089, y: 10, width: 98, height: 43 },
+    { x: 1053, y: 10, width: 98, height: 43 },
     { x: 707, y: 269, width: 62, height: 68 }
   ],
   'repetition-result': [{ x: 496, y: 270, width: 447, height: 359 }],

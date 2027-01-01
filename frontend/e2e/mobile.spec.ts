@@ -322,6 +322,7 @@ for (const viewport of VIEWPORTS) {
         '音 あり',
         ...(fullscreen ? ['全画面 なし'] : []),
         '遊び方',
+        '通知',
         '閉じる'
       ])
       // 後ろを押すと閉じる
