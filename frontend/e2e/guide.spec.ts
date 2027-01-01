@@ -66,6 +66,20 @@ test.describe('開閉', () => {
     ).toBeVisible()
   })
 
+  test('休ませた案内役は影になり、開き直しても休んでいて、呼ぶと戻る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を休ませる' }).click()
+    await expect(guide(page).locator('.helper-dock canvas')).toHaveCount(0)
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を呼ぶ' }).click()
+    await expect(guide(page).getByRole('group', { name: 'イトハの説明' })).toContainText(
+      'イトハです'
+    )
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
@@ -191,6 +205,8 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
+    // 図を 1 枚ずつ見えるまで動かすので、CI の WebKit では 30 秒前後かかる
+    test.slow()
     // 人物の顔は飾りなので、代替テキストがない
     const images = guide(page).locator('img:not(.cpu-avatar, .guide__place img)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）

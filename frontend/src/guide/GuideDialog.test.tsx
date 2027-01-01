@@ -214,7 +214,12 @@ describe('GuideDialog', () => {
 
   it('交代した案内役を覚え、次に開いたときも、その人がいる', () => {
     let saved: GuideHelperId = 'itoha'
-    const helperSetting = { load: () => saved, save: (id: GuideHelperId) => void (saved = id) }
+    const helperSetting = {
+      load: () => saved,
+      save: (id: GuideHelperId) => void (saved = id),
+      loadResting: () => false,
+      saveResting: () => {}
+    }
     const { unmount } = render(
       <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
     )
@@ -226,6 +231,35 @@ describe('GuideDialog', () => {
     expect(screen.getByRole('button', { name: '京子さんに説明してもらう' })).toBeInTheDocument()
   })
 
+  it('休ませた案内役は、図の説明も印もやめて影になる。次に開いても休んでいて、呼ぶと戻る', () => {
+    let resting = false
+    const helperSetting = {
+      load: () => 'itoha' as const,
+      save: () => {},
+      loadResting: () => resting,
+      saveResting: (next: boolean) => void (resting = next)
+    }
+    const guide = () => (
+      <GuideDialog open onClose={() => {}} animates={false} helperSetting={helperSetting} />
+    )
+    const { unmount } = render(guide())
+    const legends = () => screen.queryAllByTitle('案内役が説明します')
+    expect(legends()).toHaveLength(84)
+    fireEvent.click(screen.getByRole('button', { name: '案内役を休ませる' }))
+    expect(resting).toBe(true)
+    expect(legends()).toHaveLength(0)
+    expect(screen.getByRole('list', { name: '動画と案内役の違い' })).toHaveTextContent(
+      '案内役休み中。左下の影を押すと戻る'
+    )
+    unmount()
+    render(guide())
+    expect(legends()).toHaveLength(0)
+    fireEvent.click(screen.getByText('案内役を呼ぶ'))
+    expect(resting).toBe(false)
+    expect(legends()).toHaveLength(84)
+    expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('イトハです')
+  })
+
   it('案内役のイトハは「閉じる」の隣に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const itoha = screen.getByRole('button', { name: 'イトハに説明してもらう' })
@@ -235,6 +269,26 @@ describe('GuideDialog', () => {
     expect(screen.queryByRole('group', { name: 'イトハの説明' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^② 勝った相手と対局する/ }))
     expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('対 CPU 戦')
+  })
+
+  it('話している図の見出しだけを強調し、次の図へ移ると、見出しの強調も移る', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const talking = () =>
+      [...document.querySelectorAll('.guide__step[data-talking="true"] h4')].map(
+        (title) => title.textContent
+      )
+    const titles = GUIDE.sections.flatMap(({ steps }) =>
+      steps.flatMap(({ title, shot }) => (shot ? [title] : []))
+    )
+    expect(talking()).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: /^③ 2 人で指す/ }))
+    expect(talking()).toEqual([titles[0]])
+    // 印は飾りなので、見出しの名前は変えない
+    expect(screen.getByRole('heading', { name: titles[0] })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '次へ' }))
+    expect(talking()).toEqual([titles[1]])
+    fireEvent.click(screen.getByRole('button', { name: 'イトハの説明を閉じる' }))
+    expect(talking()).toEqual([])
   })
 
   it('動画が 3 つあり、src・poster・アクセシブル名が正しい', () => {

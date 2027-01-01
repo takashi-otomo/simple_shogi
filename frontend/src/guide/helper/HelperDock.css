@@ -6,7 +6,7 @@
   position: relative;
   align-items: flex-end;
   margin: -16px -24px -24px;
-  padding: 12px 24px 24px;
+  padding: 8px 24px 12px;
   border-top: 1px solid var(--dock-line);
   background: var(--surface-2);
   box-shadow: 0 -6px 14px var(--dock-shadow);
@@ -14,6 +14,8 @@
 
 .helper-dock {
   --helper-back: #cbd6e6;
+  --helper-shade: #8d9098;
+  --helper-shade-back: #d3d5d3;
   display: grid;
   flex: 1;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -30,12 +32,14 @@
 
   .helper-dock {
     --helper-back: #5d6f8f;
+    --helper-shade: #6d6d6b;
+    --helper-shade-back: #34332f;
   }
 }
 
 .helper-dock__stage {
   position: relative;
-  width: 104px;
+  width: 88px;
   perspective: 420px;
 }
 
@@ -68,11 +72,57 @@
   object-fit: cover;
 }
 
-/* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
-.guide-dialog .helper-dock__change {
+/* 休んでいるときの影。呼び戻したら、絵の後ろに残らないよう、すぐに消す */
+.helper-dock__shade {
   position: absolute;
-  bottom: -12px;
-  left: -12px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--helper-shade);
+  visibility: hidden;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__portrait {
+  aspect-ratio: 444 / 426;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__portrait::before {
+  content: '';
+  position: absolute;
+  inset: 22% 0 0;
+  border-radius: 14px;
+  background: var(--helper-shade-back);
+}
+
+.helper-dock[data-resting='true'] .helper-dock__shade {
+  visibility: visible;
+}
+
+.helper-dock__call {
+  /* 影の横に置く、電源の印の分をあける */
+  padding-left: 32px;
+  align-self: center;
+  justify-self: start;
+  padding-block: 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 影の色は変えず、押す所だけを色で示す */
+@media (hover: hover) {
+  .helper-dock[data-resting='true']:hover .helper-dock__call {
+    color: var(--ai);
+  }
+
+  .helper-dock[data-resting='true']:hover .helper-dock__rest svg {
+    stroke: var(--ai);
+  }
+}
+
+/* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
+.guide-dialog :is(.helper-dock__change, .helper-dock__rest) {
+  position: absolute;
   display: grid;
   place-items: center;
   width: 44px;
@@ -84,7 +134,17 @@
   cursor: pointer;
 }
 
-.helper-dock__change svg {
+.guide-dialog .helper-dock__change {
+  bottom: -12px;
+  left: -12px;
+}
+
+.guide-dialog .helper-dock__rest {
+  top: -12px;
+  right: -12px;
+}
+
+.helper-dock__stage :is(.helper-dock__change, .helper-dock__rest) svg {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
@@ -182,7 +242,7 @@
 .helper-dock__bubble {
   position: relative;
   align-self: center;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-dialog);
   background: var(--surface);
@@ -234,7 +294,12 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     position: sticky;
     margin: -12px -16px 0;
-    padding: 10px 16px 12px;
+    padding: 8px 16px;
+  }
+
+  /* 押せる範囲が段の下へはみ出すと、ダイアログ全体が少し動いてしまう */
+  .guide-dialog .helper-dock__change {
+    bottom: -8px;
   }
 }
 
@@ -243,7 +308,7 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
+    gap: 6px 8px;
   }
 
   .helper-dock {
@@ -252,16 +317,21 @@
 
   .helper-dock__stage {
     grid-area: 1 / 1 / 3 / 2;
-    width: 88px;
+    width: 72px;
     align-self: end;
   }
 
   .helper-dock__bubble {
     grid-area: 1 / 2 / 2 / 4;
     /* 3 行分。文の長さで本文の高さを変えない */
-    min-height: 84px;
-    padding: 6px 12px;
-    line-height: 1.6;
+    min-height: 72px;
+    padding: 4px 12px;
+    line-height: 1.45;
+  }
+
+  .helper-dock__call {
+    grid-area: 2 / 2 / 3 / 3;
+    align-self: center;
   }
 
   .helper-dock__next {
@@ -276,11 +346,36 @@
 
 @media (max-height: 500px) and (orientation: landscape) {
   .helper-dock__stage {
-    width: 72px;
+    width: 64px;
   }
 
   .helper-dock__bubble {
     padding: 4px 12px;
     line-height: 1.5;
   }
+}
+
+/* 休んでいる間は段を低くし、影も小さくする。電源の印は影に重ねず、横に並べる */
+.guide-dialog .dialog__actions:has(.helper-dock[data-resting='true']) {
+  row-gap: 0;
+  align-items: center;
+  padding-block: 6px;
+}
+
+.helper-dock[data-resting='true'] {
+  align-items: center;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__stage {
+  width: 46px;
+}
+
+.helper-dock[data-resting='true'] .helper-dock__portrait,
+.helper-dock[data-resting='true'] .helper-dock__portrait::before {
+  border-radius: 8px;
+}
+
+.guide-dialog .helper-dock[data-resting='true'] .helper-dock__rest {
+  top: 0;
+  right: -44px;
 }

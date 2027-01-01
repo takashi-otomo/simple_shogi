@@ -17,6 +17,14 @@ describe('遊び方の案内役の保存', () => {
     expect(localStorage.getItem('shogi_guide_helper_v1')).toBe('kyoko')
     expect(repository().load()).toBe('kyoko')
   })
+  it('休ませているかを復元する。保存がないときは、休ませない', () => {
+    expect(repository().loadResting()).toBe(false)
+    repository().saveResting(true)
+    expect(localStorage.getItem('shogi_guide_helper_resting_v1')).toBe('true')
+    expect(repository().loadResting()).toBe(true)
+    repository().saveResting(false)
+    expect(repository().loadResting()).toBe(false)
+  })
   it('読み書きできない環境ではイトハとし、例外を投げない', () => {
     const fail = () => {
       throw new Error('x')
@@ -24,5 +32,7 @@ describe('遊び方の案内役の保存', () => {
     const broken = { getItem: fail, setItem: fail } as unknown as Storage
     expect(repository(broken).load()).toBe('itoha')
     expect(() => repository(broken).save('kyoko')).not.toThrow()
+    expect(repository(broken).loadResting()).toBe(false)
+    expect(() => repository(broken).saveResting(true)).not.toThrow()
   })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Button } from '../../components/Button'
 import { nextHelper, type Helper } from './helpers'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
@@ -17,7 +17,9 @@ const SETTLE_MS = 200
 const pictures = (body: Element) => [...body.querySelectorAll<HTMLElement>('[data-helper-shot]')]
 /** いま説明している番号の枠。あいさつと名乗りのときはない */
 const frameOf = (body: Element | null, { id, at }: HelperTurn) =>
-  id === null ? null : body?.querySelector(`[data-helper-shot="${id}"] [data-at="${at}"]`)
+  id === null
+    ? null
+    : body?.querySelector<HTMLElement>(`[data-helper-shot="${id}"] [data-at="${at}"]`)
 
 /** 利用者が、いま説明した所を見ているか。目を離していたら、本文を勝手に動かさない */
 function watches(body: Element | null, turn: HelperTurn) {
@@ -30,11 +32,26 @@ function watches(body: Element | null, turn: HelperTurn) {
 const playingVideos = (body: Element | null) =>
   [...(body?.querySelectorAll('video') ?? [])].filter(({ paused }) => !paused)
 
+/** 休んだまま開いてから、呼び戻す所を知らせるまで */
+const HINT_DELAY_MS = 600
+
+/** 電源の印を、縮めてから少し行き過ぎて戻す。続けて押されたら、前の動きをやめて始め直す */
+function pop(mark: SVGSVGElement | null, delay = 0) {
+  mark?.getAnimations?.().forEach((running) => running.cancel())
+  return mark?.animate?.(
+    { transform: ['scale(0.7)', 'scale(1.25)', 'none'], offset: [0, 0.55, 1] },
+    { duration: 400, delay, easing: 'ease-out' }
+  )
+}
+
 /** いつも左下にいる案内役。説明できる図が見えたら話し始め、離れたら黙る */
 export function HelperDock({
   helper,
   onChange,
+  resting,
+  onRest,
   body,
+  order,
   animates,
   turn,
   onTurn
@@ -42,7 +59,12 @@ export function HelperDock({
   helper: Helper
   /** 案内役を交代する */
   onChange: (helper: Helper) => void
+  /** 休んでいるか。影だけになり、図が見えても話さない */
+  resting: boolean
+  onRest: (resting: boolean) => void
   body: RefObject<HTMLElement | null>
+  /** 説明できる図の id。本文に出ている順 */
+  order: readonly string[]
   animates: boolean
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn | null) => void
@@ -57,21 +79,34 @@ export function HelperDock({
   const finished = turn !== null && spokenTurn === turn
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
+  const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
   const other = nextHelper(helper)
+  const powerId = useId()
+  const power = useRef<SVGSVGElement>(null)
+  const openedResting = useRef(resting)
 
   // 話し始めるより先に、いまの案内役を動かせるようにしておく
   useEffect(() => {
+    if (resting) return
     const created = helper.createRig(canvas.current!, animates)
     rig.current = created
     return () => {
       created.destroy()
       rig.current = null
     }
-  }, [animates, helper])
+  }, [animates, helper, resting])
 
-  // 回り始めたらすぐ出せるように、交代する相手の絵も読んでおく。読めなければ、交代のときに読み直す
-  useEffect(() => void other.preload().catch(() => {}), [other])
+  // すぐ出せるように、次に出る人（交代する相手。休んでいるときは本人）の絵を読んでおく。読めなければ、出すときに読み直す
+  const coming = resting ? helper : other
+  useEffect(() => void coming.preload().catch(() => {}), [coming])
   useEffect(() => () => clearTimeout(turnTimer.current), [])
+
+  // 休んだまま開いたら、呼び戻す所を 1 回だけ知らせる
+  useEffect(() => {
+    if (!animates || !openedResting.current) return
+    const hint = pop(power.current, HINT_DELAY_MS)
+    return () => hint?.cancel()
+  }, [animates])
 
   /** いま見えている、説明できる図の id */
   const shownPicture = () => {
@@ -101,7 +136,7 @@ export function HelperDock({
   // スクロールが止まったら、見えている図の説明を始める。離れたら黙る
   useEffect(() => {
     const element = body.current
-    if (!element || (quiet && !turn)) return
+    if (!element || resting || (quiet && !turn)) return
     // 名乗り終えるまでは、スクロールしても途中で切らない
     const saysHello = turn?.id === null
     if (saysHello && animates && !finished) return
@@ -140,7 +175,7 @@ export function HelperDock({
       element.removeEventListener('scroll', wait)
       element.removeEventListener('pause', wait, true)
     }
-  }, [animates, body, finished, helper, onTurn, quiet, turn])
+  }, [animates, body, finished, helper, onTurn, quiet, resting, turn])
 
   // 動画を再生したら黙る。説明を頼まれたら、動画を止める
   useEffect(() => {
@@ -172,17 +207,28 @@ export function HelperDock({
     const frame = turn?.reveals && frameOf(element, turn)
     if (!element || !frame) return
     const line = frame.closest('figure')!.querySelector(`[data-legend="${turn.at}"]`)!
+    const view = element.getBoundingClientRect()
+    const picture = frame.parentElement!.getBoundingClientRect()
+    // 枠は前の番号の所から滑ってくるので、いま見えている位置ではなく、行き先の位置を使う
+    const at = (value: string) => (parseFloat(value) / 100) * picture.height
+    const frameTop = picture.top + at(frame.style.top)
+    const height = at(frame.style.height)
+    // 本文の上に留まる見出しの分は、見えないものとして扱う
+    const title = frame.closest('.guide__step')?.querySelector('h4')?.offsetHeight ?? 0
     const top = scrollToShow(
       {
-        picture: frame.parentElement!.getBoundingClientRect(),
-        frame: frame.getBoundingClientRect(),
+        picture,
+        frame: { top: frameTop, bottom: frameTop + height, height },
         line: line.getBoundingClientRect(),
         legend: line.closest('ul')!.getBoundingClientRect()
       },
-      element.getBoundingClientRect()
+      { top: view.top + title, bottom: view.bottom, height: view.height - title }
     )
     if (top !== 0) element.scrollBy?.({ top, behavior: animates ? 'smooth' : 'auto' })
   }, [animates, body, turn])
+
+  const bring = (picture: HTMLElement | null | undefined) =>
+    picture?.scrollIntoView?.({ block: 'nearest', behavior: animates ? 'smooth' : 'auto' })
 
   /** 見えている図の説明を始める。見えていなければ、次の図まで連れていく */
   const guide = () => {
@@ -193,8 +239,7 @@ export function HelperDock({
     if (!element || shownPicture()) return
     const { bottom } = element.getBoundingClientRect()
     const all = pictures(element)
-    const next = all.find((picture) => picture.getBoundingClientRect().bottom > bottom) ?? all[0]
-    next?.scrollIntoView?.({ block: 'nearest', behavior: animates ? 'smooth' : 'auto' })
+    bring(all.find((picture) => picture.getBoundingClientRect().bottom > bottom) ?? all[0])
   }
 
   /** 話しているときは黙る。黙っているときは話す */
@@ -223,10 +268,32 @@ export function HelperDock({
     }, TURN_OUT_MS)
   }
 
+  /** 休ませる。描画も止め、影だけを残す */
+  const rest = () => {
+    clearTimeout(turnTimer.current)
+    setTurning(null)
+    onTurn(null)
+    onRest(true)
+    if (animates) pop(power.current)
+  }
+
+  /** 呼び戻す。名乗ってから、図が見えていれば説明に入る */
+  const wake = () => {
+    setQuiet(false)
+    heard.current.clear()
+    onRest(false)
+    if (animates) pop(power.current)
+    onTurn(helloTurn(helper))
+  }
+
   const goNext = () => {
     const id = turn?.id ?? shownPicture()
     if (!turn || !id) return guide()
-    speakAt(id, turn.id === null || isLast ? 0 : turn.at + 1, true)
+    if (!isLast) return speakAt(id, turn.id === null ? 0 : turn.at + 1, true)
+    // 図の最後まで来たら、次の図へ。最後の図からは、最初の図へ戻る
+    const next = following ?? order[0]
+    bring(body.current?.querySelector<HTMLElement>(`[data-helper-shot="${next}"]`))
+    speakAt(next, GREETING, false)
   }
 
   return (
@@ -235,6 +302,7 @@ export function HelperDock({
       data-helper={helper.id}
       data-talking={turn !== null}
       data-animates={animates}
+      data-resting={resting}
     >
       <div
         className="helper-dock__stage"
@@ -246,24 +314,60 @@ export function HelperDock({
         <button
           type="button"
           className="helper-dock__portrait"
-          aria-label={turn ? `${helper.name}の説明を閉じる` : `${helper.name}に説明してもらう`}
-          onClick={toggle}
+          // 休んでいる間は、電源の印と同じ働きになる。読み上げとキーボードには、印だけを出す
+          aria-hidden={resting || undefined}
+          tabIndex={resting ? -1 : undefined}
+          aria-label={
+            resting
+              ? '案内役を呼ぶ'
+              : turn
+                ? `${helper.name}の説明を閉じる`
+                : `${helper.name}に説明してもらう`
+          }
+          onClick={resting ? wake : toggle}
         >
+          {/* 案内役は交代できるので、だれの影とも分からない形にする */}
+          <svg className="helper-dock__shade" viewBox="0 0 444 426" aria-hidden="true">
+            <circle cx="222" cy="150" r="104" />
+            <path d="M42 426c0-96 74-150 180-150s180 54 180 150z" />
+          </svg>
           {/* 交代したら、前の人の描画が残らないように canvas ごと作り直す */}
-          <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />
+          {!resting && <canvas key={`${helper.id}-${animates}`} ref={canvas} aria-hidden="true" />}
         </button>
+        {!resting && (
+          <>
+            <button
+              type="button"
+              className="helper-dock__change"
+              aria-label={`案内役を${other.name}に交代`}
+              title={`${other.name}に交代`}
+              onClick={change}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
+              </svg>
+            </button>
+          </>
+        )}
+        {/* 休んでいる間も同じ場所に残し、同じ印で戻せるようにする */}
         <button
           type="button"
-          className="helper-dock__change"
-          aria-label={`案内役を${other.name}に交代`}
-          title={`${other.name}に交代`}
-          onClick={change}
+          id={powerId}
+          className="helper-dock__rest"
+          aria-label={resting ? '案内役を呼ぶ' : '案内役を休ませる'}
+          title={resting ? '案内役を呼ぶ' : '案内役を休ませる'}
+          onClick={resting ? wake : rest}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
+          <svg ref={power} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.5v8M7 6.6a7.5 7.5 0 1 0 10 0" />
           </svg>
         </button>
       </div>
+      {resting && (
+        <label className="helper-dock__call" htmlFor={powerId}>
+          案内役を呼ぶ
+        </label>
+      )}
       {turn && (
         <>
           <div
@@ -281,7 +385,7 @@ export function HelperDock({
             </p>
           </div>
           <Button className="helper-dock__next" onClick={goNext}>
-            {isLast ? 'もう一度' : '次へ'}
+            {isLast && !following ? '最初の図へ' : '次へ'}
           </Button>
         </>
       )}
