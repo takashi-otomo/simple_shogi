@@ -1,0 +1,581 @@
+/* 全身のアバターを動かす仕組み（見本）。絵 1 枚に網を張り、骨で曲げ、目と口だけを重ねる。ライブラリは使わない。
+   人物ごとの数値（骨・顔・揺れる所・画角）は AVATAR（avatar.json）に置く。この仕組みは人物を知らない */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const RAD = Math.PI / 180
+/** 一次遅れ: tau 秒で、目標までの 63% を進む */
+const lag = (now, goal, dt, tau) => now + (goal - now) * (1 - Math.exp(-dt / tau))
+/** 指数分布 */
+const expo = (mean) => -Math.log(1 - Math.random()) * mean
+/** 1 次元のパーリンノイズ（-1〜1 ほど） */
+const makeNoise = () => {
+  const g = Array.from({ length: 256 }, () => Math.random() * 2 - 1)
+  return (x) => {
+    const i = Math.floor(x), f = x - i, u = f * f * f * (f * (f * 6 - 15) + 10)
+    return lerp(g[i & 255] * f, g[(i + 1) & 255] * (f - 1), u) * 2
+  }
+}
+/** ばね（行き過ぎて戻る・遅れて付いてくる動き） */
+class Spring {
+  constructor(k, c, x = 0) { this.k = k; this.c = c; this.x = x; this.v = 0 }
+  step(goal, dt) {
+    for (let n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n; n--;) {
+      this.v += (this.k * (goal - this.x) - this.c * this.v) * h
+      this.x += this.v * h
+    }
+    return this.x
+  }
+}
+
+/* ---- 2 次元のアフィン変換 [a,b,c,d,e,f]: x' = a x + c y + e, y' = b x + d y + f ---- */
+const mul = (A, B) => [A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3], A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5]]
+const apply = (M, [x, y]) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]
+const move = (x, y) => [1, 0, 0, 1, x, y]
+/** 点 p を軸に回す */
+const spin = ([px, py], a) => { const s = Math.sin(a), k = Math.cos(a); return [k, s, -s, k, px - k * px + s * py, py - s * px - k * py] }
+
+/* ---- 読みがなを、口の形と長さの並びにする（イトハと同じ決まり） ---- */
+const ROWS = { a: 'あかさたなはまやらわがざだばぱぁゃ', i: 'いきしちにひみりぎじぢびぴぃ', u: 'うくすつぬふむゆるぐずづぶぷぅゅ', e: 'えけせてねへめれげぜでべぺぇ', o: 'おこそとのほもよろをごぞどぼぽぉょ' }
+const LIPS_SHUT = 'まみむめもばびぶべぼぱぴぷぺぽ'
+const vowel = (c) => Object.keys(ROWS).find((v) => ROWS[v].includes(c))
+function visemes(yomi) {
+  const out = []
+  for (const c of yomi) {
+    const before = out.at(-1)?.[0]
+    if ('、。！？'.includes(c)) out.push(['n', c === '、' ? 0.22 : 0.42, c])
+    else if (c === 'ー' || (c === 'う' && before === 'o') || (c === 'い' && before === 'e')) out.push([before ?? 'n', 0.11, c])
+    else if ('んっ'.includes(c)) out.push(['n', 0.09, c])
+    else if (vowel(c)) {
+      if ('ゃゅょぁぃぅぇぉ'.includes(c) && out.length) out.pop()
+      if (LIPS_SHUT.includes(c)) out.push(['n', 0.06, c, true])
+      out.push([vowel(c), LIPS_SHUT.includes(c) ? 0.085 : 0.115, c])
+    }
+  }
+  return out
+}
+/* 口の形。口の幅の半分を 1 とした数: w=幅の半分, h=開き, s=上の線のたわみ（+ は下）, c=口の端の高さ */
+const LIP = {
+  a: { w: 0.95, h: 1.25, s: -0.05, c: 0 }, i: { w: 1.1, h: 0.4, s: 0.12, c: 0.05 }, u: { w: 0.45, h: 0.6, s: -0.15, c: 0.2 },
+  e: { w: 0.9, h: 0.75, s: 0, c: 0.05 }, o: { w: 0.6, h: 1.0, s: -0.25, c: 0.2 }, n: { w: 0.8, h: 0, s: 0.12, c: 0.1 },
+  rest: { w: 1, h: 0, s: 0.36, c: 0 }, joy: { w: 1.08, h: 0.95, s: 0.1, c: -0.08 }
+}
+
+/* ---- 動かす値。角度は「外へ上げる向き」を正にし、左右で同じ数を使えるようにする ---- */
+const ANGLES = ['rootR', 'spineR', 'chestR', 'neckR', 'headR', 'armLU', 'armLF', 'handL', 'armRU', 'armRF', 'handR']
+const PARAMS = [...ANGLES, 'rootX', 'rootY', 'yaw', 'pitch', 'bow']
+/** 肩甲上腕リズム: 腕を体の横へ上げるとき、はじめの 30 度ほどは肩は動かず、そこから先は肩（鎖骨と肩甲骨）が連動して上がる。
+    正面から見える「肩の山の上がり」は小さいので、水平までは腕の角度の 0.12 倍、水平より上は 0.2 倍（VMagicMirror の肩の補正と同じ率）にした。
+    abd は、体の縦の線から測った腕の角度（度） */
+const girdle = (abd) => (clamp(abd - 30, 0, 60) * 0.12 + clamp(abd - 90, 0, 60) * 0.2) * RAD
+const STIFF = { armLU: [110, 12.5], armLF: [120, 12], handL: [150, 12], armRU: [110, 12.5], armRF: [120, 12], handR: [150, 12], rootX: [90, 14], rootY: [240, 17], yaw: [55, 10.7], pitch: [55, 10.7], bow: [70, 14] }   // 頭は、少し行き過ぎて戻る（減衰比 0.72）
+
+/* ---- 待っている間の全身の動き。式と数値は mesh-avatar-studio（MIT License, Copyright (c) 2026 Yuki Shindo, https://github.com/shinshin86/mesh-avatar-studio）の
+        packages/runtime/src/engine/{motion,legs,arms}.js から。絵の大きさに合わせる数値（shift・tilt）は avatar.json の stance に置く ---- */
+/** 体重移動: 5 秒で 1 往復。0.9 秒かけて片足へ乗せ替え（5 次の S 字）、1.6 秒とどまる。−0.7（画面の左の足）〜 0.7（右の足） */
+const weightTransfer = (t) => { const D = 0.9, ph = (t + D / 2) % 5, from = ph < 2.5 ? -0.7 : 0.7, u = (ph % 2.5) / D; return u >= 1 ? -from : from - 2 * from * u * u * u * (10 + u * (-15 + 6 * u)) }
+const TRUNK = [24 * 24, 2 * 0.9 * 24]          // 腰 → 胸 → 頭と、順に遅れて付いてくるばね（胸で約 0.15 秒、頭はさらに約 0.075 秒）
+const ARM_SWING = 4 * RAD, ARM_INWARD = 0.4, ARM_BEND = 6 * RAD   // 下ろした腕が、待っている間に振れる上限（外へ 4 度・内へはその 4 割）と、ひじの曲げ
+
+/* 身ぶり: [秒, {値}] の並び。角度は度。値はばねで追うので、少し行き過ぎて戻る */
+const GESTURES = {
+  wave: [[0, { rootY: 5 }], [0.1, { rootY: 0, armRU: 62, armRF: 88, headR: 5, smile: 1, waving: 1 }], [1.9, { waving: 0 }], [2.0, { armRU: 0, armRF: 0, handR: 0, headR: 0, smile: 0 }]],
+  showR: [[0, { rootY: 4 }], [0.1, { rootY: 0, armRU: 38, armRF: 22, handR: 12, headR: 3, yaw: 0.5 }], [1.8, { armRU: 0, armRF: 0, handR: 0, headR: 0, yaw: 0 }]],
+  showL: [[0, { rootY: 4 }], [0.1, { rootY: 0, armLU: 38, armLF: 22, handL: 12, headR: -3, yaw: -0.5 }], [1.8, { armLU: 0, armLF: 0, handL: 0, headR: 0, yaw: 0 }]],
+  bow: [[0, { bow: 1, armLU: -10, armRU: -10 }], [0.9, { bow: 0, armLU: 0, armRU: 0 }]],
+  nod: [[0, { pitch: 0.9 }], [0.22, { pitch: -0.15 }], [0.4, { pitch: 0.7 }], [0.62, { pitch: 0 }]],
+  joy: [[0, { rootY: 14, smile: 1 }], [0.13, { rootY: 0, jump: 430, armLU: 52, armRU: 52, armLF: 38, armRF: 38 }], [0.62, { rootY: 8 }], [0.72, { rootY: 0, jump: 300 }], [1.25, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.9, { smile: 0 }]]
+}
+
+/** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
+    骨までの距離は、絵の中だけを通って測る（腕と胴のすき間を飛び越えない）。part.bones があれば、その骨だけを使う */
+function buildMesh(av, rgba, part = {}) {
+  const [W, H] = av.size, c = av.cell, cols = Math.ceil(W / c), rows = Math.ceil(H / c), nx = cols + 1, ny = rows + 1
+  const any = new Uint8Array(cols * rows), solid = new Uint8Array(cols * rows)
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let n = 0, m = 0
+    for (let y = j * c, y1 = Math.min(H, y + c); y < y1; y++) for (let x = i * c, x1 = Math.min(W, x + c); x < x1; x++) { const a = rgba[(y * W + x) * 4 + 3]; if (a > 8) m = 1; if (a > 128) n++ }
+    any[j * cols + i] = m; solid[j * cols + i] = n >= c * c * 0.3 ? 1 : 0
+  }
+  const cellsOf = (n) => { const i = n % nx, j = (n / nx) | 0, out = []; for (const [di, dj] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < cols && b < rows) out.push(b * cols + a) } return out }
+  const corners = (q) => { const i = q % cols, j = (q / cols) | 0, a = j * nx + i; return [a, a + 1, a + nx, a + nx + 1] }
+  const isSolid = new Uint8Array(nx * ny), used = new Uint8Array(nx * ny)
+  for (let q = 0; q < cols * rows; q++) if (any[q]) for (const n of corners(q)) { used[n] = 1; if (solid[q]) isSolid[n] = 1 }
+  const xy = (n) => [(n % nx) * c, ((n / nx) | 0) * c]
+
+  /** 種の頂点からの、絵の中を通った距離 */
+  const geodesic = (seeds) => {
+    const d = new Float64Array(nx * ny).fill(Infinity), heap = []   // 32 ビットにすると、丸めの差で同じ頂点を何度も積み直して終わらなくなる
+    const push = (n, v) => { d[n] = v; let i = heap.push([v, n]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break;[heap[p], heap[i]] = [heap[i], heap[p]]; i = p } }
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; for (let i = 0; ;) { let m = i; const l = 2 * i + 1, r = l + 1; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break;[heap[m], heap[i]] = [heap[i], heap[m]]; i = m } } return top }
+    for (const n of seeds) push(n, 0)
+    while (heap.length) {
+      const [v, n] = pop(); if (v > d[n]) continue
+      for (const q of cellsOf(n)) if (solid[q]) for (const m of corners(q)) if (m !== n) { const w = v + (m - n === 1 || n - m === 1 || m - n === nx || n - m === nx ? c : c * 1.4142); if (w < d[m]) push(m, w) }
+    }
+    return d
+  }
+  const segDist = ([px, py], [ax, ay], [bx, by]) => { const vx = bx - ax, vy = by - ay, t = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1); return [Math.hypot(px - ax - vx * t, py - ay - vy * t), t] }
+  const lineDist = (p, pts) => { let best = Infinity; for (let k = 1; k < pts.length; k++) best = Math.min(best, segDist(p, pts[k - 1], pts[k])[0]); return best }
+  const allow = av.bones.map((b) => !part.bones || part.bones.includes(b.id))
+  const solidNodes = []; for (let n = 0; n < nx * ny; n++) if (isSolid[n]) solidNodes.push(n)
+
+  // 骨ごとの種: 骨の線（seed があればその折れ線。袖の縫い目など）のそばから、太さ r の中だけを絵づたいに広げる
+  const B = av.bones.length, dist = av.bones.map((b, i) => {
+    if (!allow[i]) return null
+    const line = b.seed ?? [b.a, b.b]
+    let start = solidNodes.filter((n) => lineDist(xy(n), line) <= c)
+    if (!start.length) { let best = -1, bd = c * 3; for (const n of solidNodes) { const v = lineDist(xy(n), line); if (v < bd) { bd = v; best = n } } start = best < 0 ? [] : [best] }
+    const seen = new Set(start), stack = [...start]
+    while (stack.length) { const n = stack.pop(); for (const q of cellsOf(n)) if (solid[q]) for (const m of corners(q)) if (!seen.has(m) && lineDist(xy(m), line) <= b.r) { seen.add(m); stack.push(m) } }
+    return geodesic(seen)
+  })
+  // 重み: 近い骨ほど大きく。境目は blend の幅でなめらかにつなぐ
+  const bi = new Uint8Array(nx * ny * 4), bw = new Float32Array(nx * ny * 4), has = new Uint8Array(nx * ny)
+  for (const n of solidNodes) {
+    const list = []
+    for (let b = 0; b < B; b++) if (dist[b] && dist[b][n] < Infinity) list.push([Math.exp(-dist[b][n] / (av.bones[b].blend ?? av.blend)), b])
+    list.sort((p, q) => q[0] - p[0]); list.length = Math.min(4, list.length)
+    while (list.length > 1 && list.at(-1)[0] < list[0][0] * 0.03) list.pop()   // ごく小さい重みは捨てる（遠い骨に、わずかに引かれ続けるのを止める）
+    const sum = list.reduce((s, v) => s + v[0], 0); if (!sum) continue
+    list.forEach(([w, b], k) => { bi[n * 4 + k] = b; bw[n * 4 + k] = w / sum }); has[n] = 1
+  }
+  // 手直し（pin）: 指定した範囲を、決めた骨に付ける。1 枚の絵で、重なった物（肩に掛かる髪など）が別の骨に引かれるのを止める
+  for (const pin of av.pins ?? []) {
+    const b = av.bones.findIndex((o) => o.id === pin.bone), [x0, y0, x1, y1] = pin.box, f = pin.feather ?? 6
+    if (!allow[b] || (pin.part && pin.part !== part.id)) continue
+    for (let n = 0; n < nx * ny; n++) {
+      if (!has[n]) continue
+      const [x, y] = xy(n), m = smooth(x0 - f, x0 + f, x) * (1 - smooth(x1 - f, x1 + f, x)) * smooth(y0 - f, y0 + f, y) * (1 - smooth(y1 - f, y1 + f, y))
+      if (m < 0.01) continue
+      let slot = -1, low = 0
+      for (let k = 0; k < 4; k++) { bw[n * 4 + k] *= 1 - m; if (bi[n * 4 + k] === b && bw[n * 4 + k] > 0) slot = k; if (bw[n * 4 + k] < bw[n * 4 + low]) low = k }
+      if (slot < 0) { slot = low; bw[n * 4 + slot] = 0; bi[n * 4 + slot] = b }
+      bw[n * 4 + slot] += m
+      // 大きい順に並べ直す（描く順番は、いちばん重い骨で決めるため）
+      const o = [0, 1, 2, 3].map((k) => [bw[n * 4 + k], bi[n * 4 + k]]).sort((p, q) => q[0] - p[0]), sum = o.reduce((s, v) => s + v[0], 0)
+      o.forEach(([w, i], k) => { bw[n * 4 + k] = w / sum; bi[n * 4 + k] = i })
+    }
+  }
+  // ふちの頂点は、となりの中身の頂点と同じ動きにする
+  for (let queue = solidNodes.filter((n) => has[n]), next; queue.length; queue = next) {
+    next = []
+    for (const n of queue) for (const q of cellsOf(n)) if (any[q]) for (const m of corners(q)) if (!has[m]) { for (let k = 0; k < 4; k++) { bi[m * 4 + k] = bi[n * 4 + k]; bw[m * 4 + k] = bw[n * 4 + k] } has[m] = 1; next.push(m) }
+  }
+  // 使う頂点だけを詰める
+  const id = new Int32Array(nx * ny).fill(-1), nodes = []; for (let n = 0; n < nx * ny; n++) if (used[n]) { id[n] = nodes.length; nodes.push(n) }
+  const N = nodes.length, rest = new Float32Array(N * 2), I = new Uint8Array(N * 4), Wt = new Float32Array(N * 4), col = new Float32Array(N * 3)
+  const hue = (b) => { const h = (b * 0.618) % 1, f = (k) => { const t = (h * 6 + k) % 6; return 1 - clamp(Math.min(t, 4 - t), 0, 1) * 0.75 }; return [f(5), f(3), f(1)] }
+  nodes.forEach((n, v) => {
+    const [x, y] = xy(n); rest[v * 2] = Math.min(W, x); rest[v * 2 + 1] = Math.min(H, y)
+    if (!has[n]) bw[n * 4] = 1
+    for (let k = 0; k < 4; k++) { I[v * 4 + k] = bi[n * 4 + k]; Wt[v * 4 + k] = bw[n * 4 + k]; const h = hue(bi[n * 4 + k]); for (let j = 0; j < 3; j++) col[v * 3 + j] += h[j] * bw[n * 4 + k] }
+  })
+  const weightOf = (v, names) => { let s = 0; for (let k = 0; k < 4; k++) if (names.includes(av.bones[I[v * 4 + k]].id)) s += Wt[v * 4 + k]; return s }
+  // 三角形。奥の骨から順に描く（腕は胴の手前）
+  // すき間をまたぐふちのマス（角どうしが、まったく別の骨に付いている）は描かない。腕を上げたときに、裾との間で細く引きのばされるため
+  const apart = (u, v) => { let same = 0; for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) if (I[u * 4 + k] === I[v * 4 + j]) same += Math.min(Wt[u * 4 + k], Wt[v * 4 + j]); return same < 0.15 }
+  const cells = []; for (let q = 0; q < cols * rows; q++) if (any[q]) {
+    const k = corners(q).map((n) => id[n])
+    if (!solid[q] && (apart(k[0], k[3]) || apart(k[1], k[2]) || apart(k[0], k[1]) || apart(k[2], k[3]))) continue
+    cells.push([Math.max(...k.map((v) => av.bones[I[v * 4]].z ?? 0)), k])
+  }
+  // 揺れる所（髪・裾など）: 骨で曲げたあとに、遅れて付いてくる分を足す
+  const soft = (av.soft ?? []).map((s) => {
+    const list = []; let len = 0; const L = [0]; if (s.chain) for (let k = 1; k < s.chain.length; k++) L.push((len += Math.hypot(s.chain[k][0] - s.chain[k - 1][0], s.chain[k][1] - s.chain[k - 1][1])))
+    for (let v = 0; v < N; v++) {
+      const p = [rest[v * 2], rest[v * 2 + 1]]; let w = 0, t = 0
+      if (s.chain) { let best = Infinity; for (let k = 1; k < s.chain.length; k++) { const [d, u] = segDist(p, s.chain[k - 1], s.chain[k]); if (d < best) { best = d; t = (L[k - 1] + (L[k] - L[k - 1]) * u) / len } } w = 1 - smooth(s.r * 0.55, s.r, best) }
+      else { const [x0, y0, x1, y1] = s.box, f = s.feather ?? 12; w = smooth(x0 - f, x0 + f, p[0]) * (1 - smooth(x1 - f, x1 + f, p[0])) * smooth(y0 - f, y0 + f, p[1]) * (1 - smooth(y1, y1 + f, p[1])); t = clamp((p[1] - y0) / (y1 - y0), 0, 1) }
+      if (s.on) w *= weightOf(v, s.on)
+      if (w > 0.01) list.push(v, w, t)
+    }
+    return list
+  })
+  // 胸から先の骨（首・頭・肩・腕）に付いている割合。息やおじぎで、胸と一緒に動かすため
+  const below = (b) => { for (let k = av.bones.find((o) => o.id === b.parent); k; k = av.bones.find((o) => o.id === k.parent)) if (k.id === 'chest') return true; return false }
+  const limbs = av.bones.filter(below).map((b) => b.id), headW = new Float32Array(N), limbW = new Float32Array(N)
+  for (let v = 0; v < N; v++) { headW[v] = weightOf(v, ['head']); limbW[v] = weightOf(v, limbs) }
+  return { N, rest, I, Wt, col, cells, soft, headW, limbW }
+}
+
+/** パーツごとの網を 1 つにまとめる。描く順番は、骨の z（奥から）→ パーツの並び順 */
+function assemble(av, layers) {
+  const ms = layers.map((L) => buildMesh(av, L.data, L)), N = ms.reduce((s, m) => s + m.N, 0)
+  const all = { N, rest: new Float32Array(N * 2), I: new Uint8Array(N * 4), Wt: new Float32Array(N * 4), col: new Float32Array(N * 3), headW: new Float32Array(N), limbW: new Float32Array(N), shift: new Float32Array(N * 2), layer: new Uint8Array(N) }
+  const cells = [], lists = (av.soft ?? []).map(() => [])
+  let at = 0
+  ms.forEach((m, n) => {
+    for (const k of ['rest', 'I', 'Wt', 'col', 'headW', 'limbW']) all[k].set(m[k], at * (all[k].length / N))
+    for (let v = 0; v < m.N; v++) { all.shift[(at + v) * 2] = layers[n].shift[0]; all.shift[(at + v) * 2 + 1] = layers[n].shift[1]; all.layer[at + v] = n }
+    for (const [z, k] of m.cells) cells.push([z, n, k.map((v) => v + at)])
+    m.soft.forEach((list, i) => { for (let k = 0; k < list.length; k += 3) lists[i].push(list[k] + at, list[k + 1], list[k + 2]) })
+    at += m.N
+  })
+  cells.sort((p, q) => p[0] - q[0] || p[1] - q[1])
+  const tri = [], line = []
+  for (const [, , [a, b, d, e]] of cells) { tri.push(a, b, d, b, e, d); line.push(a, b, a, d, b, d, b, e, d, e) }
+  const soft = (av.soft ?? []).map((s, i) => ({ ...s, list: new Float32Array(lists[i]), sx: [new Spring(s.k ?? 70, s.c ?? 6), new Spring((s.k ?? 70) * 0.55, (s.c ?? 6) * 0.8)], sy: new Spring(120, 9), ready: false }))
+  return { ...all, tri: new Uint16Array(tri), line: new Uint16Array(line), soft, sway: swayWeights(av, all, layers) }
+}
+
+/** 胸のやわらかい部分（NatuPy）: 頂点ごとに、表面の 19 点のどれに、どれだけ付いていくかを決める。
+    式は NatuPy の examples/character.py の vertex_weights と同じ。ただし、絵には奥行きがないので、距離は正面から見た 2 次元で測る */
+function swayWeights(av, mesh, layers) {
+  const s = av.sway, data = typeof SWAY_DATA === 'undefined' ? null : SWAY_DATA
+  if (!s || !data || typeof SwayModel === 'undefined') return null
+  const pts = SWAY_POINTS.map((k) => data.readout.points[k].rest), n3 = pts[SWAY_POINTS.indexOf('N3')], spread = 0.022, reach = 0.05
+  const on = av.bones.map((b) => s.on.includes(b.id)), part = layers.findIndex((L) => L.id === (s.part ?? 'body'))
+  return ['L', 'R'].map((side) => {
+    const tip = s.tips[side], sign = side === 'L' ? 1 : -1, ids = [], ws = []
+    for (let v = 0; v < mesh.N; v++) {
+      if (layers.length > 1 && mesh.layer[v] !== part) continue
+      let body = 0; for (let k = 0; k < 4; k++) if (on[mesh.I[v * 4 + k]]) body += mesh.Wt[v * 4 + k]
+      if (body < 0.01) continue
+      // 絵の座標 → 胸郭の座標（x は体の左＝画面の右、y は上）。右側は、左側の鏡写しで測る
+      const x = sign * (mesh.rest[v * 2] - tip[0]) / s.scale + n3[0], y = -(mesh.rest[v * 2 + 1] - tip[1]) / s.scale + n3[1]
+      const d = pts.map((q) => Math.hypot(x - q[0], y - q[1])), q = Math.max(0, 1 - Math.min(...d) / reach), fade = q * q * (3 - 2 * q) * body
+      if (fade < 1e-3) continue
+      const w = d.map((r) => Math.exp(-0.5 * (r / spread) ** 2)), sum = w.reduce((a, b) => a + b, 0) || 1
+      ids.push(v); for (const r of w) ws.push(fade * r / sum)
+    }
+    return { side, ids: new Uint32Array(ids), w: new Float32Array(ws) }
+  })
+}
+
+const VERT = `attribute vec2 p, r, s; attribute vec3 k; uniform vec4 view, face; uniform vec2 tsize; varying vec2 uv, fv; varying vec3 col;
+void main(){ uv = (r+s)/tsize; fv = (r-face.xy)/face.zw; col = k; vec2 n = (p-view.xy)/view.zw; gl_Position = vec4(n.x*2.0-1.0, 1.0-n.y*2.0, 0.0, 1.0); }`
+const FRAG = `precision mediump float; varying vec2 uv, fv; varying vec3 col; uniform sampler2D tex, over; uniform float mode;
+void main(){
+  vec4 c = texture2D(tex, uv);
+  if (fv.x > 0.0 && fv.x < 1.0 && fv.y > 0.0 && fv.y < 1.0) { vec4 o = texture2D(over, fv); c = vec4(o.rgb*c.a + c.rgb*(1.0-o.a), c.a); }
+  if (mode > 1.5) c = vec4(mix(c.rgb, col*c.a, 0.7), c.a);
+  else if (mode > 0.5) c = vec4(0.08, 0.32, 0.62, 0.62);
+  gl_FragColor = c;
+}`
+
+const actors = new Set()
+let last = 0
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now
+  for (const a of actors) if (a.visible && a.mesh) a.tick(dt)
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+
+/** 絵を読み、網と目・口の部品を用意する。人物ごとに 1 回だけ */
+const assets = new Map()
+function loadAvatar(av, urls) {
+  if (!assets.has(av)) assets.set(av, (async () => {
+    const img = {}
+    await Promise.all(Object.entries(urls).map(async ([k, src]) => { const i = new Image(); i.src = src; await i.decode(); img[k] = i }))
+    const [W, H] = av.size, paint = (im, w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, W, H); return c }
+    // パーツ（parts がなければ、元の絵 1 枚）を読み、絵のある範囲だけを 1 枚の絵に詰める。網はパーツごとに張る
+    const layers = (av.parts ?? [{ id: 'base', img: 'base' }]).map((p) => {
+      const cv = paint(img[p.img]), d = cv.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+      return { ...p, cv, data: d, box: [x0, y0, x1 + 1 - x0, y1 + 1 - y0] }
+    })
+    const pad = 8; let ax = pad, ay = pad, row = 0, wide = 0
+    for (const L of layers) { const [x, y, w, h] = L.box; if (ax + w + pad > 2048) { ax = pad; ay += row + pad; row = 0 } L.at = [ax, ay]; L.shift = [ax - x, ay - y]; ax += w + pad; row = Math.max(row, h); wide = Math.max(wide, ax) }
+    const pot = (n) => 2 ** Math.ceil(Math.log2(n)), tex = document.createElement('canvas'); tex.width = pot(wide); tex.height = pot(ay + row + pad)   // 縮めてもちらつかないよう、2 のべき乗の大きさにして縮小用の絵を作らせる
+    const base = document.createElement('canvas'); base.width = W; base.height = H
+    for (const L of layers) { const [x, y, w, h] = L.box; tex.getContext('2d').drawImage(L.cv, x, y, w, h, L.at[0], L.at[1], w, h); base.getContext('2d').drawImage(L.cv, 0, 0) }
+    const data = base.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data
+    // 目の差し替え: 閉じた目の絵から、目の周りだけを、ふちをぼかして切り出す
+    const still = (k) => (img[k] ? paint(img[k]) : base), f = av.face.feather ?? 6
+    const patch = (src, [x0, y0, x1, y1]) => {
+      const w = x1 - x0, h = y1 - y0, make = (fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c }
+      // ふちをぼかした四角。影だけをキャンバスに落とす（四角そのものは外に置く）
+      const mask = make((g) => { g.shadowColor = '#000'; g.shadowBlur = f; g.shadowOffsetX = 1000; g.fillRect(f * 1.5 - 1000, f * 1.5, w - f * 3, h - f * 3) })
+      return make((g) => { g.drawImage(src, -x0, -y0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0) })
+    }
+    const closedC = still('closed'), smileC = img.smile ? still('smile') : closedC
+    const eyes = { closed: av.face.eyes.map((e) => patch(closedC, e)), smile: av.face.eyes.map((e) => patch(smileC, e)) }
+    // 口の周りの肌の色は、絵から拾う
+    const m = av.face.mouth, px = (x, y) => { const o = ((y | 0) * W + (x | 0)) * 4; return [data[o], data[o + 1], data[o + 2]] }
+    const pts = [px(m.x - m.cover[0] * 1.15, m.y), px(m.x + m.cover[0] * 1.15, m.y), px(m.x, m.y + m.cover[1] * 1.25)]
+    const skin = [0, 1, 2].map((k) => Math.round(pts.reduce((s, p) => s + p[k], 0) / pts.length))
+    return { base, tex, eyes, skinRGB: skin, mesh: assemble(av, layers) }
+  })())
+  return assets.get(av)
+}
+
+class Avatar {
+  constructor(canvas, av, urls, { view = 'bust' } = {}) {
+    Object.assign(this, { canvas, av, t: Math.random() * 9, visible: false, still: false, debug: 0, viewName: view })
+    this.noise = [makeNoise(), makeNoise(), makeNoise(), makeNoise()]
+    this.goal = Object.fromEntries(PARAMS.map((k) => [k, 0])); this.sp = Object.fromEntries(PARAMS.map((k) => [k, new Spring(...(STIFF[k] ?? [170, 17]))]))
+    this.flag = { smile: 0, waving: 0 }; this.smile = 0; this.wave = 0; this.hop = 0; this.hopV = 0; this.track = null
+    this.ws = new Spring(14, 2 * Math.sqrt(14) * 0.9); this.wsLast = 0; this.trunk = { x: [0, 0, 0], v: [0, 0, 0] }; this.bob = new Spring(...TRUNK); this.armF = new Spring(100, 18)
+    this.bPh = Math.random(); this.bPer = 3.8; this.bLag = 0; this.swayOn = true; this.swayPeak = 0
+    this.blinkIn = expo(2.5) + 0.8; this.blinkT = -1; this.lid = 0
+    this.target = null; this.pointAt = null; this.face = { x: 0, y: 0 }
+    this.queue = []; this.sound = 'n'; this.left = 0; this.lip = { ...LIP.rest }
+    this.bones = av.bones.map((b, i) => ({ ...b, i, parent: av.bones.findIndex((p) => p.id === b.parent), foot: av.bones.findIndex((p) => p.id === b.aim) }))
+    // 立ち姿での、腕の開き（体の縦の線からの角度）。肩の連動は、ここからの合計の角度で決める
+    this.abd = Object.fromEntries(['L', 'R'].map((s) => { const u = av.bones.find((b) => b.id === `arm${s}.upper`), o = u?.pivot ?? u?.a; return [s, u ? Math.atan2(Math.abs(u.b[0] - o[0]), u.b[1] - o[1]) / RAD : 0] }))
+    this.M = this.bones.map(() => move(0, 0)); this.view = null; this.U = av.size[1] / 1536   // 長さの数値は、高さ 1536 の絵を基準に決めてある
+    canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', av.name)
+    this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting }); this.io.observe(canvas); actors.add(this)
+    this.ready = loadAvatar(av, urls).then((a) => { Object.assign(this, a); this.out = new Float32Array(this.mesh.N * 2); this.initGL(); this.tick(0) })
+  }
+  destroy() { actors.delete(this); this.io.disconnect(); this.gl?.getExtension('WEBGL_lose_context')?.loseContext() }
+  initGL() {
+    this.face2d = document.createElement('canvas'); this.face2d.width = this.face2d.height = 256; this.ctx = this.face2d.getContext('2d')
+    const gl = (this.gl = this.canvas.getContext('webgl', { premultipliedAlpha: true, antialias: true })), m = this.mesh
+    if (!gl) { this.flat = this.canvas.getContext('2d'); return }   // 使えない端末では、止まった絵を出す
+    const prog = gl.createProgram()
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s))
+      gl.attachShader(prog, s)
+    }
+    gl.linkProgram(prog); gl.useProgram(prog)
+    const attr = (name, data, size, usage = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage); const l = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); return b }
+    attr('r', m.rest, 2); attr('s', m.shift, 2); attr('k', m.col, 3); this.pos = attr('p', this.out, 2, gl.DYNAMIC_DRAW)
+    this.tris = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tris); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.tri, gl.STATIC_DRAW)
+    this.lines = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lines); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.line, gl.STATIC_DRAW)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    const texture = (unit, src) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v) }
+    texture(0, this.tex); texture(1, this.face2d)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    this.u = new Proxy({}, { get: (c, k) => (c[k] ??= gl.getUniformLocation(prog, k)) })
+    gl.uniform1i(this.u.tex, 0); gl.uniform1i(this.u.over, 1); gl.uniform2f(this.u.tsize, this.tex.width, this.tex.height); gl.uniform4f(this.u.face, ...this.av.face.rect)
+  }
+
+  /* ---- 外から使う命令 ---- */
+  /** 身ぶり。名前は GESTURES の鍵 */
+  act(name) { if (this.still) return; this.pointAt = null; this.track = { steps: [...GESTURES[name]], t: 0 } }
+  /** 手で指す先（DOM の要素か {x, y}）。null でやめる。近い側の腕を、肩から相手へまっすぐ向ける */
+  point(target) { this.pointAt = target; if (!target) for (const k of ['armLU', 'armRU', 'armLF', 'armRF', 'handL', 'handR']) this.goal[k] = 0 }
+  /** 見る先。DOM の要素か {x, y}（画面の座標）。null で正面 */
+  look(target) { this.target = target }
+  /** 読みがなに合わせて口を動かす。かかる秒数を返す */
+  speak(yomi) { this.queue = visemes(yomi); this.left = 0; return this.queue.reduce((s, v) => s + v[1], 0) }
+  hush() { this.queue = []; this.left = 0; this.sound = 'n' }
+  /** 画角: bust（バストアップ）・half（上半身）・full（全身）など、avatar.json の views の鍵 */
+  setView(name, now = false) { this.viewName = name; if (now) this.view = null }
+  setSmile(v) { this.flag.smile = v ? 1 : 0 }
+  setStill(v) { this.still = v; if (v) { this.hush(); this.track = null; this.pointAt = null; for (const k of PARAMS) { this.goal[k] = 0; this.sp[k].x = this.sp[k].v = 0 } this.flag = { smile: 0, waving: 0 }; this.smile = this.wave = this.hop = this.lid = 0; this.lip = { ...LIP.rest }; this.view = null; this.kin = null; this.tick(0) } }
+  /** 0=絵, 1=網を重ねる, 2=骨ごとに色を付ける */
+  setDebug(mode) { this.debug = mode }
+
+  /** 画面の点を、絵の座標にする */
+  toImage(x, y) { const r = this.canvas.getBoundingClientRect(), v = this.view; return [v[0] + (x - r.left) / r.width * v[2], v[1] + (y - r.top) / r.height * v[3]] }
+  center(target) { const o = target.getBoundingClientRect?.(); return o ? [o.left + o.width / 2, o.top + o.height / 2] : [target.x, target.y] }
+
+  tick(dt) {
+    const av = this.av, still = this.still
+    this.resize(); this.t += dt
+    // 画角: 決めた範囲を、キャンバスの縦横の比に合わせて広げる。全身は足もと、バストアップは頭の上をそろえる
+    {
+      const [x, y, w, h, anchor = 'top'] = av.views[this.viewName], A = this.canvas.width / this.canvas.height || 1
+      const W2 = Math.max(w, h * A), H2 = W2 / A, goal = [x - (W2 - w) / 2, anchor === 'bottom' ? y + h - H2 : anchor === 'center' ? y - (H2 - h) / 2 : y, W2, H2]
+      this.view = this.view && !still ? this.view.map((v, k) => lag(v, goal[k], dt, 0.16)) : goal
+    }
+    if (!still) this.animate(dt)
+    this.solve(); this.skin(dt); this.draw()
+  }
+
+  animate(dt) {
+    const g = this.goal, f = this.flag
+    // 身ぶりの進行
+    if (this.track) {
+      const tr = this.track; tr.t += dt
+      while (tr.steps.length && tr.steps[0][0] <= tr.t) for (const [k, v] of Object.entries(tr.steps.shift()[1])) {
+        if (k === 'jump') this.hopV = v * this.U; else if (k in f) f[k] = v; else g[k] = ANGLES.includes(k) ? v * RAD : k === 'rootX' || k === 'rootY' ? v * this.U : v
+      }
+      if (!tr.steps.length) this.track = null
+    }
+    // 指す: 肩から相手への角度（逆正接）に、腕をまっすぐ向ける
+    if (this.pointAt && this.view) {
+      const [tx, ty] = this.toImage(...this.center(this.pointAt)), side = tx < this.av.size[0] / 2 ? 'L' : 'R', other = side === 'L' ? 'R' : 'L'
+      const up = this.bones.find((b) => b.id === `arm${side}.upper`), o = up.pivot ?? up.a, s = apply(this.M[up.parent], o), rest = Math.atan2(up.b[0] - o[0], up.b[1] - o[1])   // 真下から測った角度。肩の関節から測る
+      const want = Math.atan2(tx - s[0], ty - s[1]), raise = clamp((side === 'L' ? rest - want : want - rest), -0.15, 2.5)
+      g[`arm${side}U`] = raise; g[`arm${side}F`] = 0.06; g[`hand${side}`] = 0; g[`arm${other}U`] = g[`arm${other}F`] = g[`hand${other}`] = 0
+    }
+    // 見る向き: 顔の位置から相手への角度と、近さ。頭は一次遅れで追う
+    let gx = g.yaw, gy = g.pitch
+    const eyeOn = this.target ?? this.pointAt
+    if (eyeOn) {
+      const r = this.canvas.getBoundingClientRect(), [tx, ty] = this.center(eyeOn), fc = this.av.face.center
+      const cx = r.left + (fc[0] - this.view[0]) / this.view[2] * r.width, cy = r.top + (fc[1] - this.view[1]) / this.view[3] * r.height
+      const dx = tx - cx, dy = ty - cy, ang = Math.atan2(dy, dx), far = Math.min(1, Math.hypot(dx, dy) / (r.width * 0.8))
+      gx += Math.cos(ang) * far; gy += Math.sin(ang) * far
+    }
+    const fx = this.face.x; this.face.x = this.sp.yaw.step(clamp(gx, -1, 1), dt); this.face.y = this.sp.pitch.step(clamp(gy, -1, 1), dt)
+    // まばたき: 間隔は指数分布。閉じるのは速く、開くのはゆっくり
+    if (this.blinkT >= 0) { this.blinkT += dt; if (this.blinkT > 0.24) { this.blinkT = -1; this.blinkIn = Math.random() < 0.15 ? 0.12 : 0.7 + expo(3.2) } }
+    else if ((this.blinkIn -= dt) <= 0) this.blinkT = 0
+    const b = this.blinkT; this.lid = b < 0 ? 0 : b < 0.07 ? b / 0.07 : b < 0.1 ? 1 : 1 - (b - 0.1) / 0.14
+    this.smile = lag(this.smile, f.smile, dt, f.smile ? 0.05 : 0.12); this.wave = lag(this.wave, f.waving, dt, 0.12)
+    // 口: 速く開いて、ゆっくり閉じる
+    this.left -= dt
+    while (this.left <= 0 && this.queue.length) { const [s, d, c, shut] = this.queue.shift(); this.sound = s; this.shut = shut; this.onSound?.(c, s); this.left += d }
+    if (this.left <= 0 && !this.queue.length) this.sound = 'n'
+    const speaking = this.queue.length > 0 || this.left > 0
+    const S = LIP[speaking ? this.sound : this.smile > 0.5 ? 'joy' : 'rest'], tau = S.h > this.lip.h ? 0.028 : this.shut && speaking ? 0.014 : 0.06
+    for (const k in this.lip) this.lip[k] = lag(this.lip[k], S[k], dt, tau)
+    // 跳ねるのは放物線。着地で少し沈む
+    if (this.hop > 0 || this.hopV > 0) { this.hop += this.hopV * dt; this.hopV -= 2600 * this.U * dt; if (this.hop <= 0) { this.hop = 0; this.sp.rootY.v += Math.min(260 * this.U, -this.hopV * 0.5); this.hopV = 0 } }
+    // 待っている間。話している間は頭が小さく動く
+    const t = this.t, talk = speaking ? this.noise[2](t * 1.9) : 0, st = this.av.stance, bv = this.breathe(dt)
+    const p = (this.p = {}); for (const k of PARAMS) if (k !== 'yaw' && k !== 'pitch') p[k] = this.sp[k].step(g[k], dt)
+    // 体重移動: 腰が支える足の側へ寄り、浮いた側が下がる。肩は、その 3 割だけ逆へ傾き、頭はまっすぐを保つ。乗せ替えの間だけ、腰が少し沈む
+    if (st && dt > 0) {
+      const ws = this.ws.step(weightTransfer(t), dt), T = this.trunk, keep = 1 - (st.spine ?? 0.7)
+      for (let n = Math.ceil(dt * 240), h = dt / n; n--;) for (let i = 0; i < 3; i++) { T.v[i] += (TRUNK[0] * ((i ? T.x[i - 1] : ws) - T.x[i]) - TRUNK[1] * T.v[i]) * h; T.x[i] += T.v[i] * h }
+      p.rootY += this.bob.step((st.bob ?? 2) * Math.min(1, Math.abs(ws - this.wsLast) / dt / 1.5), dt); this.wsLast = ws
+      p.rootX += st.shift * ws; p.rootR += -st.tilt * ws
+      const up = st.tilt * (keep * T.x[1] + ws), hd = -st.tilt * keep * T.x[2]
+      p.spineR += up * 0.6; p.chestR += up * 0.4; p.neckR += hd * 0.5; p.headR += hd * 0.5
+    }
+    // 立ち姿のゆらぎ（パーリンノイズ）。足を地面に置いているときは、3.5 割に抑える
+    const calm = st ? 0.35 : 1
+    p.rootX += this.noise[0](t * 0.1) * 4.5 * this.U * calm; p.spineR += this.noise[3](t * 0.09) * 0.021 * calm
+    p.headR += this.noise[1](t * 0.27) * 0.03 + talk * 0.02 + this.face.x * 0.035
+    // 腕: 体が傾いても、重力でぶら下がる向きへ、ばねで遅れて戻る（傾きの 65% を打ち消す）。息でも、ごくわずかに動く
+    const lean = p.rootR + p.spineR + p.chestR, hang = this.armF.step(-lean * 0.65, dt), puff = (bv - 0.5) * 0.06 * ARM_SWING
+    p.armLU += clamp(hang, -ARM_SWING * ARM_INWARD, ARM_SWING) + puff; p.armRU += clamp(-hang, -ARM_SWING * ARM_INWARD, ARM_SWING) + puff
+    p.armLF -= bv * 0.025 * ARM_BEND; p.armRF -= bv * 0.025 * ARM_BEND
+    // 息: 胸の上下（skin で使う）。肩は、腕の角度に連動して上がり、息にも少し遅れて付いてくる
+    p.breath = (bv - 0.45) * 2; this.bLag = lag(this.bLag, bv, dt, 0.3)
+    const shrug = (this.bLag - 0.45) * 0.014
+    p.shL = girdle(p.armLU / RAD + this.abd.L) + shrug; p.shR = girdle(p.armRU / RAD + this.abd.R) + shrug
+    p.yaw = this.face.x; p.pitch = this.face.y + talk * 0.12 - bv * 0.05
+    // 手を振る: 前腕と手を、少しずらして振る（手が遅れて付いてくる）
+    p.armRF += this.wave * Math.sin(t * 16) * 0.26; p.handR += this.wave * Math.sin(t * 16 - 0.9) * 0.4
+    // おじぎ: 正面からは、上半身が縮み、頭が下がり、顔が下を向いて見える
+    p.pitch += p.bow * 1.1; p.hop = this.hop
+    this.headV = (this.face.x - fx) / (dt || 1)
+  }
+
+  /** 息（0〜1）: 周期の 4 割で吸い、ゆっくり吐き、底で少し止まる。周期は 3.2〜4.6 秒でゆらぐ */
+  breathe(dt) {
+    this.bPh += dt / this.bPer; if (this.bPh >= 1) { this.bPh -= 1; this.bPer = 3.2 + Math.random() * 1.4 }
+    const x = this.bPh; return x < 0.4 ? smooth(0, 0.4, x) : x < 0.88 ? 1 - smooth(0.4, 0.88, x) : 0
+  }
+
+  /** 骨ごとの変換を、親から順に決める */
+  solve() {
+    const p = this.still || !this.p ? null : this.p, val = (list) => (list && p ? list.reduce((s, [k, m]) => s + (p[k] ?? 0) * m, 0) : 0)
+    for (const b of this.bones) {
+      if (b.foot >= 0) continue
+      const local = mul(move(val(b.tx), val(b.ty)), spin(b.pivot ?? b.a, val(b.rot)))
+      this.M[b.i] = b.parent >= 0 ? mul(this.M[b.parent], local) : local
+    }
+    // 脚: 足は地面に置いたまま、腰の位置に合わせて向きと長さを変える
+    for (const b of this.bones) {
+      if (b.foot < 0) continue
+      const hip = apply(this.M[b.parent], b.a), foot = apply(this.M[b.foot], b.b)
+      const a0 = Math.atan2(b.b[1] - b.a[1], b.b[0] - b.a[0]), l0 = Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]), a1 = Math.atan2(foot[1] - hip[1], foot[0] - hip[0]), l1 = Math.hypot(foot[0] - hip[0], foot[1] - hip[1])
+      const s = l1 / l0, c0 = Math.cos(-a0), s0 = Math.sin(-a0), c1 = Math.cos(a1), s1 = Math.sin(a1)
+      // 軸にそろえる → 軸の向きだけ伸び縮み → 新しい向きへ
+      this.M[b.i] = mul(move(hip[0], hip[1]), mul([c1, s1, -s1, c1, 0, 0], mul([s, 0, 0, 1, 0, 0], mul([c0, s0, -s0, c0, 0, 0], move(-b.a[0], -b.a[1])))))
+    }
+  }
+
+  /** 頂点を動かす: 顔の向き → 骨 → 揺れる所 */
+  skin(dt) {
+    const { rest, I, Wt, N, headW, limbW, soft } = this.mesh, out = this.out, M = this.M, f = this.av.face, p = this.still ? null : this.p
+    const yaw = p?.yaw ?? 0, pitch = p?.pitch ?? 0, [cx, cy] = f.center, [rx, ry] = f.radius, bow = p?.bow ?? 0, chest = this.bones.find((b) => b.id === 'chest')
+    for (let v = 0; v < N; v++) {
+      let x = rest[v * 2], y = rest[v * 2 + 1]
+      const h = headW[v]
+      if (h > 0.01 && (yaw || pitch)) {   // 顔の向き: 中央ほど大きくずらし、面ごと曲げる。向いた側の奥は詰まる
+        const fx = (x - cx) / rx, fy = (y - cy) / ry, dome = Math.exp(-(fx * fx + fy * fy) * 1.1)
+        x += yaw * rx * (0.11 * dome + 0.03 - 0.035 * fx * fx) * h; y += pitch * ry * (0.085 * dome + 0.02) * h
+      }
+      let px = 0, py = 0
+      for (let k = 0; k < 4; k++) { const w = Wt[v * 4 + k]; if (!w) break; const m = M[I[v * 4 + k]]; px += w * (m[0] * x + m[2] * y + m[4]); py += w * (m[1] * x + m[3] * y + m[5]) }
+      out[v * 2] = px; out[v * 2 + 1] = py
+    }
+    if (p && chest) {   // 息とおじぎ: 胸から上を持ち上げ・下げる（骨の重みに沿って）
+      const lift = (-p.breath * 2.2 + bow * 58) * this.U, squeeze = bow * 0.03
+      for (let v = 0; v < N; v++) { const y = rest[v * 2 + 1], u0 = 1 - smooth(chest.a[1] - 40 * this.U, chest.a[1] + 90 * this.U, y), up = u0 + (1 - u0) * limbW[v]; if (up > 0) { out[v * 2 + 1] += lift * up; out[v * 2] += (out[v * 2] - cx) * squeeze * up } }   // 腕は、手の先まで胸と一緒に動かす
+      if (this.mesh.sway) this.swing(dt, M[chest.i], lift, bow)
+    }
+    // 揺れる所: 付け根の動きを、ばねが遅れて追う。先ほど大きく動く
+    for (const s of soft) {
+      const a = apply(M[this.bones.findIndex((b) => b.id === s.bone)], s.anchor)
+      if (!p || !s.ready) { for (const k of s.sx) { k.x = a[0]; k.v = 0 } s.sy.x = a[1]; s.sy.v = 0; s.ready = !!p; continue }
+      const g = s.gain ?? 1, max = s.max ?? 30, d1 = clamp((s.sx[0].step(a[0], dt) - a[0]) * g, -max, max), d2 = clamp((s.sx[1].step(a[0], dt) - a[0]) * g * 1.5, -max * 1.5, max * 1.5), dy = clamp((s.sy.step(a[1], dt) - a[1]) * (s.gainY ?? 0.5), -max, max)
+      const L = s.list
+      for (let k = 0; k < L.length; k += 3) { const v = L[k], w = L[k + 1], t = L[k + 2]; out[v * 2] += w * (d1 * t + (d2 - d1) * t * t); out[v * 2 + 1] += w * dy * t }
+    }
+  }
+
+  /** 胸のやわらかい部分の揺れ（NatuPy）。胸の骨の動きから、胸郭の座標での「重力 − 加速度・回る速さ・その変化」を作って渡し、
+      返ってきた 19 点のずれを、頂点に配る。絵は正面なので、奥行きの向きのずれは、おじぎで前に傾いたときだけ下向きに見える */
+  swing(dt, Mc, lift, bow) {
+    const s = this.av.sway, S = s.scale, o = apply(Mc, s.origin), P = [o[0] / S, -(o[1] + lift) / S], phi = -Math.atan2(Mc[1], Mc[0]), beta = bow * (s.bow ?? 0.6)
+    const K = this.kin
+    if (!K || !(dt > 0) || !this.swayOn) {   // 始まり・止めている間は、立って止まった状態から
+      this.kin = { P, phi, beta, v: [0, 0], a: [0, 0], w: [0, 0, 0], dw: [0, 0, 0] }
+      this.models ??= this.mesh.sway.map((m) => new SwayModel(SWAY_DATA, { adult: s.adult, side: m.side, softness: s.softness ?? 1, damping: s.damping ?? 1 }))
+      for (const m of this.models) m.reset(); this.swayPeak = 0
+      return
+    }
+    // 位置と角度の差から、速さと加速度を求める。コマの間隔のむらで跳ねないよう、一次遅れ（0.035 秒）を 2 回かける
+    const e = 1 - Math.exp(-dt / 0.035), cp = Math.cos(phi), sp = Math.sin(phi), cb = Math.cos(beta), sb = Math.sin(beta)
+    const v = K.v.map((x, i) => x + ((P[i] - K.P[i]) / dt - x) * e), a = K.a.map((x, i) => clamp(x + ((v[i] - K.v[i]) / dt - x) * e, -30, 30))
+    const pd = (phi - K.phi) / dt, bd = (beta - K.beta) / dt, w = [bd, pd * sb, pd * cb].map((x, i) => K.w[i] + (x - K.w[i]) * e), dw = K.dw.map((x, i) => clamp(x + ((w[i] - K.w[i]) / dt - x) * e, -200, 200))
+    this.kin = { P, phi, beta, v, a, w, dw }
+    // 体の軸（左・上・前）を、世界の座標（x=画面の右, y=上, z=手前）で表す
+    const left = [cp, sp, 0], up = [-sp * cb, cp * cb, sb], fwd = [sp * sb, -cp * sb, cb], world = [-a[0], -a[1] - SWAY_G, 0], dot = (u) => u[0] * world[0] + u[1] * world[1] + u[2] * world[2]
+    const drive = [dot(left), dot(up), dot(fwd), ...w, ...dw], out = this.out, gain = (s.gain ?? 1) * S
+    let peak = 0
+    this.mesh.sway.forEach((m, n) => {
+      const d = this.models[n].step(dt, drive, 0)
+      for (let k = 0; k < 57; k += 3) peak = Math.max(peak, Math.hypot(d[k], d[k + 1], d[k + 2]))
+      for (let i = 0; i < m.ids.length; i++) {
+        let x = 0, y = 0, z = 0
+        for (let k = 0; k < 19; k++) { const q = m.w[i * 19 + k]; if (q > 1e-4) { x += q * d[k * 3]; y += q * d[k * 3 + 1]; z += q * d[k * 3 + 2] } }
+        const vtx = m.ids[i]
+        out[vtx * 2] += (x * left[0] + y * up[0] + z * fwd[0]) * gain; out[vtx * 2 + 1] -= (x * left[1] + y * up[1] + z * fwd[1]) * gain
+      }
+    })
+    this.swayPeak = Math.max(peak, this.swayPeak * Math.exp(-dt / 1.5))
+  }
+  /** 胸の揺れの入り切り */
+  setSway(v) { this.swayOn = !!v }
+
+  /** 目と口を描き入れる（顔の範囲だけの小さな絵） */
+  compose() {
+    const { ctx, av } = this, F = av.face.rect, kx = 256 / F[2], ky = 256 / F[3], m = av.face.mouth
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, 256, 256); ctx.setTransform(kx, 0, 0, ky, -F[0] * kx, -F[1] * ky)
+    const lid = this.smile > 0.5 ? 0 : this.lid
+    av.face.eyes.forEach((e, i) => {
+      if (lid > 0.02) { ctx.globalAlpha = smooth(0, 0.7, lid); ctx.drawImage(this.eyes.closed[i], e[0], e[1]) }
+      if (this.smile > 0.02) { ctx.globalAlpha = smooth(0, 0.8, this.smile); ctx.drawImage(this.eyes.smile[i], e[0], e[1]) }
+    })
+    ctx.globalAlpha = 1
+    // 元の口を肌の色で隠し、線で描いた口を置く
+    const g = ctx.createRadialGradient(0, 0, 0.55, 0, 0, 1), rgb = this.skinRGB.join(',')
+    g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`)
+    ctx.save(); ctx.translate(m.x, m.y); ctx.scale(m.cover[0], m.cover[1]); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore()
+    const { w, h, s, c } = this.lip, u = m.w, X = m.x, Y = m.y, Wd = w * u, low = (c + (4 / 3) * (s + h)) * u
+    ctx.strokeStyle = m.ink; ctx.lineWidth = m.line; ctx.lineCap = ctx.lineJoin = 'round'
+    ctx.beginPath(); ctx.moveTo(X - Wd, Y + c * u); ctx.quadraticCurveTo(X, Y + (c + 2 * s) * u, X + Wd, Y + c * u)
+    if (h > 0.03) { ctx.bezierCurveTo(X + Wd, Y + low, X - Wd, Y + low, X - Wd, Y + c * u); ctx.closePath(); ctx.fillStyle = m.fill; ctx.fill() }
+    ctx.stroke()
+  }
+
+  resize() {
+    const k = Math.min(2, devicePixelRatio || 1), w = Math.round(this.canvas.clientWidth * k), h = Math.round(this.canvas.clientHeight * k)
+    if (w && h && (this.canvas.width !== w || this.canvas.height !== h)) { this.canvas.width = w; this.canvas.height = h }   // 幅と高さの両方を見る（初期値 300×150 に注意）
+  }
+  draw() {
+    if (!this.mesh || !this.canvas.width) return
+    this.compose()
+    const gl = this.gl, v = this.view
+    if (!gl) { const c = this.flat, k = this.canvas.width / v[2]; c.setTransform(k, 0, 0, k, -v[0] * k, -v[1] * k); c.clearRect(v[0], v[1], v[2], v[3]); c.drawImage(this.base, 0, 0); return }
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.face2d); gl.generateMipmap(gl.TEXTURE_2D)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.out)
+    gl.uniform4f(this.u.view, ...v)
+    gl.uniform1f(this.u.mode, this.debug === 2 ? 2 : 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.tris); gl.drawElements(gl.TRIANGLES, this.mesh.tri.length, gl.UNSIGNED_SHORT, 0)
+    if (this.debug === 1) { gl.uniform1f(this.u.mode, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.lines); gl.drawElements(gl.LINES, this.mesh.line.length, gl.UNSIGNED_SHORT, 0) }
+  }
+}
