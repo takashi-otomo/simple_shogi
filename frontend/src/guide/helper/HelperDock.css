@@ -391,9 +391,14 @@
     width: 64px;
   }
 
-  /* 絵が低いので、歯車と押せる範囲が重ならないよう、上へずらす */
-  .guide-dialog .helper-dock__rest {
-    top: -18px;
+  /* 絵が小さく、重ねると押せる所がなくなるので、歯車は絵の横に出す */
+  .helper-dock:not([data-resting='true']) .helper-dock__stage {
+    margin-right: 40px;
+  }
+
+  .guide-dialog .helper-dock__settings {
+    right: -46px;
+    bottom: 8px;
   }
 
   .helper-dock__controls .button {

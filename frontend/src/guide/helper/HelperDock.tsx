@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { GuideSpeed } from '../../application/ports/guideHelper'
 import { Button } from '../../components/Button'
+import { useCompactLayout } from '../../hooks/useCompactLayout'
 import { nextHelper, type Helper } from './helpers'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 import type { HelperRig } from './types'
@@ -99,6 +100,7 @@ export function HelperDock({
   const paused = turn !== null && pausedTurn === turn
   const flows = animates && speed !== 'instant'
   const other = nextHelper(helper)
+  const compact = useCompactLayout()
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
   const openedResting = useRef(resting)
@@ -447,7 +449,10 @@ export function HelperDock({
             >
               {paused ? '続ける' : '止める'}
             </Button>
-            <Button onClick={goNext}>{isLast && !following ? '最初の図へ' : '次へ'}</Button>
+            <Button onClick={goNext}>
+              {/* スマホでは「閉じる」に重なるので、短くする */}
+              {isLast && !following ? (compact ? '最初へ' : '最初の図へ') : '次へ'}
+            </Button>
           </div>
         </>
       )}

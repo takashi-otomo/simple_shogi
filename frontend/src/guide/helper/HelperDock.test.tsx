@@ -165,6 +165,20 @@ describe('HelperDock', () => {
     expect(spoken()).toBe(talk.greeting.text)
   })
 
+  it('スマホでは「最初の図へ」を短くし、「閉じる」に重ねない', () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    }))
+    render(<Guide />)
+    scrollTo(2950)
+    itoha.talks[second.id].points.forEach(() => press('次へ'))
+    press('最初へ')
+    expect(spoken()).toBe(talk.greeting.text)
+    vi.unstubAllGlobals()
+  })
+
   it('自動で進むときも、図を見ていれば、次の枠と凡例が見える所まで動かす。目を離していれば動かさない', () => {
     const scroll = vi.fn()
     Element.prototype.scrollBy = scroll
