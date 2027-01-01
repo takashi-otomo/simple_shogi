@@ -15,6 +15,7 @@ import {
   type StoryProfiles
 } from '../presentation/stories/profile'
 import { Heard } from './Heard'
+import { StoryPlace } from './StoryPlace'
 import { CHARACTER_BLOCK_ID } from './charactersSection'
 import './Characters.css'
 
@@ -78,9 +79,14 @@ export function Characters({
 
   return (
     <>
-      <p className="guide__story-name">{storyName}</p>
-      <p>{hideNames(profiles.setting, hidden)}</p>
-      {notice && <p>{notice}</p>}
+      <div className="guide__story">
+        <div>
+          <p className="guide__story-name">{storyName}</p>
+          <p>{hideNames(profiles.setting, hidden)}</p>
+          {notice && <p>{notice}</p>}
+        </div>
+        <StoryPlace story={story} open={open} />
+      </div>
       <ul className="guide__characters" aria-label="人物の一覧">
         {story.members.map((member) =>
           card(member.id, member.level, open.includes(member) ? member : undefined)

@@ -1,5 +1,5 @@
 /** 人物の演出で大きく見せる絵（800px、背景は透明）。URL だけを持ち、出すときに読み込む */
-import type { CpuCharacter } from '../domain/cpu/character'
+import type { CpuCharacter, StoryId } from '../domain/cpu/character'
 import { EYES } from './sceneEyes'
 
 type Turn = 'front' | 'side' | 'back'
@@ -13,6 +13,10 @@ const IMAGES: Readonly<Record<string, string | undefined>> = import.meta.glob<st
 
 export const sceneImage = ({ story, id }: CpuCharacter, view: SceneView): string | undefined =>
   IMAGES[`../assets/scenes/${story}/${id}-${view}.webp`]
+
+/** 「遊び方」の「人物」で見せる、舞台の絵（3:2）。ないストーリーもある */
+export const placeImage = (story: StoryId): string | undefined =>
+  IMAGES[`../assets/scenes/${story}/dojo.webp`]
 
 /** 対局中のカットインの絵。「怒」の絵がない人物（写真）は、正面の絵を使う */
 export const cueImage = (character: CpuCharacter): string | undefined =>
