@@ -2,8 +2,10 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '../components/Button'
 import { CpuAvatar } from '../components/CpuAvatar'
 import { LockIcon } from '../components/LockIcon'
-import type { CpuCharacter } from '../domain/cpu/character'
+import { beyondId, type CpuCharacter } from '../domain/cpu/character'
+import { HIGHER_LEVELS, LAST_LEVEL } from '../domain/cpu/levels'
 import type { Story } from '../domain/cpu/story'
+import { findBeyond, type Beyond, type KeptKifu } from '../domain/record/beyond'
 import { openMembers } from '../domain/record/storyProgress'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
 import {
@@ -12,6 +14,7 @@ import {
   UNKNOWN_NAME,
   type StoryProfiles
 } from '../presentation/stories/profile'
+import { Heard } from './Heard'
 import { CHARACTER_BLOCK_ID } from './charactersSection'
 import './Characters.css'
 
@@ -21,23 +24,57 @@ const nameOf = (member: CpuCharacter) => characterText(member).name
 export function Characters({
   story,
   beaten,
+  beyond,
   profiles,
   selectedId,
-  onSelect
+  onSelect,
+  onPlay
 }: {
   story: Story
   beaten: readonly string[]
+  /** レベル 20 の先の相手。いないストーリーでは省く */
+  beyond?: Beyond
   profiles: StoryProfiles
   selectedId: string | null
   onSelect: (id: string) => void
+  onPlay: (kifu: KeptKifu) => void
 }) {
   const open = openMembers(story, beaten)
   const selected = open.find(({ id }) => id === selectedId)
+  const guest = selectedId ? findBeyond(beyond, selectedId) : undefined
   const selectedCard = useRef<HTMLButtonElement>(null)
   const hidden = profiles.namesInText
     ? story.members.filter((member) => !open.includes(member)).map(nameOf)
     : []
   const { name: storyName, notice } = storyText(story.id)
+
+  const backToCard = () => selectedCard.current?.focus()
+  /** 一覧の 1 枚。まだ開いていない相手は、鍵にする */
+  const card = (id: string, level: number | null, member: CpuCharacter | undefined) =>
+    member ? (
+      <li key={id}>
+        <button
+          type="button"
+          ref={id === selectedId ? selectedCard : undefined}
+          className="guide__character"
+          aria-pressed={id === selectedId}
+          onClick={() => onSelect(id)}
+        >
+          <CpuAvatar character={member} kind="face" />
+          <strong>{nameOf(member)}</strong>
+          <span>レベル {level}</span>
+        </button>
+      </li>
+    ) : (
+      <li key={id} className="guide__character guide__character--locked">
+        <span className="guide__character-lock">
+          <LockIcon />
+        </span>
+        <strong aria-label="まだ開いていない相手">{UNKNOWN_NAME}</strong>
+        {level && <span>レベル {level}</span>}
+      </li>
+    )
+  const last = findBeyond(beyond, beyondId(LAST_LEVEL))
 
   return (
     <>
@@ -46,31 +83,29 @@ export function Characters({
       {notice && <p>{notice}</p>}
       <ul className="guide__characters" aria-label="人物の一覧">
         {story.members.map((member) =>
-          open.includes(member) ? (
-            <li key={member.id}>
-              <button
-                type="button"
-                ref={member === selected ? selectedCard : undefined}
-                className="guide__character"
-                aria-pressed={member === selected}
-                onClick={() => onSelect(member.id)}
-              >
-                <CpuAvatar character={member} kind="face" />
-                <strong>{nameOf(member)}</strong>
-                <span>レベル {member.level}</span>
-              </button>
-            </li>
-          ) : (
-            <li key={member.id} className="guide__character guide__character--locked">
-              <span className="guide__character-lock">
-                <LockIcon />
-              </span>
-              <strong aria-label="まだ開いていない相手">{UNKNOWN_NAME}</strong>
-              <span>レベル {member.level}</span>
-            </li>
-          )
+          card(member.id, member.level, open.includes(member) ? member : undefined)
         )}
       </ul>
+      {beyond && beyond.people.length > 0 && (
+        <div className="guide__beyond">
+          <h4>この先の相手</h4>
+          <ul className="guide__characters" aria-label="この先の相手">
+            {HIGHER_LEVELS.map((level) =>
+              card(beyondId(level), level, findBeyond(beyond, beyondId(level)))
+            )}
+            {card(beyondId(LAST_LEVEL), last ? LAST_LEVEL : null, last)}
+          </ul>
+        </div>
+      )}
+      {guest && (
+        <GuestProfile
+          key={guest.id}
+          guest={guest}
+          beyond={beyond}
+          onBack={backToCard}
+          onPlay={onPlay}
+        />
+      )}
       {selected && (
         <Profile
           key={selected.id}
@@ -78,46 +113,31 @@ export function Characters({
           open={open}
           hidden={hidden}
           profiles={profiles}
-          onBack={() => selectedCard.current?.focus()}
+          beyond={beyond}
+          onBack={backToCard}
+          onPlay={onPlay}
         />
       )}
     </>
   )
 }
 
-function Profile({
-  member,
-  open,
-  hidden,
-  profiles,
-  onBack
+/** 紹介の枠。選んだら、一覧の下の紹介まで移る */
+function ProfileBlock({
+  name,
+  onBack,
+  children
 }: {
-  member: CpuCharacter
-  open: readonly CpuCharacter[]
-  /** 文の中で「？？？」にする、まだ開いていない相手の名前 */
-  hidden: readonly string[]
-  profiles: StoryProfiles
+  name: string
   onBack: () => void
+  children: ReactNode
 }) {
   const block = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  // 選んだら、一覧の下の紹介まで移る
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
     block.current?.scrollIntoView?.()
   }, [])
-
-  const name = nameOf(member)
-  const profile = profiles.characters[member.id]
-  const show = (text: string) => hideNames(text, hidden)
-  const relations = relationsOf(profiles.relations, member.id).map(({ label, others }) => {
-    const names = others.map((id) => {
-      const other = open.find((candidate) => candidate.id === id)
-      return other ? nameOf(other) : UNKNOWN_NAME
-    })
-    return `${label}：${names.join('・')}`
-  })
-
   return (
     <div
       ref={block}
@@ -136,31 +156,100 @@ function Profile({
           </Button>
         </div>
       </div>
-      <div className="guide__profile">
-        <CpuAvatar character={member} kind="full" />
-        <div className="guide__profile-lead">
-          <p>{`${profile.fullName}（${profile.reading}）`}</p>
-          <p className="guide__profile-sub">{profileText(member)}</p>
-          <p>{show(profile.personality)}</p>
-        </div>
-        <dl className="guide__profile-list">
-          <Item term="年齢">{show(profile.age)}</Item>
-          <Item term={profiles.workTerm}>{show(profile.work)}</Item>
-          <Item term="将棋を始めたきっかけ">{show(profile.origin)}</Item>
-          <Item term="好きなもの">{show(profile.likes)}</Item>
-          <Item term="苦手なもの">{show(profile.dislikes)}</Item>
-          {relations.length > 0 && (
-            <Item term="つながり">
-              {relations.map((text, index) => (
-                <span key={index} className="guide__relation">
-                  {text}
-                </span>
-              ))}
-            </Item>
-          )}
-        </dl>
-      </div>
+      <div className="guide__profile">{children}</div>
     </div>
+  )
+}
+
+/** この先の相手の紹介。中身は、勝ち進みに合わせてサーバーから届いた分だけ（デザイン 20j・20k・M7h） */
+function GuestProfile({
+  guest,
+  beyond,
+  onBack,
+  onPlay
+}: {
+  guest: CpuCharacter
+  beyond?: Beyond
+  onBack: () => void
+  onPlay: (kifu: KeptKifu) => void
+}) {
+  const reading = beyond?.readings?.[guest.id]
+  return (
+    <ProfileBlock name={nameOf(guest)} onBack={onBack}>
+      <CpuAvatar character={guest} kind="full" />
+      <div className="guide__profile-lead">
+        {reading?.fullName && <p>{reading.fullName}</p>}
+        <p className="guide__profile-sub">{`${profileText(guest)}・平手`}</p>
+      </div>
+      {reading && reading.facts.length > 0 && (
+        <dl className="guide__profile-list">
+          {reading.facts.map(({ term, text }) => (
+            <Item key={term} term={term}>
+              {text ?? <span className="guide__blank" role="img" aria-label="空欄" />}
+            </Item>
+          ))}
+        </dl>
+      )}
+      <Heard character={guest} reading={reading} onPlay={onPlay} />
+    </ProfileBlock>
+  )
+}
+
+function Profile({
+  member,
+  open,
+  hidden,
+  profiles,
+  beyond,
+  onBack,
+  onPlay
+}: {
+  member: CpuCharacter
+  open: readonly CpuCharacter[]
+  /** 文の中で「？？？」にする、まだ開いていない相手の名前 */
+  hidden: readonly string[]
+  profiles: StoryProfiles
+  beyond?: Beyond
+  onBack: () => void
+  onPlay: (kifu: KeptKifu) => void
+}) {
+  const reading = beyond?.readings?.[member.id]
+  const profile = profiles.characters[member.id]
+  const show = (text: string) => hideNames(text, hidden)
+  const relations = relationsOf(profiles.relations, member.id).map(({ label, others }) => {
+    const names = others.map((id) => {
+      const other = open.find((candidate) => candidate.id === id)
+      return other ? nameOf(other) : UNKNOWN_NAME
+    })
+    return `${label}：${names.join('・')}`
+  })
+
+  return (
+    <ProfileBlock name={nameOf(member)} onBack={onBack}>
+      <CpuAvatar character={member} kind="full" />
+      <div className="guide__profile-lead">
+        <p>{`${profile.fullName}（${profile.reading}）`}</p>
+        <p className="guide__profile-sub">{profileText(member)}</p>
+        <p>{show(profile.personality)}</p>
+      </div>
+      <dl className="guide__profile-list">
+        <Item term="年齢">{show(profile.age)}</Item>
+        <Item term={profiles.workTerm}>{show(profile.work)}</Item>
+        <Item term="将棋を始めたきっかけ">{show(profile.origin)}</Item>
+        <Item term="好きなもの">{show(profile.likes)}</Item>
+        <Item term="苦手なもの">{show(profile.dislikes)}</Item>
+        {relations.length > 0 && (
+          <Item term="つながり">
+            {relations.map((text, index) => (
+              <span key={index} className="guide__relation">
+                {text}
+              </span>
+            ))}
+          </Item>
+        )}
+      </dl>
+      {reading && <Heard character={member} reading={reading} onPlay={onPlay} />}
+    </ProfileBlock>
   )
 }
 

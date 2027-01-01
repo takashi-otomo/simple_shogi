@@ -499,7 +499,11 @@ export function App({ services, initialSession }: AppProps) {
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
         helperSetting={services.guideHelper}
-        people={{ story: cast.stories[settings.story], beaten: wins[settings.story] ?? [] }}
+        people={{
+          story: cast.stories[settings.story],
+          beaten: wins[settings.story] ?? [],
+          beyond: beyonds[settings.story]
+        }}
       />
 
       {mode === 'tsume' ? (

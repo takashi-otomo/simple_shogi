@@ -127,9 +127,10 @@ export async function openStoryReferee(
 
   /** サーバーが見せてよいと答えた相手だけを、絵と一緒に出す */
   const meet = async (revealed: unknown) => {
-    const people = (revealed as Revealed | null)?.people ?? []
+    const { people = [], readings = {} } = (revealed as Revealed | null) ?? {}
     await Promise.all(people.map(({ id }) => loadImages(id)))
     setBeyond({
+      readings,
       people: people.map(({ id, level, name, lines }) => ({
         story: BEYOND_STORY,
         id,
@@ -204,7 +205,8 @@ export async function openStoryReferee(
           proofs = { ...proofs, [story]: undefined }
           wins = { ...wins, [story]: [] }
           badges = { ...badges, [story]: {} }
-          if (story === BEYOND_STORY) setBeyond({ record: NO_BEYOND_RECORD, people: [] })
+          if (story === BEYOND_STORY)
+            setBeyond({ record: NO_BEYOND_RECORD, people: [], readings: {} })
           write(PROOFS_KEY, proofs)
           write(
             CLAIMS_KEY,
