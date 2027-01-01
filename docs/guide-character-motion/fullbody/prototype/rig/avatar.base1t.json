@@ -15,7 +15,10 @@
     "gain": 1,
     "softness": 1.25,
     "damping": 0.6,
-    "choices": ["635.07_none", "635.07_bikini", "635.07_bra", "635.07_sports"]
+    "choices": ["635.07_none", "635.07_bikini", "635.07_bra", "635.07_sports"],
+    "volume": "635.07",
+    "volumes": ["100", "200", "300", "400", "534.21", "635.07", "743.54", "859.93", "984.55"],
+    "conditions": ["none", "bikini", "bra", "sports"]
   },
   "bones": [
     {"id": "hips", "a": [766, 800], "b": [766, 710], "r": 110, "z": 2, "pivot": [766, 800], "rot": [["rootR", 1]], "tx": [["rootX", 1]], "ty": [["rootY", 1], ["hop", -1]]},
@@ -37,9 +40,9 @@
     {"id": "footR", "a": [995, 1275], "b": [1030, 1380], "r": 46, "z": 1, "ty": [["hop", -1], ["footRY", 1]], "pivot": [995, 1275], "rot": [["footRR", -1]], "tx": [["footRX", -1]]},
     {"id": "legL", "parent": "hips", "aim": "footL", "a": [708, 810], "b": [537, 1275], "r": 34, "z": 1},
     {"id": "legR", "parent": "hips", "aim": "footR", "a": [824, 810], "b": [995, 1275], "r": 34, "z": 1},
-    {"id": "pop_tailL", "parent": "head", "a": [661, 114], "b": [606, 738], "r": 90, "z": 3.2, "pivot": [661, 114], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/pop"},
-    {"id": "pop_tailR", "parent": "head", "a": [872, 115], "b": [925, 739], "r": 90, "z": 3.2, "pivot": [872, 115], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/pop"},
-    {"id": "goth_long", "parent": "head", "a": [766, 400], "b": [766, 746], "r": 170, "z": 1.9, "pivot": [766, 340], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/goth"}
+    {"id": "goth_long", "parent": "head", "a": [766, 400], "b": [766, 747], "r": 170, "z": 1.9, "pivot": [766, 340], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/goth"},
+    {"id": "pop_tailL", "parent": "head", "a": [661, 114], "b": [605, 738], "r": 90, "z": 3.2, "pivot": [661, 114], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/pop"},
+    {"id": "pop_tailR", "parent": "head", "a": [871, 114], "b": [925, 740], "r": 90, "z": 3.2, "pivot": [871, 114], "rot": [["headR", -0.75], ["neckR", -0.75], ["chestR", -0.75], ["spineR", -0.75], ["rootR", -0.75]], "set": "hair/pop"}
   ],
   "parts": [
     {"id": "legL", "img": "legL", "z": 1, "bones": ["hips", "legL", "footL"], "set": "outfit/base"},
@@ -47,7 +50,7 @@
     {"id": "body", "img": "bodyB", "z": 2, "bones": ["hips", "spine", "chest", "neck", "head", "shoulderL", "shoulderR"], "tint": "hair", "tintBox": [620, 90, 912, 236], "set": "outfit/base"},
     {"id": "upper", "img": "upperB", "z": 3, "bones": ["shoulderL", "armL.upper", "shoulderR", "armR.upper"], "set": "outfit/base"},
     {"id": "bust", "img": "bust", "z": 4, "bones": ["spine", "chest"], "follow": "@body", "set": "outfit/base"},
-    {"id": "braid", "img": "braid", "z": 5, "bones": ["braidL", "braidR"], "tint": "hair", "set": "hair/base"},
+    {"id": "braid", "img": "braid", "z": 5, "bones": ["braidL", "braidR"], "tint": "hair", "set": "hair/base", "joint": {"part": "hairFront", "y": [314, 372]}},
     {"id": "skirt", "img": "skirt", "z": 6, "bones": ["hips", "spine"], "follow": "@body", "set": "outfit/base"},
     {"id": "fore", "img": "foreB", "z": 7, "bones": ["armL.fore", "armR.fore"], "set": "outfit/base"},
     {"id": "hand", "img": "hand", "z": 8, "bones": ["handL", "handR"], "show": "open", "set": "outfit/base"},
@@ -58,20 +61,6 @@
     {"id": "hairFront", "img": "hairFront", "z": 2.3, "bones": ["head"], "tint": "hair", "set": "hair/base"},
     {"id": "hairAcc", "img": "hairAcc", "z": 2.4, "bones": ["head"], "follow": "@front", "set": "acc/base"},
     {"id": "armcover", "img": "armcover", "z": 7.05, "bones": ["armL.fore", "armR.fore"], "follow": "fore", "set": "outfit/base"},
-    {"id": "pop_legL", "img": "pop_legL", "set": "outfit/pop", "z": 1, "bones": ["hips", "legL", "footL"]},
-    {"id": "pop_legR", "img": "pop_legR", "set": "outfit/pop", "z": 1.1, "bones": ["hips", "legR", "footR"]},
-    {"id": "pop_body", "img": "pop_body", "set": "outfit/pop", "z": 2, "bones": ["hips", "spine", "chest", "neck", "head", "shoulderL", "shoulderR"], "tint": "hair", "tintBox": [620, 90, 912, 236]},
-    {"id": "pop_upper", "img": "pop_upper", "set": "outfit/pop", "z": 3, "bones": ["shoulderL", "armL.upper", "shoulderR", "armR.upper"]},
-    {"id": "pop_bust", "img": "pop_bust", "set": "outfit/pop", "z": 4, "bones": ["spine", "chest"], "follow": "@body"},
-    {"id": "pop_skirt", "img": "pop_skirt", "set": "outfit/pop", "z": 6, "bones": ["hips", "spine"], "follow": "@body"},
-    {"id": "pop_fore", "img": "pop_fore", "set": "outfit/pop", "z": 7, "bones": ["armL.fore", "armR.fore"]},
-    {"id": "pop_hand", "img": "pop_hand", "set": "outfit/pop", "z": 8, "bones": ["handL", "handR"], "show": "open"},
-    {"id": "pop_wrist", "img": "pop_wrist", "set": "outfit/pop", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "open"},
-    {"id": "pop_hairBack", "img": "pop_hairBack", "set": "hair/pop", "z": 1.9, "bones": ["head"], "tint": "hair", "tintAll": true},
-    {"id": "pop_hairFront", "img": "pop_hairFront", "set": "hair/pop", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true},
-    {"id": "pop_tails", "img": "pop_tails", "set": "hair/pop", "z": 1.95, "bones": ["pop_tailL", "pop_tailR"], "tint": "hair", "tintAll": true},
-    {"id": "pop_tailsFront", "img": "pop_tailsFront", "set": "hair/pop", "z": 5, "bones": ["pop_tailL", "pop_tailR"], "follow": "pop_tails", "tint": "hair", "tintAll": true},
-    {"id": "pop_hairAcc", "img": "pop_hairAcc", "set": "acc/pop", "z": 2.4, "bones": ["head"], "follow": "@front"},
     {"id": "goth_legL", "img": "goth_legL", "set": "outfit/goth", "z": 1, "bones": ["hips", "legL", "footL"]},
     {"id": "goth_legR", "img": "goth_legR", "set": "outfit/goth", "z": 1.1, "bones": ["hips", "legR", "footR"]},
     {"id": "goth_tail", "img": "goth_tail", "set": "outfit/goth", "z": 0.5, "bones": ["hips"]},
@@ -86,7 +75,21 @@
     {"id": "goth_handRest", "img": "goth_handRest", "set": "outfit/goth", "z": 8, "bones": ["handL", "handR"], "show": "rest"},
     {"id": "goth_hairBack", "img": "goth_hairBack", "set": "hair/goth", "z": 1.9, "bones": ["head", "goth_long"], "tint": "hair", "tintAll": true},
     {"id": "goth_hairFront", "img": "goth_hairFront", "set": "hair/goth", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true},
-    {"id": "goth_hairAcc", "img": "goth_hairAcc", "set": "acc/goth", "z": 2.4, "bones": ["head"], "follow": "@front"}
+    {"id": "goth_hairAcc", "img": "goth_hairAcc", "set": "acc/goth", "z": 2.4, "bones": ["head"], "follow": "@front"},
+    {"id": "pop_legL", "img": "pop_legL", "set": "outfit/pop", "z": 1, "bones": ["hips", "legL", "footL"]},
+    {"id": "pop_legR", "img": "pop_legR", "set": "outfit/pop", "z": 1.1, "bones": ["hips", "legR", "footR"]},
+    {"id": "pop_body", "img": "pop_body", "set": "outfit/pop", "z": 2, "bones": ["hips", "spine", "chest", "neck", "head", "shoulderL", "shoulderR"], "tint": "hair", "tintBox": [620, 90, 912, 236]},
+    {"id": "pop_upper", "img": "pop_upper", "set": "outfit/pop", "z": 3, "bones": ["shoulderL", "armL.upper", "shoulderR", "armR.upper"]},
+    {"id": "pop_bust", "img": "pop_bust", "set": "outfit/pop", "z": 4, "bones": ["spine", "chest"], "follow": "@body"},
+    {"id": "pop_skirt", "img": "pop_skirt", "set": "outfit/pop", "z": 6, "bones": ["hips", "spine"], "follow": "@body"},
+    {"id": "pop_fore", "img": "pop_fore", "set": "outfit/pop", "z": 7, "bones": ["armL.fore", "armR.fore"]},
+    {"id": "pop_hand", "img": "pop_hand", "set": "outfit/pop", "z": 8, "bones": ["handL", "handR"], "show": "open"},
+    {"id": "pop_wrist", "img": "pop_wrist", "set": "outfit/pop", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "open"},
+    {"id": "pop_hairBack", "img": "pop_hairBack", "set": "hair/pop", "z": 1.9, "bones": ["head"], "tint": "hair", "tintAll": true},
+    {"id": "pop_hairFront", "img": "pop_hairFront", "set": "hair/pop", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true},
+    {"id": "pop_tails", "img": "pop_tails", "set": "hair/pop", "z": 1.95, "bones": ["pop_tailL", "pop_tailR"], "tint": "hair", "tintAll": true},
+    {"id": "pop_tailsFront", "img": "pop_tailsFront", "set": "hair/pop", "z": 5, "bones": ["pop_tailL", "pop_tailR"], "follow": "pop_tails", "tint": "hair", "tintAll": true},
+    {"id": "pop_hairAcc", "img": "pop_hairAcc", "set": "acc/pop", "z": 2.4, "bones": ["head"], "follow": "@front"}
   ],
   "face": {
     "crop": [636, 140, 892, 396],
@@ -107,15 +110,15 @@
     {"id": "charm", "chain": [[681, 695], [668, 740], [668, 790]], "r": 36, "bone": "hips", "anchor": [681, 695], "on": ["hips"], "k": 40, "c": 3.5, "gain": 1.1, "max": 16, "part": "skirt", "set": "outfit/base"},
     {"id": "hairF", "box": [606, 196, 926, 404], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "hairFront", "set": "hair/base"},
     {"id": "hairB", "box": [606, 196, 926, 404], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 48, "c": 5, "gain": 0.45, "max": 6, "gainY": 0.2, "part": "hairBack", "set": "hair/base"},
+    {"id": "goth_tail", "chain": [[812, 862], [941, 772], [1000, 607], [1052, 489]], "r": 46, "bone": "hips", "anchor": [812, 862], "on": ["hips"], "k": 34, "c": 3.2, "gain": 1.0, "max": 22, "part": "goth_tail", "set": "outfit/goth"},
+    {"id": "goth_skirt", "box": [539, 690, 1002, 911], "bone": "hips", "anchor": [766, 686], "on": ["hips", "spine"], "k": 55, "c": 6, "gain": 0.8, "max": 14, "gainY": 0.6, "part": "goth_skirt", "set": "outfit/goth"},
+    {"id": "goth_hairF", "box": [649, 196, 881, 394], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "goth_hairFront", "set": "hair/goth"},
+    {"id": "goth_hairB", "box": [532, 260, 987, 767], "bone": "head", "anchor": [766, 260], "k": 30, "c": 3.6, "gain": 0.9, "max": 26, "gainY": 0.25, "part": "goth_hairBack", "set": "hair/goth"},
     {"id": "pop_skirt", "box": [558, 680, 980, 877], "bone": "hips", "anchor": [766, 676], "on": ["hips", "spine"], "k": 55, "c": 6, "gain": 0.8, "max": 14, "gainY": 0.6, "part": "pop_skirt", "set": "outfit/pop"},
-    {"id": "pop_hairF", "box": [665, 196, 868, 350], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "pop_hairFront", "set": "hair/pop"},
-    {"id": "pop_hairB", "box": [656, 196, 879, 379], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 48, "c": 5, "gain": 0.45, "max": 6, "gainY": 0.2, "part": "pop_hairBack", "set": "hair/pop"},
-    {"id": "pop_tailL", "chain": [[661, 114], [628, 322], [600, 530], [606, 738]], "r": 80, "bone": "head", "anchor": [661, 114], "on": ["pop_tailL"], "k": 46, "c": 4.4, "gain": 0.9, "max": 20, "part": "pop_tails", "set": "hair/pop"},
-    {"id": "pop_tailR", "chain": [[872, 115], [903, 323], [929, 531], [925, 739]], "r": 80, "bone": "head", "anchor": [872, 115], "on": ["pop_tailR"], "k": 40, "c": 4, "gain": 0.9, "max": 20, "part": "pop_tails", "set": "hair/pop"},
-    {"id": "goth_tail", "chain": [[814, 861], [942, 771], [1000, 606], [1053, 491]], "r": 46, "bone": "hips", "anchor": [814, 861], "on": ["hips"], "k": 34, "c": 3.2, "gain": 1.0, "max": 22, "part": "goth_tail", "set": "outfit/goth"},
-    {"id": "goth_skirt", "box": [540, 691, 1002, 911], "bone": "hips", "anchor": [766, 687], "on": ["hips", "spine"], "k": 55, "c": 6, "gain": 0.8, "max": 14, "gainY": 0.6, "part": "goth_skirt", "set": "outfit/goth"},
-    {"id": "goth_hairF", "box": [650, 196, 880, 393], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "goth_hairFront", "set": "hair/goth"},
-    {"id": "goth_hairB", "box": [533, 260, 987, 766], "bone": "head", "anchor": [766, 260], "k": 30, "c": 3.6, "gain": 0.9, "max": 26, "gainY": 0.25, "part": "goth_hairBack", "set": "hair/goth"}
+    {"id": "pop_hairF", "box": [664, 196, 868, 351], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "pop_hairFront", "set": "hair/pop"},
+    {"id": "pop_hairB", "box": [656, 196, 880, 379], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 48, "c": 5, "gain": 0.45, "max": 6, "gainY": 0.2, "part": "pop_hairBack", "set": "hair/pop"},
+    {"id": "pop_tailL", "chain": [[661, 114], [629, 322], [600, 530], [605, 738]], "r": 80, "bone": "head", "anchor": [661, 114], "on": ["pop_tailL"], "k": 46, "c": 4.4, "gain": 0.9, "max": 20, "part": "pop_tails", "set": "hair/pop"},
+    {"id": "pop_tailR", "chain": [[871, 114], [902, 323], [928, 531], [925, 740]], "r": 80, "bone": "head", "anchor": [871, 114], "on": ["pop_tailR"], "k": 40, "c": 4, "gain": 0.9, "max": 20, "part": "pop_tails", "set": "hair/pop"}
   ],
   "views": {"bust": [606, 75, 320, 400, "top"], "half": [496, 75, 540, 740, "top"], "full": [376, 60, 784, 1440, "bottom"], "spread": [186, 60, 1160, 1440, "bottom"]},
   "cut": {
@@ -126,7 +129,7 @@
     "legs": "spread2/spread_legs.png",
     "handsRest": "../base1t/hands/hands_side.png",
     "split": "../base1t/split-upper",
-    "looks": {"pop": {"name": "ゆめいろ", "about": "銀のツインテールと、白と灰色の衣装", "label": {"hair": "銀のツインテール（桃・水色・紫・黄の房）", "acc": "星とハートの髪留め", "outfit": "白いトップスと灰色のプリーツスカート"}, "sway": {"data": "635.07_bikini"}, "neck": 341, "gloves": false}, "goth": {"name": "こあくま", "about": "銀の長い髪と、黒い衣装", "label": {"hair": "銀の長い髪", "acc": "猫の耳・角・赤いリボン", "outfit": "黒いコルセット風の衣装と、尾"}, "sway": {"data": "635.07_bra"}, "neck": 341, "gloves": true}}
+    "looks": {"goth": {"name": "こあくま", "about": "銀の長い髪と、黒い衣装", "label": {"hair": "銀の長い髪", "acc": "猫の耳・角・赤いリボン", "outfit": "黒いコルセット風の衣装と、尾"}, "sway": {"data": "635.07_bra"}, "neck": 341, "gloves": true}, "pop": {"name": "ゆめいろ", "about": "銀のツインテールと、白と灰色の衣装", "label": {"hair": "銀のツインテール（桃・水色・紫・黄の房）", "acc": "星とハートの髪留め", "outfit": "白いトップスと灰色のプリーツスカート"}, "sway": {"data": "635.07_bikini"}, "neck": 341, "gloves": false}}
   },
   "pose": {
     "armLU": -79,

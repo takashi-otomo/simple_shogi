@@ -82,12 +82,33 @@ class SwayHistory {
   }
 }
 
+/** 400 mL・ブラだけにある追加の項（NatuPy の model.py の _Readout400Bra と同じ式）。
+    1. 腕の振りと、ゆっくりした入力の分（激しい動きでは薄める） 2. おだやかな動きでは、縦の動きを元の式の定数倍に寄せる 3. 状態によって変わる分 */
+class SwayExtra400 {
+  constructor(c) { this.c = c; this.last = null }
+  step(dt, d, p, z, v, xyz) {
+    const c = this.c, M = c.memory, x = [p, d[0], d[1] + SWAY_G, d[2], d[6] * 0.1, d[7] * 0.1, d[8] * 0.1]
+    const energy = swDot(x.slice(1), x.slice(1)) + M.arm_weight * p * p
+    if (!this.last) { this.energy = energy; this.lags = [x, x, x] }
+    else { const [lx, le] = this.last; this.energy = swLag([this.energy], [le], [energy], dt, 0.13)[0]; this.lags = this.lags.map((s, i) => swLag(s, lx, x, dt, M.tau[i])) }
+    this.last = [x, energy]
+    const q = this.energy, [a, b, e] = this.lags, slow = (k) => [a, b].flatMap((s) => s.slice(1).map((u) => k * u))
+    const gate = 1 / (1 + Math.max(0, q) / M.level ** 2), arm = [a[0], b[0], e[0], p - a[0]]
+    let f = [...arm, ...this.lags.map((s) => s[0] * Math.abs(s[0])), ...this.lags.map((s) => s[0] ** 2), ...arm.map((u) => gate * u), ...slow(gate * 0.1)]
+    let out = xyz.map((u, i) => u + 0.001 * swDot(f, c.memory_weights[i]))
+    const weight = 1 / (1 + (Math.max(0, q) / c.vertical_level ** 2) ** 2)
+    c.vertical.forEach((slope, i) => { const k = 3 * i + 1; out[k] += weight * ((1 + slope) * xyz[k] - out[k]) })
+    f = [...z.map((u) => swSat(u / 0.009)), ...v.map((u) => swSat(u / 0.28)), p, a[0], b[0], e[0], Math.abs(p) * p, p * p, ...slow(0.1)]
+    out = out.map((u, i) => u + 0.001 * swDot(c.state_weights[i], f))
+    const ratio = 1 - c.vertical_soften / (1 + (q / 16) ** 2)
+    return out.map((u, i) => (i % 3 === 1 ? u * ratio : u))
+  }
+}
 class SwayModel {
   /** c: NatuPy の係数（data/<体積>_<条件>.json の中身）。side: 'L' か 'R'（右は左の鏡写し）。
       softness: 1（標準）〜2、damping: 1（標準）〜0.25。標準以外は、見た目を調整するためのもの（FEM と比べたのは標準だけ） */
   constructor(c, { adult = false, side = 'L', softness = 1, damping = 1 } = {}) {
     if (adult !== true) throw new Error('このモデルは、大人の体だけが対象です。adult: true を渡してください')
-    if (c.readout400) throw new Error('400 mL・ブラの追加の項（readout400）は、移していません。ほかの係数を使ってください')
     if (!(softness >= 1 && softness <= 2) || !(damping >= 0.25 && damping <= 1)) throw new Error('softness は 1〜2、damping は 0.25〜1')
     Object.assign(this, { c, side, softness, damping, sign: side === 'L' ? 1 : -1 })
     this.points = SWAY_POINTS.map((k) => c.readout.points[k])
@@ -95,7 +116,7 @@ class SwayModel {
     this.reset()
   }
   /** 立って止まった状態に戻す。場面が変わる・別の動きに移るときに呼ぶ */
-  reset() { this.dyn = new SwayDynamics(this.c.dynamics); this.dyn.tune(this.softness, this.damping); this.history = new SwayHistory(); this.force = [0, 0, 0]; this.last = null }
+  reset() { this.dyn = new SwayDynamics(this.c.dynamics); this.dyn.tune(this.softness, this.damping); this.history = new SwayHistory(); this.extra = this.c.readout400 ? new SwayExtra400(this.c.readout400) : null; this.force = [0, 0, 0]; this.last = null }
   forceAtRest(d) {
     const r = this.c.dynamics.center, w = d.slice(3, 6), euler = swCross(d.slice(6, 9), r), centrifugal = swCross(w, swCross(w, r))
     return [0, 1, 2].map((i) => d[i] - euler[i] - centrifugal[i] + (i === 1 ? SWAY_G : 0))
@@ -113,7 +134,8 @@ class SwayModel {
       if (this.c.volume_ml !== SWAY_REFERENCE_ML) this.force = swLag(this.force, this.forceAtRest(d0), this.forceAtRest(d), dt, 0.015)
     }
     this.last = [d, p]
-    const out = this.read(p), history = this.history.step(dt, d, p), cap = this.c.history.cap_mm, W = this.c.history.weights
+    let out = this.read(p); if (this.extra) out = this.extra.step(dt, d, p, this.dyn.z, this.dyn.v, out)
+    const history = this.history.step(dt, d, p), cap = this.c.history.cap_mm, W = this.c.history.weights
     for (let i = 0; i < out.length; i++) out[i] += 0.001 * Math.max(-cap, Math.min(cap, swDot(W[i], history)))
     for (let i = 0; i < out.length; i += 3) out[i] *= this.sign
     return out

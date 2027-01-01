@@ -28,8 +28,18 @@ page = page.replace("/*NOTE*/''", json.dumps(note, ensure_ascii=False))
 sway = avatar.get('sway')   # 胸の揺れ（NatuPy）を使う人物だけ、式と係数を入れる
 page = page.replace('/*SWAY*/', (here / 'rig' / 'sway.js').read_text() if sway else '')
 # 係数は、名前ごとの表にして入れる。衣装ごとに支えの条件（sway.data）が違えば、その分も入れる
-names = sorted({sway['data'], *sway.get('choices', []), *[o['sway']['data'] for o in avatar.get('wardrobe', {}).get('outfit', {}).values() if o.get('sway', {}).get('data')]}) if sway else []
-page = page.replace('/*SWAY_DATA*/null', '{' + ','.join(json.dumps(n) + ':' + (here / 'third_party' / 'natupy' / 'data' / f'{n}.json').read_text() for n in names) + '}' if sway else 'null')
+names = sorted({sway['data'], *sway.get('choices', []), *[o['sway']['data'] for o in avatar.get('wardrobe', {}).get('outfit', {}).values() if o.get('sway', {}).get('data')],
+                *[f'{v}_{c}' for v in sway.get('volumes', []) for c in sway.get('conditions', [])]}) if sway else []
+def packed(n):
+    """係数を、有効数字 7 桁に丸めて詰め、文字列として入れる（36 件で 10 MB → 5.6 MB。使うものだけを、画面の側で読む）。
+    丸めによる差は、同梱の正解の数値に対して最大 0.00007 mm（node tools/sway_check.js 7）。丸めない係数では、全件が合う"""
+    def sig(o):
+        if isinstance(o, float): return float('%.7g' % o)
+        if isinstance(o, list): return [sig(v) for v in o]
+        if isinstance(o, dict): return {k: sig(v) for k, v in o.items()}
+        return o
+    return json.dumps(json.dumps(sig(json.loads((here / 'third_party' / 'natupy' / 'data' / f'{n}.json').read_text())), separators=(',', ':')))
+page = page.replace('/*SWAY_DATA*/null', '{' + ','.join(json.dumps(n) + ':' + packed(n) for n in names) + '}' if sway else 'null')
 page = page.replace('/*RIG*/', (here / 'rig' / 'rig.js').read_text())
 out = here / ('index.html' if name == 'placeholder' else f'index-{name}.html')
 out.write_text(page)

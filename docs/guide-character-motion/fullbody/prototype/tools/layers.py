@@ -33,16 +33,38 @@ cut = spec['cut']; base = np.array(Image.open(parts / 'base.webp').convert('RGBA
 ys, xs = np.mgrid[:H, :W]; mid = W / 2
 ell = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
 grow = lambda m, n: cv2.dilate(m.astype(np.uint8), ell(n)) > 0
-save = lambda a, f, **k: Image.fromarray(a).save(f, **k)
+def bleed(a, reach=6):
+    """透明な所の色を、いちばん近い絵の色で埋める（濃さは、透明のまま）。
+    WebP の圧縮は、色を 2×2 画素ごと・16 画素のかたまりごとにまとめるので、透明な所が黒いと、縁の色が黒と混ざって、縁にくすんだ点線の枠ができる"""
+    if a.ndim != 3 or a.shape[2] != 4: return a
+    on = a[..., 3] > 24                       # 色を取るのは、はっきり見える画素から（ごく薄い画素は、色が黒に寄っていることがある）
+    if on.all() or not on.any(): return a
+    dist, lab = cv2.distanceTransformWithLabels((~on).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    lut = np.zeros((int(lab.max()) + 1, 3), np.uint8); lut[lab[on]] = a[..., :3][on]
+    o = a.copy(); near = ~on & (dist <= reach); o[..., :3][near] = lut[lab[near]]
+    return o
+save = lambda a, f, **k: Image.fromarray(bleed(a)).save(f, **k)
 green = np.zeros((H, W, 3), np.uint8); green[:] = (0, 255, 0); al = base[..., 3:4] / 255
 tmpl = (base[..., :3] * al + green * (1 - al)).astype(np.uint8)
 gray = lambda im: cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_RGB2GRAY), (0, 0), 1.5).astype(np.float32)
 
 def key(im):
-    """緑の背景を抜き、ふちの緑の照り返しを消す（届いた絵に、緑がかった物は無い前提。元絵の苺の葉は、元絵の側で残してある）"""
-    r, g, b = [im[..., i].astype(np.int16) for i in range(3)]; m = np.maximum(r, b); d = g - m
-    a = (255 - np.clip((d - 24) * 4, 0, 255)).astype(np.uint8); g2 = np.where(d > 6, np.minimum(g, m), g)
-    return np.dstack([r, g2, b, a]).astype(np.uint8)
+    """緑の背景を抜く。ふちの画素は「絵の色 ×（1 − 緑の量）＋ 背景の緑 × 緑の量」の混ざりなので、緑の量を求めて、混ざった緑を引き、絵の色と濃さに戻す。
+    緑の量は、縁から 2 画素の帯では g −（r と b の平均）で測る。輪郭の線（茶色。g は r と b の間）に 3 割の緑が混ざると、g − max(r, b) では 1 割ほどにしか見えず、
+    引き残した緑で線が黄緑にくすみ、外側の半分は消えて、点線の枠に見えていた。帯の外（中身）は、黄色の髪や服を透かさないよう、そのまま残す"""
+    f = im[..., :3].astype(np.float32); r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    rough = np.clip((232 - (g - np.maximum(r, b))) / 224, 0, 1)                                                    # 大まかな濃さ: 背景は g − max(r, b) ≒ 246、絵は 8 以下
+    band = cv2.dilate((rough < 0.995).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 0  # 緑が少しでも混ざった所と、そこから 2 画素の帯（髪のすき間に残る緑も引く。絵の中に、緑の物は描かない決まり）
+    green = np.clip((g - (r + b) / 2 - 4) / 232, 0, 1)                                                             # 緑の量: 背景は g −（r と b の平均）≒ 246
+    a = np.where(band, 1 - green, 1.0).astype(np.float32); a[rough < 0.06] = 0; a[a < 0.06] = 0; a[a > 0.97] = 1
+    o = np.clip((f - (1 - a[..., None]) * np.array([2, 249, 3], np.float32)) / np.maximum(a[..., None], 0.06), 0, 255)   # 混ざった緑を引く
+    firm = a >= 0.6                                                                                                # 薄い画素の色は、割り算で荒れるので、近くの濃い画素から取る
+    if firm.any() and not firm.all():
+        dist, lab = cv2.distanceTransformWithLabels((~firm).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        lut = np.zeros((int(lab.max()) + 1, 3), np.float32); lut[lab[firm]] = o[firm]
+        thin = (a > 0) & ~firm & (dist <= 3); o[thin] = lut[lab[thin]]
+    out = np.dstack([o, a * 255]).round().astype(np.uint8); out[a == 0] = 0
+    return out
 
 def fit(f, mask, ref=None):
     """絵を、元絵（か ref）に合わせ直す。mask は、変わっていないはずの所"""

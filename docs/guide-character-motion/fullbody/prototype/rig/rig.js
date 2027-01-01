@@ -173,18 +173,33 @@ function buildMesh(av, rgba, part = {}, host = null) {
   }
   // 付いて動くパーツ（follow。髪飾り・髪・胸・スカートなど）: 付く先のパーツの網と同じ重みを、同じ場所から写す。
   // 頭に付く物は頭と、体に付く物は体と、ひとつの網のように動く。付く先の絵の外は、いちばん近い所の重みを使う
+  let hb = null, hw = null
   if (host) {
-    const hb = host.bi.slice(), hw = host.bw.slice(), hh = host.has.slice()
+    hb = host.bi.slice(); hw = host.bw.slice(); const hh = host.has.slice()
     for (let queue = [...hh.keys()].filter((n) => hh[n]), next; queue.length; queue = next) {
       next = []
       for (const n of queue) { const i = n % nx, j = (n / nx) | 0; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= nx || b >= ny) continue; const m = b * nx + a; if (hh[m]) continue; for (let k = 0; k < 4; k++) { hb[m * 4 + k] = hb[n * 4 + k]; hw[m * 4 + k] = hw[n * 4 + k] } hh[m] = 1; next.push(m) } }
     }
-    for (let n = 0; n < nx * ny; n++) if (used[n]) { for (let k = 0; k < 4; k++) { bi[n * 4 + k] = hb[n * 4 + k]; bw[n * 4 + k] = hw[n * 4 + k] } has[n] = 1 }   // ふちの頂点も、付く先と同じ重みにする
+    if (!part.joint) for (let n = 0; n < nx * ny; n++) if (used[n]) { for (let k = 0; k < 4; k++) { bi[n * 4 + k] = hb[n * 4 + k]; bw[n * 4 + k] = hw[n * 4 + k] } has[n] = 1 }   // ふちの頂点も、付く先と同じ重みにする
   }
   // ふちの頂点は、となりの中身の頂点と同じ動きにする
   for (let queue = solidNodes.filter((n) => has[n]), next; queue.length; queue = next) {
     next = []
     for (const n of queue) for (const q of cellsOf(n)) if (any[q]) for (const m of corners(q)) if (!has[m]) { for (let k = 0; k < 4; k++) { bi[m * 4 + k] = bi[n * 4 + k]; bw[m * 4 + k] = bw[n * 4 + k] } has[m] = 1; next.push(m) }
+  }
+  // つなぎ目（joint。三つ編みのつけ根など）: 上の端は、つながる先（頭の髪）とまったく同じ重みにし、下へ行くほど、自分の骨の重みに替えていく。
+  // 1 つの髪を 2 つのパーツに切り分けてあっても、切り口で段にならない（切り口の上下が、同じ動きになる）
+  if (host && part.joint) {
+    const [y0, y1] = part.joint.y
+    for (let n = 0; n < nx * ny; n++) {
+      if (!used[n]) continue
+      const t = 1 - smooth(y0, y1, xy(n)[1]); if (t <= 0) continue
+      const own = has[n] ? 1 - t : 0, mix = new Map()
+      for (let k = 0; k < 4; k++) { if (own && bw[n * 4 + k] > 0) mix.set(bi[n * 4 + k], (mix.get(bi[n * 4 + k]) ?? 0) + bw[n * 4 + k] * own); if (hw[n * 4 + k] > 0) mix.set(hb[n * 4 + k], (mix.get(hb[n * 4 + k]) ?? 0) + hw[n * 4 + k] * (1 - own)) }
+      const o = [...mix].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = o.reduce((a, v) => a + v[1], 0) || 1
+      for (let k = 0; k < 4; k++) { bi[n * 4 + k] = o[k]?.[0] ?? 0; bw[n * 4 + k] = (o[k]?.[1] ?? 0) / sum }
+      has[n] = 1
+    }
   }
   // 使う頂点だけを詰める
   const id = new Int32Array(nx * ny).fill(-1), nodes = []; for (let n = 0; n < nx * ny; n++) if (used[n]) { id[n] = nodes.length; nodes.push(n) }
@@ -206,7 +221,7 @@ function buildMesh(av, rgba, part = {}, host = null) {
   }
   // 揺れる所（髪・裾など）: 骨で曲げたあとに、遅れて付いてくる分を足す
   const soft = (av.soft ?? []).map((s) => {
-    if (s.part && s.part !== part.id && s.part !== part.follow) return []   // 別のパーツにした物（スカートなど）は、そのパーツと、それに付いて動くパーツ（髪の上の髪飾りなど）だけを揺らす
+    if (s.part && s.part !== part.id && s.part !== part.follow && s.part !== part.joint?.part) return []   // 別のパーツにした物（スカートなど）は、そのパーツと、それに付いて動くパーツ（髪の上の髪飾りなど）、つなぎ目でつながるパーツだけを揺らす
     const list = []; let len = 0; const L = [0]; if (s.chain) for (let k = 1; k < s.chain.length; k++) L.push((len += Math.hypot(s.chain[k][0] - s.chain[k - 1][0], s.chain[k][1] - s.chain[k - 1][1])))
     for (let v = 0; v < N; v++) {
       const p = [rest[v * 2], rest[v * 2 + 1]]; let w = 0, t = 0
@@ -240,8 +255,9 @@ const FEEL = { joy: [0.8, 0.5], fun: [0.7, -0.5], angry: [-0.7, 0.65], sad: [-0.
 
 /** パーツごとの網を 1 つにまとめる。描く順番は、骨の z（奥から）→ パーツの並び順 */
 function assemble(av, layers) {
-  const ms = layers.map((L) => (L.follow ? null : buildMesh(av, L.data, L)))   // 先に、付く先になるパーツ。次に、付いて動くパーツ
-  layers.forEach((L, n) => { if (L.follow) ms[n] = buildMesh(av, L.data, L, ms[layers.findIndex((o) => o.id === L.follow && !o.follow)]?.grid) })
+  const hostOf = (L) => L.follow ?? L.joint?.part
+  const ms = layers.map((L) => (hostOf(L) ? null : buildMesh(av, L.data, L)))   // 先に、付く先になるパーツ。次に、付いて動くパーツと、つなぎ目でつながるパーツ
+  layers.forEach((L, n) => { if (hostOf(L)) ms[n] = buildMesh(av, L.data, L, ms[layers.findIndex((o) => o.id === hostOf(L) && !hostOf(o))]?.grid) })
   const N = ms.reduce((s, m) => s + m.N, 0)
   const all = { N, rest: new Float32Array(N * 2), I: new Uint8Array(N * 4), Wt: new Float32Array(N * 4), col: new Float32Array(N * 3), headW: new Float32Array(N), limbW: new Float32Array(N), shift: new Float32Array(N * 2), layer: new Uint8Array(N), iris: new Float32Array(N), turnCol: new Float32Array(N * 3) }
   // 顔の向きの効き方は、パーツごとに変える（奥行き）。付いて動くパーツは、付く先と同じ
@@ -267,9 +283,16 @@ function assemble(av, layers) {
 /** 胸のやわらかい部分（NatuPy）: 頂点ごとに、表面の 19 点のどれに、どれだけ付いていくかを決める。
     式は NatuPy の examples/character.py の vertex_weights と同じ。ただし、絵には奥行きがないので、距離は正面から見た 2 次元で測る */
 /** 胸の揺れの係数。SWAY_DATA は、名前（例 "635.07_bra"）ごとの表。支えの条件（なし・ビキニ・ブラ・スポブラ）は、衣装ごとに sway.data で選ぶ */
-function swayData(s) { const D = typeof SWAY_DATA === 'undefined' ? null : SWAY_DATA; return !D || !s ? null : D.readout ? D : (D[s.data] ?? null) }
+const swayRead = new Map()
+function swayData(s, name = s?.data) {
+  const D = typeof SWAY_DATA === 'undefined' ? null : SWAY_DATA; if (!D || !s) return null
+  if (D.readout) return D
+  if (typeof D[name] !== 'string') return D[name] ?? null
+  if (!swayRead.has(name)) swayRead.set(name, JSON.parse(D[name]))   // 文字列で入れてある係数は、使うときに 1 回だけ読む
+  return swayRead.get(name)
+}
 function swayWeights(av, mesh, layers) {
-  const s = av.sway, data = swayData(s)
+  const s = av.sway, data = swayData(s, s?.drawn ?? s?.data)
   if (!s || !data || typeof SwayModel === 'undefined') return null
   const pts = SWAY_POINTS.map((k) => data.readout.points[k].rest), n3 = pts[SWAY_POINTS.indexOf('N3')], spread = 0.022, reach = 0.05
   const on = av.bones.map((b) => s.on.includes(b.id)), part = layers.findIndex((L) => L.id === (s.part ?? 'body'))
@@ -315,7 +338,7 @@ function dress(av, sel) {
   const alias = { '@front': hair.front, '@body': outfit.body ?? 'body', '@bust': outfit.bust ?? 'bust' }, to = (v) => alias[v] ?? v
   const out = {
     ...av, wardrobe: undefined, bones: av.bones.filter(on),
-    parts: av.parts.filter(on).map((q) => ({ ...q, follow: q.follow && to(q.follow), ...(q.tintAll ? { tintBase: hair.color } : {}) })),
+    parts: av.parts.filter(on).map((q) => ({ ...q, follow: q.follow && to(q.follow), ...(q.joint ? { joint: { ...q.joint, part: to(q.joint.part) } } : {}), ...(q.tintAll ? { tintBase: hair.color } : {}) })),
     soft: (av.soft ?? []).filter(on).map((s) => ({ ...s, part: s.part && to(s.part) })),
     face: { ...av.face, part: to(av.face.part) }, sway: av.sway && { ...av.sway, ...(outfit.sway ?? {}), part: to(av.sway.part) },
     tints: av.tints && { ...av.tints, hair: { ...av.tints.hair, natural: hair.color ?? null } }
@@ -401,7 +424,7 @@ class Avatar {
     const job = (this.ready = loadAvatar(av, this.urls).then((a) => {
       if (this.ready !== job) return   // 先に、次の着せ替えが始まった
       this.mesh = null; this.av = av; this.skeleton(av); Object.assign(this, a); this.patch0 = { eyes: a.eyes, eyesP: a.eyesP, mouthP: a.mouthP }
-      this.out = new Float32Array(this.mesh.N * 2); this.tinted = null; this.models = null; this.leanDy = null; this.initGL()
+      this.out = new Float32Array(this.mesh.N * 2); this.tinted = null; this.models = null; this.shapes = null; this.leanDy = null; this.initGL()
       for (const g of Object.keys(av.tints ?? {})) this.setTint(g, this.tintNow[g] ?? null)
       this.tick(0)
     }))
@@ -652,7 +675,7 @@ class Avatar {
       for (let v = 0; v < N; v++) { const y = rest[v * 2 + 1], u0 = 1 - smooth(chest.a[1] - 40 * U, chest.a[1] + 90 * U, y), up = u0 + (1 - u0) * limbW[v]; if (up > 0) out[v * 2 + 1] += breath * up }
       let lift = breath
       if (Math.abs(bow) > 0.002) lift += this.lean(bow)
-      if (this.mesh.sway) this.swing(dt, M[chest.i], lift, bow)
+      if (this.mesh.sway) { this.swing(dt, M[chest.i], lift, bow); this.reshape(M[chest.i]) }
     }
     // 揺れる所: 付け根の動きを、ばねが遅れて追う。先ほど大きく動く
     for (const s of soft) {
@@ -761,7 +784,26 @@ class Avatar {
   /** 胸の揺れの入り切り */
   setSway(v) { this.swayOn = !!v }
   /** 胸の揺れの調整（柔らかさ 1〜2・減衰 1〜0.25）。式を作り直して、立って止まった状態から始める。支えの条件（data）を替えるときは、wear() で網から作り直す */
-  tuneSway(t) { if (!this.av.sway) return; Object.assign(this.av.sway, t); this.models = null; this.kin = null }
+  tuneSway(t) { if (!this.av.sway) return; Object.assign(this.av.sway, t); this.models = null; this.shapes = null; this.kin = null }
+  /** 体積を替えたときの、立っているときの形の差。NatuPy の 19 点の「立っているときの位置」を、絵を描いたときの体積（sway.drawn）と比べ、
+      その差を、揺れと同じ重みで頂点に配る。絵は正面なので、横と縦の差だけが見える（体積の差の多くは、前への出で、正面からは見えない）。陰影は描き直さない */
+  reshape(Mc) {
+    const s = this.av.sway
+    if (!this.shapes) {
+      const now = swayData(s), drawn = swayData(s, s.drawn ?? s.data)
+      this.shapes = this.mesh.sway.map((m) => {
+        if (!now || !drawn || now === drawn) return null
+        const sign = m.side === 'L' ? 1 : -1, o = new Float32Array(m.ids.length * 2), d = SWAY_POINTS.map((k) => { const a = now.readout.points[k].rest, b = drawn.readout.points[k].rest; return [sign * (a[0] - b[0]), a[1] - b[1]] })
+        for (let i = 0; i < m.ids.length; i++) for (let k = 0; k < 19; k++) { const q = m.w[i * 19 + k]; if (q > 1e-4) { o[i * 2] += q * d[k][0]; o[i * 2 + 1] += q * d[k][1] } }
+        return o
+      })
+    }
+    const S = s.scale, phi = -Math.atan2(Mc[1], Mc[0]), cp = Math.cos(phi), sp = Math.sin(phi), out = this.out
+    this.mesh.sway.forEach((m, n) => {
+      const o = this.shapes[n]; if (!o) return
+      for (let i = 0; i < m.ids.length; i++) { const v = m.ids[i], x = o[i * 2], y = o[i * 2 + 1]; out[v * 2] += (x * cp - y * sp) * S; out[v * 2 + 1] -= (x * sp + y * cp) * S }
+    })
+  }
 
   /** 目と口を描き入れる（顔の範囲だけの小さな絵） */
   compose() {
