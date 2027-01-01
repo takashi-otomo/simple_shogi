@@ -294,28 +294,6 @@
   }
 }
 
-/* 前へ・止める・次へ。文字が替わっても、隣のボタンを動かさない */
-.helper-dock__controls {
-  display: flex;
-  gap: 8px;
-}
-
-.helper-dock__controls .button {
-  min-width: 64px;
-  min-height: 44px;
-  padding-inline: 12px;
-}
-
-.helper-dock__controls .helper-dock__pause {
-  min-width: 76px;
-}
-
-.helper-dock__pause[data-paused='true'] {
-  border-color: var(--ai);
-  background: var(--ai-soft);
-  color: var(--ai);
-}
-
 .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
   min-height: 44px;
 }
@@ -365,20 +343,9 @@
     align-self: center;
   }
 
-  .helper-dock__controls {
-    grid-area: 2 / 2 / 3 / 3;
-    justify-self: start;
-    gap: 4px;
-  }
-
-  .helper-dock__controls .button,
   .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
     min-width: 48px;
     padding-inline: 6px;
-  }
-
-  .helper-dock__controls .helper-dock__pause {
-    min-width: 56px;
   }
 
   .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
@@ -399,15 +366,6 @@
   .guide-dialog .helper-dock__settings {
     right: -46px;
     bottom: 8px;
-  }
-
-  .helper-dock__controls .button {
-    min-width: 52px;
-    padding-inline: 8px;
-  }
-
-  .helper-dock__controls .helper-dock__pause {
-    min-width: 60px;
   }
 
   .helper-dock__bubble {
