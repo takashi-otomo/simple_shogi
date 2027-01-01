@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from '../content'
+import { FULLBODY_HELLO, FULLBODY_TALKS } from '../fullbody/talks'
 import { HELPERS } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
 
 const shots = GUIDE.sections.flatMap((s) => s.steps.flatMap((step) => step.shot ?? []))
 
-describe.each(Object.values(HELPERS))('$name のせりふ', ({ hello, talks }) => {
+const helpers = [
+  ...Object.values(HELPERS),
+  { name: '全身の案内役', hello: FULLBODY_HELLO, talks: FULLBODY_TALKS }
+]
+
+describe.each(helpers)('$name のせりふ', ({ hello, talks }) => {
   const lines = [hello, ...Object.values(talks).flatMap((t) => [t.greeting, ...t.points])]
 
   it('戦法のほかの、すべての図に付ける', () => {
@@ -34,6 +40,6 @@ describe.each(Object.values(HELPERS))('$name のせりふ', ({ hello, talks }) =
   })
 
   it('名乗りで、自分の名前を言う', () => {
-    expect(hello.text).toMatch(/イトハです|宮内 京子です/)
+    expect(hello.text).toMatch(/イトハです|宮内 京子です|案内役です/)
   })
 })

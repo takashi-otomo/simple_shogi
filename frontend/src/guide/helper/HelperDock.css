@@ -379,3 +379,62 @@
   top: 0;
   right: -44px;
 }
+
+/* 全身の案内役。描く所は全身の大きさのままにし、ふだんは枠の外を切り取って見せない。
+   立つときは、切り取りを広げる（中の絵の寄り引きは FullbodyRig が合わせる） */
+.helper-dock[data-stands] {
+  --figure-width: 300px;
+  --figure-height: min(420px, 60vh);
+  --figure-left: 24px;
+  --stage-width: 88px;
+}
+
+.helper-dock[data-helper='fullbody'] .helper-dock__portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--helper-back);
+}
+
+.guide-dialog .helper-dock[data-stands]:not([data-resting='true']) .helper-dock__portrait {
+  aspect-ratio: 444 / 426;
+  overflow: visible;
+}
+
+.helper-dock[data-stands] .helper-dock__portrait canvas {
+  position: absolute;
+  bottom: 0;
+  left: calc(-1 * var(--figure-left));
+  width: var(--figure-width);
+  height: var(--figure-height);
+  aspect-ratio: auto;
+  pointer-events: none;
+  clip-path: inset(
+    calc(var(--figure-height) - var(--stage-width) * 426 / 444)
+      calc(var(--figure-width) - var(--figure-left) - var(--stage-width)) 0 var(--figure-left) round
+      14px
+  );
+}
+
+.helper-dock[data-stands][data-animates='true'] .helper-dock__portrait canvas {
+  transition: clip-path 0.35s ease-out;
+}
+
+.helper-dock[data-stands='up'] .helper-dock__portrait canvas {
+  clip-path: inset(0 0 0 0 round 0);
+}
+
+@media (max-width: 599px) {
+  .helper-dock[data-stands] {
+    --figure-left: 16px;
+    --stage-width: 72px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .helper-dock[data-stands] {
+    --figure-left: 16px;
+    --stage-width: 64px;
+  }
+}

@@ -103,7 +103,10 @@ describe('HelperDock', () => {
       return this.hasAttribute('data-at') ? rect(top + 40, 20) : rect(top, 200)
     })
   })
-  afterEach(() => void vi.useRealTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
 
   it('説明できる図が見えるまでは、黙っている', () => {
     render(<Guide />)
@@ -489,5 +492,39 @@ describe('HelperDock', () => {
       expect(call()).toBeInTheDocument()
       expect(bubble()).toBeNull()
     })
+  })
+
+  it('全身の案内役は、話す間だけ枠から出て立ち、休む・黙ると枠に戻る', () => {
+    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    render(<Guide />)
+    const dock = document.querySelector('.helper-dock')!
+    expect(dock).not.toHaveAttribute('data-stands')
+    change('京子さん')
+    wait(TURN_IN_MS)
+    change('新しい案内役')
+    expect(dock).toHaveAttribute('data-stands', 'up')
+    wait(TURN_IN_MS)
+    press('新しい案内役の説明を閉じる')
+    expect(dock).toHaveAttribute('data-stands', 'in')
+  })
+
+  it('スマホでは、全身の案内役が立つのは名乗る間だけ', () => {
+    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    }))
+    render(<Guide />)
+    change('京子さん')
+    wait(TURN_IN_MS)
+    change('新しい案内役')
+    const dock = document.querySelector('.helper-dock')!
+    expect(dock).toHaveAttribute('data-stands', 'up')
+    waitFor(() => dock.getAttribute('data-stands') === 'in')
+    scrollTo(950)
+    expect(bubble()).not.toBeNull()
+    expect(dock).toHaveAttribute('data-stands', 'in')
+    vi.unstubAllGlobals()
   })
 })

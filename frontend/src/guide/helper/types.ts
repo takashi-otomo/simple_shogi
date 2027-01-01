@@ -24,5 +24,7 @@ export interface HelperRig {
   /** 読みがなに合わせて口を動かす */
   speak(yomi: string): void
   hush(): void
+  /** 枠から出て全身で立つか、枠の中へ戻るか */
+  stand?(standing: boolean): void
   destroy(): void
 }

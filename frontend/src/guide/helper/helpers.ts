@@ -1,4 +1,7 @@
 import type { GuideHelperId } from '../../application/ports/guideHelper'
+import { preloadEngine } from '../fullbody/engine'
+import { FullbodyRig } from '../fullbody/FullbodyRig'
+import { FULLBODY_HELLO, FULLBODY_TALKS } from '../fullbody/talks'
 import { ItohaRig } from '../itoha/ItohaRig'
 import { loadParts as loadItoha } from '../itoha/parts'
 import { ITOHA_HELLO, ITOHA_TALKS } from '../itoha/talks'
@@ -18,10 +21,12 @@ export interface Helper {
   talks: Readonly<Record<string, HelperTalk>>
   /** 絵を先に読んでおく */
   preload: () => Promise<unknown>
+  /** 枠から出て、全身で立てるか */
+  stands?: boolean
   createRig: (canvas: HTMLCanvasElement, animates: boolean) => HelperRig
 }
 
-export const HELPERS: Readonly<Record<GuideHelperId, Helper>> = {
+export const HELPERS: Readonly<Record<Exclude<GuideHelperId, 'fullbody'>, Helper>> = {
   itoha: {
     id: 'itoha',
     name: 'イトハ',
@@ -40,5 +45,30 @@ export const HELPERS: Readonly<Record<GuideHelperId, Helper>> = {
   }
 }
 
+/** 全身で動く案内役。名前は仮。絵の権利の確認が済むまで、手元の開発サーバーだけに出す */
+const FULLBODY: Helper = {
+  id: 'fullbody',
+  name: '新しい案内役',
+  hello: FULLBODY_HELLO,
+  talks: FULLBODY_TALKS,
+  preload: preloadEngine,
+  stands: true,
+  createRig: (canvas, animates) => new FullbodyRig(canvas, animates)
+}
+
+/** いま選べる案内役。交代する順に並べる */
+export const availableHelpers = (): readonly Helper[] => [
+  HELPERS.itoha,
+  HELPERS.kyoko,
+  ...(import.meta.env.DEV && import.meta.env.VITE_GUIDE_FULLBODY === 'on' ? [FULLBODY] : [])
+]
+
+/** 覚えていた案内役。いまは選べない人なら、イトハにする */
+export const findHelper = (id: GuideHelperId | undefined): Helper =>
+  availableHelpers().find((helper) => helper.id === id) ?? HELPERS.itoha
+
 /** 交代する相手 */
-export const nextHelper = ({ id }: Helper): Helper => HELPERS[id === 'itoha' ? 'kyoko' : 'itoha']
+export function nextHelper({ id }: Helper): Helper {
+  const helpers = availableHelpers()
+  return helpers[(helpers.findIndex((helper) => helper.id === id) + 1) % helpers.length]
+}

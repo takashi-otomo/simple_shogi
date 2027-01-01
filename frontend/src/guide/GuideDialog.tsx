@@ -10,7 +10,7 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideHelperRepository } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
-import { HELPERS, type Helper } from './helper/helpers'
+import { findHelper, type Helper } from './helper/helpers'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
@@ -392,7 +392,7 @@ function GuideDialogContent({
   const body = useRef<HTMLDivElement>(null)
   const [moves] = useState(() => animates && !prefersReducedMotion())
   const [turn, setTurn] = useState<HelperTurn | null>(null)
-  const [helper, setHelper] = useState(() => HELPERS[helperSetting?.load() ?? 'itoha'])
+  const [helper, setHelper] = useState(() => findHelper(helperSetting?.load()))
   const changeHelper = (next: Helper) => {
     setHelper(next)
     helperSetting?.save(next.id)

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Button } from '../../components/Button'
+import { useCompactLayout } from '../../hooks/useCompactLayout'
 import { nextHelper, type Helper } from './helpers'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 import type { HelperRig } from './types'
@@ -81,6 +82,10 @@ export function HelperDock({
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
   const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
   const other = nextHelper(helper)
+  const compact = useCompactLayout()
+  // 全身は図に重なるので、スマホでは名乗る間だけにする
+  const stands =
+    helper.stands === true && turn !== null && (!compact || (turn.id === null && !finished))
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
   const openedResting = useRef(resting)
@@ -187,6 +192,9 @@ export function HelperDock({
   useEffect(() => {
     if (turn) playingVideos(body.current).forEach((video) => video.pause())
   }, [body, turn])
+
+  // 指す・手を振るより先に、立つか枠に戻るかを決める
+  useEffect(() => rig.current?.stand?.(stands), [animates, helper, resting, stands])
 
   // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {
@@ -303,6 +311,7 @@ export function HelperDock({
       data-talking={turn !== null}
       data-animates={animates}
       data-resting={resting}
+      data-stands={helper.stands && (stands ? 'up' : 'in')}
     >
       <div
         className="helper-dock__stage"
