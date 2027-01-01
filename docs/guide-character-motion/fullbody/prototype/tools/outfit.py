@@ -171,18 +171,36 @@ for k in ('handRest', 'wristRest'):
             if si not in cut_span: continue
             cols = np.nonzero((solid & side).any(axis=0))[0]
             if not len(cols): continue
-            inward = -1 if side[0, 0] else 1; ex = cols.max() if side[0, 0] else cols.min(); y0, y1 = cut_span[si]; fx = ex - inward * 4
-            frows = np.nonzero(FS[:, fx])[0]
-            if len(frows) < 10: continue
-            f0, f1 = int(frows.min()), int(frows.max())
+            inward = -1 if side[0, 0] else 1; ex = cols.max() if side[0, 0] else cols.min(); y0, y1 = cut_span[si]
+            near_f = [ex - inward * d for d in range(1, 11)]; on = L['fore'][:, near_f, 3] > 128                # 手の切り口の先の、前腕の 10 列
+            if not on.any() or FS[:, near_f][on].mean() < 0.8: continue                                        # 鎖・リストバンドなどが手首にある衣装は、替えない（肌と飾りが混ざって、横じまになる。ゆめいろで起きた）
+            # つなぎ目の縁: 手と前腕の、上下の範囲が 2〜3px ずれていると、手首の輪郭に段が見える。重なる範囲へ、どちらも 8 列かけて細らせる
+            fr = np.nonzero(L['fore'][:, ex - inward * 3, 3] > 128)[0]
+            if len(fr):
+                i0, i1 = max(y0, int(fr.min())), min(y1, int(fr.max()))
+                for d in range(8):
+                    w_t = 1 - d / 8; x = ex + inward * d; lo, hi = y0 + (i0 - y0) * w_t, y1 - (y1 - i1) * w_t
+                    col = np.arange(H); g[(col < round(lo)) | (col > round(hi)), x] = 0
+                    if k == 'handRest':                                                                    # 前腕は 1 回だけ（手の下にもぐる分と、手首の側の 8 列）
+                        for x2 in {ex - inward * (d + 1), ex + inward * d}:
+                            fc_ = np.nonzero(L['fore'][:, x2, 3] > 128)[0]
+                            if not len(fc_): continue
+                            a0, a1 = int(fc_.min()), int(fc_.max()); lo2, hi2 = a0 + max(0, i0 - a0) * w_t, a1 - max(0, a1 - i1) * w_t
+                            L['fore'][(col < round(lo2)) | (col > round(hi2)), x2] = 0
+                if k == 'handRest': print(f'handRest: つなぎ目の上下の範囲 手 {(y0, y1)}・前腕 {(int(fr.min()), int(fr.max()))} → {(i0, i1)} へ細らせた')
+            fcols = [ex - inward * d for d in range(2, 6)]; fs = FS[:, fcols]; rows = np.nonzero(fs.any(axis=1))[0]
+            if len(rows) < 10: continue
+            f0, f1 = int(rows.min()), int(rows.max()); fpx = L['fore'][:, fcols, :3].astype(np.float32)
+            med = np.median(fpx[fs], axis=0); prof = np.tile(med, (H, 1))
+            for y in rows: prof[y] = fpx[y][fs[y]].mean(axis=0)
+            prof[f0:f1 + 1] = cv2.blur(prof[f0:f1 + 1][None], (9, 1))[0]                                       # 行ごとの色を、上下にならす（しまを作らない）
             if k == 'handRest': cut_src[si] = g[:, ex + inward * 10, :3].astype(np.float32).copy()   # 手の内側の色は、手の絵で測る（手首ののりしろは丸く、10 列先が透明な行がある）
             src = cut_src[si]
             for d in range(10):
                 x = ex + inward * d; w_f = 1 - d / 10
                 for y in range(y0 + 2, y1 - 1):
-                    fy = int(round(f0 + (y - y0) * (f1 - f0) / max(1, y1 - y0)))
-                    if g[y, x, 3] > 128 and FS[fy, fx]:
-                        g[y, x, :3] = np.clip((1 - w_f) * src[y] + w_f * L['fore'][fy, fx, :3].astype(np.float32), 0, 255).astype(np.uint8); blended += 1
+                    fy = min(f1, max(f0, int(round(f0 + (y - y0) * (f1 - f0) / max(1, y1 - y0)))))
+                    if g[y, x, 3] > 128: g[y, x, :3] = np.clip((1 - w_f) * src[y] + w_f * prof[fy], 0, 255).astype(np.uint8); blended += 1
         print(f'{k}: 切り口のそばを、前腕の先の色へなめらかに替えた {blended}px')
         print(f'{k}: 切り口のとげ {int(cutoff.sum())}px を消した（上下の範囲 {cut_span}）')
     g[g[..., 3] == 0] = 0; parts[k] = g

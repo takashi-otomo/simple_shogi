@@ -16,6 +16,70 @@ SHOULDER_COVER = 0.97  # 着せ替えの胴が、元の胴の肩（腕の切り�
 BUST_IOU = 0.97        # 胸のパーツの、不透明な範囲の重なり（IoU）の下限
 FACE_DIFF = 2.0        # 顔の範囲の、色の差の平均の上限（0〜255）
 SOLID = 128            # 「不透明」と数えるα（これより大きい）
+HAND_REST_MIN = 0.90   # 気をつけの手の長さ ÷ 開いた手の長さ の下限（短いと、指のない手袋のように見える。2027-01-01 に利用者が見つけた。直す前は 0.80）
+HAND_REST_MAX = 1.15   # 同じく上限
+WRIST_SPIKE_MAX = 3    # 素手の手首で、気をつけの手の切り口の列が、手の内側の列より上下に長い分の上限（画素。長いと、とげになって腕の外へ出る）
+WRIST_STEP_MAX = 14    # 素手の手首で、気をつけの手の切り口のそばと、前腕の先の、色の差の上限（0〜255、いちばん差の大きい色の成分。大きいと、手首を横切る線に見える）
+SLEEVE_CROSS = 0.5     # 上腕のパーツの、腕の切り口のそばが、肌でない（袖・フリル）割合。これより大きいと「袖が腕の切り口をまたぐ衣装」と数える
+WRIST_EDGE_MAX = 2     # 素手の手首で、気をつけの手の切り口と、前腕の先の、上の縁・下の縁のずれの上限（画素。大きいと、手首の輪郭に段が見える）
+BUST_SLEEVE_MAX = 60   # 袖のある衣装で、胸のパーツの外側の縁と、袖の、明るさの差の上限（0〜255。大きいと、袖の上に胸が乗って、鳩胸のように見える）
+
+
+def skinlike(im):
+    r, g, b = (im[..., i].astype(np.int16) for i in range(3))
+    return (im[..., 3] > 200) & (r > 180) & (g > 130) & (b > 100) & (r >= g) & (g >= b) & (r - b < 110) & (r - b > 22)   # r − b > 22: 桃色がかった白い布を、肌と数えない
+
+
+def span(mask, x):
+    rows = np.nonzero(mask[:, x])[0]
+    return (int(rows.min()), int(rows.max())) if len(rows) else None
+
+
+def hand_metrics(rest, open_, fore, cover=None):
+    """気をつけの手（rest）・開いた手（open_）・前腕（fore）の絵から、左右それぞれ、長さの比・素手か・切り口のとげ・色の段を測る"""
+    H, W = rest.shape[:2]; xs = np.mgrid[:H, :W][1]; out = []
+    for left in (True, False):
+        side = (xs < W // 2) if left else (xs >= W // 2); inward = -1 if left else 1          # inward: 手首から指先へ向かう向き
+        R = (rest[..., 3] > SOLID) & side; O = (open_[..., 3] > SOLID) & side; F = (fore[..., 3] > SOLID) & side
+        rc, oc, fc = (np.nonzero(m.any(axis=0))[0] for m in (R, O, F))
+        if not len(rc) or not len(oc) or not len(fc): out.append(None); continue
+        ex = int(rc.max() if left else rc.min()); m = dict(side='左' if left else '右', rest=int(rc.max() - rc.min() + 1), open=int(oc.max() - oc.min() + 1))
+        m['ratio'] = m['rest'] / m['open']
+        near = [ex - inward * d for d in range(1, 11)]; on = F[:, near]                                  # 手の切り口の先の、前腕の 10 列
+        fskin = skinlike(fore)[:, near][on].mean() if on.any() else 0.0
+        covered = cover is not None and on.any() and (cover[:, near] & on).sum() / on.sum() > 0.3        # ほかのパーツ（腕おおいなど）が、そこを覆っている
+        m['bare'] = bool(fskin >= 0.8 and not covered); fcols = [ex - inward * d for d in range(2, 6)]
+        inner = span(R, ex + inward * 9)
+        if inner is None: out.append(m); continue
+        edge = [span(R, ex + inward * d) for d in range(3)]
+        m['spike'] = max((e[1] - e[0]) for e in edge if e) - (inner[1] - inner[0])
+        he, fe_ = span(R, ex), span(F, ex - inward * 3)
+        if he and fe_: m['edge'] = max(abs(he[0] - fe_[0]), abs(he[1] - fe_[1]))
+        rows = slice(inner[0] + 3, inner[1] - 2); rp = np.concatenate([rest[rows, ex + inward * d][R[rows, ex + inward * d]] for d in range(4)])
+        fs = skinlike(fore) & F; fp = np.concatenate([fore[fs[:, x], x] for x in fcols]) if any(fs[:, x].any() for x in fcols) else np.zeros((0, 4), np.uint8)
+        m['step'] = float(np.abs(rp[:, :3].astype(np.float32).mean(axis=0) - fp[:, :3].astype(np.float32).mean(axis=0)).max()) if len(rp) and len(fp) else None
+        out.append(m)
+    return out
+
+
+def sleeve_metrics(upper, bust, arms):
+    """上腕（upper）と胸（bust）の絵から、左右それぞれ、袖が腕の切り口をまたぐ割合と、胸の外側の縁と袖の明るさの差を測る"""
+    H, W = upper.shape[:2]; ys, xs = np.mgrid[:H, :W]; out = []
+    lum = lambda px: float(np.median(px[:, :3].astype(np.float32).mean(axis=1))) if len(px) else None   # 明るさの中央値（フリルの白や、線の黒に引かれない）
+    for a in arms:
+        cx, sy, s = a['cutX'], a['seed'][1], a['side']
+        band = (upper[..., 3] > SOLID) & ((xs - cx) * s >= 2) & ((xs - cx) * s <= 16) & (ys > sy - 70) & (ys < sy + 25)   # 腕の側の、切り口から 2〜16px・腋より上
+        cloth = band & ~skinlike(upper); m = dict(side='左' if s < 0 else '右', cross=float(cloth.sum() / max(1, band.sum())))
+        B = (bust[..., 3] > SOLID) & ((xs < W // 2) if s < 0 else (xs >= W // 2)); edge = np.zeros_like(B)
+        for y in np.nonzero(B.any(axis=1))[0]:
+            c = np.nonzero(B[y])[0]; c = c[:8] if s < 0 else c[-8:]; edge[y, c] = True                                   # 行ごとに、外側の 8 画素
+        by = np.nonzero(B.any(axis=1))[0]; d0, d1 = (int(by.min()) - sy, int(by.max()) - sy) if len(by) else (0, 0)       # 胸の高さ（肩からの距離）
+        # 腕を下ろすと、肩から d だけ離れた上腕が、肩から d だけ下（胸の高さ）に来る。胴の側を向くのは、広げた姿での腕の下半分
+        beside = (upper[..., 3] > SOLID) & ((xs - cx) * s >= max(20, d0)) & ((xs - cx) * s <= d1) & (ys >= sy) & ~skinlike(upper)
+        lb, ls = lum(bust[edge]), lum(upper[beside])
+        m['contrast'] = abs(lb - ls) if lb is not None and ls is not None else None
+        out.append(m)
+    return out
 
 
 def main():
@@ -105,6 +169,47 @@ def main():
                 add('顔を変えていない（顔の範囲の、色の差の平均）', f'{float(d.mean()):.3f}（最大 {float(d.max()):.0f}。{body}.webp と {base_body}.webp、範囲 {x},{y} {w}×{h}）', f'{FACE_DIFF:g} 以下（0〜255）', float(d.mean()) <= FACE_DIFF, look=label(k))
             else:
                 add('顔を変えていない（顔の範囲の、色の差の平均）', f'比べる絵か、顔の範囲（face.rect）がない（{body}・{base_body}）', f'{FACE_DIFF:g} 以下', False, look=label(k))
+
+    # 6. 気をつけの手・素手の手首・袖と腕の切り口・胸の縁と袖（衣装ごと。2027-01-01 に、利用者と目の検査が見つけたもの）
+    arms = av.get('cut', {}).get('arms')
+    for k, o in outfits.items():
+        pre = '' if k == base_key else f'{k}_'; lab = f'{o.get("label", k)}（{k}）'
+        g = lambda name: images.get(img_of.get(pre + name))
+        rest, open_, fore, upper, bust = g('handRest'), g('hand'), g('fore'), g('upper'), images.get(img_of.get(o.get('bust', 'bust')))
+        if rest is None or open_ is None or fore is None:
+            add('気をつけの手の長さ（開いた手と比べる）', f'比べる絵がない（{pre}handRest・{pre}hand・{pre}fore）', f'{HAND_REST_MIN}〜{HAND_REST_MAX}', None, look=lab)
+        else:
+            own = {pre + n for n in ('handRest', 'hand', 'fore', 'wrist', 'wristRest', 'upper')} | {o.get('body', 'body'), o.get('bust', 'bust')}
+            tag = f'outfit/{k}'; cover = np.zeros(rest.shape[:2], bool)
+            for p_ in parts:
+                s_ = p_.get('set'); s_ = s_ if isinstance(s_, list) else [s_]
+                if tag in s_ and p_['id'] not in own and p_['img'] in images: cover |= images[p_['img']][..., 3] > SOLID
+            hm = [m for m in hand_metrics(rest, open_, fore, cover) if m]
+            add('気をつけの手の長さ（開いた手と比べる）', '・'.join(f'{m["side"]} {m["ratio"]:.2f}（{m["rest"]}px ÷ {m["open"]}px）' for m in hm), f'どちらの手も {HAND_REST_MIN}〜{HAND_REST_MAX}',
+                bool(hm) and all(HAND_REST_MIN <= m['ratio'] <= HAND_REST_MAX for m in hm), look=lab)
+            bare = [m for m in hm if m.get('bare') and 'spike' in m]
+            if not bare:
+                add('素手の手首の、切り口のとげと色の段', '手首が、腕おおい・手袋などで覆われている（前腕の先が肌の色でない）ので、測らない', '—', None, look=lab)
+            else:
+                add('素手の手首の、切り口のとげ（切り口の列が、手の内側より上下に長い分）', '・'.join(f'{m["side"]} {m["spike"]}px' for m in bare), f'どちらも {WRIST_SPIKE_MAX}px 以下', all(m['spike'] <= WRIST_SPIKE_MAX for m in bare), look=lab)
+                ed = [m for m in bare if 'edge' in m]
+                add('素手の手首の、縁の段（気をつけの手の切り口と、前腕の先の、上下の縁のずれ）', '・'.join(f'{m["side"]} {m["edge"]}px' for m in ed) or '測れない', f'どちらも {WRIST_EDGE_MAX}px 以下', bool(ed) and all(m['edge'] <= WRIST_EDGE_MAX for m in ed), look=lab)
+                st = [m for m in bare if m.get('step') is not None]
+                add('素手の手首の、色の段（気をつけの手の切り口のそばと、前腕の先の、色の差）', '・'.join(f'{m["side"]} {m["step"]:.1f}' for m in st) or '測れない', f'どちらも {WRIST_STEP_MAX} 以下（0〜255）',
+                    bool(st) and all(m['step'] <= WRIST_STEP_MAX for m in st), look=lab)
+        if upper is not None and bust is not None and arms:
+            sm = sleeve_metrics(upper, bust, arms); crossing = [m for m in sm if m['cross'] > SLEEVE_CROSS]
+            value = '・'.join(f'{m["side"]} {m["cross"]:.2f}' for m in sm)
+            if not crossing:
+                add('袖が、腕の切り口をまたいでいない（上腕の、切り口のそばが、肌でない割合）', value, f'どちらも {SLEEVE_CROSS} 以下（肩を出した衣装）', True, look=lab)
+            else:
+                has = bool(o.get('shoulderRest'))
+                add('袖が、腕の切り口をまたいでいない（上腕の、切り口のそばが、肌でない割合）', value + ('。立ち姿の肩の絵（shoulderRest）がある' if has else '。**立ち姿の肩の絵がない**'),
+                    f'どちらも {SLEEVE_CROSS} 以下。またぐ衣装は、立ち姿の肩の絵（wardrobe.outfit.<id>.shoulderRest）が要る', has, look=lab,
+                    note='袖やフリルが腕の切り口をまたぐと、腕を下ろしたとき、腕の側の袖だけが回って下がり、胴の側に残った分が、肩の角と腋の破片になる（経緯の 41）。仕組みは、まだ立ち姿の肩の絵に対応していない')
+                cs = [m for m in crossing if m.get('contrast') is not None]
+                add('袖のある衣装で、胸の外側の縁と、袖の、明るさの差', '・'.join(f'{m["side"]} {m["contrast"]:.0f}' for m in cs) or '測れない', f'どちらも {BUST_SLEEVE_MAX} 以下（0〜255）',
+                    bool(cs) and all(m['contrast'] <= BUST_SLEEVE_MAX for m in cs), look=lab, note='胸は、下ろした腕の手前に描く。縁が袖と大きく違う色だと、袖の上に胸が乗って見える（経緯の 42）')
 
     fails = [c for c in checks if c['ok'] is False]
     result = dict(name='parts.py', title='絵の静的な検査（parts.py）', avatar=str(args[0]), parts=str(folder), ok=not fails, checks=checks, tables=tables)
