@@ -3,6 +3,8 @@ import type { View } from './views'
 /** 身ぶりの名前（docs/guide-character-motion/fullbody の GESTURES） */
 export type Gesture = 'wave' | 'showR' | 'nod' | 'joy' | 'tilt'
 
+export type ViewName = 'bust' | 'stand'
+
 /** 全身を動かす仕組み（docs/guide-character-motion/fullbody/prototype/rig/rig.js） */
 export interface Engine {
   av: { views: Record<string, View> }
@@ -12,7 +14,15 @@ export interface Engine {
   look(target: Element | null): void
   speak(yomi: string): void
   hush(): void
-  setView(name: 'bust' | 'stand', now?: boolean): void
+  setView(name: ViewName, now?: boolean): void
+  /** せりから出る。出終えたら（全身なら、着地して立ったら）解決する。fresh なら、先に沈まない */
+  enter(name: ViewName, options: { fresh: boolean }): Promise<void>
+  /** せりへ沈む */
+  leave(): void
+  /** 床の下で、画角が替わったとき */
+  onView?: (name: ViewName) => void
+  /** 1 コマごとの、床からの高さ（絵の px。床の下なら負） */
+  onLift?: (lift: number) => void
   setStill(still: boolean): void
   destroy(): void
 }

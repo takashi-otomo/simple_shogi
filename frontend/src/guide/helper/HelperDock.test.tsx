@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from '../content'
+import { FullbodyRig } from '../fullbody/FullbodyRig'
 import { HelperDock } from './HelperDock'
 import { HelperPicture } from './HelperPicture'
 import { HELPERS } from './helpers'
@@ -526,5 +527,18 @@ describe('HelperDock', () => {
     expect(bubble()).not.toBeNull()
     expect(dock).toHaveAttribute('data-stands', 'in')
     vi.unstubAllGlobals()
+  })
+
+  it('全身の案内役は、交代で消える前に、せりへ沈む', () => {
+    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    const leave = vi.spyOn(FullbodyRig.prototype, 'leave')
+    render(<Guide />)
+    change('京子さん')
+    wait(TURN_IN_MS)
+    change('新しい案内役')
+    wait(TURN_IN_MS)
+    expect(leave).not.toHaveBeenCalled()
+    press('案内役をイトハに交代')
+    expect(leave).toHaveBeenCalledOnce()
   })
 })

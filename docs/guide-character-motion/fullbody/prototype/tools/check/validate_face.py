@@ -19,7 +19,9 @@ MUTATIONS = [
     ('idle-periodic', '立ち姿の頭の揺れ', 'p.headR += this.noise[1](t * 0.27) * 0.03 + talk * 0.02', 'p.headR += Math.sin(t * 6.2832 / 5) * 0.02 + talk * 0.02', '頭の揺れを、5 秒周期の正弦波にする'),
     ('hair-stiff', '垂れる髪が、頭より遅れて', 'sx: [new Spring(s.k ?? 70, s.c ?? 6), new Spring((s.k ?? 70) * 0.55, (s.c ?? 6) * 0.8)]', 'sx: [new Spring(9000, 190), new Spring(9000, 190)]', '髪のばねを、硬くして遅れをなくす'),
     ('lip-sym', '口は、速く開いて', "k === want ? 0.03 : this.shut && speaking ? 0.016 : 0.06)", "0.03)", '口を、開くのと同じ速さで閉じる'),
-    ('hop-float', 'よろこぶ跳ねが、放物線', 'this.hopV -= this.gravity * dt;', 'this.hopV -= this.gravity * dt * (this.hop > 15 * this.U ? 0.4 : 1);', '高い所で、落ち方を 4 割にする'),
+    ('hop-float', 'よろこぶ跳ねが、放物線', 'this.hopV -= this.gravity * dt }', 'this.hopV -= this.gravity * dt * (this.hop > 15 * this.U ? 0.4 : 1) }', '高い所で、落ち方を 4 割にする'),
+    ('seri-low', 'せりから飛び出し', 'S.depth + SERI.peak * this.U', 'S.depth', '床の高さまでしか跳ばないようにする'),
+    ('seri-arm', '飛び出す間、画面の左の端', 'armLU: -3, armRU: 58', 'armLU: 58, armRU: 58', '左腕も高く広げる'),
     ('smile-nohold', '笑顔は、すぐ出して', 'F.goal === FEEL.joy && F.apex < 0.5 ? FEEL.joy : null', 'null', '笑顔を、止めずに戻す'),
     ('mood-jump', '怒から喜へは、時間をかける', 'F.w = F.x < -0.25 && tx > 0.25 ? 3 : 14', 'F.w = 14', '怒から喜へも、すぐ変える'),
 ]

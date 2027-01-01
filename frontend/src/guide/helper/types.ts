@@ -26,5 +26,7 @@ export interface HelperRig {
   hush(): void
   /** 枠から出て全身で立つか、枠の中へ戻るか */
   stand?(standing: boolean): void
+  /** 交代で消える動きを始める */
+  leave?(): void
   destroy(): void
 }

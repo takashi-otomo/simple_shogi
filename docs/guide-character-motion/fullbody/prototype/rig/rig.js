@@ -88,18 +88,25 @@ const GESTURES = {
   showL: [[0, { yaw: -0.5, rootY: 4 }], [0.06, { headR: -3 }], [0.12, { rootY: 0, armLU: 38, armLF: 22, handL: 12 }], [1.8, { armLU: 0, armLF: 0, handL: 0 }], [1.9, { headR: 0 }], [2.0, { yaw: 0 }]],
   nod: [[0, { pitch: 1 }], [0.33, { pitch: 0.2 }], [0.62, { pitch: 0.8 }], [1.0, { pitch: 0 }]],
   // よろこぶ: 小さく 2 回はねる（高さ 約 6 cm と 3 cm、空中は 0.22 秒と 0.16 秒）
-  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 760, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.46, { rootY: 8 }], [0.56, { rootY: 0, jump: 540 }], [1.15, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.25, { pitch: 0 }], [1.8, { smile: 0 }]],
+  joy: [[0, { smile: 1 }], [0.05, { rootY: 14 }], [0.18, { rootY: 0, jump: 818, armLU: 52, armRU: 52, armLF: 38, armRF: 38, pitch: -0.25 }], [0.46, { rootY: 8 }], [0.56, { rootY: 0, jump: 597 }], [1.15, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.25, { pitch: 0 }], [1.8, { smile: 0 }]],
   // ジャンプ: しゃがんでためる（0.22 秒）→ 踏み切る（ひじを曲げて両手を上げ、見上げる）→ 頂点を過ぎたら腕を下ろす → 着地で沈む → 立つ。空中は約 0.40 秒、高さは約 20 cm（140px）。実際の重力で落ちる
-  jump: [[0, { rootY: 26, bow: 0.22, armLU: -6, armRU: -6, armLF: 16, armRF: 16 }], [0.22, { rootY: 0, bow: 0, jump: 1390, armLU: 44, armRU: 44, armLF: 72, armRF: 72, pitch: -0.3, smile: 1 }], [0.44, { armLU: 14, armRU: 14, armLF: 8, armRF: 8, pitch: 0 }], [0.62, { rootY: 14, bow: 0.12, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [0.86, { rootY: 0, bow: 0 }], [1.4, { smile: 0 }]],
+  jump: [[0, { rootY: 26, bow: 0.22, armLU: -6, armRU: -6, armLF: 16, armRF: 16 }], [0.22, { rootY: 0, bow: 0, jump: 1446, armLU: 44, armRU: 44, armLF: 72, armRF: 72, pitch: -0.3, smile: 1 }], [0.44, { armLU: 14, armRU: 14, armLF: 8, armRF: 8, pitch: 0 }], [0.62, { rootY: 14, bow: 0.12, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [0.86, { rootY: 0, bow: 0 }], [1.4, { smile: 0 }]],
   // ばんざい: 両腕を上げる。脇の下の絵がまだないので、水平より少し上まで
-  cheer: [[0, { smile: 1, rootY: 6 }], [0.06, { pitch: -0.25 }], [0.12, { rootY: 0, jump: 400, armLU: 92, armRU: 92, armLF: 14, armRF: 14 }], [1.35, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.45, { pitch: 0 }], [1.9, { smile: 0 }]],
+  cheer: [[0, { smile: 1, rootY: 6 }], [0.06, { pitch: -0.25 }], [0.12, { rootY: 0, jump: 454, armLU: 92, armRU: 92, armLF: 14, armRF: 14 }], [1.35, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.45, { pitch: 0 }], [1.9, { smile: 0 }]],
   // びっくり: 0.15 秒で大きくのけぞり、0.35 秒で少し戻して止まる。ひじを曲げて、両手が胸の横まで上がる
-  surprise: [[0, { pitch: -0.6, jump: 350 }], [0.05, { armLU: 12, armRU: 12, armLF: 82, armRF: 82 }], [0.35, { pitch: -0.4 }], [1.05, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.15, { pitch: 0 }]],
+  surprise: [[0, { pitch: -0.6, jump: 403 }], [0.05, { armLU: 12, armRU: 12, armLF: 82, armRF: 82 }], [0.35, { pitch: -0.4 }], [1.05, { armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.15, { pitch: 0 }]],
   // 首を振る（いいえ）: 半周期 0.4 秒。2 割ずつ小さくして止める。体は、頭の 2 割だけ逆へ
   shake: [[0, { yaw: 0.85, chestR: -1.2 }], [0.4, { yaw: -0.7, chestR: 1 }], [0.8, { yaw: 0.55, chestR: -0.8 }], [1.2, { yaw: -0.35, chestR: 0.5 }], [1.6, { yaw: 0, chestR: 0 }]],
   // 首をかしげる: 目線 → 頭 → 体の順。戻りは逆
   tilt: [[0, { yaw: 0.25 }], [0.06, { headR: 14 }], [0.14, { chestR: -2, armRU: 5, armRF: 8 }], [1.3, { chestR: 0, armRU: 0, armRF: 0 }], [1.4, { headR: 0 }], [1.5, { yaw: 0 }]]
 }
+
+/* せり（舞台の床から飛び出す登場）。長さは、高さ 1536 の絵の px。
+   飛び出す: 全身が隠れる深さ（depth）から、頂点が床の上 peak になる速さで打ち出し、あとは実際の重力だけで動かす（打ち出しから着地まで 約 0.9 秒）。
+   腕は、床を抜けるまで体に付けておき、抜けてから、右手だけを高く広げる（左手は、画面の端で切れるので、体に付けておく）。着地で沈んで立つ。
+   沈む: 枠の中（バストアップ）からは bust だけ、全身からは depth だけ、だんだん速く下がる */
+const SERI = { depth: 1480, bust: 360, peak: 140, sinkBust: 0.13, sinkStand: 0.22, peek: 0.24 }
+const SERI_LEAP = [[0, { smile: 1, pitch: -0.15, armLU: -6, armRU: -6, armLF: 0, armRF: 0 }], [0.2, { pitch: -0.3, armLU: -3, armRU: 58, armLF: 0, armRF: 40 }], [0.66, { pitch: 0, armLU: 0, armRU: 16, armLF: 0, armRF: 10 }], [0.86, { rootY: 16, armLU: 0, armRU: 0, armLF: 0, armRF: 0 }], [1.02, { rootY: 0 }], [1.12, { smile: 0 }]]
 
 /** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
     骨までの距離は、絵の中だけを通って測る（腕と胴のすき間を飛び越えない）。part.bones があれば、その骨だけを使う */
@@ -407,7 +414,7 @@ class Avatar {
     Object.assign(this, { canvas, av, t: Math.random() * 9, visible: false, still: false, debug: 0, viewName: view })
     this.noise = [makeNoise(), makeNoise(), makeNoise(), makeNoise()]
     this.goal = Object.fromEntries(PARAMS.map((k) => [k, 0])); this.sp = Object.fromEntries(PARAMS.map((k) => [k, new Spring(...(STIFF[k] ?? [170, 17]))]))
-    this.flag = { smile: 0, waving: 0 }; this.smile = 0; this.wave = 0; this.hop = 0; this.hopV = 0; this.track = null
+    this.flag = { smile: 0, waving: 0 }; this.smile = 0; this.wave = 0; this.hop = 0; this.hopV = 0; this.track = null; this.seri = null
     this.ws = new Spring(14, 2 * Math.sqrt(14) * 0.9); this.wsLast = 0; this.trunk = { x: [0, 0, 0], v: [0, 0, 0] }; this.bob = new Spring(...TRUNK); this.armF = new Spring(100, 18)
     this.bPh = Math.random(); this.bPer = 3.8; this.bLag = 0; this.swayOn = true; this.swayPeak = 0
     this.blinkIn = expo(2.5) + 0.8; this.blinkT = -1; this.lid = 0
@@ -483,6 +490,31 @@ class Avatar {
   hush() { this.queue = []; this.left = 0; this.sound = 'n' }
   /** 画角: bust（バストアップ）・half（上半身）・full（全身）など、avatar.json の views の鍵 */
   setView(name, now = false) { this.viewName = name; if (now) this.view = null }
+  /** せりから出る: いまの姿が床の下へ沈み、画角を替えてから出てくる。'bust' は枠の中で顔を出し、ほか（全身）は飛び出して着地する。
+      fresh なら、沈まずに出る所から始める。出終えたら（着地して立ったら）解決する。途中で別の出入りが始まったら、解決しない */
+  enter(view, { fresh = false } = {}) { return new Promise((done) => { this.startSeri(view, done); if (fresh) this.seriCut() }) }
+  /** せりへ沈み、そのまま出てこない（交代で消えるとき） */
+  leave() { this.startSeri(null) }
+  startSeri(view, done) { const full = this.viewName !== 'bust'; this.track = null; this.point(null); this.hopV = 0; this.seri = { view, done, t: 0, step: 'sink', from: this.hop, depth: (full ? SERI.depth : SERI.bust) * this.U, sec: full ? SERI.sinkStand : SERI.sinkBust } }
+  /** 床の下にいる間に、画角を替える。体が瞬間に移るので、揺れの計算は、打ち出しの速さから始め直す */
+  seriCut() {
+    const S = this.seri, full = S.view !== 'bust'
+    S.depth = (full ? SERI.depth : SERI.bust) * this.U; S.t = 0; S.step = full ? 'leap' : 'peek'; this.hop = -S.depth
+    this.viewName = S.view; this.view = this.viewGoal(); this.onView?.(S.view)
+    if (full) { this.hopV = Math.sqrt(2 * this.gravity * (S.depth + SERI.peak * this.U)); this.track = { steps: [...SERI_LEAP], t: 0 } }
+    this.kin = null; for (const s of this.mesh.soft) s.ready = false
+  }
+  stepSeri(dt) {
+    const S = this.seri, end = () => { this.seri = null; S.done?.() }; S.t += dt
+    if (S.step === 'sink') { const u = Math.min(1, S.t / S.sec); this.hop = S.from - (S.depth + S.from) * u * u; if (u === 1) { if (S.view) this.seriCut(); else S.step = 'gone' } }
+    else if (S.step === 'peek') { const u = Math.min(1, S.t / SERI.peek) - 1; this.hop = -S.depth * -(1.9 * u * u * u + 0.9 * u * u); if (u === 0) { this.hop = 0; end() } }   // 少し行き過ぎて戻る
+    else if (S.step === 'leap') { this.fall(dt); if (this.hop <= 0 && this.hopV < 0) { this.land(); S.step = 'land' } }
+    else if (S.step === 'land' && !this.track) end()
+  }
+  /** 重力だけで動く 1 コマ。半コマ分の落ちも入れて、画面の更新の速さ（毎秒 60 コマ・120 コマ）で高さが変わらないようにする */
+  fall(dt) { this.hop += this.hopV * dt - this.gravity * dt * dt / 2; this.hopV -= this.gravity * dt }
+  /** 着地の勢いの一部は、しゃがむ動き（rootY のばね）へ */
+  land() { this.hop = 0; this.sp.rootY.v += Math.min(340 * this.U, -this.hopV * 0.3); this.hopV = 0 }
   setSmile(v) { this.flag.smile = v ? 1 : 0 }
   /** 表情: 'joy'（喜）・'angry'（怒）・'sad'（哀）・'fun'（楽）。null で元の顔 */
   setMood(name) { this.mood = name || null }
@@ -503,7 +535,7 @@ class Avatar {
     this.smile = e.joy / sum; for (const k in this.moodLv) this.moodLv[k] = e[k] / sum
     F.apex = this.smile > 0.9 ? F.apex + dt : goal === FEEL.joy ? F.apex : 0
   }
-  setStill(v) { this.still = v; if (v) { this.hush(); this.track = null; this.pointAt = null; for (const k of PARAMS) { this.goal[k] = 0; this.sp[k].x = this.sp[k].v = 0 } this.flag = { smile: 0, waving: 0 }; this.smile = this.wave = this.hop = this.lid = 0; this.lip = { ...LIP.rest }; this.view = null; this.kin = null; this.tick(0) } }
+  setStill(v) { this.still = v; if (v) { this.hush(); this.track = null; this.pointAt = null; for (const k of PARAMS) { this.goal[k] = 0; this.sp[k].x = this.sp[k].v = 0 } this.flag = { smile: 0, waving: 0 }; this.smile = this.wave = this.hop = this.hopV = this.lid = 0; this.seri = null; this.lip = { ...LIP.rest }; this.view = null; this.kin = null; this.tick(0) } }
   /** 0=絵, 1=網を重ねる, 2=骨ごとに色を付ける */
   setDebug(mode) { this.debug = mode }
 
@@ -515,13 +547,15 @@ class Avatar {
     const av = this.av, still = this.still
     this.resize(); this.t += dt
     // 画角: 決めた範囲を、キャンバスの縦横の比に合わせて広げる。全身は足もと、バストアップは頭の上をそろえる
-    {
-      const [x, y, w, h, anchor = 'top'] = av.views[this.viewName], A = this.canvas.width / this.canvas.height || 1
-      const W2 = Math.max(w, h * A), H2 = W2 / A, goal = [x - (W2 - w) / 2, anchor === 'bottom' ? y + h - H2 : anchor === 'center' ? y - (H2 - h) / 2 : y, W2, H2]
-      this.view = this.view && !still ? this.view.map((v, k) => lag(v, goal[k], dt, 0.16)) : goal
-    }
+    { const goal = this.viewGoal(); this.view = this.view && !still ? this.view.map((v, k) => lag(v, goal[k], dt, 0.16)) : goal }
     if (!still) this.animate(dt)
+    this.onLift?.(this.hop / this.U)   // 床からの高さ（床の下なら負）。足もとの影などに使う
     this.solve(); this.skin(dt); this.draw()
+  }
+  viewGoal() {
+    const [x, y, w, h, anchor = 'top'] = this.av.views[this.viewName], A = this.canvas.width / this.canvas.height || 1
+    const W2 = Math.max(w, h * A), H2 = W2 / A
+    return [x - (W2 - w) / 2, anchor === 'bottom' ? y + h - H2 : anchor === 'center' ? y - (H2 - h) / 2 : y, W2, H2]
   }
 
   animate(dt) {
@@ -585,7 +619,8 @@ class Avatar {
     { const F = this.feel; F.clock += dt; F.late.push([F.clock, this.mw.joy ?? 0]); while (F.late.length > 1 && F.late[1][0] <= F.clock - 0.1) F.late.shift(); F.lateJoy = F.late[0][1] }   // 0.1 秒前の、笑った口の濃さ（左右非対称に使う）
     // 跳ねるのは放物線。着地で少し沈む
     // 跳ぶ: 空中は、実際の重力で落ちる（胸の揺れの式に入る加速度が、実際と同じになる）。着地の勢いの一部は、しゃがむ動き（rootY のばね）へ
-    if (this.hop > 0 || this.hopV > 0) { this.hop += this.hopV * dt; this.hopV -= this.gravity * dt; if (this.hop <= 0) { this.hop = 0; this.sp.rootY.v += Math.min(340 * this.U, -this.hopV * 0.3); this.hopV = 0 } }
+    if (this.seri) this.stepSeri(dt)
+    else if (this.hop > 0 || this.hopV > 0) { this.fall(dt); if (this.hop <= 0) this.land() }
     // 待っている間。話している間は頭が小さく動く
     const t = this.t, talk = speaking ? this.noise[2](t * 1.9) : 0, st = this.av.stance, bv = this.breathe(dt)
     const p = (this.p = {}); for (const k of PARAMS) if (k !== 'yaw' && k !== 'pitch') p[k] = this.sp[k].step(g[k], dt)
@@ -720,7 +755,7 @@ class Avatar {
     const s = this.av.sway, S = s.scale, o = apply(Mc, s.origin), P = [o[0] / S, -(o[1] + lift) / S], phi = -Math.atan2(Mc[1], Mc[0]), beta = bow * (s.bow ?? BOW_ANGLE)
     const K = this.kin
     if (!K || !(dt > 0) || !this.swayOn) {   // 始まり・止めている間は、立って止まった状態から
-      this.kin = { P, phi, beta, v: [0, 0], a: [0, 0], w: [0, 0, 0], dw: [0, 0, 0] }
+      this.kin = { P, phi, beta, v: [0, this.hopV / S], a: [0, this.hopV ? -SWAY_G : 0], w: [0, 0, 0], dw: [0, 0, 0] }   // せりから打ち出された所なら、その速さで、宙にある
       this.models ??= this.mesh.sway.map((m) => new SwayModel(swayData(s), { adult: s.adult, side: m.side, softness: s.softness ?? 1, damping: s.damping ?? 1 }))
       for (const m of this.models) m.reset(); this.swayPeak = 0
       return

@@ -219,6 +219,15 @@
         run(GESTURES[g].at(-1)[0] + 0.6, (t) => { const h = main.hop; if (h > 0) { (cur ??= { t0: t, y: [] }).y.push(h) } else if (cur) { out.hop.hops.push(cur); cur = null } })
         out.hop.hops = out.hop.hops.map((c) => { const y = c.y, d2 = []; for (let i = 2; i < y.length; i++) d2.push((y[i] - 2 * y[i - 1] + y[i - 2]) / (DT * DT)); const s = stat(d2); return { at: c.t0, air: y.length * DT, peakPx: Math.max(...y), gRatio: -s.mean / main.gravity, gSpread: s.sd / main.gravity } }) } }
 
+    // 8-2. せりからの登場: 床の下から、重力だけの放物線で飛び出し、着地して終わる。画面の端（立ち姿の左の端）より外へ、体を出さない
+    if (main.enter) { const left = () => { let m = Infinity; for (let v = 0; v < main.out.length; v += 2) if (main.out[v] > -1e6 && main.out[v] < 1e6) m = Math.min(m, main.out[v]); return m }, U = main.U
+      C.reset(1); let rest = Infinity; run(12, () => { rest = Math.min(rest, left()) })   // 立っているだけでも体重移動で動くので、12 秒の間のいちばん左と比べる
+      const ys = []; let landed = null, min = Infinity, sway = 0
+      main.enter('full', { fresh: true }); const from = main.hop / U
+      run(3, (t) => { if (main.seri?.step === 'leap') ys.push(main.hop); else landed ??= t; if (main.seri) min = Math.min(min, left()); sway = Math.max(sway, main.swayPeak ?? 0) })
+      const d2 = []; for (let i = 2; i < ys.length; i++) d2.push((ys[i] - 2 * ys[i - 1] + ys[i - 2]) / (DT * DT)); const s = stat(d2)
+      out.seri = { from, peak: Math.max(...ys) / U, landed, gRatio: -s.mean / main.gravity, gSpread: s.sd / main.gravity, outLeft: (rest - min) / U, swayMm: sway * 1000, done: !main.seri && Math.abs(main.hop) < 1e-6, view: main.viewName } }
+
     // 9. 笑顔: すぐ出して、いちばん濃い所で止め、ゆっくり消す。不快から快へは、時間をかける。割合の合計は 1 を超えない
     { const total = () => main.smile + Object.values(main.moodLv).reduce((s, x) => s + x, 0); let sum = 0
       C.reset(); main.setMood('joy'); let on = null, lost = null, off = null

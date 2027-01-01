@@ -268,6 +268,7 @@ export function HelperDock({
   const change = () => {
     if (turning) return
     if (!animates) return swap()
+    rig.current?.leave?.()
     setTurning('out')
     turnTimer.current = setTimeout(() => {
       swap()
