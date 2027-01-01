@@ -38,7 +38,7 @@ describe('通知とリリースノート', () => {
     expect(inbox()).toBeVisible()
   })
 
-  it('前から使っている人には、更新を未読で知らせる。一覧を閉じると読んだことになり、次に開いても出ない', async () => {
+  it('前から使っている人には、更新を未読で知らせる。「すべて既読にする」を押すまで残り、押すと次に開いても出ない', async () => {
     saveWinsUpTo(3)
     const { unmount } = renderApp()
     // Enter ですぐに始められるように、はじめに選ぶのはストーリーのまま
@@ -46,10 +46,19 @@ describe('通知とリリースノート', () => {
     await userEvent.click(entry()!)
     const update = within(inbox()).getByRole('button', { name: new RegExp(UPDATED) })
     expect(update).toHaveTextContent('未読')
+    // 閉じただけでは、読んだことにしない。開く前の画面に戻る
+    await press('閉じる', within(inbox()))
+    expect(screen.getByRole('dialog', { name: '遊び方を選ぶ' })).toBeVisible()
+    await userEvent.click(entry()!)
+    expect(inbox()).toHaveTextContent('未読')
+
+    await press('すべて既読にする', within(inbox()))
+    expect(inbox()).not.toHaveTextContent('未読')
+    // 押すものがなくなるので、ボタンを消し、次に押す所を選んでおく
+    expect(screen.queryByRole('button', { name: 'すべて既読にする' })).toBeNull()
+    expect(within(inbox()).getByRole('button', { name: '閉じる' })).toHaveFocus()
     await press('閉じる', within(inbox()))
     expect(entry()).toBeNull()
-    // 開く前の画面に戻る
-    expect(screen.getByRole('dialog', { name: '遊び方を選ぶ' })).toBeVisible()
 
     unmount()
     renderApp()
@@ -80,6 +89,18 @@ describe('通知とリリースノート', () => {
     expect(screen.queryByRole('dialog', { name: '通知' })).toBeNull()
     const start = screen.getByRole('dialog', { name: 'ストーリー' })
     expect(start).toHaveTextContent('澄浜女子高校の文化祭')
+  })
+
+  it('1 件を押して開いても、ほかの知らせは未読のまま残る', async () => {
+    remember({})
+    saveWinsUpTo()
+    renderApp()
+    await userEvent.click(entry()!)
+    await press(new RegExp(UPDATED), within(inbox()))
+    await press('通知に戻る')
+    const row = (name: RegExp) => within(inbox()).getByRole('button', { name })
+    expect(row(new RegExp(UPDATED))).not.toHaveTextContent('未読')
+    expect(row(/早指しと駒落ちに挑めます/)).toHaveTextContent('未読')
   })
 
   it('運営からのお知らせも一覧に並べる。遊び方を選ぶ画面でいつも見えるので、未読にはしない', async () => {

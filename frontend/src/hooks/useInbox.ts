@@ -35,7 +35,8 @@ export function useInbox(
   return {
     items,
     unread: items.some(({ id }) => isUnread(memory, id)),
-    readAll: () => setSaved(markRead(memory)),
+    /** id を省くと、全部を読んだことにする */
+    read: (id?: string) => setSaved(markRead(memory, id)),
     forget: (story: StoryId) => setSaved(forgetStory(memory, story))
   }
 }

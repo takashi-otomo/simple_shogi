@@ -33,7 +33,14 @@ describe('通知の既読', () => {
     expect(arrive(memory, [master])).toBe(memory)
   })
 
-  it('読んだことにする。もう全部読んであれば、同じものを返す', () => {
+  it('id を渡すと、その 1 件だけを読んだことにする', () => {
+    const read = markRead(arrive(arrive(null), [master]), master)
+    expect(isUnread(read, master)).toBe(false)
+    expect(isUnread(read, release)).toBe(true)
+    expect(markRead(read, master)).toBe(read)
+  })
+
+  it('id を省くと、全部を読んだことにする。もう全部読んであれば、同じものを返す', () => {
     const read = markRead(arrive(null))
     expect(isUnread(read, release)).toBe(false)
     expect(markRead(read)).toBe(read)

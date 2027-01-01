@@ -66,6 +66,8 @@ import { WINS_NEEDED } from './domain/record/beyond'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
+import { releaseId, type InboxItem } from './presentation/inboxText'
+import { RELEASES } from './presentation/releaseNotes'
 import { TERMS_VERSION, termsChangesSince } from './presentation/terms'
 import './App.css'
 import './App.compact.css'
@@ -356,10 +358,19 @@ export function App({ services, initialSession }: AppProps) {
     setGuideOpen(true)
   }
 
-  /** 一覧から離れたら、見えていたものを全部読んだことにする */
-  const leaveInbox = (next: 'releases' | null) => {
-    inbox.readAll()
-    setInboxView(next)
+  const openReleases = () => {
+    inbox.read(releaseId(RELEASES[0]))
+    setInboxView('releases')
+  }
+
+  /** 通知を押したら、その 1 件を読んだことにして、リリースノートかストーリーの設定を開く */
+  const openInboxItem = ({ id, story }: InboxItem) => {
+    if (!story) return openReleases()
+    inbox.read(id)
+    setInboxView(null)
+    setPicksOpponent(false)
+    setStoryToOpen(story)
+    setStartStep('story')
   }
 
   const openReplay = (record: GameRecord) => {
@@ -832,14 +843,10 @@ export function App({ services, initialSession }: AppProps) {
         open={inboxView === 'list'}
         items={inbox.items}
         notices={notices}
-        onOpenReleases={() => leaveInbox('releases')}
-        onOpenStory={(story) => {
-          leaveInbox(null)
-          setPicksOpponent(false)
-          setStoryToOpen(story)
-          setStartStep('story')
-        }}
-        onClose={() => leaveInbox(null)}
+        onOpenReleases={openReleases}
+        onSelect={openInboxItem}
+        onReadAll={() => inbox.read()}
+        onClose={() => setInboxView(null)}
       />
       <ReleaseNotesDialog
         open={inboxView === 'releases'}

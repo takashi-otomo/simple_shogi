@@ -33,11 +33,16 @@ export function noteArrivals(
 
 export const isUnread = (memory: InboxMemory, id: string): boolean => memory[id]?.read === false
 
-/** 全部を読んだことにする */
-export function markRead(memory: InboxMemory): InboxMemory {
-  const entries = Object.entries(memory)
-  if (entries.every(([, { read }]) => read)) return memory
-  return Object.fromEntries(entries.map(([id, { at }]) => [id, { at, read: true }]))
+/** 読んだことにする。id を省くと全部。変わらなければ、同じものを返す */
+export function markRead(memory: InboxMemory, id?: string): InboxMemory {
+  const fresh = Object.keys(memory).filter(
+    (each) => isUnread(memory, each) && (id === undefined || each === id)
+  )
+  if (fresh.length === 0) return memory
+  return {
+    ...memory,
+    ...Object.fromEntries(fresh.map((each) => [each, { ...memory[each], read: true }]))
+  }
 }
 
 /** 進みを消したストーリーの分を忘れる。また開いたときに、もう一度知らせる */

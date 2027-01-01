@@ -1,5 +1,5 @@
+import { useRef } from 'react'
 import type { Notice } from '../application/ports/noticeBoard'
-import type { StoryId } from '../domain/cpu/character'
 import type { InboxItem } from '../presentation/inboxText'
 import { APP_VERSION } from '../presentation/releaseNotes'
 import { Button } from './Button'
@@ -13,7 +13,9 @@ export interface InboxDialogProps {
   /** 運営からのお知らせ */
   notices: readonly Notice[]
   onOpenReleases: () => void
-  onOpenStory: (story: StoryId) => void
+  /** 知らせを押したとき */
+  onSelect: (item: InboxItem) => void
+  onReadAll: () => void
   onClose: () => void
 }
 
@@ -23,9 +25,11 @@ export function InboxDialog({
   items,
   notices,
   onOpenReleases,
-  onOpenStory,
+  onSelect,
+  onReadAll,
   onClose
 }: InboxDialogProps) {
+  const closeRef = useRef<HTMLButtonElement>(null)
   return (
     <Dialog
       open={open}
@@ -33,7 +37,24 @@ export function InboxDialog({
       className="inbox"
       closeOnBackdrop
       onClose={onClose}
-      actions={<Button onClick={onClose}>閉じる</Button>}
+      actions={
+        <>
+          {items.some(({ unread }) => unread) && (
+            <Button
+              onClick={() => {
+                // このボタンは消えるので、選んでいる所がなくならないようにする
+                closeRef.current?.focus()
+                onReadAll()
+              }}
+            >
+              すべて既読にする
+            </Button>
+          )}
+          <Button ref={closeRef} onClick={onClose}>
+            閉じる
+          </Button>
+        </>
+      }
     >
       <p className="inbox__version">
         <span>バージョン {APP_VERSION}</span>
@@ -54,24 +75,24 @@ export function InboxDialog({
             </div>
           </li>
         ))}
-        {items.map(({ id, label, title, detail, date, unread, story }) => (
-          <li key={id}>
+        {items.map((item) => (
+          <li key={item.id}>
             <button
               type="button"
               className="inbox__item inbox__item--link"
-              onClick={() => (story ? onOpenStory(story) : onOpenReleases())}
+              onClick={() => onSelect(item)}
             >
               <span className="inbox__meta">
-                {unread && (
+                {item.unread && (
                   <span className="inbox__label" data-strong>
                     未読
                   </span>
                 )}
-                <span className="inbox__label">{label}</span>
-                {date && <span>{date}</span>}
+                <span className="inbox__label">{item.label}</span>
+                {item.date && <span>{item.date}</span>}
               </span>
-              <strong>{title}</strong>
-              {detail && <span className="inbox__detail">{detail}</span>}
+              <strong>{item.title}</strong>
+              {item.detail && <span className="inbox__detail">{item.detail}</span>}
             </button>
           </li>
         ))}
