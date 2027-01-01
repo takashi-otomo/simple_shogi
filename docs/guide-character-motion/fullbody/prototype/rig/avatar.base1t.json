@@ -12,7 +12,10 @@
     "origin": [766, 530],
     "on": ["chest", "spine"],
     "part": "@bust",
-    "gain": 1
+    "gain": 1,
+    "softness": 1.25,
+    "damping": 0.6,
+    "choices": ["635.07_none", "635.07_bikini", "635.07_bra", "635.07_sports"]
   },
   "bones": [
     {"id": "hips", "a": [766, 800], "b": [766, 710], "r": 110, "z": 2, "pivot": [766, 800], "rot": [["rootR", 1]], "tx": [["rootX", 1]], "ty": [["rootY", 1], ["hop", -1]]},
@@ -51,8 +54,8 @@
     {"id": "wrist", "img": "wrist", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "open", "set": "outfit/base"},
     {"id": "wristRest", "img": "wristRest", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "rest", "set": ["outfit/base", "outfit/pop"]},
     {"id": "handRest", "img": "handRest", "z": 8, "bones": ["handL", "handR"], "show": "rest", "set": ["outfit/base", "outfit/pop"]},
-    {"id": "hairBack", "img": "hairBack", "z": 1.9, "bones": ["head"], "tint": "hair", "set": "hair/base", "turn": 0, "slide": -0.04},
-    {"id": "hairFront", "img": "hairFront", "z": 2.3, "bones": ["head"], "tint": "hair", "set": "hair/base", "turn": 1.12},
+    {"id": "hairBack", "img": "hairBack", "z": 1.9, "bones": ["head"], "tint": "hair", "set": "hair/base"},
+    {"id": "hairFront", "img": "hairFront", "z": 2.3, "bones": ["head"], "tint": "hair", "set": "hair/base"},
     {"id": "hairAcc", "img": "hairAcc", "z": 2.4, "bones": ["head"], "follow": "@front", "set": "acc/base"},
     {"id": "armcover", "img": "armcover", "z": 7.05, "bones": ["armL.fore", "armR.fore"], "follow": "fore", "set": "outfit/base"},
     {"id": "pop_legL", "img": "pop_legL", "set": "outfit/pop", "z": 1, "bones": ["hips", "legL", "footL"]},
@@ -64,9 +67,9 @@
     {"id": "pop_fore", "img": "pop_fore", "set": "outfit/pop", "z": 7, "bones": ["armL.fore", "armR.fore"]},
     {"id": "pop_hand", "img": "pop_hand", "set": "outfit/pop", "z": 8, "bones": ["handL", "handR"], "show": "open"},
     {"id": "pop_wrist", "img": "pop_wrist", "set": "outfit/pop", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "open"},
-    {"id": "pop_hairBack", "img": "pop_hairBack", "set": "hair/pop", "z": 1.9, "bones": ["head"], "tint": "hair", "tintAll": true, "turn": 0, "slide": -0.04},
-    {"id": "pop_hairFront", "img": "pop_hairFront", "set": "hair/pop", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true, "turn": 1.12},
-    {"id": "pop_tails", "img": "pop_tails", "set": "hair/pop", "z": 1.95, "bones": ["pop_tailL", "pop_tailR"], "tint": "hair", "tintAll": true, "turn": 0.6, "slide": -0.015},
+    {"id": "pop_hairBack", "img": "pop_hairBack", "set": "hair/pop", "z": 1.9, "bones": ["head"], "tint": "hair", "tintAll": true},
+    {"id": "pop_hairFront", "img": "pop_hairFront", "set": "hair/pop", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true},
+    {"id": "pop_tails", "img": "pop_tails", "set": "hair/pop", "z": 1.95, "bones": ["pop_tailL", "pop_tailR"], "tint": "hair", "tintAll": true},
     {"id": "pop_tailsFront", "img": "pop_tailsFront", "set": "hair/pop", "z": 5, "bones": ["pop_tailL", "pop_tailR"], "follow": "pop_tails", "tint": "hair", "tintAll": true},
     {"id": "pop_hairAcc", "img": "pop_hairAcc", "set": "acc/pop", "z": 2.4, "bones": ["head"], "follow": "@front"},
     {"id": "goth_legL", "img": "goth_legL", "set": "outfit/goth", "z": 1, "bones": ["hips", "legL", "footL"]},
@@ -81,8 +84,8 @@
     {"id": "goth_wrist", "img": "goth_wrist", "set": "outfit/goth", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "open"},
     {"id": "goth_wristRest", "img": "goth_wristRest", "set": "outfit/goth", "z": 7.1, "bones": ["armL.fore", "armR.fore"], "show": "rest"},
     {"id": "goth_handRest", "img": "goth_handRest", "set": "outfit/goth", "z": 8, "bones": ["handL", "handR"], "show": "rest"},
-    {"id": "goth_hairBack", "img": "goth_hairBack", "set": "hair/goth", "z": 1.9, "bones": ["head", "goth_long"], "tint": "hair", "tintAll": true, "turn": 0, "slide": -0.04},
-    {"id": "goth_hairFront", "img": "goth_hairFront", "set": "hair/goth", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true, "turn": 1.12},
+    {"id": "goth_hairBack", "img": "goth_hairBack", "set": "hair/goth", "z": 1.9, "bones": ["head", "goth_long"], "tint": "hair", "tintAll": true},
+    {"id": "goth_hairFront", "img": "goth_hairFront", "set": "hair/goth", "z": 2.3, "bones": ["head"], "tint": "hair", "tintAll": true},
     {"id": "goth_hairAcc", "img": "goth_hairAcc", "set": "acc/goth", "z": 2.4, "bones": ["head"], "follow": "@front"}
   ],
   "face": {
@@ -95,7 +98,7 @@
     "painted": {"eyes": {"joy": "e_joy", "angry": "e_angry", "sad": "e_sad", "fun": "e_fun", "closed": "e_blink", "half": "e_half"}, "mouth": {"box": [732, 288, 800, 334], "use": {"joy": "e_joy", "a": "e_talk", "e": "e_fun", "i": "e_blink", "o": "e_half", "u": "e_half", "angry": "e_angry", "sad": "e_sad", "fun": "e_fun"}}},
     "mouth": {"x": 766, "y": 306, "w": 15, "cover": [25, 12], "ink": "#8a4a4f", "fill": "#c9566a", "line": 2.6},
     "part": "@body",
-    "turn": {"yaw": 1.8, "pitch": 1.6}
+    "turn": {"yaw": 2.2, "pitch": 2.2}
   },
   "soft": [
     {"id": "braidL", "chain": [[688, 340], [686, 450], [692, 562]], "r": 32, "bone": "head", "anchor": [688, 340], "on": ["braidL"], "k": 60, "c": 5, "gain": 0.8, "max": 14, "part": "braid", "set": "hair/base"},

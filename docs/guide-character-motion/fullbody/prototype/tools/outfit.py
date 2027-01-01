@@ -148,8 +148,8 @@ add('fore', 'outfit', z=7, bones=['armL.fore', 'armR.fore']); add('hand', 'outfi
 if cfg.get('gloves'): add('wristRest', 'outfit', z=7.1, bones=['armL.fore', 'armR.fore'], show='rest'); add('handRest', 'outfit', z=8, bones=['handL', 'handR'], show='rest')
 sb = box_of(skirt); soft.append({'id': P + 'skirt', 'box': [sb[0] - 8, body_to, sb[2] + 8, sb[3]], 'bone': 'hips', 'anchor': [mid, sk_top + 30], 'on': ['hips', 'spine'], 'k': 55, 'c': 6, 'gain': 0.8, 'max': 14, 'gainY': 0.6, 'part': P + 'skirt', 'set': ST('outfit')})
 hb, hf = box_of(parts['hairBack']), box_of(parts['hairFront']); long_hair = hb[3] > 520
-add('hairBack', 'hair', z=1.9, bones=['head', P + 'long'] if long_hair else ['head'], tint='hair', tintAll=True, turn=0, slide=-0.04)
-add('hairFront', 'hair', z=2.3, bones=['head'], tint='hair', tintAll=True, turn=1.12)
+add('hairBack', 'hair', z=1.9, bones=['head', P + 'long'] if long_hair else ['head'], tint='hair', tintAll=True)
+add('hairFront', 'hair', z=2.3, bones=['head'], tint='hair', tintAll=True)
 soft.append({'id': P + 'hairF', 'box': [hf[0] - 6, 196, hf[2] + 6, hf[3]], 'bone': 'head', 'anchor': [mid, 200], 'on': ['head'], 'k': 75, 'c': 7, 'gain': 0.55, 'max': 6, 'gainY': 0.2, 'part': P + 'hairFront', 'set': ST('hair')})
 if long_hair:   # 長い後ろ髪: 頭から下がる骨に付け、先ほど大きく揺らす
     bones.append({'id': P + 'long', 'parent': 'head', 'a': [mid, 400], 'b': [mid, hb[3] - 20], 'r': 170, 'z': 1.9, 'pivot': [mid, 340], 'rot': HANG, 'set': ST('hair')})
@@ -163,7 +163,7 @@ if 'tails' in parts:   # 体の手前に垂れる髪（ツインテール）: �
         bones.append({'id': b, 'parent': 'head', 'a': c[0], 'b': c[-1], 'r': 90, 'z': 3.2, 'pivot': c[0], 'rot': HANG, 'set': ST('hair')})
         soft.append({'id': b, 'chain': c, 'r': 80, 'bone': 'head', 'anchor': c[0], 'on': [b], 'k': 46 if sd == 'L' else 40, 'c': 4.4 if sd == 'L' else 4, 'gain': 0.9, 'max': 20, 'part': P + 'tails', 'set': ST('hair')})
     if 'tailsFront' in parts:   # 2 重: 後ろの束は、体と腕の後ろ。前の細い房は、後ろの束に付いて動き（同じ骨・同じ揺れ）、胸と上腕の手前
-        add('tails', 'hair', z=1.95, bones=ids, tint='hair', tintAll=True, turn=0.6, slide=-0.015); add('tailsFront', 'hair', z=5, bones=ids, follow=P + 'tails', tint='hair', tintAll=True)
+        add('tails', 'hair', z=1.95, bones=ids, tint='hair', tintAll=True); add('tailsFront', 'hair', z=5, bones=ids, follow=P + 'tails', tint='hair', tintAll=True)
     else: add('tails', 'hair', z=5, bones=ids, tint='hair', tintAll=True)
 add('hairAcc', 'acc', z=2.4, bones=['head'], follow='@front')
 hair_px = parts['hairFront'][shrink(parts['hairFront'][..., 3] > 200, 5)][:, :3].astype(np.float32); bright = hair_px[hair_px.sum(axis=1) > np.percentile(hair_px.sum(axis=1), 60)]
