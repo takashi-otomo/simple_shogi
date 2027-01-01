@@ -1,0 +1,118 @@
+"""衣装と体の部位を、できるだけ別のパーツに分ける（spread.py のあとに動かす）。
+頭を「髪のない頭と顔」「前髪と横髪」「後ろ髪」「髪飾り」に、前腕を「素肌の腕」「腕おおい」に分ける。
+
+考え方（着せ替えの分け方と同じ）:
+  見えている所は、元の絵のまま使う。上のパーツは、元の絵から形どおりに切り出す
+  ほかの物に隠れていた所だけを、画像生成で描き足した絵（素体・髪）から取る
+  → 立っている姿では、重ねると元の絵と同じになる。描き足した所は、上のパーツが動いたときにだけ見える
+
+使い方（numpy と OpenCV が要る）:
+  uv run --with numpy --with pillow --with opencv-python-headless python -I tools/split.py <avatar.json> <描き足した絵のフォルダー> <parts>
+描き足した絵のフォルダーから読むもの（どれも緑の背景、幅は avatar.json の size と同じ。Codex が描いた絵）:
+  base.png        … 描き足しの元にした絵（パーツを重ねた、広げた姿）。位置合わせの基準
+  skin.png        … 素体（髪・飾り・衣装を外した体。無地の白い上下）
+  hair_front.png  … 前髪と横髪（髪飾りの下も描いてある）
+  hair_back.png   … 後ろ髪（顔と首の後ろも描いてある）
+  hair_acc.png    … 髪飾り
+  armcovers.png   … 腕おおい
+parts から読むもの: body.webp・fore.webp（spread.py の出力）
+出力: bodyB.webp（髪と髪飾りを外した胴）・hairFront.webp・hairBack.webp・hairAcc.webp・foreB.webp（素肌の前腕）・armcover.webp、確認用の split-check.jpg"""
+import json, sys
+from pathlib import Path
+import cv2, numpy as np
+from PIL import Image
+
+spec = json.loads(Path(sys.argv[1]).read_text()); gen = Path(sys.argv[2]); out = Path(sys.argv[3])
+W, H = spec['size']; GREEN = (0, 255, 0); ys, xs = np.mgrid[:H, :W]
+ell = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+grow = lambda m, n: cv2.dilate(m.astype(np.uint8), ell(n)) > 0
+shrink = lambda m, n: cv2.erode(m.astype(np.uint8), ell(n)) > 0
+close = lambda m, n: cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, ell(n)) > 0
+save = lambda a, f: Image.fromarray(a).save(out / f, quality=95, method=6)
+rgba = lambda f: np.array(Image.open(f).convert('RGBA'))
+gray = lambda im: cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_RGB2GRAY), (0, 0), 1.5).astype(np.float32)
+
+def wide(f):
+    a = np.array(Image.open(f).convert('RGB')); assert a.shape[1] == W, f'{f} の幅が {W} でない'
+    o = np.zeros((H, W, 3), np.uint8); o[:] = GREEN; o[:a.shape[0]] = a; return o
+
+def key(im):
+    """緑の背景を抜き、ふちの緑の照り返しを消す"""
+    r, g, b = [im[..., i].astype(np.int16) for i in range(3)]; m = np.maximum(r, b); d = g - m
+    a = (255 - np.clip((d - 24) * 4, 0, 255)).astype(np.uint8); g2 = np.where(d > 6, np.minimum(g, m), g)
+    return np.dstack([r, g2, b, a]).astype(np.uint8)
+
+def fit(im, ref, mask, name, kind=cv2.MOTION_AFFINE):
+    """絵を ref に合わせ直す。mask は、変わっていないはずの所。小さい物は、ずらすだけ（kind=MOTION_TRANSLATION）。合わせられなければ、そのまま使う"""
+    M = np.eye(2, 3, dtype=np.float32); c = np.array([xs[mask].mean(), ys[mask].mean(), 1.0])
+    try:
+        _, M = cv2.findTransformECC(gray(ref), gray(im), M, kind, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 300, 1e-6), mask.astype(np.uint8) * 255, 5)
+    except cv2.error:
+        print(f'{name}: 合わせ直せなかったので、届いたままの位置で使う'); return im
+    move = M @ c - c[:2]; scale = np.sqrt(abs(np.linalg.det(M[:, :2])))
+    if np.abs(move).max() > 14 or abs(scale - 1) > 0.03:
+        print(f'{name}: 合わせ直しの結果が大きすぎる（{move[0]:+.1f}, {move[1]:+.1f}、{scale:.3f} 倍）ので、届いたままの位置で使う'); return im
+    o = cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderValue=GREEN)
+    d = np.abs(o.astype(np.int16) - ref.astype(np.int16)).mean(axis=2)
+    print(f'{name}: 合わせた所の真ん中でのずれ ({move[0]:+.1f}, {move[1]:+.1f})px、大きさ {scale:.3f} 倍、合わせた所の差 {d[mask].mean():.1f}（0〜255）')
+    return o
+
+def filled(m):
+    o = np.zeros((H, W), np.uint8); cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(o, cs, -1, 1, -1); return o > 0
+
+def over(layers, bg=None):
+    o = np.zeros((H, W, 4), np.float32) if bg is None else bg.astype(np.float32)
+    for s in layers:
+        a = s[..., 3:].astype(np.float32) / 255; o[..., :3] = o[..., :3] * (1 - a) + s[..., :3] * a; o[..., 3:] = o[..., 3:] + (255 - o[..., 3:]) * a
+    return o.round().astype(np.uint8)
+
+ref = wide(gen / 'base.png'); body = rgba(out / 'body.webp'); fore = rgba(out / 'fore.webp')
+f = spec['face']; (cx, cy), (rx, ry) = f['center'], f['radius']; R = f['rect']
+solid = body[..., 3] > 128; r, g, b = [body[..., i].astype(np.int16) for i in range(3)]
+HB = (xs > cx - 170) & (xs < cx + 170) & (ys < cy + 158)                                   # 頭と髪のある範囲
+face_box = (xs > R[0] + 12) & (xs < R[0] + R[2] - 12) & (ys > R[1] + 40) & (ys < R[1] + R[3] - 6)   # 目・ほお・口（髪の掛からない所）
+
+# ---- 描き足した絵を、基準の絵に合わせる ----
+SK = key(fit(wide(gen / 'skin.png'), ref, face_box, 'skin.png（顔で）'))
+gf = wide(gen / 'hair_front.png'); m = shrink(key(gf)[..., 3] > 200, 13) & (ys < cy + 40)
+HF = key(fit(gf, ref, m, 'hair_front.png', cv2.MOTION_TRANSLATION))
+ga = wide(gen / 'hair_acc.png'); HA = key(fit(ga, ref, shrink(key(ga)[..., 3] > 200, 5), 'hair_acc.png', cv2.MOTION_TRANSLATION))
+HK = key(wide(gen / 'hair_back.png'))                                                       # 後ろ髪は、元の絵に同じ所が無いので、届いたまま
+
+# ---- 頭: 顔の肌・髪・髪飾りに分ける ----
+skinish = solid & (r > 225) & (g > 195) & (b > 168) & (r - b < 60)
+n, lab = cv2.connectedComponents(skinish.astype(np.uint8), connectivity=4)
+seeds = {int(lab[int(cy + 0.6 * ry), int(cx + s * 0.68 * rx)]) for s in (-1, 1)} - {0}; assert seeds, 'ほおの上に肌が見つからない'
+F = filled(np.isin(lab, list(seeds)))                                                       # 顔から首・肩までの肌（目・口・首飾りは、肌に囲まれているので入る）
+blonde = solid & (r > 196) & (g > 160) & (b > 104) & (r - b >= 58) & (g - b >= 30)   # 肌とほおの赤み（緑と青の差が小さい）は入れない
+zone = ((xs - cx) / (rx * 1.02)) ** 2 + ((ys - cy) / (ry * 1.05)) ** 2 < 1                   # 顔の中: 眉と目を髪に入れないように、金色の所だけを髪にする
+below = grow(SK[..., 3] > 128, 9) & (ys > cy + ry - 6)                                      # あごから下の体（首・首飾り・肩）は、髪にしない
+acc = grow(HA[..., 3] > 128, 5) & solid & HB
+hair = (body[..., 3] > 0) & HB & ~acc & ~below & np.where(zone, close(blonde, 7), ~F)   # ふちの半透明の所まで髪に入れる（胴に、輪郭のかけらを残さない）
+front = np.zeros_like(body); under_acc = acc & (HF[..., 3] > 0); front[under_acc] = HF[under_acc]; front[hair] = body[hair]
+accL = np.zeros_like(body); accL[acc] = body[acc]
+bodyB = body.copy(); gone = hair | acc; bodyB[gone] = SK[gone]                               # 髪の下は、素体の頭（頭皮・おでこ・耳）。素体に無い所は、透明
+back = HK.copy(); keep = shrink(solid, 11) & HB & ~below; back[~keep] = 0                    # 後ろ髪は、元の輪郭の内側だけ（立っている姿で、はみ出さない）
+
+# ---- 前腕: 素肌の腕と、腕おおいに分ける ----
+arms = (ref[..., 1].astype(np.int16) - np.maximum(ref[..., 0], ref[..., 2]) < 30) & (ys > cy + 110) & (ys < cy + 250)
+bare_ref = shrink(arms, 9) & ((np.abs(xs - cx) > 130) & (np.abs(xs - cx) < 262) | (np.abs(xs - cx) > 470))   # 上腕と手（腕おおいの無い所）
+SA = key(fit(wide(gen / 'skin.png'), ref, bare_ref, 'skin.png（腕で）', cv2.MOTION_TRANSLATION))
+gc = wide(gen / 'armcovers.png'); AC = key(fit(gc, ref, shrink(key(gc)[..., 3] > 200, 9), 'armcovers.png', cv2.MOTION_TRANSLATION))
+cover_m = grow(AC[..., 3] > 128, 7) & (fore[..., 3] > 0)
+cover = np.zeros_like(fore); cover[cover_m] = fore[cover_m]
+bare = SA.copy(); bare[..., 3] = np.minimum(bare[..., 3], shrink(fore[..., 3] > 128, 7) * 255).astype(np.uint8)   # 素肌の腕は、腕おおいより少し細く
+foreB = fore.copy(); foreB[cover_m] = bare[cover_m]
+
+for k, v in {'bodyB': bodyB, 'hairFront': front, 'hairBack': back, 'hairAcc': accL, 'foreB': foreB, 'armcover': cover}.items(): save(v, f'{k}.webp')
+
+# ---- 確かめ: 重ねると、元に戻るか ----
+G = np.array([150, 150, 165, 255], np.uint8); bg = np.zeros((H, W, 4), np.uint8); bg[:] = G
+again = over([back, bodyB, front, accL], bg); d = np.abs(again.astype(np.int16) - over([body], bg).astype(np.int16)).max(axis=2); print(f'頭: 重ね直しと元の違い {int((d > 24).sum())}px。髪 {int(hair.sum())}px、髪飾り {int(acc.sum())}px')
+again = over([foreB, cover], bg); d = np.abs(again.astype(np.int16) - over([fore], bg).astype(np.int16)).max(axis=2); print(f'前腕: 重ね直しと元の違い {int((d > 24).sum())}px。腕おおい {int(cover_m.sum())}px')
+x0, x1, y0, y1 = int(cx - 175), int(cx + 175), int(cy - 175), int(cy + 165)
+tiles = [over(t, bg)[y0:y1, x0:x1, :3] for t in ([bodyB], [front], [back], [accL], [back, bodyB, front, accL])]
+ax0, ax1, ay0, ay1 = int(cx - 480), int(cx - 240), int(cy + 100), int(cy + 270)
+arm_t = [cv2.resize(over(t, bg)[ay0:ay1, ax0:ax1, :3], None, fx=1.4, fy=1.4) for t in ([foreB], [cover], [foreB, cover])]
+row2 = np.hstack(arm_t); pad = np.zeros((row2.shape[0], np.hstack(tiles).shape[1] - row2.shape[1], 3), np.uint8)
+Image.fromarray(np.vstack([np.hstack(tiles), np.hstack([row2, pad])])).save(out / 'split-check.jpg', quality=88)

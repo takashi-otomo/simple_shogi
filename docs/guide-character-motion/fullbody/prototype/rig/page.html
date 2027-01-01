@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全身で動く案内役（見本）</title>
-<meta name="claude:search" content="絵に網を張り、骨で曲げて動かす、全身のアバターの見本。ボタンで、映す範囲（バストアップ・上半身・全身）や身ぶり（手を振る・おじぎ・ジャンプ・よろこぶ）を切り替え、読みがなで口を動かせる。淡い色の画面に、人物の絵と操作のボタンが並ぶ。2D のメッシュアバター、Vtuber 風の立ち絵のデモ。">
+<meta name="claude:search" content="絵に網を張り、骨で曲げて動かす、全身のアバターの見本。ボタンで、映す範囲（バストアップ・上半身・全身）や身ぶり（手を振る・うなずく・ジャンプ・よろこぶ）を切り替え、読みがなで口を動かせる。淡い色の画面に、人物の絵と操作のボタンが並ぶ。2D のメッシュアバター、Vtuber 風の立ち絵のデモ。">
 <style>
   :root { --bg: #f5f1ea; --ink: #2b2530; --sub: #6d6472; --card: #fffdf9; --line: #e2d9cc; --accent: #d9557a; --stage: #fbf6ee; color-scheme: light; }
   body.dark { --bg: #1b1a20; --ink: #f1ecf3; --sub: #a79fb0; --card: #26242d; --line: #3a3743; --accent: #ff8fb0; --stage: #2d2a35; color-scheme: dark; }
@@ -59,11 +59,12 @@
         <button data-view="bust">バストアップ</button><button data-view="half">上半身</button><button data-view="full" aria-pressed="true">全身</button>
       </div></fieldset>
       <fieldset><legend>身ぶり</legend><div class="row" id="acts">
-        <button data-act="wave">手を振る</button><button data-act="showL">左を示す</button><button data-act="showR">右を示す</button><button data-act="bow">おじぎ</button><button data-act="nod">うなずく</button><button data-act="joy">よろこぶ</button><button data-act="jump">ジャンプ</button><button data-act="cheer">ばんざい</button><button data-act="surprise">びっくり</button><button data-act="shake">首を振る</button><button data-act="tilt">首をかしげる</button>
+        <button data-act="wave">手を振る</button><button data-act="showL">左を示す</button><button data-act="showR">右を示す</button><button data-act="nod">うなずく</button><button data-act="joy">よろこぶ</button><button data-act="jump">ジャンプ</button><button data-act="cheer">ばんざい</button><button data-act="surprise">びっくり</button><button data-act="shake">首を振る</button><button data-act="tilt">首をかしげる</button>
       </div></fieldset>
       <fieldset><legend>カーソル（指）に合わせる</legend><div class="row">
         <button id="look" aria-pressed="false">顔を向ける</button><button id="point" aria-pressed="false">手で指す</button><button id="smile" aria-pressed="false">にっこり</button>
       </div></fieldset>
+      <fieldset id="tints" hidden><legend>髪の色（髪のパーツだけ、色を替える）</legend><div class="row"></div></fieldset>
       <fieldset id="moods" hidden><legend>表情（描いた目と口に差し替える）</legend><div class="row">
         <button data-mood="joy" aria-pressed="false">喜</button><button data-mood="angry" aria-pressed="false">怒</button><button data-mood="sad" aria-pressed="false">哀</button><button data-mood="fun" aria-pressed="false">楽</button>
       </div></fieldset>
@@ -71,7 +72,7 @@
         <input type="text" id="yomi" aria-label="読みがな" value="こんにちは、あんないやくです。いっしょに、しょうぎをはじめましょう。"><button id="say">話す</button>
       </div></fieldset>
       <fieldset><legend>仕組みを見る</legend><div class="row">
-        <button id="wire" aria-pressed="false">網を見る</button><button id="bones" aria-pressed="false">骨ごとの色</button><button id="sway" aria-pressed="true" hidden>胸の揺れ</button><button id="still" aria-pressed="false">動き なし</button><button id="dark" aria-pressed="false">暗い画面</button>
+        <button id="wire" aria-pressed="false">網を見る</button><button id="bones" aria-pressed="false">骨ごとの色</button><button id="sway" aria-pressed="true" hidden>胸の揺れ</button><button id="bind" aria-pressed="false" hidden>広げた姿（分解の元）</button><button id="still" aria-pressed="false">動き なし</button><button id="dark" aria-pressed="false">暗い画面</button>
       </div><div id="stat"></div></fieldset>
     </div>
   </div>
@@ -107,9 +108,11 @@ $('#look').onclick = (e) => main.look(toggle(e.currentTarget) ? cursor : null)
 $('#point').onclick = (e) => main.point(toggle(e.currentTarget) ? cursor : null)
 $('#smile').onclick = (e) => main.setSmile(toggle(e.currentTarget))
 $('#say').onclick = () => main.speak($('#yomi').value)
+if (AVATAR.tints?.hair) { $('#tints').hidden = false; const row = $('#tints .row'); for (const [name, rgb] of [['もとの色', null], ...Object.entries(AVATAR.tints.hair.colors)]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', String(!rgb)); b.onclick = () => { $$('#tints button').forEach((o) => press(o, o === b)); all.forEach((a) => a.setTint('hair', rgb)) }; row.appendChild(b) } }
 if (AVATAR.face.painted && Object.values(AVATAR.face.painted.eyes ?? {}).some((k) => IMAGES[k])) { $('#moods').hidden = false; $$('#moods button').forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('#moods button').forEach((o) => press(o, on && o === b)); all.forEach((v) => v.setMood(on ? b.dataset.mood : null)) }) }
 $('#wire').onclick = (e) => { press($('#bones'), false); main.setDebug(toggle(e.currentTarget) ? 1 : 0) }
 $('#bones').onclick = (e) => { press($('#wire'), false); main.setDebug(toggle(e.currentTarget) ? 2 : 0) }
+if (AVATAR.pose) { $('#bind').hidden = false; $('#bind').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((x) => { x.pose = v ? {} : AVATAR.pose }); if (v && AVATAR.views.spread) main.setView('spread'); else $('[data-view=full]')?.click() } }   // 絵を描いたときの姿（腕を真横、脚を開く）を見る
 if (AVATAR.sway) { $('#sway').hidden = false; $('#sway').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((a) => a.setSway(v)) } }
 $('#dark').onclick = (e) => document.body.classList.toggle('dark', toggle(e.currentTarget))
 
@@ -136,7 +139,7 @@ const screens = ['#phone', '#pc'].map((id) => {
       })
       at += 2700
     })
-    wait(at, () => { av.point(null); marks.forEach((m) => m.classList.remove('hot')); av.act('bow'); bubble.textContent = 'それでは、どうぞ。'; av.speak('それでは、どうぞ。') })
+    wait(at, () => { av.point(null); marks.forEach((m) => m.classList.remove('hot')); av.act('nod'); bubble.textContent = 'それでは、どうぞ。'; av.speak('それでは、どうぞ。') })
     wait(at + 1700, leave)
   }
   av.canvas.onclick = () => (el.classList.contains('on') ? leave() : enter())
