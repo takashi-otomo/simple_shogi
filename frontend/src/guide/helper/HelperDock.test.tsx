@@ -170,20 +170,6 @@ describe('HelperDock', () => {
     expect(spoken()).toBe(talk.greeting.text)
   })
 
-  it('スマホでは「最初の図へ」を短くし、「閉じる」に重ねない', () => {
-    vi.stubGlobal('matchMedia', () => ({
-      matches: true,
-      addEventListener: () => {},
-      removeEventListener: () => {}
-    }))
-    render(<Guide />)
-    scrollTo(2950)
-    itoha.talks[second.id].points.forEach(() => press('次へ'))
-    press('最初へ')
-    expect(spoken()).toBe(talk.greeting.text)
-    vi.unstubAllGlobals()
-  })
-
   it('自動で進むときも、図を見ていれば、次の枠と凡例が見える所まで動かす。目を離していれば動かさない', () => {
     const scroll = vi.fn()
     Element.prototype.scrollBy = scroll
@@ -261,6 +247,64 @@ describe('HelperDock', () => {
   })
 
   describe('説明の操作', () => {
+    it('幅を取らないよう、文字を出さずに印だけを置き、名前は読み上げと説明に残す', () => {
+      render(<Guide />)
+      scrollTo(950)
+      for (const name of ['前へ', '止める', '次へ']) {
+        const button = screen.getByRole('button', { name })
+        expect(button.textContent).toBe('')
+        expect(button.title).toBe(name)
+      }
+    })
+
+    describe('印の動き', () => {
+      const animate = vi.fn<
+        (frames: { transform: string[] }, timing: { duration: number }) => { cancel: () => void }
+      >(() => ({ cancel: () => {} }))
+      /** 動いた印のあるボタンの名前と、行き過ぎたときの形 */
+      const moves = () =>
+        animate.mock.contexts.map((mark, i) => [
+          (mark as unknown as Element).closest('button')!.title,
+          animate.mock.calls[i][0].transform[1]
+        ])
+      beforeEach(() => {
+        animate.mockClear()
+        Element.prototype.animate = animate as never
+      })
+      afterEach(() => {
+        delete (Element.prototype as { animate?: unknown }).animate
+      })
+
+      it('押すと、進む向きへ弾む。0.4 秒を超えない', () => {
+        render(<Guide />)
+        scrollTo(950)
+        press('次へ')
+        press('前へ')
+        press('止める')
+        expect(moves()).toEqual([
+          ['次へ', 'translate(5px, 0px) scale(1.25)'],
+          ['前へ', 'translate(-5px, 0px) scale(1.25)'],
+          ['続ける', 'translate(0px, 0px) scale(1.25)']
+        ])
+        animate.mock.calls.forEach(([, { duration }]) => expect(duration).toBeLessThanOrEqual(400))
+      })
+
+      it('自分から進まずに待つときだけ、「次へ」が 1 回弾んで知らせる', () => {
+        render(<Guide speed="instant" />)
+        scrollTo(950)
+        wait(30_000)
+        expect(moves()).toEqual([['次へ', 'translate(5px, 0px) scale(1.25)']])
+      })
+
+      it('「動き なし」では弾まない', () => {
+        render(<Guide animates={false} />)
+        scrollTo(950)
+        press('次へ')
+        wait(30_000)
+        expect(animate).not.toHaveBeenCalled()
+      })
+    })
+
     it('「止める」で文字も次への移動も止まり、「続ける」で続きから出る', () => {
       render(<Guide />)
       scrollTo(950)
