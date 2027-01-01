@@ -12,6 +12,7 @@ GREEN_OVER = 12        # g − max(r, b) が、これより大きい画素を「
 GREEN_MAX = 0.01       # 輪郭の帯のうち、緑の割合の上限
 BLACK_MAX = 0.05       # 輪郭のすぐ外の、透明な画素のうち、黒 (0,0,0) の割合の目安（判定には使わない）
 BAND = 2               # 輪郭の帯の幅（画素）
+SHOULDER_COVER = 0.97  # 着せ替えの胴が、元の胴の肩（腕の切り口の両側）を覆う割合の下限
 BUST_IOU = 0.97        # 胸のパーツの、不透明な範囲の重なり（IoU）の下限
 FACE_DIFF = 2.0        # 顔の範囲の、色の差の平均の上限（0〜255）
 SOLID = 128            # 「不透明」と数えるα（これより大きい）
@@ -88,6 +89,14 @@ def main():
                 add('胸の大きさを変えていない（不透明な範囲の重なり）', f'IoU {iou:.4f}（{bust}.webp と {base_bust}.webp。画素 {int(m1.sum())} と {int(m0.sum())}）', f'IoU {BUST_IOU} 以上', iou >= BUST_IOU, look=label(k))
             else:
                 add('胸の大きさを変えていない（不透明な範囲の重なり）', f'比べる絵がない（{bust}・{base_bust}）', f'IoU {BUST_IOU} 以上', False, look=label(k))
+            # 肩: 元の胴は、腕の切り口の外側まで、丸く閉じている。着せ替えの胴が、そこを覆っているか（切り口でまっすぐ切ると、立ち姿で、肩に段と透けが出る。2027-01-01 に目の検査で見つかった）
+            arms = av.get('cut', {}).get('arms')
+            if body in images and base_body in images and arms:
+                ys_, xs_ = np.mgrid[:images[body].shape[0], :images[body].shape[1]]; b0 = images[base_body][..., 3] > SOLID; b1 = images[body][..., 3] > 24; res = []
+                for a_ in arms:
+                    cx_ = a_['cutX']; reg = b0 & (np.abs(xs_ - cx_) <= 30) & (ys_ > a_['seed'][1] - 70) & (ys_ < a_['seed'][1] + 25)   # 腋より下は入れない（胴の脇は、衣装ごとに幅が違ってよい）
+                    res.append(float((reg & b1).sum() / max(1, reg.sum())))
+                add('肩が丸く閉じている（元の胴の肩を、着せ替えの胴が覆う割合）', '・'.join(f'{v:.3f}' for v in res) + f'（{body}.webp と {base_body}.webp。腕の切り口の左右 30px・腋より上）', f'どちらの肩も {SHOULDER_COVER} 以上', min(res) >= SHOULDER_COVER, look=label(k))
             # 顔: 顔の範囲の、色の差の平均（透明な所は 0 として、α を掛けた色で比べる）
             if body in images and base_body in images and rect:
                 x, y, w, h = (int(v) for v in rect)

@@ -4,6 +4,7 @@
 # 使い方: sh tools/rebuild.sh [uv を動かすフォルダー。既定は ../mesh-avatar-studio]
 # 衣装は、rig/outfits/<id>.json があり、絵（art/outfits/<id>/upper/nohair.png）がそろっているものを、すべて切り出す。
 set -e
+(set -o pipefail) 2>/dev/null && set -o pipefail   # 道具が失敗したら、出力を tail に通していても、ここで止める（2027-01-01: 失敗に気づかず、古いパーツのまま進んだため）
 V=$(cd "$(dirname "$0")/.." && pwd); cd "${1:-$V/../mesh-avatar-studio}"
 py() { uv run --with numpy --with pillow --with opencv-python-headless python -I "$@"; }
 J=$V/rig/avatar.base1t.json; P=$V/art/base1t/parts

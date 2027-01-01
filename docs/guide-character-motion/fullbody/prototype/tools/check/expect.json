@@ -1,13 +1,26 @@
 {
-  "説明": "検査の基準の数値。run.mjs が読む。衣装を足して、支えの条件（sway.data の _ より後ろ）が増えたら、jumpPeakMm に足す",
-  "toleranceRatio": 0.15,
-  "standard": { "volume": "635.07", "softness": 1.25, "damping": 0.6 },
-  "jumpPeakMm": { "bikini": 52.5, "bra": 43 },
-  "volumeJumpPeakMm": { "bikini": { "100": 9.4, "635.07": 52.5, "984.55": 65.5 } },
-  "waveMaxMm": 5,
-  "nodMaxMm": 1.5,
-  "followTolPx": 0.05,
-  "weightTol": 0.000001,
-  "edgeAlpha": 8,
-  "maxVertices": 65535
+ "説明": "検査の基準の数値。run.mjs が読む。衣装を足して、支えの条件（sway.data の _ より後ろ）が増えたら、jumpPeakMm に足す",
+ "toleranceRatio": 0.15,
+ "standard": {
+  "volume": "635.07",
+  "softness": 1.25,
+  "damping": 0.6
+ },
+ "jumpPeakMm": {
+  "bikini": 52.5,
+  "bra": 43
+ },
+ "volumeJumpPeakMm": {
+  "bikini": {
+   "100": 9.4,
+   "635.07": 52.5,
+   "984.55": 65.5
+  }
+ },
+ "waveMaxMm": 5,
+ "nodMaxMm": 1.5,
+ "followTolPx": 0.05,
+ "weightTol": 1e-06,
+ "edgeAlpha": 8,
+ "maxVertices": 65535
 }

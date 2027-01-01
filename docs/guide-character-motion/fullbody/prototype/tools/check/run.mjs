@@ -108,6 +108,13 @@ try {
         add('立ち姿', L, '立ち姿（動き なし・全身）が、画面から切れていない', `端の画素: 上 ${e.edge.top}・下 ${e.edge.bottom}・左 ${e.edge.left}・右 ${e.edge.right}。余白（絵の px）: ${m ? `上 ${(m.top * k).toFixed(0)}・下 ${(m.bottom * k).toFixed(0)}・左 ${(m.left * k).toFixed(0)}・右 ${(m.right * k).toFixed(0)}` : '絵がない'}`, `上下左右の端の 1 列に、不透明な画素（α > ${E.edgeAlpha}）が 0。絵が映っている`, n === 0 && e.pixels > 0)
       } else add('立ち姿', L, '立ち姿が、画面から切れていない', '画角 full がない', '—', null)
 
+      /* 頭と頭の飾りが、上半身・バストアップの上の枠で切れていないか（2027-01-01 に、目の検査で見つかって足した項目） */
+      for (const [v, label] of [['half', '上半身'], ['bust', 'バストアップ']]) {
+        if (!w.views.includes(v)) continue
+        const ed = await page.evaluate(([v, a]) => CHK.stillEdges(v, a), [v, E.edgeAlpha])
+        add('立ち姿', L, `立ち姿（${label}）で、頭と頭の飾りが、上の枠で切れていない`, `上の端の画素 ${ed.edge.top}${ed.margin ? `。上の余白 ${(ed.margin.top / ed.scale).toFixed(0)} px（絵の px）` : ''}`, '上の端の 1 列に、不透明な画素が 0', ed.edge.top === 0)
+      }
+
       /* 胸の揺れ */
       if (w.sway) {
         const cond = w.sway.cond, std = w.standard, same = std.volume === E.standard.volume && std.softness === E.standard.softness && std.damping === E.standard.damping && w.tune.volume == std.volume && w.tune.softness === std.softness && w.tune.damping === std.damping && w.tune.cond == null

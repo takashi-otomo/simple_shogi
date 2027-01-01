@@ -21,12 +21,18 @@ description: 全身で動く案内役（パーツに分けて動かすアバタ�
    - 胸の揺れの支え（`cut.sway`）は、服の作りで選ぶ。**体積（635.07 mL）と、胸の大きさ・位置は変えない**
 3. **1 段目（姿の絵）**: `python3 tools/outfit_new.py look <id>` → 依頼文を読む → `sh art/outfits/<id>/run.sh`（裏で。1 時間まで）
 4. **姿の絵を見る**（`look.png`・`look_wide.png` と、Codex の `result.md`）: 顔が元のまま・体つきと胸の輪郭が元のまま・人物の位置と大きさが基準と同じ・2 枚で衣装が食い違わない・上の条件を守っている。だめなら、仕様か依頼文を直して頼み直す（2 回まで。それでもだめなら、絵を見せて利用者に聞く）
+   - 胸の幅は、目で見るだけでなく測る: `py tools/chest_width.py art/outfits/<id>/base_wide.png art/outfits/<id>/look_wide.png`（高さごとの胴の幅の差。袖のふくらみのない y=500〜560 で見る）。基準より広い・細いときは、仕様の `upper.chestFromBase` を `true` にして、2 段目の依頼文に「胸だけは直す」を入れる（おめかしでは、差が 41px → 2px になった）
+   - 首の線（`cut.neck`）は、姿の絵を `python3 tools/ruler.py art/outfits/<id>/look_wide.png <出力> 668,270,868,400 5` で拡大して測る。襟やチョーカーの上の端の、すぐ上
 5. **2 段目（分けた絵）**: `python3 tools/outfit_new.py split <id>` → `sh art/outfits/<id>/upper/run.sh` → `sh art/outfits/<id>/lower/run.sh`（1 つずつ）
 6. **分けた絵を見る**: 位置がずれていない・外す物が残っていない・隠れていた所が描かれている。よくある頼み直し（依頼文の手本は `docs/guide-character-motion/fullbody/prototype/codex/`）:
    - 胸の輪郭が基準と違う → 胸だけ描き直す（手本 `outfit-goth-chest-request.md`。`chest/chest.png` に置くと、切り出しがそちらを使う）
    - 体の手前に垂れる髪が、腕の上げ下ろしで重なりが崩れる → 後ろの束と前の細い房の 2 重に描き分ける（手本 `outfit-pop-tails2-request.md`。`tails2/` に置く）
 7. **切り出して組み立てる**: `sh tools/rebuild.sh`（全部を作り直す。約 4 分）。`<id>_check.jpg` で、切り出しを見る
+   - `rebuild.sh` は、道具が 1 つでも失敗したら、そこで止まる（終了コードが 0 でなければ、ログの `Error` を読む。古いパーツのまま先へ進まない）
+   - 作り直しの間は、検査（ハーネス・担当）を流さない。検査の担当が動いている間は、作り直さない（検査の対象が、途中で変わる）
 8. **検査**: `guide-avatar-checker` に、足した姿の id と、変えた内容だけを渡す（自分の見立ては渡さない）。ハーネスだけ先に見たいときは `sh tools/check/run.sh`
+   - **ハーネスの合格は、目の検査の代わりにならない**。おめかしを足したときは、ハーネスが全項目合格のまま、担当が必須の指摘を 5 件出した（肩の境・ほおに残る髪の線・画角）。どれも本物だった
+   - 担当の報告は、根拠の写しを自分で開いて確かめてから、直す。報告に既存の作品名が書かれていたら、報告のファイルは、リポジトリに写さない
 9. **必須の指摘を直す** → 7 に戻る。切り分けの数値で直らず、絵の描き直しが要るものは、6 の形で Codex に頼む
 10. **記録して見せる**:
     - 仕様（`rig/outfits/<id>.json`）・道具・依頼文と結果（`request.md`・`result.md`・`design.md`・`prompts.md`）を、リポジトリの `prototype/` に写す。絵は写さない

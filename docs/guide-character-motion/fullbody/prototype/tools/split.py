@@ -110,10 +110,47 @@ blonde = solid & (r > 196) & (g > 160) & (b > 104) & (r - b >= 58) & (g - b >= 3
 zone = ((xs - cx) / (rx * 1.02)) ** 2 + ((ys - cy) / (ry * 1.05)) ** 2 < 1                   # 顔の中: 眉と目を髪に入れないように、金色の所だけを髪にする
 below = grow(SK[..., 3] > 128, 9) & (ys > cy + ry - 6)                                      # あごから下の体（首・首飾り・肩）は、髪にしない
 acc = grow(HA[..., 3] > 128, 5) & solid & HB
+# 目（まつげ・眉を含むだ円）。髪の輪郭の線を髪に入れるときに、触らない所
+eyes_keep = np.zeros(body.shape[:2], bool)
+for x0, y0, x1, y1 in spec['face']['eyes']:
+    eyes_keep |= ((xs - (x0 + x1) / 2) / ((x1 - x0) / 2 * 0.92)) ** 2 + ((ys - (y0 + y1) / 2) / ((y1 - y0) / 2 * 0.9)) ** 2 < 1
 hair = (body[..., 3] > 0) & HB & ~acc & ~below & np.where(zone, close(blonde, 7), ~F)   # ふちの半透明の所まで髪に入れる（胴に、輪郭のかけらを残さない）
+# 髪の輪郭の線（茶色）も、髪に入れる。顔の中では、金色の所だけを髪にしているので、肌の上を通る毛束の輪郭の線が顔の側に残り、別の髪型にしたとき、ほおや額に傷のように見える
+# 入れるのは、髪から 5px 以内の、肌でない濃い画素だけ（あごの線や耳を、遠くまで巻き込まない）。目のだ円の中は触らない
+lineish = solid & ~skinish & (np.maximum(np.maximum(r, g), b) < 204) & zone & ~eyes_keep & ~acc & ~below
+edge = lineish & grow(hair, 5) & ~hair
+edge |= solid & ~skinish & zone & ~eyes_keep & ~acc & ~below & grow(edge, 2) & ~hair   # 線のふちの、薄い画素も一緒に（元の姿で、髪の輪郭のふちが欠けない）
+hair = hair | edge
 front = np.zeros_like(body); under_acc = acc & (HF[..., 3] > 0); front[under_acc] = HF[under_acc]; front[hair] = body[hair]
 accL = np.zeros_like(body); accL[acc] = body[acc]
 bodyB = body.copy(); gone = hair | acc; bodyB[gone] = SK[gone]                               # 髪の下は、素体の頭（頭皮・おでこ・耳）。素体に無い所は、透明
+gB = bodyB[..., 1].astype(np.int16); sk_brow = gone & zone & (ys < min(e[1] for e in spec['face']['eyes']) + 8) & (ys > cy - 0.62 * ry) & (gB < 214) & (bodyB[..., 3] > 0)
+fill = (grow(edge, 1) | grow(sk_brow, 2)) & zone & ~eyes_keep & (bodyB[..., 3] > 0)
+bodyB[..., :3][fill] = cv2.inpaint(np.ascontiguousarray(bodyB[..., :3]), fill.astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA)[fill]
+print(f'髪の輪郭の線 {int(edge.sum())}px を髪の側へ入れ、頭の {int(fill.sum())}px を周りの色で埋めた')
+# 仕上げ: 髪を外した所のまわりと額に残る、薄い線のかけら（髪の輪郭のふちの、にじみ）を、なめらかな肌に戻す。短い前髪の衣装で、額に点線として見えるため
+# 戻すのは、まわりの色（21px の中央値）から外れた、明るい画素だけ。濃い線（あご・耳・まつげ）と、目のだ円の中は触らない
+med = cv2.medianBlur(np.ascontiguousarray(bodyB[..., :3]), 21)
+dev = np.abs(bodyB[..., :3].astype(np.int16) - med.astype(np.int16)).max(axis=2)
+eye_top = min(e[1] for e in spec['face']['eyes'])
+brow_zone = (np.abs(xs - cx) < rx * 1.02) & (ys > cy - 1.25 * ry) & (ys < eye_top - 1)
+light = bodyB[..., :3].max(axis=2) >= 150
+spot = (brow_zone | (grow(gone, 4) & zone)) & ~eyes_keep & (dev > 5) & light & (bodyB[..., 3] > 128)
+spot = grow(spot, 1) & ~eyes_keep & light & (bodyB[..., 3] > 128) & (brow_zone | zone)
+bodyB[..., :3][spot] = med[spot]
+print(f'額とほおの、薄い線のかけら {int(spot.sum())}px を、まわりの肌の色に戻した')
+# 濃い線のかけら: 素体の絵と、元の顔の線の位置が少し違うので、髪を外した所の境に、短い濃い線が残る。小さなかたまり（70px 以下）だけを、まわりの色で埋める
+# 長い線（あご・耳・口・まつげ）は、かたまりが大きいので残る。顔の外へ続く線も、触らない
+dark = (bodyB[..., :3].max(axis=2) < 175) & (bodyB[..., 3] > 128)
+n_cc, lab_cc, st_cc, _ = cv2.connectedComponentsWithStats(dark.astype(np.uint8), connectivity=8)
+inside = (zone | brow_zone) & ~eyes_keep; near_gone = grow(gone, 8); crumbs = np.zeros_like(dark)
+for i_cc in range(1, n_cc):
+    if st_cc[i_cc, cv2.CC_STAT_AREA] > 70: continue
+    m_cc = lab_cc == i_cc
+    if inside[m_cc].all() and near_gone[m_cc].any(): crumbs |= m_cc
+crumbs = grow(crumbs, 2) & ~eyes_keep & (bodyB[..., 3] > 128)
+bodyB[..., :3][crumbs] = cv2.inpaint(np.ascontiguousarray(bodyB[..., :3]), crumbs.astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA)[crumbs]
+print(f'濃い線のかけら {int(crumbs.sum())}px を、まわりの色で埋めた')
 back = HK.copy(); keep = shrink(solid, 11) & HB & ~below; back[~keep] = 0                    # 後ろ髪は、元の輪郭の内側だけ（立っている姿で、はみ出さない）
 
 # ---- 前腕: 素肌の腕と、腕おおいに分ける ----
@@ -134,11 +171,6 @@ for a, j in zip(spec['cut']['arms'], J):
     upperB[side & (t > 0)] = 0; cap = side & (t > -1) & disc & (SA[..., 3] > 0); upperB[cap] = SA[cap]       # 上腕の先: ひじから先は、素肌の丸い先だけ
     root = side & (t <= 0) & disc & (SA[..., 3] > 0) & (foreB[..., 3] == 0); foreB[root] = SA[root]           # 前腕の根元: ひじの手前へ、素肌の丸い根元を足す
 
-# 顔の上に残った、元の髪の線のかけら（金色の系統）を、周りの肌で埋める。元の髪の下に隠れる所なので、元の姿は変わらない。別の髪型にしたとき、ほおに線が残らない
-rr, gg, bb = [bodyB[..., i].astype(np.int16) for i in range(3)]
-stray = (bodyB[..., 3] > 0) & (rr - bb >= 58) & (gg - bb >= 30) & (ys > 238) & (ys < cy + ry + 6) & (np.abs(xs - cx) < rx + 40)
-stray = grow(stray, 5) & (front[..., 3] > 200); bodyB   # 元の前髪・横髪に隠れる所だけ[..., :3][stray] = cv2.inpaint(np.ascontiguousarray(bodyB[..., :3]), stray.astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA)[stray]
-print(f'顔に残っていた髪の線: {int(stray.sum())}px を肌で埋めた')
 for k, v in {'bodyB': bodyB, 'hairFront': front, 'hairBack': back, 'hairAcc': accL, 'foreB': foreB, 'upperB': upperB, 'armcover': cover}.items(): save(v, f'{k}.webp')
 
 # ---- 確かめ: 重ねると、元に戻るか ----

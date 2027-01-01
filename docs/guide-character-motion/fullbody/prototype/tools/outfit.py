@@ -100,6 +100,14 @@ TB = key(snap(place(rgb(look / 'chest/chest.png'), 0), NH, 'chest')) if (look / 
 col = skirt[:, mid - 40:mid + 40, 3] > 128; sk_top = int(np.nonzero(col.any(axis=1))[0].min()); body_to = sk_top + cfg.get('under', 34)      # 帯の下まで、胴を残す
 neck = cfg['neck']; inner = (xs >= min(a['cutX'] for a in A)) & (xs <= max(a['cutX'] for a in A))
 body = np.zeros((H, W, 4), np.uint8); m = inner & (ys >= neck) & (ys < body_to); body[m] = TB[m]; m = ys < neck; body[m] = base_body[m]
+# 首: 首の線で、元の人物の首の肌と、着せ替えの絵の首の肌の色が違うと、横一文字の段に見える。線の上 10px で、肌どうしの所だけ、なめらかに替える
+skinlike = lambda im: (im[..., 3] > 200) & (im[..., 0] > 180) & (im[..., 1] > 130) & (im[..., 2] > 100) & (im[..., 0] >= im[..., 1]) & (im[..., 1] >= im[..., 2]) & (im[..., 0].astype(np.int16) - im[..., 2] < 110)
+fade = inner & (ys >= neck - 10) & (ys < neck) & skinlike(base_body) & skinlike(TB)
+k_f = ((ys - (neck - 10)) / 10.0)[..., None]
+body[..., :3][fade] = (base_body[..., :3] * (1 - k_f) + TB[..., :3] * k_f).astype(np.uint8)[fade]
+# 肩: 元の人物の胴と同じ、丸く閉じた形にする（腕の切り口の外側へ、元の胴の輪郭まで）。切り口でまっすぐ切ると、腕を下ろした立ち姿で、肩の上に四角い角と、透ける帯が出る
+capm = ~inner & (ys >= neck) & (ys < body_to) & (base_body[..., 3] > 0) & (TB[..., 3] > 0)
+body[capm] = TB[capm]; body[..., 3][capm] = np.minimum(TB[..., 3], base_body[..., 3])[capm]
 bust = body.copy(); bust[..., 3] = (body[..., 3].astype(np.float32) * base_bust / 255).astype(np.uint8); bust[bust[..., 3] == 0] = 0   # 胸: 元の人物の胸の形のまま（大きさと位置を変えない）
 
 # ---- 腕: 髪のない姿の絵から。肩のつけ根は、内側へぼかして胴に重ねる。ひじは、上腕の先と前腕の根元を、ひじを中心にした丸い形にする ----
@@ -126,10 +134,23 @@ for a in A:
     pick = m & (seg == 2); L['hand'][pick] = arm[pick]
     joints.append({'side': a['side'], 'joints': info})
 parts = {'body': body, 'bust': bust, **L}
-if cfg.get('gloves'):   # 気をつけの手: 元の人物の手を、手袋の色に塗り替える（線と陰の明るさの比は残す）
-    for k in ('handRest', 'wristRest'):
-        g = rgba(out / f'{k}.webp'); lum = g[..., :3].astype(np.float32).mean(axis=2, keepdims=True) / 255
-        g[..., :3] = np.clip(np.array(cfg.get('gloveColor', [52, 48, 56])) * (0.25 + 1.05 * lum ** 1.6), 0, 255).astype(np.uint8); g[g[..., 3] == 0] = 0; parts[k] = g
+for k in ('handRest', 'wristRest'):
+    g = rgba(out / f'{k}.webp')
+    if cfg.get('gloves'):   # 気をつけの手: 元の人物の手を、手袋の色に塗り替える（線と陰の明るさの比は残す）
+        lum = g[..., :3].astype(np.float32).mean(axis=2, keepdims=True) / 255
+        g[..., :3] = np.clip(np.array(cfg.get('gloveColor', [52, 48, 56])) * (0.25 + 1.05 * lum ** 1.6), 0, 255).astype(np.uint8)
+    else:                   # 素手: 手首の切り口に、元の人物の腕おおいの縁の色（赤）が 1〜2 列残っている。腕おおいのない衣装では、手首を横切る赤い線に見えるので、消す
+        red = (g[..., 3] > 0) & (g[..., 0].astype(np.int16) - g[..., 1] > 55); ok = (g[..., 3] > 128) & ~red; edge_red = np.zeros_like(red)
+        for side in (xs < mid, xs >= mid):
+            cols = np.nonzero((ok & side).any(axis=0))[0]
+            if not len(cols): continue
+            ex = cols.max() if side[0, 0] else cols.min()          # 手首の側の端（絵の左の手は右の端、右の手は左の端）
+            edge_red |= red & side & (np.abs(xs - ex) <= 6)
+        between = np.maximum.accumulate(ok, axis=0) & np.maximum.accumulate(ok[::-1], axis=0)[::-1]      # 上にも下にも、手の画素がある列の中
+        fill_r = edge_red & between; g[..., :3][fill_r] = cv2.inpaint(np.ascontiguousarray(g[..., :3]), edge_red.astype(np.uint8) * 255, 3, cv2.INPAINT_TELEA)[fill_r]
+        g[edge_red & ~between] = 0                                 # 手の外へ飛び出した分は、消す
+        print(f'{k}: 手首の切り口の赤い縁 {int(edge_red.sum())}px（埋めた {int(fill_r.sum())}・消した {int((edge_red & ~between).sum())}）')
+    g[g[..., 3] == 0] = 0; parts[k] = g
 
 # ---- 脚・スカート・尾・髪 ----
 legs = key(LG); legL = legs.copy(); legL[:, mid:] = 0; legR = legs.copy(); legR[:, :mid] = 0
@@ -167,7 +188,7 @@ add('upper', 'outfit', z=3, bones=['shoulderL', 'armL.upper', 'shoulderR', 'armR
 add('bust', 'outfit', z=4, bones=['spine', 'chest'], follow='@body')
 add('skirt', 'outfit', z=6, bones=['hips', 'spine'], follow='@body')
 add('fore', 'outfit', z=7, bones=['armL.fore', 'armR.fore']); add('hand', 'outfit', z=8, bones=['handL', 'handR'], show='open'); add('wrist', 'outfit', z=7.1, bones=['armL.fore', 'armR.fore'], show='open')
-if cfg.get('gloves'): add('wristRest', 'outfit', z=7.1, bones=['armL.fore', 'armR.fore'], show='rest'); add('handRest', 'outfit', z=8, bones=['handL', 'handR'], show='rest')
+add('wristRest', 'outfit', z=7.1, bones=['armL.fore', 'armR.fore'], show='rest'); add('handRest', 'outfit', z=8, bones=['handL', 'handR'], show='rest')
 sb = box_of(skirt); soft.append({'id': P + 'skirt', 'box': [sb[0] - 8, body_to, sb[2] + 8, sb[3]], 'bone': 'hips', 'anchor': [mid, sk_top + 30], 'on': ['hips', 'spine'], 'k': 55, 'c': 6, 'gain': 0.8, 'max': 14, 'gainY': 0.6, 'part': P + 'skirt', 'set': ST('outfit')})
 hb, hf = box_of(parts['hairBack']), box_of(parts['hairFront']); long_hair = hb[3] > 520
 add('hairBack', 'hair', z=1.9, bones=['head', P + 'long'] if long_hair else ['head'], tint='hair', tintAll=True)
@@ -196,9 +217,9 @@ mine = lambda x: isinstance(x.get('set'), str) and x['set'].endswith('/' + name)
 spec['parts'] = [x for x in spec['parts'] if not mine(x)] + new
 spec['bones'] = [x for x in spec['bones'] if not mine(x)] + bones
 spec['soft'] = [x for x in spec['soft'] if not mine(x)] + soft
-for x in spec['parts']:   # 元の人物の気をつけの手は、素手の衣装でも使う
+for x in spec['parts']:   # 元の人物の気をつけの手から、この衣装の札を外す（前の版では、素手の衣装が、元の人物の手をそのまま使っていた）
     if x['id'] in ('handRest', 'wristRest'):
-        s = [t for t in ([x['set']] if isinstance(x.get('set'), str) else x.get('set', ['outfit/base'])) if t != ST('outfit')]; x['set'] = s + ([] if cfg.get('gloves') else [ST('outfit')])
+        s = [t for t in ([x['set']] if isinstance(x.get('set'), str) else x.get('set', ['outfit/base'])) if t != ST('outfit')]; x['set'] = s   # どの衣装も、自分の気をつけの手を持つ（手袋か、手首の切り口を直した素手）
 Wd = spec.setdefault('wardrobe', {'hair': {}, 'acc': {}, 'outfit': {}}); lb = cfg['label']
 Wd['hair'][name] = {'label': cfg['name'], 'note': lb['hair'], 'front': P + 'hairFront', 'color': color}; Wd['acc'][name] = {'label': cfg['name'], 'note': lb['acc']}; Wd['outfit'][name] = {'label': cfg['name'], 'note': lb['outfit'], 'body': P + 'body', 'bust': P + 'bust', **({'sway': cfg['sway']} if cfg.get('sway') else {})}
 spec.setdefault('looks', {})[name] = {'name': cfg['name'], 'note': cfg['about']}
