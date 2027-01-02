@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE } from '../content'
-import { FULLBODY_HELLO, FULLBODY_TALKS } from '../fullbody/talks'
+import { NARU_HELLO, NARU_NAME, NARU_TALKS } from '../fullbody/talks'
 import { HELPERS } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
 
@@ -8,7 +8,7 @@ const shots = GUIDE.sections.flatMap((s) => s.steps.flatMap((step) => step.shot 
 
 const helpers = [
   ...Object.values(HELPERS),
-  { name: '全身の案内役', hello: FULLBODY_HELLO, talks: FULLBODY_TALKS }
+  { name: NARU_NAME, hello: NARU_HELLO, talks: NARU_TALKS }
 ]
 
 describe.each(helpers)('$name のせりふ', ({ hello, talks }) => {
@@ -40,6 +40,6 @@ describe.each(helpers)('$name のせりふ', ({ hello, talks }) => {
   })
 
   it('名乗りで、自分の名前を言う', () => {
-    expect(hello.text).toMatch(/イトハです|宮内 京子です|案内役です/)
+    expect(hello.text).toMatch(/イトハです|宮内 京子です|ナルです/)
   })
 })

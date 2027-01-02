@@ -1,7 +1,7 @@
 import type { GuideHelperId } from '../../application/ports/guideHelper'
 import { preloadEngine } from '../fullbody/engine'
 import { FullbodyRig } from '../fullbody/FullbodyRig'
-import { FULLBODY_HELLO, FULLBODY_TALKS } from '../fullbody/talks'
+import { NARU_HELLO, NARU_NAME, NARU_TALKS } from '../fullbody/talks'
 import { ItohaRig } from '../itoha/ItohaRig'
 import { loadParts as loadItoha } from '../itoha/parts'
 import { ITOHA_HELLO, ITOHA_TALKS } from '../itoha/talks'
@@ -45,12 +45,12 @@ export const HELPERS: Readonly<Record<Exclude<GuideHelperId, 'fullbody'>, Helper
   }
 }
 
-/** 全身で動く案内役。名前は仮。絵の権利の確認が済むまで、手元の開発サーバーだけに出す */
+/** 全身で動く案内役。絵の権利の確認が済むまで、手元の開発サーバーだけに出す */
 const FULLBODY: Helper = {
   id: 'fullbody',
-  name: '新しい案内役',
-  hello: FULLBODY_HELLO,
-  talks: FULLBODY_TALKS,
+  name: NARU_NAME,
+  hello: NARU_HELLO,
+  talks: NARU_TALKS,
   preload: preloadEngine,
   stands: true,
   createRig: (canvas, animates) => new FullbodyRig(canvas, animates)

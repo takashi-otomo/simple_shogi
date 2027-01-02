@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { STORIES, STORY_IDS } from '../../src/domain/cpu/story'
 import { characterText } from '../../src/presentation/cpuCharacters'
+import { NARU_FULL_NAME, NARU_NAME } from '../../src/guide/fullbody/talks'
 import { storyProfiles } from '../../src/presentation/stories/profiles'
 import { checkNames, NAME_CHECKS, type NameCheck } from './check-names'
 
@@ -58,5 +59,10 @@ describe('アプリの人物', () => {
       fullName: storyProfiles(character.story)?.characters[character.id]?.fullName
     }))
     expect(checkNames(characters, NAME_CHECKS)).toEqual([])
+  })
+
+  it('案内役のナルも、正式な名前と呼び名を調べてある', () => {
+    const naru = { id: 'naru', name: NARU_NAME, fullName: NARU_FULL_NAME }
+    expect(checkNames([naru], NAME_CHECKS)).toEqual([])
   })
 })

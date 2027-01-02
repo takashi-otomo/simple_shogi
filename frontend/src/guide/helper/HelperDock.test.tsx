@@ -815,7 +815,7 @@ describe('HelperDock', () => {
   const callThird = () => {
     change('京子さん')
     wait(TURN_IN_MS)
-    change('新しい案内役')
+    change('ナル')
     return document.querySelector('.helper-dock')!
   }
 
@@ -827,7 +827,7 @@ describe('HelperDock', () => {
     expect(dock).toHaveAttribute('data-stands', 'up')
     expect(dock).toHaveAttribute('data-beside', 'true')
     wait(TURN_IN_MS)
-    press('新しい案内役の説明を閉じる')
+    press('ナルの説明を閉じる')
     expect(dock).toHaveAttribute('data-stands', 'up')
     press('案内役を休ませる')
     expect(dock).not.toHaveAttribute('data-beside')
@@ -850,7 +850,7 @@ describe('HelperDock', () => {
     render(<Guide />)
     change('京子さん')
     wait(TURN_IN_MS)
-    change('新しい案内役')
+    change('ナル')
     wait(TURN_IN_MS)
     expect(leave).not.toHaveBeenCalled()
     press('案内役をイトハに交代')
