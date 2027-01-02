@@ -491,24 +491,22 @@ function GuideDialogContent({
           className="guide-dialog"
           onClose={onClose}
           closeOnBackdrop
+          closeInCorner
           actions={
-            <>
-              <HelperDock
-                helper={helper}
-                onChange={changeHelper}
-                resting={resting}
-                onRest={restHelper}
-                body={body}
-                stops={stops}
-                animates={moves}
-                speed={speed}
-                held={settingUp}
-                onSettings={() => setSettingUp(true)}
-                turn={turn}
-                onTurn={setTurn}
-              />
-              <Button onClick={onClose}>閉じる</Button>
-            </>
+            <HelperDock
+              helper={helper}
+              onChange={changeHelper}
+              resting={resting}
+              onRest={restHelper}
+              body={body}
+              stops={stops}
+              animates={moves}
+              speed={speed}
+              held={settingUp}
+              onSettings={() => setSettingUp(true)}
+              turn={turn}
+              onTurn={setTurn}
+            />
           }
         >
           <div className="guide">
