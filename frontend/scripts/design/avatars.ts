@@ -4,10 +4,12 @@
  * 元の絵か切り出す範囲を直したら実行し直す（guide サービスで `npm run design:avatars`）。
  * ストーリーの id を付けると、そのストーリーだけを切り出す（`npm run design:avatars -- apartment`）
  */
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { StoryId } from '../../src/domain/cpu/character'
 import type { KomorebiId } from '../../src/domain/cpu/stories/komorebi'
+import { storyRoot, withSources } from './story-root'
 
 /** 切り出す正方形。元の絵（1024px 四方）の左・上・一辺。負の値は余白を足す */
 export type Crop = readonly [left: number, top: number, size: number]
@@ -132,12 +134,17 @@ async function main() {
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()
-    const people = storiesToCut(process.argv.slice(2)).flatMap((story) =>
+    const from = storyRoot()
+    const stories = withSources(
+      storiesToCut(process.argv.slice(2)).map((id) => ({ id })),
+      ({ id }) => Object.keys(FACE_CROPS[id]).some((who) => existsSync(from + sourceOf(id, who)))
+    )
+    const people = stories.flatMap(({ id: story }) =>
       Object.entries(FACE_CROPS[story]).map(([id, face]) => ({ story, id, face }))
     )
     for (const { story, id, face } of people) {
       await mkdir(root(`frontend/src/assets/characters/${story}`), { recursive: true })
-      const source = await readFile(root(sourceOf(story, id)), 'base64')
+      const source = await readFile(from + sourceOf(story, id), 'base64')
       for (const [kind, crop] of [
         ['full', FULL_CROPS[story]],
         ['face', face]

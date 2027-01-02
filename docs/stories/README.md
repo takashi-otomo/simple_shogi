@@ -6,9 +6,8 @@ CPU の人物は、**ストーリー**という単位で全員が入れ替わる
 |---|---|---|
 | こもれび町 | アプリにいる | [人物の設定](../cpu-characters.md) |
 | 澄浜女子高校の文化祭 | アプリにいる（2026-12-29 に公開） | [澄浜女子高校の文化祭のストーリー](girls-school.md) |
-| 古いアパートの将棋大会（仮） | はじめの 20 人の設定と相関図ができた。新しい 17 人は名前とレベルだけ | [古いアパートの将棋大会のストーリー](apartment.md) |
 
-3 つのストーリーの人物は、[名簿](roster.md)のとおり 37 人ずつに増やす（2026-12-28 に決定）。
+どのストーリーの人物も、[名簿](roster.md)のとおり 37 人ずつにする（2026-12-28 に決定）。
 
 順番は、**ストーリー全体 → 人物の割り当て表 → 1 人ずつ**。1 人ずつの作り方とチェックは、[人物を足すときの手順](../character-sheets/adding.md)にある。
 
@@ -112,24 +111,25 @@ docker compose --profile guide run --rm --no-deps guide npm run docs:stories
 
 人物のエージェントは、仕事の前に、頼まれたストーリーの列を読む。
 
-| 項目 | こもれび町 | 澄浜女子高校の文化祭 | 古いアパートの将棋大会 |
-|---|---|---|---|
-| id | `komorebi` | `girls-school` | `apartment` |
-| 一覧（舞台とつながり） | [cpu-characters.md](../cpu-characters.md) | [girls-school.md](girls-school.md) | [apartment.md](apartment.md) |
-| 設定シート | `docs/characters/` | `docs/stories/girls-school/` | `docs/stories/apartment/` |
-| 決まった絵 | `design/characters/<人物>/` | `design/stories/girls-school/<人物>/` | `design/stories/apartment/<人物>/` |
-| 姿 | 動物と人間 | 人間だけ | 人間だけ |
-| 画風 | 太い線のマスコット風（[指示書](../character-sheets/README.md)） | 実写風 | 実写風（[写真の撮り方](apartment/photo-style.md)） |
-| つり合いの検査 | しない（頭の大きさも絵の個性） | する | する |
-| 絵の背景 | `#cfe3d4` | `#c9d3df`（仮） | `#a9bcbc`（仮） |
-| 性別の割合 | 女性が 7 割ほど | 男性は数名 | 女性が 8 割ほど。住人は全員女性 |
-| 特に守ること | 訛り・民族衣装・料理だけで出身を表さない | 4 章の、未成年の人物の決まり | 全員 20 歳以上。手描き・手書きの物を入れない |
+| 項目 | こもれび町 | 澄浜女子高校の文化祭 |
+|---|---|---|
+| id | `komorebi` | `girls-school` |
+| 一覧（舞台とつながり） | [cpu-characters.md](../cpu-characters.md) | [girls-school.md](girls-school.md) |
+| 設定シート | `docs/characters/` | `docs/stories/girls-school/` |
+| 決まった絵 | `design/characters/<人物>/` | `design/stories/girls-school/<人物>/` |
+| 姿 | 動物と人間 | 人間だけ |
+| 画風 | 太い線のマスコット風（[指示書](../character-sheets/README.md)） | 実写風 |
+| つり合いの検査 | しない（頭の大きさも絵の個性） | する |
+| 絵の背景 | `#cfe3d4` | `#c9d3df`（仮） |
+| 性別の割合 | 女性が 7 割ほど | 男性は数名 |
+| 特に守ること | 訛り・民族衣装・料理だけで出身を表さない | 4 章の、未成年の人物の決まり |
 
 - **どのストーリーでも同じ**: 権利の確認、口上の決まり、関係の名前、設定と絵のレビューの順番（[人物を足すときの手順](../character-sheets/adding.md)）
+- **準備中のストーリーの設定と絵は、ここに置かない。** 公開するときに、このストーリーの列と一緒に足す。準備中の資料を調べるときは、資料（`docs/` と `design/`）のある場所を `STORY_ROOT` で渡す（`STORY_ROOT=<場所> npm run docs:stories`。`docs:balance` と `design:avatars` も同じ）
 - こもれび町のシートと絵だけ、置き場所の形が違う。デザインのファイルと多くの文書から参照しているので、動かさない
-- 絵の切り出しは、どのストーリーも `frontend/scripts/design/avatars.ts` で行う。1 つのストーリーだけなら、`npm run design:avatars -- apartment` のように id を付ける
+- 絵の切り出しは、どのストーリーも `frontend/scripts/design/avatars.ts` で行う。1 つのストーリーだけなら、`npm run design:avatars -- girls-school` のように id を付ける
 - [つり合いの検査](../character-sheets/review.md#つり合いの検査)の有無は、`frontend/scripts/design/check-balance.ts` の `BALANCE` で決める。変えたら、上の表も直す
-- `docs:characters` はこもれび町だけを、`docs:stories` は 3 つとも調べる。アプリにあるレベルで、人物がいないものは「注意」として出る
+- `docs:characters` はこもれび町だけを、`docs:stories` は、資料のあるストーリーを全部調べる。アプリにあるレベルで、人物がいないものは「注意」として出る
 
 ## アプリに入れる
 
