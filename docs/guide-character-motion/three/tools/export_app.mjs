@@ -9,6 +9,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { dedup, meshopt, prune, simplify, textureCompress, weld } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
+import { snug } from './snug.mjs'
 
 const [id, source, app, ratio = '0.35', size = '1024'] = process.argv.slice(2)
 if (!id || !source || !app) throw new Error('使い方: node export_app.mjs <人物の id> <元の glb> <アプリの frontend> [割合] [px]')
@@ -34,7 +35,11 @@ await model.transform(
   prune(),
   dedup(),
   weld(),
-  ...(Number(ratio) < 1 ? [simplify({ simplifier: MeshoptSimplifier, ratio: Number(ratio), error: 0.004, lockBorder: false })] : []),
+  ...(Number(ratio) < 1 ? [simplify({ simplifier: MeshoptSimplifier, ratio: Number(ratio), error: 0.004, lockBorder: false })] : [])
+)
+// 肌と重なりを合わせるので、三角形を減らしたあとに行う
+const snugged = snug(model)
+await model.transform(
   textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [Number(size), Number(size)], quality: 85, effort: 4 }),
   meshopt({ encoder: MeshoptEncoder, level: 'high' }),
   prune()
@@ -50,5 +55,5 @@ const line = 'VITE_GUIDE_3D=on'
 const kept = existsSync(env) ? readFileSync(env, 'utf8') : ''
 if (!kept.includes(line)) writeFileSync(env, `${kept}${kept && !kept.endsWith('\n') ? '\n' : ''}${line}\n`)
 const bytes = readdirSync(out).reduce((sum, file) => sum + statSync(join(out, file)).size, 0)
-console.log(`${id}: 三角形 ${before} → ${triangles()}・合計 ${(bytes / 1e6).toFixed(2)} MB`)
+console.log(`${id}: 三角形 ${before} → ${triangles()}・合計 ${(bytes / 1e6).toFixed(2)} MB・肌に沿わせたベルトの点 ${snugged}`)
 if (bytes > 3e6) console.log('3 MB を超えている。割合か、絵の大きさを下げる')
