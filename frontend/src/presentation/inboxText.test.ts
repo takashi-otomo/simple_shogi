@@ -23,4 +23,16 @@ describe('通知の一覧', () => {
     const [item] = inboxItems(release, [beyond], { [beyond.id]: at('2027-01-06') })
     expect(item.detail).toBe('こもれび町 レベル 21')
   })
+
+  it('現れた案内役は、名前を書き、押すと「遊び方」を開く', () => {
+    const helper = { id: 'helper:devil', kind: 'helper', name: 'だれか' } as const
+    const [item] = inboxItems(release, [helper], { [helper.id]: at('2027-01-06') })
+    expect(item).toMatchObject({
+      label: '解放',
+      title: '新しい案内役が現れました',
+      detail: '「遊び方」で、だれかが案内します',
+      opens: 'guide',
+      unread: true
+    })
+  })
 })

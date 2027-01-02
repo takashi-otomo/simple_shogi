@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import type { GuideSpeed } from '../../application/ports/guideHelper'
-import { nextHelper, type Helper } from './helpers'
+import type { Helper } from './helpers'
 import { pop } from './pop'
 import { SpeechControls } from './SpeechControls'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
@@ -44,6 +44,7 @@ const GEAR =
 /** いつも左下にいる案内役。説明できる図が見えたら話し始め、離れたら黙る */
 export function HelperDock({
   helper,
+  other,
   onChange,
   beside,
   resting,
@@ -58,6 +59,8 @@ export function HelperDock({
   onTurn
 }: {
   helper: Helper
+  /** 交代する相手 */
+  other: Helper
   /** 案内役を交代する */
   onChange: (helper: Helper) => void
   /** 全身の案内役が、ダイアログの外に立つか。ずっと立ったままになる */
@@ -98,7 +101,6 @@ export function HelperDock({
   const done = isLast && (finished || !animates)
   /** 次の図へ進むのを促しているか */
   const prompts = done && following !== undefined
-  const other = nextHelper(helper)
   // ダイアログの中で立つと目次や図に重なるので、名乗る間だけにする
   const stands =
     helper.stands === true && (beside || (turn !== null && turn.id === null && !finished))
@@ -120,9 +122,11 @@ export function HelperDock({
     }
   }, [animates, helper, resting])
 
-  // すぐ出せるように、次に出る人（交代する相手。休んでいるときは本人）の絵を読んでおく。読めなければ、出すときに読み直す
+  // すぐ出せるように、次に出る人（交代する相手。休んでいるときは本人）の絵を読んでおく。読めなければ、出すときに読み直す。大きな絵は、選んだときに読む
   const coming = resting ? helper : other
-  useEffect(() => void coming.preload().catch(() => {}), [coming])
+  useEffect(() => {
+    if (!coming.heavy) void coming.preload().catch(() => {})
+  }, [coming])
   useEffect(() => () => clearTimeout(turnTimer.current), [])
 
   // 休んだまま開いたら、呼び戻す所を 1 回だけ知らせる

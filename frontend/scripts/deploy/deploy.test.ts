@@ -38,6 +38,10 @@ describe('公開の設定', () => {
     expect(licenses.match(/Permission is hereby granted/g)).toHaveLength(2)
   })
 
+  it('3D の表示に使う three.js の使用許諾を一緒に配る', () => {
+    expect(read('public/licenses/three.txt')).toContain(read('node_modules/three/LICENSE').trim())
+  })
+
   it('通信先を自分のサイトと Google Analytics だけに限り、ほかのサイトに埋め込ませない', () => {
     const headers = read('public/_headers')
     const csp = /Content-Security-Policy: (.*)/.exec(headers)![1]

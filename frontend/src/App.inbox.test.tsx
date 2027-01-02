@@ -1,14 +1,21 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { InboxMemory } from './application/ports/inbox'
 import { STORIES } from './domain/cpu/story'
+import { createLocalStorageAchievementRepository } from './infrastructure/storage/localStorageAchievementRepository'
 import { INBOX_STORAGE_KEY } from './infrastructure/storage/localStorageInboxRepository'
 import { createLocalStorageStoryProgressRepository } from './infrastructure/storage/localStorageStoryProgressRepository'
 import { APP_VERSION, RELEASES } from './presentation/releaseNotes'
 import { fakeBoard } from './test/bulletin'
 import { renderApp } from './test/renderApp'
 import { saveWinsUpTo } from './test/storyProgress'
+
+// モデルは公開用の組み立てでだけ差し込むので、手元にあってもなくても同じ結果にする
+vi.mock('./guide/three/models', () => ({
+  modelFiles: (id: string) =>
+    ['witch', 'devil'].includes(id) ? { 'model.gltf': `/${id}.gltf` } : undefined
+}))
 
 const UPDATED = `バージョン ${APP_VERSION} に更新しました`
 const inbox = () => screen.getByRole('dialog', { name: '通知' })
@@ -89,6 +96,24 @@ describe('通知とリリースノート', () => {
     expect(screen.queryByRole('dialog', { name: '通知' })).toBeNull()
     const start = screen.getByRole('dialog', { name: 'ストーリー' })
     expect(start).toHaveTextContent('澄浜女子高校の文化祭')
+  })
+
+  it('条件を満たすと現れた案内役を知らせ、押すと、その人が「遊び方」で待っている', async () => {
+    vi.stubEnv('VITE_GUIDE_3D', 'on')
+    remember(RELEASE_READ)
+    createLocalStorageAchievementRepository().save({
+      achieved: { 'win-level-10': { achievedAt: '2027-01-02T00:00:00Z', usedUndo: false } },
+      styleWins: {}
+    })
+    renderApp()
+    await userEvent.click(entry()!)
+    await press(/新しい案内役が現れました/, within(inbox()))
+    expect(screen.queryByRole('dialog', { name: '通知' })).toBeNull()
+    const guide = await screen.findByRole('dialog', { name: '遊び方' })
+    // こあくまは最後の人なので、次はイトハに戻る
+    expect(within(guide).getByRole('button', { name: '案内役をイトハに交代' })).toBeVisible()
+    expect(entry()).toBeNull()
+    vi.unstubAllEnvs()
   })
 
   it('1 件を押して開いても、ほかの知らせは未読のまま残る', async () => {

@@ -47,6 +47,7 @@ import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
 import type { HandPieceType, Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
+import { arrivedHelpers } from './guide/helper/rewards'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
@@ -55,6 +56,7 @@ import { usePieceDrag } from './hooks/usePieceDrag'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { StoryError, type StoryProblem } from './application/ports/storyReferee'
 import { useGameController, type PreparedStory } from './hooks/useGameController'
+import { useAchieved } from './hooks/useAchieved'
 import { useInbox } from './hooks/useInbox'
 import { useBulletin } from './hooks/useBulletin'
 import { useOnlineGame } from './hooks/useOnlineGame'
@@ -84,7 +86,9 @@ export interface AppProps {
   initialSession?: GameSession
 }
 
-export function App({ services, initialSession }: AppProps) {
+export function App({ services: given, initialSession }: AppProps) {
+  const { achieved, achievements } = useAchieved(given.achievements)
+  const services = useMemo(() => ({ ...given, achievements }), [given, achievements])
   const [animatesMoves, setAnimatesMoves] = useState(() => services.moveAnimation.load())
   /** 始めるまでの画面。mode は遊び方を選ぶ画面、ほかはその遊び方の設定。null なら閉じている */
   const [startStep, setStartStep] = useState<'mode' | PlayMode | null>(
@@ -124,8 +128,17 @@ export function App({ services, initialSession }: AppProps) {
     () => unlocksOf(cast, { wins, badges, beyonds }),
     [cast, wins, badges, beyonds]
   )
+  const arrived = useMemo(
+    () =>
+      arrivedHelpers(achieved).map(({ id, name }) => ({ id: `helper:${id}`, name, helper: id })),
+    [achieved]
+  )
+  const arrivals = useMemo(
+    () => [...unlocks, ...arrived.map(({ id, name }) => ({ id, name, kind: 'helper' as const }))],
+    [unlocks, arrived]
+  )
   const inbox = useInbox(services.inbox, services.clock, {
-    unlocks,
+    unlocks: arrivals,
     newcomer:
       history.records.length === 0 && Object.values(wins).every((beaten) => beaten.length === 0)
   })
@@ -366,13 +379,20 @@ export function App({ services, initialSession }: AppProps) {
     setInboxView('releases')
   }
 
-  /** 通知を押したら、その 1 件を読んだことにして、リリースノートかストーリーの設定を開く */
-  const openInboxItem = ({ id, story }: InboxItem) => {
-    if (!story) return openReleases()
+  /** 通知を押したら、その 1 件を読んだことにして、知らせた物を開く */
+  const openInboxItem = ({ id, opens }: InboxItem) => {
+    if (opens === 'releases') return openReleases()
     inbox.read(id)
     setInboxView(null)
+    if (opens === 'guide') {
+      // 現れた案内役に、そのまま会えるようにする
+      const helper = arrived.find((each) => each.id === id)?.helper
+      if (helper) services.guideHelper.save(helper)
+      services.guideHelper.saveResting(false)
+      return openGuide()
+    }
     setPicksOpponent(false)
-    setStoryToOpen(story)
+    setStoryToOpen(opens.story)
     setStartStep('story')
   }
 
@@ -562,6 +582,7 @@ export function App({ services, initialSession }: AppProps) {
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
         helperSetting={services.guideHelper}
+        achieved={achieved}
         people={{
           story: cast.stories[settings.story],
           beaten: wins[settings.story] ?? [],
