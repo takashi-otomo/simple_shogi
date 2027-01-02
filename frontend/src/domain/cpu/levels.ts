@@ -68,7 +68,7 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   18: deepThinking(250_000),
   19: deepThinking(500_000),
   20: deepThinking(1_000_000),
-  // 強さの差はまだ測っていない。局面の数は、手元の PC で 1 手 10 秒に収まるように仮に決めた
+  // 1 つ下のレベルに、60 局ずつで 72〜75% 勝つ（docs/cpu-player.md）
   21: deepThinking(2_000_000),
   22: deepThinking(4_000_000),
   23: deepThinking(8_000_000),
