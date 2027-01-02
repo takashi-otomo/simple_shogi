@@ -274,8 +274,9 @@ describe('HelperDock', () => {
     })
   })
 
+  const controls = () => document.querySelector('.speech-controls')!
+
   describe('次の説明への促し', () => {
-    const controls = () => document.querySelector('.speech-controls')!
     const ahead = () => bubble()!.querySelector('.helper-dock__ahead')?.textContent
     /** 図の最後の番号まで進め、話し終えるまで待つ */
     const finish = ({ points }: typeof talk) => {
@@ -464,9 +465,8 @@ describe('HelperDock', () => {
       render(<Guide />)
       scrollTo(950)
       talk.points.forEach(() => press('次へ'))
-      waitFor(() =>
-        screen.getByRole('button', { name: '止める', hidden: true }).hasAttribute('disabled')
-      )
+      waitFor(() => controls().getAttribute('data-prompts') === 'true')
+      expect(controls().querySelector('.speech-controls__pause')).toBeDisabled()
       expect(button('前へ')).toBeEnabled()
     })
   })

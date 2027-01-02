@@ -111,7 +111,7 @@ test.describe('開閉', () => {
     await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
     const bubble = guide(page).getByRole('group', { name: 'イトハの説明' })
     const next = guide(page).getByRole('button', { name: '次へ', exact: true })
-    await expect(next).toHaveAccessibleDescription('')
+    await expect(bubble).not.toContainText('次は')
     for (let i = 0; i < 3; i++) await next.click()
     await bubble.click()
     await expect(bubble).toContainText('次は遊び方を変える')
