@@ -72,7 +72,7 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   21: deepThinking(2_000_000),
   22: deepThinking(4_000_000),
   23: deepThinking(8_000_000),
-  // 専用の考え方ができるまでは、いちばん強い 23 と同じにする
+  // いちばん強い 23 と同じ。専用の考え方は、測って見送った（docs/cpu-player.md）
   24: deepThinking(8_000_000)
 }
 
