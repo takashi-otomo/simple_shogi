@@ -10,7 +10,7 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
-import { findHelper, type Helper } from './helper/helpers'
+import { availableHelpers, findHelper, type Helper } from './helper/helpers'
 import { HelperSettings } from './helper/HelperSettings'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
@@ -677,6 +677,11 @@ function GuideDialogContent({
                 {playsOnline && (
                   <a href="/licenses/qrcode-generator.txt" target="_blank" rel="noreferrer">
                     QR コードの部品の使用許諾
+                  </a>
+                )}
+                {availableHelpers().some(({ stands }) => stands) && (
+                  <a href="/licenses/guide-avatar.txt" target="_blank" rel="noreferrer">
+                    案内役の動きの使用許諾
                   </a>
                 )}
                 音声: {voiceCredit(GUIDE.voice)}

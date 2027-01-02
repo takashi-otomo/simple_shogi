@@ -1,5 +1,11 @@
 import type { HelperPose, HelperRig } from '../helper/types'
-import { loadEngine, type Engine, type EngineModule, type Gesture, type ViewName } from './engine'
+import {
+  loadEngine,
+  type Engine,
+  type EngineModule,
+  type Gesture,
+  type ViewName
+} from './loadEngine'
 import { bustView, standView, type Layout } from './views'
 
 const GESTURES: Record<HelperPose, Gesture> = {
@@ -70,7 +76,7 @@ export class FullbodyRig implements HelperRig {
     this.shown = view
     if (this.animates && (standing || !fresh)) void this.enter(this.engine, view, fresh)
     else {
-      this.engine.setView(view, true)
+      this.engine.cut(view)
       this.show(view)
       this.floor(standing ? 'shadow' : null)
     }
@@ -130,7 +136,7 @@ export class FullbodyRig implements HelperRig {
     this.engine = engine
     engine.onView = this.show
     engine.onLift = this.lift
-    if (!this.animates) engine.setStill(true)
+    if (!this.animates) engine.freeze()
     this.stand(this.standing)
     engine.look(this.target)
     if (this.pose) this.act(this.pose)
@@ -168,6 +174,6 @@ export class FullbodyRig implements HelperRig {
 
   /** 画面の大きさが変わったら、画角を測り直す */
   private readonly fit = () => {
-    if (this.engine) Object.assign(this.engine.av.views, viewsOf(this.canvas))
+    this.engine?.setViews(viewsOf(this.canvas))
   }
 }

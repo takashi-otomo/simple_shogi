@@ -10,6 +10,11 @@ import { HELPERS } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
 import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 
+vi.mock('../fullbody/loadEngine', async (original) => ({
+  ...(await original<typeof import('../fullbody/loadEngine')>()),
+  hasPictures: () => true
+}))
+
 const { itoha, kyoko } = HELPERS
 
 const PICTURES = ['start-dialog', 'drop-select']
@@ -820,7 +825,7 @@ describe('HelperDock', () => {
   }
 
   it('全身の案内役は、ダイアログの外では、黙っても立ったまま。休むと消える', () => {
-    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
     render(<Guide beside />)
     expect(document.querySelector('.helper-dock')).not.toHaveAttribute('data-stands')
     const dock = callThird()
@@ -834,7 +839,7 @@ describe('HelperDock', () => {
   })
 
   it('外に立つ幅がなければ、全身の案内役が立つのは名乗る間だけ', () => {
-    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
     render(<Guide />)
     const dock = callThird()
     expect(dock).toHaveAttribute('data-stands', 'up')
@@ -845,7 +850,7 @@ describe('HelperDock', () => {
   })
 
   it('全身の案内役は、交代で消える前に、せりへ沈む', () => {
-    vi.stubEnv('VITE_GUIDE_FULLBODY', 'on')
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
     const leave = vi.spyOn(FullbodyRig.prototype, 'leave')
     render(<Guide />)
     change('京子さん')

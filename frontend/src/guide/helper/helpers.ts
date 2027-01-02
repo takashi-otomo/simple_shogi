@@ -1,6 +1,6 @@
 import type { GuideHelperId } from '../../application/ports/guideHelper'
-import { preloadEngine } from '../fullbody/engine'
 import { FullbodyRig } from '../fullbody/FullbodyRig'
+import { hasPictures, preloadEngine } from '../fullbody/loadEngine'
 import { NARU_HELLO, NARU_NAME, NARU_TALKS } from '../fullbody/talks'
 import { ItohaRig } from '../itoha/ItohaRig'
 import { loadParts as loadItoha } from '../itoha/parts'
@@ -26,7 +26,7 @@ export interface Helper {
   createRig: (canvas: HTMLCanvasElement, animates: boolean) => HelperRig
 }
 
-export const HELPERS: Readonly<Record<Exclude<GuideHelperId, 'fullbody'>, Helper>> = {
+export const HELPERS: Readonly<Record<Exclude<GuideHelperId, 'naru'>, Helper>> = {
   itoha: {
     id: 'itoha',
     name: 'イトハ',
@@ -45,9 +45,9 @@ export const HELPERS: Readonly<Record<Exclude<GuideHelperId, 'fullbody'>, Helper
   }
 }
 
-/** 全身で動く案内役。絵の権利の確認が済むまで、手元の開発サーバーだけに出す */
-const FULLBODY: Helper = {
-  id: 'fullbody',
+/** 全身で動く案内役 */
+const NARU: Helper = {
+  id: 'naru',
   name: NARU_NAME,
   hello: NARU_HELLO,
   talks: NARU_TALKS,
@@ -60,7 +60,8 @@ const FULLBODY: Helper = {
 export const availableHelpers = (): readonly Helper[] => [
   HELPERS.itoha,
   HELPERS.kyoko,
-  ...(import.meta.env.DEV && import.meta.env.VITE_GUIDE_FULLBODY === 'on' ? [FULLBODY] : [])
+  // 絵はリポジトリにないので、差し込んで有効にしたときだけ出す。有効にしないビルドには、せりふも入らない
+  ...(import.meta.env.VITE_GUIDE_NARU === 'on' && hasPictures() ? [NARU] : [])
 ]
 
 /** 覚えていた案内役。いまは選べない人なら、イトハにする */

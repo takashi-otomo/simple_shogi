@@ -13,8 +13,8 @@ dist-ssr
 # USI のソフト（npm run usi:build）
 dist-usi
 *.local
-# 全身で動く案内役の絵と仕組み。権利の確認が済むまでコミットしない（docs/guide-character-motion/fullbody）
-guide-fullbody.local/
+# 全身で動く案内役の絵。公開用の組み立てでだけ差し込む（docs/guide-character-motion/fullbody）
+src/guide/fullbody/parts/
 
 # Editor directories and files
 .vscode/*

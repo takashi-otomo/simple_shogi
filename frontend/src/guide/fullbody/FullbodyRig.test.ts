@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Engine } from './engine'
+import type { Engine } from './loadEngine'
 import { FullbodyRig } from './FullbodyRig'
 
 const calls: unknown[][] = []
@@ -10,19 +10,19 @@ const record =
 /** せりから出て、着地するまで待たせる */
 let land = () => {}
 const engine = {
-  av: { views: {} },
   act: record('act'),
   point: record('point'),
   look: record('look'),
   speak: record('speak'),
   hush: record('hush'),
-  setView: record('setView'),
+  setViews: record('setViews'),
+  cut: record('cut'),
   enter: (...args: unknown[]) => {
     calls.push(['enter', ...args])
     return new Promise<void>((resolve) => (land = resolve))
   },
   leave: record('leave'),
-  setStill: record('setStill'),
+  freeze: record('freeze'),
   destroy: record('destroy')
 } as unknown as Engine
 
@@ -125,7 +125,7 @@ describe('FullbodyRig', () => {
       ['enter', 'stand', { fresh: true }],
       ['enter', 'bust', { fresh: false }]
     ])
-    expect(named('setView')).toEqual([])
+    expect(named('cut')).toEqual([])
   })
 
   it('交代するときは、せりへ沈む', async () => {
@@ -139,8 +139,8 @@ describe('FullbodyRig', () => {
     const still = rig(false)
     await flush()
     still.stand(true)
-    expect(named('setStill')).toEqual([['setStill', true]])
-    expect(calls.at(-1)).toEqual(['setView', 'stand', true])
+    expect(named('freeze')).toHaveLength(1)
+    expect(calls.at(-1)).toEqual(['cut', 'stand'])
     expect(named('enter')).toEqual([])
   })
 
