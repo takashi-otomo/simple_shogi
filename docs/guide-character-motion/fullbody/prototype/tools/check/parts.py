@@ -27,6 +27,17 @@ SLEEVE_CROSS = 0.5     # 上腕のパーツの、腕の切り口のそばが、�
 WRIST_EDGE_MAX = 2     # 素手の手首で、気をつけの手の切り口と、前腕の先の、上の縁・下の縁のずれの上限（画素。大きいと、手首の輪郭に段が見える）
 BUST_SLEEVE_MAX = 60   # 袖のある衣装で、胸のパーツの外側の縁と、袖の、明るさの差の上限（0〜255。大きいと、袖の上に胸が乗って、鳩胸のように見える）
 
+LOOSE = 400            # 前髪のパーツで、これより小さい離れたかたまりを、線の残りと数える（画素。前の髪飾りの輪郭の線が、頭の外と首の横に浮いていた。2027-01-02）
+
+
+def waist_gap(body, skirt):
+    """おなかと帯のあいだの、透けるすき間（縦の画素の数の最大）。体の真ん中の 120 列で、胴とスカートを重ねた絵の、上下を絵にはさまれた透明な所を数える"""
+    a = np.maximum(body[..., 3], skirt[..., 3]) > SOLID; top = int(np.flatnonzero((skirt[..., 3] > SOLID).any(axis=1))[0]); mid = body.shape[1] // 2 - 2; worst = 0
+    for x in range(mid - 60, mid + 60):
+        col = a[top - 40:top + 90, x]; on = np.flatnonzero(col)
+        if len(on): worst = max(worst, int((~col[on[0]:on[-1]]).sum()))
+    return worst
+
 
 def skinlike(im):
     r, g, b = (im[..., i].astype(np.int16) for i in range(3))
@@ -133,6 +144,19 @@ def main():
         f'どのパーツも {GREEN_MAX * 100:.0f}% 未満（帯 = 透明な画素から {BAND} 画素以内の、透明でない画素。緑 = g − max(r, b) > {GREEN_OVER}）', not over_g)
     left = {k: crumbs(images[k][..., 3], CRUMB_SEEN)[1] for k in bodies(av) if k in images}
     add('胴に、離れたかけらが残っていない（腕を上げると、脇の横の空中に浮く）', '・'.join(f'{k} {n} 個' for k, n in left.items()), f'どの胴も 0 個（{CRUMB} 画素より小さい、離れたかたまり）', not any(left.values()))
+    # 髪飾りや服を替えたときに、目で見つかった不具合（2027-01-02）
+    fronts = [k for k in dict.fromkeys(h.get('front', 'hairFront') for h in av.get('wardrobe', {}).get('hair', {}).values()) if k in images]
+    if fronts:
+        loose = {}
+        for k in fronts:
+            al = images[k][..., 3]; n, lab, stat, _ = cv2.connectedComponentsWithStats((al > 0).astype(np.uint8), connectivity=8); peak = np.zeros(n); np.maximum.at(peak, lab.ravel(), al.ravel())
+            loose[k] = int(((stat[1:, 4] < LOOSE) & (peak[1:] > CRUMB_SEEN)).sum())
+        add('前髪に、離れた細い線が残っていない（髪飾りを替えると、頭の外や首の横に浮いて見える）', '・'.join(f'{k} {n} 個' for k, n in loose.items()), f'どの髪も 0 個（{LOOSE} 画素より小さい、離れたかたまり）', not any(loose.values()))
+    img_of = {p['id']: p['img'] for p in parts}
+    for key, o in av.get('wardrobe', {}).get('outfit', {}).items():
+        bk, sk = img_of.get(o.get('body', 'body')), img_of.get('skirt' if key == 'base' else f'{key}_skirt')
+        if bk in images and sk in images:
+            gap = waist_gap(images[bk], images[sk]); add('おなかと帯のあいだに、透けるすき間がない', f'{gap}px（{bk}.webp と {sk}.webp）', '0px（体の真ん中の 120 列で、絵にはさまれた透明な所）', gap == 0, look=key)
     add('透明な所の色（輪郭のすぐ外の、透明な画素のうち、黒の割合）', f'最大 {worst_b[1] * 100:.2f}%（{worst_b[0]}）' + (f'。{BLACK_MAX * 100:.0f}% 以上 {len(over_b)} 枚: {"・".join(over_b)}' if over_b else f'。{len(rows)} 枚とも {BLACK_MAX * 100:.0f}% 未満'),
         f'判定しない（参考。輪郭から {BAND} 画素以内の、完全に透明な画素の RGB が (0,0,0) の割合）', None,
         note='描くときは、絵を読み込む段で色に濃さを掛けている（UNPACK_PREMULTIPLY_ALPHA_WEBGL）ので、透明な画素の色は画面に出ない。WebP の保存（色を保つ設定なし）は、全部が透明な 8 画素のかたまりを黒にそろえるので、まっすぐな切り口（スカートの下の胴と脚）で黒が増える。値が大きく増えたら、切り口の形が変わった合図として見る')

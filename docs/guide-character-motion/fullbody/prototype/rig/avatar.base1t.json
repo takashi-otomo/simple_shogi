@@ -124,7 +124,7 @@
     {"id": "braidL", "chain": [[688, 340], [686, 450], [692, 562]], "r": 32, "bone": "head", "anchor": [688, 340], "on": ["braidL"], "k": 60, "c": 5, "gain": 0.8, "max": 14, "part": "braid", "set": "hair/base"},
     {"id": "braidR", "chain": [[844, 340], [846, 450], [840, 562]], "r": 32, "bone": "head", "anchor": [844, 340], "on": ["braidR"], "k": 52, "c": 4.6, "gain": 0.8, "max": 14, "part": "braid", "set": "hair/base"},
     {"id": "skirt", "box": [556, 690, 976, 945], "bone": "hips", "anchor": [766, 720], "on": ["hips", "spine"], "k": 55, "c": 6, "gain": 0.8, "max": 14, "gainY": 0.6, "part": "skirt", "set": "outfit/base"},
-    {"id": "charm", "chain": [[681, 695], [668, 740], [668, 790]], "r": 36, "bone": "hips", "anchor": [681, 695], "on": ["hips"], "k": 40, "c": 3.5, "gain": 1.1, "max": 16, "part": "skirt", "set": "outfit/base"},
+    {"id": "charm", "chain": [[840, 688], [841, 712], [841, 742]], "r": 24, "bone": "hips", "anchor": [840, 688], "on": ["hips"], "k": 46, "c": 3.5, "gain": 0.7, "max": 9, "part": "skirt", "set": "outfit/base"},
     {"id": "hairF", "box": [606, 196, 926, 404], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 75, "c": 7, "gain": 0.55, "max": 6, "gainY": 0.2, "part": "hairFront", "set": "hair/base"},
     {"id": "hairB", "box": [606, 196, 926, 404], "bone": "head", "anchor": [766, 200], "on": ["head"], "k": 48, "c": 5, "gain": 0.45, "max": 6, "gainY": 0.2, "part": "hairBack", "set": "hair/base"},
     {"id": "apron_skirt", "box": [515, 651, 1025, 937], "bone": "hips", "anchor": [766, 647], "on": ["hips", "spine"], "k": 55, "c": 6, "gain": 0.8, "max": 14, "gainY": 0.6, "part": "apron_skirt", "set": "outfit/apron"},
@@ -170,8 +170,8 @@
   },
   "wardrobe": {
     "hair": {"base": {"label": "ひだまり", "note": "金の三つ編み", "front": "hairFront", "color": null}, "pop": {"label": "ゆめいろ", "note": "銀のツインテール（桃・水色・紫・黄の房）", "front": "pop_hairFront", "color": [233, 232, 227]}, "goth": {"label": "こあくま", "note": "銀の長い髪", "front": "goth_hairFront", "color": [232, 229, 223]}, "apron": {"label": "おめかし", "note": "金の波打つ髪", "front": "apron_hairFront", "color": [251, 230, 157]}},
-    "acc": {"base": {"label": "ひだまり", "note": "ぬいぐるみ・苺・花の髪飾り"}, "none": {"label": "なし", "note": "髪飾りなし"}, "pop": {"label": "ゆめいろ", "note": "星とハートの髪留め"}, "goth": {"label": "こあくま", "note": "猫の耳・角・赤いリボン"}, "apron": {"label": "おめかし", "note": "黒いリボンのカチューシャ"}},
-    "outfit": {"base": {"label": "ひだまり", "note": "黄色のトップスと段のスカート", "body": "body", "bust": "bust", "sway": {"data": "635.07_bikini"}}, "pop": {"label": "ゆめいろ", "note": "白いトップスと灰色のプリーツスカート", "body": "pop_body", "bust": "pop_bust", "sway": {"data": "635.07_bikini"}}, "goth": {"label": "こあくま", "note": "黒いコルセット風の衣装と、尾", "body": "goth_body", "bust": "goth_bust", "sway": {"data": "635.07_bra"}}, "apron": {"label": "おめかし", "note": "青いワンピースと白いエプロン", "body": "apron_body", "bust": "apron_bust", "sway": {"data": "635.07_bra"}}}
+    "acc": {"base": {"label": "ひだまり", "note": "髪に留めた駒と小さな翼の髪飾り"}, "none": {"label": "なし", "note": "髪飾りなし"}, "pop": {"label": "ゆめいろ", "note": "星とハートの髪留め"}, "goth": {"label": "こあくま", "note": "猫の耳・角・赤いリボン"}, "apron": {"label": "おめかし", "note": "黒いリボンのカチューシャ"}},
+    "outfit": {"base": {"label": "ひだまり", "note": "黄色のトップスと、段のフリルのスカート、両脇のリボンと駒の下げ物", "body": "body", "bust": "bust", "sway": {"data": "635.07_bikini"}}, "pop": {"label": "ゆめいろ", "note": "白いトップスと灰色のプリーツスカート", "body": "pop_body", "bust": "pop_bust", "sway": {"data": "635.07_bikini"}}, "goth": {"label": "こあくま", "note": "黒いコルセット風の衣装と、尾", "body": "goth_body", "bust": "goth_bust", "sway": {"data": "635.07_bra"}}, "apron": {"label": "おめかし", "note": "青いワンピースと白いエプロン", "body": "apron_body", "bust": "apron_bust", "sway": {"data": "635.07_bra"}}}
   },
   "looks": {
     "base": {"name": "ひだまり", "note": "金の三つ編みと、黄色の衣装（元の姿）"},
