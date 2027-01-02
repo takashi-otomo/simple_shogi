@@ -10,7 +10,8 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
-import { availableHelpers, findHelper, type Helper } from './helper/helpers'
+import { availableHelpers, findHelper, nextHelper, type Helper } from './helper/helpers'
+import type { Achieved } from './helper/rewards'
 import { HelperSettings } from './helper/HelperSettings'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
@@ -46,6 +47,8 @@ export interface GuideDialogProps {
   playsOnline?: boolean
   /** 選んだ案内役の保存先。省くと、開くたびにイトハから始める */
   helperSetting?: GuideHelperRepository
+  /** 達成した目標。案内役の中に、達成すると現れる人がいる */
+  achieved?: Achieved
 }
 
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
@@ -386,18 +389,22 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
   return <GuideDialogContent {...props} />
 }
 
+const NO_ACHIEVEMENTS: Achieved = {}
+
 function GuideDialogContent({
   onClose,
   people,
   animates = true,
   sendsUsage = false,
   playsOnline = false,
-  helperSetting
+  helperSetting,
+  achieved = NO_ACHIEVEMENTS
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
   const [moves] = useState(() => animates && !prefersReducedMotion())
   const [turn, setTurn] = useState<HelperTurn | null>(null)
-  const [helper, setHelper] = useState(() => findHelper(helperSetting?.load()))
+  const helpers = useMemo(() => availableHelpers(achieved), [achieved])
+  const [helper, setHelper] = useState(() => findHelper(helpers, helperSetting?.load()))
   const changeHelper = (next: Helper) => {
     setHelper(next)
     helperSetting?.save(next.id)
@@ -502,6 +509,7 @@ function GuideDialogContent({
           actions={
             <HelperDock
               helper={helper}
+              other={nextHelper(helpers, helper)}
               onChange={changeHelper}
               beside={beside}
               resting={resting}
@@ -679,9 +687,14 @@ function GuideDialogContent({
                     QR コードの部品の使用許諾
                   </a>
                 )}
-                {availableHelpers().some(({ stands }) => stands) && (
+                {helpers.some(({ stands }) => stands) && (
                   <a href="/licenses/guide-avatar.txt" target="_blank" rel="noreferrer">
                     案内役の動きの使用許諾
+                  </a>
+                )}
+                {helpers.some(({ heavy }) => heavy) && (
+                  <a href="/licenses/three.txt" target="_blank" rel="noreferrer">
+                    3D の表示に使う部品の使用許諾
                   </a>
                 )}
                 音声: {voiceCredit(GUIDE.voice)}

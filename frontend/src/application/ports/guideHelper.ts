@@ -1,4 +1,4 @@
-export const GUIDE_HELPER_IDS = ['itoha', 'kyoko', 'naru'] as const
+export const GUIDE_HELPER_IDS = ['itoha', 'kyoko', 'naru', 'witch', 'devil'] as const
 
 /** 「遊び方」の案内役 */
 export type GuideHelperId = (typeof GUIDE_HELPER_IDS)[number]

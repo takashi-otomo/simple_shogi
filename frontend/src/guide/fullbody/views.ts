@@ -8,32 +8,43 @@ export interface Layout {
   box: { x: number; y: number; width: number; height: number }
 }
 
-/** 絵（1536 × 1536）の中の、体の中心と足もと */
-const CENTER = 766
-export const FEET = 1500
-/** 全身のときに映す高さ。頭の上は、跳ぶ分（172）をあける */
-const STAND_HEIGHT = 1640
-/** バストアップで、枠に映す範囲の上の端と幅 */
-const BUST = { top: 62, width: 330 }
+/** 案内役の、どこを映すか。単位は絵の px */
+export interface Framing {
+  /** 体の中心と足もと */
+  center: number
+  feet: number
+  /** 全身のときに映す高さ */
+  height: number
+  /** バストアップで、枠に映す範囲の上の端と幅 */
+  bust: { top: number; width: number }
+}
+
+/** ナルの絵（1536 × 1536）。頭の上は、跳ぶ分（172）をあける */
+export const NARU_FRAMING: Framing = {
+  center: 766,
+  feet: 1500,
+  height: 1640,
+  bust: { top: 62, width: 330 }
+}
 
 /** 枠の中にバストアップが収まる画角。枠の外は clip-path で隠す */
-export function bustView({ width, height, box }: Layout): View {
-  const scale = BUST.width / box.width
+export function bustView({ width, height, box }: Layout, { center, bust }: Framing): View {
+  const scale = bust.width / box.width
   return [
-    CENTER - (box.x + box.width / 2) * scale,
-    BUST.top - box.y * scale,
+    center - (box.x + box.width / 2) * scale,
+    bust.top - box.y * scale,
     width * scale,
     height * scale
   ]
 }
 
 /** 足もとを下の端に、体の中心を枠の中心にそろえた、全身の画角 */
-export function standView({ width, height, box }: Layout): View {
-  const scale = STAND_HEIGHT / height
+export function standView({ width, height, box }: Layout, framing: Framing): View {
+  const scale = framing.height / height
   return [
-    CENTER - (box.x + box.width / 2) * scale,
-    FEET - STAND_HEIGHT,
+    framing.center - (box.x + box.width / 2) * scale,
+    framing.feet - framing.height,
     width * scale,
-    STAND_HEIGHT
+    framing.height
   ]
 }

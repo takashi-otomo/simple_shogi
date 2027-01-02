@@ -6,7 +6,7 @@ import { GUIDE } from '../content'
 import { FullbodyRig } from '../fullbody/FullbodyRig'
 import { HelperDock } from './HelperDock'
 import { HelperPicture } from './HelperPicture'
-import { HELPERS } from './helpers'
+import { availableHelpers, HELPERS, nextHelper } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
 import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 
@@ -65,6 +65,7 @@ function Guide({
       </div>
       <HelperDock
         helper={helper}
+        other={nextHelper(availableHelpers({}), helper)}
         onChange={setHelper}
         beside={beside}
         resting={resting}

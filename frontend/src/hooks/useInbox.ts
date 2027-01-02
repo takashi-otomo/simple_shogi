@@ -3,13 +3,12 @@ import { forgetStory, isUnread, markRead, noteArrivals } from '../application/in
 import type { Clock } from '../application/ports/clock'
 import type { InboxRepository } from '../application/ports/inbox'
 import type { StoryId } from '../domain/cpu/character'
-import type { Unlock } from '../domain/record/unlocks'
-import { inboxItems, releaseId } from '../presentation/inboxText'
+import { inboxItems, releaseId, type Arrival } from '../presentation/inboxText'
 import { RELEASES } from '../presentation/releaseNotes'
 
 export interface InboxSources {
   /** いま開いている解放 */
-  readonly unlocks: readonly Unlock[]
+  readonly unlocks: readonly Arrival[]
   /** はじめてアプリを使う人か */
   readonly newcomer: boolean
 }

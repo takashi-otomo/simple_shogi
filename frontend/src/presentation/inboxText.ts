@@ -10,14 +10,22 @@ export interface InboxItem {
   readonly id: string
   readonly label: '更新' | '解放'
   readonly title: string
-  /** 補足。解放では、ストーリーの名前 */
+  /** 補足。解放では、ストーリーの名前か、現れた案内役 */
   readonly detail: string | null
   /** 分からなければ null */
   readonly date: string | null
   readonly unread: boolean
-  /** 押すと設定を開くストーリー。更新では null で、リリースノートを開く */
-  readonly story: StoryId | null
+  /** 押すと開くもの。リリースノート・「遊び方」・そのストーリーの設定 */
+  readonly opens: 'releases' | 'guide' | { readonly story: StoryId }
 }
+
+/** 達成すると現れる、「遊び方」の案内役 */
+export interface ArrivedHelper {
+  readonly id: string
+  readonly kind: 'helper'
+  readonly name: string
+}
+export type Arrival = Unlock | ArrivedHelper
 
 export const releaseId = ({ version }: Pick<Release, 'version'>): string => `release:${version}`
 
@@ -34,7 +42,12 @@ function dayOf(at: string): string {
 }
 
 /** まだ正体を見せないので、レベル 20 の先の相手の名前は書かない */
-function unlockText(unlock: Unlock): { title: string; detail: string } {
+function unlockText(unlock: Arrival): { title: string; detail: string } {
+  if (unlock.kind === 'helper')
+    return {
+      title: '新しい案内役が現れました',
+      detail: `「遊び方」で、${unlock.name}が案内します`
+    }
   const { name } = storyText(unlock.story)
   if (unlock.kind === 'beyond') {
     return { title: 'この先の相手が現れました', detail: `${name} レベル ${unlock.level}` }
@@ -48,7 +61,7 @@ function unlockText(unlock: Unlock): { title: string; detail: string } {
 /** 新しい順。届いた時刻の分からないものは、後ろに置く */
 export function inboxItems(
   release: Release,
-  unlocks: readonly Unlock[],
+  unlocks: readonly Arrival[],
   memory: InboxMemory
 ): readonly InboxItem[] {
   const update = {
@@ -61,7 +74,7 @@ export function inboxItems(
       detail: null,
       date: dateText(release.date),
       unread: isUnread(memory, releaseId(release)),
-      story: null
+      opens: 'releases'
     } satisfies InboxItem
   }
   // 後に開いたものほど、先に並べる
@@ -73,7 +86,7 @@ export function inboxItems(
       ...unlockText(unlock),
       date: at && dayOf(at),
       unread: isUnread(memory, unlock.id),
-      story: unlock.story
+      opens: unlock.kind === 'helper' ? 'guide' : { story: unlock.story }
     }
     return { time: at ? new Date(at).getTime() : 0, item }
   })

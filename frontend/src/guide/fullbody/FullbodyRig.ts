@@ -6,7 +6,7 @@ import {
   type Gesture,
   type ViewName
 } from './loadEngine'
-import { bustView, standView, type Layout } from './views'
+import { bustView, NARU_FRAMING, standView, type Layout } from './views'
 
 const GESTURES: Record<HelperPose, Gesture> = {
   talk: 'nod',
@@ -32,11 +32,6 @@ function layoutOf(canvas: HTMLCanvasElement): Layout {
   }
 }
 
-const viewsOf = (canvas: HTMLCanvasElement) => {
-  const layout = layoutOf(canvas)
-  return { bust: bustView(layout), stand: standView(layout) }
-}
-
 /** 影がいちばん小さくなる、床からの高さ（絵の px） */
 const SHADOW_LIFT = 160
 
@@ -59,12 +54,18 @@ export class FullbodyRig implements HelperRig {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly animates: boolean,
-    load: () => Promise<Pick<EngineModule, 'create'>> = loadEngine
+    load: () => Promise<Pick<EngineModule, 'create'>> = loadEngine,
+    private readonly framing = NARU_FRAMING
   ) {
     this.box = canvas.parentElement!
     window.addEventListener('resize', this.fit)
     // 絵が読めなくても、せりふは出す
     void this.prepare(load).catch(() => {})
+  }
+
+  private views() {
+    const layout = layoutOf(this.canvas)
+    return { bust: bustView(layout, this.framing), stand: standView(layout, this.framing) }
   }
 
   stand(standing: boolean) {
@@ -127,7 +128,7 @@ export class FullbodyRig implements HelperRig {
     const { create } = await load()
     // 片付けたあとの canvas は、次の案内役が使っていることがある
     if (this.destroyed) return
-    this.begin(await create(this.canvas, viewsOf(this.canvas)))
+    this.begin(await create(this.canvas, this.views()))
   }
 
   /** 読み終わるまでの間に受けた指示を、まとめて行う */
@@ -174,6 +175,6 @@ export class FullbodyRig implements HelperRig {
 
   /** 画面の大きさが変わったら、画角を測り直す */
   private readonly fit = () => {
-    this.engine?.setViews(viewsOf(this.canvas))
+    this.engine?.setViews(this.views())
   }
 }

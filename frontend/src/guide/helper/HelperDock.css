@@ -752,6 +752,11 @@
     --floor-shadow: #000000a6;
     --floor-hole: #0d0a08;
   }
+
+  /* 黒い衣装が暗い背景に溶けるので、輪郭をうっすら光らせる */
+  .helper-dock:is([data-helper='witch'], [data-helper='devil']) .helper-dock__portrait canvas {
+    filter: drop-shadow(0 0 1px #c3d4f7bf) drop-shadow(0 0 6px #c3d4f78c);
+  }
 }
 
 @media (max-width: 599px) {

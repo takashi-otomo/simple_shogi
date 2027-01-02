@@ -1,5 +1,5 @@
 import type { GuideHelperId } from '../application/ports/guideHelper'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   afterEach,
@@ -21,6 +21,11 @@ import timelineJson from './videoTimeline.json'
 vi.mock('./fullbody/loadEngine', async (original) => ({
   ...(await original<typeof import('./fullbody/loadEngine')>()),
   hasPictures: () => true
+}))
+// モデルは公開用の組み立てでだけ差し込むので、手元にあってもなくても同じ結果にする
+vi.mock('./three/models', () => ({
+  modelFiles: (id: string) =>
+    ['witch', 'devil'].includes(id) ? { 'model.gltf': `/${id}.gltf` } : undefined
 }))
 
 const timeline = timelineJson as Record<string, GuideVideoTimeline>
@@ -181,11 +186,46 @@ describe('GuideDialog', () => {
 
   it('全身で動く案内役がいる版だけ、動きに使った計算の使用許諾を出す', () => {
     const link = () => screen.queryByRole('link', { name: '案内役の動きの使用許諾' })
-    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    render(<GuideDialog open onClose={vi.fn()} />)
     expect(link()).toBeNull()
+    cleanup()
     vi.stubEnv('VITE_GUIDE_NARU', 'on')
-    rerender(<GuideDialog open onClose={vi.fn()} sendsUsage />)
+    render(<GuideDialog open onClose={vi.fn()} />)
     expect(link()).toHaveAttribute('href', '/licenses/guide-avatar.txt')
+    vi.unstubAllEnvs()
+  })
+
+  it('3D の案内役がいる版だけ、表示に使う部品の使用許諾を出す', () => {
+    const link = () => screen.queryByRole('link', { name: '3D の表示に使う部品の使用許諾' })
+    render(<GuideDialog open onClose={vi.fn()} />)
+    expect(link()).toBeNull()
+    cleanup()
+    vi.stubEnv('VITE_GUIDE_3D', 'on')
+    render(<GuideDialog open onClose={vi.fn()} />)
+    expect(link()).toHaveAttribute('href', '/licenses/three.txt')
+    vi.unstubAllEnvs()
+  })
+
+  it('選んでいた案内役の条件をまだ満たしていなければ、イトハが出る', () => {
+    vi.stubEnv('VITE_GUIDE_3D', 'on')
+    const helperSetting = {
+      load: () => 'devil' as const,
+      save: vi.fn(),
+      loadSpeed: () => 'normal' as const,
+      saveSpeed: vi.fn(),
+      loadResting: () => false,
+      saveResting: vi.fn()
+    }
+    const props = { open: true, onClose: vi.fn(), animates: false, helperSetting }
+    render(<GuideDialog {...props} />)
+    expect(screen.getByRole('button', { name: '案内役を京子さんに交代' })).toBeInTheDocument()
+    cleanup()
+    const achieved = {
+      'win-level-10': { achievedAt: '2027-01-02T00:00:00Z', usedUndo: false }
+    }
+    render(<GuideDialog {...props} achieved={achieved} />)
+    // こあくまは最後の人なので、次はイトハに戻る
+    expect(screen.getByRole('button', { name: '案内役をイトハに交代' })).toBeInTheDocument()
     vi.unstubAllEnvs()
   })
 
