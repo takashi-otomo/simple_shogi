@@ -45,6 +45,10 @@ export function checkIssue({ body, comments = [] }, { repo, today, publicRepo = 
   if (kind && !KINDS.includes(kind)) problems.push(`種類は ${KINDS.join('・')} のどれか: ${kind}`)
   if (state && !STATE.test(state)) problems.push(`状態の書き方が違う: ${state}`)
 
+  const worker = field(body, '作業番号')
+  if (worker && !/^(なし|[0-9a-f]{6})$/.test(worker)) problems.push(`作業番号は 6 桁の番号だけを書く: ${worker}`)
+  else if (state === '進行中' && (!worker || worker === 'なし')) problems.push('進行中なのに「作業番号」がない')
+
   const parts = sections(body)
   const goal = kind === '台帳' ? '残っていること' : '完了の定義'
   for (const name of ['目的', goal, '利用者が決めること']) {
@@ -95,6 +99,7 @@ export function checkIssue({ body, comments = [] }, { repo, today, publicRepo = 
     closable: kind !== '台帳' && total > 0 && done === total,
     kind,
     state,
-    next: fields.次の一手
+    next: fields.次の一手,
+    worker
   }
 }

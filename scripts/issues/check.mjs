@@ -33,7 +33,7 @@ for (const issue of targets) {
   const comments = issue.comments.map((comment) => comment.body)
   const result = checkIssue({ body: issue.body, comments }, options)
   console.log(`\n#${issue.number} ${issue.title}`)
-  console.log(`  ${result.done}/${result.total}  ${result.kind ?? '種類なし'}  ${result.state ?? '状態なし'}`)
+  console.log(`  ${result.done}/${result.total}  ${result.kind ?? '種類なし'}  ${result.state ?? '状態なし'}  作業番号 ${result.worker ?? 'なし'}`)
   if (result.next) console.log(`  次: ${result.next}`)
   if (result.closable) console.log('  閉じられる: 完了の定義がそろっている')
   if (result.stale) console.log('  見直し: 最終確認から日がたっている')
