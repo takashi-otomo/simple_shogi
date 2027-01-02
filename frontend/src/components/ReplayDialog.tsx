@@ -211,6 +211,7 @@ export function ReplayView({
         owner={owner}
         handicap={handicap}
         hand={position.hands[owner]}
+        viewer={viewer}
         selectedType={null}
         selectable={false}
         onSelect={noop}

@@ -1,0 +1,67 @@
+/* つかんで運んでいる駒（#588）。中心を、ポインターの位置（--x・--y）に合わせる */
+.drag-piece {
+  /* usePieceDrag.ts の SETTLE_MS・RETURN_MS と同じにする */
+  --settle-ms: 120ms;
+  --return-ms: 200ms;
+  /* 元の場所での大きさ。持ち駒は、駒台の小さな枠から大きくなる */
+  --rest: 1;
+  --lift: 1.15;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  translate: var(--x) var(--y);
+  pointer-events: none;
+}
+
+.drag-piece[data-from='hand'] {
+  --rest: 0.6;
+}
+
+/* 指に隠れないように、大きくする */
+.drag-piece[data-touch] {
+  --lift: 1.5;
+}
+
+.drag-piece__lift {
+  display: block;
+  width: max-content;
+  line-height: 0;
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app[data-animates='true'] .drag-piece__lift {
+    scale: var(--lift);
+    /* 駒は形で切り抜いてあるので、影は外側に付ける */
+    filter: drop-shadow(0 9px 7px #1f1d1a88);
+    animation: drag-piece-lift 120ms ease-out;
+  }
+
+  .app[data-animates='true'] .drag-piece:not([data-phase='held']) {
+    transition: translate var(--settle-ms) ease-out;
+  }
+
+  .app[data-animates='true'] .drag-piece:not([data-phase='held']) .drag-piece__lift {
+    scale: 1;
+    filter: drop-shadow(0 0 0 #1f1d1a00);
+    transition:
+      scale var(--settle-ms) ease-out,
+      filter var(--settle-ms) ease-out;
+  }
+
+  .app[data-animates='true'] .drag-piece[data-phase='returning'] {
+    --settle-ms: var(--return-ms);
+  }
+
+  .app[data-animates='true'] .drag-piece[data-phase='returning'] .drag-piece__lift {
+    scale: var(--rest);
+  }
+}
+
+@keyframes drag-piece-lift {
+  from {
+    scale: var(--rest);
+    filter: drop-shadow(0 0 0 #1f1d1a00);
+  }
+}
