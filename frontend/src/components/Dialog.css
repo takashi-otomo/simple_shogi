@@ -27,6 +27,46 @@
   font-size: 18px;
 }
 
+/* 右上の ×。押せる範囲は 44 のまま、印の右の端を中身の右の端に、高さを題名の行にそろえる */
+.dialog:has(> .dialog__close) {
+  position: relative;
+}
+
+.dialog__close {
+  position: absolute;
+  top: 16px;
+  right: 11px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  cursor: pointer;
+}
+
+.dialog__close svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.dialog__close:active {
+  background: var(--ai-soft);
+}
+
+@media (hover: hover) {
+  .dialog__close:hover {
+    background: var(--ai-soft);
+  }
+}
+
 .dialog__message {
   color: var(--ink-2);
 }
@@ -47,6 +87,11 @@
   .dialog {
     gap: 12px;
     padding: 16px 16px 0;
+  }
+
+  .dialog__close {
+    top: 7px;
+    right: 3px;
   }
 
   /* 中身が長いときは、縮めずに、ダイアログの中を動かす */

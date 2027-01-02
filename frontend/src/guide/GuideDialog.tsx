@@ -498,25 +498,23 @@ function GuideDialogContent({
           onClose={onClose}
           // 外に立つ案内役を押そうとして外れたときに、閉じないようにする
           closeOnBackdrop={!beside || resting}
+          closeInCorner
           actions={
-            <>
-              <HelperDock
-                helper={helper}
-                onChange={changeHelper}
-                beside={beside}
-                resting={resting}
-                onRest={restHelper}
-                body={body}
-                stops={stops}
-                animates={moves}
-                speed={speed}
-                held={settingUp}
-                onSettings={() => setSettingUp(true)}
-                turn={turn}
-                onTurn={setTurn}
-              />
-              <Button onClick={onClose}>閉じる</Button>
-            </>
+            <HelperDock
+              helper={helper}
+              onChange={changeHelper}
+              beside={beside}
+              resting={resting}
+              onRest={restHelper}
+              body={body}
+              stops={stops}
+              animates={moves}
+              speed={speed}
+              held={settingUp}
+              onSettings={() => setSettingUp(true)}
+              turn={turn}
+              onTurn={setTurn}
+            />
           }
         >
           <div className="guide">
