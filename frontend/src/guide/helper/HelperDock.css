@@ -584,8 +584,19 @@
 .helper-dock[data-beside] {
   --figure-left: 106px;
   grid-template-columns: minmax(0, 1fr) auto;
-  /* 黙ったときも、段の高さを変えない */
   min-height: 84px;
+}
+
+/* 黙っている間は、段に何もなくなるので、たたんで本文を下まで見せる */
+.guide-dialog .dialog__actions:has(.helper-dock[data-beside]):not(:has(.helper-dock__bubble)) {
+  margin-top: 0;
+  padding-block: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+
+.helper-dock[data-beside]:not(:has(.helper-dock__bubble)) {
+  min-height: 0;
 }
 
 .helper-dock[data-beside] .helper-dock__bubble {
