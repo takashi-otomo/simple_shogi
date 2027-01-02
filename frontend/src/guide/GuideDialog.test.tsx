@@ -289,12 +289,18 @@ describe('GuideDialog', () => {
     expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('イトハです')
   })
 
-  it('案内役のイトハは「閉じる」の隣に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {
+  it('「閉じる」は、案内役の操作と取り違えないよう、段の中ではなく、題名のすぐ後に 1 つだけ置く', () => {
+    render(<GuideDialog open onClose={vi.fn()} />)
+    const close = screen.getByRole('button', { name: '閉じる' })
+    expect(close.closest('.dialog__actions')).toBeNull()
+    expect(screen.getByRole('heading', { name: '遊び方' }).nextElementSibling).toBe(close)
+    expect(close).toHaveFocus()
+  })
+
+  it('案内役のイトハは下の段に 1 人だけいて、図の凡例を押すと、その番号を説明する', () => {
     render(<GuideDialog open onClose={vi.fn()} />)
     const itoha = screen.getByRole('button', { name: 'イトハに説明してもらう' })
-    expect(itoha.closest('.dialog__actions')).toContainElement(
-      screen.getByRole('button', { name: '閉じる' })
-    )
+    expect(itoha.closest('.dialog__actions')).not.toBeNull()
     expect(screen.queryByRole('group', { name: 'イトハの説明' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^② 勝った相手と対局する/ }))
     expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('対 CPU 戦')

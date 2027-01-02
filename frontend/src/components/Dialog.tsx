@@ -13,6 +13,8 @@ export interface DialogProps {
   className?: string
   /** 後ろの暗いところを押しても閉じる */
   closeOnBackdrop?: boolean
+  /** 右上に × を置き、開いたときはそこを選ぶ。下の段に、別の操作が並ぶダイアログで使う */
+  closeInCorner?: boolean
 }
 
 const FOCUSABLE =
@@ -38,19 +40,22 @@ export function Dialog({
   onClose,
   initialFocus = 'last',
   className,
-  closeOnBackdrop = false
+  closeOnBackdrop = false,
+  closeInCorner = false
 }: DialogProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
   /** 背景で押し始めたか。中の文字をなぞって背景で離したときに、閉じないようにする */
   const pressedBackdrop = useRef(false)
 
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
-    const buttons =
-      initialFocus === 'content'
+    const buttons = closeRef.current
+      ? [closeRef.current]
+      : initialFocus === 'content'
         ? dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE)
         : actionsRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)')
     buttons?.[initialFocus === 'last' ? buttons.length - 1 : 0]?.focus()
@@ -108,6 +113,20 @@ export function Dialog({
         <h2 id={titleId} className="dialog__title">
           {title}
         </h2>
+        {closeInCorner && (
+          <button
+            ref={closeRef}
+            type="button"
+            className="dialog__close"
+            aria-label="閉じる"
+            title="閉じる"
+            onClick={onClose}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l14 14M19 5 5 19" />
+            </svg>
+          </button>
+        )}
         {message && <p className="dialog__message">{message}</p>}
         {children}
         <div ref={actionsRef} className="dialog__actions">

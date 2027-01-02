@@ -1,4 +1,4 @@
-/* いつも左下にいる案内役。ダイアログの下の段に、「閉じる」と並べる */
+/* いつも左下にいる案内役。ダイアログの下の段は、案内役だけで使う（「閉じる」は右上） */
 /* 本文がこの段の下にもぐって見えるよう、面の色を変えて端まで敷き、上の端に線と影を付ける */
 .guide-dialog .dialog__actions:has(.helper-dock) {
   --dock-line: #b9bab4;
@@ -412,10 +412,6 @@
   }
 }
 
-.guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
-  min-height: 44px;
-}
-
 /* スマホの縦と横。Dialog.css の余白に合わせる */
 @media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
   .guide-dialog .dialog__actions:has(.helper-dock) {
@@ -430,11 +426,11 @@
   }
 }
 
-/* スマホ（縦）: 吹き出しを上の段、「次へ」と「閉じる」を下の段に置く */
+/* スマホ（縦）: 吹き出しを上の段、送る印を下の段に置く */
 @media (max-width: 599px) {
   .guide-dialog .dialog__actions:has(.helper-dock) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 8px;
   }
 
@@ -449,7 +445,7 @@
   }
 
   .helper-dock__bubble {
-    grid-area: 1 / 2 / 2 / 4;
+    grid-area: 1 / 2 / 2 / 3;
     /* 3 行分。文の長さで本文の高さを変えない */
     --tail-width: 10px;
     min-height: 78px;
@@ -472,15 +468,6 @@
   .helper-dock__call {
     grid-area: 2 / 2 / 3 / 3;
     align-self: center;
-  }
-
-  .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
-    min-width: 48px;
-    padding-inline: 6px;
-  }
-
-  .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
-    grid-area: 2 / 3 / 3 / 4;
   }
 }
 
