@@ -94,10 +94,10 @@ export class ItohaRig implements HelperRig {
   }
 
   /** 読みがなに合わせて口を動かす */
-  speak(yomi: string) {
+  speak(yomi: string, rate = 1) {
     this.hush()
     if (!this.animates) return
-    this.queue = visemes(yomi)
+    this.queue = visemes(yomi).map((step) => ({ ...step, seconds: step.seconds * rate }))
     this.spokeAt = performance.now()
   }
 

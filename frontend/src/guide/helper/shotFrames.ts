@@ -36,6 +36,12 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
     { x: 520, y: 367, width: 399, height: 52 }
   ],
   'sound-toggle': [{ x: 1235, y: 10, width: 84, height: 43 }],
+  'helper-controls': [
+    { x: 1081, y: 825, width: 137, height: 49 },
+    { x: 277, y: 841, width: 49, height: 46 },
+    { x: 277, y: 777, width: 49, height: 45 }
+  ],
+  'helper-speed': [{ x: 577, y: 349, width: 285, height: 131 }],
   'cpu-settings': [
     { x: 421, y: 326, width: 597, height: 76 },
     { x: 422, y: 409, width: 597, height: 63 }

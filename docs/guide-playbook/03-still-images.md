@@ -234,7 +234,7 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:mar
 git checkout -- frontend/public/guide/images docs/manual
 ```
 
-新しい画像がないと、PR 直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。`Update Guide` のコミットには `[skip ci]` が付き、画像がそろった状態で CI が動き直さないためです（[ハマりどころ 7](../guide-automation/05-pitfalls.md#p7)・[6](../guide-automation/05-pitfalls.md#p6)。仕組みは [07 CI と自動更新](07-ci.md)）。
+新しい画像がないと、PR 直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。`Update Guide` が動くのは、リリースの準備か、ラベル「撮り直し」の付いた PR だけで（[決まり](../release.md#ガイドの撮り直し)）、付けた PR でも、撮り直しのコミットでは CI が動き直しません（[ハマりどころ 7](../guide-automation/05-pitfalls.md#p7)・[6](../guide-automation/05-pitfalls.md#p6)。仕組みは [07 CI と自動更新](07-ci.md)）。
 
 重要な例外があります。手順 11 のとおり、見た目を変えたのに画像が `同じ` と判定されたときは、画像を消して撮り直します。そのときの差し替えは意図した変更なので、コミットします。
 

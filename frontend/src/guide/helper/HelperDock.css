@@ -1,4 +1,4 @@
-/* いつも左下にいる案内役。ダイアログの下の段に、「閉じる」と並べる */
+/* いつも左下にいる案内役。ダイアログの下の段は、案内役だけで使う（「閉じる」は右上） */
 /* 本文がこの段の下にもぐって見えるよう、面の色を変えて端まで敷き、上の端に線と影を付ける */
 .guide-dialog .dialog__actions:has(.helper-dock) {
   --dock-line: #b9bab4;
@@ -121,7 +121,7 @@
 }
 
 /* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
-.guide-dialog :is(.helper-dock__change, .helper-dock__rest) {
+.guide-dialog :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) {
   position: absolute;
   display: grid;
   place-items: center;
@@ -139,12 +139,17 @@
   left: -12px;
 }
 
+.guide-dialog .helper-dock__settings {
+  right: -12px;
+  bottom: -12px;
+}
+
 .guide-dialog .helper-dock__rest {
   top: -12px;
   right: -12px;
 }
 
-.helper-dock__stage :is(.helper-dock__change, .helper-dock__rest) svg {
+.helper-dock__stage :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) svg {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
@@ -239,26 +244,138 @@
   }
 }
 
+/* 吹き出し。地と差が付くよう、藍の枠と影で手前に出す（エレベーション） */
 .helper-dock__bubble {
+  --tail-width: 14px;
   position: relative;
   align-self: center;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
+  padding: 12px 16px 8px;
+  border: 2px solid var(--ai);
   border-radius: var(--r-dialog);
   background: var(--surface);
+  box-shadow: 0 4px 12px var(--dock-shadow);
+  font-size: 16px;
 }
 
-.helper-dock__bubble::before {
-  content: '';
+/* しっぽ。付け根は枠の線に重ねて、吹き出しとひと続きに見せる */
+.helper-dock__tail {
   position: absolute;
-  bottom: 18px;
-  left: -7px;
-  width: 12px;
-  height: 12px;
-  border: solid var(--line);
-  border-width: 0 0 1px 1px;
-  background: inherit;
-  rotate: 45deg;
+  bottom: 8px;
+  left: calc(-1 * var(--tail-width));
+  width: var(--tail-width);
+  height: 20px;
+  fill: var(--surface);
+  stroke: var(--ai);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.helper-dock__tail path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* 枠の上の線に重ねる札。左に話している人の名前、右に次の行き先 */
+.helper-dock__tags {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.helper-dock__name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--ai);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 幅が足りなければ、行き先の終わりを省く。押すと、その題名の所へ移る */
+.helper-dock__ahead {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 20px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1.5px solid var(--ai);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ai);
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.helper-dock__ahead b {
+  margin-left: 0.4em;
+}
+
+.helper-dock__bubble[data-prompts='true'] {
+  cursor: pointer;
+}
+
+/* 行き先を出す間は、話し終えた印の点を畳んで、場所を譲る */
+.helper-dock__bubble:has(.helper-dock__ahead) .helper-dock__name i {
+  display: none;
+}
+
+/* 「次へ」が広がるのに続けて、そちらの側から出る */
+.helper-dock[data-animates='true'] .helper-dock__ahead {
+  animation: helper-ahead-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) 0.1s backwards;
+}
+
+@keyframes helper-ahead-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.helper-dock__name i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.helper-dock__name i:first-of-type {
+  margin-left: 4px;
+}
+
+/* 話している間だけ、3 つの点が順に弾む。止めたとき・話し終えたときは止まる */
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i {
+  animation: helper-speaking 0.96s ease-in-out infinite;
+}
+
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i:nth-of-type(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes helper-speaking {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-4px);
+  }
 }
 
 .helper-dock__bubble p {
@@ -278,14 +395,20 @@
   visibility: hidden;
 }
 
-.helper-dock[data-talking='true'][data-animates='true'] .helper-dock__bubble {
-  animation: helper-dock-in 0.18s ease-out;
+/* 話し始めたら、しっぽの先から広がり、少し行き過ぎて戻る */
+.helper-dock[data-animates='true'] .helper-dock__bubble {
+  transform-origin: calc(-1 * var(--tail-width)) calc(100% - 20px);
+  animation: helper-bubble-in 0.32s ease-out;
 }
 
-@keyframes helper-dock-in {
+@keyframes helper-bubble-in {
   from {
     opacity: 0;
-    translate: -8px 0;
+    transform: scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
   }
 }
 
@@ -294,20 +417,20 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     position: sticky;
     margin: -12px -16px 0;
-    padding: 8px 16px;
+    padding: 14px 16px 8px;
   }
 
   /* 押せる範囲が段の下へはみ出すと、ダイアログ全体が少し動いてしまう */
-  .guide-dialog .helper-dock__change {
+  .guide-dialog :is(.helper-dock__change, .helper-dock__settings) {
     bottom: -8px;
   }
 }
 
-/* スマホ（縦）: 吹き出しを上の段、「次へ」と「閉じる」を下の段に置く */
+/* スマホ（縦）: 吹き出しを上の段、送る印を下の段に置く */
 @media (max-width: 599px) {
   .guide-dialog .dialog__actions:has(.helper-dock) {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 6px 8px;
   }
 
@@ -322,25 +445,29 @@
   }
 
   .helper-dock__bubble {
-    grid-area: 1 / 2 / 2 / 4;
+    grid-area: 1 / 2 / 2 / 3;
     /* 3 行分。文の長さで本文の高さを変えない */
-    min-height: 72px;
-    padding: 4px 12px;
+    --tail-width: 10px;
+    min-height: 78px;
+    padding: 10px 12px 2px;
+    font-size: inherit;
     line-height: 1.45;
+  }
+
+  /* 題名が入るように、札の余白を詰める */
+  .helper-dock__tags {
+    right: 6px;
+    left: 10px;
+    gap: 4px;
+  }
+
+  .helper-dock__ahead {
+    padding: 0 7px;
   }
 
   .helper-dock__call {
     grid-area: 2 / 2 / 3 / 3;
     align-self: center;
-  }
-
-  .helper-dock__next {
-    grid-area: 2 / 2 / 3 / 3;
-    justify-self: start;
-  }
-
-  .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
-    grid-area: 2 / 3 / 3 / 4;
   }
 }
 
@@ -349,9 +476,20 @@
     width: 64px;
   }
 
+  /* 絵が小さく、重ねると押せる所がなくなるので、歯車は絵の横に出す */
+  .helper-dock:not([data-resting='true']) .helper-dock__stage {
+    margin-right: 40px;
+  }
+
+  .guide-dialog .helper-dock__settings {
+    right: -46px;
+    bottom: 8px;
+  }
+
   .helper-dock__bubble {
-    padding: 4px 12px;
-    line-height: 1.5;
+    padding: 9px 12px 3px;
+    font-size: inherit;
+    line-height: 1.4;
   }
 }
 
@@ -378,4 +516,205 @@
 .guide-dialog .helper-dock[data-resting='true'] .helper-dock__rest {
   top: 0;
   right: -44px;
+}
+
+/* 全身の案内役。描く所は全身の大きさのままにし、枠の中にいる間は、枠の外を切り取って見せない。
+   床の下にいる間に切り替わる（data-view と data-floor、--lift は FullbodyRig が付ける） */
+.helper-dock[data-stands] {
+  --figure-width: 300px;
+  --figure-height: min(410px, 60vh);
+  --figure-left: 24px;
+  --stage-width: 88px;
+  --hole-spread: 20px;
+  --floor-shadow: #1f1d1a4d;
+  --floor-hole: #2b2118;
+}
+
+.guide-dialog .helper-dock[data-stands]:not([data-resting='true']) .helper-dock__portrait {
+  aspect-ratio: 444 / 426;
+  overflow: visible;
+}
+
+.helper-dock[data-stands] .helper-dock__portrait canvas {
+  position: absolute;
+  bottom: 0;
+  left: calc(-1 * var(--figure-left));
+  width: var(--figure-width);
+  height: var(--figure-height);
+  aspect-ratio: auto;
+  pointer-events: none;
+  clip-path: inset(
+    calc(var(--figure-height) - var(--stage-width) * 426 / 444)
+      calc(var(--figure-width) - var(--figure-left) - var(--stage-width)) 0 var(--figure-left) round
+      14px
+  );
+}
+
+.helper-dock[data-stands] .helper-dock__portrait canvas[data-view='stand'] {
+  clip-path: none;
+}
+
+/* 枠。立つときは、足もとの楕円に縮む。戻るときは、穴へ沈み終わってから枠に広がる */
+.helper-dock[data-stands]:not([data-resting='true']) .helper-dock__portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: var(--helper-back);
+}
+
+.helper-dock[data-stands][data-animates='true'] .helper-dock__portrait::before {
+  transition:
+    inset 0.18s ease-out,
+    border-radius 0.18s ease-out,
+    background-color 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+
+.helper-dock[data-stands='up']:not([data-resting='true']) .helper-dock__portrait::before {
+  inset: calc(100% - 20px) 0 2px;
+  border-radius: 50%;
+  background: var(--floor-shadow);
+  box-shadow: 0 0 6px 2px var(--floor-shadow);
+  opacity: calc(1 - 0.45 * var(--lift, 0));
+  scale: calc(1 - 0.35 * var(--lift, 0));
+}
+
+/* ダイアログの左の外に立つとき。足もとに淡い光を敷き、印はその下に並べる */
+.helper-dock[data-beside] {
+  --figure-left: 106px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 84px;
+}
+
+/* 黙っている間は、段に何もなくなるので、たたんで本文を下まで見せる */
+.guide-dialog .dialog__actions:has(.helper-dock[data-beside]):not(:has(.helper-dock__bubble)) {
+  margin-top: 0;
+  padding-block: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+
+.helper-dock[data-beside]:not(:has(.helper-dock__bubble)) {
+  min-height: 0;
+}
+
+.helper-dock[data-beside] .helper-dock__bubble {
+  --tail-width: 46px;
+}
+
+.helper-dock[data-beside] .helper-dock__tail {
+  height: 26px;
+}
+
+.helper-dock[data-beside] .helper-dock__stage {
+  position: fixed;
+  bottom: 68px;
+  /* ダイアログの左の端から、体の中心まで 98px */
+  left: calc(max(196px, (100% - 1040px) / 2) - 98px - var(--stage-width) / 2);
+}
+
+.guide-dialog .helper-dock[data-beside] .helper-dock__portrait {
+  height: calc(var(--figure-height) - 40px);
+  aspect-ratio: auto;
+}
+
+.helper-dock[data-beside] .helper-dock__stage::after {
+  content: '';
+  position: absolute;
+  bottom: -28px;
+  left: calc(50% - 88px);
+  z-index: -1;
+  width: 176px;
+  height: 64px;
+  background: radial-gradient(closest-side, var(--helper-back) 55%, transparent);
+  opacity: var(--floor-light, 0.85);
+  pointer-events: none;
+}
+
+.guide-dialog
+  .helper-dock[data-beside]
+  :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) {
+  top: auto;
+  right: auto;
+  bottom: -52px;
+}
+
+.guide-dialog .helper-dock[data-beside] .helper-dock__change {
+  left: calc(50% - 70px);
+}
+
+.guide-dialog .helper-dock[data-beside] .helper-dock__settings {
+  left: calc(50% - 22px);
+}
+
+.guide-dialog .helper-dock[data-beside] .helper-dock__rest {
+  left: calc(50% + 26px);
+}
+
+/* 床の下の体は、穴の手前の縁の丸みで隠す（縁より上の四角と、穴の楕円を合わせた形だけを見せる） */
+.helper-dock[data-stands] .helper-dock__portrait[data-floor='hole'] canvas[data-view='stand'] {
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 12px) no-repeat,
+    radial-gradient(
+      calc(var(--stage-width) / 2 + var(--hole-spread)) 12px at
+        calc(var(--figure-left) + var(--stage-width) / 2) calc(100% - 12px),
+      #000 97%,
+      #0000
+    );
+}
+
+/* せりの穴は、スカートが通る幅まで開く。枠へ戻るために沈む間も同じ */
+.helper-dock[data-stands]:not([data-resting='true'])
+  .helper-dock__portrait[data-floor='hole']::before {
+  inset: calc(100% - 24px) calc(-1 * var(--hole-spread)) 0;
+  border-radius: 50%;
+  background: var(--floor-hole);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* どんでん返しの壁ではなく、せりから出入りする */
+.helper-dock[data-stands] .helper-dock__stage[data-turning]::before {
+  content: none;
+}
+
+.helper-dock[data-stands] .helper-dock__stage[data-turning] .helper-dock__portrait {
+  animation: none;
+}
+
+.helper-dock[data-stands='up']
+  .helper-dock__stage[data-turning='in']
+  .helper-dock__portrait::before {
+  animation: helper-floor-open 0.2s ease-out;
+}
+
+@keyframes helper-floor-open {
+  from {
+    scale: 0.2;
+  }
+  70% {
+    scale: 1.1;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .helper-dock[data-stands] {
+    --floor-light: 1;
+    --floor-shadow: #000000a6;
+    --floor-hole: #0d0a08;
+  }
+}
+
+@media (max-width: 599px) {
+  .helper-dock[data-stands] {
+    --figure-left: 16px;
+    --stage-width: 72px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .helper-dock[data-stands] {
+    --figure-left: 16px;
+    --stage-width: 64px;
+  }
 }

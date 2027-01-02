@@ -143,10 +143,10 @@ export class KyokoRig implements HelperRig {
     this.target = target
   }
 
-  speak(yomi: string) {
+  speak(yomi: string, rate = 1) {
     this.hush()
     if (!this.animates) return
-    this.queue = mouthSteps(yomi)
+    this.queue = mouthSteps(yomi).map((step) => ({ ...step, seconds: step.seconds * rate }))
     this.spokeAt = performance.now()
   }
 

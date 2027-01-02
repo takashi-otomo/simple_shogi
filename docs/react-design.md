@@ -266,7 +266,7 @@ export function useGameHistory(storage?: Storage): {
 | `Piece` | `piece: Piece`、`size?: 'board' \| 'stand'` | `pieceChar` の文字を表示。`role="img"`、`aria-label={pieceLabel(piece)}`。後手は 180° 回転、成り駒の字は `--piece-promoted`。`data-owner`、`data-promoted` 属性 |
 | `BoardCell` | `square`、`piece: Piece \| null`、`highlight: 'none' \| 'hint' \| 'selected' \| 'check'`、`onClick(square)` | `<button>`。アクセシブル名は `squareName`＋（駒があれば）半角スペース＋`pieceLabel`。例「７六 先手の歩」「５五」。`data-state` は `empty` / `piece` / `hint`（駒なし）/ `capture`（hint かつ駒あり）/ `selected` / `check`。hint の空きマスには点を表示 |
 | `Board` | `board: Board`、`selected: Square \| null`、`targets: Square[]`、`checkSquare: Square \| null`、`onSquareClick(square)` | `role="grid"`、`aria-label="将棋盤"`。81 個の `BoardCell`。上に筋 9〜1、右に段 一〜九 |
-| `Komadai` | `owner: Player`、`hand: Hand`、`selectedType: HandPieceType \| null`、`selectable: boolean`、`onSelect(type)` | `role="region"`、`aria-label="先手の持ち駒"`/`"後手の持ち駒"`。`HAND_ORDER` 順に、持っている駒だけ `<button>`（アクセシブル名「角 1枚」、`aria-pressed`）。2 枚以上なら枚数バッジ。`selectable` が false ならボタンは disabled。1 枚もなければ「持ち駒はありません」 |
+| `Komadai` | `owner: Player`、`hand: Hand`、`selectedType: HandPieceType \| null`、`selectable: boolean`、`onSelect(type)` | `role="region"`、`aria-label="先手の持ち駒"`/`"後手の持ち駒"`。`HAND_ORDER` 順に、7 種類すべての `<button>`（アクセシブル名「角 1枚」、`aria-pressed`）。駒の形で出し、2 枚以上なら重ねて枚数の数字を添える。0 枚の枠と、`selectable` が false のときは disabled。1 枚もなければ「なし」 |
 | `PlayerPlate` | `owner`、`active: boolean`、`totalSeconds`、`thinkSeconds` | `▲ 先手` / `△ 後手`、`formatClock(totalSeconds)`。active のときだけ「指す番」と「この手 {formatClock(thinkSeconds)}」。`data-active` 属性 |
 
 ### 4.2 操作部品・ダイアログ（UB）

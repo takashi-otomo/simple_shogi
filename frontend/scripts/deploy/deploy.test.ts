@@ -27,6 +27,17 @@ describe('公開の設定', () => {
     }
   })
 
+  it('案内役の動きに使った計算の使用許諾を一緒に配る', () => {
+    const licenses = read('public/licenses/guide-avatar.txt')
+    for (const source of [
+      'https://github.com/mino-minomushi/NatuPy',
+      'https://github.com/shinshin86/mesh-avatar-studio'
+    ])
+      expect(licenses).toContain(source)
+    expect(licenses.match(/^Copyright \(c\) /gm)).toHaveLength(2)
+    expect(licenses.match(/Permission is hereby granted/g)).toHaveLength(2)
+  })
+
   it('通信先を自分のサイトと Google Analytics だけに限り、ほかのサイトに埋め込ませない', () => {
     const headers = read('public/_headers')
     const csp = /Content-Security-Policy: (.*)/.exec(headers)![1]

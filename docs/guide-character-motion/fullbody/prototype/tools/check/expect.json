@@ -1,0 +1,64 @@
+{
+ "説明": "検査の基準の数値。run.mjs が読む。衣装を足して、支えの条件（sway.data の _ より後ろ）が増えたら、jumpPeakMm に足す",
+ "toleranceRatio": 0.15,
+ "standard": {
+  "volume": "635.07",
+  "softness": 1.25,
+  "damping": 0.6
+ },
+ "jumpPeakMm": {
+  "bikini": 52.5,
+  "bra": 43
+ },
+ "volumeJumpPeakMm": {
+  "bikini": {
+   "100": 9.4,
+   "635.07": 52.5,
+   "984.55": 65.5
+  }
+ },
+ "waveMaxMm": 5,
+ "nodMaxMm": 1.5,
+ "followTolPx": 0.05,
+ "weightTol": 1e-06,
+ "edgeAlpha": 8,
+ "maxVertices": 65535,
+ "face": {
+  "説明": "動きの付け方の基準（姿によらない）。利用者が挙げた投稿の 9 つの考え方。根拠は tools/check/README.md",
+  "blinkMeanSec": [
+   2,
+   6
+  ],
+  "blinkCvMin": 0.6,
+  "eyeLeadMaxSec": 0.1,
+  "headLagSec": [
+   0.2,
+   0.5
+  ],
+  "headOverMax": 0.01,
+  "angleTolDeg": 1,
+  "breathMeanSec": [
+   3,
+   5
+  ],
+  "idleHeadRangeDeg": [
+   0.5,
+   6
+  ],
+  "idleRepeatMax": 0.9,
+  "hopGravityTol": 0.02, "seriPeakPx": [145, 172], "seriLandSec": [0.7, 1.1], "seriCrouchPx": 80, "seriPushSec": 0.06, "seriSinkPx": 40, "seriSwayRatio": 1.45, "seriOutLeftPx": 12, "carryShakeDeg": 3, "carryJumpRatio": 2,
+  "lipSlowerRatio": 1.5,
+  "smileHoldMinSec": 0.4,
+  "smileFadeRatio": 2,
+  "smileFromAngrySec": [
+   0.6,
+   1.6
+  ],
+  "moodSumMax": 1.0001,
+  "hairLagSec": [
+   0.03,
+   0.4
+  ],
+  "blinkOpenRatio": 1.5
+ }
+}

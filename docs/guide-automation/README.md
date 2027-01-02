@@ -10,7 +10,7 @@
 | Markdown のマニュアル | [`docs/manual/README.md`](../manual/README.md) |
 | 赤枠と丸数字の注釈付きスクリーンショット | `frontend/public/guide/images/*.png` |
 
-画面を変えて PR を出すと、GitHub Actions がスクリーンショットを撮り直し、マニュアルを作り直して、PR ブランチにコミットします。説明文の更新は、Claude Code の Skill `generate-manual` に任せられます。
+リリースブランチに push するか、PR にラベル「撮り直し」を付けると、GitHub Actions がスクリーンショットを撮り直し、マニュアルを作り直して、同じブランチにコミットします（2027-01-02 までは PR ごとに撮っていました。[いまの決まり](../release.md#ガイドの撮り直し)）。説明文の更新は、Claude Code の Skill `generate-manual` に任せられます。
 
 このフォルダは、その仕組みを別のプロジェクトで再現できるように説明したものです。
 
@@ -32,7 +32,7 @@
 2. **撮影用シナリオ**（`frontend/src/guide/scenarios.ts`）で、撮りたい局面を URL の `?scenario=<名前>` から再現する。本番のビルドでは無効にしている。
 3. **撮影**（`frontend/scripts/guide/capture.ts`）では、Playwright がシナリオを開き、内容定義に書いた操作を実行し、注釈を重ねて PNG に保存する。前の画像との差がわずかなら、前の画像を残す。
 4. **Markdown 生成**（`frontend/scripts/guide/generate-markdown.ts`）で、同じ内容定義から `docs/manual/README.md` を書き出す。
-5. **CI**（`.github/workflows/update-guide.yml`）では、PR ごとに 3 と 4 を実行し、差分を bot がコミットする。そのコミットで CI が 2 重に動かないようにしてある。
+5. **CI**（`.github/workflows/update-guide.yml`）では、リリースブランチと、ラベル「撮り直し」の付いた PR で 3 と 4 を実行し、差分を bot がコミットする。そのコミットで CI が 2 重に動かないようにしてある。
 
 ## 関連するファイル
 

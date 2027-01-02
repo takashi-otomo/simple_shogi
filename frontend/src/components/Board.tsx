@@ -24,6 +24,10 @@ export interface BoardProps {
   arrival?: Move | null
   /** 成ったばかりの駒を、裏返して見せる */
   flip?: (NonNullable<BoardCellProps['flip']> & { square: Square }) | null
+  /** ドラッグでつかめる駒の持ち主。いま指す側だけを渡す */
+  grabbable?: Player | null
+  /** つかんでいる駒の元のマス（持ち駒なら null）と、真下の行けるマス */
+  drag?: { from: Square | null; over: Square | null; touch: boolean } | null
   /** マスごとに、先手と後手の利きの数を表示する */
   showAttacks?: boolean
   /** 手前（下側）に置く側。後手なら盤を 180 度回して見せる */
@@ -50,6 +54,8 @@ export function Board({
   slide = null,
   arrival = null,
   flip = null,
+  grabbable = null,
+  drag = null,
   showAttacks = false,
   viewer = 'sente',
   handicap,
@@ -106,7 +112,7 @@ export function Board({
         {order.map((row) => (
           <div className="board__row" role="row" key={row}>
             {order.map((col) => (
-              <div className="board__cell" role="gridcell" key={col}>
+              <div className="board__cell" role="gridcell" key={col} data-square={`${row}-${col}`}>
                 <BoardCell
                   square={{ row, col }}
                   piece={board[row][col]}
@@ -126,6 +132,15 @@ export function Board({
                   arrival={arrivalOf({ row, col })}
                   captured={capturedAt({ row, col })}
                   flip={flip && sameSquare(flip.square, { row, col }) ? flip : undefined}
+                  grabbable={grabbable !== null && board[row][col]?.owner === grabbable}
+                  dragged={Boolean(drag?.from && sameSquare(drag.from, { row, col }))}
+                  over={
+                    drag?.over && sameSquare(drag.over, { row, col })
+                      ? drag.touch
+                        ? 'touch'
+                        : 'mouse'
+                      : undefined
+                  }
                   attacks={attacks?.[row][col]}
                   onClick={onSquareClick}
                 />
