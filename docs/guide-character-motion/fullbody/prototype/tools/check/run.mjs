@@ -181,6 +181,20 @@ try {
         add(G, '', '声の大きさと口の開き', '使わない（この案内役は、声を出さない。口の形は、読みがなから決める）', '—', null)
         const hp = m.hop.hops
         add(G, '', `よろこぶ跳ねが、放物線（${m.hop.gesture ?? '身ぶりなし'}）`, hp.map((x, i) => `${i + 1} 回目: 高さ ${x.peakPx.toFixed(1)} px・空中 ${s2(x.air)}・落ち方 ÷ 重力 ${x.gRatio.toFixed(3)}（ばらつき ${x.gSpread.toExponential(1)}）`).join('、') || '跳ねない', `2 回跳ね、2 回目が低い。空中の落ち方が、重力と ${F.hopGravityTol * 100}% 以内で合う`, hp.length === 2 && hp[1].peakPx < hp[0].peakPx && hp.every((x) => Math.abs(x.gRatio - 1) <= F.hopGravityTol && x.gSpread <= F.hopGravityTol))
+        const se = m.seri
+        if (se) {
+          add(G, '', 'せりから飛び出し、着地して終わる', `深さ ${(-se.from).toFixed(0)} px から、床の上 ${se.peak.toFixed(0)} px まで・着地まで ${s2(se.landed)}・落ち方 ÷ 重力 ${se.gRatio.toFixed(3)}`, `床の上 ${F.seriPeakPx[0]}〜${F.seriPeakPx[1]} px、着地まで ${F.seriLandSec[0]}〜${F.seriLandSec[1]} 秒、落ち方が重力と ${F.hopGravityTol * 100}% 以内、終わりに床の上で立っている`, inr(se.peak, F.seriPeakPx) && inr(se.landed, F.seriLandSec) && Math.abs(se.gRatio - 1) <= F.hopGravityTol && se.done)
+          add(G, '', '飛び出す前に、前の姿が残らない', `出る瞬間に残っている画素 ${se.stale ?? '—'}`, '0', se.stale === 0)
+          add(G, '', '飛び出しが、ジャンプの形になる', `床を離れる前のしゃがみ ${se.crouch.toFixed(0)} px・床に着いてから離れるまで ${s2(se.off - se.onFloor)}・着地の沈み ${se.sink.toFixed(0)} px`, `しゃがみ ${F.seriCrouchPx} px 以上、床を踏む時間 ${F.seriPushSec} 秒以上、着地の沈み ${F.seriSinkPx} px 以上`, se.off != null && se.crouch >= F.seriCrouchPx && se.off - se.onFloor >= F.seriPushSec && se.sink >= F.seriSinkPx)
+          add(G, '', '飛び出すときの揺れが、ふつうのジャンプと同じくらい', `胸の揺れの最大 ${se.swayMm.toFixed(1)} mm（身ぶりのジャンプは ${se.jumpSwayMm.toFixed(1)} mm、${(se.swayMm / se.jumpSwayMm).toFixed(2)} 倍）`, `${F.seriSwayRatio} 倍以下`, se.swayMm <= se.jumpSwayMm * F.seriSwayRatio)
+          add(G, '', '飛び出す間、画面の左の端で体が切れない', `立っている間（12 秒）のいちばん左より ${se.outLeft.toFixed(1)} px 外`, `${F.seriOutLeftPx} px 以下`, se.outLeft <= F.seriOutLeftPx)
+        }
+        const ca = m.carry
+        if (ca) {
+          const by = {}; for (const x of ca.left) (by[x.a] ??= new Set()).add(x.keys.join('・'))
+          add(G, '', '身ぶりの途中で次へ替えても、前の身ぶりが残らない', `残った ${ca.left.length} / ${ca.cuts} 通り${ca.left.length ? `（${Object.entries(by).map(([a, s]) => `${a}: ${[...s].slice(0, 2).join(' / ')}`).join('、')}）` : ''}・手を振る途中で替えたあとの、前腕の振れ ${ca.shake.toFixed(1)} 度`, `0 通り、振れ ${F.carryShakeDeg} 度以下`, ca.left.length === 0 && ca.shake <= F.carryShakeDeg)
+          add(G, '', '身ぶりを替えた瞬間に、姿勢が飛ばない', `1 コマの動きが、ふつうの身ぶりの最大の ${ca.worst.ratio.toFixed(2)} 倍（${ca.worst.a} → ${ca.worst.b}、${ca.worst.k}）`, `${F.carryJumpRatio} 倍以下`, ca.worst.ratio <= F.carryJumpRatio)
+        }
         const sm = m.smile
         add(G, '', '笑顔は、すぐ出して、止めてから、ゆっくり消す（ヒステリシス）', `出る ${s2(sm.on)}・合図をやめてからも濃いまま ${s2(sm.holdAfterRelease)}・消える ${s2(sm.fade)}（合図は ${sm.pressSec} 秒だけ）`, `濃いまま ${F.smileHoldMinSec} 秒以上、消える時間が、出る時間の ${F.smileFadeRatio} 倍以上`, sm.on != null && sm.holdAfterRelease >= F.smileHoldMinSec && sm.fade != null && sm.fade >= sm.on * F.smileFadeRatio)
         add(G, '', '怒から喜へは、時間をかける（感情慣性）。表情の割合の合計は 1 を超えない', `怒 → 喜 ${s2(sm.fromAngry)}（ふつう → 喜は ${s2(sm.on)}）・合計の最大 ${sm.sumMax.toFixed(4)}`, `${F.smileFromAngrySec[0]}〜${F.smileFromAngrySec[1]} 秒で、ふつうからより長い。合計 ${F.moodSumMax} 以下`, inr(sm.fromAngry, F.smileFromAngrySec) && sm.fromAngry > sm.on && sm.sumMax <= F.moodSumMax)

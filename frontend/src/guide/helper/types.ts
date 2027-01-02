@@ -24,5 +24,9 @@ export interface HelperRig {
   /** 読みがなに合わせて口を動かす。rate は、ふつうの速さに対する時間の倍率 */
   speak(yomi: string, rate?: number): void
   hush(): void
+  /** 枠から出て全身で立つか、枠の中へ戻るか */
+  stand?(standing: boolean): void
+  /** 交代で消える動きを始める */
+  leave?(): void
   destroy(): void
 }

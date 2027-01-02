@@ -18,6 +18,11 @@ import { formatTimestamp } from './format'
 import type { GuideVideoTimeline } from './types'
 import timelineJson from './videoTimeline.json'
 
+vi.mock('./fullbody/loadEngine', async (original) => ({
+  ...(await original<typeof import('./fullbody/loadEngine')>()),
+  hasPictures: () => true
+}))
+
 const timeline = timelineJson as Record<string, GuideVideoTimeline>
 
 const steps = GUIDE.sections.flatMap((s) => s.steps)
@@ -172,6 +177,16 @@ describe('GuideDialog', () => {
     expect(note()).toHaveTextContent('だれが指したかは残しません')
     expect(note()).toHaveTextContent('サーバーに残し、運営が使う Notion にも写します')
     expect(note()).toHaveTextContent('記録は 180 日で消します')
+  })
+
+  it('全身で動く案内役がいる版だけ、動きに使った計算の使用許諾を出す', () => {
+    const link = () => screen.queryByRole('link', { name: '案内役の動きの使用許諾' })
+    const { rerender } = render(<GuideDialog open onClose={vi.fn()} />)
+    expect(link()).toBeNull()
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
+    rerender(<GuideDialog open onClose={vi.fn()} sendsUsage />)
+    expect(link()).toHaveAttribute('href', '/licenses/guide-avatar.txt')
+    vi.unstubAllEnvs()
   })
 
   it('駒ごとの動き方を、名前と説明の付いた図で出す', () => {
@@ -492,6 +507,34 @@ describe('GuideDialog', () => {
     const scrim = screen.getByRole('dialog').parentElement as HTMLElement
     await userEvent.setup().click(scrim)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('全身の案内役が外に立っている間は、外を押しても閉じない。休ませたら閉じる', async () => {
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('min-width: 900px'),
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    }))
+    const onClose = vi.fn()
+    const helperSetting = {
+      load: () => 'naru' as const,
+      save: () => {},
+      loadResting: () => false,
+      saveResting: () => {},
+      loadSpeed: () => 'normal' as const,
+      saveSpeed: () => {}
+    }
+    render(<GuideDialog open onClose={onClose} animates={false} helperSetting={helperSetting} />)
+    const scrim = screen.getByRole('dialog').parentElement as HTMLElement
+    const user = userEvent.setup()
+    await user.click(scrim)
+    expect(onClose).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: '案内役を休ませる' }))
+    await user.click(scrim)
+    expect(onClose).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
   it('本文を押しても閉じない', async () => {

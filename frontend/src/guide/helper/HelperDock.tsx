@@ -45,6 +45,7 @@ const GEAR =
 export function HelperDock({
   helper,
   onChange,
+  beside,
   resting,
   onRest,
   body,
@@ -59,6 +60,8 @@ export function HelperDock({
   helper: Helper
   /** 案内役を交代する */
   onChange: (helper: Helper) => void
+  /** 全身の案内役が、ダイアログの外に立つか。ずっと立ったままになる */
+  beside: boolean
   /** 休んでいるか。影だけになり、図が見えても話さない */
   resting: boolean
   onRest: (resting: boolean) => void
@@ -96,6 +99,9 @@ export function HelperDock({
   /** 次の図へ進むのを促しているか */
   const prompts = done && following !== undefined
   const other = nextHelper(helper)
+  // ダイアログの中で立つと目次や図に重なるので、名乗る間だけにする
+  const stands =
+    helper.stands === true && (beside || (turn !== null && turn.id === null && !finished))
   const aheadId = useId()
   const dock = useRef<HTMLDivElement>(null)
   const powerId = useId()
@@ -219,6 +225,9 @@ export function HelperDock({
     if (turn) playingVideos(body.current).forEach((video) => video.pause())
   }, [body, turn])
 
+  // 指す・手を振るより先に、立つか枠に戻るかを決める
+  useEffect(() => rig.current?.stand?.(stands), [animates, helper, resting, stands])
+
   // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {
     const frame = turn && frameOf(body.current, turn)
@@ -293,6 +302,7 @@ export function HelperDock({
   const change = () => {
     if (turning) return
     if (!animates) return swap()
+    rig.current?.leave?.()
     setTurning('out')
     turnTimer.current = setTimeout(() => {
       swap()
@@ -346,6 +356,8 @@ export function HelperDock({
       data-talking={turn !== null}
       data-animates={animates}
       data-resting={resting}
+      data-stands={helper.stands && (stands ? 'up' : 'in')}
+      data-beside={(beside && !resting) || undefined}
     >
       <div
         className="helper-dock__stage"

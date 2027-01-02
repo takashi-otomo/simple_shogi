@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_GA_ID?: string
   /** 'on' なら、オンラインの対局を使える。サーバー（/api）があるときだけ渡す */
   readonly VITE_ONLINE?: string
+  /** 'on' なら、「遊び方」に 3 人目の案内役を出す。絵（src/guide/fullbody/parts）があるときだけ渡す */
+  readonly VITE_GUIDE_NARU?: string
   /** ストーリーの勝ち進みの署名を確かめる、サーバーの公開鍵（「x.y」）。なければ、進みを端末だけで決める */
   readonly VITE_STORY_KEY?: string
 }

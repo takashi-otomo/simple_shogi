@@ -19,8 +19,8 @@ for x in av['parts']: x.pop('turn', None); x.pop('slide', None)   # 1 枚の面�
 av['sway'].update({'softness': 1.25, 'damping': 0.6, 'choices': ['635.07_none', '635.07_bikini', '635.07_bra', '635.07_sports'],
                    'volume': '635.07', 'volumes': ['100', '200', '300', '400', '534.21', '635.07', '743.54', '859.93', '984.55'], 'conditions': ['none', 'bikini', 'bra', 'sports']})   # 弾みを強める（利用者の注文）。支えの条件は、画面で 4 つから選べる
 W = av.setdefault('wardrobe', {'hair': {}, 'acc': {}, 'outfit': {}})
-W['hair']['base'] = {'label': 'ひだまり', 'note': '金の三つ編み', 'front': 'hairFront', 'color': None}; W['acc']['base'] = {'label': 'ひだまり', 'note': 'ぬいぐるみ・苺・花の髪飾り'}; W['acc']['none'] = {'label': 'なし', 'note': '髪飾りなし'}
-W['outfit']['base'] = {'label': 'ひだまり', 'note': '黄色のトップスと段のスカート', 'body': 'body', 'bust': 'bust', 'sway': {'data': '635.07_bikini'}}   # 薄いチューブトップ: 支えは、NatuPy の「ビキニ」の条件
+W['hair']['base'] = {'label': 'ひだまり', 'note': '金の三つ編み', 'front': 'hairFront', 'color': None}; W['acc']['base'] = {'label': 'ひだまり', 'note': '髪に留めた駒と小さな翼の髪飾り'}; W['acc']['none'] = {'label': 'なし', 'note': '髪飾りなし'}
+W['outfit']['base'] = {'label': 'ひだまり', 'note': '黄色のトップスと、段のフリルのスカート、両脇のリボンと駒の下げ物', 'body': 'body', 'bust': 'bust', 'sway': {'data': '635.07_bikini'}}   # 薄いチューブトップ: 支えは、NatuPy の「ビキニ」の条件
 av['looks'] = {'base': {'name': 'ひだまり', 'note': '金の三つ編みと、黄色の衣装（元の姿）'}, **{k: v for k, v in av.get('looks', {}).items() if k != 'base'}}
 av['tints']['hair']['colors'] = {'金': [250, 228, 182], **{k: v for k, v in av['tints']['hair']['colors'].items() if k != '金'}}
 looks = {}   # 着せ替えの姿の切り方: rig/outfits/<id>.json（衣装ごとの仕様）から読む

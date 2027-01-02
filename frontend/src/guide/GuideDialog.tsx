@@ -10,8 +10,8 @@ import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
 import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
 import { HelperDock } from './helper/HelperDock'
 import { HelperPicture, TalkMark } from './helper/HelperPicture'
+import { availableHelpers, findHelper, type Helper } from './helper/helpers'
 import { HelperSettings } from './helper/HelperSettings'
-import { HELPERS, type Helper } from './helper/helpers'
 import { SHOT_FRAMES } from './helper/shotFrames'
 import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
@@ -24,10 +24,14 @@ import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
 import { prefersReducedMotion } from '../hooks/useArrival'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
+
+/** 全身の案内役が、ダイアログの左の外に立てる画面（GuideDialog.css の guide-dialog--beside） */
+const BESIDE_QUERY = '(min-width: 900px) and (min-height: 501px)'
 
 export interface GuideDialogProps {
   open: boolean
@@ -393,7 +397,7 @@ function GuideDialogContent({
   const body = useRef<HTMLDivElement>(null)
   const [moves] = useState(() => animates && !prefersReducedMotion())
   const [turn, setTurn] = useState<HelperTurn | null>(null)
-  const [helper, setHelper] = useState(() => HELPERS[helperSetting?.load() ?? 'itoha'])
+  const [helper, setHelper] = useState(() => findHelper(helperSetting?.load()))
   const changeHelper = (next: Helper) => {
     setHelper(next)
     helperSetting?.save(next.id)
@@ -409,6 +413,8 @@ function GuideDialogContent({
     helperSetting?.saveSpeed(next)
   }
   const [settingUp, setSettingUp] = useState(false)
+  // 全身の案内役は、左に立つ幅があれば、目次に重ならないよう、ダイアログの外に立つ
+  const beside = useMediaQuery(BESIDE_QUERY) && helper.stands === true
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
@@ -488,14 +494,16 @@ function GuideDialogContent({
           open
           title="遊び方"
           message={GUIDE.intro}
-          className="guide-dialog"
+          className={beside ? 'guide-dialog guide-dialog--beside' : 'guide-dialog'}
           onClose={onClose}
-          closeOnBackdrop
+          // 外に立つ案内役を押そうとして外れたときに、閉じないようにする
+          closeOnBackdrop={!beside || resting}
           closeInCorner
           actions={
             <HelperDock
               helper={helper}
               onChange={changeHelper}
+              beside={beside}
               resting={resting}
               onRest={restHelper}
               body={body}
@@ -669,6 +677,11 @@ function GuideDialogContent({
                 {playsOnline && (
                   <a href="/licenses/qrcode-generator.txt" target="_blank" rel="noreferrer">
                     QR コードの部品の使用許諾
+                  </a>
+                )}
+                {availableHelpers().some(({ stands }) => stands) && (
+                  <a href="/licenses/guide-avatar.txt" target="_blank" rel="noreferrer">
+                    案内役の動きの使用許諾
                   </a>
                 )}
                 音声: {voiceCredit(GUIDE.voice)}

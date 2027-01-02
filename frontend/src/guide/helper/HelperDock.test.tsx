@@ -3,11 +3,17 @@ import type { GuideSpeed } from '../../application/ports/guideHelper'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GUIDE } from '../content'
+import { FullbodyRig } from '../fullbody/FullbodyRig'
 import { HelperDock } from './HelperDock'
 import { HelperPicture } from './HelperPicture'
 import { HELPERS } from './helpers'
 import { SHOT_FRAMES } from './shotFrames'
 import { GREETING, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
+
+vi.mock('../fullbody/loadEngine', async (original) => ({
+  ...(await original<typeof import('../fullbody/loadEngine')>()),
+  hasPictures: () => true
+}))
 
 const { itoha, kyoko } = HELPERS
 
@@ -26,10 +32,12 @@ const rect = (top: number, height: number) => ({ top, height, bottom: top + heig
 function Guide({
   animates = true,
   speed = 'normal',
+  beside = false,
   held = false
 }: {
   animates?: boolean
   speed?: GuideSpeed
+  beside?: boolean
   held?: boolean
 }) {
   const body = useRef<HTMLDivElement>(null)
@@ -58,6 +66,7 @@ function Guide({
       <HelperDock
         helper={helper}
         onChange={setHelper}
+        beside={beside}
         resting={resting}
         onRest={setResting}
         body={body}
@@ -119,6 +128,7 @@ describe('HelperDock', () => {
   })
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllEnvs()
     vi.restoreAllMocks()
     onSettings.mockClear()
   })
@@ -804,5 +814,51 @@ describe('HelperDock', () => {
       expect(call()).toBeInTheDocument()
       expect(bubble()).toBeNull()
     })
+  })
+
+  /** 全身の案内役に交代する */
+  const callThird = () => {
+    change('京子さん')
+    wait(TURN_IN_MS)
+    change('ナル')
+    return document.querySelector('.helper-dock')!
+  }
+
+  it('全身の案内役は、ダイアログの外では、黙っても立ったまま。休むと消える', () => {
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
+    render(<Guide beside />)
+    expect(document.querySelector('.helper-dock')).not.toHaveAttribute('data-stands')
+    const dock = callThird()
+    expect(dock).toHaveAttribute('data-stands', 'up')
+    expect(dock).toHaveAttribute('data-beside', 'true')
+    wait(TURN_IN_MS)
+    press('ナルの説明を閉じる')
+    expect(dock).toHaveAttribute('data-stands', 'up')
+    press('案内役を休ませる')
+    expect(dock).not.toHaveAttribute('data-beside')
+  })
+
+  it('外に立つ幅がなければ、全身の案内役が立つのは名乗る間だけ', () => {
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
+    render(<Guide />)
+    const dock = callThird()
+    expect(dock).toHaveAttribute('data-stands', 'up')
+    waitFor(() => dock.getAttribute('data-stands') === 'in')
+    scrollTo(950)
+    expect(bubble()).not.toBeNull()
+    expect(dock).toHaveAttribute('data-stands', 'in')
+  })
+
+  it('全身の案内役は、交代で消える前に、せりへ沈む', () => {
+    vi.stubEnv('VITE_GUIDE_NARU', 'on')
+    const leave = vi.spyOn(FullbodyRig.prototype, 'leave')
+    render(<Guide />)
+    change('京子さん')
+    wait(TURN_IN_MS)
+    change('ナル')
+    wait(TURN_IN_MS)
+    expect(leave).not.toHaveBeenCalled()
+    press('案内役をイトハに交代')
+    expect(leave).toHaveBeenCalledOnce()
   })
 })

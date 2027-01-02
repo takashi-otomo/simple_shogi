@@ -13,10 +13,12 @@ py $V/tools/layers.py $V/art/base1/body $V/rig/avatar.base1.json $V/art/base1/pa
 py $V/tools/spread.py $J $V/art/base1 $P 2>&1 | tail -1                                               # 広げた姿から、腕・脚・胸・スカートを分ける
 /usr/bin/python3 $V/tools/wardrobe_base.py $J | cut -c1-40                                            # 着せ替えの枠と、衣装の仕様を、数値に書く
 py $V/tools/split.py $J $V/art/base1t/split-upper $P 2>&1 | tail -2                                   # 頭を、素体・髪・髪飾りに分ける
+py $V/tools/redress.py $J $V/art/base1t/split-upper $P $V/art/redo2-under $V/art/redo2 2>&1 | tail -6           # 頭・首・腰・太ももの飾りを、作り直したものに替える（経緯の 52）
 py $V/tools/braid_join.py $J $P 2>&1 | tail -3                                                        # 三つ編みのつけ根を、横髪の下へ延ばす
 for f in $V/rig/outfits/*.json; do
   n=$(basename "$f" .json)
   if [ -f "$V/art/outfits/$n/upper/nohair.png" ]; then py $V/tools/outfit.py $J $V/art/outfits/$n $P $V/art/base1/spread/spread.png 2>&1 | tail -1 | cut -c1-120
   else echo "衣装 $n: 絵がまだない（art/outfits/$n/upper/nohair.png）ので、飛ばした"; fi
 done
+py $V/tools/crumbs.py $J $P                                                                            # 胴に残った、離れた小さなかけらを消す
 cd $V && /usr/bin/python3 build.py base1t
