@@ -274,12 +274,21 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* 話している人の名前。枠の上の線に重ねる */
-.helper-dock__name {
+/* 枠の上の線に重ねる札。左に話している人の名前、右に次の行き先 */
+.helper-dock__tags {
   position: absolute;
   top: -11px;
+  right: 14px;
   left: 14px;
   display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.helper-dock__name {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: 3px;
   height: 20px;
@@ -290,6 +299,48 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
+}
+
+/* 幅が足りなければ、行き先の終わりを省く。押すと、その題名の所へ移る */
+.helper-dock__ahead {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 20px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1.5px solid var(--ai);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ai);
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.helper-dock__ahead b {
+  margin-left: 0.4em;
+}
+
+.helper-dock__bubble[data-prompts='true'] {
+  cursor: pointer;
+}
+
+/* 行き先を出す間は、話し終えた印の点を畳んで、場所を譲る */
+.helper-dock__bubble:has(.helper-dock__ahead) .helper-dock__name i {
+  display: none;
+}
+
+/* 「次へ」が広がるのに続けて、そちらの側から出る */
+.helper-dock[data-animates='true'] .helper-dock__ahead {
+  animation: helper-ahead-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) 0.1s backwards;
+}
+
+@keyframes helper-ahead-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
 }
 
 .helper-dock__name i {

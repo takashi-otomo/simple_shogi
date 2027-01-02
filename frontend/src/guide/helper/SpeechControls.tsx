@@ -16,6 +16,8 @@ export function SpeechControls({
   paused,
   toFirst,
   waits,
+  prompts,
+  aheadId,
   onBack,
   onPause,
   onNext
@@ -28,6 +30,10 @@ export function SpeechControls({
   toFirst: boolean
   /** 話し終えて、「次へ」を押されるのを待っているか */
   waits: boolean
+  /** 図の説明が済んで、次の図へ進むのを促すか。使わない「止める」の場所まで「次へ」を広げ、言葉を添える */
+  prompts: boolean
+  /** 行き先を書いた札の id */
+  aheadId?: string
   onBack: () => void
   onPause: () => void
   onNext: () => void
@@ -51,7 +57,7 @@ export function SpeechControls({
   const nextLabel = toFirst ? '最初の図へ' : '次へ'
 
   return (
-    <div className="speech-controls">
+    <div className="speech-controls" data-prompts={prompts}>
       <button
         type="button"
         aria-label="前へ"
@@ -70,6 +76,7 @@ export function SpeechControls({
         title={pauseLabel}
         data-paused={paused}
         disabled={!canPause}
+        aria-hidden={prompts || undefined}
         onClick={() => press(bubble.current, [0, 0], onPause)}
       >
         <svg ref={bubble} viewBox="0 0 24 24" aria-hidden="true">
@@ -82,10 +89,13 @@ export function SpeechControls({
       </button>
       <button
         type="button"
+        className="speech-controls__next"
         aria-label={nextLabel}
+        aria-describedby={aheadId}
         title={nextLabel}
         onClick={() => press(next.current, toFirst ? [0, -SHIFT] : [SHIFT, 0], onNext)}
       >
+        {prompts && <span>次へ</span>}
         <svg ref={next} viewBox="0 0 24 24" aria-hidden="true">
           <path
             d={toFirst ? 'M5.5 4.5h13M12 20V9M6.5 14.2 12 8.7l5.5 5.5' : 'M9.5 5.5 16 12l-6.5 6.5'}

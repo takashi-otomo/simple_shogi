@@ -48,7 +48,7 @@ export function HelperDock({
   resting,
   onRest,
   body,
-  order,
+  stops,
   animates,
   speed,
   held,
@@ -63,8 +63,8 @@ export function HelperDock({
   resting: boolean
   onRest: (resting: boolean) => void
   body: RefObject<HTMLElement | null>
-  /** 説明できる図の id。本文に出ている順 */
-  order: readonly string[]
+  /** 説明できる図と、その題名。本文に出ている順 */
+  stops: readonly { id: string; title: string }[]
   animates: boolean
   /** 文字の速さ */
   speed: GuideSpeed
@@ -86,11 +86,18 @@ export function HelperDock({
   const finished = turn !== null && spokenTurn === turn
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
-  const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
-  const preceding = turn?.id ? order[order.indexOf(turn.id) - 1] : undefined
+  const stop = turn?.id ? stops.findIndex(({ id }) => id === turn.id) : -1
+  const following = stop < 0 ? undefined : stops[stop + 1]
+  const preceding = stops[stop - 1]
   const paused = turn !== null && pausedTurn === turn
   const flows = animates && speed !== 'instant'
+  /** 図の説明がひととおり済んだか。動かさないときは、全文がはじめから出ている */
+  const done = isLast && (finished || !animates)
+  /** 次の図へ進むのを促しているか */
+  const prompts = done && following !== undefined
   const other = nextHelper(helper)
+  const aheadId = useId()
+  const dock = useRef<HTMLDivElement>(null)
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
   const gear = useRef<SVGSVGElement>(null)
@@ -215,7 +222,9 @@ export function HelperDock({
   // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {
     const frame = turn && frameOf(body.current, turn)
-    rig.current?.look(finished ? null : (frame ?? null))
+    // 図の説明が済んだら、次に押す所を見る
+    const next = prompts ? dock.current?.querySelector('.speech-controls__next') : null
+    rig.current?.look((finished ? next : frame) ?? null)
     rig.current?.act(
       !turn
         ? 'talk'
@@ -223,7 +232,7 @@ export function HelperDock({
           ? 'joy'
           : turn.line.pose
     )
-  }, [animates, body, finished, helper, turn])
+  }, [animates, body, finished, helper, prompts, turn])
 
   // 説明している所が見えるまで動かす
   useEffect(() => {
@@ -315,7 +324,7 @@ export function HelperDock({
     if (!turn || !id) return guide()
     if (!isLast) return speakAt(id, turn.id === null ? 0 : turn.at + 1, true)
     // 図の最後まで来たら、次の図へ。最後の図からは、最初の図へ戻る
-    const next = following ?? order[0]
+    const next = (following ?? stops[0]).id
     bring(body.current?.querySelector<HTMLElement>(`[data-helper-shot="${next}"]`))
     speakAt(next, GREETING, false)
   }
@@ -324,13 +333,14 @@ export function HelperDock({
   const goBack = () => {
     if (!turn || turn.id === null) return
     if (turn.at !== GREETING) speakAt(turn.id, turn.at - 1, true)
-    else if (preceding) speakAt(preceding, helper.talks[preceding].points.length - 1, true)
+    else if (preceding) speakAt(preceding.id, helper.talks[preceding.id].points.length - 1, true)
   }
   const canGoBack =
     turn !== null && turn.id !== null && (turn.at !== GREETING || preceding !== undefined)
 
   return (
     <div
+      ref={dock}
       className="helper-dock"
       data-helper={helper.id}
       data-talking={turn !== null}
@@ -422,7 +432,9 @@ export function HelperDock({
             role="group"
             aria-label={`${helper.name}の説明`}
             data-speaking={!finished && !paused && !held}
-            onClick={skip}
+            data-prompts={prompts}
+            // 促している間は、どこを押しても進めるようにする。キーボードと読み上げには「次へ」がある
+            onClick={prompts ? goNext : skip}
           >
             <svg
               className="helper-dock__tail"
@@ -432,11 +444,24 @@ export function HelperDock({
             >
               <path d="M40 2 1 9l39 13" />
             </svg>
-            <span className="helper-dock__name" aria-hidden="true">
-              {helper.name}
-              <i />
-              <i />
-              <i />
+            <span className="helper-dock__tags">
+              <span className="helper-dock__name" aria-hidden="true">
+                {helper.name}
+                <i />
+                <i />
+                <i />
+              </span>
+              {done && (
+                <span className="helper-dock__ahead" id={aheadId}>
+                  {following ? (
+                    <>
+                      次は<b>{following.title}</b>
+                    </>
+                  ) : (
+                    '説明は、これで全部です'
+                  )}
+                </span>
+              )}
             </span>
             <p className="helper-dock__spoken" aria-live="polite">
               {turn.line.text}
@@ -453,6 +478,8 @@ export function HelperDock({
             paused={paused}
             toFirst={isLast && !following}
             waits={finished && turn.id !== null}
+            prompts={prompts}
+            aheadId={done ? aheadId : undefined}
             onBack={goBack}
             onPause={() => setPausedTurn(paused ? null : turn)}
             onNext={goNext}
