@@ -458,6 +458,17 @@
     line-height: 1.45;
   }
 
+  /* 題名が入るように、札の余白を詰める */
+  .helper-dock__tags {
+    right: 6px;
+    left: 10px;
+    gap: 4px;
+  }
+
+  .helper-dock__ahead {
+    padding: 0 7px;
+  }
+
   .helper-dock__call {
     grid-area: 2 / 2 / 3 / 3;
     align-self: center;
