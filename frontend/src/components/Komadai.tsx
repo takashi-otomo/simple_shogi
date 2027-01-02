@@ -12,6 +12,8 @@ export interface KomadaiProps {
   selectable: boolean
   /** ヒントで示す駒 */
   hintedType?: HandPieceType | null
+  /** つかんで、盤へ運んでいる駒。1 枚減らして見せる */
+  draggedType?: HandPieceType | null
   onSelect: (type: HandPieceType) => void
 }
 
@@ -26,6 +28,7 @@ export function Komadai({
   selectedType,
   selectable,
   hintedType = null,
+  draggedType = null,
   onSelect
 }: KomadaiProps) {
   const empty = HAND_ORDER.every((type) => hand[type] === 0)
@@ -43,6 +46,7 @@ export function Komadai({
       </p>
       {HAND_ORDER.map((type) => {
         const count = hand[type]
+        const shown = draggedType === type ? Math.max(0, count - 1) : count
         return (
           <button
             key={type}
@@ -52,12 +56,13 @@ export function Komadai({
             aria-label={`${handPieceChar(type)} ${count}枚`}
             aria-pressed={selectedType === type}
             data-hinted={hintedType === type ? 'true' : undefined}
-            data-held={count > 0 ? 'true' : undefined}
+            data-held={shown > 0 ? 'true' : undefined}
+            data-grabbable={selectable && count > 0 ? 'true' : undefined}
             disabled={!selectable || count === 0}
             onClick={() => onSelect(type)}
           >
             <span className="komadai__char">{handPieceChar(type)}</span>
-            <span className="komadai__count">{count}</span>
+            <span className="komadai__count">{shown}</span>
           </button>
         )
       })}

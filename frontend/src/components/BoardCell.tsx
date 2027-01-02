@@ -28,6 +28,12 @@ export interface BoardCellProps {
   handicap?: Handicap | null
   /** 成ったばかりの駒を、裏返して見せる */
   flip?: PieceProps['flip']
+  /** ドラッグでつかめる駒か */
+  grabbable?: boolean
+  /** この駒をつかんで、ほかの場所へ運んでいる */
+  dragged?: boolean
+  /** 運んでいる駒の真下の、行けるマス。指なら、指に隠れない大きな輪を出す */
+  over?: 'mouse' | 'touch'
   /** 表示する利きの数。省略すると表示しない */
   attacks?: AttackCount
   onClick: (square: Square) => void
@@ -57,6 +63,9 @@ export function BoardCell({
   viewer = 'sente',
   handicap,
   flip,
+  grabbable,
+  dragged,
+  over,
   attacks,
   onClick
 }: BoardCellProps) {
@@ -81,6 +90,9 @@ export function BoardCell({
       data-last={lastMove}
       data-hinted={hinted ? 'true' : undefined}
       data-refuted={refuted ? 'true' : undefined}
+      data-grabbable={grabbable ? 'true' : undefined}
+      data-dragged={dragged ? 'true' : undefined}
+      data-over={over}
       onClick={() => onClick(square)}
     >
       {captured && (

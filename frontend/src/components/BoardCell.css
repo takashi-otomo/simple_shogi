@@ -33,6 +33,52 @@
   scale: 1.1;
 }
 
+/* つかんだ駒の元のマス。駒は薄く残し、持ち上げない */
+.board-cell[data-dragged] > .piece {
+  translate: none;
+  scale: none;
+  opacity: 0.3;
+}
+
+.board-cell[data-dragged]::before {
+  display: none;
+}
+
+/* つかめる駒。指で触っても、ページを動かしたり、文字を選んだりしない */
+.board-cell[data-grabbable] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .board-cell[data-grabbable] {
+    cursor: grab;
+  }
+}
+
+/* 運んでいる駒の真下の、行けるマス */
+.board-cell[data-over] {
+  z-index: 5;
+  background: var(--cell-selected);
+  box-shadow: inset 0 0 0 3px var(--cell-hint);
+}
+
+/* 指に隠れないように、マスより大きい輪を出す */
+.board-cell[data-over='touch']::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 210%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cell-capture);
+  box-shadow: inset 0 0 0 2px var(--cell-hint);
+  translate: -50% -50%;
+  content: '';
+  pointer-events: none;
+}
+
 /* 駒は形で切り抜いていて影が出ないので、駒の下に影だけを敷く */
 .board-cell[data-state='selected']::before {
   position: absolute;
