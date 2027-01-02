@@ -15,7 +15,7 @@ const { itoha, kyoko } = HELPERS
 const PICTURES = ['start-dialog', 'drop-select']
 const shots = GUIDE.sections
   .flatMap(({ steps }) => steps)
-  .flatMap(({ shot }) => (shot && PICTURES.includes(shot.id) ? [shot] : []))
+  .flatMap(({ shot, title }) => (shot && PICTURES.includes(shot.id) ? [{ ...shot, title }] : []))
 const [first, second] = shots
 const talk = itoha.talks[first.id]
 
@@ -65,7 +65,7 @@ function Guide({
         resting={resting}
         onRest={setResting}
         body={body}
-        order={shots.map(({ id }) => id)}
+        stops={shots}
         animates={animates}
         speed={speed}
         held={held}
@@ -274,6 +274,61 @@ describe('HelperDock', () => {
     })
   })
 
+  describe('次の説明への促し', () => {
+    const controls = () => document.querySelector('.speech-controls')!
+    const ahead = () => bubble()!.querySelector('.helper-dock__ahead')?.textContent
+    /** 図の最後の番号まで進め、話し終えるまで待つ */
+    const finish = ({ points }: typeof talk) => {
+      points.forEach(() => press('次へ'))
+      waitFor(() => shown() === points.at(-1)!.text)
+      wait(1000)
+    }
+
+    it('図の説明を話し終えたら、行き先の名前を出し、「止める」の場所まで「次へ」を広げる', () => {
+      render(<Guide />)
+      scrollTo(950)
+      expect(ahead()).toBeUndefined()
+      talk.points.forEach(() => press('次へ'))
+      expect(ahead()).toBeUndefined()
+      waitFor(() => shown() === talk.points.at(-1)!.text)
+      wait(1000)
+      expect(ahead()).toBe(`次は${second.title}`)
+      expect(controls()).toHaveAttribute('data-prompts', 'true')
+      expect(screen.queryByRole('button', { name: '止める' })).toBeNull()
+      expect(button('次へ')).toHaveTextContent('次へ')
+      expect(button('次へ')).toHaveAccessibleDescription(`次は${second.title}`)
+    })
+
+    it('促している間は、吹き出しを押しても次の図へ進む', () => {
+      render(<Guide />)
+      scrollTo(950)
+      finish(talk)
+      fireEvent.click(bubble()!)
+      expect(spoken()).toBe(itoha.talks[second.id].greeting.text)
+      expect(ahead()).toBeUndefined()
+      expect(button('止める')).toBeEnabled()
+    })
+
+    it('最後の図では、終わりを知らせる。吹き出しを押しても、最初の図へは戻らない', () => {
+      render(<Guide />)
+      scrollTo(2950)
+      finish(itoha.talks[second.id])
+      expect(ahead()).toBe('説明は、これで全部です')
+      expect(controls()).toHaveAttribute('data-prompts', 'false')
+      fireEvent.click(bubble()!)
+      expect(spoken()).toBe(itoha.talks[second.id].points.at(-1)!.text)
+      expect(button('最初の図へ')).toBeInTheDocument()
+    })
+
+    it('「動き なし」では、全文が出ているので、最後の番号に来たらすぐに出す', () => {
+      render(<Guide animates={false} />)
+      scrollTo(950)
+      expect(ahead()).toBeUndefined()
+      talk.points.forEach(() => press('次へ'))
+      expect(ahead()).toBe(`次は${second.title}`)
+    })
+  })
+
   describe('説明の操作', () => {
     it('幅を取らないよう、文字を出さずに印だけを置き、名前は読み上げと説明に残す', () => {
       render(<Guide />)
@@ -405,11 +460,13 @@ describe('HelperDock', () => {
       expect(button('前へ')).toBeDisabled()
     })
 
-    it('話し終えたら「止める」は押せない。場所は空けない', () => {
+    it('話し終えたら「止める」は押せない。場所は「次へ」が引き取る', () => {
       render(<Guide />)
       scrollTo(950)
       talk.points.forEach(() => press('次へ'))
-      waitFor(() => button('止める').hasAttribute('disabled'))
+      waitFor(() =>
+        screen.getByRole('button', { name: '止める', hidden: true }).hasAttribute('disabled')
+      )
       expect(button('前へ')).toBeEnabled()
     })
   })

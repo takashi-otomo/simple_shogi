@@ -418,8 +418,11 @@ function GuideDialogContent({
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
-  const pictureIds = useMemo(
-    () => sections.flatMap(({ steps }) => steps.flatMap(({ shot }) => shot?.id ?? [])),
+  const stops = useMemo(
+    () =>
+      sections.flatMap(({ steps }) =>
+        steps.flatMap(({ shot, title }) => (shot ? { id: shot.id, title } : []))
+      ),
     [sections]
   )
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
@@ -504,7 +507,7 @@ function GuideDialogContent({
                 resting={resting}
                 onRest={restHelper}
                 body={body}
-                order={pictureIds}
+                stops={stops}
                 animates={moves}
                 speed={speed}
                 held={settingUp}
