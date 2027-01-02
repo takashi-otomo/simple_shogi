@@ -78,6 +78,14 @@ const TRIALS: readonly { id: string; label: string; trials: readonly DeepTrial[]
   { id: 'place', label: '駒の位置', trials: ['place'] },
   { id: 'phase', label: '序盤と終盤の重み', trials: ['phase'] }
 ]
+/** 段階 24 だけに使う候補。ほかの段階の読みは変えない（#586） */
+const LEVEL24_TRIALS: readonly DeepTrial[] = [
+  'repetition',
+  'history',
+  'exchange',
+  'escape',
+  'place'
+]
 /** この段階から上は 1 局が重いので、隣どうしだけを少ない局数で確かめる */
 const FIRST_HEAVY_LEVEL = 21
 /** 離れた段階どうしは勝敗がほぼ決まっているので、少ない局数で確かめる。0 なら対局しない */
@@ -100,6 +108,22 @@ export const SUITES: readonly Suite[] = [
       games: 200,
       expect: [{ kind: 'rate', min: 0.5 }]
     }))
+  },
+  {
+    id: 'level24',
+    title: '段階24 の候補',
+    purpose: '段階24 だけに使う読み方の候補が、いまの読み方より強いかを確かめる（#586）',
+    premise:
+      '平手・時間制限なし・クセなし。どちらも 1 手 6.4 万局面で、片方にだけ、誤りの修正 3 つ・玉の逃げ道・駒の位置をまとめて入れる。勝率は変更した側のもの。55% 以上なら進める',
+    cases: [
+      {
+        id: 'combined',
+        label: '3 つをまとめた読み 対 いまの読み',
+        conditions: { a: `${TRIAL_BASE}+${LEVEL24_TRIALS.join('+')}` as const, b: TRIAL_BASE },
+        games: 200,
+        expect: [{ kind: 'rate', min: 0.5 }]
+      }
+    ]
   },
   {
     id: 'strength',
