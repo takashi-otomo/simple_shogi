@@ -50,6 +50,7 @@
 書き方は `docs/issues.md`、ひな型は `.github/ISSUE_TEMPLATE/task.md`。人物の設計の Issue は対象外（`docs/character-sheets/adding.md`）。
 
 - Issue を作る・直すときは、先頭の 4 行（種類・状態・次の一手・最終確認）と、完了の定義を必ず書く。チェックボックスは完了の定義にだけ置き、開いている条件には担当と確かめ方、済んだ条件には証拠を書く
+- **着手したら、ほかの作業より先に、その Issue の状態を `進行中` にし、次の一手と最終確認を直す。** PR を出すまで待たない（PR の前は、Issue の状態だけが着手の目印になるため）。手を止めるときは `待ち（…）` か `先送り（…）` にする
 - **PR をマージしたら、同じ流れの中で、その Issue の条件に印と証拠を付け、状態と次の一手を直す。** 全部そろったら閉じる。証拠がなければ印を付けない
 - 書いたあとに `node scripts/issues/check.mjs <番号>` を流し、直す所がないことを確かめる
 - 公開していないリポジトリの名前・番号・リンクと、そこに続きがあることを、Issue・PR・コメントに書かない
@@ -59,8 +60,9 @@
 1. 最新の develop を取得 (`git fetch origin`)
 2. develop から、新しいブランチと worktree を作成 (`git worktree add --no-track ../simple_shogi-xxx -b feature/xxx origin/develop`)。`hotfix/*` は `origin/main` から作る
 3. 作った worktree に移る (`cd ../simple_shogi-xxx`)
-4. Docker環境を起動 (`docker-compose up -d`)。コンテナ名 `shogi-frontend` とポート 8080 は 1 つしか使えないので、先に `docker ps` で確かめ、ほかのセッションが使っていたら止めない
-5. 開発を開始する
+4. 元の Issue があれば、状態を `進行中` にする（「Issue のルール」）
+5. Docker環境を起動 (`docker-compose up -d`)。コンテナ名 `shogi-frontend` とポート 8080 は 1 つしか使えないので、先に `docker ps` で確かめ、ほかのセッションが使っていたら止めない
+6. 開発を開始する
 
 ### タスク開始時の手順
 
