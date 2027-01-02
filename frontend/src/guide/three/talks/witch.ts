@@ -6,7 +6,7 @@ import { WITCH_NAME } from '../names'
 export const WITCH_HELLO: HelperLine = {
   pose: 'cheer',
   text: `${WITCH_NAME}だよ。さあ、盤の上の魔法を、ひとつずつ教えてあげよう。`,
-  yomi: 'まじょだよ。さあ、ばんのうえのまほうお、ひとつずつおしえてあげよう。'
+  yomi: 'よるのだよ。さあ、ばんのうえのまほうお、ひとつずつおしえてあげよう。'
 }
 
 /** 図の id ごとの説明。落ち着いた大人の話し方で、ときどき魔法にたとえる。一人称は「私」 */
