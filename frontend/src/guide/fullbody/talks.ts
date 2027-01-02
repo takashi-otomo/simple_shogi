@@ -148,7 +148,7 @@ export const NARU_TALKS: Record<string, HelperTalk> = {
   'helper-controls': talk(
     line(
       'cheer',
-      '私の説明は、自分のペースで読めます。置いていったりしませんよ。',
+      'わたしの説明は、自分のペースで読めます。置いていったりしませんよ。',
       'わたしのせつめいわ、じぶんのぺーすでよめます。おいていったりしませんよ。'
     ),
     line(

@@ -15,6 +15,12 @@ describe('ナルのせりふ', () => {
     expect(own.filter((text) => others.includes(text))).toEqual([])
   })
 
+  it('一人称は「わたし」にそろえる', () => {
+    const own = [NARU_HELLO.text, ...Object.values(NARU_TALKS).flatMap(textsOf)]
+    expect(own.filter((text) => /私|あたし|ぼく|僕/.test(text))).toEqual([])
+    expect(own.filter((text) => text.includes('わたし')).length).toBeGreaterThan(0)
+  })
+
   it('口ぐせは、1 つの図に 1 回まで。続く図には入れない', () => {
     const counts = Object.values(NARU_TALKS).map(
       (talk) => textsOf(talk).join('').split('なるほどですね').length - 1
