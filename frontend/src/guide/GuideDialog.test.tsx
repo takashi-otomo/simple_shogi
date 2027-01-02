@@ -273,7 +273,7 @@ describe('GuideDialog', () => {
     )
     const { unmount } = render(guide())
     const legends = () => screen.queryAllByTitle('案内役が説明します')
-    expect(legends()).toHaveLength(84)
+    expect(legends()).toHaveLength(88)
     fireEvent.click(screen.getByRole('button', { name: '案内役を休ませる' }))
     expect(resting).toBe(true)
     expect(legends()).toHaveLength(0)
@@ -285,7 +285,7 @@ describe('GuideDialog', () => {
     expect(legends()).toHaveLength(0)
     fireEvent.click(screen.getByText('案内役を呼ぶ'))
     expect(resting).toBe(false)
-    expect(legends()).toHaveLength(84)
+    expect(legends()).toHaveLength(88)
     expect(screen.getByRole('group', { name: 'イトハの説明' })).toHaveTextContent('イトハです')
   })
 
