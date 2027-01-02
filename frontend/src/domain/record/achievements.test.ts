@@ -36,6 +36,10 @@ describe('addGame', () => {
     })
   })
 
+  it('レベル 21 からの勝ちは、レベルの目標にしない', () => {
+    expect(addGame(emptyProgress, cpuRecord({ level: 21 })).earned).toEqual([])
+  })
+
   it('負け・引き分け・人どうしは数えない', () => {
     for (const record of [
       cpuRecord({ result: 'loss', style: 'bougin' }),

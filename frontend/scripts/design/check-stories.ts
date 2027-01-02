@@ -2,6 +2,7 @@
  * ストーリーごとに、設定シート・一覧・関係の一覧・相関図・名簿の食い違いを調べる。
  * 読んで判断する点は、エージェントが見る（docs/stories/README.md の「整合性の検査」）
  */
+import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import type { CpuCharacter, StoryId } from '../../src/domain/cpu/character'
@@ -10,6 +11,7 @@ import { styleName } from '../../src/domain/cpu/opponent'
 import { STORIES as APP_STORIES } from '../../src/domain/cpu/story'
 import { characterText } from '../../src/presentation/cpuCharacters'
 import type { CharacterText } from '../../src/presentation/stories/types'
+import { storyRoot, withSources } from './story-root'
 
 export interface Member {
   id: string
@@ -333,11 +335,12 @@ const STORIES: readonly {
 ]
 
 async function main() {
-  const docs = fileURLToPath(new URL('../../../docs/', import.meta.url))
+  const docs = `${storyRoot()}docs/`
   const read = (path: string) => readFile(docs + path, 'utf8')
   const roster = await read('stories/roster.md')
   let total = 0
-  for (const { id: storyId, title, dir, doc, diagram, ownList } of STORIES) {
+  const stories = withSources(STORIES, ({ doc }) => existsSync(docs + doc))
+  for (const { id: storyId, title, dir, doc, diagram, ownList } of stories) {
     const files = (await readdir(docs + dir)).filter((file) => file.endsWith('.md')).sort()
     const sheets = await Promise.all(
       files.map(async (file) => ({ id: file.slice(0, -3), text: await read(`${dir}/${file}`) }))
@@ -353,7 +356,7 @@ async function main() {
         diagram: await read(`images/characters/${diagram}.svg`),
         ownList
       }),
-      ...checkRoster(members, roster, title),
+      ...checkRoster(members, roster, roster.includes(`| ${title} |`) ? title : storyId),
       ...checkApp(members, APP_STORIES[storyId].members)
     ]
     const empty = emptyLevels(APP_STORIES[storyId].members)

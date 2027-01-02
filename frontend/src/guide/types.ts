@@ -4,6 +4,7 @@
  * (3) Playwright による注釈付きスクリーンショットを作る。
  */
 
+import type { PieceType } from '../domain/shogi/types'
 import type { TacticId } from './tactics/sequences'
 
 /** 撮影用に画面を再現するシナリオの名前（src/guide/scenarios.ts で定義） */
@@ -101,10 +102,22 @@ export interface GuideShot {
   alt: string
 }
 
+/** 駒の動き方の図 1 つ。印の位置は対局のルールから計算する（pieceMoves.ts） */
+export interface GuidePieceMove {
+  type: PieceType
+  promoted?: boolean
+  /** 駒の名前と読み */
+  name: string
+  /** 動き方の説明 */
+  caption: string
+}
+
 export interface GuideStep {
   title: string
   /** 段落ごとの本文 */
   body: string[]
+  /** 駒の動き方の図（本文の後に並べる） */
+  moves?: GuidePieceMove[]
   shot?: GuideShot
 }
 

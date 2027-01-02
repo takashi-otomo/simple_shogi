@@ -1,5 +1,5 @@
 /** ブラウザーから、対局の部屋のサーバーにつなぐ */
-import { PROTOCOL_VERSION } from '../../application/online/protocol'
+import { INVITATION_MS, PROTOCOL_VERSION } from '../../application/online/protocol'
 import {
   RoomError,
   type OnlineRooms,
@@ -48,8 +48,10 @@ const post = (body?: unknown): RequestInit => ({ method: 'POST', body: JSON.stri
 export function createBrowserOnlineRooms(): OnlineRooms {
   return {
     async create(terms, side) {
+      // 返事を待つ前の時刻から数え、サーバーより長く見せない
+      const expiresAt = Date.now() + INVITATION_MS
       const seat = await request<RoomSeat>('', 0, post({ terms, side }))
-      return { ...seat!, invites: { terms, side } }
+      return { ...seat!, invites: { terms, side, expiresAt } }
     },
     find: (room) => request(`/${room}`, 404),
     async join(room) {
@@ -105,13 +107,6 @@ export function createBrowserOnlineRooms(): OnlineRooms {
       read()
       window.addEventListener('hashchange', read)
       return () => window.removeEventListener('hashchange', read)
-    },
-    share:
-      typeof navigator.share === 'function'
-        ? async (link) => {
-            // 共有の画面を閉じただけのときも失敗になる
-            await navigator.share({ title: '将棋の招待', url: link }).catch(() => {})
-          }
-        : null
+    }
   }
 }

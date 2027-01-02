@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppServices } from './application/appServices'
 import { isCpuTurn } from './application/cpuOpponent'
 import { cpuOf, isWatch } from './application/cpuWatch'
@@ -12,14 +12,17 @@ import { BattleCutIn } from './components/BattleCutIn'
 import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
+import { DragPiece } from './components/DragPiece'
 import { GameResultDialog } from './components/GameResultDialog'
 import { masterLevels, wornBy } from './domain/record/storyProgress'
 import { GameResultExtra } from './components/GameResultExtra'
 import { GameStartDialog, type Way } from './components/GameStartDialog'
 import { HistoryPanel } from './components/HistoryPanel'
 import { KifuExport } from './components/KifuExport'
+import { ReleaseNotesDialog } from './components/ReleaseNotesDialog'
 import { ReplayDialog } from './components/ReplayDialog'
 import { RecordPanel } from './components/RecordPanel'
+import { InboxDialog } from './components/InboxDialog'
 import { Komadai } from './components/Komadai'
 import { LinkMark } from './components/LinkMark'
 import { ModePicker } from './components/ModePicker'
@@ -35,32 +38,40 @@ import { TurnIndicator } from './components/TurnIndicator'
 import { WatchControls } from './components/WatchControls'
 import { pieceAt } from './domain/shogi/board'
 import { opponent } from './domain/shogi/pieces'
-import type { CpuCharacter } from './domain/cpu/character'
+import type { CpuCharacter, StoryId } from './domain/cpu/character'
 import { playModeOf, withPlayMode, type PlayMode } from './domain/settings/playMode'
-import { displayName } from './domain/settings/settings'
+import { displayName, switchStory } from './domain/settings/settings'
 import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
 import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
-import type { Player, Square } from './domain/shogi/types'
+import type { HandPieceType, Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
+import { usePieceDrag } from './hooks/usePieceDrag'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { StoryError, type StoryProblem } from './application/ports/storyReferee'
 import { useGameController, type PreparedStory } from './hooks/useGameController'
+import { useInbox } from './hooks/useInbox'
 import { useBulletin } from './hooks/useBulletin'
 import { useOnlineGame } from './hooks/useOnlineGame'
 import { useResultReveal } from './hooks/useResultReveal'
 import { confirmationText, type Confirmation } from './presentation/confirmationText'
 import { cpuPlateName } from './presentation/cpuCharacters'
 import { noticeMessage } from './presentation/notices'
+import { nextGameText, type Outcome } from './presentation/beyondText'
+import { unlocksOf } from './domain/record/unlocks'
+import { WINS_NEEDED } from './domain/record/beyond'
+import { boardDrag, pieceFrom } from './presentation/drag'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
-import { TERMS_VERSION } from './presentation/terms'
+import { releaseId, type InboxItem } from './presentation/inboxText'
+import { RELEASES } from './presentation/releaseNotes'
+import { TERMS_VERSION, termsChangesSince } from './presentation/terms'
 import './App.css'
 import './App.compact.css'
 import './App.compact.tsume.css'
@@ -79,9 +90,11 @@ export function App({ services, initialSession }: AppProps) {
   const [startStep, setStartStep] = useState<'mode' | PlayMode | null>(
     initialSession && initialSession.game.status !== 'idle' ? null : 'mode'
   )
+  /** 通知の一覧か、リリースノート */
+  const [inboxView, setInboxView] = useState<'list' | 'releases' | null>(null)
   const { notices, closed, cast, castKey } = useBulletin(
     services.notices,
-    startStep !== null,
+    startStep !== null || inboxView === 'list',
     services.stories
   )
   const {
@@ -97,6 +110,7 @@ export function App({ services, initialSession }: AppProps) {
     settings,
     wins,
     badges,
+    beyonds,
     resetStory,
     players,
     clock,
@@ -106,6 +120,15 @@ export function App({ services, initialSession }: AppProps) {
     playSound,
     ...kif
   } = useGameController(services, cast, initialSession, animatesMoves)
+  const unlocks = useMemo(
+    () => unlocksOf(cast, { wins, badges, beyonds }),
+    [cast, wins, badges, beyonds]
+  )
+  const inbox = useInbox(services.inbox, services.clock, {
+    unlocks,
+    newcomer:
+      history.records.length === 0 && Object.values(wins).every((beaten) => beaten.length === 0)
+  })
   const { arrival, areaRef } = useArrival(session.cpuMove, animatesMoves)
   const { game, selection, pendingPromotion } = session
   const { position, inCheck, kifu, handicap } = game
@@ -120,6 +143,8 @@ export function App({ services, initialSession }: AppProps) {
   const [resultClosed, setResultClosed] = useState(false)
   /** 設定の画面を、相手の一覧から始めるか */
   const [picksOpponent, setPicksOpponent] = useState(false)
+  /** 通知から開いたときの、設定の画面で選んでおくストーリー */
+  const [storyToOpen, setStoryToOpen] = useState<StoryId | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
   /** 前に読んだ規約の版。いまの版でなければ、先に読んでもらう */
@@ -177,6 +202,7 @@ export function App({ services, initialSession }: AppProps) {
     pendingPromotion !== null ||
     sheet !== null ||
     replayRecord !== null ||
+    inboxView !== null ||
     entering
 
   useEffect(() => {
@@ -248,9 +274,13 @@ export function App({ services, initialSession }: AppProps) {
   /** 終えた対局と同じ遊び方で、設定から始める */
   const newGame = () => {
     clearGame()
+    setStoryToOpen(null)
     setPicksOpponent(false)
     setStartStep(you ? 'human' : playModeOf(settings))
   }
+
+  /** 次の対局の始め方を選ぶ。終えた対局があれば、同じ遊び方から */
+  const openStart = () => (status === 'finished' ? newGame() : setStartStep('mode'))
 
   /** 縛りで勝った後に、同じ縛りで挑む次の相手を選ぶ */
   const chooseNext = () => {
@@ -260,7 +290,39 @@ export function App({ services, initialSession }: AppProps) {
 
   /** 開いた相手と、同じ手番の決め方・持ち時間で、すぐに対局を始める */
   const startNext = ({ id }: CpuCharacter) => {
-    startGame({ ...settings, cpu: { ...settings.cpu, character: id } })
+    startGame({ ...settings, challenge: null, cpu: { ...settings.cpu, character: id } })
+  }
+
+  const outcome: Outcome =
+    !result || result.winner === null ? 'draw' : result.winner === viewer ? 'win' : 'lose'
+
+  /** 負けた CPU の相手。勝ち・引き分け・観戦・人どうしでは無い */
+  const lostTo =
+    session.cpu && !isWatch(session.cpu) && result?.winner === session.cpu.side
+      ? session.cpu.character
+      : null
+
+  /** 負けた相手と、同じ条件で、すぐに対局を始める。「おまかせ」で決まった相手も、替えない */
+  const rematch = ({ id }: CpuCharacter) => {
+    const chosen = settings.mode === 'story' ? { character: id } : { practice: id }
+    startGame({ ...settings, cpu: { ...settings.cpu, ...chosen } })
+  }
+
+  /** この先の相手が現れたときと、最後の相手と指した後の、主なボタン。next がなければ、対局を振り返る */
+  const onwardOf = (): { label: string; next?: CpuCharacter } | undefined => {
+    if (reward?.appeared) return { label: 'この先の相手に挑む', next: reward.appeared }
+    const streak = reward?.streak ?? null
+    const last = session.cpu && !isWatch(session.cpu) ? session.cpu.character : null
+    if (streak === null || !last) return undefined
+    return outcome === 'win' && streak >= WINS_NEEDED
+      ? finishedRecord && { label: '対局を振り返る' }
+      : { label: nextGameText(streak, outcome), next: last }
+  }
+  const onward = onwardOf()
+  const goOnward = () => {
+    if (onward?.next) return startNext(onward.next)
+    setResultClosed(true)
+    if (finishedRecord) openReplay(finishedRecord)
   }
 
   /** 対局中なら、終えてよいかを確かめてから進む */
@@ -273,6 +335,7 @@ export function App({ services, initialSession }: AppProps) {
   /** 遊び方を選んだとき。詰将棋は、設定を選ばずに画面を替える */
   const choosePlay = (play: PlayMode | 'tsume') => {
     setPicksOpponent(false)
+    setStoryToOpen(null)
     services.usage.report({ name: 'mode_select', params: { play_mode: play } })
     if (play !== 'tsume') return setStartStep(play)
     if (mode === 'tsume') return setStartStep(null)
@@ -296,6 +359,21 @@ export function App({ services, initialSession }: AppProps) {
   const openGuide = () => {
     services.usage.report({ name: 'guide_open', params: {} })
     setGuideOpen(true)
+  }
+
+  const openReleases = () => {
+    inbox.read(releaseId(RELEASES[0]))
+    setInboxView('releases')
+  }
+
+  /** 通知を押したら、その 1 件を読んだことにして、リリースノートかストーリーの設定を開く */
+  const openInboxItem = ({ id, story }: InboxItem) => {
+    if (!story) return openReleases()
+    inbox.read(id)
+    setInboxView(null)
+    setPicksOpponent(false)
+    setStoryToOpen(story)
+    setStartStep('story')
   }
 
   const openReplay = (record: GameRecord) => {
@@ -326,8 +404,15 @@ export function App({ services, initialSession }: AppProps) {
       ? {
           character: challenger,
           challenge: reward.badge,
-          worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
-          levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
+          teases: !beyonds[challenger.story],
+          ...(challenger.guest
+            ? {
+                worn: wornBy(beyonds[challenger.story]?.record.badges ?? {}, challenger.id)
+              }
+            : {
+                worn: wornBy(badges[challenger.story] ?? {}, challenger.id),
+                levels: masterLevels(cast.stories[challenger.story], badges[challenger.story] ?? {})
+              })
         }
       : null
   const showCheck = inCheck && (status === 'playing' || result?.endReason === 'checkmate')
@@ -339,26 +424,47 @@ export function App({ services, initialSession }: AppProps) {
     dispatch({ type: 'SELECT_SQUARE', square })
   }
 
+  const selectHand = (pieceType: HandPieceType) => {
+    online.noteTap({ hand: pieceType })
+    dispatch({ type: 'SELECT_HAND', pieceType })
+  }
+
+  /** いま、この画面で指せる */
+  const playable =
+    status === 'playing' &&
+    !pendingPromotion &&
+    !isWatch(session.cpu) &&
+    !isCpuTurn(session) &&
+    !cutOff &&
+    (!you || you === position.turn)
+
+  const { drag, areaProps, pieceRef } = usePieceDrag({
+    selected: selection,
+    targets: session.legalTargets,
+    enabled: playable,
+    choosing: pendingPromotion !== null,
+    animates: animatesMoves,
+    onGrab: (source) =>
+      source.kind === 'square' ? selectSquare(source.square) : selectHand(source.pieceType),
+    onDrop: selectSquare,
+    onCancel: () => dispatch({ type: 'CLEAR_SELECTION' })
+  })
+  const draggedPiece = drag && pieceFrom(position, drag.source)
+
   const komadai = (owner: Player) => (
     <Komadai
       owner={owner}
       handicap={handicap}
       hand={position.hands[owner]}
+      viewer={viewer}
       selectedType={
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
       }
-      selectable={
-        status === 'playing' &&
-        position.turn === owner &&
-        !pendingPromotion &&
-        !isCpuTurn(session) &&
-        !cutOff &&
-        (!you || you === owner)
+      selectable={playable && position.turn === owner}
+      draggedType={
+        position.turn === owner && drag?.source.kind === 'hand' ? drag.source.pieceType : null
       }
-      onSelect={(pieceType) => {
-        online.noteTap({ hand: pieceType })
-        dispatch({ type: 'SELECT_HAND', pieceType })
-      }}
+      onSelect={selectHand}
     />
   )
 
@@ -409,6 +515,14 @@ export function App({ services, initialSession }: AppProps) {
       onRequestDelete={(record) => setConfirmation({ kind: 'delete', record })}
       onReplay={openReplay}
       onRequestClearAll={() => setConfirmation({ kind: 'clear' })}
+      onStartFirst={
+        status === 'playing'
+          ? undefined
+          : () => {
+              setSheet(null)
+              openStart()
+            }
+      }
       extraActions={<AchievementsButton repository={services.achievements} />}
     />
   )
@@ -424,7 +538,7 @@ export function App({ services, initialSession }: AppProps) {
         status={status}
         elapsedSeconds={clock.elapsed}
         canUndo={canUndo(session)}
-        onStart={status === 'finished' ? newGame : () => setStartStep('mode')}
+        onStart={openStart}
         onUndo={() => dispatch({ type: 'UNDO' })}
         onResign={() => setConfirmation({ kind: 'resign' })}
         onEndWatch={watch && status === 'playing' ? newGame : undefined}
@@ -436,15 +550,23 @@ export function App({ services, initialSession }: AppProps) {
         animatesMoves={animatesMoves}
         onToggleAnimation={toggleAnimation}
         onOpenGuide={openGuide}
+        onOpenInbox={() => setInboxView('list')}
+        unread={inbox.unread}
         onOpenMenu={compact ? () => setSheet('menu') : undefined}
         slotRef={setHeaderSlot}
       />
       <GuideDialog
         open={guideOpen}
         onClose={() => setGuideOpen(false)}
+        animates={animatesMoves}
         sendsUsage={services.usage.enabled}
         playsOnline={services.online !== null}
-        people={{ story: cast.stories[settings.story], beaten: wins[settings.story] ?? [] }}
+        helperSetting={services.guideHelper}
+        people={{
+          story: cast.stories[settings.story],
+          beaten: wins[settings.story] ?? [],
+          beyond: beyonds[settings.story]
+        }}
       />
 
       {mode === 'tsume' ? (
@@ -453,6 +575,7 @@ export function App({ services, initialSession }: AppProps) {
           bestTimeRepository={services.tsumeBestTimes}
           achievementRepository={services.achievements}
           usage={services.usage}
+          tally={services.tsumeTally}
           showAttacks={showAttacks}
           animatesMoves={animatesMoves}
           compact={compact}
@@ -461,7 +584,12 @@ export function App({ services, initialSession }: AppProps) {
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（相手の帯・状態の行・盤・手前の側の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
-          <div className="app__game" ref={areaRef} data-cut-off={cutOff || undefined}>
+          <div
+            className="app__game"
+            ref={areaRef}
+            data-cut-off={cutOff || undefined}
+            {...areaProps}
+          >
             {band(opponent(viewer))}
             <div className="app__status">
               {cutOff ? (
@@ -490,8 +618,13 @@ export function App({ services, initialSession }: AppProps) {
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}
+                grabbable={playable ? position.turn : null}
+                drag={drag && boardDrag(drag)}
                 onSquareClick={selectSquare}
               />
+              {drag && draggedPiece && (
+                <DragPiece ref={pieceRef} drag={drag} piece={draggedPiece} viewer={viewer} />
+              )}
               <CpuCutIn cpu={intro} enabled={animatesMoves} playSound={playSound} />
               <BattleCutIn
                 character={cpuOf(session.cpu, opponent(viewer))?.character}
@@ -542,6 +675,8 @@ export function App({ services, initialSession }: AppProps) {
         onToggleAnimation={toggleAnimation}
         onToggleSound={() => sound.setEnabled(!sound.enabled)}
         onOpenGuide={openGuide}
+        onOpenInbox={() => setInboxView('list')}
+        unread={inbox.unread}
       />
       <RecordDialog open={sheet === 'kifu'} title="棋譜" onClose={closeSheet}>
         {moveList}
@@ -555,22 +690,31 @@ export function App({ services, initialSession }: AppProps) {
         open={startStep === 'mode' && !entering}
         story={cast.stories[settings.story]}
         beaten={wins[settings.story] ?? []}
+        playsOnline={services.online !== null}
         notices={notices}
+        onOpenInbox={inbox.unread ? () => setInboxView('list') : undefined}
         onSelect={choosePlay}
         onClose={() => setStartStep(null)}
       />
       {startStep !== null && startStep !== 'mode' && !entering && (
         <GameStartDialog
           // 外すものが変わったら、選び直してもらう
-          key={startStep + castKey}
+          key={startStep + castKey + (storyToOpen ?? '')}
           open
-          settings={withPlayMode(settings, startStep)}
+          settings={withPlayMode(
+            storyToOpen ? switchStory(settings, storyToOpen) : settings,
+            startStep
+          )}
           wins={wins}
           badges={badges}
+          beyonds={beyonds}
           picksOpponent={picksOpponent}
           cast={cast}
           onStart={(chosen) => leaveGame(PLAY_MODE_NAMES[startStep], () => startGame(chosen))}
-          onResetStory={resetStory}
+          onResetStory={(story) => {
+            resetStory(story)
+            inbox.forget(story)
+          }}
           onBack={() => {
             cancelEntry()
             setStartStep('mode')
@@ -624,7 +768,7 @@ export function App({ services, initialSession }: AppProps) {
           invitationLink={online.waiting.link}
           link={online.link}
           stopped={online.stopped}
-          share={compact ? online.waiting.share : null}
+          sender={services.invitations}
           onCopy={services.clipboard.write}
           onCancel={online.leave}
         />
@@ -663,10 +807,15 @@ export function App({ services, initialSession }: AppProps) {
           cpu={session.cpu}
           you={you}
           typesComment={animatesMoves}
-          extra={reward && <GameResultExtra {...reward} earnedBadge={earnedBadge} />}
+          extra={
+            reward && <GameResultExtra {...reward} outcome={outcome} earnedBadge={earnedBadge} />
+          }
           onChooseNext={earnedBadge ? chooseNext : undefined}
           next={reward?.opened ?? null}
           onStartNext={startNext}
+          onward={onward?.label}
+          onOnward={goOnward}
+          onRematch={lostTo ? () => rematch(lostTo) : undefined}
           totalMoves={kifu.length}
           elapsedSeconds={clock.elapsed}
           senteSeconds={clock.sente}
@@ -728,10 +877,26 @@ export function App({ services, initialSession }: AppProps) {
         onCancel={closeConfirmation}
       />
 
+      <InboxDialog
+        open={inboxView === 'list'}
+        items={inbox.items}
+        notices={notices}
+        onOpenReleases={openReleases}
+        onSelect={openInboxItem}
+        onReadAll={() => inbox.read()}
+        onClose={() => setInboxView(null)}
+      />
+      <ReleaseNotesDialog
+        open={inboxView === 'releases'}
+        onBack={() => setInboxView('list')}
+        onClose={() => setInboxView(null)}
+      />
+
       {/* いちばん手前に出す。続きから指しているオンラインの対局は時計が進むので、終わるまで待つ */}
       {readTerms !== TERMS_VERSION && !online.playing && (
         <TermsDialog
           updated={readTerms !== null}
+          changes={termsChangesSince(readTerms)}
           sendsUsage={services.usage.enabled}
           playsOnline={services.online !== null}
           onAgree={agreeToTerms}

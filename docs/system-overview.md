@@ -75,6 +75,7 @@
 | 対局の設定（名前・持ち時間・相手・観戦の速さなど） | `shogi_game_settings_v1` |
 | 詰将棋の最短の時間と、使ったヒントの数 | `shogi_tsume_best_times_v1` |
 | 音・利き・動きの切り替え | `shogi_sound_v1`・`shogi_attack_display_v1`・`shogi_move_animation_v1` |
+| 「遊び方」の案内役、休ませているか、文字の速さ | `shogi_guide_helper_v1`・`shogi_guide_helper_resting_v1`・`shogi_guide_speed_v1` |
 
 Vue 版のころの履歴（`shogi_game_history`）は、はじめて開いたときに引き継ぎます。
 

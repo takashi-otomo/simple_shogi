@@ -18,6 +18,8 @@ const props = (change: Partial<AppMenuProps> = {}): AppMenuProps => ({
   onToggleAnimation: vi.fn(),
   onToggleSound: vi.fn(),
   onOpenGuide: vi.fn(),
+  onOpenInbox: vi.fn(),
+  unread: false,
   ...change
 })
 
@@ -31,10 +33,11 @@ describe('AppMenu', () => {
       '初めからやり直す',
       '棋譜',
       '対局履歴',
-      '利きなし',
-      '動きあり',
-      '音あり',
+      '利き なし',
+      '動き あり',
+      '音 あり',
       '遊び方',
+      '通知',
       '閉じる'
     ])
   })
@@ -52,7 +55,7 @@ describe('AppMenu', () => {
 
   it('詰将棋では、使える項目だけを出す', () => {
     render(<AppMenu {...props({ mode: 'tsume' })} />)
-    expect(names()).toEqual(['利きなし', '動きあり', '音あり', '遊び方', '閉じる'])
+    expect(names()).toEqual(['利き なし', '動き あり', '音 あり', '遊び方', '通知', '閉じる'])
   })
 
   it('切り替えは状態を示し、押してもメニューを閉じない', async () => {
@@ -71,7 +74,8 @@ describe('AppMenu', () => {
     ['初めからやり直す', 'onReset'],
     ['棋譜', 'onOpenKifu'],
     ['対局履歴', 'onOpenHistory'],
-    ['遊び方', 'onOpenGuide']
+    ['遊び方', 'onOpenGuide'],
+    ['通知', 'onOpenInbox']
   ] as const)('「%s」は、メニューを閉じてから開く', async (name, callback) => {
     const given = props()
     render(<AppMenu {...given} />)

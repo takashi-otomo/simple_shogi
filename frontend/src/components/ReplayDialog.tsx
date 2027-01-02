@@ -73,28 +73,95 @@ function ReplayBody({ record, onClose, ...rest }: Omit<ReplayDialogProps, 'open'
       />
     )
   }
-  return <ReplayView replay={replay} record={record} onClose={onClose} {...rest} />
+  return <RecordReplay replay={replay} record={record} onClose={onClose} {...rest} />
 }
 
-function ReplayView({
-  replay: { positions, entries },
+type Replay = ReturnType<typeof replayMoveCodes>
+
+function RecordReplay({
+  replay,
   record,
-  onClose,
   analyst,
   onAnalyzed,
-  viewer = 'sente',
-  animatesMoves = true,
   findsKeyMove = false,
-  extraActions
-}: Omit<ReplayDialogProps, 'open'> & { replay: ReturnType<typeof replayMoveCodes> }) {
+  ...rest
+}: Omit<ReplayDialogProps, 'open'> & { replay: Replay }) {
   const { handicap } = record
-  const last = entries.length
+  const { positions, entries } = replay
   /** いちばん大きく動いた手。なければ最後の手 */
   const keyStep = ({ evaluations }: GameAnalysis) =>
-    keyMove(evaluations, positions[0].turn)?.ply ?? last
+    keyMove(evaluations, positions[0].turn)?.ply ?? entries.length
+  return (
+    <ReplayView
+      {...rest}
+      replay={replay}
+      title="対局の再生"
+      handicap={handicap}
+      initialStep={findsKeyMove && record.analysis ? keyStep(record.analysis) : entries.length}
+      summary={
+        <>
+          <span>{formatRecordDate(record.startedAt)}</span>
+          {handicap && <span>{handicapName(handicap)}</span>}
+          <span>{resultLabel(record)}</span>
+        </>
+      }
+      renderSituation={(step, go) => (
+        <SituationPanel
+          positions={positions}
+          handicap={handicap}
+          analysis={record.analysis}
+          analyst={analyst}
+          onAnalyzed={(analysis) => {
+            onAnalyzed(analysis)
+            if (findsKeyMove) go(keyStep(analysis))
+          }}
+          findsKeyMove={findsKeyMove}
+          step={step}
+          onSelect={go}
+        />
+      )}
+    />
+  )
+}
+
+export interface ReplayViewProps {
+  replay: Replay
+  title: string
+  summary: ReactNode
+  handicap?: Handicap
+  /** 開いたときに見せる手数 */
+  initialStep: number
+  /** 初めの手が、何手目か */
+  firstPly?: number
+  /** 棋譜の最後に、手の空いた行を置くか */
+  hasGap?: boolean
+  onClose: () => void
+  viewer?: Player
+  animatesMoves?: boolean
+  /** 形勢の欄。省くと、棋譜を上から下まで使う */
+  renderSituation?: (step: number, go: (step: number) => void) => ReactNode
+  extraActions?: ReactNode
+}
+
+/** 盤と棋譜を並べて、1 手ずつ見せる */
+export function ReplayView({
+  replay: { positions, entries },
+  title,
+  summary,
+  handicap,
+  initialStep,
+  firstPly = 1,
+  hasGap = false,
+  onClose,
+  viewer = 'sente',
+  animatesMoves = true,
+  renderSituation,
+  extraActions
+}: ReplayViewProps) {
+  const last = entries.length
   /** move: 1 手進めて着いた手。戻したときと、離れた手へ移ったときは null */
   const [{ step, move }, setShown] = useState<{ step: number; move: Move | null }>({
-    step: findsKeyMove && record.analysis ? keyStep(record.analysis) : last,
+    step: initialStep,
     move: null
   })
   const { arrival, areaRef } = useArrival(move, animatesMoves)
@@ -135,7 +202,7 @@ function ReplayView({
 
   const position = positions[step]
   const entry = step > 0 ? entries[step - 1] : null
-  const label = entry ? `${step}手目 ${entry.notation}` : '開始局面'
+  const label = entry ? `${firstPly + step - 1}手目 ${entry.notation}` : '開始局面'
 
   const band = (owner: Player) => (
     <div className={`player-band replay-dialog__band replay-dialog__band--${owner}`}>
@@ -144,6 +211,7 @@ function ReplayView({
         owner={owner}
         handicap={handicap}
         hand={position.hands[owner]}
+        viewer={viewer}
         selectedType={null}
         selectable={false}
         onSelect={noop}
@@ -157,8 +225,8 @@ function ReplayView({
   return (
     <Dialog
       open
-      title="対局の再生"
-      className="replay-dialog"
+      title={title}
+      className={`replay-dialog${renderSituation ? '' : ' replay-dialog--plain'}`}
       onClose={onClose}
       initialFocus="last"
       actions={
@@ -167,11 +235,7 @@ function ReplayView({
         </Button>
       }
     >
-      <p className="replay-dialog__summary">
-        <span>{formatRecordDate(record.startedAt)}</span>
-        {handicap && <span>{handicapName(handicap)}</span>}
-        <span>{resultLabel(record)}</span>
-      </p>
+      <p className="replay-dialog__summary">{summary}</p>
       <div className="replay-dialog__body">
         <div className="replay-dialog__main" ref={areaRef}>
           {band(opponent(viewer))}
@@ -217,19 +281,7 @@ function ReplayView({
             />
           </div>
         </div>
-        <SituationPanel
-          positions={positions}
-          handicap={handicap}
-          analysis={record.analysis}
-          analyst={analyst}
-          onAnalyzed={(analysis) => {
-            onAnalyzed(analysis)
-            if (findsKeyMove) go(keyStep(analysis))
-          }}
-          findsKeyMove={findsKeyMove}
-          step={step}
-          onSelect={go}
-        />
+        {renderSituation?.(step, go)}
         <section className="replay-dialog__records" aria-labelledby="replay-kifu-title">
           <h3 id="replay-kifu-title" className="replay-dialog__records-title">
             棋譜
@@ -244,11 +296,17 @@ function ReplayView({
                   aria-current={i + 1 === step ? 'step' : undefined}
                   onClick={() => go(i + 1)}
                 >
-                  <span className="replay-dialog__kifu-num">{i + 1}</span>
+                  <span className="replay-dialog__kifu-num">{firstPly + i}</span>
                   {item.notation}
                 </button>
               </li>
             ))}
+            {hasGap && (
+              <li className="replay-dialog__kifu-row replay-dialog__kifu-row--gap">
+                <span className="replay-dialog__kifu-num">{firstPly + last}</span>
+                <span className="replay-dialog__gap" role="img" aria-label="空欄" />
+              </li>
+            )}
           </ol>
           {extraActions && <div className="replay-dialog__export">{extraActions}</div>}
         </section>

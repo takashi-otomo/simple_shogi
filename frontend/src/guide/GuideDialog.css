@@ -5,6 +5,24 @@
   overflow: hidden;
 }
 
+/* 全身の案内役が立つ 180px を、左の外にあける。画面が広ければ、ダイアログは中央のまま */
+.dialog-scrim:has(> .guide-dialog--beside) {
+  justify-content: flex-start;
+}
+
+.guide-dialog--beside {
+  margin-left: max(180px, (100% - 1040px) / 2);
+}
+
+/* 吹き出しのしっぽを、枠の外の案内役まで伸ばす。中身は本文の側でスクロールするので、はみ出さない */
+.dialog.guide-dialog--beside.guide-dialog {
+  overflow: visible;
+}
+
+.guide-dialog--beside .dialog__actions:has(.helper-dock) {
+  border-radius: 0 0 var(--r-dialog) var(--r-dialog);
+}
+
 .guide {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
@@ -13,8 +31,15 @@
   min-height: 0;
 }
 
+/* いちばん下まで送ったとき、最後の行が案内役の段と影に重ならないだけの余白 */
+.guide {
+  --guide-end-space: 28px;
+}
+
 .guide__toc {
   overflow: auto;
+  padding-bottom: var(--guide-end-space);
+  scroll-padding-bottom: var(--guide-end-space);
 }
 
 .guide__toc ul,
@@ -63,7 +88,9 @@
 
 .guide__body {
   overflow-y: auto;
-  padding-right: 8px;
+  /* 左は、話している見出しの面を広げる分。文の位置は変えない */
+  margin-left: -10px;
+  padding: 0 8px var(--guide-end-space) 10px;
 }
 
 .guide__section + .guide__section {
@@ -88,6 +115,8 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1440 / 900;
+  /* 絵が届くまで、同じ大きさの面を出しておく */
+  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-control);
 }
@@ -103,6 +132,12 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     gap: 8px;
+  }
+
+  /* 段とは重ならないので、下の余白は要らない */
+  .guide__toc {
+    padding-bottom: 0;
+    scroll-padding-bottom: 0;
   }
 
   .guide__toc ul {
@@ -137,6 +172,76 @@
   background: #000;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
+}
+
+/* 再生するまで、動画にかぶせる表紙 */
+.guide__video-stage {
+  position: relative;
+}
+
+.guide__video-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: rgb(20 20 18 / 72%);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.guide__video-cover strong {
+  font-size: 17px;
+}
+
+.guide__video-cover .guide__play {
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 50%;
+  background: #fff;
+  fill: #1c1c1a;
+}
+
+@media (hover: hover) {
+  .guide__video-cover:hover {
+    background: rgb(20 20 18 / 60%);
+  }
+}
+
+/* 動画と案内役の違い */
+.guide__kinds {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  list-style: none;
+  font-size: 13px;
+}
+
+.guide__kinds li {
+  display: grid;
+  grid-template-columns: 20px 4em 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.guide__kinds svg {
+  width: 20px;
+  height: 20px;
+}
+
+.guide__kinds .guide__play {
+  fill: var(--ink);
 }
 
 .guide__chapters {
@@ -307,4 +412,22 @@
   .dialog.guide-dialog > .dialog__message {
     display: none;
   }
+}
+
+/* 動画だと分かる見出し。図と取り違えないよう、映像の上に置く */
+.guide__video-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 12px 0 8px;
+  font-weight: 700;
+}
+
+.guide__video-title span {
+  padding: 2px 8px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 12px;
 }

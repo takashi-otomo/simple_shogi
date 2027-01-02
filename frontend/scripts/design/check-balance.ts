@@ -10,6 +10,7 @@ import { access, readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { StoryId } from '../../src/domain/cpu/character'
+import { storyRoot } from './story-root'
 
 /** つり合いを検査するか。アニメ調の絵は、頭の大きさも絵の個性なので検査しない */
 export const BALANCE: Readonly<Record<StoryId, boolean>> = {
@@ -158,7 +159,7 @@ async function turnarounds(story: StoryId): Promise<Finding[]> {
   const marks = JSON.parse(
     await readFile(root('docs/character-sheets/turnaround-marks.json'), 'utf8')
   ) as Partial<Record<StoryId, Record<string, Marks>>>
-  const folder = root(`design/stories/${story}`)
+  const folder = `${storyRoot()}design/stories/${story}`
   const ids: string[] = []
   for (const id of (await readdir(folder)).sort())
     if (
@@ -197,7 +198,7 @@ async function turnarounds(story: StoryId): Promise<Finding[]> {
         return { width, height, cells }
       }, source)
       const views = viewsOf(width, height, (x, y) => cells[y * width + x] === '1')
-      const sheet = await readFile(root(`docs/stories/${story}/${id}.md`), 'utf8')
+      const sheet = await readFile(`${storyRoot()}docs/stories/${story}/${id}.md`, 'utf8')
       found.push(...checkTurnaround(id, views, headsOf(sheet), marks[story]?.[id]))
     }
     return found

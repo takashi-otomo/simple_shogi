@@ -43,9 +43,14 @@ export interface GameResultDialogProps {
   /** 「この一手を見る」。記録を残さない対局では省く */
   onViewKeyMove?: () => void
   onNewGame: () => void
+  /** 負けたあとに、同じ相手・同じ条件ですぐ始める。再戦できない対局では省く */
+  onRematch?: () => void
   /** ストーリーで開いた次の相手。いれば、すぐに対局を始めるボタンを出す */
   next?: CpuCharacter | null
   onStartNext?: (next: CpuCharacter) => void
+  /** ほかの続け方の代わりに出す、主なボタン */
+  onward?: string
+  onOnward?: () => void
   /** 縛りでバッジが着いたときに、続けて挑む相手を選ぶ */
   onChooseNext?: () => void
 }
@@ -114,9 +119,12 @@ export function GameResultDialog({
   onViewBoard,
   onViewKeyMove,
   onNewGame,
+  onRematch,
   next,
   onStartNext,
-  onChooseNext
+  onChooseNext,
+  onward,
+  onOnward
 }: GameResultDialogProps) {
   const label = (player: Player) =>
     you
@@ -125,12 +133,12 @@ export function GameResultDialog({
         ? sideName(player, cpu, handicap)
         : labelWith(players, player, handicap)
   const title = winner === null ? winnerlessTitle(endReason) : `${label(winner)}の勝ち`
-  const challenger = cpu && !isWatch(cpu) && cpu.challenge ? cpu : null
+  const challenger = cpu && !isWatch(cpu) && (cpu.challenge || cpu.character?.guest) ? cpu : null
   const cause =
-    challenger?.challenge && winner !== null && winner !== challenger.side
-      ? `${termsName(challenger.challenge, challenger.level)}で勝ちました。`
+    challenger && winner !== null && winner !== challenger.side
+      ? `${termsName(challenger.challenge ?? null, challenger.level)}で勝ちました。`
       : causeText(winner, endReason, label)
-  const goesOn = !!next || !!onChooseNext
+  const goesOn = !!onward || !!next || !!onChooseNext || !!onRematch
   // CPU との対局の相手のひとこと。観戦と、戦法のない CPU には無い
   const opposing =
     cpu && !isWatch(cpu) && cpu.character ? { ...cpu, character: cpu.character } : null
@@ -155,12 +163,22 @@ export function GameResultDialog({
           <Button kind={goesOn ? undefined : 'primary'} onClick={onNewGame}>
             新しい対局を始める
           </Button>
-          {onChooseNext && (
+          {onward && (
+            <Button kind="primary" onClick={onOnward}>
+              {onward}
+            </Button>
+          )}
+          {!onward && onRematch && (
+            <Button kind="primary" onClick={onRematch}>
+              もう一度対局する
+            </Button>
+          )}
+          {!onward && onChooseNext && (
             <Button kind="primary" onClick={onChooseNext}>
               次の相手を選ぶ
             </Button>
           )}
-          {next && (
+          {!onward && next && (
             <Button kind="primary" onClick={() => onStartNext?.(next)}>
               {`${characterText(next).name}と対局する`}
             </Button>

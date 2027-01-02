@@ -2,6 +2,7 @@
 import type { Mood } from '../application/battleMood'
 import type { CpuCharacter } from '../domain/cpu/character'
 import { characterText, storyText } from '../presentation/cpuCharacters'
+import { PersonShadow } from './PersonShadow'
 import './CpuAvatar.css'
 
 /** scripts/design/avatars.ts で切り出した絵 */
@@ -19,10 +20,18 @@ export interface CpuAvatarProps {
 }
 
 export function CpuAvatar({ character, kind = 'face', mood = 'neutral' }: CpuAvatarProps) {
-  const { story, id } = character
+  const { story, id, guest } = character
   const style = { background: storyText(story).avatarBackground }
-  const find = (name: string) => IMAGES[`../assets/characters/${story}/${id}-${name}.webp`]
+  const find = (name: string) =>
+    guest ? guest.images[name] : IMAGES[`../assets/characters/${story}/${id}-${name}.webp`]
   const image = (mood !== 'neutral' && find(mood)) || find(kind)
+  if (!image && guest) {
+    return (
+      <span className="cpu-avatar cpu-avatar--initial" style={style} aria-hidden="true">
+        <PersonShadow />
+      </span>
+    )
+  }
   if (!image) {
     // 絵ができるまでの仮の絵。ファイルを足すと、絵に替わる
     return (

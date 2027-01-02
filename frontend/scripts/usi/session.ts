@@ -4,7 +4,7 @@
  */
 import type { CpuChoice } from '../../src/application/ports/cpuPlayer'
 import type { PlayerClockLimit } from '../../src/domain/clock/types'
-import { CPU_LEVELS, type CpuLevel } from '../../src/domain/cpu/levels'
+import { ALL_LEVELS, type CpuLevel } from '../../src/domain/cpu/levels'
 import type { Reading } from '../../src/domain/cpu/chooseMove'
 import { MATE_SCORE } from '../../src/domain/cpu/search'
 import { availableStyles, CPU_STYLES, type CpuStyle } from '../../src/domain/cpu/style'
@@ -161,7 +161,7 @@ export function createSession({ send, note, think }: Ports): (line: string) => v
         send('id name simple_shogi CPU')
         send('id author simple_shogi')
         send(
-          `option name Level type spin default ${DEFAULT_LEVEL} min ${CPU_LEVELS[0]} max ${CPU_LEVELS.at(-1)}`
+          `option name Level type spin default ${DEFAULT_LEVEL} min ${ALL_LEVELS[0]} max ${ALL_LEVELS.at(-1)}`
         )
         send(
           `option name Style type combo default ${NO_STYLE}${[NO_STYLE, ...CPU_STYLES].map((name) => ` var ${name}`).join('')}`
@@ -178,7 +178,7 @@ export function createSession({ send, note, think }: Ports): (line: string) => v
           return
         }
         if (name !== 'Level') return
-        const chosen = CPU_LEVELS.find((candidate) => candidate === Number(value))
+        const chosen = ALL_LEVELS.find((candidate) => candidate === Number(value))
         if (!chosen) return note(`ない段階: ${value}`)
         level = chosen
         return

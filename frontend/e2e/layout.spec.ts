@@ -4,6 +4,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { cell, drop, hand, kifu, move, startGame } from './helpers'
 
+// 位置と大きさを測るので、出てくる途中の動きを止める（動きは motion.spec.ts で確かめる）
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
@@ -55,6 +58,44 @@ async function sideBoxes(page: Page): Promise<number[][]> {
     })
   )
 }
+
+test.describe('公式アカウントへのリンク', () => {
+  for (const [width, named] of [
+    [600, false],
+    [768, true],
+    [1279, true],
+    [1280, false],
+    [1440, false],
+    [1680, true]
+  ] as const) {
+    test(`幅 ${width}: 終局後の最も混み合うヘッダーでも、ほかの部品と重ならない`, async ({
+      page
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/?scenario=checkmate')
+      await page.getByRole('button', { name: '盤面を見る' }).click()
+      const header = page.getByRole('banner')
+      await expect(header.getByRole('link', { name: /^公式 / })).toHaveCount(2)
+      await expect(header.getByText('@simple_shogi')).toBeVisible({ visible: named })
+      const overlaps = await header.evaluate((el) => {
+        // 1 時間を超えた対局
+        el.querySelector('.app-header__time-value')!.textContent = '10:00:00'
+        const links = el.querySelector('.official-accounts')!.getBoundingClientRect()
+        return ['brand', 'mode', 'time', 'group'].filter((name) => {
+          const r = el.querySelector(`.app-header__${name}`)!.getBoundingClientRect()
+          return (
+            r.left < links.right &&
+            links.left < r.right &&
+            r.top < links.bottom &&
+            links.top < r.bottom
+          )
+        })
+      })
+      expect(overlaps).toEqual([])
+      await expectNoOverflow(page)
+    })
+  }
+})
 
 test.describe('手番が替わっても画面が揺れない', () => {
   for (const viewport of [
@@ -125,6 +166,13 @@ test.describe('画面幅ごとの表示', () => {
         }
         await fits('遊び方を選ぶ')
         await startGame(page)
+        if (viewport.width < 600) await page.getByRole('button', { name: 'メニュー' }).click()
+        await page.getByRole('button', { name: '通知', exact: viewport.width < 600 }).click()
+        await fits('通知')
+        await page.getByRole('button', { name: 'リリースノート' }).click()
+        await fits('リリースノート')
+        await expect(page.getByRole('button', { name: '閉じる' })).toBeInViewport({ ratio: 1 })
+        await page.getByRole('button', { name: '閉じる' }).click()
         if (viewport.width < 600) await page.getByRole('button', { name: 'メニュー' }).click()
         await page.getByRole('button', { name: '遊び方' }).click()
         await fits('遊び方')
@@ -495,4 +543,20 @@ test.describe('対局の再生（リデザイン #101）', () => {
       await expect(dialog).toBeHidden()
     })
   }
+})
+
+test('1280px の終局後でも、長い名前と 1 時間を超えた時間で、ヘッダーが 1 段に収まる', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/?scenario=checkmate')
+  const banner = page.getByRole('banner')
+  await expect(banner.getByRole('button', { name: '新しい対局を始める' })).toBeVisible()
+  await banner.evaluate((header) => {
+    header.querySelector('.app-header__mode')!.firstChild!.textContent = 'ストーリー'
+    header.querySelector('.app-header__time-value')!.textContent = '1:23:45'
+  })
+  const guide = await banner.getByRole('button', { name: '遊び方' }).boundingBox()
+  expect(guide!.x + guide!.width).toBeLessThanOrEqual(1280 - 24)
+  expect((await banner.boundingBox())!.height).toBeLessThanOrEqual(65)
 })

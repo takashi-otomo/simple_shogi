@@ -7,26 +7,45 @@ import { tacticVideo } from './tactics/video'
 import { circledNumber, formatTimestamp } from './format'
 import { VIDEO_TIMELINE } from './timeline'
 import { GUIDE_IMAGE_URL_BASE, GUIDE_VIDEO_URL_BASE } from './config'
+import type { GuideHelperRepository, GuideSpeed } from '../application/ports/guideHelper'
+import { HelperDock } from './helper/HelperDock'
+import { HelperPicture, TalkMark } from './helper/HelperPicture'
+import { availableHelpers, findHelper, type Helper } from './helper/helpers'
+import { HelperSettings } from './helper/HelperSettings'
+import { SHOT_FRAMES } from './helper/shotFrames'
+import { GREETING, helperTurn, type HelperTurn } from './helper/turns'
 import type { GuideShot, GuideTactic, GuideHighlight, GuideVideo } from './types'
 import { voiceCredit } from './steps'
+import { KeptKifuDialog } from '../components/KeptKifuDialog'
+import type { Beyond, KeptKifu } from '../domain/record/beyond'
 import { Characters } from './Characters'
+import { PieceMoveFigures } from './PieceMoveFigures'
 import { CHARACTER_BLOCK_ID, CHARACTERS_SECTION } from './charactersSection'
 import { guideSections } from './onlineSection'
 import { Legal } from './Legal'
+import { prefersReducedMotion } from '../hooks/useArrival'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { LEGAL_SECTIONS, sectionId } from './legalSections'
 import type { Story } from '../domain/cpu/story'
 import { storyProfiles } from '../presentation/stories/profiles'
 import './GuideDialog.css'
 
+/** 全身の案内役が、ダイアログの左の外に立てる画面（GuideDialog.css の guide-dialog--beside） */
+const BESIDE_QUERY = '(min-width: 900px) and (min-height: 501px)'
+
 export interface GuideDialogProps {
   open: boolean
   onClose: () => void
   /** 人物の章に出すストーリーと、勝った人物の id。紹介の文がないストーリーなら、章を出さない */
-  people?: { story: Story; beaten: readonly string[] }
+  people?: { story: Story; beaten: readonly string[]; beyond?: Beyond }
+  /** 動きを付けるか。端末が動きを減らす設定なら、true でも付けない */
+  animates?: boolean
   /** 使われ方を Google Analytics に送っているか。説明を事実に合わせる */
   sendsUsage?: boolean
   /** オンラインの対局ができる版か。サーバーに残す記録を説明する */
   playsOnline?: boolean
+  /** 選んだ案内役の保存先。省くと、開くたびにイトハから始める */
+  helperSetting?: GuideHelperRepository
 }
 
 /** 戦法のまとまりと場面の、本文での id（目次から飛ぶ先） */
@@ -64,26 +83,30 @@ function TacticShot({
 }
 
 function Shot({
-  shot
+  shot,
+  helper,
+  animates,
+  resting,
+  turn,
+  onTurn
 }: {
-  shot: { id: string; alt: string; highlights: GuideHighlight[] } | GuideShot
+  shot: GuideShot
+  helper: Helper
+  animates: boolean
+  resting: boolean
+  turn: HelperTurn | null
+  onTurn: (turn: HelperTurn) => void
 }) {
   return (
-    <figure className="guide__figure">
-      <img
-        className="guide__image"
-        src={`${GUIDE_IMAGE_URL_BASE}/${shot.id}.png`}
-        alt={shot.alt}
-        loading="lazy"
-      />
-      <figcaption>
-        <ul className="guide__legend">
-          {shot.highlights.map((h) => (
-            <li key={h.label}>{`${circledNumber(h.label)} ${h.caption}`}</li>
-          ))}
-        </ul>
-      </figcaption>
-    </figure>
+    <HelperPicture
+      shot={shot}
+      frames={SHOT_FRAMES[shot.id]}
+      animates={animates}
+      lit={turn?.id === shot.id ? turn.at : GREETING}
+      onPick={
+        resting ? undefined : (at) => onTurn(helperTurn(helper, shot.id, at, { reveals: true }))
+      }
+    />
   )
 }
 
@@ -102,6 +125,7 @@ function useWholeVideo(url: string) {
   const player = useRef<HTMLVideoElement>(null)
   const status = useRef<'none' | 'loading' | 'ready'>('none')
   const [loading, setLoading] = useState(false)
+  const [started, setStarted] = useState(false)
   const blobUrl = useRef<string | null>(null)
   const closed = useRef(false)
   useEffect(() => {
@@ -116,6 +140,7 @@ function useWholeVideo(url: string) {
   const playFrom = async (seconds: number) => {
     const element = player.current
     if (!element || status.current === 'loading') return
+    setStarted(true)
     if (status.current === 'none') {
       status.current = 'loading'
       setLoading(true)
@@ -143,32 +168,74 @@ function useWholeVideo(url: string) {
     if (status.current === 'none') void playFrom(player.current?.currentTime ?? 0)
     else if (status.current === 'loading') player.current?.pause()
   }
-  return { player, loading, playFrom, onPlay }
+  return { player, loading, started, playFrom, onPlay }
 }
 
+const PlayMark = () => (
+  <svg className="guide__play" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 5.5v13l10.5-6.5z" />
+  </svg>
+)
+
+/** 動画と案内役の違い。どちらも同じ画面を見せるので、はじめに使い分けを書く */
+const GuideKinds = ({ resting }: { resting: boolean }) => (
+  <ul className="guide__kinds" aria-label="動画と案内役の違い">
+    <li>
+      <PlayMark />
+      <strong>動画</strong>
+      <span>音声つき。操作の流れを通して見る</span>
+    </li>
+    <li>
+      <TalkMark />
+      <strong>案内役</strong>
+      <span>{resting ? '休み中。左下の影を押すと戻る' : '音声なし。図の番号を順に説明する'}</span>
+    </li>
+  </ul>
+)
+
 function Video({ video }: { video: GuideVideo }) {
-  const chapters = VIDEO_TIMELINE[video.id]?.chapters ?? []
+  const timeline = VIDEO_TIMELINE[video.id]
+  const chapters = timeline?.chapters ?? []
   const urlBase = `${GUIDE_VIDEO_URL_BASE}/${video.id}`
-  const { player, loading, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
+  const { player, loading, started, playFrom, onPlay } = useWholeVideo(`${urlBase}.mp4`)
 
   return (
     <figure className="guide__video">
-      <video
-        className="guide__video-player"
-        controls
-        preload="none"
-        playsInline
-        ref={player}
-        src={`${urlBase}.mp4`}
-        poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
-        aria-label={video.title}
-        onPlay={onPlay}
-      >
-        {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
+      <figcaption className="guide__video-title">
+        <span>▶ 動画（音声あり）</span>
+        {video.title}
+      </figcaption>
+      <div className="guide__video-stage">
+        <video
+          className="guide__video-player"
+          controls
+          preload="none"
+          playsInline
+          ref={player}
+          src={`${urlBase}.mp4`}
+          poster={`${GUIDE_IMAGE_URL_BASE}/${video.poster}.png`}
+          aria-label={video.title}
+          onPlay={onPlay}
+        >
+          {/* 字幕は動画に焼き込んであるので、default にしない（二重に出さない）。
             スクリーンリーダーや、字幕を自分で選びたい利用者のために track 自体は残す */}
-        <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
-        <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
-      </video>
+          <track kind="subtitles" srcLang="ja" label="日本語" src={`${urlBase}.ja.vtt`} />
+          <track kind="chapters" srcLang="ja" src={`${urlBase}.chapters.vtt`} />
+        </video>
+        {/* 再生前の画像は、案内役が説明する図と同じなので、動画と分かる表紙をかぶせる */}
+        {!started && (
+          <button
+            type="button"
+            className="guide__video-cover"
+            aria-label={`動画を見る: ${video.title}`}
+            onClick={() => void playFrom(0)}
+          >
+            <PlayMark />
+            <strong>動画を見る</strong>
+            <span>音声・字幕つき{timeline && ` ${formatTimestamp(timeline.durationSeconds)}`}</span>
+          </button>
+        )}
+      </div>
       {loading && (
         <p className="guide__video-loading" role="status">
           動画を読み込んでいます…
@@ -188,7 +255,6 @@ function Video({ video }: { video: GuideVideo }) {
           ))}
         </ol>
       )}
-      <figcaption>{`▶ 動画: ${video.title}`}</figcaption>
     </figure>
   )
 }
@@ -323,15 +389,45 @@ export function GuideDialog({ open, ...props }: GuideDialogProps) {
 function GuideDialogContent({
   onClose,
   people,
+  animates = true,
   sendsUsage = false,
-  playsOnline = false
+  playsOnline = false,
+  helperSetting
 }: Omit<GuideDialogProps, 'open'>) {
   const body = useRef<HTMLDivElement>(null)
+  const [moves] = useState(() => animates && !prefersReducedMotion())
+  const [turn, setTurn] = useState<HelperTurn | null>(null)
+  const [helper, setHelper] = useState(() => findHelper(helperSetting?.load()))
+  const changeHelper = (next: Helper) => {
+    setHelper(next)
+    helperSetting?.save(next.id)
+  }
+  const [resting, setResting] = useState(() => helperSetting?.loadResting() ?? false)
+  const restHelper = (next: boolean) => {
+    setResting(next)
+    helperSetting?.saveResting(next)
+  }
+  const [speed, setSpeed] = useState(() => helperSetting?.loadSpeed() ?? 'normal')
+  const changeSpeed = (next: GuideSpeed) => {
+    setSpeed(next)
+    helperSetting?.saveSpeed(next)
+  }
+  const [settingUp, setSettingUp] = useState(false)
+  // 全身の案内役は、左に立つ幅があれば、目次に重ならないよう、ダイアログの外に立つ
+  const beside = useMediaQuery(BESIDE_QUERY) && helper.stands === true
   const profiles = people && storyProfiles(people.story.id)
   const hasCharacters = profiles !== undefined
   const sections = useMemo(() => guideSections(playsOnline), [playsOnline])
+  const stops = useMemo(
+    () =>
+      sections.flatMap(({ steps }) =>
+        steps.flatMap(({ shot, title }) => (shot ? { id: shot.id, title } : []))
+      ),
+    [sections]
+  )
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null)
   const [selectedTacticId, setSelectedTacticId] = useState<string | null>(null)
+  const [kifu, setKifu] = useState<KeptKifu | null>(null)
   const selectedTactic = GUIDE_TACTICS.find((t) => t.id === selectedTacticId)
   // 本文に出ている順（章 → 戦法の章 → 選んだ戦法 → その場面 → 人物の章 → 選んだ人 → 利用規約とサイトポリシーの章）。今見ている位置の判定に使う
   const ids = useMemo(
@@ -385,165 +481,225 @@ function GuideDialogContent({
       tactic.scenes.some((scene) => active === sceneId(scene.id)))
 
   return (
-    // 背後の画面も Esc を受け取る（駒の選択解除）ので、ここで止めて閉じるだけにする
-    <div
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape') return
-        event.stopPropagation()
-        onClose()
-      }}
-    >
-      <Dialog
-        open
-        title="遊び方"
-        message={GUIDE.intro}
-        className="guide-dialog"
-        onClose={onClose}
-        closeOnBackdrop
-        actions={<Button onClick={onClose}>閉じる</Button>}
+    <>
+      {/* 背後の画面も Esc を受け取る（駒の選択解除）ので、ここで止めて閉じるだけにする */}
+      <div
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          onClose()
+        }}
       >
-        <div className="guide">
-          <nav className="guide__toc" aria-label="目次">
-            <ul>
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${sectionId(section.id)}`}
-                    aria-current={active === sectionId(section.id) ? 'location' : undefined}
-                    onClick={() => choose(sectionId(section.id))}
-                  >
-                    {section.title}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a
-                  href={`#${sectionId(TACTICS_SECTION.id)}`}
-                  aria-current={active === sectionId(TACTICS_SECTION.id) ? 'location' : undefined}
-                  onClick={() => choose(sectionId(TACTICS_SECTION.id))}
-                >
-                  {TACTICS_SECTION.title}
-                </a>
-                {/* 2 層目: 戦法。3 層目: 選んだ戦法の場面（開くのは選んだ戦法だけ） */}
-                <ul className="guide__toc-tree" aria-label="戦法の目次">
-                  {GUIDE_TACTICS.map((tactic) => {
-                    const expanded = tactic.id === selectedTacticId
-                    return (
-                      <li key={tactic.id}>
-                        <a
-                          className="guide__toc-branch"
-                          href={`#${tacticBlockId(tactic.id)}`}
-                          aria-expanded={expanded}
-                          aria-current={isInTactic(tactic) ? 'true' : undefined}
-                          onClick={(event) => {
-                            // 行き先は選んだ後に描かれるので、描いてからスクロールする
-                            event.preventDefault()
-                            selectTactic(tactic.id)
-                          }}
-                        >
-                          {tactic.title}
-                        </a>
-                        {expanded && (
-                          <ul className="guide__toc-tree" aria-label={`${tactic.title}の場面`}>
-                            {tactic.scenes.map((scene) => (
-                              <li key={scene.id}>
-                                <a
-                                  href={`#${sceneId(scene.id)}`}
-                                  aria-current={
-                                    active === sceneId(scene.id) ? 'location' : undefined
-                                  }
-                                  onClick={() => choose(sceneId(scene.id))}
-                                >
-                                  {scene.title}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </li>
-              {hasCharacters && (
+        <Dialog
+          open
+          title="遊び方"
+          message={GUIDE.intro}
+          className={beside ? 'guide-dialog guide-dialog--beside' : 'guide-dialog'}
+          onClose={onClose}
+          // 外に立つ案内役を押そうとして外れたときに、閉じないようにする
+          closeOnBackdrop={!beside || resting}
+          closeInCorner
+          actions={
+            <HelperDock
+              helper={helper}
+              onChange={changeHelper}
+              beside={beside}
+              resting={resting}
+              onRest={restHelper}
+              body={body}
+              stops={stops}
+              animates={moves}
+              speed={speed}
+              held={settingUp}
+              onSettings={() => setSettingUp(true)}
+              turn={turn}
+              onTurn={setTurn}
+            />
+          }
+        >
+          <div className="guide">
+            <nav className="guide__toc" aria-label="目次">
+              <ul>
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <a
+                      href={`#${sectionId(section.id)}`}
+                      aria-current={active === sectionId(section.id) ? 'location' : undefined}
+                      onClick={() => choose(sectionId(section.id))}
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
                 <li>
                   <a
-                    href={`#${sectionId(CHARACTERS_SECTION.id)}`}
-                    aria-current={
-                      active === sectionId(CHARACTERS_SECTION.id) || active === CHARACTER_BLOCK_ID
-                        ? 'location'
-                        : undefined
-                    }
-                    onClick={() => choose(sectionId(CHARACTERS_SECTION.id))}
+                    href={`#${sectionId(TACTICS_SECTION.id)}`}
+                    aria-current={active === sectionId(TACTICS_SECTION.id) ? 'location' : undefined}
+                    onClick={() => choose(sectionId(TACTICS_SECTION.id))}
                   >
-                    {CHARACTERS_SECTION.title}
+                    {TACTICS_SECTION.title}
                   </a>
+                  {/* 2 層目: 戦法。3 層目: 選んだ戦法の場面（開くのは選んだ戦法だけ） */}
+                  <ul className="guide__toc-tree" aria-label="戦法の目次">
+                    {GUIDE_TACTICS.map((tactic) => {
+                      const expanded = tactic.id === selectedTacticId
+                      return (
+                        <li key={tactic.id}>
+                          <a
+                            className="guide__toc-branch"
+                            href={`#${tacticBlockId(tactic.id)}`}
+                            aria-expanded={expanded}
+                            aria-current={isInTactic(tactic) ? 'true' : undefined}
+                            onClick={(event) => {
+                              // 行き先は選んだ後に描かれるので、描いてからスクロールする
+                              event.preventDefault()
+                              selectTactic(tactic.id)
+                            }}
+                          >
+                            {tactic.title}
+                          </a>
+                          {expanded && (
+                            <ul className="guide__toc-tree" aria-label={`${tactic.title}の場面`}>
+                              {tactic.scenes.map((scene) => (
+                                <li key={scene.id}>
+                                  <a
+                                    href={`#${sceneId(scene.id)}`}
+                                    aria-current={
+                                      active === sceneId(scene.id) ? 'location' : undefined
+                                    }
+                                    onClick={() => choose(sceneId(scene.id))}
+                                  >
+                                    {scene.title}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      )
+                    })}
+                  </ul>
                 </li>
-              )}
-              {LEGAL_SECTIONS.map(({ id, title }) => (
-                <li key={id}>
-                  <a
-                    href={`#${sectionId(id)}`}
-                    aria-current={active === sectionId(id) ? 'location' : undefined}
-                    onClick={() => choose(sectionId(id))}
-                  >
-                    {title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          {/* キーボードでもスクロールできるようにする */}
-          <div className="guide__body" tabIndex={0} ref={body}>
-            {sections.map((section) => (
-              <section key={section.id} id={sectionId(section.id)} className="guide__section">
-                <h3 className="guide__section-title">{section.title}</h3>
-                {section.intro && <p>{section.intro}</p>}
-                {section.video && <Video video={section.video} />}
-                {section.steps.map((step) => (
-                  <div key={step.title} className="guide__step">
-                    <h4>{step.title}</h4>
-                    {step.body.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                    {step.shot && <Shot shot={step.shot} />}
-                  </div>
+                {hasCharacters && (
+                  <li>
+                    <a
+                      href={`#${sectionId(CHARACTERS_SECTION.id)}`}
+                      aria-current={
+                        active === sectionId(CHARACTERS_SECTION.id) || active === CHARACTER_BLOCK_ID
+                          ? 'location'
+                          : undefined
+                      }
+                      onClick={() => choose(sectionId(CHARACTERS_SECTION.id))}
+                    >
+                      {CHARACTERS_SECTION.title}
+                    </a>
+                  </li>
+                )}
+                {LEGAL_SECTIONS.map(({ id, title }) => (
+                  <li key={id}>
+                    <a
+                      href={`#${sectionId(id)}`}
+                      aria-current={active === sectionId(id) ? 'location' : undefined}
+                      onClick={() => choose(sectionId(id))}
+                    >
+                      {title}
+                    </a>
+                  </li>
                 ))}
-              </section>
-            ))}
-            <section id={sectionId(TACTICS_SECTION.id)} className="guide__section">
-              <h3 className="guide__section-title">{TACTICS_SECTION.title}</h3>
-              <Tactics
-                tactics={GUIDE_TACTICS}
-                selectedId={selectedTacticId}
-                onSelect={selectTactic}
-                onBack={backToTactics}
-              />
-            </section>
-            {people && profiles && (
-              <section id={sectionId(CHARACTERS_SECTION.id)} className="guide__section">
-                <h3 className="guide__section-title">{CHARACTERS_SECTION.title}</h3>
-                <Characters
-                  {...people}
-                  profiles={profiles}
-                  selectedId={selectedCharacterId}
-                  onSelect={(id) => {
-                    setSelectedCharacterId(id)
-                    choose(CHARACTER_BLOCK_ID)
-                  }}
+              </ul>
+            </nav>
+            {/* キーボードでもスクロールできるようにする */}
+            <div className="guide__body" tabIndex={0} ref={body}>
+              <GuideKinds resting={resting} />
+              {sections.map((section) => (
+                <section key={section.id} id={sectionId(section.id)} className="guide__section">
+                  <h3 className="guide__section-title">{section.title}</h3>
+                  {section.intro && <p>{section.intro}</p>}
+                  {section.video && <Video video={section.video} />}
+                  {section.steps.map((step) => (
+                    <div
+                      key={step.title}
+                      className="guide__step"
+                      data-talking={turn?.id != null && turn.id === step.shot?.id}
+                      data-animates={moves}
+                    >
+                      <h4>
+                        {step.title}
+                        {turn?.id != null && turn.id === step.shot?.id && <TalkMark />}
+                      </h4>
+                      {step.body.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                      {step.moves && <PieceMoveFigures moves={step.moves} />}
+                      {step.shot && (
+                        <Shot
+                          helper={helper}
+                          shot={step.shot}
+                          animates={moves}
+                          resting={resting}
+                          turn={turn}
+                          onTurn={setTurn}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </section>
+              ))}
+              <section id={sectionId(TACTICS_SECTION.id)} className="guide__section">
+                <h3 className="guide__section-title">{TACTICS_SECTION.title}</h3>
+                <Tactics
+                  tactics={GUIDE_TACTICS}
+                  selectedId={selectedTacticId}
+                  onSelect={selectTactic}
+                  onBack={backToTactics}
                 />
               </section>
-            )}
-            <Legal sendsUsage={sendsUsage} playsOnline={playsOnline} />
-            <p className="guide__credit">
-              <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
-                書体の使用許諾
-              </a>
-              音声: {voiceCredit(GUIDE.voice)}
-            </p>
+              {people && profiles && (
+                <section id={sectionId(CHARACTERS_SECTION.id)} className="guide__section">
+                  <h3 className="guide__section-title">{CHARACTERS_SECTION.title}</h3>
+                  <Characters
+                    {...people}
+                    profiles={profiles}
+                    selectedId={selectedCharacterId}
+                    onSelect={(id) => {
+                      setSelectedCharacterId(id)
+                      choose(CHARACTER_BLOCK_ID)
+                    }}
+                    onPlay={setKifu}
+                  />
+                </section>
+              )}
+              <Legal sendsUsage={sendsUsage} playsOnline={playsOnline} />
+              <p className="guide__credit">
+                <a href="/licenses/fonts.txt" target="_blank" rel="noreferrer">
+                  書体の使用許諾
+                </a>
+                {playsOnline && (
+                  <a href="/licenses/qrcode-generator.txt" target="_blank" rel="noreferrer">
+                    QR コードの部品の使用許諾
+                  </a>
+                )}
+                {availableHelpers().some(({ stands }) => stands) && (
+                  <a href="/licenses/guide-avatar.txt" target="_blank" rel="noreferrer">
+                    案内役の動きの使用許諾
+                  </a>
+                )}
+                音声: {voiceCredit(GUIDE.voice)}
+              </p>
+            </div>
           </div>
-        </div>
-      </Dialog>
-    </div>
+        </Dialog>
+      </div>
+      {/* Esc で、遊び方まで閉じないように、外に置く */}
+      {settingUp && (
+        <HelperSettings
+          speed={speed}
+          onSpeed={changeSpeed}
+          animates={moves}
+          onClose={() => setSettingUp(false)}
+        />
+      )}
+      {kifu && <KeptKifuDialog kifu={kifu} onClose={() => setKifu(null)} animatesMoves={moves} />}
+    </>
   )
 }

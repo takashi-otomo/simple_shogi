@@ -83,17 +83,18 @@ flowchart LR
 
 ## CI の流れ
 
-プルリクエストでは `Update Guide` と `CI` の 2 つのワークフローが並行して動きます。
+プルリクエストでは `CI` が動きます。`Update Guide` は、`release/*` への push と、ラベル「撮り直し」の付いたプルリクエストで動きます。
 
 ```mermaid
 flowchart TB
   pr["プルリクエストの作成・更新"]
+  rel["release/* への push"]
 
   subgraph ug["Update Guide（update-guide.yml）"]
     build["撮影用にビルド<br>VITE_GUIDE_SCENARIOS=true"]
     run["vite preview を起動して npm run guide"]
     diff{"画像か docs/manual に<br>差分があるか"}
-    commit["github-actions[bot] がコミットして push<br>[skip ci]"]
+    commit["github-actions[bot] がコミットして push"]
     none["何もしない"]
     build --> run --> diff
     diff -->|"ある"| commit
@@ -108,13 +109,14 @@ flowchart TB
     shard --> e2e
   end
 
-  pr -->|"frontend/src か frontend/scripts/guide の変更時"| build
+  rel --> build
+  pr -->|"ラベル「撮り直し」があるとき"| build
   pr --> test
   pr --> shard
   pr --> docker
 ```
 
-`CI` は `main` と `develop` への push と、両方に向けたプルリクエストで動きます。ただし、変更したファイルがすべてドキュメント（`*.md`、`docs/`、`.claude/`）のときは、`CI` は動きません（`paths-ignore`）。`Update Guide` はプルリクエストでのみ動きます（`release/*` からのものを除きます）。
+`CI` は `main` と `develop` への push と、両方に向けたプルリクエストで動きます。ただし、変更したファイルがすべてドキュメント（`*.md`、`docs/`、`.claude/`）のときは、`CI` は動きません（`paths-ignore`）。`Update Guide` を動かす場面の決まりは、[リリースの手順](../release.md#ガイドの撮り直し)にあります。
 
 ## 構成要素の一覧
 

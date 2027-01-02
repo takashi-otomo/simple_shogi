@@ -384,3 +384,29 @@ describe('HistoryPanel: 小さいボタン', () => {
     })
   })
 })
+
+describe('記録がないときの、最初の 1 局への入口', () => {
+  const button = () => screen.queryByRole('button', { name: '最初の1局を指す' })
+  const panel = (records: GameRecord[], onStartFirst?: () => void) => (
+    <HistoryPanel
+      records={records}
+      onRequestDelete={vi.fn()}
+      onRequestClearAll={vi.fn()}
+      onStartFirst={onStartFirst}
+    />
+  )
+
+  it('押すと、対局を始める流れに進む', async () => {
+    const onStartFirst = vi.fn()
+    render(panel([], onStartFirst))
+    await userEvent.click(button()!)
+    expect(onStartFirst).toHaveBeenCalledOnce()
+  })
+
+  it('対局中（始める流れを渡さないとき）と、記録があるときは出さない', () => {
+    const { rerender } = render(panel([]))
+    expect(button()).not.toBeInTheDocument()
+    rerender(panel(makeRecords(1), vi.fn()))
+    expect(button()).not.toBeInTheDocument()
+  })
+})

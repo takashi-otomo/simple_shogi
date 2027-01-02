@@ -7,6 +7,9 @@ import { squareName } from '../src/domain/shogi/square'
 import { TSUME_PROBLEMS } from '../src/domain/tsume/problems'
 import { cell, modePicker, move, openFresh, pickMode, startGame } from './helpers'
 
+// 位置と大きさを測るので、出てくる途中の動きを止める（動きは motion.spec.ts で確かめる）
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 const VIEWPORTS = [
   { width: 390, height: 664 },
   { width: 360, height: 640 },
@@ -57,6 +60,26 @@ async function expectTallTargets(page: Page, scope = 'body'): Promise<void> {
       .map((el) => `${el.getAttribute('aria-label') ?? el.textContent}`)
   )
   expect(low).toEqual([])
+}
+
+/** 要素の四辺が、はみ出しを切り取る親（overflow）に切られていないこと */
+async function expectNotClipped(target: Locator): Promise<void> {
+  const clippedBy = await target.evaluate((el) => {
+    const inner = el.getBoundingClientRect()
+    const parents: string[] = []
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+      if (getComputedStyle(parent).overflow === 'visible') continue
+      const outer = parent.getBoundingClientRect()
+      const inside =
+        inner.top >= outer.top &&
+        inner.right <= outer.right &&
+        inner.bottom <= outer.bottom &&
+        inner.left >= outer.left
+      if (!inside) parents.push(parent.className)
+    }
+    return parents
+  })
+  expect(clippedBy).toEqual([])
 }
 
 /** 持ち駒・時間の文字が、帯からはみ出して切れていないこと */
@@ -116,6 +139,15 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/?scenario=drop')
       await expectOneScreen(page)
       await expectTallTargets(page)
+    })
+
+    test('選んだ持ち駒が少し上がっても、枠が切れない', async ({ page }) => {
+      await page.goto('/?scenario=drop')
+      const chosen = page.locator('.komadai__piece[aria-pressed="true"]')
+      await expect(chosen).toHaveCount(1)
+      await expect(chosen).toHaveCSS('translate', '0px -2px')
+      await expectNotClipped(chosen)
+      await expectOneScreen(page)
     })
 
     test('持ち時間・秒読み・考慮時間がある対局でも収まり、時間が切れない', async ({ page }) => {
@@ -236,6 +268,7 @@ for (const viewport of VIEWPORTS) {
 
       let menu = await openMenu(page)
       await expectTallTargets(page, '.app-menu')
+      await expect(menu.getByRole('link', { name: /^公式 / })).toHaveCount(2)
       const attacks = menu.getByRole('button', { name: '利き' })
       await attacks.click()
       await expect(attacks).toHaveAttribute('aria-pressed', 'true')
@@ -284,11 +317,12 @@ for (const viewport of VIEWPORTS) {
       // 「全画面」は、対応しているブラウザだけに出る（#479）
       const fullscreen = await page.evaluate(() => document.fullscreenEnabled)
       await expect(menu.getByRole('button')).toHaveText([
-        '利きなし',
-        '動きあり',
-        '音あり',
-        ...(fullscreen ? ['全画面なし'] : []),
+        '利き なし',
+        '動き あり',
+        '音 あり',
+        ...(fullscreen ? ['全画面 なし'] : []),
         '遊び方',
+        '通知',
         '閉じる'
       ])
       // 後ろを押すと閉じる
@@ -329,7 +363,7 @@ test('横向きの開始のダイアログは、設定に高さの 8 割を使�
   await dialog.getByRole('button', { name: '相手を変える' }).click()
   const picker = page.getByRole('dialog', { name: '相手を選ぶ' })
   await expect(picker.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 })
-  const list = await picker.locator('.character-picker__list').boundingBox()
+  const list = await picker.locator('.character-picker__scroll').boundingBox()
   expect(list!.height).toBeGreaterThan(342 * 0.8)
 })
 

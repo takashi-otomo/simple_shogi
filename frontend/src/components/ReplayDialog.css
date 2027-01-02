@@ -121,7 +121,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.replay-dialog__kifu-row:hover {
+.replay-dialog__kifu-row--gap {
+  align-items: flex-end;
+}
+
+/* まだ分からない手 */
+.replay-dialog__gap {
+  width: 6em;
+  height: 1.2em;
+  border-bottom: 1px dashed var(--ink-3);
+}
+
+.replay-dialog__kifu-row:not(.replay-dialog__kifu-row--gap):hover {
   background: var(--line);
 }
 
@@ -162,6 +173,18 @@
   .replay-dialog .situation__turns {
     align-self: stretch;
     padding-top: 4px;
+  }
+}
+
+/* 形勢の欄がない再生。棋譜を上から下まで使う */
+@media (min-width: 1100px) {
+  .replay-dialog.replay-dialog--plain {
+    --cell-h: clamp(36px, calc((100vh - 384px) / 9), 60px);
+  }
+
+  .replay-dialog--plain .replay-dialog__body {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'main records';
   }
 }
 
@@ -277,12 +300,11 @@
   }
 
   .replay-dialog__main .komadai__piece {
+    --stand-h: 26px;
     flex: 1;
-    align-items: center;
     width: auto;
     min-width: 0;
     height: 28px;
-    padding: 0;
   }
 
   .replay-dialog__board .board {

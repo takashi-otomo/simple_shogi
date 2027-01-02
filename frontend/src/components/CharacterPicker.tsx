@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import type { Beyond } from '../domain/record/beyond'
 import type { Challenge } from '../domain/cpu/challenge'
 import type { CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
 import {
+  challengesOpen,
   masterLevels,
   missingFor,
   nextMember,
@@ -12,7 +14,9 @@ import {
 } from '../domain/record/storyProgress'
 import type { CpuSettings } from '../domain/settings/types'
 import { CHALLENGE_NAMES, missingText, termsName } from '../presentation/challengeText'
+import { morph } from '../hooks/morph'
 import { characterText, profileText, storyText } from '../presentation/cpuCharacters'
+import { BeyondSection } from './BeyondSection'
 import { Button } from './Button'
 import { BadgeSlots } from './ChallengeBadge'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -34,6 +38,8 @@ export interface CharacterPickerProps {
   /** 選んである縛り。あれば、条件とバッジを出し、相手を 1 人に決めてもらう */
   challenge?: Challenge | null
   badges?: Badges
+  /** レベル 20 の先の相手。いないストーリーでは省く */
+  beyond?: Beyond
   onSelect: (character: CpuSettings['character']) => void
   /** このストーリーの進行を消す。確認は、この画面で済ませてから呼ぶ */
   onReset: () => void
@@ -61,6 +67,7 @@ export function CharacterPicker({
   onlyBeaten = false,
   challenge = null,
   badges = {},
+  beyond,
   onSelect,
   onReset,
   onBack
@@ -80,7 +87,9 @@ export function CharacterPicker({
           ? `勝った相手 ${beatenCount} 人から選べます。ストーリーで勝つと増えます。`
           : next
             ? `勝つと、次の相手が開きます。${beatenCount} 人に勝ちました（全 ${members.length} 人）。`
-            : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
+            : beyond && beyond.people.length > 0
+              ? '平手。挑みたい相手を選びます。'
+              : `全員に勝ちました（全 ${members.length} 人）。どの相手とも、何度でも対局できます。`
 
   const picker = (
     <Dialog
@@ -106,57 +115,68 @@ export function CharacterPicker({
       }
     >
       {challenge === 'master' && <MasterLevels levels={masterLevels(story, badges)} />}
-      <ul className="character-picker__list">
-        {!challenge && (
-          <li>
-            <button
-              type="button"
-              className="character-card"
-              aria-pressed={selected === 'random'}
-              onClick={() => onSelect('random')}
-            >
-              <span className="character-card__unknown" aria-hidden="true">
-                ？
-              </span>
-              <strong>おまかせ</strong>
-              <span>{onlyBeaten ? '勝った' : '開いた'}相手から</span>
-            </button>
-          </li>
-        )}
-        {members
-          .filter(({ id }) => !onlyBeaten || beaten.includes(id))
-          .map((member) => (
-            <li key={member.id}>
-              {open.includes(member) ? (
-                <OpenCard
-                  member={member}
-                  mark={
-                    onlyBeaten || challenge
-                      ? null
-                      : beaten.includes(member.id)
-                        ? 'beaten'
-                        : member === next
-                          ? 'next'
-                          : null
-                  }
-                  profile={
-                    missing(member.id).length > 0
-                      ? `レベル ${member.level}・${missingText(missing(member.id))}`
-                      : challenge
-                        ? `レベル ${member.level}・${termsName(challenge === 'master' ? 'handicap' : challenge, member.level)}`
-                        : profileText(member)
-                  }
-                  disabled={missing(member.id).length > 0}
-                  worn={challenge ? wornBy(badges, member.id) : null}
-                  selected={selected === member.id}
-                  onSelect={onSelect}
-                />
-              ) : (
-                <LockedCard level={member.level} />
-              )}
+      <div className="character-picker__scroll">
+        <ul className="character-picker__list">
+          {!challenge && (
+            <li>
+              <button
+                type="button"
+                className="character-card"
+                aria-pressed={selected === 'random'}
+                onClick={() => onSelect('random')}
+              >
+                <span className="character-card__unknown" aria-hidden="true">
+                  ？
+                </span>
+                <strong>おまかせ</strong>
+                <span>{onlyBeaten ? '勝った' : '開いた'}相手から</span>
+              </button>
             </li>
-          ))}
-      </ul>
+          )}
+          {members
+            .filter(({ id }) => !onlyBeaten || beaten.includes(id))
+            .map((member) => (
+              <li key={member.id}>
+                {open.includes(member) ? (
+                  <OpenCard
+                    member={member}
+                    mark={
+                      onlyBeaten || challenge
+                        ? null
+                        : beaten.includes(member.id)
+                          ? 'beaten'
+                          : member === next
+                            ? 'next'
+                            : null
+                    }
+                    profile={
+                      missing(member.id).length > 0
+                        ? `レベル ${member.level}・${missingText(missing(member.id))}`
+                        : challenge
+                          ? `レベル ${member.level}・${termsName(challenge === 'master' ? 'handicap' : challenge, member.level)}`
+                          : profileText(member)
+                    }
+                    disabled={missing(member.id).length > 0}
+                    worn={challenge ? wornBy(badges, member.id) : null}
+                    selected={selected === member.id}
+                    onSelect={onSelect}
+                  />
+                ) : (
+                  <LockedCard level={member.level} />
+                )}
+              </li>
+            ))}
+        </ul>
+        {beyond && !onlyBeaten && challengesOpen(story, beaten) && (
+          <BeyondSection
+            beyond={beyond}
+            story={story}
+            badges={badges}
+            selected={selected}
+            onSelect={onSelect}
+          />
+        )}
+      </div>
     </Dialog>
   )
 
@@ -203,7 +223,13 @@ function OpenCard({
       className="character-card"
       aria-pressed={selected}
       disabled={disabled}
-      onClick={() => onSelect(member.id)}
+      onClick={({ currentTarget }) =>
+        morph(
+          currentTarget.querySelector<HTMLElement>('.cpu-avatar'),
+          () => onSelect(member.id),
+          () => document.querySelector<HTMLElement>('.game-start-cpu-profile .cpu-avatar')
+        )
+      }
     >
       {mark && (
         <span className={`character-card__mark character-card__mark--${mark}`}>{MARKS[mark]}</span>

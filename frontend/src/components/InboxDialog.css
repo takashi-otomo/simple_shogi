@@ -1,0 +1,106 @@
+/* 通知の一覧とリリースノート（デザイン CX-093）。見出しと「閉じる」を残して、中身だけを動かす */
+.dialog.inbox,
+.dialog.release-notes {
+  width: 560px;
+  max-height: min(100%, 760px);
+  overflow: hidden;
+}
+
+.dialog > .inbox__items,
+.dialog > .release-notes__list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.inbox__version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.inbox__version button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ai);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.inbox__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox__items > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.inbox__item {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 4px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.inbox__item--link {
+  position: relative;
+  padding-right: 28px;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+}
+
+.inbox__item--link::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--ink-2);
+  border-right: 2px solid var(--ink-2);
+  rotate: 45deg;
+  content: '';
+}
+
+@media (hover: hover) {
+  .inbox__item--link:hover {
+    background: var(--surface-2);
+  }
+}
+
+.inbox__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.inbox__label {
+  padding: 1px 8px;
+  border-radius: var(--r-control);
+  background: var(--surface-2);
+}
+
+.inbox__label[data-strong] {
+  background: var(--shu-soft);
+  color: var(--on-shu-soft);
+  font-weight: 700;
+}
+
+.inbox__detail {
+  color: var(--ink-2);
+  font-size: 13px;
+}

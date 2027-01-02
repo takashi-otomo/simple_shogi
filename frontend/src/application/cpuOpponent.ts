@@ -2,7 +2,7 @@
 import type { CpuOpponent } from '../domain/cpu/opponent'
 import { cpuFullName } from '../domain/cpu/opponent'
 import { storyTerms } from '../domain/settings/storyTerms'
-import { decideStyle } from '../domain/cpu/character'
+import { decideStyle, type CpuCharacter } from '../domain/cpu/character'
 import type { Story } from '../domain/cpu/story'
 import { availableStyles, type CpuStyle } from '../domain/cpu/style'
 import type { Game } from '../domain/game/game'
@@ -51,7 +51,7 @@ export function createStoryOpponent(
   { cpu, challenge }: Pick<GameSettings, 'cpu' | 'challenge'>,
   random: () => number
 ): CpuOpponent {
-  if (!challenge) return createCpuOpponent(story, cpu, random)
+  if (!challenge) return { ...createCpuOpponent(story, cpu, random), inStory: true }
   const character = pickMember(story, cpu, random)
   const { handicap } = storyTerms(challenge, character.level)
   const settings: CpuSettings = {
@@ -60,8 +60,20 @@ export function createStoryOpponent(
     side: 'random',
     handicapSide: 'human'
   }
-  return { ...createCpuOpponent(story, settings, random, handicap), challenge }
+  return { ...createCpuOpponent(story, settings, random, handicap), inStory: true, challenge }
 }
+
+/** レベル 20 の先の相手。平手でも縛りでも、手番は選ばせない。戦法は、サーバーの券で決まる */
+export const createBeyondOpponent = (
+  person: CpuCharacter,
+  { cpu, challenge }: Pick<GameSettings, 'cpu' | 'challenge'>,
+  random: () => number
+): CpuOpponent =>
+  createStoryOpponent(
+    { id: person.story, status: 'public', members: [person] },
+    { cpu: { ...cpu, side: 'random' }, challenge },
+    random
+  )
 
 const pickMember = ({ members }: Story, { character }: CpuSelection, random: () => number) =>
   members.find(({ id }) => id === character) ?? members[Math.floor(random() * members.length)]

@@ -1,12 +1,19 @@
 /** CPU の難易度。数字が大きいほど強い。強さの測り方と結果は docs/cpu-player.md */
 import type { Thinking } from './chooseMove'
 
-export type CpuLevel =
+export type StoryLevel =
   1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
+export type CpuLevel = StoryLevel | 21 | 22 | 23 | 24
 
-export const CPU_LEVELS: readonly CpuLevel[] = [
+/** ストーリーの 20 段階。目標と、縛りの進みの数え方もこの範囲 */
+export const CPU_LEVELS: readonly StoryLevel[] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 ]
+/** その先の段階。24 は、最後の相手のためだけにある（考え方は 23 と同じ） */
+export const HIGHER_LEVELS: readonly CpuLevel[] = [21, 22, 23]
+/** 最後の相手のレベル */
+export const LAST_LEVEL = 24
+export const ALL_LEVELS: readonly CpuLevel[] = [...CPU_LEVELS, ...HIGHER_LEVELS]
 
 /** 遠くまで読む考え方（deep/）。強さは、調べる局面の数だけで決める */
 export const deepThinking = (maxNodes: number): Thinking => ({
@@ -60,7 +67,13 @@ const THINKING: Readonly<Record<CpuLevel, Thinking>> = {
   17: deepThinking(125_000),
   18: deepThinking(250_000),
   19: deepThinking(500_000),
-  20: deepThinking(1_000_000)
+  20: deepThinking(1_000_000),
+  // 1 つ下のレベルに、60 局ずつで 72〜75% 勝つ（docs/cpu-player.md）
+  21: deepThinking(2_000_000),
+  22: deepThinking(4_000_000),
+  23: deepThinking(8_000_000),
+  // 専用の考え方ができるまでは、いちばん強い 23 と同じにする
+  24: deepThinking(8_000_000)
 }
 
 /** 長く考えるときに、読む深さに足す手数と、調べる局面の数にかける倍率 */

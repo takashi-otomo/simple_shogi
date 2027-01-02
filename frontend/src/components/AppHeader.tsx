@@ -1,7 +1,10 @@
 import { formatClock } from '../presentation/format'
 import type { GameStatus } from '../domain/game/types'
+import { BellIcon, UnreadMark } from './BellIcon'
 import { Button } from './Button'
 import { Logo } from './Logo'
+import { OfficialAccounts } from './OfficialAccounts'
+import { ToggleButton } from './ToggleButton'
 import './AppHeader.css'
 
 /** 画面のモード。対局と詰将棋を、同じ盤の場所で切り替える */
@@ -34,6 +37,9 @@ export interface AppHeaderProps {
   /** 渡さなければ押せない */
   onReset?: () => void
   onOpenGuide: () => void
+  onOpenInbox: () => void
+  /** 読んでいない通知があるか */
+  unread: boolean
   /** 渡すとスマホの形にする。対局の操作だけを置き、ほかは「メニュー」に入れる（#213） */
   onOpenMenu?: () => void
   /** スマホの詰将棋で、画面の操作を差し込む場所を受け取る */
@@ -59,6 +65,8 @@ export function AppHeader({
   onEndWatch,
   onReset,
   onOpenGuide,
+  onOpenInbox,
+  unread,
   onOpenMenu,
   slotRef
 }: AppHeaderProps) {
@@ -103,6 +111,7 @@ export function AppHeader({
           <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </button>
+      {!compact && <OfficialAccounts />}
       <div className="app-header__actions">
         {mode === 'game' && compact && (
           <div className="app-header__group" role="group" aria-label="対局の操作">
@@ -147,13 +156,14 @@ export function AppHeader({
           <button
             type="button"
             className="app-header__menu"
-            aria-label="メニュー"
+            aria-label={unread ? 'メニュー、未読の通知あり' : 'メニュー'}
             aria-haspopup="dialog"
             onClick={onOpenMenu}
           >
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" />
             </svg>
+            {unread && <UnreadMark />}
           </button>
         ) : (
           <div
@@ -161,33 +171,28 @@ export function AppHeader({
             role="group"
             aria-label="補助の操作"
           >
-            <Button
-              kind="quiet"
-              aria-label="利き"
-              aria-pressed={showAttacks}
-              onClick={onToggleAttacks}
-            >
-              利き {showAttacks ? 'あり' : 'なし'}
-            </Button>
-            <Button
-              kind="quiet"
-              aria-label="駒の動き"
-              aria-pressed={animatesMoves}
-              onClick={onToggleAnimation}
-            >
-              動き {animatesMoves ? 'あり' : 'なし'}
-            </Button>
-            <Button
-              kind="quiet"
-              aria-label="音"
-              aria-pressed={soundEnabled}
-              onClick={onToggleSound}
-            >
-              音 {soundEnabled ? 'あり' : 'なし'}
-            </Button>
+            <ToggleButton label="利き" pressed={showAttacks} onToggle={onToggleAttacks} />
+            <ToggleButton
+              label="動き"
+              name="駒の動き"
+              pressed={animatesMoves}
+              onToggle={onToggleAnimation}
+            />
+            <ToggleButton label="音" pressed={soundEnabled} onToggle={onToggleSound} />
             <Button kind="quiet" onClick={onOpenGuide}>
               遊び方
             </Button>
+            <button
+              type="button"
+              className="app-header__bell"
+              aria-label={unread ? '通知を開く、未読あり' : '通知を開く'}
+              aria-haspopup="dialog"
+              title="通知"
+              onClick={onOpenInbox}
+            >
+              <BellIcon />
+              {unread && <UnreadMark />}
+            </button>
           </div>
         )}
       </div>

@@ -91,7 +91,10 @@ describe('縛り', () => {
     expect(awardStoryWin(storyProgress, cpu, win.winner)).toEqual({
       opened: null,
       completed: false,
-      badge: 'quick'
+      badge: 'quick',
+      appeared: null,
+      heardFrom: null,
+      streak: null
     })
     expect(storyProgress.loadBadges()).toEqual({ komorebi: { quick: [character.id] } })
     expect(storyProgress.load()).toEqual({ komorebi: ids })

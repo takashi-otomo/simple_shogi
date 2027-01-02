@@ -14,6 +14,7 @@ const SECTION_TITLES = [
   'スマートフォンで広く使う',
   'CPU と対局する',
   '駒を動かす',
+  '駒ごとの動き方',
   '持ち駒を打つ',
   '成る',
   '王手と詰み',
@@ -50,6 +51,76 @@ async function expectSelectionKept(page: Page): Promise<void> {
 }
 
 test.describe('開閉', () => {
+  test('案内役を交代すると名乗り、開き直しても同じ人がいる', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を京子さんに交代' }).click()
+    await expect(guide(page).getByRole('group', { name: '京子さんの説明' })).toContainText(
+      '宮内 京子です'
+    )
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await expect(
+      guide(page).getByRole('button', { name: '京子さんに説明してもらう' })
+    ).toBeVisible()
+  })
+
+  test('休ませた案内役は影になり、開き直しても休んでいて、呼ぶと戻る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を休ませる' }).click()
+    await expect(guide(page).locator('.helper-dock canvas')).toHaveCount(0)
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役を呼ぶ' }).click()
+    await expect(guide(page).getByRole('group', { name: 'イトハの説明' })).toContainText(
+      'イトハです'
+    )
+  })
+
+  test('案内役の説明を止めて続けられ、文字の速さは開き直しても残る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役の設定' }).click()
+    const settings = page.getByRole('dialog', { name: '案内役の設定' })
+    await settings.getByRole('radio', { name: 'ゆっくり' }).check()
+    await page.keyboard.press('Escape')
+    await expect(settings).toBeHidden()
+    await expect(guide(page)).toBeVisible()
+
+    // 操作のボタンは、図が見えて、説明が始まってから出る
+    await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
+    await guide(page).getByRole('button', { name: '次へ', exact: true }).click()
+    await guide(page).getByRole('button', { name: '止める' }).click()
+    await guide(page).getByRole('button', { name: '続ける' }).click()
+    await expect(guide(page).getByRole('button', { name: '止める' })).toBeVisible()
+
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役の設定' }).click()
+    await expect(settings.getByRole('radio', { name: 'ゆっくり' })).toBeChecked()
+  })
+
+  test('図の説明が済むと、次の図の題名を出して促し、吹き出しを押すと進む', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
+    const bubble = guide(page).getByRole('group', { name: 'イトハの説明' })
+    const next = guide(page).getByRole('button', { name: '次へ', exact: true })
+    await expect(bubble).not.toContainText('次は')
+    for (let i = 0; i < 3; i++) await next.click()
+    await bubble.click()
+    await expect(bubble).toContainText('次は遊び方を変える')
+    await expect(next).toHaveAccessibleDescription('次は遊び方を変える')
+    await bubble.click()
+    await expect(bubble).toContainText('遊び方は、あとからでも変えられますよ。')
+    await expect(bubble).not.toContainText('次は')
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
@@ -175,13 +246,21 @@ test.describe('目次と画像', () => {
   })
 
   test('すべての画像が読み込まれ、代替テキストがある', async ({ page }) => {
+    // 図を 1 枚ずつ見えるまで動かすので、CI の WebKit では 30 秒前後かかる
+    test.slow()
     // 人物の顔は飾りなので、代替テキストがない
-    const images = guide(page).locator('img:not(.cpu-avatar)')
+    const images = guide(page).locator('img:not(.cpu-avatar, .guide__place img)')
     // 枚数は内容定義から数える（手順を足しても直さなくてよいように）
     const shotCount = GUIDE.sections
       .flatMap((section) => section.steps)
       .filter((step) => step.shot).length
     await expect(images).toHaveCount(shotCount)
+    // 「人物」の道場の絵は、外側の枠に名前を付けている
+    const place = page.getByRole('img', { name: 'こもれび町の道場。壁に名札が並んでいる' })
+    await place.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => place.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveAttribute('alt', /\S/)

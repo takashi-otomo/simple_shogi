@@ -119,6 +119,7 @@
     line-height: 13px;
   }
 
+  /* 上下に余白がないので、選んで少し上がった駒の枠と影を切り取らない */
   .app[data-mode] .app__game .player-band .komadai {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -126,6 +127,7 @@
     width: 100%;
     height: auto;
     padding: 0;
+    overflow: visible;
     border: 0;
     background: transparent;
   }
@@ -141,10 +143,9 @@
   }
 
   .app[data-mode] .app__game .komadai__piece {
-    align-items: center;
+    --stand-h: 36px;
     width: auto;
     height: 44px;
-    padding: 0;
   }
 
   /*

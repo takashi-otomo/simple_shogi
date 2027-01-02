@@ -4,7 +4,7 @@
 
 CPU の人物 37 人（[設定](../cpu-characters.md)、[#264](https://github.com/takashi-otomo/simple_shogi/issues/264)）の絵を、Codex の画像生成で作るための指示書。アバター・カットイン・結果の画面で、同じ人物に見えるように、先にキャラクターシートを作り、使う絵はそこから作る。
 
-**状態（2026-12-27）: ギンタが決まり、フウタ・ミミ・クマ吉の絵を登録した。残りの 15 人を同じ画風で作る。** 進み具合は、人物ごとの Issue（設定シートにリンクがある）で管理する。画風の見本は [`design/characters/ginta/`](../../design/characters/ginta/)。
+**状態（2026-12-27）: ギンタが決まり、フウタ・ミミ・モヘイの絵を登録した。残りの 15 人を同じ画風で作る。** 進み具合は、人物ごとの Issue（設定シートにリンクがある）で管理する。画風の見本は [`design/characters/ginta/`](../../design/characters/ginta/)。
 
 ## 1 人につき作るもの
 
@@ -72,7 +72,7 @@ CPU の人物 37 人（[設定](../cpu-characters.md)、[#264](https://github.co
 
 体つき・色・服・小物と、喜怒哀楽の姿は、1 人ずつの設定シートにある。Codex には、その人物のシートの「見た目」を渡す。
 
-[フウタ](../characters/fuuta.md)、[ノドカ](../characters/nodoka.md)、[カクロウ](../characters/kakurou.md)、[クルミ](../characters/kurumi.md)、[ナオ](../characters/nao.md)、[イアラ](../characters/iara.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[シルヴィ](../characters/sylvie.md)、[ミミ](../characters/mimi.md)、[ボーアン](../characters/boan.md)、[カナメ](../characters/kaname.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ミハル](../characters/miharu.md)、[ナディデ](../characters/nadide.md)、[クマ吉](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
+[フウタ](../characters/fuuta.md)、[ノドカ](../characters/nodoka.md)、[カクロウ](../characters/kakurou.md)、[クルミ](../characters/kurumi.md)、[ナオ](../characters/nao.md)、[イアラ](../characters/iara.md)、[ギンタ](../characters/ginta.md)、[フリ子](../characters/furiko.md)、[シルヴィ](../characters/sylvie.md)、[ミミ](../characters/mimi.md)、[ボーアン](../characters/boan.md)、[カナメ](../characters/kaname.md)、[ヤグラ先生](../characters/yagura.md)、[ダイゴ](../characters/daigo.md)、[ミハル](../characters/miharu.md)、[ナディデ](../characters/nadide.md)、[モヘイ](../characters/kumakichi.md)、[ムジナ](../characters/mujina.md)、[千代](../characters/chiyo.md)
 
 ## 作る順番
 
@@ -123,6 +123,6 @@ codex exec --cd <空のフォルダー> --skip-git-repo-check --sandbox workspac
 - 正面は `bust.webp` から作ります。レベル 15〜20 の人物は、胸から上の横顔 `side.webp`（左向き）と後ろ姿 `back.webp` も `design/` に登録します。
 - 絵を登録・変更したら、Mac で `python3 frontend/scripts/design/scenes/scenes.py <ストーリー>/<id>` を実行します（numpy と Pillow が要ります）。写真は髪の透け具合ごと抜き、横顔と後ろ姿は正面と頭の位置をそろえます。
 - こもれび町では、同じ道具が `emotions.webp` から、対局者の欄の表情（`frontend/src/assets/characters/komorebi/<id>-joy.webp` など）とカットインの「怒」も切り出します。カットインで合わせる目の位置は `frontend/src/presentation/sceneEyes.ts` に書きます。
-- 立ち去る演出の全身の絵は、`python3 frontend/scripts/design/scenes/bodies.py <ストーリー>/<id>` で `turnaround.webp` から切り分けます。
+- 立ち去る演出の全身の絵は、`python3 frontend/scripts/design/scenes/bodies.py <ストーリー>/<id>` で `turnaround.webp` から切り分けます。隣の姿の枠まで伸びたくちばしや鼻の先は、体のつながりを見て、その人の絵に残します。
 - 横顔と後ろ姿の頭の位置は、`scenes.py` の表に人物ごとに書きます。
 - 書き出したら、色の付いた地に重ねて、毛先・えり・髪の間の欠けや残りを目で確かめます。

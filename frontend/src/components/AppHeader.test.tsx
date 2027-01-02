@@ -20,6 +20,8 @@ function renderHeader(overrides: Partial<AppHeaderProps> = {}) {
     onResign: vi.fn(),
     onReset: vi.fn(),
     onOpenGuide: vi.fn(),
+    onOpenInbox: vi.fn(),
+    unread: false,
     mode: 'game',
     modeName: 'ストーリー',
     onOpenModes: vi.fn(),
@@ -55,6 +57,8 @@ describe('AppHeader', () => {
         onResign={vi.fn()}
         onReset={vi.fn()}
         onOpenGuide={vi.fn()}
+        onOpenInbox={vi.fn()}
+        unread={false}
         mode="game"
         modeName="ストーリー"
         onOpenModes={vi.fn()}
@@ -119,6 +123,16 @@ describe('AppHeader', () => {
     expect(props.onToggleAnimation).toHaveBeenCalledOnce()
   })
 
+  // ベルは絵だけなので、下の並びでは空の文字になる
+  it.each([
+    [false, '通知を開く'],
+    [true, '通知を開く、未読あり']
+  ])('未読が %s なら、ベルの名前は「%s」。押すと通知を開く', async (unread, name) => {
+    const props = renderHeader({ unread })
+    await userEvent.setup().click(button(name))
+    expect(props.onOpenInbox).toHaveBeenCalledOnce()
+  })
+
   it('詰将棋モードでは、対局の操作と経過時間を出さず、利き・音・遊び方を残す', () => {
     renderHeader({ mode: 'tsume', modeName: '詰将棋', status: 'idle' })
     expect(screen.getAllByRole('button').map((el) => el.textContent)).toEqual([
@@ -126,7 +140,8 @@ describe('AppHeader', () => {
       '利き なし',
       '動き あり',
       '音 あり',
-      '遊び方'
+      '遊び方',
+      ''
     ])
     expect(screen.queryByText('対局経過')).not.toBeInTheDocument()
   })
@@ -196,7 +211,8 @@ describe('AppHeader', () => {
         '利き なし',
         '動き あり',
         '音 あり',
-        '遊び方'
+        '遊び方',
+        ''
       ]
     ],
     [
@@ -209,7 +225,8 @@ describe('AppHeader', () => {
         '利き なし',
         '動き あり',
         '音 あり',
-        '遊び方'
+        '遊び方',
+        ''
       ]
     ],
     [
@@ -223,7 +240,8 @@ describe('AppHeader', () => {
         '利き なし',
         '動き あり',
         '音 あり',
-        '遊び方'
+        '遊び方',
+        ''
       ]
     ]
   ] as const)('%s: 操作ボタンが決まった順に並ぶ', (status, names) => {
@@ -262,6 +280,22 @@ describe('AppHeader', () => {
     await user.click(button('初めからやり直す'))
     expect(props.onReset).toHaveBeenCalledTimes(1)
     expect(props.onResign).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['idle', 'game'],
+    ['playing', 'game'],
+    ['finished', 'game'],
+    ['idle', 'tsume']
+  ] as const)('%s（%s）: 公式アカウントへのリンクを、いつも出す', (status, mode) => {
+    renderHeader({ status, mode })
+    const list = screen.getByRole('list', { name: '公式アカウント' })
+    expect(within(list).getAllByRole('link')).toHaveLength(2)
+  })
+
+  it('スマホの形では、公式アカウントをヘッダーに置かない（メニューに出す）', () => {
+    renderHeader({ onOpenMenu: vi.fn() })
+    expect(screen.queryByRole('list', { name: '公式アカウント' })).not.toBeInTheDocument()
   })
 
   it.each(['idle', 'playing', 'finished'] as const)(

@@ -9,10 +9,14 @@ export const PLAY_MODE_NAMES: Readonly<Record<PlayMode | 'tsume', string>> = {
   tsume: '詰将棋'
 }
 
-/** @param beatenCount いまのストーリーで勝った人数 */
+/**
+ * @param beatenCount いまのストーリーで勝った人数
+ * @param playsOnline 離れた人と指せる版か
+ */
 export function playModeGuide(
   mode: Exclude<PlayMode, 'story'> | 'tsume',
-  beatenCount: number
+  beatenCount: number,
+  playsOnline: boolean
 ): string {
   switch (mode) {
     case 'cpu':
@@ -20,7 +24,7 @@ export function playModeGuide(
         ? `勝った相手 ${beatenCount} 人から選んで対局`
         : 'ストーリーで勝つと、その相手と指せる'
     case 'human':
-      return 'この 1 台で 2 人で指す'
+      return playsOnline ? '近くの人とも、離れた人とも指せる' : 'この 1 台で 2 人で指す'
     case 'watch':
       return beatenCount > 0 ? 'CPU どうしの対局を見る' : 'ストーリーで 1 人に勝つと見られる'
     case 'tsume':

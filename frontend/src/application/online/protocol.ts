@@ -12,6 +12,9 @@ export const PROTOCOL_VERSION = 1
 export const PING = 'ping'
 export const PONG = 'pong'
 
+/** 招待のリンクを使える長さ。だれも来ない部屋を、サーバーが消すまでの長さと同じにする */
+export const INVITATION_MS = 24 * 3_600_000
+
 /** 手番の相手がこの間つながらなければ、勝ちにできる */
 export const ABANDON_MS = 180_000
 

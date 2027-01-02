@@ -25,6 +25,26 @@ describe('遊び方の「人物」', () => {
     expect(screen.queryByText('折原 フウタ（おりはら ふうた）')).not.toBeInTheDocument()
   })
 
+  it('道場の絵を出す。千代は、開いてから壁の前に立つ', () => {
+    const { rerender } = render(
+      <GuideDialog open onClose={vi.fn()} people={{ story, beaten: [] }} />
+    )
+    const before = screen.getByRole('img', { name: 'こもれび町の道場。壁に名札が並んでいる' })
+    expect(before.querySelectorAll('img')).toHaveLength(1)
+    rerender(<GuideDialog open onClose={vi.fn()} people={{ story, beaten: ids }} />)
+    const after = screen.getByRole('img', {
+      name: 'こもれび町の道場。壁に名札が並び、その前に千代が立っている'
+    })
+    expect(after.querySelectorAll('img')).toHaveLength(2)
+  })
+
+  it('絵のないストーリーでは、舞台の絵を出さない', () => {
+    render(
+      <GuideDialog open onClose={vi.fn()} people={{ story: STORIES['girls-school'], beaten: [] }} />
+    )
+    expect(screen.queryByRole('img', { name: /道場/ })).not.toBeInTheDocument()
+  })
+
   it('写真のストーリーだけ、人物が架空で、写真が画像生成であることを知らせる', () => {
     const profiles = {
       setting: '海の見える町の高校。',
@@ -33,7 +53,7 @@ describe('遊び方の「人物」', () => {
       workTerm: '立場',
       namesInText: false
     } as const
-    const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn() }
+    const props = { beaten: [], profiles, selectedId: null, onSelect: vi.fn(), onPlay: vi.fn() }
     const notice = '人物は架空です。写真は画像生成で作りました。'
     const { rerender } = render(<Characters story={STORIES['girls-school']} {...props} />)
     expect(screen.getByText(notice)).toBeInTheDocument()

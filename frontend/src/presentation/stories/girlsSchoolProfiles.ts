@@ -363,8 +363,8 @@ export const GIRLS_SCHOOL_PROFILES: StoryProfiles<GirlsSchoolId> = {
       dislikes: '揺れない寝台、長い電話'
     },
     yuzu: {
-      fullName: '木暮 ゆず',
-      reading: 'こぐれ ゆず',
+      fullName: '笹倉 ゆず',
+      reading: 'ささくら ゆず',
       age: '15 歳',
       work: '1 年生、将棋部の部員。文化祭では、将棋対決の選手として出る',
       personality: 'のんびり屋に見えて、一度座ったらてこでも動かない、腹の据わった 1 年生。',

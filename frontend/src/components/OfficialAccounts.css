@@ -1,0 +1,27 @@
+.official-accounts {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.official-accounts a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.official-accounts a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.official-accounts svg {
+  flex: none;
+}

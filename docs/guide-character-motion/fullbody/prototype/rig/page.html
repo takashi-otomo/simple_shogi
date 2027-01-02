@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全身で動く案内役（見本）</title>
+<meta name="claude:search" content="絵に網を張り、骨で曲げて動かす、全身のアバターの見本。ボタンで、映す範囲（バストアップ・上半身・全身）や身ぶり（手を振る・うなずく・ジャンプ・よろこぶ）を切り替え、読みがなで口を動かせる。淡い色の画面に、人物の絵と操作のボタンが並ぶ。2D のメッシュアバター、Vtuber 風の立ち絵のデモ。">
+<style>
+  :root { --bg: #f5f1ea; --ink: #2b2530; --sub: #6d6472; --card: #fffdf9; --line: #e2d9cc; --accent: #d9557a; --stage: #fbf6ee; color-scheme: light; }
+  body.dark { --bg: #1b1a20; --ink: #f1ecf3; --sub: #a79fb0; --card: #26242d; --line: #3a3743; --accent: #ff8fb0; --stage: #2d2a35; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.7 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; } h2 { font-size: 17px; margin: 36px 0 6px; } p { margin: 6px 0; } .sub { color: var(--sub); font-size: 13px; }
+  .note { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 12px 0; font-size: 13px; }
+  .play { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .play { grid-template-columns: 1fr; } }
+  .stagebox { background: var(--stage); border: 1px solid var(--line); border-radius: 14px; aspect-ratio: 3 / 4; position: relative; overflow: hidden; }
+  .stagebox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px; padding: 8px 12px 12px; background: var(--card); min-width: 0; }
+  legend { font-size: 12px; color: var(--sub); padding: 0 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot { display: grid; grid-template-columns: 3em 1fr; gap: 8px; align-items: center; margin-top: 8px; } .slot > span { font-size: 12px; opacity: 0.75; } .looknote { font-size: 12px; opacity: 0.8; margin: 10px 0 0; line-height: 1.6; } .mix { margin-top: 10px; font-size: 12px; } .mix summary { cursor: pointer; opacity: 0.8; }
+  .slide { display: grid; grid-template-columns: 8em 1fr 4em; gap: 8px; align-items: center; font-size: 12px; margin-top: 10px; } .slide input { width: 100%; min-width: 0; } .slide output { text-align: right; font-variant-numeric: tabular-nums; }
+  #pad { width: 160px; height: 160px; touch-action: none; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; cursor: crosshair; display: block; }
+  button, .chip { font: inherit; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); } button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  input[type="text"] { font: inherit; min-height: 40px; flex: 1 1 220px; min-width: 0; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  #stat { font-size: 12px; color: var(--sub); margin-top: 8px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; }
+  figure { margin: 0; } figcaption { font-size: 12px; color: var(--sub); margin-top: 6px; }
+  /* 「遊び方」の画面の写し（見本用の簡単なもの） */
+  .device { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, .14); display: flex; flex-direction: column; }
+  .device.phone { width: 340px; height: 640px; border-radius: 26px; } .device.pc { width: 680px; height: 460px; border-radius: 12px; }
+  .bar { padding: 12px 16px; font-weight: 700; border-bottom: 1px solid var(--line); flex: none; }
+  .body { flex: 1; padding: 14px 16px; overflow: hidden; transition: opacity .35s, filter .35s; }
+  .device.on .body { opacity: .38; filter: saturate(.6); }
+  .device.pc.on .body { opacity: 1; filter: none; padding-right: 250px; }
+  .body h3 { font-size: 15px; margin: 0 0 8px; } .ln { height: 9px; border-radius: 5px; background: var(--line); margin: 8px 0; }
+  .fig { position: relative; border: 1px solid var(--line); border-radius: 8px; height: 150px; margin: 12px 0; background: repeating-linear-gradient(0deg, transparent 0 24px, var(--line) 24px 25px), repeating-linear-gradient(90deg, transparent 0 24px, var(--line) 24px 25px); transition: margin .35s; }
+  .mark { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #e23b3b; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 13px; }
+  .mark.hot { box-shadow: 0 0 0 4px rgba(226, 59, 59, .3); }
+  .foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); height: 76px; }
+  .foot .gap { width: 64px; flex: none; } .bubble { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; min-height: 52px; }
+  .device canvas { position: absolute; left: 10px; bottom: 6px; width: 64px; height: 64px; border-radius: 14px; background: var(--stage); border: 1px solid var(--line); transition: left .45s cubic-bezier(.3, 1.3, .5, 1), bottom .45s, width .45s, height .45s, border-radius .45s, background .45s, border-color .45s; cursor: pointer; }
+  .device.phone.on canvas { left: 0; bottom: 76px; width: 340px; height: 400px; border-radius: 0; background: transparent; border-color: transparent; }
+  .device.pc.on canvas { left: 440px; bottom: 76px; width: 230px; height: 330px; border-radius: 0; background: transparent; border-color: transparent; }
+  .device.phone.on .bubble, .device.pc.on .bubble { border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .device canvas, .body, .fig { transition: none; } }
+</style>
+<body>
+<main>
+  <h1>全身で動く案内役（見本）</h1>
+  <p class="sub">絵 1 枚に網を張り、骨で曲げて動かします。3D・Live2D・外部のライブラリは使っていません（#540 のイトハと同じ考え方を、全身に広げたもの）。</p>
+  <div class="note" id="artnote"></div>
+
+  <h2>1. 動かして確かめる</h2>
+  <div class="play">
+    <div class="stagebox"><canvas id="main"></canvas></div>
+    <div>
+      <fieldset><legend>画角（映す範囲）</legend><div class="row" id="views">
+        <button data-view="bust">バストアップ</button><button data-view="half">上半身</button><button data-view="full" aria-pressed="true">全身</button>
+      </div></fieldset>
+      <fieldset><legend>身ぶり</legend><div class="row" id="acts">
+        <button data-act="wave">手を振る</button><button data-act="showL">左を示す</button><button data-act="showR">右を示す</button><button data-act="nod">うなずく</button><button data-act="joy">よろこぶ</button><button data-act="jump">ジャンプ</button><button data-act="cheer">ばんざい</button><button data-act="surprise">びっくり</button><button data-act="shake">首を振る</button><button data-act="tilt">首をかしげる</button>
+      </div></fieldset>
+      <fieldset><legend>カーソル（指）に合わせる</legend><div class="row">
+        <button id="look" aria-pressed="false">顔を向ける</button><button id="point" aria-pressed="false">手で指す</button><button id="smile" aria-pressed="false">にっこり</button>
+      </div></fieldset>
+      <fieldset id="wardrobe" hidden><legend>衣装（髪型・小物・服をまとめて替える。顔・体つき・胸の大きさは、そのまま）</legend>
+        <div class="row" id="looks"></div>
+        <p class="looknote" id="looknote"></p>
+        <details class="mix"><summary>髪型・小物・衣装を、別々に選ぶ（ふだんは使わない）</summary>
+          <div class="slot"><span>髪型</span><div class="row" data-slot="hair"></div></div>
+          <div class="slot"><span>小物</span><div class="row" data-slot="acc"></div></div>
+          <div class="slot"><span>衣装</span><div class="row" data-slot="outfit"></div></div>
+        </details>
+      </fieldset>
+      <fieldset id="tints" hidden><legend>髪の色（髪のパーツだけ、色を替える）</legend><div class="row"></div></fieldset>
+      <fieldset id="moods" hidden><legend>表情（描いた目と口に差し替える）</legend><div class="row">
+        <button data-mood="joy" aria-pressed="false">喜</button><button data-mood="angry" aria-pressed="false">怒</button><button data-mood="sad" aria-pressed="false">哀</button><button data-mood="fun" aria-pressed="false">楽</button>
+      </div><details class="mix"><summary>気持ちの 2 つの数で決める（快さ × 興奮）</summary>
+        <canvas id="pad" width="320" height="320" aria-label="気持ちの平面。右ほど快く、上ほど興奮している"></canvas>
+        <div class="row" style="margin-top:8px"><button id="padreset">ボタンに戻す</button></div>
+        <p class="looknote">枠の中を押す・なぞると、その気持ちの顔になる（右ほど快い、上ほど興奮）。赤い点が、いまの気持ち。表情の割合は、ふつうの顔も入れて合計 1。怒から喜へは約 1 秒、笑顔は 0.5 秒止めてから約 2 秒で消える。</p>
+      </details></fieldset>
+      <fieldset><legend>話す（読みがなで口が動く。声は出ません）</legend><div class="row">
+        <input type="text" id="yomi" aria-label="読みがな" value="こんにちは、あんないやくです。いっしょに、しょうぎをはじめましょう。"><button id="say">話す</button>
+      </div></fieldset>
+      <fieldset><legend>仕組みを見る</legend><div class="row">
+        <button id="wire" aria-pressed="false">網を見る</button><button id="bones" aria-pressed="false">骨ごとの色</button><button id="turn" aria-pressed="false">顔の向きの範囲</button><button id="sway" aria-pressed="true" hidden>胸の揺れ</button><button id="bind" aria-pressed="false" hidden>広げた姿（分解の元）</button><button id="still" aria-pressed="false">動き なし</button><button id="dark" aria-pressed="false">暗い画面</button>
+      </div><p class="looknote" id="turnnote" hidden>顔の向き（「顔を向ける」を押して、カーソルを動かす）に付いて動く範囲。<b style="color:#e0322a">赤</b>＝顔と一緒に大きく動く、<b style="color:#c9a100">黄</b>＝少し動く、<b style="color:#8a8a8e">灰</b>＝動かない（体と、頭の幅より外の髪）。イトハと同じく、1 枚の面として曲げるので、髪も髪飾りも、顔と同じ式で動く。</p><label class="slide"><span>顔の向きの大きさ</span><input type="range" id="turnscale" min="1" max="3" step="0.1"><output></output></label><div id="stat"></div></fieldset>
+      <fieldset id="tune" hidden><legend>胸の大きさと揺れの調整（NatuPy）</legend>
+        <label class="slide"><span>片側の体積（Volume of one breast）</span><input type="range" id="vol" min="0" max="0" step="1"><output></output></label>
+        <p class="looknote" id="volnote" style="margin:4px 0 10px"></p>
+        <div class="row" id="support"></div>
+        <label class="slide"><span>柔らかさ</span><input type="range" id="soft" min="1" max="2" step="0.05"><output></output></label>
+        <label class="slide"><span>減衰（小さいほど弾む）</span><input type="range" id="damp" min="0.25" max="1" step="0.05"><output></output></label>
+        <div class="row" style="margin-top:10px"><button id="tunemine">見本の標準</button><button id="tunebase">NatuPy の標準</button><button id="volbase">体積を標準に戻す</button></div>
+        <p class="looknote" id="tunenote"></p>
+      </fieldset>
+    </div>
+  </div>
+
+  <h2>2. 画面での出し方（案）</h2>
+  <p class="sub">ふだんは、いまの案内役と同じく「遊び方」の左下にバストアップでいます。あいさつや、図を手で指すときだけ、全身で出てきます。左下の絵か、下のボタンを押してください。</p>
+  <div class="row" style="margin:10px 0 16px"><button id="enter">全身で登場する</button><button id="leave">左下に戻る</button></div>
+  <div class="screens">
+    <figure><div class="device phone" id="phone"><div class="bar">遊び方</div><div class="body"><h3>対局を始める</h3><div class="ln"></div><div class="ln" style="width:82%"></div><div class="fig"><span class="mark" style="left:18%;top:22%">①</span><span class="mark" style="left:62%;top:58%">②</span></div><div class="ln"></div><div class="ln" style="width:64%"></div><div class="ln" style="width:90%"></div></div><div class="foot"><div class="gap"></div><div class="bubble" aria-live="polite"></div><button>閉じる</button></div><canvas></canvas></div><figcaption>スマホ（幅 340px の写し）。全身は、本文の上に重ねて下から出る</figcaption></figure>
+    <figure><div class="device pc" id="pc"><div class="bar">遊び方</div><div class="body"><h3>対局を始める</h3><div class="ln"></div><div class="ln" style="width:86%"></div><div class="fig"><span class="mark" style="left:16%;top:24%">①</span><span class="mark" style="left:58%;top:56%">②</span></div><div class="ln"></div><div class="ln" style="width:70%"></div></div><div class="foot"><div class="gap"></div><div class="bubble" aria-live="polite"></div><button>閉じる</button></div><canvas></canvas></div><figcaption>PC（幅 680px の写し）。全身は、本文を左へ寄せて右に立つ</figcaption></figure>
+  </div>
+</main>
+<script>const AVATAR = /*AVATAR*/null; const IMAGES = /*IMAGES*/null; const ART_NOTE = /*NOTE*/'';</script>
+<script>const SWAY_DATA = /*SWAY_DATA*/null;
+/*SWAY*/</script>
+<script>/*RIG*/</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+$('#artnote').textContent = ART_NOTE
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const LOOK = Object.fromEntries(Object.keys(AVATAR.wardrobe ?? {}).map((s) => [s, 'base'])), TUNE = { cond: null, volume: AVATAR.sway?.volume ?? null, softness: AVATAR.sway?.softness ?? 1, damping: AVATAR.sway?.damping ?? 1, turn: AVATAR.face.turn?.yaw ?? 1 }
+/* 胸の揺れの係数の名前: <片側の体積>_<支えの条件>。支えは、選んでいなければ衣装のもの。drawn は、絵を描いたときの体積（形の差の基準） */
+const swayNames = (sway) => { const cond = TUNE.cond ?? sway.data.replace(/^.*_/, ''), base = AVATAR.sway.volume ?? sway.data.replace(/_[a-z]+$/, ''); return { data: `${TUNE.volume ?? base}_${cond}`, drawn: `${base}_${cond}` } }
+const retune = (a) => { a.tuneSway({ softness: TUNE.softness, damping: TUNE.damping, ...(a.av.sway ? swayNames(a.av.sway) : {}) }); a.av.face.turn = { yaw: TUNE.turn, pitch: TUNE.turn } }   // 着替えの途中で欄を動かしても、終わったときに、いまの値にそろえる
+const worn = () => { const av = dress(AVATAR, LOOK); return { ...av, face: { ...av.face, turn: { yaw: TUNE.turn, pitch: TUNE.turn } }, ...(av.sway ? { sway: { ...av.sway, softness: TUNE.softness, damping: TUNE.damping, ...swayNames(av.sway) } } : {}) } }   // 着せ替えの選び方（髪型・小物・衣装）
+const main = new Avatar($('#main'), worn(), IMAGES, { view: 'full' })
+const show = () => { const m = main.mesh; if (m) $('#stat').textContent = `パーツ ${main.av.parts.length}、頂点 ${m.N.toLocaleString()}、三角形 ${(m.tri.length / 3).toLocaleString()}、骨 ${main.av.bones.length}、揺れる所 ${main.av.soft.length}` + (m.sway ? `、胸の表面のずれ（直近の最大）${(main.swayPeak * 1000).toFixed(1)} mm` : '') }
+main.ready.then(() => { show(); setInterval(show, 400) })
+const press = (b, v) => { b.setAttribute('aria-pressed', v); return v }, toggle = (b) => press(b, b.getAttribute('aria-pressed') !== 'true')
+$$('#views button').forEach((b) => b.onclick = () => { $$('#views button').forEach((o) => press(o, o === b)); main.setView(b.dataset.view) })
+$$('#acts button').forEach((b) => b.onclick = () => main.act(b.dataset.act))
+let cursor = null
+addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; if ($('#look').getAttribute('aria-pressed') === 'true') main.look(cursor); if ($('#point').getAttribute('aria-pressed') === 'true') main.point(cursor) })
+$('#look').onclick = (e) => main.look(toggle(e.currentTarget) ? cursor : null)
+$('#point').onclick = (e) => main.point(toggle(e.currentTarget) ? cursor : null)
+$('#smile').onclick = (e) => main.setSmile(toggle(e.currentTarget))
+$('#say').onclick = () => main.speak($('#yomi').value)
+if (AVATAR.tints?.hair) { $('#tints').hidden = false; const row = $('#tints .row'); for (const [name, rgb] of [['もとの色', null], ...Object.entries(AVATAR.tints.hair.colors)]) { const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', String(!rgb)); b.onclick = () => { $$('#tints button').forEach((o) => press(o, o === b)); all.forEach((a) => a.setTint('hair', rgb)) }; row.appendChild(b) } }
+if (AVATAR.face.painted && Object.values(AVATAR.face.painted.eyes ?? {}).some((k) => IMAGES[k])) { $('#moods').hidden = false; $$('#moods button').forEach((b) => b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; $$('#moods button').forEach((o) => press(o, on && o === b)); all.forEach((v) => { v.setFeeling(null); v.setMood(on ? b.dataset.mood : null) }) }) }
+const debugs = { wire: 1, bones: 2, turn: 3 }   // 仕組みを見る表示は、どれか 1 つ
+for (const [id, mode] of Object.entries(debugs)) $('#' + id).onclick = (e) => { for (const o of Object.keys(debugs)) if (o !== id) press($('#' + o), false); const on = toggle(e.currentTarget); main.setDebug(on ? mode : 0); $('#turnnote').hidden = !(on && mode === 3) }
+if (AVATAR.pose) { $('#bind').hidden = false; $('#bind').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((x) => { x.pose = v ? {} : AVATAR.pose }); if (v && AVATAR.views.spread) main.setView('spread'); else $('[data-view=full]')?.click() } }   // 絵を描いたときの姿（腕を真横、脚を開く）を見る
+if (AVATAR.sway) { $('#sway').hidden = false; $('#sway').onclick = (e) => { const v = toggle(e.currentTarget); all.forEach((a) => a.setSway(v)) } }
+$('#dark').onclick = (e) => document.body.classList.toggle('dark', toggle(e.currentTarget))
+
+/* 画面での出し方: 左下（バストアップ）と、全身の登場を行き来する */
+const LINES = [
+  ['こんにちは。案内役です。', 'こんにちは。あんないやくです。', 'wave'],
+  ['①で、相手を選びます。', 'いちばんで、あいてをえらびます。', 0],
+  ['②を押すと、対局が始まります。', 'にばんをおすと、たいきょくがはじまります。', 1]
+]
+const screens = ['#phone', '#pc'].map((id) => {
+  const el = $(id), av = new Avatar($('canvas', el), worn(), IMAGES, { view: 'bust' }), bubble = $('.bubble', el), marks = $$('.mark', el)
+  let timers = []
+  const wait = (ms, fn) => timers.push(setTimeout(fn, ms))
+  const stop = () => { timers.forEach(clearTimeout); timers = []; av.hush(); av.point(null); av.look(null); marks.forEach((m) => m.classList.remove('hot')) }
+  const leave = () => { stop(); el.classList.remove('on'); av.setView('bust'); bubble.textContent = '' }
+  const enter = () => {
+    stop(); el.classList.add('on'); av.setView('full')
+    let at = 650
+    LINES.forEach(([text, yomi, what]) => {
+      wait(at, () => {
+        bubble.textContent = text; marks.forEach((m) => m.classList.remove('hot')); av.point(null)
+        if (what === 'wave') av.act('wave'); else { marks[what].classList.add('hot'); av.point(marks[what]) }
+        av.speak(yomi)
+      })
+      at += 2700
+    })
+    wait(at, () => { av.point(null); marks.forEach((m) => m.classList.remove('hot')); av.act('nod'); bubble.textContent = 'それでは、どうぞ。'; av.speak('それでは、どうぞ。') })
+    wait(at + 1700, leave)
+  }
+  av.canvas.onclick = () => (el.classList.contains('on') ? leave() : enter())
+  return { av, enter, leave }
+})
+$('#enter').onclick = () => screens.forEach((s) => s.enter())
+$('#leave').onclick = () => screens.forEach((s) => s.leave())
+const all = [main, ...screens.map((s) => s.av)]
+if (AVATAR.wardrobe) {
+  $('#wardrobe').hidden = false
+  for (const row of $$('#wardrobe .row[data-slot]')) {
+    const slot = row.dataset.slot
+    for (const [name, o] of Object.entries(AVATAR.wardrobe[slot])) {
+      const b = document.createElement('button'); b.textContent = o.label; b.title = o.note ?? ''; b.dataset.name = name
+      b.onclick = () => { LOOK[slot] = name; change() }
+      row.appendChild(b)
+    }
+  }
+  // 呼び名（ひだまり・ゆめいろ・こあくま）で、髪型・小物・衣装をまとめて替える
+  for (const [name, o] of Object.entries(AVATAR.looks ?? {})) {
+    const b = document.createElement('button'); b.textContent = o.name; b.title = o.note; b.dataset.name = name
+    b.onclick = () => { for (const s of Object.keys(LOOK)) if (AVATAR.wardrobe[s][name]) LOOK[s] = name; change() }
+    $('#looks').appendChild(b)
+  }
+  $('#looknote').textContent = Object.values(AVATAR.looks ?? {}).map((o) => `${o.name}: ${o.note}`).join(' ／ ')
+  const mark = () => {
+    for (const row of $$('#wardrobe .row[data-slot]')) $$('button', row).forEach((x) => press(x, x.dataset.name === LOOK[row.dataset.slot]))
+    $$('#looks button').forEach((x) => press(x, Object.keys(LOOK).every((s) => LOOK[s] === x.dataset.name)))
+  }
+  function change() {
+    mark(); const av = worn(), bind = $('#bind').getAttribute('aria-pressed') === 'true'
+    all.forEach((a) => a.wear(av).then(() => { if (bind) a.pose = {}; retune(a) }))
+  }
+  mark()
+}
+const rewear = () => { const av = worn(), bind = $('#bind').getAttribute('aria-pressed') === 'true'; all.forEach((a) => a.wear(av).then(() => { if (bind) a.pose = {}; retune(a) })) }
+/* 顔の向きの大きさ（イトハの式に掛ける倍率） */
+{ const el = $('#turnscale'), out = el.parentElement.querySelector('output'), say = () => { out.textContent = `${TUNE.turn.toFixed(1)} 倍` }
+  el.value = TUNE.turn; say(); el.oninput = () => { TUNE.turn = +el.value; say(); all.forEach((a) => { a.av.face.turn = { yaw: TUNE.turn, pitch: TUNE.turn } }) } }
+/* 胸の大きさと揺れの調整: 片側の体積（NatuPy の 9 つ）・支えの条件（4 つ）・柔らかさ・減衰 */
+if (AVATAR.sway) {
+  $('#tune').hidden = false
+  const NAMES = { none: 'なし', bikini: 'ビキニ', bra: 'ブラ', sports: 'スポブラ' }, base = AVATAR.sway.volume ?? AVATAR.sway.data.replace(/_[a-z]+$/, ''), has = (k) => typeof SWAY_DATA !== 'undefined' && SWAY_DATA && !SWAY_DATA.readout && SWAY_DATA[`${base}_${k}`]   // 支えは、標準の体積にあるものだけを出す（NatuPy は、どの体積にも 4 つともある）
+  for (const [k, label] of [[null, '衣装に合わせる'], ...Object.entries(NAMES).filter(([k]) => has(k))]) {
+    const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', String(k === null))
+    b.onclick = () => { $$('#support button').forEach((o) => press(o, o === b)); TUNE.cond = k; rewear() }
+    $('#support').appendChild(b)
+  }
+  /* 片側の体積。NatuPy にあるのは 9 つだけで、間の値はない。カップの目安は、NatuPy の README の表（片側の体積ごと）を写したもの */
+  const CUPS = { 100: ['AA〜A', 'A 以下', 94], 200: ['A〜B', 'A', 187], 300: ['C', 'B', 281], 400: ['D', 'C', 374], 534.21: ['E〜F', 'D〜E', 499], 635.07: ['F', 'E', 594], 743.54: ['G', 'F', 695], 859.93: ['H', 'G', 804], 984.55: ['I', 'H', 921] }
+  const VOLS = (AVATAR.sway.volumes ?? []).filter((v) => ['none', 'bikini', 'bra', 'sports'].some((k) => SWAY_DATA?.[`${v}_${k}`])), vol = $('#vol')
+  const sayVol = () => { const v = TUNE.volume ?? base, c = CUPS[v]
+    vol.parentElement.querySelector('output').textContent = `${v} mL`
+    $('#volnote').innerHTML = (c ? `片側 ${v} mL ≈ <b>${c[0]} カップ</b>（アンダー 65 / US 30 相当）。アンダー 70 / US 32 なら ${c[1]}。片側の組織の質量は ${c[2]} g。` : '') + (v === base ? 'いまの絵は、この体積に合わせて描いてある（標準）。' : `絵は ${base} mL のまま、NatuPy の「立っているときの形」の差だけ輪郭を動かしている（陰影は描き直していない）。`) + 'カップは、ブランドや形で変わる目安で、アンダーが 1 段階変わると、約 1 文字ずれる。' }
+  if (VOLS.length > 1) { vol.max = VOLS.length - 1; vol.value = Math.max(0, VOLS.indexOf(TUNE.volume ?? base))
+    vol.oninput = () => { TUNE.volume = VOLS[+vol.value]; sayVol(); all.forEach(retune) }
+    $('#volbase').onclick = () => { TUNE.volume = base; vol.value = VOLS.indexOf(base); sayVol(); all.forEach(retune) }
+  } else { vol.parentElement.hidden = true; $('#volbase').hidden = true }
+  sayVol()
+  const sliders = [['#soft', 'softness'], ['#damp', 'damping']], put = () => { for (const [id, key] of sliders) { const el = $(id); el.value = TUNE[key]; el.parentElement.querySelector('output').textContent = TUNE[key].toFixed(2) } all.forEach((a) => a.tuneSway({ softness: TUNE.softness, damping: TUNE.damping })) }
+  for (const [id, key] of sliders) $(id).oninput = (e) => { TUNE[key] = +e.currentTarget.value; put() }
+  $('#tunemine').onclick = () => { TUNE.softness = AVATAR.sway.softness ?? 1; TUNE.damping = AVATAR.sway.damping ?? 1; put() }
+  $('#tunebase').onclick = () => { TUNE.softness = 1; TUNE.damping = 1; put() }
+  for (const [id, key] of sliders) { const el = $(id); el.value = TUNE[key]; el.parentElement.querySelector('output').textContent = TUNE[key].toFixed(2) }
+  setInterval(() => { const d = (main.av.sway?.data ?? '').replace(/^.*_/, ''); $('#tunenote').textContent = `いまの支えの条件: ${NAMES[d] ?? d}${TUNE.cond ? '' : '（衣装に合わせている）'}。柔らかさは、胸の組織とひもの硬さを割る数（1 が NatuPy の標準、2 まで）。減衰は、揺れの収まりやすさに掛ける数（1 が標準、0.25 まで）。NatuPy が計算（有限要素法）と比べたのは、標準の値だけ。ずれの大きさは、下の「胸の表面のずれ」に出る。` }, 500)
+}
+/* 気持ちの 2 つの数（快さ・興奮）で、顔を決める */
+{ const pad = $('#pad'), c = pad.getContext('2d'), P = { joy: '喜', angry: '怒', sad: '哀', fun: '楽' }, w = pad.width, at = (v, a) => [(v + 1) / 2 * w, (1 - a) / 2 * w]
+  const draw = () => {
+    if (!pad.offsetParent) return
+    const ink = getComputedStyle(document.body).color, F = main.feel
+    c.clearRect(0, 0, w, w); c.strokeStyle = c.fillStyle = ink; c.globalAlpha = 0.25; c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, w); c.moveTo(0, w / 2); c.lineTo(w, w / 2); c.stroke()
+    c.globalAlpha = 0.85; c.font = `${w * 0.1}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [k, label] of Object.entries(P)) c.fillText(label, ...at(...FEEL[k]))
+    c.globalAlpha = 1; c.fillStyle = '#e0322a'; c.beginPath(); c.arc(...at(F.x, F.y), w * 0.035, 0, 7); c.fill()
+  }
+  const move = (e) => { const r = pad.getBoundingClientRect(); $$('#moods button[data-mood]').forEach((o) => press(o, false)); all.forEach((a) => { a.setMood(null); a.setFeeling((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2) }) }
+  pad.onpointerdown = (e) => { pad.setPointerCapture(e.pointerId); move(e) }; pad.onpointermove = (e) => { if (e.buttons) move(e) }
+  $('#padreset').onclick = () => all.forEach((a) => a.setFeeling(null))
+  setInterval(draw, 60)
+}
+const still = (v) => { press($('#still'), v); all.forEach((a) => a.setStill(v)) }
+$('#still').onclick = (e) => still(e.currentTarget.getAttribute('aria-pressed') !== 'true')
+if (reduce.matches) Promise.all(all.map((a) => a.ready)).then(() => still(true))
+</script>
+</body>
+</html>

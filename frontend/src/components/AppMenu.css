@@ -43,8 +43,46 @@
   color: var(--shu);
 }
 
-.app-menu__state {
-  color: var(--ai);
+/* 公式アカウントは、ほかの項目と同じ行にする */
+.app-menu .official-accounts {
+  display: contents;
+}
+
+.app-menu .official-accounts a {
+  gap: 8px;
+  height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+}
+
+/* 行の区切り線を、まっすぐ端まで引く */
+.app-menu .toggle {
+  border-radius: 0;
+}
+
+/* 指で押すので、ヘッダーより大きくする */
+.app-menu .toggle__switch {
+  width: 58px;
+  height: 28px;
+  padding-left: 25px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 26px;
+}
+
+.app-menu .toggle__switch::before {
+  width: 18px;
+  height: 18px;
+}
+
+.app-menu .toggle[aria-pressed='true'] .toggle__switch {
+  padding-left: 6px;
+}
+
+.app-menu .toggle[aria-pressed='true'] .toggle__switch::before {
+  translate: 30px 0;
 }
 
 .app-menu .dialog__actions {
@@ -63,4 +101,18 @@
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
   }
+}
+
+.app-menu__inbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-menu__unread {
+  padding: 2px 10px;
+  border-radius: var(--r-control);
+  background: var(--shu-soft);
+  color: var(--on-shu-soft);
+  font-size: 13px;
 }

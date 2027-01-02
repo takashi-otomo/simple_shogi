@@ -17,7 +17,7 @@
 | 言語 | TypeScript 6.0.3（typescript-eslint 8.75 の対応範囲が `<6.1.0` のため 7.x は使わない） |
 | テスト | Vitest 5.1.2 + jsdom 31 + Testing Library（react 16.3 / user-event 14.6 / jest-dom 8.0） |
 | 品質 | ESLint 10.16（flat config）+ typescript-eslint + react-hooks、Prettier 3.10 |
-| スタイル | コンポーネントごとの CSS ファイル（`Foo.tsx` と `Foo.css`）。色・角丸・書体は `src/styles/tokens.css` の CSS 変数だけを使う |
+| スタイル | コンポーネントごとの CSS ファイル（`Foo.tsx` と `Foo.css`）。色・角丸・書体は `src/styles/tokens.css` の CSS 変数だけを使う。一覧・ボタン・骨組みなど、部品をまたぐ動きは `src/styles/motion.css` にまとめ、「動きを減らす」設定と「駒の動き なし」をそこで一度に見る |
 
 テストの実行（Docker）:
 
@@ -266,7 +266,7 @@ export function useGameHistory(storage?: Storage): {
 | `Piece` | `piece: Piece`、`size?: 'board' \| 'stand'` | `pieceChar` の文字を表示。`role="img"`、`aria-label={pieceLabel(piece)}`。後手は 180° 回転、成り駒の字は `--piece-promoted`。`data-owner`、`data-promoted` 属性 |
 | `BoardCell` | `square`、`piece: Piece \| null`、`highlight: 'none' \| 'hint' \| 'selected' \| 'check'`、`onClick(square)` | `<button>`。アクセシブル名は `squareName`＋（駒があれば）半角スペース＋`pieceLabel`。例「７六 先手の歩」「５五」。`data-state` は `empty` / `piece` / `hint`（駒なし）/ `capture`（hint かつ駒あり）/ `selected` / `check`。hint の空きマスには点を表示 |
 | `Board` | `board: Board`、`selected: Square \| null`、`targets: Square[]`、`checkSquare: Square \| null`、`onSquareClick(square)` | `role="grid"`、`aria-label="将棋盤"`。81 個の `BoardCell`。上に筋 9〜1、右に段 一〜九 |
-| `Komadai` | `owner: Player`、`hand: Hand`、`selectedType: HandPieceType \| null`、`selectable: boolean`、`onSelect(type)` | `role="region"`、`aria-label="先手の持ち駒"`/`"後手の持ち駒"`。`HAND_ORDER` 順に、持っている駒だけ `<button>`（アクセシブル名「角 1枚」、`aria-pressed`）。2 枚以上なら枚数バッジ。`selectable` が false ならボタンは disabled。1 枚もなければ「持ち駒はありません」 |
+| `Komadai` | `owner: Player`、`hand: Hand`、`selectedType: HandPieceType \| null`、`selectable: boolean`、`onSelect(type)` | `role="region"`、`aria-label="先手の持ち駒"`/`"後手の持ち駒"`。`HAND_ORDER` 順に、7 種類すべての `<button>`（アクセシブル名「角 1枚」、`aria-pressed`）。駒の形で出し、2 枚以上なら重ねて枚数の数字を添える。0 枚の枠と、`selectable` が false のときは disabled。1 枚もなければ「なし」 |
 | `PlayerPlate` | `owner`、`active: boolean`、`totalSeconds`、`thinkSeconds` | `▲ 先手` / `△ 後手`、`formatClock(totalSeconds)`。active のときだけ「指す番」と「この手 {formatClock(thinkSeconds)}」。`data-active` 属性 |
 
 ### 4.2 操作部品・ダイアログ（UB）
@@ -281,7 +281,7 @@ export function useGameHistory(storage?: Storage): {
 | `ModePicker` | `ModePicker.tsx` の `ModePickerProps` | タイトル「遊び方を選ぶ」。ストーリー・対 CPU 戦・対人戦・観戦・詰将棋のボタンと「閉じる」。開いたら先頭のストーリーを選んでおく |
 | `GameStartDialog` | `GameStartDialog.tsx` の `GameStartDialogProps` | タイトルは遊び方の名前。その遊び方に要る設定だけを出す。ボタン「戻る」「対局を始める」（観戦は「観戦を始める」）。Enter で開始、Esc で「戻る」 |
 | `PromotionDialog` | `open`、`piece: Piece`（動かす前）、`to: Square`、`onChoose(promote: boolean)` | タイトル「成りますか？」、本文「{handPieceChar}が敵陣（{squareName}）に入ります。成ると「{promotedName}」になります。」。選択肢「{駒}のまま」と「{promotedName}」を駒の絵と並べる。ボタン「成らない」「成る」。Esc では閉じない |
-| `GameResultDialog` | `open`、`winner: Player`、`endReason: EndReason`、`totalMoves`、`elapsedSeconds`、`senteSeconds`、`goteSeconds`、`onViewBoard`、`onNewGame` | タイトル「{勝者}の勝ち」。本文: 投了「{敗者}が投了しました。結果を対局履歴に保存しました。」、詰み「{敗者}の王が詰みました。結果を対局履歴に保存しました。」。統計 4 項目「{n}手／手数」「{formatDuration}／対局時間」「{formatClock}／先手の使用時間」「{formatClock}／後手の使用時間」。ボタン「盤面を見る」「新しい対局を始める」。Esc は onViewBoard |
+| `GameResultDialog` | `open`、`winner: Player`、`endReason: EndReason`、`totalMoves`、`elapsedSeconds`、`senteSeconds`、`goteSeconds`、`onViewBoard`、`onNewGame`、`onRematch`（CPU に負けたときだけ） | タイトル「{勝者}の勝ち」。本文: 投了「{敗者}が投了しました。結果を対局履歴に保存しました。」、詰み「{敗者}の王が詰みました。結果を対局履歴に保存しました。」。統計 4 項目「{n}手／手数」「{formatDuration}／対局時間」「{formatClock}／先手の使用時間」「{formatClock}／後手の使用時間」。ボタン「盤面を見る」「新しい対局を始める」と、`onRematch` があれば「もう一度対局する」。Esc は onViewBoard |
 | `NoticeToast` | `notice: { title: string; body: string } \| null`、`onDismiss`、`durationMs?`（既定 5000） | notice があれば `role="status"` で title と body を表示し、`durationMs` 後に `onDismiss`。notice が変わったらタイマーを掛け直す |
 
 ### 4.3 右パネル（UC）

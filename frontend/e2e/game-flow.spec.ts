@@ -471,6 +471,22 @@ test.describe('直前の手と詰みの見せ場', () => {
     await expect(flipping).toHaveCount(0)
   })
 
+  test('裏返っている駒を押している間に裏返しが終わっても、その駒を取れる', async ({ page }) => {
+    await openWithPausedClock(page)
+    await move(page, '７七', '７六')
+    await move(page, '３三', '３四')
+    await move(page, '８八', '２二', true)
+    await cell(page, '３一').click()
+    const flipping = page.locator('[data-flipping]')
+    await expect(flipping).toHaveCount(1)
+    await cell(page, '２二').hover()
+    await page.mouse.down()
+    await page.clock.runFor(1000)
+    await expect(flipping).toHaveCount(0)
+    await page.mouse.up()
+    expect((await kifu(page)).at(-1)).toBe('△同銀')
+  })
+
   test('詰みは 1 秒おいて結果を出す', async ({ page }) => {
     await openWithPausedClock(page)
     await playUntilMate(page)
