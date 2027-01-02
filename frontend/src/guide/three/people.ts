@@ -16,7 +16,6 @@ export interface Person {
 
 export const WITCH: Person = { bust: { top: 1.75, width: 0.46 }, eye: 1.52, short: true }
 export const DEVIL: Person = { bust: { top: 1.79, width: 0.46 }, eye: 1.52, short: false }
-export const MOON: Person = { bust: { top: 1.81, width: 0.46 }, eye: 1.52, short: false }
 
 /** 高さは床から上へ、絵は下へ測る。足の下に 5 cm、頭の上に跳ぶ分をあける */
 const framingOf = ({ bust }: Person): Framing => ({

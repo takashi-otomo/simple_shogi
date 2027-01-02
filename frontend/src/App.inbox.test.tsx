@@ -110,6 +110,8 @@ describe('通知とリリースノート', () => {
     await press(/新しい案内役が現れました/, within(inbox()))
     expect(screen.queryByRole('dialog', { name: '通知' })).toBeNull()
     const guide = await screen.findByRole('dialog', { name: '遊び方' })
+    // 始める前の画面が、手前に残らない
+    expect(screen.queryByRole('dialog', { name: '遊び方を選ぶ' })).toBeNull()
     // こあくまは最後の人なので、次はイトハに戻る
     expect(within(guide).getByRole('button', { name: '案内役をイトハに交代' })).toBeVisible()
     expect(entry()).toBeNull()

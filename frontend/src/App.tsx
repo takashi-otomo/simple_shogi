@@ -389,6 +389,7 @@ export function App({ services: given, initialSession }: AppProps) {
       const helper = arrived.find((each) => each.id === id)?.helper
       if (helper) services.guideHelper.save(helper)
       services.guideHelper.saveResting(false)
+      setStartStep(null)
       return openGuide()
     }
     setPicksOpponent(false)
