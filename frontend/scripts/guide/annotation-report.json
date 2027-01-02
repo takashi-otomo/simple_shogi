@@ -48,6 +48,50 @@
     "findings": [],
     "priority": 0
   },
+  "helper-controls": {
+    "definition": "fc709b172d39",
+    "inputFingerprint": "e9c971f24f5661eb44d3ad3a508a8406b687f4e3e3345a9eb49bd5abd570144d",
+    "findings": [
+      {
+        "check": "badge-covers-text",
+        "level": "warning",
+        "label": 2,
+        "message": "丸数字 2 が文字「ゴキゲン中飛車」にかかっています"
+      },
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 2,
+        "message": "番号 2 の赤枠が文字「三間飛車（石田流）」にかかっています"
+      },
+      {
+        "check": "frame-covers-text",
+        "level": "warning",
+        "label": 3,
+        "message": "番号 3 の赤枠が文字「横歩取り」にかかっています"
+      },
+      {
+        "check": "small-change-discarded",
+        "level": "recommend",
+        "message": "前の画像と 88 画素違いましたが、描画の揺れとみなして前の画像を残しました（違った範囲: x 240〜360・y 563〜788）。小さな見た目の変更なら、画像を消して撮り直してください",
+        "group": "region:000000000000000200200000"
+      }
+    ],
+    "priority": 183
+  },
+  "helper-speed": {
+    "definition": "79a20d9cb2bf",
+    "inputFingerprint": "847a09d8d527069b3dc41834adb9cb1f70b0dba3a3073524f966a330fb9bdd04",
+    "findings": [
+      {
+        "check": "small-change-discarded",
+        "level": "recommend",
+        "message": "前の画像と 84 画素違いましたが、描画の揺れとみなして前の画像を残しました（違った範囲: x 240〜360・y 563〜788）。小さな見た目の変更なら、画像を消して撮り直してください",
+        "group": "region:000000000000000200200000"
+      }
+    ],
+    "priority": 3
+  },
   "cpu-settings": {
     "definition": "7a32c50f6936",
     "inputFingerprint": "91b9656eed28d090691ba4b5ecf10ed4893ba0227c1627b022b7fad2346728d5",
