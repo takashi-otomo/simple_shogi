@@ -18,9 +18,10 @@
 }
 
 .piece--stand {
-  width: 38px;
-  height: 44px;
-  font-size: 21px;
+  /* 駒台の枠に合わせた高さ。盤の駒（44×50）と同じ比率にする */
+  width: calc(var(--stand-h) * 44 / 50);
+  height: var(--stand-h);
+  font-size: calc(var(--stand-h) * 25 / 50);
 }
 
 .piece__face {
@@ -36,6 +37,10 @@
   font-family: var(--font-piece);
   font-weight: 700;
   line-height: 1;
+}
+
+.piece--stand .piece__face {
+  padding-top: calc(var(--stand-h) * 0.08);
 }
 
 .piece[data-facing='down'] {

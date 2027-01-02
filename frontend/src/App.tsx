@@ -456,6 +456,7 @@ export function App({ services, initialSession }: AppProps) {
       owner={owner}
       handicap={handicap}
       hand={position.hands[owner]}
+      viewer={viewer}
       selectedType={
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
       }
