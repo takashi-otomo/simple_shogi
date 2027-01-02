@@ -46,5 +46,14 @@ export function visemes(yomi: string): Viseme[] {
   return out
 }
 
+/** 読みのうち、まだ話していない分。spoken は、話した時間の割合（0〜1） */
+export function yomiAfter(yomi: string, spoken: number): string {
+  const until = speechSeconds(yomi) * spoken
+  let at = 0
+  // 拗音と、唇を閉じる分の長さがあるので、先頭からの長さを毎回数え直す。0.001 は、足し算の誤差の分
+  while (at < yomi.length && speechSeconds(yomi.slice(0, at)) < until - 0.001) at++
+  return yomi.slice(at)
+}
+
 export const speechSeconds = (yomi: string): number =>
   visemes(yomi).reduce((sum, v) => sum + v.seconds, 0)

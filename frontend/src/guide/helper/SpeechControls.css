@@ -1,0 +1,181 @@
+/* 説明の操作。枠のない印だけにして、吹き出しの幅を広く取る。押せる範囲は 44px 四方 */
+.speech-controls {
+  display: flex;
+}
+
+.guide-dialog .speech-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.guide-dialog .speech-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.speech-controls svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 止めている間だけ、色と面で示す。くり返す動きは付けない */
+.guide-dialog .speech-controls__pause[data-paused='true'] {
+  background: var(--ai-soft);
+  color: var(--ai);
+}
+
+@media (hover: hover) {
+  .guide-dialog .speech-controls button:hover:not(:disabled) {
+    background: var(--ai-soft);
+    color: var(--ai);
+  }
+
+  .guide-dialog .speech-controls[data-prompts='true'] .speech-controls__next:hover {
+    background: color-mix(in srgb, var(--ai) 86%, var(--ink));
+    color: var(--surface);
+  }
+}
+
+/* 図の説明が済んだら、使わない「止める」の場所を「次へ」が引き取る。合わせた幅は変えない */
+.guide-dialog .speech-controls[data-prompts='true'] .speech-controls__pause {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.guide-dialog .speech-controls[data-prompts='true'] .speech-controls__next {
+  grid-auto-flow: column;
+  gap: 1px;
+  width: 88px;
+  padding-left: 8px;
+  border-radius: 22px;
+  background: var(--ai);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.speech-controls[data-prompts='true'] .speech-controls__next svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* 幅は少し行き過ぎて戻る。矢印は、進む向きへ 2 度ずつ揺れて誘い、3 回で止まる */
+.guide-dialog
+  .helper-dock[data-animates='true']
+  :is(.speech-controls__pause, .speech-controls__next) {
+  transition:
+    width 0.32s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.12s ease-out,
+    background-color 0.2s ease-out;
+}
+
+.helper-dock[data-animates='true'] [data-prompts='true'] .speech-controls__next span {
+  animation: speech-next-word 0.2s ease-out 0.12s backwards;
+}
+
+.helper-dock[data-animates='true'] [data-prompts='true'] .speech-controls__next svg {
+  animation: speech-next-nudge 4s ease-in-out 1.4s 3;
+}
+
+@keyframes speech-next-word {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
+
+@keyframes speech-next-nudge {
+  0%,
+  10%,
+  20%,
+  100% {
+    translate: 0 0;
+  }
+  5% {
+    translate: 5px 0;
+  }
+  15% {
+    translate: 4px 0;
+  }
+}
+
+/* 2 本の線（止める）と 3 つの点（続ける）。別の絵と入れ替えず、同じ線の長さと位置を変える */
+.speech-controls__bar {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+
+.speech-controls circle {
+  fill: currentColor;
+  stroke: none;
+  transform: scale(0);
+  transform-origin: 12px 10.1px;
+}
+
+[data-paused='true'] .speech-controls__bar {
+  stroke-dasharray: 0.01 2;
+  stroke-dashoffset: -0.5;
+  transform: translateX(-2.2px);
+}
+
+[data-paused='true'] .speech-controls__bar + .speech-controls__bar {
+  transform: translateX(2.2px);
+}
+
+[data-paused='true'] circle {
+  transform: none;
+}
+
+.helper-dock[data-animates='true'] .speech-controls__bar {
+  transition:
+    stroke-dasharray 0.2s ease-out,
+    stroke-dashoffset 0.2s ease-out,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.helper-dock[data-animates='true'] .speech-controls circle {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 話し始めたら、左から 50ms ずつずらして現す */
+.helper-dock[data-animates='true'] .speech-controls button {
+  animation: speech-control-in 0.22s ease-out backwards;
+}
+
+.helper-dock[data-animates='true'] .speech-controls button:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.helper-dock[data-animates='true'] .speech-controls button:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+@keyframes speech-control-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* スマホ（縦）: 吹き出しの下の段に、「閉じる」と並べる */
+@media (max-width: 599px) {
+  .speech-controls {
+    grid-area: 2 / 2 / 3 / 3;
+    justify-self: start;
+  }
+}

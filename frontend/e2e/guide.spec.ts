@@ -80,6 +80,47 @@ test.describe('開閉', () => {
     )
   })
 
+  test('案内役の説明を止めて続けられ、文字の速さは開き直しても残る', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役の設定' }).click()
+    const settings = page.getByRole('dialog', { name: '案内役の設定' })
+    await settings.getByRole('radio', { name: 'ゆっくり' }).check()
+    await page.keyboard.press('Escape')
+    await expect(settings).toBeHidden()
+    await expect(guide(page)).toBeVisible()
+
+    // 操作のボタンは、図が見えて、説明が始まってから出る
+    await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
+    await guide(page).getByRole('button', { name: '次へ', exact: true }).click()
+    await guide(page).getByRole('button', { name: '止める' }).click()
+    await guide(page).getByRole('button', { name: '続ける' }).click()
+    await expect(guide(page).getByRole('button', { name: '止める' })).toBeVisible()
+
+    await guide(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).getByRole('button', { name: '案内役の設定' }).click()
+    await expect(settings.getByRole('radio', { name: 'ゆっくり' })).toBeChecked()
+  })
+
+  test('図の説明が済むと、次の図の題名を出して促し、吹き出しを押すと進む', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
+    const bubble = guide(page).getByRole('group', { name: 'イトハの説明' })
+    const next = guide(page).getByRole('button', { name: '次へ', exact: true })
+    await expect(bubble).not.toContainText('次は')
+    for (let i = 0; i < 3; i++) await next.click()
+    await bubble.click()
+    await expect(bubble).toContainText('次は遊び方を変える')
+    await expect(next).toHaveAccessibleDescription('次は遊び方を変える')
+    await bubble.click()
+    await expect(bubble).toContainText('遊び方は、あとからでも変えられますよ。')
+    await expect(bubble).not.toContainText('次は')
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)

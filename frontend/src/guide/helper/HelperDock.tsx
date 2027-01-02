@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { Button } from '../../components/Button'
+import type { GuideSpeed } from '../../application/ports/guideHelper'
 import { nextHelper, type Helper } from './helpers'
+import { pop } from './pop'
+import { SpeechControls } from './SpeechControls'
 import { GREETING, helloTurn, helperTurn, TURN_IN_MS, TURN_OUT_MS, type HelperTurn } from './turns'
 import type { HelperRig } from './types'
 import { useSpeech } from './useSpeech'
@@ -35,14 +37,9 @@ const playingVideos = (body: Element | null) =>
 /** 休んだまま開いてから、呼び戻す所を知らせるまで */
 const HINT_DELAY_MS = 600
 
-/** 電源の印を、縮めてから少し行き過ぎて戻す。続けて押されたら、前の動きをやめて始め直す */
-function pop(mark: SVGSVGElement | null, delay = 0) {
-  mark?.getAnimations?.().forEach((running) => running.cancel())
-  return mark?.animate?.(
-    { transform: ['scale(0.7)', 'scale(1.25)', 'none'], offset: [0, 0.55, 1] },
-    { duration: 400, delay, easing: 'ease-out' }
-  )
-}
+/** 8 枚の歯の歯車 */
+const GEAR =
+  'M10.3 3h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8zM15 13.6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
 
 /** いつも左下にいる案内役。説明できる図が見えたら話し始め、離れたら黙る */
 export function HelperDock({
@@ -51,8 +48,11 @@ export function HelperDock({
   resting,
   onRest,
   body,
-  order,
+  stops,
   animates,
+  speed,
+  held,
+  onSettings,
   turn,
   onTurn
 }: {
@@ -63,13 +63,20 @@ export function HelperDock({
   resting: boolean
   onRest: (resting: boolean) => void
   body: RefObject<HTMLElement | null>
-  /** 説明できる図の id。本文に出ている順 */
-  order: readonly string[]
+  /** 説明できる図と、その題名。本文に出ている順 */
+  stops: readonly { id: string; title: string }[]
   animates: boolean
+  /** 文字の速さ */
+  speed: GuideSpeed
+  /** 設定を開いている間など、説明を待たせるか */
+  held: boolean
+  onSettings: () => void
   turn: HelperTurn | null
   onTurn: (turn: HelperTurn | null) => void
 }) {
   const [spokenTurn, setSpokenTurn] = useState<HelperTurn | null>(null)
+  /** 止めた説明。ほかの説明に移ったら、止めていないことになる */
+  const [pausedTurn, setPausedTurn] = useState<HelperTurn | null>(null)
   const [quiet, setQuiet] = useState(false)
   const [turning, setTurning] = useState<'out' | 'in' | null>(null)
   const turnTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -79,10 +86,21 @@ export function HelperDock({
   const finished = turn !== null && spokenTurn === turn
   const points = turn && turn.id !== null ? helper.talks[turn.id].points : []
   const isLast = turn !== null && turn.id !== null && turn.at === points.length - 1
-  const following = turn?.id ? order[order.indexOf(turn.id) + 1] : undefined
+  const stop = turn?.id ? stops.findIndex(({ id }) => id === turn.id) : -1
+  const following = stop < 0 ? undefined : stops[stop + 1]
+  const preceding = stops[stop - 1]
+  const paused = turn !== null && pausedTurn === turn
+  const flows = animates && speed !== 'instant'
+  /** 図の説明がひととおり済んだか。動かさないときは、全文がはじめから出ている */
+  const done = isLast && (finished || !animates)
+  /** 次の図へ進むのを促しているか */
+  const prompts = done && following !== undefined
   const other = nextHelper(helper)
+  const aheadId = useId()
+  const dock = useRef<HTMLDivElement>(null)
   const powerId = useId()
   const power = useRef<SVGSVGElement>(null)
+  const gear = useRef<SVGSVGElement>(null)
   const openedResting = useRef(resting)
 
   // 話し始めるより先に、いまの案内役を動かせるようにしておく
@@ -104,7 +122,7 @@ export function HelperDock({
   // 休んだまま開いたら、呼び戻す所を 1 回だけ知らせる
   useEffect(() => {
     if (!animates || !openedResting.current) return
-    const hint = pop(power.current, HINT_DELAY_MS)
+    const hint = pop(power.current, { delay: HINT_DELAY_MS })
     return () => hint?.cancel()
   }, [animates])
 
@@ -123,14 +141,27 @@ export function HelperDock({
     onTurn(helperTurn(helper, id, at, { continues: true, reveals }))
   }
 
-  const { typed, skip } = useSpeech(turn, animates, rig, () => {
+  const onSpoken = () => {
     if (!turn) return
+    // 一度に出すときは、読む速さが分からないので、押されるまで待つ
+    if (!flows) return setSpokenTurn(turn)
     // 名乗ったあと、図が見えていれば、その説明に入る
     const shown = turn.id === null ? shownPicture() : undefined
     if (shown) speakAt(shown, 0, true)
     else if (turn.id !== null && turn.continues && !isLast)
       speakAt(turn.id, turn.at + 1, watches(body.current, turn))
     else setSpokenTurn(turn)
+  }
+  const {
+    typed,
+    rest: untyped,
+    skip
+  } = useSpeech(turn, {
+    animates,
+    speed,
+    held: held || paused,
+    rig,
+    onSpoken
   })
 
   // スクロールが止まったら、見えている図の説明を始める。離れたら黙る
@@ -191,7 +222,9 @@ export function HelperDock({
   // 姿と目線。話し終えたら喜ぶ（あいさつの後は、そのまま待つ）
   useEffect(() => {
     const frame = turn && frameOf(body.current, turn)
-    rig.current?.look(finished ? null : (frame ?? null))
+    // 図の説明が済んだら、次に押す所を見る
+    const next = prompts ? dock.current?.querySelector('.speech-controls__next') : null
+    rig.current?.look((finished ? next : frame) ?? null)
     rig.current?.act(
       !turn
         ? 'talk'
@@ -199,7 +232,7 @@ export function HelperDock({
           ? 'joy'
           : turn.line.pose
     )
-  }, [animates, body, finished, helper, turn])
+  }, [animates, body, finished, helper, prompts, turn])
 
   // 説明している所が見えるまで動かす
   useEffect(() => {
@@ -291,13 +324,23 @@ export function HelperDock({
     if (!turn || !id) return guide()
     if (!isLast) return speakAt(id, turn.id === null ? 0 : turn.at + 1, true)
     // 図の最後まで来たら、次の図へ。最後の図からは、最初の図へ戻る
-    const next = following ?? order[0]
+    const next = (following ?? stops[0]).id
     bring(body.current?.querySelector<HTMLElement>(`[data-helper-shot="${next}"]`))
     speakAt(next, GREETING, false)
   }
 
+  /** 1 つ前の説明へ。図のはじめからは、前の図の最後へ戻る */
+  const goBack = () => {
+    if (!turn || turn.id === null) return
+    if (turn.at !== GREETING) speakAt(turn.id, turn.at - 1, true)
+    else if (preceding) speakAt(preceding.id, helper.talks[preceding.id].points.length - 1, true)
+  }
+  const canGoBack =
+    turn !== null && turn.id !== null && (turn.at !== GREETING || preceding !== undefined)
+
   return (
     <div
+      ref={dock}
       className="helper-dock"
       data-helper={helper.id}
       data-talking={turn !== null}
@@ -347,6 +390,20 @@ export function HelperDock({
                 <path d="M4.5 10a8 8 0 0 1 14-3.3L20 8.5M20 4v4.5h-4.5M19.5 14a8 8 0 0 1-14 3.3L4 15.5M4 20v-4.5h4.5" />
               </svg>
             </button>
+            <button
+              type="button"
+              className="helper-dock__settings"
+              aria-label="案内役の設定"
+              title="案内役の設定"
+              onClick={() => {
+                onSettings()
+                if (animates) pop(gear.current)
+              }}
+            >
+              <svg ref={gear} viewBox="0 0 24 24" aria-hidden="true">
+                <path d={GEAR} />
+              </svg>
+            </button>
           </>
         )}
         {/* 休んでいる間も同じ場所に残し、同じ印で戻せるようにする */}
@@ -374,19 +431,59 @@ export function HelperDock({
             className="helper-dock__bubble"
             role="group"
             aria-label={`${helper.name}の説明`}
-            onClick={skip}
+            data-speaking={!finished && !paused && !held}
+            data-prompts={prompts}
+            // 促している間は、どこを押しても進めるようにする。キーボードと読み上げには「次へ」がある
+            onClick={prompts ? goNext : skip}
           >
+            <svg
+              className="helper-dock__tail"
+              viewBox="0 0 40 24"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M40 2 1 9l39 13" />
+            </svg>
+            <span className="helper-dock__tags">
+              <span className="helper-dock__name" aria-hidden="true">
+                {helper.name}
+                <i />
+                <i />
+                <i />
+              </span>
+              {done && (
+                <span className="helper-dock__ahead" id={aheadId}>
+                  {following ? (
+                    <>
+                      次は<b>{following.title}</b>
+                    </>
+                  ) : (
+                    '説明は、これで全部です'
+                  )}
+                </span>
+              )}
+            </span>
             <p className="helper-dock__spoken" aria-live="polite">
               {turn.line.text}
             </p>
             <p aria-hidden="true">
-              <span>{turn.line.text.slice(0, typed)}</span>
-              <span className="helper-dock__hidden">{turn.line.text.slice(typed)}</span>
+              <span>{typed}</span>
+              <span className="helper-dock__hidden">{untyped}</span>
             </p>
           </div>
-          <Button className="helper-dock__next" onClick={goNext}>
-            {isLast && !following ? '最初の図へ' : '次へ'}
-          </Button>
+          <SpeechControls
+            animates={animates}
+            canGoBack={canGoBack}
+            canPause={flows && !finished}
+            paused={paused}
+            toFirst={isLast && !following}
+            waits={finished && turn.id !== null}
+            prompts={prompts}
+            aheadId={done ? aheadId : undefined}
+            onBack={goBack}
+            onPause={() => setPausedTurn(paused ? null : turn)}
+            onNext={goNext}
+          />
         </>
       )}
     </div>

@@ -25,6 +25,14 @@ describe('遊び方の案内役の保存', () => {
     repository().saveResting(false)
     expect(repository().loadResting()).toBe(false)
   })
+  it('文字の速さを復元する。保存がないときと、知らない値のときは、ふつう', () => {
+    expect(repository().loadSpeed()).toBe('normal')
+    repository().saveSpeed('instant')
+    expect(localStorage.getItem('shogi_guide_speed_v1')).toBe('instant')
+    expect(repository().loadSpeed()).toBe('instant')
+    localStorage.setItem('shogi_guide_speed_v1', 'warp')
+    expect(repository().loadSpeed()).toBe('normal')
+  })
   it('読み書きできない環境ではイトハとし、例外を投げない', () => {
     const fail = () => {
       throw new Error('x')
@@ -34,5 +42,7 @@ describe('遊び方の案内役の保存', () => {
     expect(() => repository(broken).save('kyoko')).not.toThrow()
     expect(repository(broken).loadResting()).toBe(false)
     expect(() => repository(broken).saveResting(true)).not.toThrow()
+    expect(repository(broken).loadSpeed()).toBe('normal')
+    expect(() => repository(broken).saveSpeed('fast')).not.toThrow()
   })
 })

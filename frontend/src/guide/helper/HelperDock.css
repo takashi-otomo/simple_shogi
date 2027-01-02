@@ -121,7 +121,7 @@
 }
 
 /* 角の丸い印。押せる範囲は 44px 四方で、見た目より広い */
-.guide-dialog :is(.helper-dock__change, .helper-dock__rest) {
+.guide-dialog :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) {
   position: absolute;
   display: grid;
   place-items: center;
@@ -139,12 +139,17 @@
   left: -12px;
 }
 
+.guide-dialog .helper-dock__settings {
+  right: -12px;
+  bottom: -12px;
+}
+
 .guide-dialog .helper-dock__rest {
   top: -12px;
   right: -12px;
 }
 
-.helper-dock__stage :is(.helper-dock__change, .helper-dock__rest) svg {
+.helper-dock__stage :is(.helper-dock__change, .helper-dock__settings, .helper-dock__rest) svg {
   box-sizing: border-box;
   width: 28px;
   height: 28px;
@@ -239,26 +244,138 @@
   }
 }
 
+/* 吹き出し。地と差が付くよう、藍の枠と影で手前に出す（エレベーション） */
 .helper-dock__bubble {
+  --tail-width: 14px;
   position: relative;
   align-self: center;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
+  padding: 12px 16px 8px;
+  border: 2px solid var(--ai);
   border-radius: var(--r-dialog);
   background: var(--surface);
+  box-shadow: 0 4px 12px var(--dock-shadow);
+  font-size: 16px;
 }
 
-.helper-dock__bubble::before {
-  content: '';
+/* しっぽ。付け根は枠の線に重ねて、吹き出しとひと続きに見せる */
+.helper-dock__tail {
   position: absolute;
-  bottom: 18px;
-  left: -7px;
-  width: 12px;
-  height: 12px;
-  border: solid var(--line);
-  border-width: 0 0 1px 1px;
-  background: inherit;
-  rotate: 45deg;
+  bottom: 8px;
+  left: calc(-1 * var(--tail-width));
+  width: var(--tail-width);
+  height: 20px;
+  fill: var(--surface);
+  stroke: var(--ai);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.helper-dock__tail path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* 枠の上の線に重ねる札。左に話している人の名前、右に次の行き先 */
+.helper-dock__tags {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  left: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.helper-dock__name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: var(--ai);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 幅が足りなければ、行き先の終わりを省く。押すと、その題名の所へ移る */
+.helper-dock__ahead {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 20px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1.5px solid var(--ai);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ai);
+  font-size: 12px;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.helper-dock__ahead b {
+  margin-left: 0.4em;
+}
+
+.helper-dock__bubble[data-prompts='true'] {
+  cursor: pointer;
+}
+
+/* 行き先を出す間は、話し終えた印の点を畳んで、場所を譲る */
+.helper-dock__bubble:has(.helper-dock__ahead) .helper-dock__name i {
+  display: none;
+}
+
+/* 「次へ」が広がるのに続けて、そちらの側から出る */
+.helper-dock[data-animates='true'] .helper-dock__ahead {
+  animation: helper-ahead-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) 0.1s backwards;
+}
+
+@keyframes helper-ahead-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.helper-dock__name i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.helper-dock__name i:first-of-type {
+  margin-left: 4px;
+}
+
+/* 話している間だけ、3 つの点が順に弾む。止めたとき・話し終えたときは止まる */
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i {
+  animation: helper-speaking 0.96s ease-in-out infinite;
+}
+
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+
+.helper-dock[data-animates='true'] [data-speaking='true'] .helper-dock__name i:nth-of-type(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes helper-speaking {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-4px);
+  }
 }
 
 .helper-dock__bubble p {
@@ -278,15 +395,25 @@
   visibility: hidden;
 }
 
-.helper-dock[data-talking='true'][data-animates='true'] .helper-dock__bubble {
-  animation: helper-dock-in 0.18s ease-out;
+/* 話し始めたら、しっぽの先から広がり、少し行き過ぎて戻る */
+.helper-dock[data-animates='true'] .helper-dock__bubble {
+  transform-origin: calc(-1 * var(--tail-width)) calc(100% - 20px);
+  animation: helper-bubble-in 0.32s ease-out;
 }
 
-@keyframes helper-dock-in {
+@keyframes helper-bubble-in {
   from {
     opacity: 0;
-    translate: -8px 0;
+    transform: scale(0.8);
   }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
+  min-height: 44px;
 }
 
 /* スマホの縦と横。Dialog.css の余白に合わせる */
@@ -294,11 +421,11 @@
   .guide-dialog .dialog__actions:has(.helper-dock) {
     position: sticky;
     margin: -12px -16px 0;
-    padding: 8px 16px;
+    padding: 14px 16px 8px;
   }
 
   /* 押せる範囲が段の下へはみ出すと、ダイアログ全体が少し動いてしまう */
-  .guide-dialog .helper-dock__change {
+  .guide-dialog :is(.helper-dock__change, .helper-dock__settings) {
     bottom: -8px;
   }
 }
@@ -324,9 +451,22 @@
   .helper-dock__bubble {
     grid-area: 1 / 2 / 2 / 4;
     /* 3 行分。文の長さで本文の高さを変えない */
-    min-height: 72px;
-    padding: 4px 12px;
+    --tail-width: 10px;
+    min-height: 78px;
+    padding: 10px 12px 2px;
+    font-size: inherit;
     line-height: 1.45;
+  }
+
+  /* 題名が入るように、札の余白を詰める */
+  .helper-dock__tags {
+    right: 6px;
+    left: 10px;
+    gap: 4px;
+  }
+
+  .helper-dock__ahead {
+    padding: 0 7px;
   }
 
   .helper-dock__call {
@@ -334,9 +474,9 @@
     align-self: center;
   }
 
-  .helper-dock__next {
-    grid-area: 2 / 2 / 3 / 3;
-    justify-self: start;
+  .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
+    min-width: 48px;
+    padding-inline: 6px;
   }
 
   .guide-dialog .dialog__actions:has(.helper-dock) > .button:last-child {
@@ -349,9 +489,20 @@
     width: 64px;
   }
 
+  /* 絵が小さく、重ねると押せる所がなくなるので、歯車は絵の横に出す */
+  .helper-dock:not([data-resting='true']) .helper-dock__stage {
+    margin-right: 40px;
+  }
+
+  .guide-dialog .helper-dock__settings {
+    right: -46px;
+    bottom: 8px;
+  }
+
   .helper-dock__bubble {
-    padding: 4px 12px;
-    line-height: 1.5;
+    padding: 9px 12px 3px;
+    font-size: inherit;
+    line-height: 1.4;
   }
 }
 
