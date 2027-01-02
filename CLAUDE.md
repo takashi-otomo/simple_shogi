@@ -45,6 +45,15 @@
 - Issue・PR・文書に、ブランチ名の入ったリンク（画像など）があると、消したときに切れる。次の 7 本は、マージ済みだがリンクのために GitHub に残している: `docs/characters-v2`、`feature/guide-video-phase4`、`feature/redesign-98-start-guidance`、`feature/redesign-99-board-area`、`feature/redesign-100-history`、`feature/redesign-101-replay`、`feature/story-progress`
 - 新しいリンクには、ブランチ名ではなくコミットの番号か `main` を使う
 
+### Issue のルール
+
+書き方は `docs/issues.md`、ひな型は `.github/ISSUE_TEMPLATE/task.md`。人物の設計の Issue は対象外（`docs/character-sheets/adding.md`）。
+
+- Issue を作る・直すときは、先頭の 4 行（種類・状態・次の一手・最終確認）と、完了の定義を必ず書く。チェックボックスは完了の定義にだけ置き、開いている条件には担当と確かめ方、済んだ条件には証拠を書く
+- **PR をマージしたら、同じ流れの中で、その Issue の条件に印と証拠を付け、状態と次の一手を直す。** 全部そろったら閉じる。証拠がなければ印を付けない
+- 書いたあとに `node scripts/issues/check.mjs <番号>` を流し、直す所がないことを確かめる
+- 公開していないリポジトリの名前・番号・リンクと、そこに続きがあることを、Issue・PR・コメントに書かない
+
 ### 新しい開発開始時の手順
 
 1. 最新の develop を取得 (`git fetch origin`)
