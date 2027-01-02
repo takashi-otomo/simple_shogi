@@ -64,7 +64,7 @@ Claude Code で `/generate-manual` を実行するか、「遊び方ガイドを
    ```
 
    **理由**
-   - 新しい画像がないと、PR を作った直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。`Update Guide` のコミットには `[skip ci]` が付くので、画像がそろった状態で CI が動き直すこともありません。
+   - 新しい画像がないと、PR を作った直後の CI でガイドの E2E（画像がすべて読み込まれるか）が失敗します。`Update Guide` は、リリースの準備か、ラベル「撮り直し」の付いた PR でしか動きません。
    - 既存の画像は、手元と CI で文字の描画がわずかに違うので、撮り直しは CI に任せます。
    - 新しく足した画像も、CI で撮った版との差が大きければ `Update Guide` が差し替えます。
 
@@ -141,23 +141,22 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run guide:cap
 
 ## PR を作ったあとに CI で起きること
 
-`frontend/src/` か `frontend/scripts/guide/` を変更した PR では、`CI` と `Update Guide` が同時に動きます。
+PR では `CI` が動きます。`Update Guide` は、ラベル「撮り直し」を付けた PR と、`release/*` への push でだけ動きます。どちらで撮るかは、[ガイドの撮り直しの決まり](../release.md#ガイドの撮り直し)に従います。
 
 ドキュメントだけの PR（変更がすべて `*.md`、`docs/`、`.claude/` のもの）では、どちらも動きません。ドキュメントの変更ではテストする意味がないためです。
 
 `Update Guide` の流れ:
 
-1. PR ブランチを取得し、`VITE_GUIDE_SCENARIOS=true` でビルドします。
+1. 撮るブランチを取得し、`VITE_GUIDE_SCENARIOS=true` でビルドします。
 2. プレビューサーバーを起動し、`npm run guide` で全画像を撮影し、動画を録画して、Markdown を生成します。FFmpeg は apt で入れます（`.deb` はキャッシュされ、導入の秒数がログに出ます）。
 3. 画像ごとに前の版と比べます。ほぼ同じならログに `同じ <id>` と出て差し替えません。違えば `更新 <id>` と出て置き換えます。
-4. `frontend/public/guide/images`、`frontend/public/guide/videos`（字幕を含む）、`frontend/src/guide/videoTimeline.json`、`frontend/scripts/guide/keyframes`、`docs/manual` のどれかに差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]` というコミットを PR ブランチに push します。差分がなければ何もしません。
+4. `frontend/public/guide/images`、`frontend/public/guide/videos`（字幕を含む）、`frontend/src/guide/videoTimeline.json`、`frontend/scripts/guide/keyframes`、`docs/manual` のどれかに差分があれば、`github-actions[bot]` が `docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]` というコミットを同じブランチに push します（`release/*` では `[skip ci]` を付けません。付けると、このあと作る `main` への PR で CI が動かないためです）。差分がなければ何もしません。
 
 知っておくこと:
 
 - bot のコミットでは `[skip ci]` により CI も Update Guide も再実行されません。PR の最新コミットにチェックが付かないことがありますが、直前の自分のコミットの結果を確認してください。
 - **bot がコミットした後は、次の作業の前に `git pull` してください。** pull せずにコミットすると、push が拒否されます。
 - fork からの PR では Update Guide は動きません。
-- 変更が `frontend/src/` のテストだけでも、パスの条件に当たるので Update Guide は動きます。
 - GitHub は、コミットメッセージに `[skip ci]` があると push や PR のワークフローを省略します。squash merge でマージ時のメッセージに bot のコミットメッセージが含まれると、`main` の CI まで省略されるおそれがあります（このリポジトリで起きた事例ではありません。マージコミットを使うか、メッセージから `[skip ci]` を消してください）。
 
 ## 実例: PR #4
@@ -240,6 +239,6 @@ npx playwright show-report /tmp/report
 | 依存を足した後に `Cannot find module` | `docker-compose up -d --build -V` で `frontend` を作り直す。`guide` は毎回の `npm ci` で入る |
 | E2E で `?scenario=` のテストだけ失敗する | ビルドに `VITE_GUIDE_SCENARIOS=true` を付けたか |
 | Update Guide の push が失敗する | `permissions: contents: write` があるか。実行中に自分が push していないか |
-| Update Guide が動かない | 変更が `paths` の対象か。fork からの PR ではないか。PR にコンフリクトがないか |
+| Update Guide が動かない | PR にラベル「撮り直し」が付いているか（`release/*` では要らない）。fork からの PR ではないか。PR にコンフリクトがないか |
 
 Playwright のバージョンを上げるときは、`package.json` の `playwright` と `@playwright/test`、`docker-compose.yml` のイメージのタグを、同じ値にそろえます。
