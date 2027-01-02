@@ -37,7 +37,7 @@ export const SHOT_FRAMES: Readonly<Record<string, readonly ShotFrame[]>> = {
   ],
   'sound-toggle': [{ x: 1235, y: 10, width: 84, height: 43 }],
   'helper-controls': [
-    { x: 997, y: 825, width: 137, height: 49 },
+    { x: 1081, y: 825, width: 137, height: 49 },
     { x: 277, y: 841, width: 49, height: 46 },
     { x: 277, y: 777, width: 49, height: 45 }
   ],
