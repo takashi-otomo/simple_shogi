@@ -459,7 +459,9 @@ describe('HelperDock', () => {
       render(<Guide />)
       scrollTo(950)
       talk.points.forEach(() => press('次へ'))
-      waitFor(() => screen.getByRole('button', { name: '止める', hidden: true }).hasAttribute('disabled'))
+      waitFor(() =>
+        screen.getByRole('button', { name: '止める', hidden: true }).hasAttribute('disabled')
+      )
       expect(button('前へ')).toBeEnabled()
     })
   })

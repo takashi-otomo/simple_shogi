@@ -104,6 +104,23 @@ test.describe('開閉', () => {
     await expect(settings.getByRole('radio', { name: 'ゆっくり' })).toBeChecked()
   })
 
+  test('図の説明が済むと、次の図の題名を出して促し、吹き出しを押すと進む', async ({ page }) => {
+    await openFresh(page)
+    await modePicker(page).getByRole('button', { name: '閉じる', exact: true }).click()
+    await openGuide(page)
+    await guide(page).locator('[data-helper-shot]').first().scrollIntoViewIfNeeded()
+    const bubble = guide(page).getByRole('group', { name: 'イトハの説明' })
+    const next = guide(page).getByRole('button', { name: '次へ', exact: true })
+    await expect(next).toHaveAccessibleDescription('')
+    for (let i = 0; i < 3; i++) await next.click()
+    await bubble.click()
+    await expect(bubble).toContainText('次は遊び方を変える')
+    await expect(next).toHaveAccessibleDescription('次は遊び方を変える')
+    await bubble.click()
+    await expect(bubble).toContainText('遊び方は、あとからでも変えられますよ。')
+    await expect(bubble).not.toContainText('次は')
+  })
+
   test('「閉じる」で閉じても駒の選択が残る', async ({ page }) => {
     await openWithSelection(page)
     await openGuide(page)
