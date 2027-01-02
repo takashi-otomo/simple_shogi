@@ -177,7 +177,7 @@ PR を出すと、GitHub Actions が次を行います。
 | CPU の人物 37 人の設定（1 人 1 ファイルのシート）と、絵の作り方・レビュー・人物を足すときのチェック（`npm run docs:characters`、名前の重なりは `npm run names:search`） | [CPU の人物の設定](docs/cpu-characters.md)、[絵の指示書](docs/character-sheets/README.md)、[レビュー](docs/character-sheets/review.md)、[足すとき・変えるとき](docs/character-sheets/adding.md) |
 | 将棋の案内役「イトハ」の設定と絵（対局の相手ではない） | [案内役](docs/guide-character.md) |
 | 全身で動く 3 人目の案内役の見本と、アプリで動かす方法（公開はしていない） | [全身の見本](docs/guide-character-motion/fullbody/README.md) |
-| CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「澄浜女子高校の文化祭」「古いアパートの将棋大会」の設定、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
+| CPU の人物をストーリー（世界観ごとの組）で増やすときの観点と、「澄浜女子高校の文化祭」の設定、整合性の検査（`npm run docs:stories`） | [ストーリー](docs/stories/README.md) |
 | 将棋所などから CPU を呼ぶ方法と、つなぐ決まり | [USI と CSA](docs/usi-protocol.md) |
 | ストーリーを切り替え、順番に相手を開いていく仕様（案） | [ストーリーの切り替え](docs/story-switching.md) |
 | 自由対戦の開始画面（いまは使っていない） | [自由対戦の開始画面の設計](docs/free-match-start.md) |
