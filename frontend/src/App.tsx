@@ -12,6 +12,7 @@ import { BattleCutIn } from './components/BattleCutIn'
 import { CpuAvatar } from './components/CpuAvatar'
 import { CpuCutIn } from './components/CpuCutIn'
 import { OpenedEntrance } from './components/OpenedEntrance'
+import { DragPiece } from './components/DragPiece'
 import { GameResultDialog } from './components/GameResultDialog'
 import { masterLevels, wornBy } from './domain/record/storyProgress'
 import { GameResultExtra } from './components/GameResultExtra'
@@ -44,12 +45,13 @@ import { findKing } from './domain/shogi/rules'
 import type { GameRecord } from './domain/record/types'
 import type { GameSettings } from './domain/settings/types'
 import type { GameStatus } from './domain/game/types'
-import type { Player, Square } from './domain/shogi/types'
+import type { HandPieceType, Player, Square } from './domain/shogi/types'
 import { GuideDialog } from './guide/GuideDialog'
 import { ARRIVAL_MS, useArrival } from './hooks/useArrival'
 import { useClockSound } from './hooks/useClockSound'
 import { useCompactLayout } from './hooks/useCompactLayout'
 import { useFullscreen } from './hooks/useFullscreen'
+import { usePieceDrag } from './hooks/usePieceDrag'
 import { useFlip, useLatestMove } from './hooks/useFlip'
 import { StoryError, type StoryProblem } from './application/ports/storyReferee'
 import { useGameController, type PreparedStory } from './hooks/useGameController'
@@ -63,6 +65,7 @@ import { noticeMessage } from './presentation/notices'
 import { nextGameText, type Outcome } from './presentation/beyondText'
 import { unlocksOf } from './domain/record/unlocks'
 import { WINS_NEEDED } from './domain/record/beyond'
+import { boardDrag, pieceFrom } from './presentation/drag'
 import { PLAY_MODE_NAMES } from './presentation/playModeText'
 import { turnIndicator } from './presentation/turnIndicator'
 import { TermsDialog } from './components/TermsDialog'
@@ -421,6 +424,33 @@ export function App({ services, initialSession }: AppProps) {
     dispatch({ type: 'SELECT_SQUARE', square })
   }
 
+  const selectHand = (pieceType: HandPieceType) => {
+    online.noteTap({ hand: pieceType })
+    dispatch({ type: 'SELECT_HAND', pieceType })
+  }
+
+  /** いま、この画面で指せる */
+  const playable =
+    status === 'playing' &&
+    !pendingPromotion &&
+    !isWatch(session.cpu) &&
+    !isCpuTurn(session) &&
+    !cutOff &&
+    (!you || you === position.turn)
+
+  const { drag, areaProps, pieceRef } = usePieceDrag({
+    selected: selection,
+    targets: session.legalTargets,
+    enabled: playable,
+    choosing: pendingPromotion !== null,
+    animates: animatesMoves,
+    onGrab: (source) =>
+      source.kind === 'square' ? selectSquare(source.square) : selectHand(source.pieceType),
+    onDrop: selectSquare,
+    onCancel: () => dispatch({ type: 'CLEAR_SELECTION' })
+  })
+  const draggedPiece = drag && pieceFrom(position, drag.source)
+
   const komadai = (owner: Player) => (
     <Komadai
       owner={owner}
@@ -429,18 +459,11 @@ export function App({ services, initialSession }: AppProps) {
       selectedType={
         position.turn === owner && selection?.kind === 'hand' ? selection.pieceType : null
       }
-      selectable={
-        status === 'playing' &&
-        position.turn === owner &&
-        !pendingPromotion &&
-        !isCpuTurn(session) &&
-        !cutOff &&
-        (!you || you === owner)
+      selectable={playable && position.turn === owner}
+      draggedType={
+        position.turn === owner && drag?.source.kind === 'hand' ? drag.source.pieceType : null
       }
-      onSelect={(pieceType) => {
-        online.noteTap({ hand: pieceType })
-        dispatch({ type: 'SELECT_HAND', pieceType })
-      }}
+      onSelect={selectHand}
     />
   )
 
@@ -560,7 +583,12 @@ export function App({ services, initialSession }: AppProps) {
       ) : (
         <main className="app__main">
           {/* 中央に対局の列（相手の帯・状態の行・盤・手前の側の帯）、右に記録の列（リデザイン #99、デザイン CX-008） */}
-          <div className="app__game" ref={areaRef} data-cut-off={cutOff || undefined}>
+          <div
+            className="app__game"
+            ref={areaRef}
+            data-cut-off={cutOff || undefined}
+            {...areaProps}
+          >
             {band(opponent(viewer))}
             <div className="app__status">
               {cutOff ? (
@@ -589,8 +617,13 @@ export function App({ services, initialSession }: AppProps) {
                 showAttacks={showAttacks}
                 viewer={viewer}
                 handicap={handicap}
+                grabbable={playable ? position.turn : null}
+                drag={drag && boardDrag(drag)}
                 onSquareClick={selectSquare}
               />
+              {drag && draggedPiece && (
+                <DragPiece ref={pieceRef} drag={drag} piece={draggedPiece} viewer={viewer} />
+              )}
               <CpuCutIn cpu={intro} enabled={animatesMoves} playSound={playSound} />
               <BattleCutIn
                 character={cpuOf(session.cpu, opponent(viewer))?.character}
