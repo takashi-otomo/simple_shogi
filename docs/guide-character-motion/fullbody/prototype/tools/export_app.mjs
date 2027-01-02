@@ -3,7 +3,7 @@
    書き出す先は frontend/guide-fullbody.local/ と .env.development.local（どちらも .gitignore 済み）。
    **権利の確認が済むまで、書き出したものをコミットしない・配らない** */
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const [src, app, name = 'base1t', look = 'base'] = process.argv.slice(2)
@@ -28,11 +28,24 @@ const images = names.filter((n) => existsSync(join(src, 'art', name, 'parts', `$
 const lost = av.parts.filter((p) => !images.includes(p.img)).map((p) => p.img)
 if (lost.length) throw new Error(`絵がない: ${lost.join('・')}`)
 
+// 余白を切って書き出す。元の大きさのままだと、読み込みで全面の絵を 23 枚ぶん展開する（画素は変えない。可逆の WebP）
+const CROP = `
+import json, sys
+from PIL import Image
+src, out, *names = sys.argv[1:]
+at = {}
+for n in names:
+    im = Image.open(f'{src}/{n}.webp').convert('RGBA')
+    box = im.getchannel('A').getbbox()
+    im.crop(box).save(f'{out}/{n}.webp', lossless=True, exact=True, method=4)
+    at[n] = box[:2]
+print(json.dumps(at))`
+
 const short = (o) => typeof o === 'number' ? (Number.isInteger(o) ? o : +o.toPrecision(7)) : Array.isArray(o) ? o.map(short) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, short(v)])) : o
 const data = short(JSON.parse(read('third_party', 'natupy', 'data', `${av.sway.data}.json`)))
 
 mkdirSync(out, { recursive: true })
-for (const n of images) copyFileSync(join(src, 'art', name, 'parts', `${n}.webp`), join(out, `${n}.webp`))
+av.crops = JSON.parse(execFileSync('uv', ['run', '--quiet', '--no-project', '--with', 'pillow', 'python', '-I', '-c', CROP, resolve(src, 'art', name, 'parts'), out, ...images], { encoding: 'utf8' }))
 writeFileSync(join(out, 'rig.mjs'), `// export_app.mjs が書き出したもの。直すときは、元の rig.js を直して書き出し直す
 const AVATAR = ${JSON.stringify(av)}
 const IMAGES = Object.fromEntries(${JSON.stringify(images)}.map((n) => [n, \`/guide-fullbody.local/\${n}.webp\`]))

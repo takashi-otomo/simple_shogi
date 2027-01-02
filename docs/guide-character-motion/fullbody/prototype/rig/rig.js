@@ -111,12 +111,12 @@ const SERI_LEAP = [[0, { rootY: 95, bow: 0.5, pitch: 0.3, armLU: -6, armRU: 4, a
 
 /** パーツ 1 枚の不透明な所に網を張り、頂点ごとに「どの骨に、どれだけ付いていくか」を決める。
     骨までの距離は、絵の中だけを通って測る（腕と胴のすき間を飛び越えない）。part.bones があれば、その骨だけを使う */
-function buildMesh(av, rgba, part = {}, host = null) {
+function buildMesh(av, { box: [boxX, boxY, boxW, boxH], alpha }, part = {}, host = null) {
   const [W, H] = av.size, c = av.cell, cols = Math.ceil(W / c), rows = Math.ceil(H / c), nx = cols + 1, ny = rows + 1
   const any = new Uint8Array(cols * rows), solid = new Uint8Array(cols * rows)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     let n = 0, m = 0
-    for (let y = j * c, y1 = Math.min(H, y + c); y < y1; y++) for (let x = i * c, x1 = Math.min(W, x + c); x < x1; x++) { const a = rgba[(y * W + x) * 4 + 3]; if (a > 8) m = 1; if (a > 128) n++ }
+    for (let y = j * c, y1 = Math.min(H, y + c); y < y1; y++) for (let x = i * c, x1 = Math.min(W, x + c); x < x1; x++) { const a = x < boxX || y < boxY || x >= boxX + boxW || y >= boxY + boxH ? 0 : alpha[(y - boxY) * boxW + x - boxX]; if (a > 8) m = 1; if (a > 128) n++ }
     any[j * cols + i] = m; solid[j * cols + i] = n >= c * c * 0.3 ? 1 : 0
   }
   const cellsOf = (n) => { const i = n % nx, j = (n / nx) | 0, out = []; for (const [di, dj] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < cols && b < rows) out.push(b * cols + a) } return out }
@@ -264,8 +264,8 @@ const FEEL = { joy: [0.8, 0.5], fun: [0.7, -0.5], angry: [-0.7, 0.65], sad: [-0.
 /** パーツごとの網を 1 つにまとめる。描く順番は、骨の z（奥から）→ パーツの並び順 */
 function assemble(av, layers) {
   const hostOf = (L) => L.follow ?? L.joint?.part
-  const ms = layers.map((L) => (hostOf(L) ? null : buildMesh(av, L.data, L)))   // 先に、付く先になるパーツ。次に、付いて動くパーツと、つなぎ目でつながるパーツ
-  layers.forEach((L, n) => { if (hostOf(L)) ms[n] = buildMesh(av, L.data, L, ms[layers.findIndex((o) => o.id === hostOf(L) && !hostOf(o))]?.grid) })
+  const ms = layers.map((L) => (hostOf(L) ? null : buildMesh(av, L, L)))   // 先に、付く先になるパーツ。次に、付いて動くパーツと、つなぎ目でつながるパーツ
+  layers.forEach((L, n) => { if (hostOf(L)) ms[n] = buildMesh(av, L, L, ms[layers.findIndex((o) => o.id === hostOf(L) && !hostOf(o))]?.grid) })
   const N = ms.reduce((s, m) => s + m.N, 0)
   const all = { N, rest: new Float32Array(N * 2), I: new Uint8Array(N * 4), Wt: new Float32Array(N * 4), col: new Float32Array(N * 3), headW: new Float32Array(N), limbW: new Float32Array(N), shift: new Float32Array(N * 2), layer: new Uint8Array(N), iris: new Float32Array(N), turnCol: new Float32Array(N * 3) }
   // 顔の向きの効き方は、パーツごとに変える（奥行き）。付いて動くパーツは、付く先と同じ
@@ -371,34 +371,41 @@ function loadAvatar(av, urls) {
     const img = {}, P0 = av.face.painted ?? {}
     const want = new Set([...(av.parts ?? [{ img: 'base' }]).map((q) => q.img), 'closed', 'smile', ...Object.values(P0.eyes ?? {}), ...Object.values(P0.mouth?.use ?? {})])   // この組み合わせで使う絵だけ
     await Promise.all(Object.entries(urls).filter(([k]) => want.has(k)).map(async ([k, src]) => { img[k] = await pic(src) }))
-    const [W, H] = av.size, paint = (im, w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, W, H); return c }
+    const [W, H] = av.size
+    // 余白を切って書き出した絵（crops: 名前 → 元の絵の中での左上）も、切っていない絵も、元の絵の座標で描く。
+    // 全面の作業用の絵をパーツの数だけ持つと、スマホではメモリーが足りなくなるので、要る範囲だけを作る
+    const draw = (g, k, x, y) => { const at = av.crops?.[k]; at ? g.drawImage(img[k], at[0] - x, at[1] - y) : g.drawImage(img[k], -x, -y, W, H) }
+    const paint = (k, [x, y, w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), k, x, y); return c }
+    const areaOf = (k) => { const at = av.crops?.[k]; return at ? [...at, img[k].naturalWidth, img[k].naturalHeight] : [0, 0, W, H] }
     // パーツ（parts がなければ、元の絵 1 枚）を読み、絵のある範囲だけを 1 枚の絵に詰める。網はパーツごとに張る
     const layers = (av.parts ?? [{ id: 'base', img: 'base' }]).map((p) => {
-      const cv = paint(img[p.img]), d = cv.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
-      return { ...p, cv, data: d, box: [x0, y0, x1 + 1 - x0, y1 + 1 - y0] }
+      const [X, Y, w, h] = areaOf(p.img), whole = paint(p.img, [X, Y, w, h]), d = whole.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+      const bw = x1 + 1 - x0, bh = y1 + 1 - y0, alpha = new Uint8Array(bw * bh), box = [X + x0, Y + y0, bw, bh]
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) alpha[y * bw + x] = d[((y + y0) * w + x + x0) * 4 + 3]
+      const cv = paint(p.img, box); whole.width = whole.height = 0   // Safari は、手放した canvas をすぐには片付けない
+      return { ...p, cv, alpha, box }
     })
     const pad = 8; let ax = pad, ay = pad, row = 0, wide = 0
     for (const L of layers) { const [x, y, w, h] = L.box; if (ax + w + pad > 2048) { ax = pad; ay += row + pad; row = 0 } L.at = [ax, ay]; L.shift = [ax - x, ay - y]; ax += w + pad; row = Math.max(row, h); wide = Math.max(wide, ax) }
     const pot = (n) => 2 ** Math.ceil(Math.log2(n)), tex = document.createElement('canvas'); tex.width = pot(wide); tex.height = pot(ay + row + pad)   // 縮めてもちらつかないよう、2 のべき乗の大きさにして縮小用の絵を作らせる
     const base = document.createElement('canvas'); base.width = W; base.height = H
-    for (const L of layers) { const [x, y, w, h] = L.box; tex.getContext('2d').drawImage(L.cv, x, y, w, h, L.at[0], L.at[1], w, h); base.getContext('2d').drawImage(L.cv, 0, 0) }
+    for (const L of layers) { const [x, y, w, h] = L.box; tex.getContext('2d').drawImage(L.cv, L.at[0], L.at[1]); base.getContext('2d').drawImage(L.cv, x, y); L.cv.width = L.cv.height = 0 }
     const data = base.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data
     // 目の差し替え: 閉じた目の絵から、目の周りだけを、ふちをぼかして切り出す
-    const still = (k) => (img[k] ? paint(img[k]) : base), f = av.face.feather ?? 6
-    const patch = (src, [x0, y0, x1, y1]) => {
+    const f = av.face.feather ?? 6
+    const patch = (k, [x0, y0, x1, y1]) => {
       const w = x1 - x0, h = y1 - y0, make = (fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c }
       // ふちをぼかした四角。影だけをキャンバスに落とす（四角そのものは外に置く）
       const mask = make((g) => { g.shadowColor = '#000'; g.shadowBlur = f; g.shadowOffsetX = 1000; g.fillRect(f * 1.5 - 1000, f * 1.5, w - f * 3, h - f * 3) })
-      return make((g) => { g.drawImage(src, -x0, -y0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0) })
+      return make((g) => { img[k] ? draw(g, k, x0, y0) : g.drawImage(base, -x0, -y0); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0) })
     }
-    const closedC = still('closed'), smileC = img.smile ? still('smile') : closedC
-    const eyes = { closed: av.face.eyes.map((e) => patch(closedC, e)), smile: av.face.eyes.map((e) => patch(smileC, e)) }
+    const smiling = img.smile ? 'smile' : 'closed'
+    const eyes = { closed: av.face.eyes.map((e) => patch('closed', e)), smile: av.face.eyes.map((e) => patch(smiling, e)) }
     // 描いた差分（face.painted）: 目と口を、表情ごとの絵から切り出す。無い絵は飛ばす（そのときは、上の閉じた目と、線で描く口を使う）
-    const P = av.face.painted ?? {}, shot = {}, eyesP = {}, mouthP = {}
-    const need = (k) => (shot[k] ??= img[k] ? paint(img[k]) : null)
-    for (const [state, k] of Object.entries(P.eyes ?? {})) if (need(k)) eyesP[state] = av.face.eyes.map((e) => patch(shot[k], e))
-    for (const [state, k] of Object.entries(P.mouth?.use ?? {})) if (need(k)) mouthP[state] = patch(shot[k], P.mouth.box)
+    const P = av.face.painted ?? {}, eyesP = {}, mouthP = {}
+    for (const [state, k] of Object.entries(P.eyes ?? {})) if (img[k]) eyesP[state] = av.face.eyes.map((e) => patch(k, e))
+    for (const [state, k] of Object.entries(P.mouth?.use ?? {})) if (img[k]) mouthP[state] = patch(k, P.mouth.box)
     // 口の周りの肌の色は、絵から拾う
     const m = av.face.mouth, px = (x, y) => { const o = ((y | 0) * W + (x | 0)) * 4; return [data[o], data[o + 1], data[o + 2]] }
     const pts = [px(m.x - m.cover[0] * 1.15, m.y), px(m.x + m.cover[0] * 1.15, m.y), px(m.x, m.y + m.cover[1] * 1.25)]
