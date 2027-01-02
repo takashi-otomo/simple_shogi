@@ -7,9 +7,10 @@ const options = { repo: 'me/app', today: '2027-01-10' }
 const issue = ({
   head = ['作業', '進行中', 'Claude が、測る', '2027-01-02'],
   goal = '- [ ] **測る**。担当: Claude。確かめ方: 表に値がある\n- [x] **作る**。証拠: #1',
-  rest = ''
+  rest = '',
+  worker = '1a2b3c'
 } = {}) =>
-  `> **種類**: ${head[0]}\n> **状態**: ${head[1]}\n> **次の一手**: ${head[2]}\n> **最終確認**: ${head[3]}\n\n` +
+  `> **種類**: ${head[0]}\n> **状態**: ${head[1]}\n> **次の一手**: ${head[2]}\n> **最終確認**: ${head[3]}\n${worker && `> **作業番号**: ${worker}\n`}\n` +
   `## 目的\n\n速くする\n\n## 完了の定義\n\n${goal}\n\n## 利用者が決めること\n\nなし\n${rest}`
 const check = (body, more) => checkIssue({ body }, { ...options, ...more })
 
@@ -65,4 +66,15 @@ test('ひな型は、日付のほかは型に合う', () => {
   const template = readFileSync(new URL('../../.github/ISSUE_TEMPLATE/task.md', import.meta.url), 'utf8')
   const body = template.replace(/^---[\s\S]*?---\n/, '').replaceAll('YYYY-MM-DD', '2027-01-02')
   assert.deepEqual(check(body).problems, [])
+})
+
+test('進行中なら、作業番号が要る。ほかの状態では、なくてもよい', () => {
+  const count = (state, worker) =>
+    check(issue({ head: ['作業', state, 'Claude が、測る', '2027-01-02'], worker })).problems.length
+  assert.equal(count('進行中', ''), 1)
+  assert.equal(count('進行中', 'なし'), 1)
+  assert.equal(count('未着手', ''), 0)
+  assert.equal(count('未着手', 'なし'), 0)
+  assert.equal(count('待ち（返事）', '1a2b3c'), 0)
+  assert.equal(count('待ち（返事）', 'https://example.com/1a2b3c'), 1)
 })

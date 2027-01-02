@@ -7,6 +7,7 @@ about: 書き方は docs/issues.md。人物 1 人ずつの Issue は docs/charac
 > **状態**: 未着手
 > **次の一手**: Claude が、〜する
 > **最終確認**: YYYY-MM-DD
+> **作業番号**: なし
 
 ## 目的
 
