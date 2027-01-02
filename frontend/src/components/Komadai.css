@@ -68,6 +68,19 @@
   color: var(--ink);
 }
 
+/* つかめる枠。指で触っても、ページを動かしたり、文字を選んだりしない */
+.komadai__piece[data-grabbable] {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .komadai__piece[data-grabbable] {
+    cursor: grab;
+  }
+}
+
 /* 選んでいる枠は濃い枠線（デザインの「選択中」） */
 .komadai__piece[aria-pressed='true'] {
   border-color: var(--ink);

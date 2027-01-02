@@ -12,6 +12,8 @@ import { filterProblems, groupByMoves } from '../domain/tsume/problemFilter'
 import { TSUME_PROBLEMS } from '../domain/tsume/problems'
 import type { TsumeBestTimeRepository } from '../domain/tsume/tsumeBestTimeRepository'
 import type { TsumeLevel, TsumeProblem } from '../domain/tsume/types'
+import { boardDrag, pieceFrom } from '../presentation/drag'
+import { usePieceDrag } from '../hooks/usePieceDrag'
 import { useFlip, useLatestMove } from '../hooks/useFlip'
 import { useTsumeSession } from '../hooks/useTsumeSession'
 import { formatClock, formatSolvedTime } from '../presentation/format'
@@ -25,6 +27,7 @@ import {
 } from '../presentation/tsumeText'
 import { Board } from './Board'
 import { Button } from './Button'
+import { DragPiece } from './DragPiece'
 import { EarnedAchievements } from './EarnedAchievements'
 import { Komadai } from './Komadai'
 import { PromotionDialog } from './PromotionDialog'
@@ -99,6 +102,23 @@ export function TsumeScreen({
   const { selection, pendingPromotion, legalTargets } = play
   const { position, inCheck, kifu } = play.game
   const flip = useFlip(useLatestMove(kifu), animatesMoves, 0)
+  const canPlay = started && status === 'solving' && !pendingPromotion && !reply
+  const { drag, areaProps, pieceRef } = usePieceDrag({
+    selected: selection,
+    targets: legalTargets,
+    enabled: canPlay,
+    choosing: pendingPromotion !== null,
+    animates: animatesMoves,
+    onGrab: (source) =>
+      dispatch(
+        source.kind === 'square'
+          ? { type: 'SELECT_SQUARE', square: source.square }
+          : { type: 'SELECT_HAND', pieceType: source.pieceType }
+      ),
+    onDrop: (square) => dispatch({ type: 'SELECT_SQUARE', square }),
+    onCancel: () => dispatch({ type: 'CLEAR_SELECTION' })
+  })
+  const draggedPiece = drag && pieceFrom(position, drag.source)
   const level = tsumeLevelText(problem.level)
   const group = GROUPS.find(({ problems }) => problems.includes(problem))!.problems
   const title = tsumeTitle(problem, group.indexOf(problem))
@@ -242,8 +262,11 @@ export function TsumeScreen({
         slide={animatesMoves && reply?.kind === 'move' ? reply : null}
         flip={flip}
         showAttacks={showAttacks}
+        grabbable={canPlay ? position.turn : null}
+        drag={drag && boardDrag(drag)}
         onSquareClick={(square) => dispatch({ type: 'SELECT_SQUARE', square })}
       />
+      {drag && draggedPiece && <DragPiece ref={pieceRef} drag={drag} piece={draggedPiece} />}
       {/* スマホでは行を増やせないので、盤の空いている下の段に重ねる */}
       {compact && <EarnedAchievements ids={earned} />}
     </div>
@@ -264,7 +287,8 @@ export function TsumeScreen({
         owner="sente"
         hand={started ? position.hands.sente : EMPTY_HAND}
         selectedType={selection?.kind === 'hand' ? selection.pieceType : null}
-        selectable={started && status === 'solving' && !pendingPromotion && !reply}
+        selectable={canPlay}
+        draggedType={drag?.source.kind === 'hand' ? drag.source.pieceType : null}
         hintedType={command?.kind === 'drop' ? command.pieceType : null}
         onSelect={(pieceType) => dispatch({ type: 'SELECT_HAND', pieceType })}
       />
@@ -274,7 +298,7 @@ export function TsumeScreen({
   return (
     <main className="app__main">
       {compact ? (
-        <div className="app__game">
+        <div className="app__game" {...areaProps}>
           {opponentBand}
           <section className="tsume-info" aria-label="詰将棋">
             {problemTitle}
@@ -302,7 +326,7 @@ export function TsumeScreen({
         </div>
       ) : (
         <>
-          <div className="app__game">
+          <div className="app__game" {...areaProps}>
             {opponentBand}
             {statusLine}
             {board}

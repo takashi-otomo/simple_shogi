@@ -1,22 +1,15 @@
-# 遊び方ガイドのスクリーンショット・操作動画・docs/manual/README.md を撮り直し、差分を PR ブランチへコミットする。
+# 遊び方ガイドのスクリーンショット・操作動画・docs/manual/README.md を撮り直し、差分を同じブランチへコミットする。
+# 動くのは次の 2 つだけ（決まりは docs/release.md の「ガイドの撮り直し」）。
+#   1. release/* への push。develop にたまった画面の変更を、リリースの準備でまとめて撮る
+#   2. ラベル「撮り直し」の付いた PR。ガイドの画像・動画そのものに関わる変更だけ
 # 元になる定義: docs/ai-ui-workflow/reference/workflows/update-manual-screenshots.yml
 name: Update Guide
 
 on:
+  push:
+    branches: ['release/**']
   pull_request:
-    # テストだけの変更では画像は変わらないので動かさない（! の行は前の行より後に書く）
-    paths:
-      - 'frontend/src/**'
-      - 'frontend/scripts/guide/**'
-      - '!frontend/src/**/*.test.ts'
-      - '!frontend/src/**/*.test.tsx'
-      - '!frontend/src/test/**'
-      - '!frontend/scripts/guide/**/*.test.ts'
-    types: [opened, synchronize, reopened]
-
-concurrency:
-  group: update-guide-${{ github.head_ref }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: write
@@ -24,12 +17,24 @@ permissions:
 jobs:
   update-guide:
     # fork からの PR は GITHUB_TOKEN が読み取り専用になり push できないため対象外。
-    # このワークフロー自身（github-actions[bot]）のコミットでは動かさない（2 重起動の防止）
-    # リリースのときは撮らない。画像は、develop に入る前の PR でそろっている
+    # このワークフロー自身（github-actions[bot]）のコミットでは動かさない（2 重起動の防止）。
+    # release/* の PR は、push のほうで撮るので対象外。ほかのラベルを付けたときも動かさない
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'github-actions[bot]' &&
-      !startsWith(github.head_ref, 'release/')
+      (
+        (github.event_name == 'push' && !github.event.deleted) ||
+        (
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          !startsWith(github.head_ref, 'release/') &&
+          contains(github.event.pull_request.labels.*.name, '撮り直し') &&
+          (github.event.action != 'labeled' || github.event.label.name == '撮り直し')
+        )
+      )
+    # ワークフロー全体に付けると、ほかのラベルを付けただけで撮影中の実行が止まるので、ジョブに付ける
+    concurrency:
+      group: update-guide-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # 読み上げ用の VOICEVOX エンジン。ジョブは runner 上で直接動くので、公開したポートへ 127.0.0.1 で接続する。
@@ -41,13 +46,13 @@ jobs:
           - '50021:50021'
     env:
       # ブランチ名は信頼できない入力なので、run: へ直接埋め込まず環境変数で渡す
-      TARGET_BRANCH: ${{ github.head_ref }}
+      TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
     defaults:
       run:
         working-directory: frontend
 
     steps:
-      - name: PR ブランチを取得
+      - name: ブランチを取得
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TARGET_BRANCH }}
@@ -166,20 +171,27 @@ jobs:
           if git diff --cached --quiet; then
             echo "ガイドに差分はありませんでした。"
           else
-            # [skip ci]: このコミットで CI や Update Guide を再び起動しない
-            git commit -m "docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]"
+            MESSAGE="docs: 遊び方ガイドのスクリーンショットと動画を更新"
+            # [skip ci]: このコミットで CI や Update Guide を再び起動しない。
+            # release/* には付けない。先頭のコミットに付いていると、このあと作る main への PR で CI が動かない
+            case "${TARGET_BRANCH}" in
+              release/*) ;;
+              *) MESSAGE="${MESSAGE} [skip ci]" ;;
+            esac
+            git commit -m "${MESSAGE}"
             git push origin "HEAD:${TARGET_BRANCH}"
           fi
 
       - name: 要確認の画像をジョブの概要に出す
         env:
           # ブランチ名とリポジトリ名は信頼できない入力として、run: へ直接埋め込まず環境変数で渡す
-          BASE_REF: ${{ github.base_ref }}
+          # release/* への push には向き先がないので、公開中の main と比べる
+          BASE_REF: ${{ github.base_ref || 'main' }}
           REPOSITORY: ${{ github.repository }}
         run: |
           # 優先度の高い順の画像（サムネイルと理由）、警告のない画像から抜き出した画像、撮り直した画像を一覧にする。
           # 読むだけで、撮影やコミットはしない（前の手順でコミットした画像も含めて比べる）。
-          # 画像は PR ブランチの最新コミット（bot が push したコミットを含む）のものを指す。
+          # 画像は、撮ったブランチの最新コミット（bot が push したコミットを含む）のものを指す。
           # 抜き出しの種にも同じコミットの SHA を使うので、同じコミットなら同じ画像が選ばれる
           COMMIT="$(git rev-parse HEAD)"
           IMAGE_BASE="https://github.com/${REPOSITORY}/raw/${COMMIT}/frontend/public/guide/images"

@@ -439,8 +439,9 @@ camera: 'reset'                                              // 全体に戻る
 
 ## CI
 
-`.github/workflows/update-guide.yml` は、`frontend/src/` か `frontend/scripts/guide/` を変更した
-プルリクエストで撮影と録画をし、差分があれば PR のブランチにコミットします
+`.github/workflows/update-guide.yml` は、`release/*` への push と、ラベル「撮り直し」の付いた
+プルリクエストで撮影と録画をし、差分があれば同じブランチにコミットします
+（どちらで撮るかの決まりは [docs/release.md](../../../docs/release.md#ガイドの撮り直し)）
 （画像、動画、字幕、`videoTimeline.json`、キーフレーム、`docs/manual`）。
 
 - FFmpeg は apt で入れます。`.deb` は `actions/cache` に保存し、キーは `guide-ffmpeg-<ImageOS>-<ImageVersion>`（ブラウザの E2E のキャッシュとは別）です。導入にかかった秒数はログに出ます。
