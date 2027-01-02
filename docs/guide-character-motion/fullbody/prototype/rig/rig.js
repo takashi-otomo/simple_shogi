@@ -481,9 +481,12 @@ class Avatar {
 
   /* ---- 外から使う命令 ---- */
   /** 身ぶり。名前は GESTURES の鍵 */
-  act(name) { if (this.still) return; this.pointAt = null; this.track = { steps: [...GESTURES[name]], t: 0 }; if (name === 'tilt') this.avert = 1.3 }
+  act(name) { if (this.still || this.seri) return; this.rest(); this.track = { steps: [...GESTURES[name]], t: 0 }; if (name === 'tilt') this.avert = 1.3 }
+  /** いまの身ぶりをやめ、行き先を基本の姿に戻す。身ぶりは終わりの合図（振るのをやめる・笑顔を戻す）を並びの後ろに持つので、途中で替えると、それが届かずに残る。
+      いまの姿勢と速さには触れない（ばねが、そこからなめらかに戻す）。息・体重移動・ゆらぎ・まばたき・髪も、そのまま続ける */
+  rest() { this.track = this.pointAt = null; this.avert = 0; for (const k of PARAMS) this.goal[k] = 0; for (const k in this.flag) this.flag[k] = 0 }
   /** 手で指す先（DOM の要素か {x, y}）。null でやめる。近い側の腕を、肩から相手へまっすぐ向ける */
-  point(target) { this.pointAt = target; if (!target) for (const k of ['armLU', 'armRU', 'armLF', 'armRF', 'handL', 'handR']) this.goal[k] = 0 }
+  point(target) { if (target && !this.pointAt) this.rest(); this.pointAt = target; if (!target) for (const k of ['armLU', 'armRU', 'armLF', 'armRF', 'handL', 'handR']) this.goal[k] = 0 }
   /** 見る先。DOM の要素か {x, y}（画面の座標）。null で正面 */
   look(target) { this.target = target }
   /** 読みがなに合わせて口を動かす。かかる秒数を返す */
@@ -499,8 +502,7 @@ class Avatar {
   /** せりへ沈み、そのまま出てこない（交代で消えるとき） */
   leave() { this.startSeri(null) }
   startSeri(view, done) {
-    const full = this.viewName !== 'bust'; this.point(null); this.track = null
-    for (const k of PARAMS) this.goal[k] = 0
+    const full = this.viewName !== 'bust'; this.rest()
     if (full) this.track = { steps: [[0, { rootY: 30, bow: 0.2 }]], t: 0 }
     this.seri = { view, done, t: 0, step: 'sink', from: this.ride, depth: (full ? SERI.depth : SERI.bust) * this.U, sec: full ? SERI.sinkStand : SERI.sinkBust }
   }
@@ -515,7 +517,7 @@ class Avatar {
   }
   stepSeri(dt) {
     const S = this.seri, end = () => { this.seri = null; S.done?.() }; S.t += dt
-    if (this.hop > 0 || this.hopV > 0) { this.fall(dt); if (this.hop <= 0) { this.land(); S.step = 'land' } }
+    if (this.hop > 0 || this.hopV > 0) { this.fall(dt); if (this.hop <= 0) { this.land(); if (S.step === 'lift') S.step = 'land' } }   // 跳ねている途中で沈み始めたときの着地は、登場の着地ではない
     if (S.step === 'sink') { const u = Math.min(1, S.t / S.sec); this.ride = S.from - (S.depth + S.from) * u * u; if (u === 1) { if (S.view) this.seriCut(); else S.step = 'gone' } }
     else if (S.step === 'peek') { const u = Math.min(1, S.t / SERI.peek) - 1; this.ride = -S.depth * -(1.9 * u * u * u + 0.9 * u * u); if (u === 0) { this.ride = 0; end() } }   // 少し行き過ぎて戻る
     else if (S.step === 'lift') { const u = Math.min(1, S.t / SERI.lift) - 1; this.ride = -S.depth * u * u; if (u === 0) this.ride = 0 }   // 床でぴたりと止まる

@@ -189,6 +189,12 @@ try {
           add(G, '', '飛び出すときの揺れが、ふつうのジャンプと同じくらい', `胸の揺れの最大 ${se.swayMm.toFixed(1)} mm（身ぶりのジャンプは ${se.jumpSwayMm.toFixed(1)} mm、${(se.swayMm / se.jumpSwayMm).toFixed(2)} 倍）`, `${F.seriSwayRatio} 倍以下`, se.swayMm <= se.jumpSwayMm * F.seriSwayRatio)
           add(G, '', '飛び出す間、画面の左の端で体が切れない', `立っている間（12 秒）のいちばん左より ${se.outLeft.toFixed(1)} px 外`, `${F.seriOutLeftPx} px 以下`, se.outLeft <= F.seriOutLeftPx)
         }
+        const ca = m.carry
+        if (ca) {
+          const by = {}; for (const x of ca.left) (by[x.a] ??= new Set()).add(x.keys.join('・'))
+          add(G, '', '身ぶりの途中で次へ替えても、前の身ぶりが残らない', `残った ${ca.left.length} / ${ca.cuts} 通り${ca.left.length ? `（${Object.entries(by).map(([a, s]) => `${a}: ${[...s].slice(0, 2).join(' / ')}`).join('、')}）` : ''}・手を振る途中で替えたあとの、前腕の振れ ${ca.shake.toFixed(1)} 度`, `0 通り、振れ ${F.carryShakeDeg} 度以下`, ca.left.length === 0 && ca.shake <= F.carryShakeDeg)
+          add(G, '', '身ぶりを替えた瞬間に、姿勢が飛ばない', `1 コマの動きが、ふつうの身ぶりの最大の ${ca.worst.ratio.toFixed(2)} 倍（${ca.worst.a} → ${ca.worst.b}、${ca.worst.k}）`, `${F.carryJumpRatio} 倍以下`, ca.worst.ratio <= F.carryJumpRatio)
+        }
         const sm = m.smile
         add(G, '', '笑顔は、すぐ出して、止めてから、ゆっくり消す（ヒステリシス）', `出る ${s2(sm.on)}・合図をやめてからも濃いまま ${s2(sm.holdAfterRelease)}・消える ${s2(sm.fade)}（合図は ${sm.pressSec} 秒だけ）`, `濃いまま ${F.smileHoldMinSec} 秒以上、消える時間が、出る時間の ${F.smileFadeRatio} 倍以上`, sm.on != null && sm.holdAfterRelease >= F.smileHoldMinSec && sm.fade != null && sm.fade >= sm.on * F.smileFadeRatio)
         add(G, '', '怒から喜へは、時間をかける（感情慣性）。表情の割合の合計は 1 を超えない', `怒 → 喜 ${s2(sm.fromAngry)}（ふつう → 喜は ${s2(sm.on)}）・合計の最大 ${sm.sumMax.toFixed(4)}`, `${F.smileFromAngrySec[0]}〜${F.smileFromAngrySec[1]} 秒で、ふつうからより長い。合計 ${F.moodSumMax} 以下`, inr(sm.fromAngry, F.smileFromAngrySec) && sm.fromAngry > sm.on && sm.sumMax <= F.moodSumMax)

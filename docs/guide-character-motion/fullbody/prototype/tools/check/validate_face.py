@@ -26,6 +26,11 @@ MUTATIONS = [
     ('seri-push', '飛び出すときの揺れ', 'push: 0.5,', 'push: 1.6,', 'ひざを伸ばす速さと、跳ぶ速さを足し合わせる'),
     ('seri-drag', '飛び出すときの揺れ', 'lift: 0.34, drag: 0.1', 'lift: 0.34, drag: 1', '台で上がる速さを、そのまま揺れに伝える'),
     ('seri-arm', '飛び出す間、画面の左の端', 'armLU: -3, armRU: 74', 'armLU: 74, armRU: 74', '左腕も高く広げる'),
+    ('carry-over', '身ぶりの途中で次へ替えても', "for (const k of PARAMS) this.goal[k] = 0; for (const k in this.flag) this.flag[k] = 0 }", "}", '替えるときに、前の身ぶりの行き先を戻さない'),
+    ('carry-wave', '身ぶりの途中で次へ替えても', "for (const k in this.flag) this.flag[k] = 0 }", "}", '振る手と笑顔の印だけ、戻さない'),
+    ('carry-snap', '身ぶりを替えた瞬間に', "for (const k of PARAMS) this.goal[k] = 0; for (const k in this.flag)", "for (const k of PARAMS) { this.goal[k] = 0; this.sp[k].x = this.sp[k].v = 0 } for (const k in this.flag)", '替えるときに、姿勢を一瞬で基本の姿に戻す'),
+    ('carry-idle', '身ぶりを替えた瞬間に', "this.track = this.pointAt = null; this.avert = 0;", "this.track = this.pointAt = null; this.avert = 0; this.t = 0; this.trunk.x.fill(0);", '替えるときに、待っている間の揺れも始めに戻す'),
+    ('carry-land', '身ぶりの途中で次へ替えても', "if (S.step === 'lift') S.step = 'land'", "S.step = 'land'", '跳ねている途中で沈むと、着地で登場が終わったことにする'),
     ('smile-nohold', '笑顔は、すぐ出して', 'F.goal === FEEL.joy && F.apex < 0.5 ? FEEL.joy : null', 'null', '笑顔を、止めずに戻す'),
     ('mood-jump', '怒から喜へは、時間をかける', 'F.w = F.x < -0.25 && tx > 0.25 ? 3 : 14', 'F.w = 14', '怒から喜へも、すぐ変える'),
 ]

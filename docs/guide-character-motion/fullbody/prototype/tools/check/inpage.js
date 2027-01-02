@@ -235,6 +235,34 @@
       const d2 = []; for (let i = 2; i < ys.length; i++) d2.push((ys[i] - 2 * ys[i - 1] + ys[i - 2]) / (DT * DT)); const s = stat(d2)
       out.seri = { from, stale: gl ? stale : null, peak: Math.max(0, ...ys) / U, onFloor, off, landed, end, crouch, sink, gRatio: -s.mean / main.gravity, gSpread: s.sd / main.gravity, outLeft: (rest - min) / U, swayMm: sway * 1000, jumpSwayMm: jumpSway * 1000, done: !main.seri && Math.abs(main.hop) < 1e-6 && Math.abs(main.ride) < 1e-6, view: main.viewName } }
 
+    // 8-3. 身ぶりの途中で、次の身ぶりに替える。前の身ぶり（振る手・笑顔・傾き）が残らず、替えた瞬間に姿勢が飛ばない。待っている間の揺れも、途切れない
+    { const K = Object.keys(main.goal), A = Object.keys(GESTURES), B = ['nod', 'showR', 'tilt', 'point', ...(main.enter ? ['enter'] : [])].filter((b) => b === 'point' || b === 'enter' || GESTURES[b])
+      const r = main.canvas.getBoundingClientRect(), side = { x: r.left + r.width * 0.95, y: r.top + r.height * 0.4 }, home = main.viewName
+      const go = (b) => { if (b === 'point') { main.point(null); main.point(side) } else if (b === 'enter') main.enter('bust'); else { main.point(null); main.act(b) } }
+      const unit = (k) => ANGLES.includes(k) ? 1 / RAD : k === 'rootX' || k === 'rootY' ? 1 / main.U : 100
+      main.skin = noop
+      try {
+        // ふつうに続けたときの、1 コマの動きの最大（値ごと）
+        const top = Object.fromEntries(K.map((k) => [k, 1e-9])); let old = null
+        const fast = (into) => () => { if (old) for (const k of K) into[k] = Math.max(into[k] ?? 0, Math.abs(main.p[k] - old[k])); old = { ...main.p } }
+        for (const b of [...A, 'point']) { C.reset(); old = null; main.act('nod'); go(b); run(3, fast(top)) }
+        const left = [], jumps = []; let cuts = 0
+        for (const a of A) for (const at of [0.3, 0.9, 1.5]) for (const b of B) {
+          if (a === b) continue
+          C.reset(); main.act(a); run(at); old = { ...main.p }; cuts++
+          const d = {}; go(b); run(0.3, fast(d)); if (b !== 'enter') for (const k of K) jumps.push({ a, b, at, k, ratio: d[k] / top[k] })
+          run((GESTURES[b]?.at(-1)[0] ?? 1) + 0.3)
+          if (b === 'point') { main.point(null); run(DT) }
+          const rest = [...K.map((k) => [k, Math.abs(main.goal[k]) * unit(k)]), ...Object.keys(main.flag).map((k) => [k, Math.abs(main.flag[k]) * 100])].filter(([, v]) => v > 0.01)
+          // 振れ: 替えて落ち着いたあとの 1 秒で、前腕がどれだけ行き来するか
+          let lo = Infinity, hi = -Infinity; if (a === 'wave') { run(1); run(1, () => { lo = Math.min(lo, main.p.armRF / RAD); hi = Math.max(hi, main.p.armRF / RAD) }) }
+          if (rest.length || hi - lo > 0) left.push({ a, b, at, keys: rest.map(([k]) => k), shake: a === 'wave' ? hi - lo : 0 })
+          if (b === 'enter') { main.seri = null; main.ride = 0; C.view(home) }
+        }
+        jumps.sort((x, y) => y.ratio - x.ratio)
+        out.carry = { cuts, left: left.filter((x) => x.keys.length), shake: Math.max(...left.map((x) => x.shake)), worst: jumps[0] }
+      } finally { delete main.skin; C.view(home) } }
+
     // 9. 笑顔: すぐ出して、いちばん濃い所で止め、ゆっくり消す。不快から快へは、時間をかける。割合の合計は 1 を超えない
     { const total = () => main.smile + Object.values(main.moodLv).reduce((s, x) => s + x, 0); let sum = 0
       C.reset(); main.setMood('joy'); let on = null, lost = null, off = null
