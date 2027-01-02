@@ -6,7 +6,7 @@ import { DEVIL_NAME } from '../names'
 export const DEVIL_HELLO: HelperLine = {
   pose: 'cheer',
   text: `${DEVIL_NAME}、参上。レベル 10 に勝ったんだって？ やるじゃない。`,
-  yomi: 'こあくま、さんじょう。れべるじゅうにかったんだって。やるじゃない。'
+  yomi: 'しゅの、さんじょう。れべるじゅうにかったんだって。やるじゃない。'
 }
 
 /** 図の id ごとの説明。強気で、いたずらっぽく話す。一人称は「あたし」 */
@@ -15,7 +15,7 @@ export const DEVIL_TALKS: Record<string, HelperTalk> = {
     line(
       'cheer',
       `${DEVIL_NAME}が、特別に教えてあげる。まずは、遊び方を選んで。`,
-      'こあくまが、とくべつにおしえてあげる。まずわ、あそびかたおえらんで。'
+      'しゅのが、とくべつにおしえてあげる。まずわ、あそびかたおえらんで。'
     ),
     line(
       'show',
