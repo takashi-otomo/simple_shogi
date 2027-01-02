@@ -1,7 +1,7 @@
 /**
  * 遊び方ガイドと、撮影用シナリオ（?scenario=）の E2E テスト。
  */
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { GUIDE } from '../src/guide/content'
 import { GUIDE_TACTICS } from '../src/guide/tactics/content'
 import { TACTIC_MOVES } from '../src/guide/tactics/sequences'
@@ -24,6 +24,8 @@ const SECTION_TITLES = [
   '棋譜と対局履歴',
   '詰将棋を解く'
 ]
+
+type Box = { x: number; y: number; width: number; height: number }
 
 const guide = (page: Page) => page.getByRole('dialog', { name: '遊び方' })
 const openButton = (page: Page) => page.getByRole('button', { name: '遊び方', exact: true })
@@ -65,6 +67,63 @@ test.describe('開閉', () => {
       guide(page).getByRole('button', { name: '京子さんに説明してもらう' })
     ).toBeVisible()
   })
+
+  for (const [size, viewport] of Object.entries({
+    PC: { width: 1440, height: 900 },
+    'スマホ（縦）': { width: 390, height: 664 },
+    '狭いスマホ（縦）': { width: 360, height: 640 },
+    'スマホ（横）': { width: 844, height: 390 }
+  })) {
+    test(`案内役の印は、手の来る所に重ならず、黙っても話しても動かない: ${size}`, async ({
+      page
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.goto('/?scenario=playing')
+      const menu = page.getByRole('button', { name: 'メニュー' })
+      if (await menu.isVisible()) await menu.click()
+      await openGuide(page)
+
+      const dock = guide(page).locator('.helper-dock')
+      const portrait = dock.locator('.helper-dock__portrait')
+      const marks = ['change', 'settings', 'rest'].map((name) =>
+        dock.locator(`.helper-dock__${name}`)
+      )
+      const boxes = (found: readonly Locator[]) =>
+        Promise.all(found.map(async (each) => (await each.boundingBox())!))
+      const overlaps = (a: Box, b: Box) =>
+        Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
+        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5
+      const inPortrait = async () => {
+        const [base, ...found] = await boxes([portrait, ...marks])
+        return found.map(({ x, y }) => [Math.round(x - base.x), Math.round(y - base.y)])
+      }
+
+      const silent = await inPortrait()
+      await portrait.click()
+      await expect(dock.locator('.helper-dock__bubble')).toBeVisible()
+      await expect.poll(inPortrait).toEqual(silent)
+
+      // 手は、絵の上から 4 割より下に来る
+      const [base, ...circles] = await boxes([
+        portrait,
+        ...marks.map((each) => each.locator('svg'))
+      ])
+      const hands = { ...base, y: base.y + base.height * 0.4, height: base.height * 0.6 }
+      for (const circle of circles) expect(overlaps(circle, hands)).toBe(false)
+      // 歯車と電源は、絵の外に出す
+      for (const circle of circles.slice(1)) expect(overlaps(circle, base)).toBe(false)
+
+      const targets = await boxes([
+        ...marks,
+        ...(await dock.locator('.speech-controls button').all())
+      ])
+      for (const [at, target] of targets.entries()) {
+        expect(target.width).toBeGreaterThanOrEqual(44)
+        expect(target.height).toBeGreaterThanOrEqual(44)
+        for (const other of targets.slice(at + 1)) expect(overlaps(target, other)).toBe(false)
+      }
+    })
+  }
 
   test('休ませた案内役は影になり、開き直しても休んでいて、呼ぶと戻る', async ({ page }) => {
     await openFresh(page)
