@@ -366,32 +366,34 @@ docker-compose --profile guide run --rm guide sh -c "npm ci && npm run test:e2e"
 ```yaml
 # .github/workflows/update-guide.yml
 on:
+  push:
+    branches: ['release/**']
   pull_request:
-    paths:
-      - 'frontend/src/**'
-      - 'frontend/scripts/guide/**'
-      - '!frontend/src/**/*.test.ts'
-      - '!frontend/src/**/*.test.tsx'
-      - '!frontend/src/test/**'
-      - '!frontend/scripts/guide/**/*.test.ts'
-    types: [opened, synchronize, reopened]
-
-concurrency:
-  group: update-guide-${{ github.head_ref }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, labeled]
 
 permissions:
   contents: write
 ```
 
-同じブランチに新しい push があれば、実行中の撮影は中止します。`package.json` や `index.html`、`public/` だけを変えた PR では起動しません。テストのファイル（`*.test.ts`・`*.test.tsx`）とテスト用の補助（`src/test/`）だけを変えた PR でも起動しません。画像に効かないためです（#66）。`!` で外す行は、含める行より後に書きます（GitHub は上から順に判定し、最後に当てはまった行が勝つ）。
+撮るのは、リリースの準備（`release/*` への push）と、ラベル「撮り直し」の付いた PR だけです（[決まり](../release.md#ガイドの撮り直し)）。ほかの PR では、ジョブの `if` で外れて「スキップ」になります。
+
+同じブランチに新しい push があれば、実行中の撮影は中止します。`concurrency` はジョブに付けています。ワークフロー全体に付けると、ほかのラベルを付けただけで、撮影中の実行が止まるためです。
 
 ### fork と bot の除外
 
 ```yaml
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'github-actions[bot]'
+      github.actor != 'github-actions[bot]' &&
+      (
+        (github.event_name == 'push' && !github.event.deleted) ||
+        (
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          !startsWith(github.head_ref, 'release/') &&
+          contains(github.event.pull_request.labels.*.name, '撮り直し') &&
+          (github.event.action != 'labeled' || github.event.label.name == '撮り直し')
+        )
+      )
 ```
 
 - fork からの PR は `GITHUB_TOKEN` が読み取り専用で push できないため、対象外です。
@@ -401,7 +403,7 @@ permissions:
 
 ### ステップ
 
-1. PR のブランチを checkout する（`ref: ${{ env.TARGET_BRANCH }}`）
+1. 撮るブランチを checkout する（`ref: ${{ env.TARGET_BRANCH }}`）
 2. Node.js 26.15.0 を用意し、`npm ci`
 3. `npm run guide:plan` で、入力の指紋が変わった画像と動画の数を数える（#66）。どちらも 0 なら、手順 4〜8 を省いて Markdown だけを作り直す
 4. apt のキャッシュを設定し、`actions/cache`（キー `guide-ffmpeg-<ImageOS>-<ImageVersion>`）でブラウザと `.deb` を復元する
@@ -424,8 +426,14 @@ git add frontend/public/guide/images frontend/public/guide/videos frontend/src/g
 if git diff --cached --quiet; then
   echo "ガイドに差分はありませんでした。"
 else
-  # [skip ci]: このコミットで CI や Update Guide を再び起動しない
-  git commit -m "docs: 遊び方ガイドのスクリーンショットと動画を更新 [skip ci]"
+  MESSAGE="docs: 遊び方ガイドのスクリーンショットと動画を更新"
+  # [skip ci]: このコミットで CI や Update Guide を再び起動しない。
+  # release/* には付けない。先頭のコミットに付いていると、このあと作る main への PR で CI が動かない
+  case "${TARGET_BRANCH}" in
+    release/*) ;;
+    *) MESSAGE="${MESSAGE} [skip ci]" ;;
+  esac
+  git commit -m "${MESSAGE}"
   git push origin "HEAD:${TARGET_BRANCH}"
 fi
 ```
