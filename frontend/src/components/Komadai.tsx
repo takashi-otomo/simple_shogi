@@ -1,13 +1,19 @@
 import { sideTitle, type Handicap } from '../domain/shogi/handicap'
 import { HAND_ORDER, handPieceChar } from '../domain/shogi/pieces'
 import type { Hand, HandPieceType, Player } from '../domain/shogi/types'
+import { Piece } from './Piece'
 import './Komadai.css'
+
+/** 後ろに重ねて見せる駒の上限。これより多い分は、数字だけで伝える */
+const MAX_STACK = 3
 
 export interface KomadaiProps {
   owner: Player
   /** 駒落ち。読み上げの呼び方に使う */
   handicap?: Handicap | null
   hand: Hand
+  /** 手前（下側）に置く側。この側の駒が上を向く */
+  viewer?: Player
   selectedType: HandPieceType | null
   selectable: boolean
   /** ヒントで示す駒 */
@@ -18,13 +24,15 @@ export interface KomadaiProps {
 }
 
 /**
- * 持ち駒の欄。飛・角・金・銀・桂・香・歩の 7 つの枠を固定の位置に置き、枚数を出す（デザイン CX-008）。
+ * 持ち駒の欄。飛・角・金・銀・桂・香・歩の 7 つの枠を固定の位置に置き、駒の形で見せる（#588、CX-102）。
+ * 2 枚からは、後ろに重ねて数字を添える。0 枚の駒は薄く残す。
  * 持ち駒の数が変わっても枠の位置は動かない。0 枚の枠は押せない。
  */
 export function Komadai({
   owner,
   handicap,
   hand,
+  viewer = 'sente',
   selectedType,
   selectable,
   hintedType = null,
@@ -61,8 +69,17 @@ export function Komadai({
             disabled={!selectable || count === 0}
             onClick={() => onSelect(type)}
           >
-            <span className="komadai__char">{handPieceChar(type)}</span>
-            <span className="komadai__count">{shown}</span>
+            <span className="komadai__stack" aria-hidden="true">
+              {Array.from({ length: Math.min(Math.max(shown, 1), MAX_STACK) }, (_, i) => (
+                <Piece
+                  key={i}
+                  piece={{ type, owner, promoted: false }}
+                  size="stand"
+                  viewer={viewer}
+                />
+              ))}
+            </span>
+            {shown > 1 && <span className="komadai__count">{shown}</span>}
           </button>
         )
       })}
